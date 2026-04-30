@@ -2,43 +2,46 @@ import { Injectable } from '@angular/core'
 
 @Injectable({ providedIn: "root" })
 export class CommandInfo {
-    entries: CommandInfoEntry[] = [];
+  entries: CommandInfoEntry[] = [];
 
-    private findEntry(commandName: string): CommandInfoEntry | undefined {
-        return this.entries.find((v) => v.commandName === commandName);
+  private findEntry(commandName: string): CommandInfoEntry | undefined {
+    return this.entries.find((v) => v.commandName === commandName);
+  }
+
+  getMenuLabel(commandName: string): string {
+    const command = this.findEntry(commandName);
+
+    if (command) {
+      return command.menuLabel;
     }
 
-    getMenuLabel(commandName: string): string {
-        const command = this.findEntry(commandName);
+    return "";
+  }
 
-        if (command)
-            return command.menuLabel;
-
-        return "";
+  getButtonLabel(commandName: string): string {
+    const command = this.findEntry(commandName);
+    if (command) {
+      return command.buttonLabel;
     }
 
-    getButtonLabel(commandName: string): string {
-        const command = this.findEntry(commandName);
-        if (command)
-            return command.buttonLabel;
+    return "";
+  }
 
-        return "";
+  getTooltip(commandName: string): string {
+    const command = this.findEntry(commandName);
+
+    if (command) {
+      return command.tooltip;
     }
 
-    getTooltip(commandName: string): string {
-        const command = this.findEntry(commandName);
-
-        if (command)
-            return command.tooltip;
-
-        return "";
-    }
+    return "";
+  }
 }
 
 class CommandInfoEntry {
-    commandName: string;
-    menuLabel: string;
-    buttonLabel: string;
-    tooltip: string;
+  commandName: string;
+  menuLabel: string;
+  buttonLabel: string;
+  tooltip: string;
 }
 

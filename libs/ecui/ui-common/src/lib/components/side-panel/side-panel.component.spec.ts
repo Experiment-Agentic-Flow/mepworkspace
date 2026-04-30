@@ -10,7 +10,7 @@ import { TestHelper } from '../../test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { SidePanelComponent } from './side-panel.component';
 
-describe(SidePanelComponent.name, () => {
+describe('SidePanelComponent', () => {
   let component: SidePanelComponent;
   let fixture: ComponentFixture<SidePanelComponent>;
 
@@ -18,12 +18,12 @@ describe(SidePanelComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [
         SidePanelComponent, IconButtonComponent,
-        FormsModule, HttpClientModule, 
+        FormsModule, HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -40,59 +40,69 @@ describe(SidePanelComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should have required UI items', () => {
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.mustHaveIds(['panel', 'content', 'close'])).toEqual([]);
-    expect(component.backgroundColors).toBe(component.defaultColor)
+  describe('backgroundColors', () => {
+    it('should have required UI items', () => {
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.mustHaveIds(['panel', 'content', 'close'])).toEqual([]);
+      expect(component.backgroundColors).toBe(component.defaultColor)
 
-    component.backgroundColor = 'red';
-    expect(component.backgroundColors).toBe('red');
+      component.backgroundColor = 'red';
+      expect(component.backgroundColors).toBe('red');
+    });
   });
 
-  it('should show', () => {
-    component.show(false);
-    fixture.detectChanges();
+  describe('show', () => {
+    it('should show', () => {
+      component.show(false);
+      fixture.detectChanges();
 
-    expect(component.isVisible).toBe(true);
+      expect(component.isVisible).toBe(true);
 
-    const panel = fixture.debugElement.query(By.css('#panel'));
-    expect(panel.classes['side-panel-show']).toBeTruthy();
-    expect(panel.styles['display']).toBe('block');
+      const panel = fixture.debugElement.query(By.css('#panel'));
+      expect(panel.classes['side-panel-show']).toBeTruthy();
+      expect(panel.styles['display']).toBe('block');
+    });
   });
 
-  it('should hide', () => {
-    component.isVisible = true;
-    component.hide();
+  describe('hide', () => {
+    it('should hide', () => {
+      component.isVisible = true;
+      component.hide();
 
-    expect(component.isVisible).toBe(false);
+      expect(component.isVisible).toBe(false);
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    const panel = fixture.debugElement.query(By.css('#panel'));
-    expect(panel.classes['side-panel-show']).toBeFalsy();
-    const styles = window.getComputedStyle(panel.nativeElement);
-    expect(styles.width).toBe('0px');
+      const panel = fixture.debugElement.query(By.css('#panel'));
+      expect(panel.classes['side-panel-show']).toBeFalsy();
+      const styles = window.getComputedStyle(panel.nativeElement);
+      expect(styles.width).toBe('0px');
+    });
   });
 
-  it('should support custom width', () => {
-    //let expected = 99.974;   this failed, actual was 99.9688px - is too much precision expected?
-    const expected = 99;
-    component.width = expected;
-    fixture.detectChanges();
+  describe('width', () => {
+    it('should support custom width', () => {
+      //let expected = 99.974;   this failed, actual was 99.9688px - is too much precision expected?
+      const expected = 99;
+      component.width = expected;
+      fixture.detectChanges();
 
-    const content = fixture.debugElement.query(By.css('#content'));
-    expect(content.styles.width).toBe(`${expected}px`);
+      const content = fixture.debugElement.query(By.css('#content'));
+      expect(content.styles.width).toBe(`${expected}px`);
 
-    component.show();
-    fixture.detectChanges();
+      component.show();
+      fixture.detectChanges();
 
-    const panel = fixture.debugElement.query(By.css('#panel'));
-    const panelStyles = window.getComputedStyle(panel.nativeElement);
-    expect(panelStyles.width).toBe(`${expected}px`);
+      const panel = fixture.debugElement.query(By.css('#panel'));
+      const panelStyles = window.getComputedStyle(panel.nativeElement);
+      expect(panelStyles.width).toBe(`${expected}px`);
+    });
   });
 
   afterAll(() => {

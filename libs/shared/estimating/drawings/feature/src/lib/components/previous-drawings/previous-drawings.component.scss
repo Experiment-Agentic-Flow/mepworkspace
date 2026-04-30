@@ -58,5 +58,13 @@
       line-height: 20px;
       font-size: 13px;
     }
+
+    button.restore {
+      border: none;
+      &:focus {
+        outline: none;
+      }
+    }
   }
 }
+

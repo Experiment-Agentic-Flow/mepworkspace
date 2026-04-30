@@ -112,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
+    "restoreVersion": "Restaurer la version",
     "name": "Nom",
     "numberText": "Nombre",
     "versionText": "Version",
@@ -325,5 +326,12 @@
     "TrapsAndDrains": "Siphons et drains",
     "Valves": "Vannes",
     "Uncategorized": "Non classé"
+  },
+  "restoreDrawing": {
+    "title": "Restaurer la version",
+    "restoreWarning": "Restaurer une version déplace les annotations vers la version sélectionnée et enregistre la version actuelle comme un dessin distinct.",
+    "restoreContinueQuestion": "Voulez-vous vraiment continuer ?",
+    "cancel": "Annuler",
+    "submitButtonText": "Restaurer la version"
   }
 }

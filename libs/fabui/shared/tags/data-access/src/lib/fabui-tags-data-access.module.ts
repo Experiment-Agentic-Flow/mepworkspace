@@ -1,7 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { TagsEffects } from './+state/tags.effects';
@@ -14,8 +12,6 @@ import { TagsDataAccessConfig } from './config/tags.config';
     CommonModule,
     StoreModule.forFeature(fromTags.TAGS_FEATURE_KEY, fromTags.tagsReducer),
     EffectsModule.forFeature([TagsEffects]),
-    BrowserModule,
-    HttpClientModule,
   ],
   providers: [TagsFacade],
 })

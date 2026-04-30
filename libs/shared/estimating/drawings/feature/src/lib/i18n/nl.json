@@ -112,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Downloaden",
+    "restoreVersion": "Versie herstellen",
     "name": "Naam",
     "numberText": "Nummer",
     "versionText": "Versie",
@@ -323,5 +324,12 @@
     "TrapsAndDrains": "Sifonnen en afvoeren",
     "Valves": "Kleppen",
     "Uncategorized": "Ongecategoriseerd"
+  },
+  "restoreDrawing": {
+    "title": "Versie herstellen",
+    "restoreWarning": "Als u een versie herstelt, worden de annotaties naar de geselecteerde versie verplaatst en wordt de huidige versie als een aparte tekening opgeslagen.",
+    "restoreContinueQuestion": "Weet u zeker dat u wilt doorgaan?",
+    "cancel": "Annuleren",
+    "submitButtonText": "Versie herstellen"
   }
 }

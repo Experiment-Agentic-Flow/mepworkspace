@@ -6,7 +6,7 @@ import { ProjectTypeDto } from '../models/dto/project-type';
 import { of } from 'rxjs';
 import { ProjectConfig } from '../config/project.config';
 
-describe(ProjectTypeService.name, () => {
+describe('ProjectTypeService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
@@ -14,17 +14,21 @@ describe(ProjectTypeService.name, () => {
     })
   );
 
-  it('should be created', () => {
-    const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('getAllProjectTypes', () => {
-    const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
-    const projectTypes = [{ id: '1', name: 'commercial' } as ProjectTypeDto];
-    jest.spyOn(service, 'get').mockReturnValue(of(projectTypes) as any);
-    service.getAllProjectTypes().subscribe(result => {
-      expect(result).toBe(projectTypes);
+  describe('getAllProjectTypes', () => {
+    it('should return project types', () => {
+      const service: ProjectTypeService = TestBed.inject(ProjectTypeService);
+      const projectTypes = [{ id: '1', name: 'commercial' } as ProjectTypeDto];
+      jest.spyOn(service, 'get').mockReturnValue(of(projectTypes) as any);
+      service.getAllProjectTypes().subscribe(result => {
+        expect(result).toBe(projectTypes);
+      });
     });
   });
 });

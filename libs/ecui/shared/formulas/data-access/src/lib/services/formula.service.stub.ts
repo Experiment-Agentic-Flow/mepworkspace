@@ -4,7 +4,11 @@ import { FormulaService } from './formula.service';
 
 
 export class FormulaServiceStub extends CrudServiceStub {
-  static provide() { return { provide: FormulaService, useFactory: () => new FormulaServiceStub() }; }
+  static provide() {
+    return { provide: FormulaService, useFactory: () => new FormulaServiceStub() };
+  }
 
-  getFormulas() { return of([]); }
+  getFormulas() {
+    return of([]);
+  }
 }

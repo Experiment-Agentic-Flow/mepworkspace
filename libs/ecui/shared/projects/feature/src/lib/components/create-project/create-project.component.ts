@@ -175,7 +175,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
 
   clickMinusEvent() {
     if (this.durationLogic.integerValue <= this.durationMaxValue) {
-       this.durationLogic.errorCode = '';
+      this.durationLogic.errorCode = '';
     }
   }
 
@@ -229,7 +229,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     this.unitRepository.getUnits().subscribe((units) => {
       this.unitSearchProvider.setItems(units);
       this.unitSearchProvider.reloadSuggestions();
-      if (units.find((unitWithCode) => unitWithCode.code == 'sqft')) this.unitLogic.setInitialValue('sqft');
+      if (units.find((unitWithCode) => unitWithCode.code == 'sqft')) {
+        this.unitLogic.setInitialValue('sqft');
+      }
     });
 
     this.projectsFacade.loadAll();
@@ -297,14 +299,20 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     if (id) {
       switch (id) {
         case this.autoCompleteIds.architect:
-          if (this.architectLogic.hasValue) this.addUpdateArchitect(this.architectLogic.value);
+          if (this.architectLogic.hasValue) {
+            this.addUpdateArchitect(this.architectLogic.value);
+          }
           break;
         case this.autoCompleteIds.clientName:
-          if (this.clientNameLogic.hasValue) this.addUpdateClient(this.clientNameLogic.value);
+          if (this.clientNameLogic.hasValue) {
+            this.addUpdateClient(this.clientNameLogic.value);
+          }
           break;
         case this.autoCompleteIds.clientAddress:
           // Make sure client is valid
-          if (this.clientAddressLogic.hasValue) this.updateClientAddress(this.clientAddressLogic.value);
+          if (this.clientAddressLogic.hasValue) {
+            this.updateClientAddress(this.clientAddressLogic.value);
+          }
           break;
         case this.autoCompleteIds.units:
           if (this.unitLogic.hasValue) {
@@ -415,7 +423,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   private getSourceFromReader(): string {
-    if (typeof this._reader.result === 'string') return Object.throwIfUndefined<string>(this._reader.result);
+    if (typeof this._reader.result === 'string') {
+      return Object.throwIfUndefined<string>(this._reader.result);
+    }
 
     return '';
   }
@@ -531,7 +541,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   projectTypeChanged(key: string) {
-    if (key === undefined) return;
+    if (key === undefined) {
+      return;
+    }
     const projectType = this.projectTypes.find((x) => x.id === key);
     if (projectType) {
       this.selectedProjectType = projectType;
@@ -539,7 +551,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   licenseChanged(key: string) {
-    if (key === undefined) return;
+    if (key === undefined) {
+      return;
+    }
     const license = this.connectLicenses.find((x) => x.id === key);
     if (license) {
       this.selectedLicense = license;
@@ -587,7 +601,9 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       let invites = '';
       // Emails separated by comma
       for (let i = 1; i < this.invitePersonsLogic.listedPersons.length; i++) {
-        if (i > 1) invites += ',';
+        if (i > 1) {
+          invites += ',';
+        }
         invites += this.invitePersonsLogic.listedPersons[i].email;
       }
       formData.append('invitations', invites);
@@ -663,15 +679,21 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   public getInnerTextById(id: string): string {
     let innerText = '???';
     const element = document.getElementById(id);
-    if (element) innerText = element.innerText;
+    if (element) {
+      innerText = element.innerText;
+    }
 
     return innerText;
   }
 
   tooltipArchitectCombo(noItemsMessage: string): string {
-    if (!this.architectSearchProvider.hasItems) return noItemsMessage;
-    else if (this.architectLogic.hasValue) return this.architectLogic.value;
-    else return '';
+    if (!this.architectSearchProvider.hasItems) {
+      return noItemsMessage;
+    } else if (this.architectLogic.hasValue) {
+      return this.architectLogic.value;
+    } else {
+      return '';
+    }
   }
 
   validateClientNameKey(): boolean {
@@ -691,9 +713,13 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   tooltipClientCombo(noItemsMessage: string): string {
-    if (!this.clientSearchProvider.hasItems) return noItemsMessage;
-    else if (this.clientNameLogic.hasValue) return this.clientNameLogic.value;
-    else return '';
+    if (!this.clientSearchProvider.hasItems) {
+      return noItemsMessage;
+    } else if (this.clientNameLogic.hasValue) {
+      return this.clientNameLogic.value;
+    } else {
+      return '';
+    }
   }
 
   get tooltipAddress() {

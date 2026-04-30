@@ -34,7 +34,7 @@ import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-co
   selector: 'mep-custom-item-takeoff-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
-  providers: [CustomItemGridFacade],
+  providers: [CustomItemGridFacade, CustomItemDataSourceBuilderService],
   standalone: false,
 })
 export class CustomItemGridComponent implements OnInit, OnDestroy {
@@ -80,7 +80,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.dataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+    this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;

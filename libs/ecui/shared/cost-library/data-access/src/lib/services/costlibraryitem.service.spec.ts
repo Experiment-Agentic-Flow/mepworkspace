@@ -65,204 +65,222 @@ describe(CostLibraryItemService.name, () => {
 
   afterEach(() => {
     httpTestingController.verify(); // Verify that no unmatched requests are outstanding
-  })
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
   });
 
-  it('should check checkWbsIsInUse', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
-
-    const results = [];
-    const data = <any>['1', '2'];
-    service.checkWbsIsInUse(data).subscribe(result => {
-      results.push(result);
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-    testRequest.flush({ inUse: false });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].isUse).toBeFalsy();
-
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(costLibraryURI);
-  });
-  
-  xit('getFile', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const costLibraryURI = `${config.costLibraryURI}/items/test`;
-
-    const results = [];
-    const data = '';
-    service.getFile(data).subscribe(result => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush({ url: new Blob() });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('deleteImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('checkWbsIsInUse', () => {
+    it('should check checkWbsIsInUse', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/CheckWbsIsInUse`;
 
-    const results = [];
-    const data = new FormData();
-    service.deleteImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = <any>['1', '2'];
+      service.checkWbsIsInUse(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
+      testRequest.flush({ inUse: false });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].isUse).toBeFalsy();
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush({ result: true });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('duplicate image', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('getFile', () => {
+    xit('getFile', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DuplicateImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/test`;
 
-    const results = [];
-    const data = <any>['1', '2'];
-    service.duplicateImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = '';
+      service.getFile(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush({ url: new Blob() });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI, data);
-    testRequest.flush({ inUse: false });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(costLibraryURI);
   });
 
-  it('UploadImageAndUpdateDomain', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('deleteImage', () => {
+    it('should delete image when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/UploadImageAndUpdateDomain`;
+      const costLibraryURI = `${config.costLibraryURI}/items/DeleteImage`;
 
-    const results = [];
-    const data = new FormData();
-    service.uploadImageAndUpdateDomain(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.deleteImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush({ result: true });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(testRequest.request.method).toEqual('POST');
   });
 
-  it('uploadImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('duplicateImage', () => {
+    it('should duplicate image when items are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/UploadImage`;
+      const costLibraryURI = `${config.costLibraryURI}/items/DuplicateImage`;
 
-    const results = [];
-    const data = new FormData();
-    service.uploadImage(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = <any>['1', '2'];
+      service.duplicateImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI, data);
+      testRequest.flush({ inUse: false });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(costLibraryURI);
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(testRequest.request.method).toEqual('POST');
   });
 
-  it('downloadImage', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('uploadImageAndUpdateDomain', () => {
+    it('should upload image and update domain when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/125`;
+      const costLibraryURI = `${config.costLibraryURI}/items/UploadImageAndUpdateDomain`;
 
-    const results = [];
-    service.downloadImage('125').subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.uploadImageAndUpdateDomain(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(testRequest.request.method).toEqual('POST');
     });
-
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush([]);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
   });
 
-  it('getItemsByIds', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('uploadImage', () => {
+    it('should upload image when file details are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const costLibraryURI = `${config.costLibraryURI}/items/ItemsByIds`;
+      const costLibraryURI = `${config.costLibraryURI}/items/UploadImage`;
 
-    const results = [];
-    const data : string[] = ["Id1","Id2"];
-    service.getItemsByIds(data).subscribe(result => {
-      results.push(result);
+      const results = [];
+      const data = new FormData();
+      service.uploadImage(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(testRequest.request.method).toEqual('POST');
     });
+  });
 
-    const testRequest = httpTestingController.expectOne(costLibraryURI);
-    testRequest.flush('');
+  describe('downloadImage', () => {
+    it('should download image when image id is provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
+      const costLibraryURI = `${config.costLibraryURI}/items/DownloadImage/125`;
+
+      const results = [];
+      service.downloadImage('125').subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush([]);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+    });
+  });
+
+  describe('getItemsByIds', () => {
+    it('should get items by ids when ids are provided', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const costLibraryURI = `${config.costLibraryURI}/items/ItemsByIds`;
+
+      const results = [];
+      const data: string[] = ['Id1', 'Id2'];
+      service.getItemsByIds(data).subscribe(result => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(costLibraryURI);
+      testRequest.flush('');
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+    });
   });
 
   describe('patchItems', () => {
     const patchItemsUri = `${config.costLibraryURI}/items`;
 
-    it('should return empty array for empty updates', () => {      
+    it('should return empty array for empty updates', () => {
       const emptyUpdates = {};
       let results: ItemsPatchChunk[] = [];
-      
+
       service.patchItems(emptyUpdates).subscribe(chunks => {
         results = chunks;
       });
-      
+
       // No HTTP requests should be made
       httpTestingController.expectNone(patchItemsUri);
-      
+
       expect(results).toEqual([]);
     });
-    
-    it('should handle single chunk updates successfully', () => {      
+
+    it('should handle single chunk updates successfully', () => {
       // Create some test patches
       const patches1 = createPatchWithReplaceOp('name', 'New Name 1');
       const patches2 = createPatchWithReplaceOp('price', 99.99);
-      
+
       const updates = {
         'item-1': patches1,
         'item-2': patches2
       };
-      
+
       let results: ItemsPatchChunk[] = [];
-      
+
       service.patchItems(updates).subscribe(chunks => {
         results = chunks;
       });
-      
+
       // Should have one PATCH request
       const req = httpTestingController.expectOne(patchItemsUri);
       expect(req.request.method).toEqual('PATCH');
-      
+
       // Simulate successful response
       req.flush({});
-      
+
       // Verify results
       expect(results).toBeDefined();
       expect(results.length).toBe(1);
@@ -275,22 +293,22 @@ describe(CostLibraryItemService.name, () => {
     it('should split updates into multiple chunks when exceeding the max batch size', () => {
       const updates = generateUpdates(250); // 200 for 1st chunk, 50 for 2nd
       let results: ItemsPatchChunk[];
-      
+
       service.patchItems(updates).subscribe(chunks => {
         results = chunks;
       });
-      
+
       const requests = httpTestingController.match(patchItemsUri);
       expect(requests.length).toBe(2); // Expect two HTTP requests for two chunks
-      
+
       // Simulate successful responses for both requests
       // The order of flushing might not matter if the final results are sorted by chunkIndex
       requests[0].flush({ success: true, details: 'chunk 0 processed' });
       requests[1].flush({ success: true, details: 'chunk 1 processed' });
-      
+
       expect(results).toBeDefined();
       expect(results.length).toBe(2);
-      
+
       // Sort results by chunkIndex for consistent assertions as processing order might vary
       results.sort((a, b) => a.chunkIndex - b.chunkIndex);
 
@@ -298,7 +316,7 @@ describe(CostLibraryItemService.name, () => {
       expect(results[0].chunkSize).toBe(200);
       expect(Object.keys(results[0].patches).length).toBe(200);
       expect(results[0].errorMessage).toBeNull();
-      
+
       expect(results[1].chunkIndex).toBe(1);
       expect(results[1].chunkSize).toBe(50);
       expect(Object.keys(results[1].patches).length).toBe(50);
@@ -324,47 +342,46 @@ describe(CostLibraryItemService.name, () => {
       expect(results[0].patches).toEqual(updates);
       expect(results[0].errorMessage).toBe(mockErrorMessage);
     });
-    
-    
-    it('should handle errors in a batch and continue processing other batches', () => {      
+
+    it('should handle errors in a batch and continue processing other batches', () => {
       // Create 250 items to get multiple batches
       const updates: { [itemId: string]: JsonPatch } = {};
       for (let i = 0; i < 250; i++) {
         const itemId = `item-${i}`;
         updates[itemId] = createPatchWithReplaceOp('name', `Item ${i}`);
       }
-      
+
       let results: ItemsPatchChunk[] = [];
-      
+
       service.patchItems(updates).subscribe(chunks => {
         results = chunks;
       });
-            
+
       // Should have two PATCH requests
       const requests = httpTestingController.match(patchItemsUri);
-      
+
       expect(requests.length).toBe(2);
-      
+
       const mockErrorMessage = 'Validation failed!';
       requests[0].flush(
         mockErrorMessage,
-        { 
-          status: 400, 
+        {
+          status: 400,
           statusText: 'Bad Request'
         }
       );
-      
+
       // Simulate success for the second batch
       requests[1].flush({});
-      
+
       // Verify results
       expect(results.length).toBe(2);
-      
+
       // First batch should have error
       expect(results[0].chunkIndex).toBe(0);
       expect(results[0].errorMessage).not.toBeNull();
       expect(results[0].errorMessage).toBe(mockErrorMessage);
-      
+
       // Second batch should be successful
       expect(results[1].chunkIndex).toBe(1);
       expect(results[1].errorMessage).toBeNull();
@@ -380,14 +397,14 @@ describe(CostLibraryItemService.name, () => {
 
       const requests = httpTestingController.match(patchItemsUri);
       // With concurrency, all 3 requests should be initiated
-      expect(requests.length).toBe(3); 
+      expect(requests.length).toBe(3);
 
       // Assuming `requests` array order corresponds to chunk 0, 1, 2.
       // This holds because `from(arrayOfObservables)` emits in order.
       requests[0].flush({ successData: 'chunk0_ok' }); // Chunk 0 for item-0
       requests[1].flush(mockErrorMessage, { status: 400, statusText: 'Bad Request' }); // Chunk 1 for item-1
       requests[2].flush({ successData: 'chunk2_ok' }); // Chunk 2 for item-2
-      
+
       expect(results).toBeDefined();
       expect(results.length).toBe(3);
 
@@ -398,266 +415,266 @@ describe(CostLibraryItemService.name, () => {
 
       expect(results[1].errorMessage).toBe(mockErrorMessage);
       expect(results[1].patches['item-1']).toEqual(updates['item-1']);
-      
+
       expect(results[2].errorMessage).toBeNull();
       expect(results[2].patches['item-2']).toEqual(updates['item-2']);
     });
-    
-    it('should correctly identify items in failed batches', () => {      
+
+    it('should correctly identify items in failed batches', () => {
       // Create specific updates to track
       const patches1 = createPatchWithReplaceOp('name', 'New Name 1');
       const patches2 = createPatchWithReplaceOp('price', 99.99);
-      
+
       const updates = {
         'item-1': patches1,
         'item-2': patches2
       };
-      
+
       let results: ItemsPatchChunk[] = [];
-      
+
       service.patchItems(updates).subscribe(chunks => {
         results = chunks;
       });
-      
+
       // Should have one PATCH request
       const req = httpTestingController.expectOne(patchItemsUri);
       expect(req.request.method).toEqual('PATCH');
-      
+
       const mockErrorMessage = 'Validation failed!';
       req.flush(
         mockErrorMessage,
-        { 
-          status: 400, 
+        {
+          status: 400,
           statusText: 'Bad Request'
         }
       );
-      
+
       // Verify failed items are identified
       expect(results.length).toBe(1);
       expect(results[0].errorMessage).toBe(mockErrorMessage);
       expect(Object.keys(results[0].patches)).toEqual(['item-1', 'item-2']);
-      
+
       // The original patches should be preserved in the result
       expect(results[0].patches).toEqual(updates);
     });
-    
+
     it('should respect concurrencyLimit when making requests', (done) => {
-        service.patchItemsMax = 1; // 7 items => 7 batches
-        service.concurrencyLimit = 3;     // Concurrency of 3
-        const totalItems = 7;
-        const updates = generateUpdates(totalItems);
-        let finalResults: ItemsPatchChunk[] | undefined;
-    
-        service.patchItems(updates).subscribe(res => {
-          finalResults = res;
-          expect(finalResults).toBeDefined();
-          if (!finalResults) { 
-            done.fail(); return; 
-          }
-          expect(finalResults.length).toBe(totalItems);
-          finalResults.forEach(r => expect(r.errorMessage).toBeNull()); // Expecting all to succeed for this flow
-          done();
-        });
-    
-        const allSentRequests: TestRequest[] = [];
-        let madeRequests = 0;
-            
-        // Phase 1: Expect initial concurrent requests
-        const req = httpTestingController.match(patchItemsUri);
-        allSentRequests.push(...req);
-        madeRequests += req.length;
-        
-        expect(madeRequests).toBe(service.concurrencyLimit)
-    
-        let flushedRequests = 0;
-        // Phase 2: As requests are flushed, new ones should be triggered
-        // This loop runs for items that will trigger a new request (totalItems - service.concurrencyLimit) times
-        for (let i = 0; i < totalItems - service.concurrencyLimit; i++) {
-          // Flush the oldest non-flushed request from the current concurrent set
-          expect(allSentRequests[flushedRequests]).toBeDefined();
-          allSentRequests[flushedRequests].flush({ success: `Response for original item ${flushedRequests}` });
-          flushedRequests++;
-    
-          // Expect one new request to be made
-          const nextReq = httpTestingController.expectOne(patchItemsUri);
-          allSentRequests.push(nextReq);
-          madeRequests++;
+      service.patchItemsMax = 1; // 7 items => 7 batches
+      service.concurrencyLimit = 3; // Concurrency of 3
+      const totalItems = 7;
+      const updates = generateUpdates(totalItems);
+      let finalResults: ItemsPatchChunk[] | undefined;
+
+      service.patchItems(updates).subscribe(res => {
+        finalResults = res;
+        expect(finalResults).toBeDefined();
+        if (!finalResults) {
+          done.fail(); return;
         }
-        expect(madeRequests).toBe(totalItems);
-    
-        // Phase 3: Flush any remaining requests (the last set of concurrent operations)
-        for (let i = flushedRequests; i < totalItems; i++) {
-          expect(allSentRequests[i]).toBeDefined();
-          allSentRequests[i].flush({ success: `Response for original item ${i}` });
-        }
-        // The `done()` in subscribe will confirm completion.
+        expect(finalResults.length).toBe(totalItems);
+        finalResults.forEach(r => expect(r.errorMessage).toBeNull()); // Expecting all to succeed for this flow
+        done();
       });
+
+      const allSentRequests: TestRequest[] = [];
+      let madeRequests = 0;
+
+      // Phase 1: Expect initial concurrent requests
+      const req = httpTestingController.match(patchItemsUri);
+      allSentRequests.push(...req);
+      madeRequests += req.length;
+
+      expect(madeRequests).toBe(service.concurrencyLimit)
+
+      let flushedRequests = 0;
+      // Phase 2: As requests are flushed, new ones should be triggered
+      // This loop runs for items that will trigger a new request (totalItems - service.concurrencyLimit) times
+      for (let i = 0; i < totalItems - service.concurrencyLimit; i++) {
+        // Flush the oldest non-flushed request from the current concurrent set
+        expect(allSentRequests[flushedRequests]).toBeDefined();
+        allSentRequests[flushedRequests].flush({ success: `Response for original item ${flushedRequests}` });
+        flushedRequests++;
+
+        // Expect one new request to be made
+        const nextReq = httpTestingController.expectOne(patchItemsUri);
+        allSentRequests.push(nextReq);
+        madeRequests++;
+      }
+      expect(madeRequests).toBe(totalItems);
+
+      // Phase 3: Flush any remaining requests (the last set of concurrent operations)
+      for (let i = flushedRequests; i < totalItems; i++) {
+        expect(allSentRequests[i]).toBeDefined();
+        allSentRequests[i].flush({ success: `Response for original item ${i}` });
+      }
+      // The `done()` in subscribe will confirm completion.
     });
+  });
 
   describe('getItemsByLibraryId', () => {
     const libraryId = 'library-123';
     const baseUri = `${config.costLibraryURI}/items/library/${libraryId}/`;
-    
+
     it('should return empty array when no items found', () => {
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-        // First request to get total count
+      // First request to get total count
       const req = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('GET');
-      
+
       // Return empty first page
       const emptyResponse = createMockPagingResponse([], 0);
       req.flush(emptyResponse);
-      
+
       expect(results).toEqual([]);
     });
-    
+
     it('should fetch all items in a single page when total items <= pageSize', () => {
       const mockItems = generateMockItems(15);
       const totalItems = mockItems.length;
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-        // First request to get total count (with small pageSize)
+      // First request to get total count (with small pageSize)
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       expect(initialReq.request.method).toEqual('GET');
       initialReq.flush(createMockPagingResponse(mockItems.slice(0, Math.min(10, mockItems.length)), totalItems));
-      
+
       // Second request to get all items with normal pageSize
       const fullPageReq = httpTestingController.expectOne(`${baseUri}?pageSize=500&pageNumber=1`);
       expect(fullPageReq.request.method).toEqual('GET');
       fullPageReq.flush(createMockPagingResponse(mockItems, totalItems));
-      
+
       expect(results).toEqual(mockItems);
     });
-    
+
     it('should fetch multiple pages when items exceed pageSize', () => {
       // Create 1200 items to get multiple pages
       const totalItems = 1200;
       const pageSize = 500;
       const totalPages = 3; // 1200 / 500 = 3 (ceiling)
-      
+
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-        // First request to get total count
+      // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10));
-      
+
       // Three page requests should follow with pageSize=500
       const pageRequests = [];
       for (let i = 1; i <= totalPages; i++) {
         const pageReq = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=${i}`);
         expect(pageReq.request.method).toEqual('GET');
         pageReq.flush(createMockPagingResponse(
-          generateMockItems(i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i}-`), 
-          totalItems, 
+          generateMockItems(i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i}-`),
+          totalItems,
           pageSize
         ));
         pageRequests.push(pageReq);
       }
-      
+
       // Verify that we processed the expected number of pages
       expect(pageRequests.length).toBe(totalPages);
-      
+
       // Verify we have the correct number of results
       expect(results).toBeDefined();
       expect(results.length).toBe(totalItems);
-      
+
       // Check for items from different pages to ensure we merged correctly
       expect(results.some(item => item.id.startsWith('page1-'))).toBe(true);
       expect(results.some(item => item.id.startsWith('page2-'))).toBe(true);
       expect(results.some(item => item.id.startsWith('page3-'))).toBe(true);
     });
-    
+
     it('should respect the concurrency limit when fetching multiple pages', (done) => {
       const totalItems = 1500; // 3 pages with pageSize 500
       const pageSize = 500;
       service.concurrencyLimit = 2; // Only allow 2 concurrent requests
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         expect(res.length).toBe(totalItems);
         done();
       });
-        // First request to get metadata
+      // First request to get metadata
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
-      
+
       // We should initially see concurrencyLimit (2) page requests
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
-        // No more requests should be pending yet (concurrencyLimit = 2)
+      // No more requests should be pending yet (concurrencyLimit = 2)
       httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
         fail('Page 3 request should not be made until earlier pages complete');
       });
-      
+
       // Flush the first page request
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-        // Now we should see the request for page 3
+      // Now we should see the request for page 3
       const page3Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=3`);
-      
+
       // Flush remaining requests
       page2Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page2-'), totalItems, pageSize));
       page3Req.flush(createMockPagingResponse(generateMockItems(totalItems - (2 * pageSize), 'page3-'), totalItems, pageSize));
-      
+
       // The done() in the subscribe callback will confirm completion
     });
-    
+
     it('should handle errors in page requests gracefully', () => {
       const totalItems = 1000; // 2 pages with pageSize 500
       const pageSize = 500;
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
+
       // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
-      
+
       // Page 1 request - successful
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-      
+
       // Page 2 request - error
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       page2Req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
-      
+
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
       expect(results.every(item => item.id.startsWith('page1-'))).toBe(true);
     });
-    
+
     it('should handle empty response for specific pages', () => {
       const totalItems = 1000; // 2 pages with pageSize 500
       const pageSize = 500;
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
+
       // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
-      
+
       // Page 1 request - successful
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-      
+
       // Page 2 request - success but with empty items array
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       page2Req.flush(createMockPagingResponse([], totalItems, pageSize));
-      
+
       // We should still get the items from page 1
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
@@ -668,11 +685,11 @@ describe(CostLibraryItemService.name, () => {
       const totalItems = 15;
       const pageSize = 500;
       let results: ItemDto[] = null;
-      
+
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
+
       // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
@@ -696,7 +713,7 @@ describe(CostLibraryItemService.name, () => {
       service.getItemsByLibraryId(libraryId).subscribe(res => {
         results = res;
       });
-      
+
       // First request to get total count
       const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
       initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
@@ -704,7 +721,7 @@ describe(CostLibraryItemService.name, () => {
       // Page 1 request - successful
       const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
       page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
-      
+
       // Page 2 request - success but with empty items array
       const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
       const mockPage2Response = createMockPagingResponse(generateMockItems(5), totalItems, 5);
@@ -717,4 +734,3 @@ describe(CostLibraryItemService.name, () => {
     });
   });
 });
-
