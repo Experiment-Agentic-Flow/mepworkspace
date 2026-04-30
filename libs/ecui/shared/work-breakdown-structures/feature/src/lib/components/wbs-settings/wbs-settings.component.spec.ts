@@ -39,7 +39,7 @@ describe('WbsSettingsComponent', () => {
   let fixture: ComponentFixture<WbsSettingsComponent>;
 
   beforeEach(async() => {
-     const costLibraryServiceStub = <any>{
+    const costLibraryServiceStub = <any>{
       checkWbsTypeIsInUseAndOnline(wbsId: any) {
         return of([]);
       }
@@ -56,7 +56,7 @@ describe('WbsSettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,

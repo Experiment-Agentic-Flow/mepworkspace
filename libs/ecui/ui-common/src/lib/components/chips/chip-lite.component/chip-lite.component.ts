@@ -4,14 +4,14 @@ import { Component, Input, ViewEncapsulation } from "@angular/core"
  * Light weight chip with only a label.
  */
 @Component({
-    selector: "chip-lite",
-    templateUrl: "./chip-lite.component.html",
-    styleUrls: [
-        "./chip-lite.component.css"
-    ],
-    encapsulation: ViewEncapsulation.None
+  selector: "chip-lite",
+  templateUrl: "./chip-lite.component.html",
+  styleUrls: [
+    "./chip-lite.component.css"
+  ],
+  encapsulation: ViewEncapsulation.None
 })
 export class ChipLiteComponent {
 
-    @Input() label: string;
+  @Input() label: string;
 }

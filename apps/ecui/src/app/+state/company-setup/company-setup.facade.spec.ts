@@ -27,13 +27,15 @@ describe('CompanySetupFacade', () => {
     companySetupFacade = TestBed.inject(CompanySetupFacade);
     store = TestBed.inject(MockStore);
   });
-  
+
   afterEach(() => {
     store.resetSelectors();
   });
 
-  it('should be created', () => {
-    expect(companySetupFacade).toBeTruthy();
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(companySetupFacade).toBeTruthy();
+    });
   });
 
   describe('selectShowSpinner$', () => {
@@ -43,10 +45,9 @@ describe('CompanySetupFacade', () => {
         CompanySetupSelectors.selectShowSpinner,
         true
       );
-      
+
       companySetupFacade.selectShowSpinner$.subscribe(value => {
         expect(value).toBe(true);
-  
       });
     });
   });

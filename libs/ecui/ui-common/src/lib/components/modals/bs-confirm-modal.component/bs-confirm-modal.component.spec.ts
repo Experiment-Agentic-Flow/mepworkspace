@@ -32,12 +32,12 @@ describe('BsConfirmModalComponent', () => {
         TextInputComponent,
         TextInputErrorComponent,
         PlusMinusTextInputComponent,
-        FormsModule, RouterTestingModule, 
+        FormsModule, RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule

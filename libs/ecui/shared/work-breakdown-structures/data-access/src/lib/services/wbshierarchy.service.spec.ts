@@ -10,7 +10,7 @@ import { WbsTypeClients } from '../models/dto/wbstype';
 
 const config: WorkBreakdownStructuresConfig = <any>{ wbsURI: 'https://dev-wbsTest' };
 
-describe(WbsHierarchyService.name, () => {
+describe('WbsHierarchyService', () => {
   const wbshier = (
     id: string,
     code: string = '',
@@ -67,7 +67,7 @@ describe(WbsHierarchyService.name, () => {
   });
 
   describe('batchAddHierarchies', () => {
-    it('should batchaddhierarchies', () => {
+    it('should post batch hierarchies when batchAddHierarchies is called', () => {
       const service: WbsHierarchyService = TestBed.inject(WbsHierarchyService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -90,7 +90,11 @@ describe(WbsHierarchyService.name, () => {
 
 // Helper class to provide consistent service stub/mock across unit tests
 export class WbsHierarchyServiceStub {
-  static provide() { return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() } }
+  static provide() {
+    return { provide: WbsHierarchyService, useFactory: () => new WbsHierarchyServiceStub() }
+  }
 
-  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) { return of(wbsHierarchyDtos) }
+  batchAddHierarchies(wbsHierarchyDtos: WbsHierarchyDto[]) {
+    return of(wbsHierarchyDtos)
+  }
 }

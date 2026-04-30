@@ -21,7 +21,7 @@ describe('CompanySetupService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
+  it('should be created', () => { // COVERAGE_ONLY
     expect(service).toBeTruthy();
   });
 
@@ -31,7 +31,7 @@ describe('CompanySetupService', () => {
 
     it('should make a POST request to the correct endpoint', () => {
       service.importCostLibraryCompanyDataAndCheckStatus().subscribe();
-      
+
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({});
@@ -41,7 +41,7 @@ describe('CompanySetupService', () => {
     it('should handle HTTP errors', () => {
       const errorMessage = 'Error importing company data';
       const errorStatus = 500;
-      
+
       service.importCostLibraryCompanyDataAndCheckStatus().subscribe({
         next: () => fail('Expected an error, not a successful response'),
         error: (error: HttpErrorResponse) => {
@@ -50,7 +50,7 @@ describe('CompanySetupService', () => {
           expect(error.error).toBe(errorMessage);
         }
       });
-      
+
       const req = httpMock.expectOne(expectedUrl);
       req.flush(errorMessage, {
         status: errorStatus,
@@ -59,13 +59,13 @@ describe('CompanySetupService', () => {
     });
   });
 
-   describe('importUnitsCompanyDataAndCheckStatus', () => {
+  describe('importUnitsCompanyDataAndCheckStatus', () => {
     const mockResponse = 'In progress';
     const expectedUrl = `${environment.unitURI}/companysetup`;
 
     it('should make a POST request to the correct endpoint', () => {
       service.importUnitsCompanyDataAndCheckStatus().subscribe();
-      
+
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({});
@@ -75,7 +75,7 @@ describe('CompanySetupService', () => {
     it('should handle HTTP errors', () => {
       const errorMessage = 'Error importing company data';
       const errorStatus = 500;
-      
+
       service.importUnitsCompanyDataAndCheckStatus().subscribe({
         next: () => fail('Expected an error, not a successful response'),
         error: (error: HttpErrorResponse) => {
@@ -84,7 +84,7 @@ describe('CompanySetupService', () => {
           expect(error.error).toBe(errorMessage);
         }
       });
-      
+
       const req = httpMock.expectOne(expectedUrl);
       req.flush(errorMessage, {
         status: errorStatus,

@@ -161,6 +161,36 @@ describe('AssemblyTakeoffReducer ', () => {
       });
     });
 
+    it('should set specializedAssemblyDescription when assembly category is Specialized', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+            assemblyCategory: AssemblyCategory.Specialized,
+            description: 'Specialized description',
+          } as Assembly,
+        })
+      );
+      expect(result.specializedAssemblyDescription).toBe('Specialized description');
+    });
+
+    it('should set specializedAssemblyDescription to undefined when assembly category is not Specialized', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+            assemblyCategory: AssemblyCategory.Assembly,
+            description: 'Some description',
+          } as Assembly,
+        })
+      );
+      expect(result.specializedAssemblyDescription).toBeUndefined();
+    });
+
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {
       const items = <any>[{}];
 

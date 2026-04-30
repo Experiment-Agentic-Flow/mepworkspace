@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
@@ -26,7 +27,7 @@ interface ShopStructureWorkshopItem {
 @Component({
   selector: 'fabui-shop-structure',
   standalone: true,
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, SlicePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './shop-structure.component.html',
   styleUrl: './shop-structure.component.scss',

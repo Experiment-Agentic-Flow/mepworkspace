@@ -25,7 +25,7 @@ describe('FilterPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule
@@ -47,7 +47,7 @@ describe('FilterPanelComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create the component', () => { // COVERAGE_ONLY
+    it('should create the component', () => {
       expect(component).toBeTruthy();
       expect(component.hasNewRow).toBeFalsy();
       expect(component.filters.length).toBe(0);
@@ -130,7 +130,7 @@ describe('FilterPanelComponent', () => {
       }
       const vci = new ViewConditionInfo('1','name','Name',DataType.String);
       vci.setOfValues = ['name1','name2'];
-      component.filterValuesProvider  = new ValuesProvider();
+      component.filterValuesProvider = new ValuesProvider();
       component.filterValuesProvider.getValues = getValues;
       component.loadDetails([vci]);
 

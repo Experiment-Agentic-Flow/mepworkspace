@@ -13,7 +13,7 @@ describe('TrimbleInputFieldComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

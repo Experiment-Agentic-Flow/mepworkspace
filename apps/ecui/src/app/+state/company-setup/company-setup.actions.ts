@@ -4,6 +4,6 @@ export const importInProgress = createAction('[Company Setup] Import In Progress
 export const importCompleted = createAction('[Company Setup] Import Completed');
 export const costLibraryImportCompleted = createAction('[Company Setup] Cost Library Import Completed');
 export const unitsImportCompleted = createAction('[Company Setup] Units Import Completed');
-export const pollImportStatus = createAction('[Company Setup] Poll Import Status'); 
+export const pollImportStatus = createAction('[Company Setup] Poll Import Status');
 export const pollCostLibraryStatus = createAction('[Company Setup] Poll Import Status Cost Library');
 export const pollUnitsStatus = createAction('[Company Setup] Poll Import Status Units');

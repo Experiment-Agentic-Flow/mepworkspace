@@ -13,13 +13,13 @@ describe('ChipLiteDeleteComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ChipLiteDeleteComponent, 
-        FormsModule, RouterTestingModule, 
+      imports: [ChipLiteDeleteComponent,
+        FormsModule, RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -46,24 +46,24 @@ describe('ChipLiteDeleteComponent', () => {
 
   describe('onKeyUp', () => {
     it('should emit delete event when Enter key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit'); 
-      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,); 
-      fixture.detectChanges(); 
-      expect(spy).toHaveBeenCalled(); 
+      const spy = jest.spyOn(component.delete, 'emit');
+      component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
     });
 
     it('should emit delete event when Space key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit'); 
-      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,); 
-      fixture.detectChanges(); 
+      const spy = jest.spyOn(component.delete, 'emit');
+      component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,);
+      fixture.detectChanges();
       expect(spy).toHaveBeenCalled();
     });
 
     it('should not emit delete event when a non-activation key is pressed', () => {
-      const spy = jest.spyOn(component.delete, 'emit'); 
-      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,); 
-      fixture.detectChanges(); 
-      expect(spy).not.toHaveBeenCalled(); 
+      const spy = jest.spyOn(component.delete, 'emit');
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,);
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 

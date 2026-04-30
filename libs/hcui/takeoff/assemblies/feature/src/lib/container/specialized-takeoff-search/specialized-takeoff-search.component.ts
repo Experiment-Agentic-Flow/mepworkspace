@@ -1,4 +1,4 @@
-import { Component, inject, Signal } from '@angular/core';
+import { Component, inject, input, model, Signal } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { map, take } from 'rxjs';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -14,12 +14,16 @@ import { SpecializedTakeoffPanelComponent } from '../../components/specialized-t
   templateUrl: './specialized-takeoff-search.component.html',
   styleUrls: ['./specialized-takeoff-search.component.scss'],
   standalone: true,
+  host: {
+    '[class.overlay-parent]': 'panelCoversParent() && isTakeoffPanelVisible()',
+  },
 })
 export class SpecializedTakeoffSearchComponent {
   searchProviderConfigs: Signal<ContentSearchProviderConfig[]>;
   private workbenchAssembliesApi = inject(WorkbenchAssembliesApi);
   private assemblyFacade = inject(AssemblyFacade);
-  isTakeoffPanelVisible = false;
+  panelCoversParent = input(false);
+  isTakeoffPanelVisible = model(false);
 
   constructor() {
     this.searchProviderConfigs = toSignal(
@@ -38,6 +42,6 @@ export class SpecializedTakeoffSearchComponent {
       AssemblyCategory.Specialized,
       e.filterId
     );
-    this.isTakeoffPanelVisible = true;
+   this.isTakeoffPanelVisible.set(true);
   }
 }

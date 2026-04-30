@@ -11,7 +11,7 @@ export class SpreadsheetClipboard {
   public columnEntries: SpreadsheetClipboardColumn[];
   private _clipboardRawTextEntry: string = "";
   public viewRecParent: ViewRecParent;
-  public typeIdOfData: string; 
+  public typeIdOfData: string;
   public changing = false;
   public clipboardAsText: string;
   public isRowCut = false; // this records whether the data on the clipboard was cut rather than copied.  This can be used for dealing with guids on paste
@@ -25,7 +25,7 @@ export class SpreadsheetClipboard {
     this.browserClipboard = new BrowserClipboard();
 
     window.addEventListener("focus", () => this.appGotFocus());
-    
+
     if (document.hasFocus()) { // Only read from clipboard if document is focused to avoid NotAllowedError
       // when we first create the TWINE clipboard, let's go right out and see if there is anything on the Browser clipboard
       this.readFromBrowserClipboard();
@@ -52,7 +52,7 @@ export class SpreadsheetClipboard {
     this.rowEntries = undefined;
     this.cellEntries = undefined;
     this.columnEntries = undefined;
-    this._clipboardRawTextEntry = "";  
+    this._clipboardRawTextEntry = "";
   }
 
   public getRows(): SpreadsheetClipboardRow[] {
@@ -62,7 +62,7 @@ export class SpreadsheetClipboard {
   public getCells(): SpreadsheetClipboardCell[] {
     return this.containsCellData ? this.cellEntries : [];
   }
- 
+
   public getColumns(): SpreadsheetClipboardColumn[] {
     return this.containsColumnData ? this.columnEntries : [];
   }
@@ -85,8 +85,9 @@ export class SpreadsheetClipboard {
       const cellEntries = [...this.cellEntries];
       cellEntries.sort((c1, c2) => {
         let cmp = c1.rowIndex - c2.rowIndex;
-        if (cmp === 0)
+        if (cmp === 0) {
           cmp = c1.columnIndex - c2.columnIndex;
+        }
         return cmp;
       });
 
@@ -101,17 +102,18 @@ export class SpreadsheetClipboard {
 
         for (let colIndex = minColIndex; colIndex <= maxColIndex; ++colIndex) {
           let cell = cellEntries.find(c => c.columnIndex == colIndex && c.rowIndex == rowIndex);
-          if ( ! cell)
+          if ( ! cell) {
             cellText.push("");
-          else {
+          } else {
             cellText.push(cell.textValue);
             cellCount++;
           }
         }
 
-        if (cellCount)
+        if (cellCount) {
           this.clipboardAsText += cellText.join("\t") + "\n";
-      } 
+        }
+      }
     } else if (this.containsRowData) {
 
       // ensure sorted
@@ -125,8 +127,9 @@ export class SpreadsheetClipboard {
 
       for (let rowIndex = minRowIndex; rowIndex <= maxRowIndex; ++rowIndex) {
         let row = this.rowEntries.find(c => c.rowIndex == rowIndex);
-        if (row)
+        if (row) {
           this.clipboardAsText += row.textValue + "\n";
+        }
       }
     }
 
@@ -135,8 +138,9 @@ export class SpreadsheetClipboard {
 
 
   public addRow(row: SpreadsheetClipboardRow) {
-    if (this.containsCellData || this.containsColumnData || this.containsRawText)
+    if (this.containsCellData || this.containsColumnData || this.containsRawText) {
       this.clear();
+    }
 
     if (this.isEmpty) {
       this.rowEntries = [];
@@ -146,8 +150,9 @@ export class SpreadsheetClipboard {
   }
 
   public addCell(cell: SpreadsheetClipboardCell) {
-    if (this.containsRowData || this.containsColumnData || this.containsRawText)
+    if (this.containsRowData || this.containsColumnData || this.containsRawText) {
       this.clear();
+    }
 
     if (this.isEmpty) {
       this.cellEntries = [];
@@ -155,10 +160,11 @@ export class SpreadsheetClipboard {
 
     this.cellEntries.push(cell);
   }
- 
+
   public addColumn(column: SpreadsheetClipboardColumn) {
-    if (this.containsRowData || this.containsColumnData || this.containsRawText)
+    if (this.containsRowData || this.containsColumnData || this.containsRawText) {
       this.clear();
+    }
 
     if (this.isEmpty) {
       this.columnEntries = [];
@@ -204,7 +210,7 @@ export class SpreadsheetClipboard {
     entry.columnInfo = columnInfo;
     entry.columnIndex = columnIndex;
 
-    entry.textValue = textValue;    
+    entry.textValue = textValue;
 
     return entry;
   }
@@ -213,16 +219,17 @@ export class SpreadsheetClipboard {
     const entry = new SpreadsheetClipboardCell(rowIndex, columnIndex);
     entry.fieldName = fieldName;
     entry.dataType = dataType;
-    entry.value =  value;
+    entry.value = value;
     entry.objectValue = undefined;
     entry.textValue = textValue;
-    if (entry.value == undefined)
+    if (entry.value == undefined) {
       entry.value = DataTypeUtils.defaultValueFromDataType(dataType);
-      
+    }
+
     return entry;
   }
 
-  public convertEntityToString(entityObject: object): string{
+  public convertEntityToString(entityObject: object): string {
     // this could be differnt, but it is a reasonable default.  But adding row objects also allows you to specify its own string
     const rowsInStringForm = JSON.stringify(entityObject);
     return rowsInStringForm;
@@ -236,26 +243,26 @@ export class SpreadsheetClipboard {
       return;
     }
 
-    this.browserClipboard.writeText(this.clipboardAsText).then(() => { 
-      // the browser clipboard API does funny things to CR and LF, so read back data and 
+    this.browserClipboard.writeText(this.clipboardAsText).then(() => {
+      // the browser clipboard API does funny things to CR and LF, so read back data and
       // get what is actually stored on the clipboard
       this.browserClipboard.readText().then((data) => {
         if (data) {
           this.clipboardAsText = data;
         }
       }).catch(e => {
-        console.error(e); 
+        console.error(e);
       });
     }).catch(e => {
-      console.error(e); 
+      console.error(e);
     });
   }
 
-  public readFromBrowserClipboard() {    
+  public readFromBrowserClipboard() {
     if (!this.browserClipboard.canReadText()) {
       return;
     }
-    
+
     this.browserClipboard.readText().then((data) => {
       if (data) {
         if (this.clipboardAsText != data) {
@@ -263,7 +270,7 @@ export class SpreadsheetClipboard {
           this.clipboardAsText = data;
         }
       }
-    }).catch((e) => { 
+    }).catch((e) => {
       // Uncomment when you need it
       console.log(e);
     });
@@ -278,19 +285,19 @@ export class SpreadsheetClipboardCell {
   dataType: DataType;
 
   // For cases where we are displaying data that does not actually match the underlying data, a COPY can store different displayed data and actual data.
-  // For example, if we are displaying a string representation of a number (some sort of enum, for example, then) we can place the string 
-  // into `displayValue` and the number into `actualValue`.  When we paste, we can decide what is the appropriate thing to paste based on the 
+  // For example, if we are displaying a string representation of a number (some sort of enum, for example, then) we can place the string
+  // into `displayValue` and the number into `actualValue`.  When we paste, we can decide what is the appropriate thing to paste based on the
   // destination.  Most of the time these values will be the same.
   //displayValue: string | number | boolean | Date;
   //actualValue: string | number | boolean | Date;
   // Doing simple version for now
   value: string | number | boolean | Date | object;
-  
+
   // For simple cells, `objectValue` will be unassigned.  For things like wbs columns, we want to be able to copy complex state - for example,
   // the full parentage of the cell.  So if the user copies a uniformat 3 code, and pastes it onto another uniformat 3
   // cell, we want to assign that source item's uniformat 3 (and 2 and 1) to the destination item.  We are not just copying
   // string data.
-  objectValue: object; 
+  objectValue: object;
 
   // this is for placing data on the OS clipboard as text
   textValue: string;
@@ -298,7 +305,7 @@ export class SpreadsheetClipboardCell {
   constructor(rowIndex : number, columnIndex : number) {
     this.rowIndex = rowIndex;
     this.columnIndex = columnIndex;
-  }  
+  }
 }
 
 export class SpreadsheetClipboardRow {
@@ -309,57 +316,58 @@ export class SpreadsheetClipboardRow {
 
 // maybe someday support copying a set of grid columns
 export class SpreadsheetClipboardColumn {
-    columnIndex: number;
-    columnInfo: ColumnInfo;
-    textValue: string;
+  columnIndex: number;
+  columnInfo: ColumnInfo;
+  textValue: string;
 }
 
 
 // navigator.clipboard.readText isn't found on FireFox IF users don't set dom.events.testing.asyncClipboard to true.
 // See https://stackoverflow.com/questions/67440036/navigator-clipboard-readtext-is-not-working-in-js
 
-export class BrowserClipboard { 
-    private errorUnsupported = "Not supported by this browser"; // this does not need to be translated
-    // NOTE:
-    // We have to make the calls to the clipboard in this strange way:
-    //    navigator.clipboard["readText"](); 
-    // to avoid various problems with browsers that don't support all clipboard methods
-    private readonly hasClipboard: boolean;
+export class BrowserClipboard {
+  private errorUnsupported = "Not supported by this browser"; // this does not need to be translated
+  // NOTE:
+  // We have to make the calls to the clipboard in this strange way:
+  //    navigator.clipboard["readText"]();
+  // to avoid various problems with browsers that don't support all clipboard methods
+  private readonly hasClipboard: boolean;
 
-    constructor() {
-      this.hasClipboard = !!navigator.clipboard;
+  constructor() {
+    this.hasClipboard = !!navigator.clipboard;
+  }
+
+  private canDo(propName: string): boolean {
+    // Check if document has focus before attempting to read clipboard
+    if (!document.hasFocus()) {
+      return false;
     }
 
-    private canDo(propName: string): boolean {
-      // Check if document has focus before attempting to read clipboard
-      if (!document.hasFocus()) {
-          return false;
-      }
+    return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function";
+  }
 
-      return this.hasClipboard && typeof (navigator.clipboard[propName]) === "function"; 
-    }
+  public canReadText(): boolean {
+    return this.canDo('readText');
+  }
 
-    public canReadText(): boolean { 
-        return this.canDo('readText');
-    }
-    
-    public canWriteText(): boolean { 
-        return this.canDo('writeText');
-    }
-    
-    readText(): Promise<string> {
-        if (!this.canReadText()) {
-            return Promise.reject(new Error(this.errorUnsupported));
-        }
-    
-        return navigator.clipboard["readText"]();
+  public canWriteText(): boolean {
+    return this.canDo('writeText');
+  }
+
+  readText(): Promise<string> {
+    if (!this.canReadText()) {
+      return Promise.reject(new Error(this.errorUnsupported));
     }
 
-    writeText(data: string): Promise<void> {;
-        if (!this.canWriteText()) {
-            return Promise.reject(new Error(this.errorUnsupported));
-        }
+    return navigator.clipboard["readText"]();
+  }
 
-        return navigator.clipboard["writeText"](data);
+  writeText(data: string): Promise<void> {
+    ;
+    if (!this.canWriteText()) {
+      return Promise.reject(new Error(this.errorUnsupported));
     }
+
+    return navigator.clipboard["writeText"](data);
+  }
 }

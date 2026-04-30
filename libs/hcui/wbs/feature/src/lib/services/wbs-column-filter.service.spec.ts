@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { signal, WritableSignal } from '@angular/core';
-import { Subject } from 'rxjs';
 import ArrayStore from 'devextreme/data/array_store';
 import { WbsColumnFilterService } from './wbs-column-filter.service';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -13,7 +12,7 @@ describe('WbsColumnFilterService', () => {
   let subject: WbsColumnFilterService;
   let mockHcuiWbsApi: Partial<HcuiWbsApi>;
   let mockTranslocoService: Partial<TranslocoService>;
-  let createNodeSuccessSubject: Subject<void>;
+  let wbsNodesListSignal: WritableSignal<WbsNode[]>;
 
   const mockWbsNodes: WbsNodeExtended[] = [
     {
@@ -58,16 +57,10 @@ describe('WbsColumnFilterService', () => {
   ];
 
   beforeEach(() => {
-    createNodeSuccessSubject = new Subject<void>();
-
-    // Create signal-based mocks
-    const wbsNodesListSignal: WritableSignal<WbsNode[]> = signal(mockWbsNodes);
-    const lastCreatedNodeSignal: WritableSignal<WbsNode | null> = signal(null);
+    wbsNodesListSignal = signal(mockWbsNodes);
 
     mockHcuiWbsApi = MockService(HcuiWbsApi, {
-      createNodeSuccess$: createNodeSuccessSubject.asObservable(),
       wbsNodesList: wbsNodesListSignal,
-      lastCreatedNode: lastCreatedNodeSignal,
     });
 
     TestBed.configureTestingModule({
@@ -86,9 +79,9 @@ describe('WbsColumnFilterService', () => {
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
-            scope: featureScopeName
+            scope: featureScopeName,
           },
-          multi: true
+          multi: true,
         },
       ],
     });
@@ -97,10 +90,6 @@ describe('WbsColumnFilterService', () => {
     jest.spyOn(mockTranslocoService, 'translate');
 
     subject = TestBed.inject(WbsColumnFilterService);
-  });
-
-  afterEach(() => {
-    createNodeSuccessSubject.complete();
   });
 
   describe('initialization', () => {
@@ -165,17 +154,14 @@ describe('WbsColumnFilterService', () => {
     });
   });
 
-  describe('createNodeSuccess$', () => {
-    it('should refresh store when new node is created', (done) => {
+  describe('wbsNodesList signal changes', () => {
+    it('should refresh store when a new node is added to the signal', async () => {
       const initialConfig = subject.getWbsNodeLookup('tree1');
       const initialStore = initialConfig.dataSource;
-
-      // Spy on store methods
       jest.spyOn(initialStore, 'clear');
       jest.spyOn(initialStore, 'insert');
 
-      // Update mock to return a new node
-      const newNode: WbsNodeExtended = {
+      const newNode = {
         id: 'node4',
         nodeName: 'Node 4',
         treeId: 'tree1',
@@ -189,74 +175,54 @@ describe('WbsColumnFilterService', () => {
         isSelected: false,
       } as WbsNodeExtended;
 
-      (mockHcuiWbsApi.lastCreatedNode as WritableSignal<WbsNode | null>).set(newNode);
-      (mockHcuiWbsApi.wbsNodesList as WritableSignal<WbsNode[]>).set([...mockWbsNodes, newNode]);
+      wbsNodesListSignal.set([...mockWbsNodes, newNode]);
+      TestBed.flushEffects();
 
-      // Trigger the event
-      createNodeSuccessSubject.next();
+      expect(initialStore.clear).toHaveBeenCalled();
+      expect(initialStore.insert).toHaveBeenCalled();
 
-      // Allow async operations to complete
-      //setTimeout(() => {
-        expect(initialStore.clear).toHaveBeenCalled();
-        expect(initialStore.insert).toHaveBeenCalled();
-
-        // Verify new node is in the store
-        initialStore.load().then((data) => {
-          const nodeNames = data.filter((item: any) => item.nodeKey !== -1).map((item: any) => item.nodeValue);
-
-          expect(nodeNames).toContain('Node 4');
-          done();
-        });
-      //}, 100);
+      const data = await initialStore.load();
+      const nodeNames = data.filter((item: any) => item.nodeKey !== -1).map((item: any) => item.nodeValue);
+      expect(nodeNames).toContain('Node 4');
     });
 
-    it('should not refresh store when lastCreatedNode returns null', () => {
+    it('should refresh store when a node is removed from the signal', async () => {
       const initialConfig = subject.getWbsNodeLookup('tree1');
       const initialStore = initialConfig.dataSource;
-
       jest.spyOn(initialStore, 'clear');
 
-      (mockHcuiWbsApi.lastCreatedNode as WritableSignal<WbsNode | null>).set(null);
+      const updatedNodes = mockWbsNodes.filter((n) => n.id !== mockWbsNodes[1].id);
+      wbsNodesListSignal.set(updatedNodes);
+      TestBed.flushEffects();
 
-      // Trigger the event
-      createNodeSuccessSubject.next();
+      expect(initialStore.clear).toHaveBeenCalled();
 
-      // Should not update the store
-      expect(initialStore.clear).not.toHaveBeenCalled();
+      const data = await initialStore.load();
+      const nodeNames = data.filter((item: any) => item.nodeKey !== -1).map((item: any) => item.nodeValue);
+      expect(nodeNames).not.toContain(mockWbsNodes[1].nodeName);
+      expect(nodeNames).toContain(mockWbsNodes[0].nodeName);
+      expect(nodeNames).not.toContain(mockWbsNodes[2].nodeName); // node3 is from tree2, not in tree1 store
     });
 
-    it('should only refresh the store for the affected treeId', (done) => {
+    it('should refresh all cached stores when signal changes', () => {
       const config1 = subject.getWbsNodeLookup('tree1');
       const config2 = subject.getWbsNodeLookup('tree2');
+      jest.spyOn(config1.dataSource, 'clear');
+      jest.spyOn(config2.dataSource, 'clear');
 
-      const store1 = config1.dataSource;
-      const store2 = config2.dataSource;
+      wbsNodesListSignal.set([...mockWbsNodes]);
+      TestBed.flushEffects();
 
-      jest.spyOn(store1, 'clear');
-      jest.spyOn(store2, 'clear');
+      expect(config1.dataSource.clear).toHaveBeenCalled();
+      expect(config2.dataSource.clear).toHaveBeenCalled();
+    });
 
-      // Create a new node for tree1
-      const newNode: WbsNodeExtended = {
-        id: 'node5',
-        nodeName: 'Node 5',
-        treeId: 'tree1',
-        forestId: 'forest1',
-        parentId: null,
-        path: '/Node 5',
-        level: 0,
-        hasChildren: false,
-        treeName: 'Tree 1',
-        color: '#000000',
-        isSelected: false,
-      } as WbsNodeExtended;
-
-      (mockHcuiWbsApi.lastCreatedNode as WritableSignal<WbsNode | null>).set(newNode);
-
-      // Trigger the event
-      createNodeSuccessSubject.next();
-      expect(store1.clear).toHaveBeenCalled();
-      expect(store2.clear).not.toHaveBeenCalled();
-      done();
+    it('should not throw when no stores have been cached yet', () => {
+      // effect fires on first run before any getWbsNodeLookup call — map is empty, no-op
+      expect(() => {
+        wbsNodesListSignal.set([...mockWbsNodes]);
+        TestBed.flushEffects();
+      }).not.toThrow();
     });
   });
 

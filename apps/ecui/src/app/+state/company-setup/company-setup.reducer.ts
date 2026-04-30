@@ -15,7 +15,7 @@ export interface CompanySetupState {
 export const initialCompanySetupState: CompanySetupState = {
   costLibraryImportStatus: ImportStatus.NONE,
   unitsImportStatus: ImportStatus.NONE,
-  importCompleted: false, 
+  importCompleted: false,
   showSpinner: false
 };
 

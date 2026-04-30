@@ -18,7 +18,9 @@ describe('AddEstimateTakeoffItem', () => {
   function testGetProps(item: AddEstimateTakeoffItem, isItem: boolean) {
     expect(item.id).toBeDefined();
     expect(item.code).toBeDefined();
-    if (isItem) expect(item.costItemsByCode).toBeDefined();
+    if (isItem) {
+      expect(item.costItemsByCode).toBeDefined();
+    }
     expect(item.description).toBeDefined();
     expect(item.unit).toBeDefined();
     expect(item.workBreakDownIds).toBeDefined();
@@ -78,7 +80,7 @@ describe('AddEstimateTakeoffItem', () => {
       //MEPTW-2914 bug- the assembly member item in estimate should contain updated description
       expect(estItem.childItems[0].description).toEqual(assemblyMember.description);
 
-      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));    
+      addEstimateTakeoffItem.loadFromBrowserListItem(BrowserListItem.createFromAssemblyDto(undefined, ""));
       expect(addEstimateTakeoffItem.id).toEqual('');
       expect(addEstimateTakeoffItem.code).toEqual('');
       expect(addEstimateTakeoffItem.unit).toEqual('');
@@ -226,7 +228,7 @@ describe('AddEstimateTakeoffItem', () => {
       expect(bli.unit).toBeFalsy();
       expect(bli.code).toBe("");
       expect(bli.unit).toBeFalsy();
-      expect(bli.partNumber).toBeFalsy();    
+      expect(bli.partNumber).toBeFalsy();
       bli.workBreakDownIds = { CSI: "1"};
       expect((Object.keys(bli.workBreakDownIds)).length).toBe(0);
 

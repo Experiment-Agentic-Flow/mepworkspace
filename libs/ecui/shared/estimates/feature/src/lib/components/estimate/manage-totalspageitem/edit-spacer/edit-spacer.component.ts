@@ -11,7 +11,7 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   styleUrls: ['./edit-spacer.component.scss'],
   standalone: false
 })
-  export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked {
+export class EditSpacerComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() id: string;
   @Input() focusByFieldName = "";
 
@@ -22,9 +22,11 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
       this.tpiUndoHelper.totalsPageItem = value.totalsPageItem;
     }
   }
-  get spacer() { return this._spacer; }
+  get spacer() {
+    return this._spacer;
+  }
   private _spacer: TotalsPageEditItem = new TotalsPageEditItem();
-  
+
   @Input() set undoRedoStack(value: UndoRedoStack) {
     this.tpiUndoHelper.undoRedoStack = value;
   }
@@ -54,12 +56,13 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
     let focusByFieldName: string;
 
     keys.forEach(key => {
-      if (key === FieldPath.nameof<EditSpacerComponent>("focusByFieldName"))
-        focusByFieldName = changes[key].currentValue;      
+      if (key === FieldPath.nameof<EditSpacerComponent>("focusByFieldName")) {
+        focusByFieldName = changes[key].currentValue;
+      }
     });
 
     if (focusByFieldName) {
-        this.focusByFieldName = focusByFieldName;
+      this.focusByFieldName = focusByFieldName;
     }
 
     if (this.focusByFieldName) {
@@ -74,7 +77,7 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
 
   fieldNameToElementId(fieldName: string): string {
     let elementId = "";
-    switch (fieldName)  {
+    switch (fieldName) {
       case TotalsPageItem.nameof("name"):
         elementId = "spacerName";
         break;
@@ -85,9 +88,10 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
 
   setFocusToFieldByFieldName(fieldName: string) {
     const elementId = this.fieldNameToElementId(fieldName)
-    if (elementId)
-        this.focusHelper.requestFocusAndSelectOnId(elementId);
-  
+    if (elementId) {
+      this.focusHelper.requestFocusAndSelectOnId(elementId);
+    }
+
     //this.valueLogic.setInitialValue('');
   }
 
@@ -96,7 +100,7 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   }
 
   ngOnInit() {
-      this.spacerNameLogic.validatorKey = () => this.validateSpacerNameKey();
+    this.spacerNameLogic.validatorKey = () => this.validateSpacerNameKey();
   }
 
   ngOnDestroy() {
@@ -107,8 +111,9 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
     const oldValue = this._spacer[fieldName];
     this._spacer[fieldName] = newValue;
 
-    if (oldValue !== newValue) 
+    if (oldValue !== newValue) {
       this.fieldChanged.emit({ id: this._spacer.totalsPageItem.id, fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+    }
   }
 
   public translateFromKey(key: string): string {
@@ -126,8 +131,9 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
   }
 
   onNameChange() {
-    if (this.checkNameForError(this.spacerNameLogic))
+    if (this.checkNameForError(this.spacerNameLogic)) {
       this.onChange(FieldPath.nameof<TotalsPageItem>('name'), this.spacerNameLogic.value);
+    }
   }
 
   get toolTipSpacerName() {

@@ -34,7 +34,7 @@ export class FieldListDropdownComponent implements OnInit {
   @Input() id: string;
   @Input() disabledMembers: string[];
   @Input() displayCategories: DisplayCategory[];
-  
+
   // Optional
   @Input() placeholder: string;
   @Input() inheritBackground = false;
@@ -99,11 +99,11 @@ export class FieldListDropdownComponent implements OnInit {
         const element = event.target as HTMLElement;
         const elements = $(this.fieldContainer.fieldContainer.nativeElement).find('.field-row');
         if (elements && elements.length > 0) {
-           let index = elements.index(element);
-           index++;
-           if (index === 0) {
-              elements[index].focus();
-           }
+          let index = elements.index(element);
+          index++;
+          if (index === 0) {
+            elements[index].focus();
+          }
         }
         this.focused = false;
       }
@@ -119,7 +119,9 @@ export class FieldListDropdownComponent implements OnInit {
       }
     } else if (event.key >= "0" || event.key <= "z") {
       const dropdown = document.getElementById(this.id + 'List');
-      if (dropdown && !dropdown.classList.contains('show')) dropdown.classList.add('show');
+      if (dropdown && !dropdown.classList.contains('show')) {
+        dropdown.classList.add('show');
+      }
     }
   }
 
@@ -144,7 +146,7 @@ export class FieldListDropdownComponent implements OnInit {
 
   onSearchedCount(value: number) {
     // Set error if applicable
-    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0? 'noMatchesFound' : '';
+    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? 'noMatchesFound' : '';
   }
 
   onFocus() {
