@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect } from '@angular/core';
+import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
+  CableFacade,
   Cpc,
   CpcOptions,
   GenericCpcConductor,
@@ -50,7 +51,9 @@ defineCustomElements();
     BulkEditMetallicConduitCpcComponent,
     BulkEditMetallicTrunkingCpcComponent,
     BulkEditEarthCpcComponent,
-     OverrideButtonsComponent, MatSelectModule, NumberWithUnitsPipe
+    OverrideButtonsComponent,
+    MatSelectModule,
+    NumberWithUnitsPipe,
   ],
 
   templateUrl: './cpc.html',
@@ -68,37 +71,35 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   cpcOpts: CpcOptions | null | undefined;
 
   private bulkEditFacade = inject(BulkEditFacade);
+  private cableFacade = inject(CableFacade);
 
   showPopup = false;
   value: string;
-  isSepAndIntChecked: boolean = false;
-  areNoneCheckedVar: boolean = false;
+  isSepAndIntChecked = signal(false);
+  areNoneCheckedVar = signal(false);
+
+  isSaveDisabledSignal = computed(() => this.isSepAndIntChecked() || this.areNoneCheckedVar());
 
   constructor() {}
 
   ngOnInit(): void {
     this.showPopup = true;
     this.value = this.cpcIp ? JSON.stringify(this.cpcIp()) : '';
-    this.cpc = { ...this.cpcIp() };
-
-    // let cableId = this.selectedCableId();
-    // const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
-    // this.cpcOpts = options?.options.cpc;
-    // console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
-
+    this.cpc = structuredClone(this.cpcIp());
   }
 
   private readonly cpcOptsEffect = effect(() => {
     let cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
-    this.cpcOpts = options?.options.cpc;
-    //console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
+    this.cpcOpts = options?.options?.cpc;
+
   });
 
   ngOnDestroy(): void {}
 
   onSave(): void {
     this.showPopup = false;
+    this.cellInfoIp().setValue(this.cpc); // This causes the RowUpdating event to fire in the grid.
   }
 
   onCancel(): void {
@@ -109,7 +110,7 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
     let cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
 
-    if(options) {
+    if (options) {
       this.cpcOpts = options.options.cpc;
     } else {
       this.bulkEditFacade.getRowOptionsForCable(cableId);
@@ -119,26 +120,39 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
     console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
   }
 
-    onPopupHiding(event: any): void {
-      event.cancel = true; // Cancel the default hiding behavior
-      this.showPopup = true; // Manually control the visibility of the popup
-      console.log('Popup hiding, event: ', event);
-
-    }
-
-  //#region Common
-  isSepIntError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
-    return this.isSepAndIntChecked;
+  onPopupHiding(event: any): void {
+    event.cancel = true; // Cancel the default hiding behavior
+    this.showPopup = true; // Manually control the visibility of the popup
+    console.log('Popup hiding, event: ', event);
   }
 
-  areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions): boolean {
-    return this.areNoneCheckedVar;
+  //#region Common
+  isSepIntError(): boolean {
+    const result = this.cableFacade.isSepAndIntChecked(this.cpc, this.cpcOpts);
+    this.isSepAndIntChecked.set(result);
+    return result;
+  }
+
+  areNoneCheckedError(): boolean {
+    const result = this.cableFacade.areNoneChecked(this.cpc, this.cpcOpts);
+    this.areNoneCheckedVar.set(result);
+    return result;
+  }
+
+  private validateCpc(): void {
+    this.isSepIntError();
+    this.areNoneCheckedError();
+  }
+
+  isSaveDisabled(): boolean {
+    return this.isSaveDisabledSignal();
   }
   //#endregion
 
   //#region Separate CPC specific methods
   onUpdateIsChecked(checked: boolean) {
     this.cpc.separateConductor.isUsed = checked;
+    this.validateCpc();
   }
 
   onUpdateIsAuto(isAuto: boolean) {
@@ -148,9 +162,9 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   // onUpdateSizeId(event: MatSelectChange) {
   //   this.cpc.separateConductor.sizeId = event.value;
   // }
-  
-    onUpdateSizeId(event: any) {
-    console.log('Size change event: ', event);
+
+  onUpdateSizeId(event: any) {
+    this.cpc.separateConductor.sizeId = event;
   }
 
   getDisplayedSize(): number {
@@ -175,44 +189,47 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   updateIntegralCpc(isChecked: boolean): void {
     this.showPopup = true;
     this.cpc.integralConductor = { isUsed: isChecked };
+    this.validateCpc();
   }
   //#endregion
 
   //#region Sheathed CPC specific methods
   updateSheathedCpc(isChecked: boolean): void {
     this.showPopup = true;
-    this.cpc.sheathedConductor = { isUsed: isChecked };
+    this.cpc.sheathedConductor.isUsed = isChecked;
+    this.validateCpc();
   }
   //#endregion
 
   //#region Armoured CPC specific methods
   updateArmouredCpc(isChecked: boolean): void {
     this.showPopup = true;
-    this.cpc.armouredConductor = { isUsed: isChecked };
+    this.cpc.armouredConductor.isUsed = isChecked;
+    this.validateCpc();
   }
   //#endregion
 
   //#region Metallic Conduit CPC specific methods
   updateMetallicConduitCpc(isChecked: boolean): void {
     this.showPopup = true;
-    this.cpc.metallicConduit = { isUsed: isChecked };
-  }  
+    this.cpc.metallicConduit.isUsed = isChecked;
+    this.validateCpc();
+  }
   //#endregion
 
   //#region Metallic Trunking CPC specific methods
   updateMetallicTrunkingCpc(isChecked: boolean): void {
     this.showPopup = true;
-    this.cpc.metallicTrunking = { isUsed: isChecked };
+    this.cpc.metallicTrunking.isUsed = isChecked;
+    this.validateCpc();
   }
   //#endregion
 
   //#region Earth CPC specific methods
   updateEarthCpc(isChecked: boolean): void {
     this.showPopup = true;
-    this.cpc.earthConductor = { isUsed: isChecked };
+    this.cpc.earthConductor.isUsed = isChecked;
+    this.validateCpc();
   }
   //#endregion
-
-  
-  
 }
