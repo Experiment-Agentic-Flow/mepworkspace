@@ -54,6 +54,7 @@ describe('SearchTextPopupComponent', () => {
                   searchText: 'Text search',
                   resultsOnAllDrawings: 'Results on all drawings',
                   filterDrawings: 'Filter drawings',
+                  noDrawingsFound: 'No results found. Try adjusting your filter criteria.',
                 },
               },
             },

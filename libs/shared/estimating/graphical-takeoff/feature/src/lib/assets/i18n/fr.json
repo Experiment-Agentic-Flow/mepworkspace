@@ -189,6 +189,7 @@
     "searchAllDrawings": "Rechercher tous les dessins",
     "resultsOnAllDrawings": "Résultats sur tous les tirages",
     "filterDrawings": "Filtrer les dessins",
+    "noDrawingsFound": "Aucun résultat trouvé. Essayez de modifier vos critères de filtrage.",
     "of": "sur",
     "toast": {
       "warning": {
