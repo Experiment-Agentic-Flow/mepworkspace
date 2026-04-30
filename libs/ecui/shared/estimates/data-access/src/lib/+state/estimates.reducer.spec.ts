@@ -88,7 +88,7 @@ describe('EstimatesReducer', () => {
     subJobs,
   });
 
-  describe('reducer cases', () => {
+
     describe('unknown action', () => {
       it('should return the previous state', () => {
         const action = {} as any;
@@ -316,5 +316,4 @@ describe('EstimatesReducer', () => {
         expect(openingCanvasTabResult).toBeTruthy();
       });
     });
-  });
 });
