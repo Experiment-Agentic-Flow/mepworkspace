@@ -96,7 +96,7 @@ applyTo: "**/*.spec.ts"
 
 ## Provider Registration
 
-- Use `useValue: mock` for `MockService` mocks (preferred — `TestBed.configureTestingModule` is called in `beforeEach` alongside initialization, so the fresh reference is always picked up).
+- Use `useValue: mock` or `useFactory: () => mock` for `MockService` mocks — both resolve the same fresh reference since `TestBed.configureTestingModule` is called in `beforeEach` after assignment.
 
 ## Coverage Requirement
 
@@ -138,7 +138,6 @@ After writing or reviewing a spec file, run through these checks in order:
 - [ ] All mocks declared as uninitialized `let` at describe scope — not `const`, not initialized at declaration.
 - [ ] `jest.clearAllMocks()` is the **first statement** in `beforeEach`.
 - [ ] All mocks are re-created via `MockService()` (or equivalent) inside `beforeEach`.
-- [ ] `useValue` is used for `MockService` mocks — not `useFactory`.
 
 ### Minimal Defaults
 - [ ] Every value set in `beforeEach` is **the minimum needed to prevent a runtime error**, not a value that any `expect(...)` asserts against.
