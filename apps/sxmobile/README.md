@@ -205,8 +205,9 @@ Tag format explanation:
 
 ## Documentation <a name="documentation" id="documentation"></a>
 
-- [Testing Guide (Google Doc)](https://docs.google.com/document/d/11TkyVtz2z7Q6U9tetHWok0drB44wMRrFHfVCcJvVh30/edit?tab=t.0#heading=h.oq5hl1f93dy) - Test scenarios and validation checklist
-	- Note: test users listed in this document are no longer valid. For testing access, use a different account and ask the team for updated credentials.
+- [Regression testing](https://docs.google.com/spreadsheets/d/1FmmaiN6KgfCeSETZHgpj1B5aaaPRHcOB73tf1qHdS64/edit?usp=sharing)
+- [Testing Guide (Google Doc)](https://docs.google.com/document/d/11TkyVtz2z7Q6U9tetHWok0drB44wMRrFHfVCcJvVh30/edit?tab=t.0#heading=h.oq5hl1f93dy) - Contains information about resolutions used in past testing, the TSL workflow, and links to older Excel test scenario spreadsheets
+	- Note: test users listed in this document are no longer valid. For testing access, ask the team for updated credentials.
 - [Workspace README](../../README.md) - Monorepo overview and common commands
 - [Nx Patterns](../../.github/skills/nx-patterns/SKILL.md) - Layering and dependency conventions
 - [Angular Patterns](../../.github/skills/angular-patterns/SKILL.md) - Angular implementation guidance

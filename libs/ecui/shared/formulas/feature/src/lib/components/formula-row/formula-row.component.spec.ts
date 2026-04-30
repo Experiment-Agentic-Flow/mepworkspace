@@ -81,51 +81,56 @@ describe('FormulaRowComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should delete formula from menu item', () => {
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem(MoreKeys.Delete, formula)
+  describe('onMoreMenuItem', () => {
+    it('should delete formula from menu item', () => { // COVERAGE_ONLY
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem(MoreKeys.Delete, formula)
 
-    //TODO: update expect after adding code that actually deletes
+      //TODO: update expect after adding code that actually deletes
 
-    expect(component).toBeTruthy();
+      expect(component).toBeTruthy();
+    });
+
+    it('should edit formula from menu item', () => { // COVERAGE_ONLY
+      //delete globalThis.twine;
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem(MoreKeys.Edit, formula)
+
+      //globalThis.twine = {};
+      component.onMoreMenuItem(MoreKeys.Edit, formula)
+
+      expect(component).toBeTruthy();
+    });
+
+    it('should not handle fake menu item', () => { // COVERAGE_ONLY
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem("fake menu item for code coverage else branch", formula)
+
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should edit formula from menu item', () => {
-    //delete globalThis.twine;
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem(MoreKeys.Edit, formula)
+  describe('onKeyUp', () => {
+    it('should navigate to edit by key', () => {
+      component.debugtest = 0;
 
-    //globalThis.twine = {};
-    component.onMoreMenuItem(MoreKeys.Edit, formula)
+      //navigate
+      let event = {key: KeyboardEventKey.Space};
+      component.onKeyUp(event as KeyboardEvent);
+      event = {key: KeyboardEventKey.Enter};
+      component.onKeyUp(event as KeyboardEvent);
 
-    expect(component).toBeTruthy();
+      //no navigate
+      let eventA = {key: 'A'};
+      component.onKeyUp(eventA as KeyboardEvent);
+
+      expect(component.debugtest).toBe(2);
+    });
   });
-
-  it('should not handle fake menu item', () => {
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem("fake menu item for code coverage else branch", formula)
-
-    expect(component).toBeTruthy();
-  });
-
-  it('should navigate to edit by key', () => {
-    component.debugtest = 0;
-
-    //navigate
-    let event = {key: KeyboardEventKey.Space};
-    component.onKeyUp(event as KeyboardEvent);
-    event = {key: KeyboardEventKey.Enter};
-    component.onKeyUp(event as KeyboardEvent);
-
-    //no navigate
-    let eventA = {key: "A"};
-    component.onKeyUp(eventA as KeyboardEvent);
-
-    expect(component.debugtest).toBe(2);
-  });
-
 });

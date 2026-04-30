@@ -27,7 +27,7 @@
         "groundTemp": "Grondtemp.",
         "ambTemp": "Omgevingstemp.",
         "designLength": "Ontwerplengte",
-        "cableLength": "Kabel lengte",
+        "cableLength": "Kabel lengte (m)",
         "designAllowance": "Ontwerptolerantie",
         "resetDesignAllowance": "Ontwerptolerantie resetten",
         "setDesignAllowance": "Ontwerptolerantie instellen",

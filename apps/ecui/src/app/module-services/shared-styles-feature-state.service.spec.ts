@@ -19,20 +19,25 @@ describe('SharedStylesFeatureStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(SharedStylesFeatureStateService);
-    expect(subject).toBeTruthy();
+  describe('creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const subject = TestBed.inject(SharedStylesFeatureStateService);
+      expect(subject).toBeTruthy();
+    });
   });
 
-  it('should provide the selected estimate', () => {
-    const estimate: MEPEstimateDto = { id: 'MOCK_ESTIMATE_ID' } as MEPEstimateDto;
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+  describe('selectedEstimate$', () => {
+    it('should provide the selected estimate', () => {
+      const estimate: MEPEstimateDto = { id: 'MOCK_ESTIMATE_ID' } as MEPEstimateDto;
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
-    let result;
-    const subject = TestBed.inject(SharedStylesFeatureStateService);
-    subject.selectedEstimate$.subscribe((estimate) => (result = estimate));
+      let result;
+      const subject = TestBed.inject(SharedStylesFeatureStateService);
+      subject.selectedEstimate$.subscribe((estimate) => (result = estimate));
 
-    expect(result).toEqual(estimate);
+      expect(result).toEqual(estimate);
+    });
   });
+
 });

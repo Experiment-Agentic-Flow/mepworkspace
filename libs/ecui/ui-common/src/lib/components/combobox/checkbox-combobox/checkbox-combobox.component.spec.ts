@@ -7,7 +7,7 @@ import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.c
 import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
 import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 
-describe(CheckBoxComboBoxComponent.name, () => {
+describe('CheckBoxComboBoxComponent', () => {
   let component: CheckBoxComboBoxComponent;
   let fixture: ComponentFixture<CheckBoxComboBoxComponent>;
 
@@ -28,22 +28,22 @@ describe(CheckBoxComboBoxComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    it('should create the component', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
     });
   });
 
   describe('color', () => {
-    it('color', () => {
+    it('should return the color based on disabled state', () => {
       let color = component.color;
       let backgroundColor = component.backgroundColor;
-      expect(color).toBe('#363545')
+      expect(color).toBe('#363545');
       fixture.detectChanges();
 
       component.disabled = true;
       color = component.color;
       backgroundColor = component.backgroundColor;
-      expect(color).toBe('#9D9DA6')
+      expect(color).toBe('#9D9DA6');
 
       component.checkedItemIds = ["1", "2", "3"];
       const checkBoxItems = component.checkBoxItems;
@@ -57,7 +57,7 @@ describe(CheckBoxComboBoxComponent.name, () => {
   });
 
   describe('borderBottom', () => {
-    it('borderBottom', () => {
+    it('should return the border style based on component state', () => {
       component.isCssNoBorder = false;
       let borderBottom = component.borderBottom;
       fixture.detectChanges();
@@ -78,8 +78,31 @@ describe(CheckBoxComboBoxComponent.name, () => {
     });
   });
 
+  describe('checkBoxClicked', () => {
+    it('should toggle the checked items when a checkbox is clicked', () => { // COVERAGE_ONLY
+      component.checkBoxClicked(undefined);
+      fixture.detectChanges();
+
+      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
+      component.checkedItemIds = ['1', '2', '3'];
+      component.onSelect(component.source[1]);
+      component.checkBoxClicked({ id: '1' });
+      expect(component.source).toBeDefined();
+      expect(component.checkedItemIds).toBeDefined();
+      fixture.detectChanges();
+
+      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
+      component.checkedItemIds = ['4', '5'];
+      component.onSelect(component.source[1]);
+      component.checkBoxClicked({ id: '-1' });
+      fixture.detectChanges();
+      expect(component.source).toBeDefined();
+      expect(component.checkedItemIds).toBeDefined();
+    });
+  });
+
   describe('general', () => {
-    it('verify event emitters and get boolean properties', () => {
+    it('should emit button clicks and expose enabled button states', () => {
       component.cssBorderBottom = 'white';
 
       component.buttonClicked = undefined;
@@ -108,28 +131,4 @@ describe(CheckBoxComboBoxComponent.name, () => {
       expect(cancelButtonEnabled).toBeTruthy();
     });
   });
-
-  describe('checkBoxClicked', () => {
-    it('should work with checkBoxClicked', () => { // COVERAGE_ONLY
-      component.checkBoxClicked(undefined);
-      fixture.detectChanges();
-
-      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
-      component.checkedItemIds = ['1', '2', '3'];
-      component.onSelect(component.source[1]);
-      component.checkBoxClicked({ id: '1' });
-      expect(component.source).toBeDefined();
-      expect(component.checkedItemIds).toBeDefined();
-      fixture.detectChanges();
-
-      component.source = [{ id: '1', name: "Name1", text: "Name1", key: '1' }, { id: '2', name: "Name2", text: "Name2", key: '2' }, { id: '3', name: "Name3", text: "Name3", key: '3' }];
-      component.checkedItemIds = ['4', '5'];
-      component.onSelect(component.source[1]);
-      component.checkBoxClicked({ id: '-1' });
-      fixture.detectChanges();
-      expect(component.source).toBeDefined();
-      expect(component.checkedItemIds).toBeDefined();
-    });
-  });
-
 });

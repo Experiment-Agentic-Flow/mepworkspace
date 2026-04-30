@@ -25,37 +25,41 @@ describe('EstimateClItemRowComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('to cover getCostTypeIcons',()=>{
-    let costTypes = CostTypeTemplates.getTemplates();
-    component.iconNames = [];
-    component.costTypeCodeToIcons = {};
-    costTypes.forEach(ct => ct.code = ct.name);
-    costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
+  describe('setData', () => {
+    it('should populate and clear icon names when item data changes', () => {
+      let costTypes = CostTypeTemplates.getTemplates();
+      component.iconNames = [];
+      component.costTypeCodeToIcons = {};
+      costTypes.forEach(ct => ct.code = ct.name);
+      costTypes.forEach(ct => component.costTypeCodeToIcons[ct.code] = ct.iconName);
 
-    component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ];
+      component.costTypeIconsInUse = [ costTypes[0].iconName, costTypes[0].iconName ];
 
-    const itemDto = new ItemDto();
-    const costDto = new CostDto();
-    costDto.code = costTypes[0].code;
-    const costDto1 = new CostDto();
-    costDto1.code = costTypes[1].code;
-    itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
-    const bli = BrowserListItem.createFromItemDto(itemDto, "");
-    const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-    addEstimateTakeoffItem.loadFromBrowserListItem(bli);
-    component.setData = addEstimateTakeoffItem;
+      const itemDto = new ItemDto();
+      const costDto = new CostDto();
+      costDto.code = costTypes[0].code;
+      const costDto1 = new CostDto();
+      costDto1.code = costTypes[1].code;
+      itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
+      const bli = BrowserListItem.createFromItemDto(itemDto, '');
+      const addEstimateTakeoffItem = new AddEstimateTakeoffItem();
+      addEstimateTakeoffItem.loadFromBrowserListItem(bli);
+      component.setData = addEstimateTakeoffItem;
 
-    component.costTypeCodeToIcons = {};
-    component.setData = addEstimateTakeoffItem;
+      component.costTypeCodeToIcons = {};
+      component.setData = addEstimateTakeoffItem;
 
-    expect(component.iconNames.length).toBe(2);
+      expect(component.iconNames.length).toBe(2);
 
-    component.iconNames = [];
-    component.setData = undefined;
-    expect(component.iconNames.length).toBe(0);
-  })
+      component.iconNames = [];
+      component.setData = undefined;
+      expect(component.iconNames.length).toBe(0);
+    });
+  });
 });

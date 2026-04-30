@@ -64,6 +64,7 @@ export class KeyboardShortcutsManagementComponent {
       setActiveLayer: { key: '', triggerOption: '' },
       setActiveStyle: { key: '', triggerOption: '' },
       crosshairs: { key: '', triggerOption: '' },
+      textSearch: { key: '', triggerOption: '' },
     },
   };
 
@@ -71,6 +72,7 @@ export class KeyboardShortcutsManagementComponent {
   private unsubscribe = new Subject<void>();
 
   private readonly newAutoCountSearchEnabled = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
+  private readonly enableTextSearchTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_TextSearch');
 
   @Output() saveKeyboardShortcuts = new EventEmitter<{ keyboardShortcuts: KeyboardShortcuts }>();
 
@@ -85,6 +87,9 @@ export class KeyboardShortcutsManagementComponent {
     }
     if (!this.newAutoCountSearchEnabled()) {
       delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
+    }
+    if (!this.enableTextSearchTool()) {
+      delete this.clientKeyboardShortcutsByCategory.tools.textSearch;
     }
 
     this.sharedUserCompanySettingsFacade.userCompanySettings$
@@ -273,6 +278,7 @@ export class KeyboardShortcutsManagementComponent {
       setActiveLayer: { key: '' },
       setActiveStyle: { key: '' },
       crosshairs: { key: '' },
+      textSearch: { key: '' },
       rectangle: { key: '' },
       circle: { key: '' },
       note: { key: '' },

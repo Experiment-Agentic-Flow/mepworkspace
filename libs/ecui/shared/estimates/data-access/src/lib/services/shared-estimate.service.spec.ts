@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { SharedEstimateService } from './shared-estimate.service';
 
 describe('SharedEstimateService', () => {
-  describe('component creation', () => {
+  describe('general', () => {
     it('should be created', () => { // COVERAGE_ONLY
       const service: SharedEstimateService = TestBed.inject(SharedEstimateService);
       expect(service).toBeTruthy();

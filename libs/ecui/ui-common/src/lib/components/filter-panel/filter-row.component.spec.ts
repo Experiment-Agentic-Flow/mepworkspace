@@ -178,7 +178,7 @@ describe('FilterRowComponent', () => {
   });
 
   describe('isActive', () => {
-    it('should sort when dataType is string', () => { // COVERAGE_ONLY
+    it('should sort when dataType is string', () => {
       component.isActive = false;
       const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
       let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.String, ConditionCriteria.None));
@@ -192,7 +192,7 @@ describe('FilterRowComponent', () => {
       expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
     });
 
-    it('should sort when dataType is number', () => { // COVERAGE_ONLY
+    it('should sort when dataType is number', () => {
       const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
       let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
       fm.filterSource.condition = new NoneCondition();
