@@ -1,4 +1,15 @@
-import { AfterViewInit, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, signal, computed, input, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  computed,
+  input,
+  ViewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent, debounceTime } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -30,11 +41,11 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   private readonly DEFAULT_BOTTOM_PANEL_RATIO = 0.5;
   private readonly MIN_GRID_AREA_SIZE = 200;
 
-  defaultBottomPanelSize = input<number>(null);
+  defaultBottomPanelSize = input<number | null>(null);
   private readonly storageKey = `${COST_ALLOCATION_CONTAINERS_STORAGE_KEY}-${inject(AuthenticateApi).userId()}`;
 
-  @ViewChild('splitContainer', { read: ElementRef }) splitContainerRef: ElementRef;
-  @ViewChild(CostAllocationGridComponent) costAllocationGrid: CostAllocationGridComponent;
+  @ViewChild('splitContainer', { read: ElementRef }) splitContainerRef!: ElementRef;
+  @ViewChild(CostAllocationGridComponent) costAllocationGrid!: CostAllocationGridComponent;
 
   gridItemCount = signal<number>(0);
   selectedCostAllocations = signal<CostAllocation[]>([]);
@@ -43,10 +54,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   bottomPanelSize: number;
   gridAreaSize: number;
-
-  get maxBottomPanelSize(): number {
-    return this.containerHeight - this.MIN_GRID_AREA_SIZE;
-  }
+  maxBottomPanelSize: number;
 
   private get containerHeight(): number {
     return this.splitContainerRef?.nativeElement?.offsetHeight || window.innerHeight;
@@ -56,11 +64,16 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
 
   constructor() {
     const savedSize = this.localStorageService.get<number>(this.storageKey);
-    this.bottomPanelSize = savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+    this.bottomPanelSize =
+      savedSize ?? this.defaultBottomPanelSize() ?? Math.floor(window.innerHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
+    this.maxBottomPanelSize = window.innerHeight - this.MIN_GRID_AREA_SIZE;
     this.gridAreaSize = window.innerHeight - this.bottomPanelSize;
 
     fromEvent(window, 'resize')
-      .pipe(debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        debounceTime(EstimateCloseoutCostAllocationComponent.RESIZE_DEBOUNCE_MS),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(() => {
         this.applyLatestSplitSize();
         this.refreshGrid();
@@ -68,8 +81,10 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.applyLatestSplitSize();
-    this.cdr.detectChanges();
+    setTimeout(() => {
+      this.applyLatestSplitSize();
+      this.cdr.detectChanges();
+    });
   }
 
   onDragEnd(event: IOutputData): void {
@@ -86,6 +101,7 @@ export class EstimateCloseoutCostAllocationComponent implements AfterViewInit {
     let bottomPanelSize = this.bottomPanelSize ?? Math.floor(availableHeight * this.DEFAULT_BOTTOM_PANEL_RATIO);
 
     const maxBottomSize = availableHeight - this.MIN_GRID_AREA_SIZE;
+    this.maxBottomPanelSize = maxBottomSize;
     if (bottomPanelSize > maxBottomSize) {
       bottomPanelSize = maxBottomSize;
       this.localStorageService.set(this.storageKey, bottomPanelSize);

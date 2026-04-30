@@ -36,28 +36,28 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       imports: [
         EstimateCloseoutCostAllocationComponent,
         MockComponent(CostAllocationGridComponent),
-        MockComponent(CostAllocationWbsTabsComponent)
+        MockComponent(CostAllocationWbsTabsComponent),
       ],
       providers: [
         {
           provide: AuthenticateApi,
           useValue: {
-            userId: jest.fn().mockReturnValue('test-user-id')
-          }
+            userId: jest.fn().mockReturnValue('test-user-id'),
+          },
         },
         {
           provide: LocalStorageService,
           useValue: {
             get: jest.fn().mockReturnValue(null),
-            set: jest.fn()
-          }
+            set: jest.fn(),
+          },
         },
         {
           provide: CloseoutFacade,
-          useValue: mockCloseoutFacade
+          useValue: mockCloseoutFacade,
         },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -170,6 +170,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   describe('maxBottomPanelSize', () => {
     it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', () => {
       Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      (component as any).applyLatestSplitSize();
       const expectedMax = 1000 - 200;
 
       expect(component.maxBottomPanelSize).toBe(expectedMax);
@@ -177,10 +178,12 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
     it('should update when window height changes', () => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      (component as any).applyLatestSplitSize();
       const expectedMax1 = 800 - 200;
       expect(component.maxBottomPanelSize).toBe(expectedMax1);
 
       Object.defineProperty(window, 'innerHeight', { value: 1200, writable: true });
+      (component as any).applyLatestSplitSize();
       const expectedMax2 = 1200 - 200;
       expect(component.maxBottomPanelSize).toBe(expectedMax2);
     });
@@ -207,10 +210,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
       expect(component.bottomPanelSize).toBe(400);
       expect(component.gridAreaSize).toBe(400);
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.any(String),
-        400
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 400);
     });
 
     it('should trigger grid refresh after drag end', fakeAsync(() => {
