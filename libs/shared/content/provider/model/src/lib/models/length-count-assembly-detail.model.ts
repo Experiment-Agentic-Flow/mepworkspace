@@ -5,6 +5,7 @@ export interface LengthCountAssemblyDetail {
   assemblyId: string;
   assemblyType?: string;
   assemblyCategory?: AssemblyCategory;
+  designationKey?: string;
   continent?: string;
   group?: string;
   name: string;
@@ -13,6 +14,7 @@ export interface LengthCountAssemblyDetail {
   components?: LengthCountAssemblyComponent[];
   path?: string;
   downloadUrl?: string;
+  key?: string;
 
   // TODO HON-27770 - Refactor data model to clarify what fields are actually available
   items?: LengthCountAssemblyComponent[];

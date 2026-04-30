@@ -44,8 +44,8 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
-import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
-import { distinctUntilChanged, filter, map } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ColorUtilities } from '../utils/color-utilities';
 import ActiveCanvas from './+state/active-canvas';
@@ -70,7 +70,6 @@ import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
-import { ManualAlignKeyboardEventsHandler } from './events/manual-align-keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { TouchEventsHandler } from './events/touch-events.handler';
@@ -80,6 +79,7 @@ import { FabricExtensionsService } from './extensions/fabric.extensions.service'
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { RequestUtils } from './utils/request-utils';
+import { DrawingCompareManager } from './drawing-compare/drawing-compare.manager';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -103,7 +103,6 @@ export class CanvasManager {
   private readonly drawingsApi = inject(DrawingsApi);
   private readonly fabricAnnotationConverter = inject(FabricAnnotationConverter);
   private readonly keyboardEventsHandler = inject(KeyboardEventsHandler);
-  private readonly manualAlignKeyboardEventsHandler = inject(ManualAlignKeyboardEventsHandler);
   private readonly logger = inject(Logger);
   private readonly objectEventsHandler = inject(ObjectEventsHandler);
   private readonly objectFactory = inject(ObjectFactory);
@@ -118,31 +117,10 @@ export class CanvasManager {
   private readonly translocoService = inject(TranslocoService);
   private readonly utilities = inject(Utilities);
   private readonly workspaceUtil = inject(WorkspaceUtil);
-
-  private readonly activeOverlayColorSubject$ = new BehaviorSubject<string>(null);
-
-  private readonly backgroundFilterFunc$ = this.activeOverlayColorSubject$.pipe(
-    distinctUntilChanged(),
-    map((overlayColor) => {
-      return overlayColor
-        ? (image: fabric.Image) => {
-            ActiveCanvas.removeImageColorFilters(image);
-            ActiveCanvas.applyColorToImage(image, overlayColor);
-          }
-        : (image: fabric.Image) => {
-            ActiveCanvas.removeImageColorFilters(image);
-          };
-    })
-  );
+  private readonly drawingCompareManager = inject(DrawingCompareManager);
 
   private nextViewport: Viewport;
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
-  private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
-  private manualAlignInitialTransform: number[] | null = null;
-  private manualAlignImage: fabric.Image | null = null;
 
   constructor() {
     inject(FabricExtensionsService).initialize();
@@ -325,7 +303,7 @@ export class CanvasManager {
 
     this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
       ActiveCanvas.zoom$,
-      this.activeOverlayColorSubject$,
+      this.drawingCompareManager.activeOverlayColor$,
       this.drawingsApi.isReviewingPages$,
     ]).pipe(
       map(([zoom, overlay, reviewingPages]) => {
@@ -347,7 +325,7 @@ export class CanvasManager {
         yOrientation: 'bottom-to-top',
       }))
     );
-    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
+    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.drawingCompareManager.backgroundFilterFunc$;
 
     this.sharedGraphicalTakeoffFacade.toggleIsInitializedCanvasManager(true);
 
@@ -372,14 +350,13 @@ export class CanvasManager {
 
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(null);
 
-    this.manualAlignInitialTransform = null;
-    this.manualAlignImage = null;
+    this.drawingCompareManager.removeManualAlignImage();
 
     this.cancelRun(false);
     ActiveCanvas.canvas?.discardActiveObject();
 
     this.canvasBackgroundManager.reset();
-    this.activeOverlayColorSubject$.next(null);
+    this.drawingCompareManager.setActiveOverlayColor(null);
 
     ActiveCanvas.dispose();
 
@@ -496,10 +473,6 @@ export class CanvasManager {
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
-  setBackgroundImageColor(color: string) {
-    this.activeOverlayColorSubject$.next(color);
-  }
-
   resetDrawingCompare() {
     this.drawingCompareProcessor.removeAllAnnotations();
     this.drawingCompareProcessor.removeAllImages();
@@ -509,115 +482,6 @@ export class CanvasManager {
   setCanvasTextureSize() {
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage]);
-  }
-
-  async addManualAlignImageToCanvas(imagePath: string, revisedImageBackgroundColor?: string, originalImageBackgroundColor?: string) {
-    const [overlayImage, activeImage] = await Promise.all([
-      this.drawingCompareProcessor.getManualAlignImage(imagePath),
-      this.waitForBackgroundImage(),
-    ]);
-
-    ActiveCanvas.canvas.add(overlayImage);
-    ActiveCanvas.canvas.controlsAboveOverlay = true;
-
-    // Set the texture size BEFORE applying any colour filters so that WebGL
-    // can accommodate the full image dimensions.  Applying a filter before
-    // this call uses the old (potentially too-small) fabric.textureSize and
-    // causes the image to be visually cropped even though its frame is correct.
-    ActiveCanvas.setCanvasTextureSize(activeImage ? [activeImage, overlayImage] : [overlayImage]);
-
-    // Apply color filters and trigger overlay color change before activating the object,
-    // so that any canvas re-renders caused by preferredRenderingMode$ emitting (via
-    // activeOverlayColorSubject$) do not clear the active selection.
-    ActiveCanvas.applyColorToImage(overlayImage, revisedImageBackgroundColor);
-    this.activeOverlayColorSubject$.next(originalImageBackgroundColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-
-    // bringToFront, then setActiveObject + setCoords last so the active state
-    // is set after all side-effecting calls that might discard it.
-    overlayImage.bringToFront();
-    overlayImage.setCoords();
-
-    // Snapshot the initial transform so computeManualAlignTransformMatrix can
-    // later return the delta (move / rotate / scale) relative to this placement.
-    this.manualAlignInitialTransform = overlayImage.calcTransformMatrix();
-    this.manualAlignImage = overlayImage;
-    ActiveCanvas.canvas.setActiveObject(overlayImage);
-    this.manualAlignKeyboardEventsHandler.bind();
-    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
-
-    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
-
-    //Set the viewport to fit the larger of the two images
-    if (!activeImage || overlayImage.width > activeImage.width) {
-      ActiveCanvas.fitImageToViewport(overlayImage);
-    } else {
-      ActiveCanvas.fitImageToViewport(activeImage);
-    }
-
-    ActiveCanvas.canvas.requestRenderAll();       
-  }
-
-  removeManualAlignImage() {
-    this.manualAlignKeyboardEventsHandler.unbind();
-    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(false);
-    if (this.manualAlignImage) {
-      ActiveCanvas.canvas.remove(this.manualAlignImage);
-      this.manualAlignImage.dispose();
-      this.manualAlignImage = null;
-    }
-
-    this.manualAlignInitialTransform = null;
-    this.activeOverlayColorSubject$.next(null);
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  private async waitForBackgroundImage(): Promise<fabric.Image | null> {
-    await firstValueFrom(
-      this.sharedGraphicalTakeoffFacade.loadedDrawingId$.pipe(
-        filter((id) => !!id),
-      )
-    );
-    return ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image ?? null;
-  }
-
-  async setCanvasBackgroundColor(color: string) {
-    await new Promise<void>((resolve) => {
-      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(async () => {
-        await ActiveCanvas.setCanvasBackgroundColor(color);
-        resolve();
-      });
-    });
-  }
-
-  /**
-   * Returns a {@link TransformMatrix} describing the net transform (translation,
-   * rotation, scale) applied to {@link img} since it was added via
-   * {@link addManualAlignImageToCanvas}.
-   *
-   * The matrix satisfies:  T_initial * result = T_current
-   * (i.e. result = T_initial⁻¹ * T_current)
-   *
-   * This ordering ensures that when applyTransform multiplies the overlay's
-   * default-position matrix (≈ T_initial) by this delta, the result equals
-   * T_current — placing the overlay exactly where the user left it.
-   *
-   * Returns the identity matrix when no initial snapshot is available.
-   */
-  computeManualAlignTransformMatrix(img?: fabric.Image): TransformMatrix {
-    const identity: TransformMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-    const target = img ?? this.manualAlignImage;
-    if (!this.manualAlignInitialTransform || !target) {
-      return identity;
-    }
-
-    const currentMatrix = target.calcTransformMatrix();
-    const invertedInitial = fabric.util.invertTransform(this.manualAlignInitialTransform as [number, number, number, number, number, number]);
-    const delta = fabric.util.multiplyTransformMatrices(
-      invertedInitial,
-      currentMatrix as [number, number, number, number, number, number]
-    );
-    const [a, b, c, d, tx, ty] = delta;
-    return { a, b, c, d, tx, ty };
   }
 
   async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
@@ -650,7 +514,7 @@ export class CanvasManager {
 
     if (!originalImage || !revisedImage) {
       const dialogOptions = createDialogOptions({
-        message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
+        message: this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed'),
         primaryButtonText: this.translocoService.translate('ok'),
         isCloseDisabled: true,
       });
@@ -1046,52 +910,6 @@ export class CanvasManager {
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-  }
-
-  async setOverlayImage(options: {
-    overlayDrawingPath: string;
-    overlayMatrix?: TransformMatrix;
-    invertOverlayMatrix: boolean;
-    overlayColor?: string;
-    activeColor?: string;
-    overlayOpacity?: number;
-    activeOpacity?: number;
-    overlayRotation?: number;
-  }) {
-    const overlayMatrix = options.invertOverlayMatrix
-      ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
-      : options.overlayMatrix;
-
-    ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
-    // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
-    // responsibility of the caller to catch the error
-    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, {
-      crossOrigin: 'anonymous',
-      globalCompositeOperation: 'multiply',
-    });
-
-    const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
-
-    ActiveCanvas.applyOverlayImageOptions(
-      overlayMatrix,
-      options.overlayRotation || 0,
-      options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
-    );
-
-    this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
-  }
-
-  removeOverlayImage() {
-    if (ActiveCanvas.backgroundCanvas?.overlayImage) {
-      ActiveCanvas.backgroundCanvas.overlayImage.dispose();
-      ActiveCanvas.backgroundCanvas.overlayImage = null;
-    }
-    this.activeOverlayColorSubject$.next(null);
   }
 
   drawSearchResults(results: ResultsToDraw) {

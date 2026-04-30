@@ -1,0 +1,15 @@
+@if (visible()) {
+  <svg class="bbox-svg" xmlns="http://www.w3.org/2000/svg">
+    @for (seg of segments(); track $index) {
+      <line
+        [attr.x1]="seg.x1"
+        [attr.y1]="seg.y1"
+        [attr.x2]="seg.x2"
+        [attr.y2]="seg.y2"
+        stroke="var(--modus-primary, #0063a3)"
+        stroke-width="1.5"
+        stroke-opacity="0.85"
+      />
+    }
+  </svg>
+}

@@ -1,0 +1,15 @@
+<div class="fabui-layout__slot" [style]="headerStyle()">
+  <ng-content select="[fabuiHeader]" />
+</div>
+<div class="fabui-layout__slot" [style]="leftStyle()">
+  <ng-content select="[fabuiLeft]" />
+</div>
+<div class="fabui-layout__slot" [style]="contentStyle()">
+  <ng-content select="[fabuiContent]" />
+</div>
+<div class="fabui-layout__slot" [style]="rightStyle()">
+  <ng-content select="[fabuiRight]" />
+</div>
+<div class="fabui-layout__slot" [style]="footerStyle()">
+  <ng-content select="[fabuiFooter]" />
+</div>

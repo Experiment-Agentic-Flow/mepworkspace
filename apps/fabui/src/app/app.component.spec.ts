@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { AppComponent } from './app.component';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { MepAuthenticateFacade, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { Renderer2, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
@@ -169,6 +170,39 @@ describe('AppComponent', () => {
     
     // Verify the toast service was called
     expect(mockToastService.info).toHaveBeenCalled();
+  });
+
+  it('should dispatch initial feature flags when authentication becomes true', () => {
+    fixture.detectChanges();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should not dispatch feature flags when user is unauthenticated on init', () => {
+    mockMepAuthenticateFacade.isAuthenticated$.next(false);
+
+    fixture.detectChanges();
+
+    expect(mockStore.dispatch).not.toHaveBeenCalledWith(
+      FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] })
+    );
+  });
+
+  it('should dispatch feature flags again after logout followed by login', () => {
+    fixture.detectChanges();
+
+    const featureFlagsAction = FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] });
+    const getFeatureFlagsDispatchCount = () =>
+      (mockStore.dispatch as jest.Mock).mock.calls.filter(([action]) => action.type === featureFlagsAction.type).length;
+
+    expect(getFeatureFlagsDispatchCount()).toBe(1);
+
+    mockMepAuthenticateFacade.isAuthenticated$.next(false);
+    mockMepAuthenticateFacade.isAuthenticated$.next(true);
+
+    expect(getFeatureFlagsDispatchCount()).toBe(2);
   });
 
   it('should handle authentication state changes when not initialized', () => {

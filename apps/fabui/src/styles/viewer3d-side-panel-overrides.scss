@@ -3,14 +3,13 @@
 @import './variables.scss';
 
 .fabui-side-panel-resizable {
-  .dx-resizable-handle-left {
-    transition: background-color 0.2s;
-    background: transparent;
+  background: var(--fab-color-surface-primary);
 
-    &:hover,
-    &:active {
-      background: var(--modus-wc-color-primary, #0063a3);
-    }
+  .fabui-panel-shell,
+  .fabui-panel-chrome,
+  .fabui-panel-header,
+  .fabui-panel-body {
+    background: var(--fab-color-surface-primary);
   }
 
   .dx-popup-wrapper {
@@ -39,6 +38,15 @@
     $selection-col-width: 50px;
     $selection-cell-padding: 4px;
     $selection-cell-padding-header: 6px;
+
+    // Remove the left rail border on BOM grid while preserving inner row separators.
+    .dx-datagrid-headers,
+    .dx-datagrid-rowsview,
+    .dx-datagrid-content,
+    .dx-datagrid-content .dx-datagrid-table {
+      border-left: none !important;
+    }
+
     tr.dx-row.dx-header-row td {
       background-color: var(--fab-color-surface-primary, #ffffff);
       border-left: none;

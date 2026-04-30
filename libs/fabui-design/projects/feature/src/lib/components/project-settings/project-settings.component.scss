@@ -2635,6 +2635,22 @@
       font-style: italic;
     }
   }
+
+  .char-counter {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+  }
+}
+
+.tag-counter {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary);
+
+  &.at-limit {
+    color: var(--modus-wc-color-warning, #e87722);
+  }
 }
 
 // .field-label styling now handled by modus-wc-input-label

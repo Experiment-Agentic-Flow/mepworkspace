@@ -49,18 +49,23 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   private lastSelectedRowKeys: string[] = [];
   private isApplyingNavigationFilter = false;
   // Tolerance for floating-point comparison (0.005 allows for rounding errors in 3 decimal places)
-  private readonly FLOATING_POINT_TOLERANCE = 0.005;
+  private readonly floatingPointTolerance = 0.005;
+  private isRestoringColumnWidths = false;
+  private readonly cachedColumnWidths = new Map<string, number>();
 
-  gridOptions: MEPGridOptions;
+  gridOptions!: MEPGridOptions;
 
   constructor() {
     // Reactively update grid data when cost allocations change (e.g., after WBS allocation updates)
     effect(() => {
       const allocations = this.costAllocations();
+      // Read estimateWbsTreeList before the guard so Angular tracks it as a dependency.
+      // This ensures the effect re-runs when WBS trees load after the grid initializes.
+      const trees = this.hcuiEstimatesApi.estimateWbsTreeList();
       if (!this.mepGrid?.dxGrid?.instance) {
         return;
       }
-      const updatedSource = this.mapToCostAllocationSources(allocations);
+      const updatedSource = this.mapToCostAllocationSources(allocations, trees);
       this.mepGrid.dxGrid.instance.option('dataSource', updatedSource);
       this.itemCountChanged.emit(updatedSource.length);
     });
@@ -79,9 +84,7 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
       // Emit the full selected CostAllocation objects
       const selectedIds = e.selectedRowKeys || [];
-      const selectedAllocations = this.costAllocations().filter(allocation =>
-        selectedIds.includes(allocation.id)
-      );
+      const selectedAllocations = this.costAllocations().filter((allocation) => selectedIds.includes(allocation.id));
       this.selectedItemsChanged.emit(selectedAllocations);
     };
     this.gridOptions.onOptionChanged = (e: any) => {
@@ -95,7 +98,49 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         }
       }
     };
-    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) => this.handleReadOnlyCellClick(e);
+    this.gridOptions.onContentReady = (e: any) => {
+      if (this.isRestoringColumnWidths) return;
+
+      const gridInstance = e.component;
+      const visibleRows = gridInstance.getVisibleRows();
+      const dataRows = visibleRows.filter((row: any) => row.rowType === 'data');
+      const visibleColumns = gridInstance.getVisibleColumns();
+
+      if (dataRows.length > 0) {
+        // Cache exact DOM widths using the column's dataField as a stable key
+        const firstDataRowIndex = visibleRows.findIndex((row: any) => row.rowType === 'data');
+        const firstRowElements = gridInstance.getRowElement(firstDataRowIndex);
+
+        if (firstRowElements && firstRowElements.length > 0) {
+          const firstRowCells = firstRowElements[0].querySelectorAll('td');
+
+          visibleColumns.forEach((col: any, index: number) => {
+            if (col.dataField && firstRowCells[index]) {
+              const exactDomWidth = firstRowCells[index].getBoundingClientRect().width;
+              this.cachedColumnWidths.set(col.dataField, exactDomWidth);
+            }
+          });
+        }
+      } else if (this.cachedColumnWidths.size > 0) {
+        // Restore column widths when the grid is empty to prevent layout collapse
+        this.isRestoringColumnWidths = true;
+        gridInstance.beginUpdate();
+
+        visibleColumns.forEach((col: any) => {
+          if (col.dataField) {
+            const cachedWidth = this.cachedColumnWidths.get(col.dataField);
+            if (cachedWidth) {
+              gridInstance.columnOption(col.dataField, 'width', cachedWidth);
+            }
+          }
+        });
+
+        gridInstance.endUpdate();
+        this.isRestoringColumnWidths = false;
+      }
+    };
+    this.gridOptions.onCellClick = (e: DxDataGridTypes.CellClickEvent<CostAllocationSource, string>) =>
+      this.handleReadOnlyCellClick(e);
     this.itemCountChanged.emit(costAllocationsSource.length);
   }
 
@@ -105,8 +150,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.observer = new MutationObserver(() => {
       const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
       if (infographic) {
-        this.observer.disconnect();
-        setTimeout(() => this.addNoDataText(), 100);
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          setTimeout(() => this.addNoDataText(), 100);
+        } else {
+          this.toggleNoDataInfographic();
+        }
       }
     });
 
@@ -117,8 +166,12 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
     setTimeout(() => {
       if (document.getElementById('noDataInfographic')) {
-        this.observer.disconnect();
-        this.addNoDataText();
+        if (this.costAllocations().length === 0) {
+          this.observer?.disconnect();
+          this.addNoDataText();
+        } else {
+          this.toggleNoDataInfographic();
+        }
       }
     }, 200);
   }
@@ -164,6 +217,15 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
     this.messageElement.addEventListener('navigate', this.handleNavigate);
   }
 
+  private toggleNoDataInfographic(): void {
+    const infographic = this.elementRef.nativeElement.querySelector('#noDataInfographic');
+    if (!infographic) {
+      return;
+    }
+
+    infographic.style.display = this.costAllocations().length > 0 ? 'none' : '';
+  }
+
   private applyNavigationFilter(): void {
     const navigationState = this.router.currentNavigation()?.extras?.state || history.state;
     const filterByCostCategory = navigationState?.['filterByCostCategory'];
@@ -190,8 +252,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
 
   private autoSelectCostItems(costGroupName: string, costItemIds: string[]): void {
     const matchingIds = this.costAllocations()
-      .filter(ca => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
-      .map(ca => ca.id);
+      .filter((ca) => ca.costGroupName === costGroupName && costItemIds.includes(ca.costItemId))
+      .map((ca) => ca.id);
 
     if (matchingIds.length > 0) {
       // Defer selection to allow the grid to re-render after the filter is applied
@@ -251,15 +313,16 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
    * Maps CostAllocation domain objects to CostAllocationSource grid view models,
    * computing the allocation status for each WBS category from the actual percentages.
    */
-  private mapToCostAllocationSources(allocations: CostAllocation[]): CostAllocationSource[] {
-    const trees = this.hcuiEstimatesApi.estimateWbsTreeList() || [];
-
-    const treeFieldMap = trees.map(tree => ({
+  private mapToCostAllocationSources(
+    allocations: CostAllocation[],
+    trees = this.hcuiEstimatesApi.estimateWbsTreeList()
+  ): CostAllocationSource[] {
+    const treeFieldMap = (trees || []).map((tree) => ({
       id: tree.id,
       fieldName: this.getWbsDataFieldName(tree.name),
     }));
 
-    return allocations.map(allocation => {
+    return allocations.map((allocation) => {
       const source: Record<string, any> = {
         id: allocation.id,
         description: allocation.description,
@@ -267,9 +330,8 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
         cost: allocation.cost,
       };
 
-      // Aggregate allocated percentages by WBS category
       const percentageByCategory = new Map<string, number>();
-      (allocation.wbsCostAllocations || []).forEach(wbs => {
+      (allocation.wbsCostAllocations || []).forEach((wbs) => {
         const current = percentageByCategory.get(wbs.categoryId) || 0;
         percentageByCategory.set(wbs.categoryId, current + (wbs.allocatedPercentage || 0));
       });
@@ -285,14 +347,13 @@ export class CostAllocationGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private getWbsDataFieldName(treeName: string): string {
-    return treeName === 'Work Breakdown'
-      ? 'workBreakdown1'
-      : treeName.charAt(0).toLowerCase() + treeName.slice(1);
+    return treeName === 'Work Breakdown' ? 'workBreakdown1' : treeName.charAt(0).toLowerCase() + treeName.slice(1);
   }
 
   private getAllocationStatusFromPercentage(percentage: number): AllocationStatus {
-    if (Math.abs(percentage - 100) <= this.FLOATING_POINT_TOLERANCE) return AllocationStatus.Allocated;
-    if (percentage > this.FLOATING_POINT_TOLERANCE && percentage < 100 - this.FLOATING_POINT_TOLERANCE) return AllocationStatus.PartlyAllocated;
+    if (Math.abs(percentage - 100) <= this.floatingPointTolerance) return AllocationStatus.Allocated;
+    if (percentage > this.floatingPointTolerance && percentage < 100 - this.floatingPointTolerance)
+      return AllocationStatus.PartlyAllocated;
     return AllocationStatus.NotAllocated;
   }
 

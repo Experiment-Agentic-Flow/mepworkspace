@@ -3,6 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
   AiScheduleItem,
+  AISymbolsPatch,
   Count,
   CreateAISymbolsRequest,
   Match,
@@ -52,6 +53,7 @@ export class AutocountFacade {
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
+  AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -233,5 +235,17 @@ export class AutocountFacade {
 
   loadAISymbols() {
     this.store.dispatch(AutocountActions.loadAISymbols());
+  }
+
+  deleteAISymbols(symbolIds: string[]) {
+    this.store.dispatch(AutocountActions.deleteAISymbols({ symbolIds }));
+  }
+
+  patchAISymbols(aiSymbolsPatch: AISymbolsPatch) {
+    this.store.dispatch(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
+  }
+
+  loadAISymbolCategories() {
+    this.store.dispatch(AutocountActions.loadAISymbolCategories());
   }
 }

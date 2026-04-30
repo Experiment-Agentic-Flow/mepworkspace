@@ -1,7 +1,7 @@
 <div class="project-details">
   <div class="project-details__header">
     <div class="project-details__header-left">
-      <a class="project-details__header-back" [routerLink]="['/projects']">
+      <a class="project-details__header-back" [routerLink]="backLink()">
         <modus-wc-button
           [size]="'md'"
           [variant]="'borderless'"
@@ -13,7 +13,25 @@
       <h1>{{ project()?.name || ('projects.details.title' | transloco) }}</h1>
     </div>
     <div class="project-details__header-right">
-      <a class="project-details__header-edit" [routerLink]="['/projects', projectId(), 'editor']" [queryParams]="{ tab: 'basics' }">
+      <a
+        class="project-details__header-link"
+        [routerLink]="['/projects', projectId(), 'work-packages']"
+        [queryParamsHandling]="'merge'"
+        [routerLinkActive]="['is-active']"
+      >
+        <modus-wc-button
+          [size]="'md'"
+          [variant]="'borderless'"
+          [color]="'primary'">
+            <span>{{ 'projects.details.workPackages' | transloco }}</span>
+        </modus-wc-button>
+      </a>
+      <a
+        class="project-details__header-edit"
+        [routerLink]="['/projects', projectId(), 'editor']"
+        [queryParams]="{ tab: 'basics' }"
+        [queryParamsHandling]="'merge'"
+      >
         <modus-wc-button
           [size]="'md'"
           [variant]="'borderless'"
@@ -38,8 +56,8 @@
 
       </div>
       <div class="project-details__body--menu-bottom">
-      
-      
+
+
       </div>
     </div>
     -->

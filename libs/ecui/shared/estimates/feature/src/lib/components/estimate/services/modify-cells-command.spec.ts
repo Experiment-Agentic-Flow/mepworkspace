@@ -13,130 +13,137 @@ import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsNotAllowedErr
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe('ModifyCellsCommand', () => {
-    let subject: ModifyCellsCommand;
-    let viewState = new ViewState();
-    let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
-    let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
-    let undoRedoStack = new UndoRedoStack();
-    let unitRepository: UnitRepository;
-    let unitRepositoryByKey =  new RepositoryByKey<UnitWithCode>("code");
-    let translation: TranslocoService;
-    let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
-    let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
-    let estimate = new Estimate("1", "1");
-    const ei1 = new EstimateItem(estimate, '1');
-    ei1.code = 'code';
-    ei1.takeoffUnit = 'sqft';
-    ei1.partNumber = '';    
-    const ei2 = new EstimateItem(estimate, '2');
-    ei2.code = 'code';
-    ei2.takeoffUnit = 'ft';
-    ei2.partNumber = '';    
-    const unit1 = UnitWithCode.createBasic("ft", "feet", "Length", "");
-    const unit2 = UnitWithCode.createBasic("sqft", "suare feet", "Area", "");
-    const units = [unit1, unit2];
-    const columnDescr = new ViewColumnInfo(EstimateItem.nameof("description"), "Description", DataType.String);
-    const columnPartNumber = new ViewColumnInfo(EstimateItem.nameof("partNumber"), "Part Number", DataType.String);
-    const columnMatUnit = new ViewColumnInfo(EstimateItem.nameof("costItemsByCode")+".Material.unit", "Material Unit", DataType.String);
-    const columnTQ = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantity"), "TakeoffQty", DataType.Number);
-    const columnTU = new ViewColumnInfo(EstimateItem.nameof("takeoffUnit"), "Takeoff Unit", DataType.String);
-    const columnTQA = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantityAdjusted"), "TakeoffQtyAdj", DataType.Number);
-    const columnFormula = new ViewColumnInfo(EstimateItem.nameof("formulaName"), "Formula Name", DataType.String);
-    const row1 = new ViewRow(ei1);
-    const row2 = new ViewGroupRow(ei2);
-    const cell1 = { rowIndex: 0, colIndex: 0 };
-    const cell2 = { rowIndex: 0, colIndex: 1 };
-    let rows: ViewRow[] = [row1, row2];
-    let columns = [ columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
-    let cells = [cell1, cell2];    
-    let fieldInfos = columns.map(c => new FieldInfo(c.fieldName, c.fieldDisplayName, c.dataType));
+  let subject: ModifyCellsCommand;
+  let viewState = new ViewState();
+  let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+  let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+  let undoRedoStack = new UndoRedoStack();
+  let unitRepository: UnitRepository;
+  let unitRepositoryByKey = new RepositoryByKey<UnitWithCode>("code");
+  let translation: TranslocoService;
+  let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+  let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
+  let estimate = new Estimate("1", "1");
+  const ei1 = new EstimateItem(estimate, '1');
+  ei1.code = 'code';
+  ei1.takeoffUnit = 'sqft';
+  ei1.partNumber = '';
+  const ei2 = new EstimateItem(estimate, '2');
+  ei2.code = 'code';
+  ei2.takeoffUnit = 'ft';
+  ei2.partNumber = '';
+  const unit1 = UnitWithCode.createBasic("ft", "feet", "Length", "");
+  const unit2 = UnitWithCode.createBasic("sqft", "suare feet", "Area", "");
+  const units = [unit1, unit2];
+  const columnDescr = new ViewColumnInfo(EstimateItem.nameof("description"), "Description", DataType.String);
+  const columnPartNumber = new ViewColumnInfo(EstimateItem.nameof("partNumber"), "Part Number", DataType.String);
+  const columnMatUnit = new ViewColumnInfo(EstimateItem.nameof("costItemsByCode") + ".Material.unit", "Material Unit", DataType.String);
+  const columnTQ = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantity"), "TakeoffQty", DataType.Number);
+  const columnTU = new ViewColumnInfo(EstimateItem.nameof("takeoffUnit"), "Takeoff Unit", DataType.String);
+  const columnTQA = new ViewColumnInfo(EstimateItem.nameof("takeoffQuantityAdjusted"), "TakeoffQtyAdj", DataType.Number);
+  const columnFormula = new ViewColumnInfo(EstimateItem.nameof("formulaName"), "Formula Name", DataType.String);
+  const row1 = new ViewRow(ei1);
+  const row2 = new ViewGroupRow(ei2);
+  const cell1 = { rowIndex: 0, colIndex: 0 };
+  const cell2 = { rowIndex: 0, colIndex: 1 };
+  let rows: ViewRow[] = [row1, row2];
+  let columns = [ columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
+  let cells = [cell1, cell2];
+  let fieldInfos = columns.map(c => new FieldInfo(c.fieldName, c.fieldDisplayName, c.dataType));
 
-    columnDescr.maxLengthOrValue = 300;
-    columnTU.maxLengthOrValue = 30;
-    columnMatUnit.maxLengthOrValue = 30;
-    columnPartNumber.maxLengthOrValue = 50;
-    fieldInfos[0].maxLengthOrValue = 300;
-    fieldInfos[2].maxLengthOrValue = 30;
-    fieldInfos[4].maxLengthOrValue = 50;
+  columnDescr.maxLengthOrValue = 300;
+  columnTU.maxLengthOrValue = 30;
+  columnMatUnit.maxLengthOrValue = 30;
+  columnPartNumber.maxLengthOrValue = 50;
+  fieldInfos[0].maxLengthOrValue = 300;
+  fieldInfos[2].maxLengthOrValue = 30;
+  fieldInfos[4].maxLengthOrValue = 50;
 
-    estimate.estimateItems.add(ei1);
-    estimate.estimateItems.add(ei2);
+  estimate.estimateItems.add(ei1);
+  estimate.estimateItems.add(ei2);
 
-    let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
-    estimateViewRecManager.viewRecParent = estimate;
-    estimateViewRecManager.estimate = estimate;
+  let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+  estimateViewRecManager.viewRecParent = estimate;
+  estimateViewRecManager.estimate = estimate;
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [
-              TranslocoTestingModule.forRoot({
-                langs: { en: {} },
-                translocoConfig: {
-                  availableLangs: ['en'],
-                   defaultLang: 'en',
-                }
-              }),
-              TranslocoLocaleModule
-            ],
-        }).compileComponents();
-      });
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule
+      ],
+    }).compileComponents();
+  });
 
-    beforeEach(() => {
-      translation = TestBed.inject(TranslocoService);
+  beforeEach(() => {
+    translation = TestBed.inject(TranslocoService);
 
-      unitRepository = { getRepositoryByKey: () => { return unitRepositoryByKey; }} as UnitRepository;
+    unitRepository = { getRepositoryByKey: () => {
+      return unitRepositoryByKey;
+    }} as UnitRepository;
 
-      subject = new ModifyCellsCommand(viewState, undoRedoStack, unitRepository, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
-      subject.viewState.viewRecManager = estimateViewRecManager;
+    subject = new ModifyCellsCommand(viewState, undoRedoStack, unitRepository, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
+    subject.viewState.viewRecManager = estimateViewRecManager;
 
-      columns = [columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
-      rows = [row1, row2];
-      cells = [cell1, cell2];
-    });    
+    columns = [columnDescr, columnTQ, columnTU, columnTQA, columnPartNumber, columnMatUnit];
+    rows = [row1, row2];
+    cells = [cell1, cell2];
+  });
 
-    describe("query and execute", () => {
-      it ("should disallow rows", () => {
-        let state: CommandState = new CommandState();
-        let selection = new ViewSelection();
-        let viewInfo =  new ViewInfo();
-        selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
-        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-        spyOn(viewState, "getSelection").and.returnValue(selection);
-        expect(subject.queryCommand(state)).toBeFalse();
-        expect(state.isDisabled).toBeTrue();
-        expect(subject.executeCommand()).toBeFalse();
-      });
+  describe("queryCommand", () => {
+    it ("should allow cells", () => {
+      let state: CommandState = new CommandState();
+      let selection = new ViewSelection();
+      let viewInfo = new ViewInfo();
+      selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
+      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
+      spyOn(viewState, "getSelection").and.returnValue(selection);
+      expect(subject.queryCommand(state)).toBeTrue();
+      expect(state.isDisabled).toBeFalse();
+    });
 
-      it ("should allow cells", () => {
-        let state: CommandState = new CommandState();
-        let selection = new ViewSelection();
-        let viewInfo =  new ViewInfo();
-        selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
-        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-        spyOn(viewState, "getSelection").and.returnValue(selection);
-        expect(subject.queryCommand(state)).toBeTrue();
-        expect(state.isDisabled).toBeFalse();
-      });
+    it ("should disallow totals page", () => {
+      let state: CommandState = new CommandState();
+      let selection = new ViewSelection();
+      let viewInfo = new ViewInfo();
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
+      spyOn(viewState, "getSelection").and.returnValue(selection);
+      subject.queryCommand(state);
+      expect(state.isDisabled).toBeTrue();
+      expect(state.isHidden).toBeTrue();
+    });
+  });
 
-      it ("should disallow totals page", () => {
-        let state: CommandState = new CommandState();
-        let selection = new ViewSelection();
-        let viewInfo =  new ViewInfo();
-        viewInfo.key = ViewInfoKeys.TotalsPage;
-        spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-        spyOn(viewState, "getSelection").and.returnValue(selection);
-        subject.queryCommand(state);
-        expect(state.isDisabled).toBeTrue();
-        expect(state.isHidden).toBeTrue();
-      });   
-    });   
-    
-    describe("loadModifyCellsState column checks", () => {
+  describe("executeCommand", () => {
+    it ("should disallow rows", () => {
+      let state: CommandState = new CommandState();
+      let selection = new ViewSelection();
+      let viewInfo = new ViewInfo();
+      selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
+      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
+      spyOn(viewState, "getSelection").and.returnValue(selection);
+      expect(subject.queryCommand(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeCommand()).toBeFalse();
+    });
+  });
+
+  describe("loadModifyCellsState", () => {
+    describe("column checks", () => {
       let modifyCellsState: ModifyCellsState;
 
       beforeEach(() => {
         spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
         spyOnProperty(viewState, "columns").and.returnValue(columns);
         modifyCellsState = new ModifyCellsState();
         row1.dataItem = ei1;
@@ -166,7 +173,7 @@ describe('ModifyCellsCommand', () => {
         columnTQA.locked = true;
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.LockedColumn);
-        columnTQA.locked = false;        
+        columnTQA.locked = false;
       });
 
       it ("should detect error readOnly field", () => {
@@ -193,7 +200,7 @@ describe('ModifyCellsCommand', () => {
         columns.clear();
         columns.push(columnDescr);
         columns.push(columnFormula);
-  
+
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.DisallowedCell);
       });
@@ -202,39 +209,39 @@ describe('ModifyCellsCommand', () => {
         columns.clear();
         columns.push(columnDescr);
         columns.push(columnPartNumber);
-  
+
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
         expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
-      });      
+      });
 
       it ("should load unit operations", () => {
         columns.clear();
         columns.push(columnTU);
         columns.push(columnMatUnit);
-  
+
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-        expect(modifyCellsState.operations.length).toBe(1);        
+        expect(modifyCellsState.operations.length).toBe(1);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
-      });     
+      });
 
       it ("should load unit operations failed", () => {
         columns.clear();
         columns.push(columnDescr);
         columns.push(columnTU);
-  
+
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypesUnit);
-      });     
+      });
 
       it ("should load number operations", () => {
         columns.clear();
         columns.push(columnTQ);
         columns.push(columnTQA);
-  
+
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
-      });      
+      });
 
       it ("should load number operations", () => {
         columns.clear();
@@ -243,26 +250,28 @@ describe('ModifyCellsCommand', () => {
 
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(2);
-      });   
+      });
 
       it ("should skip out of range cells", () => {
         cell1.colIndex = 100;
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(1);
         cell1.colIndex = 0;
-      });        
+      });
     });
 
-    describe("loadModifyCellsState row checks", () => {
+    describe("row checks", () => {
       let modifyCellsState: ModifyCellsState;
 
       beforeEach(() => {
         row1.dataItem = ei1;
         row2.dataItem = ei2;
-        rows = [row1, row2];        
+        rows = [row1, row2];
 
         spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
         spyOnProperty(viewState, "columns").and.returnValue(columns);
         modifyCellsState = new ModifyCellsState();
       });
@@ -272,24 +281,28 @@ describe('ModifyCellsCommand', () => {
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
-      });   
+      });
 
       it ("should skip non-data rows", () => {
-        rows = [ViewRow.createEmptyBottomRow(), row2];        
+        rows = [ViewRow.createEmptyBottomRow(), row2];
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
-      });  
+      });
     });
+  });
 
-    describe("processModifyOperation number", () => {
+  describe("processModifyOperation", () => {
+    describe("number", () => {
       let selectedCells: ModifyCellsCellData[];
 
       beforeEach(() => {
         row1.dataItem = ei1;
         row2.dataItem = ei2;
-        rows = [row1, row2];        
+        rows = [row1, row2];
 
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
         selectedCells = [];
       });
 
@@ -298,7 +311,7 @@ describe('ModifyCellsCommand', () => {
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 100;
         selectedCells = [cellData];
-        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage,  10, false);
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, false);
         expect(spy).toHaveBeenCalled();
       });
 
@@ -309,36 +322,38 @@ describe('ModifyCellsCommand', () => {
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, "bad", false);
         expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, 0, ChangeMethod.CellModify);
-      });         
+      });
 
       it ("should skip same old and new value and not applyUserChange the change", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 10;
         selectedCells = [cellData];
-        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace,  10, true);
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, 10, true);
         expect(spy).not.toHaveBeenCalled();
-      }); 
+      });
 
       it ("should skip empty cell and not applyUserChange the change", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 0;
         selectedCells = [cellData];
-        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage,  10, true);
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, true);
         expect(spy).not.toHaveBeenCalled();
-      });  
+      });
     });
 
-    describe("processModifyOperation String", () => {
+    describe("String", () => {
       let selectedCells: ModifyCellsCellData[];
 
       beforeEach(() => {
         row1.dataItem = ei1;
         row2.dataItem = ei2;
-        rows = [row1, row2];        
+        rows = [row1, row2];
 
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+          return rows[index]
+        })
         selectedCells = [];
       });
 
@@ -349,7 +364,7 @@ describe('ModifyCellsCommand', () => {
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", false);
         expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
-      });   
+      });
 
       it ("should applyUserChange the change and fix bad operation value", () => {
         const spy = spyOn(viewState, "applyUserChange");
@@ -358,16 +373,16 @@ describe('ModifyCellsCommand', () => {
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, 5, false);
         expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "", ChangeMethod.CellModify);
-      });   
+      });
 
       it ("should skip same old and new value and not applyUserChange the change", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "";
         selectedCells = [cellData];
-        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace,  "new", true);
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, "new", true);
         expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
-      }); 
+      });
 
       it ("should skip empty cell and not applyUserChange the change", () => {
         const spy = spyOn(viewState, "applyUserChange");
@@ -376,74 +391,75 @@ describe('ModifyCellsCommand', () => {
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", true);
         expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
-      });  
+      });
     });
-
-    describe("showModifyModal", () => {    
-      let spyShow;
-      let spyHide;
-
-      beforeEach(() => {
-        spyShow = spyOn(modifyCellsModalAdapter, "show");
-        spyHide = spyOn(modifyCellsModalAdapter, "hide");
-        subject.modifyCellsState = new ModifyCellsState();
-      });
-
-      it ("should showModifyModal", () => {
-        subject.showModifyModal();
-        expect(spyShow).toHaveBeenCalled();
-      });  
-
-      it ("should set up initial operation for strings", () => {
-        subject.modifyCellsState.dataType = DataType.String;
-        subject.defaultOperationForStrings = ModifyCellsOperation.PostfixText;
-        subject.showModifyModal();
-        expect(subject.modifyCellsState.operation).toBe(ModifyCellsOperation.PostfixText);
-      });  
-
-      it ("should set up initial operation for numbers", () => {
-        subject.modifyCellsState.dataType = DataType.Number;
-        subject.defaultOperationForNumbers = ModifyCellsOperation.MultiplyBy;
-        subject.showModifyModal();
-        expect(subject.modifyCellsState.operation).toBe(ModifyCellsOperation.MultiplyBy);
-      });  
-
-      it ("should confirmClicked for numbers", () => {
-        subject.modifyCellsState.dataType = DataType.Number;
-        subject.showModifyModal();
-        let result = new ModifyCellsConfirmResult(ModifyCellsOperation.AddPercentage, 0, false);
-        subject.modifyCellsModalAdapter.confirmClicked(result);
-        expect(subject.defaultOperationForNumbers).toBe(ModifyCellsOperation.AddPercentage);
-        expect(spyHide).toHaveBeenCalled();
-      });  
-
-      it ("should confirmClicked for strings", () => {
-        subject.modifyCellsState.dataType = DataType.String;
-        subject.showModifyModal();
-        let result = new ModifyCellsConfirmResult(ModifyCellsOperation.PrefixText, "", false);
-        subject.modifyCellsModalAdapter.confirmClicked(result);
-        expect(subject.defaultOperationForStrings).toBe(ModifyCellsOperation.PrefixText);
-        expect(spyHide).toHaveBeenCalled();
-      });
-
-      it ("should cancelClicked for strings", () => {
-        subject.modifyCellsState.dataType = DataType.String;
-        subject.showModifyModal();
-        subject.modifyCellsModalAdapter.cancelClicked();
-        expect(spyHide).toHaveBeenCalled();
-      });  
-    });
-    
-    describe("showModifyModal", () => {    
-      let spyShow;
-
-      beforeEach(() => {
-        spyShow = spyOn(errorMessageModalAdapter, "show");
-      });
-
-      it ("should showCantModifyModal", () => {
-        subject.showCantModifyModal();
-        expect(spyShow).toHaveBeenCalled();
-      });  
-    });  
   });
+
+  describe("showModifyModal", () => {
+    let spyShow;
+    let spyHide;
+
+    beforeEach(() => {
+      spyShow = spyOn(modifyCellsModalAdapter, "show");
+      spyHide = spyOn(modifyCellsModalAdapter, "hide");
+      subject.modifyCellsState = new ModifyCellsState();
+    });
+
+    it ("should showModifyModal", () => {
+      subject.showModifyModal();
+      expect(spyShow).toHaveBeenCalled();
+    });
+
+    it ("should set up initial operation for strings", () => {
+      subject.modifyCellsState.dataType = DataType.String;
+      subject.defaultOperationForStrings = ModifyCellsOperation.PostfixText;
+      subject.showModifyModal();
+      expect(subject.modifyCellsState.operation).toBe(ModifyCellsOperation.PostfixText);
+    });
+
+    it ("should set up initial operation for numbers", () => {
+      subject.modifyCellsState.dataType = DataType.Number;
+      subject.defaultOperationForNumbers = ModifyCellsOperation.MultiplyBy;
+      subject.showModifyModal();
+      expect(subject.modifyCellsState.operation).toBe(ModifyCellsOperation.MultiplyBy);
+    });
+
+    it ("should confirmClicked for numbers", () => {
+      subject.modifyCellsState.dataType = DataType.Number;
+      subject.showModifyModal();
+      let result = new ModifyCellsConfirmResult(ModifyCellsOperation.AddPercentage, 0, false);
+      subject.modifyCellsModalAdapter.confirmClicked(result);
+      expect(subject.defaultOperationForNumbers).toBe(ModifyCellsOperation.AddPercentage);
+      expect(spyHide).toHaveBeenCalled();
+    });
+
+    it ("should confirmClicked for strings", () => {
+      subject.modifyCellsState.dataType = DataType.String;
+      subject.showModifyModal();
+      let result = new ModifyCellsConfirmResult(ModifyCellsOperation.PrefixText, "", false);
+      subject.modifyCellsModalAdapter.confirmClicked(result);
+      expect(subject.defaultOperationForStrings).toBe(ModifyCellsOperation.PrefixText);
+      expect(spyHide).toHaveBeenCalled();
+    });
+
+    it ("should cancelClicked for strings", () => {
+      subject.modifyCellsState.dataType = DataType.String;
+      subject.showModifyModal();
+      subject.modifyCellsModalAdapter.cancelClicked();
+      expect(spyHide).toHaveBeenCalled();
+    });
+  });
+
+  describe("showCantModifyModal", () => {
+    let spyShow;
+
+    beforeEach(() => {
+      spyShow = spyOn(errorMessageModalAdapter, "show");
+    });
+
+    it ("should showCantModifyModal", () => {
+      subject.showCantModifyModal();
+      expect(spyShow).toHaveBeenCalled();
+    });
+  });
+});

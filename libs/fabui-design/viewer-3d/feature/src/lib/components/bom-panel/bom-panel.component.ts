@@ -10,9 +10,13 @@ import {
   OnInit,
   OnDestroy,
   AfterViewInit,
+  DestroyRef,
+  untracked,
+  isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { take } from 'rxjs';
 import {
   ModusWcButtonComponent,
   ModusWcBadgeComponent,
@@ -25,11 +29,22 @@ import {
   AssemblyFacade,
   BomStateService,
   BOMGridFilterState,
+  ConnectivityIndexService,
+  BomViewerBridgeService,
+  ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import type { FSObject } from 'trimble-connect-sdk';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BomGridComponent } from './bom-grid/bom-grid.component';
 import { BOMItem, WorkPackage, Spool, BOMAssembly } from './bom.models';
-import { getMockBOMData } from './bom-mock-database';
+import { ModelFilterState, hasActiveFilters as hasActiveExternalFilters } from '../model-panel/filters-tab/filter.models';
+import { filterModelPanelBomParts } from '../model-panel/model-panel-content/model-panel-content-filter.utils';
+import { ModelPanelBomPart } from '../model-panel/model-panel-content/model-panel-content.models';
+import { BomDataPayload, BomDataService } from './bom-data.service';
+import { BomQueryWorkerService } from './bom-query-worker.service';
+import { bomPerfMark, bomPerfMeasure } from './bom-perf';
+import { ViewerModelLoadingService } from '../../services/viewer-model-loading.service';
 import {
   buildBomCsv,
   buildDetachedWindowConfig,
@@ -39,6 +54,12 @@ import {
 } from './bom-panel.utils';
 
 // Cross-window communication message types
+const FABUI_DESIGN_SESSION_TOKEN_KEY = 'fabui_design_session_token';
+const FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY = 'fabui_design_session_token_handoff';
+const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
+/** Hide the green "BOM / 3D link ready" strip after this delay once indexing completes. */
+const BOM_READY_STRIP_AUTO_HIDE_MS = 3_000;
+
 type MessageType =
   | 'BOM_SELECT'
   | 'BOM_HIGHLIGHT'
@@ -85,12 +106,32 @@ type ViewerApiElement = Element & { getModels?: () => unknown };
 })
 export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewerIntegration = inject(ViewerIntegrationService);
+  private connectivityIndex = inject(ConnectivityIndexService);
   private assemblyFacade = inject(AssemblyFacade);
   private bomStateService = inject(BomStateService);
+  private bomViewerBridge = inject(BomViewerBridgeService);
   private toastService = inject(MepToastService);
+  private bomData = inject(BomDataService);
+  private bomQueryWorker = inject(BomQueryWorkerService);
+  private modelLoading = inject(ViewerModelLoadingService);
+  private destroyRef = inject(DestroyRef);
+  private projectsFacade = inject(ProjectsFacade);
+  private modelClassification = inject(ModelClassificationService);
+
+  private selectedProjectFromStore = toSignal(this.projectsFacade.selectedProject$, { initialValue: null });
+  private tcFilesFromStore = toSignal(this.projectsFacade.filesAndFolders$, { initialValue: [] as FSObject[] });
 
   // Inputs
   panelLayout = input<'side' | 'bottom'>('side');
+
+  /** Viewer model visibility (from model panel). Used with TC file names to detect visible Corsa loads. */
+  modelVisibility = input<Map<string, boolean>>(new Map());
+
+  /**
+   * Set only on `/bom-detached` from `?fabricationBom=` (opened from main viewer).
+   * When absent, fabrication eligibility falls back to visibility map or loaded-model classification.
+   */
+  detachedFabricationQuery = input<'1' | '0' | undefined>(undefined);
 
   // Outputs for parent component communication
   itemSelected = output<BOMItem>();
@@ -120,9 +161,115 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   /** When set, only BOM items belonging to this mock work package ID are shown. */
   filterWorkPackageId = input<string | null>(null);
 
+  /**
+   * Viewer element IDs (e.g. `"modelId-entityId"`) from a focused assembly or work package.
+   * Resolved to Revit Unique IDs via the connectivity index and passed to the grid as a filter.
+   */
+  filterElementIds = input<string[]>([]);
+
+  /** External filter state from the viewer filter panel. Passed through to the grid when Link to 3D is on. */
+  externalFilterState = input<ModelFilterState | undefined>(undefined);
+
+  /**
+   * When set (e.g. Focus page after reference overlays are excluded from 3D load), used for Corsa/Westminster
+   * BOM schedule loading instead of `ViewerModelLoadingService.getLoadedModels()`.
+   */
+  scheduleModelsForBom = input<{ modelId: string; modelName: string }[] | undefined>(undefined);
+
   // Data load info
   dataLoadTime = signal<number>(0);
   itemCount = signal<number>(0);
+
+  /** Westminster rows live in `BomQueryWorkerService`; avoids holding ~4k rows on the main thread. */
+  bomUsesWorkerQuery = signal(false);
+
+  /** Fabrication BOM (full schedule) is tied to a visible Corsa-classified model. */
+  readonly fabricationBomAllowed = computed(() => {
+    const q = this.detachedFabricationQuery();
+    if (q === '1') return true;
+    if (q === '0') return false;
+
+    void this.modelVisibility();
+    void this.tcFilesFromStore();
+    void this.modelLoading.hasLoadedModel();
+
+    const pid = this.selectedProjectFromStore()?.id ?? null;
+    const vis = this.modelVisibility();
+    const files = this.tcFilesFromStore() ?? [];
+
+    if (vis.size > 0) {
+      return this.modelClassification.hasVisibleFabricationCorsaModel(pid, vis, files);
+    }
+
+    const scheduleOverride = this.scheduleModelsForBom();
+    const loaded =
+      scheduleOverride && scheduleOverride.length > 0 ? scheduleOverride : this.modelLoading.getLoadedModels();
+    return this.modelClassification.hasLoadedFabricationCorsaModel(pid, loaded, files);
+  });
+
+  /**
+   * Resolves `filterElementIds` (viewer element IDs) to Revit Unique IDs using the connectivity index.
+   * Re-evaluates reactively when the connectivity index finishes building.
+   */
+  readonly focusRevitIdSet = computed(() => {
+    const viewerElementIds = this.filterElementIds();
+    if (!viewerElementIds.length) return new Set<string>();
+
+    this.connectivityIndex.elementIdMappingCount();
+    const entityMap = this.connectivityIndex.entityIdToUniqueId;
+
+    const revitIds = new Set<string>();
+    for (const viewerEid of viewerElementIds) {
+      const dash = viewerEid.lastIndexOf('-');
+      if (dash < 0) continue;
+      const entityId = parseInt(viewerEid.slice(dash + 1), 10);
+      if (isNaN(entityId)) continue;
+      const uniqueId = entityMap.get(entityId);
+      if (uniqueId) {
+        revitIds.add(uniqueId);
+        const sDash = uniqueId.lastIndexOf('-');
+        if (sDash >= 0) revitIds.add(uniqueId.slice(sDash + 1));
+      }
+    }
+    return revitIds;
+  });
+
+  /**
+   * Reactive set of Revit Element IDs that the BOM should show when "Link to 3D" is on.
+   *
+   * - When external filters are active: only IDs that pass the filter (matches what the 3D viewer shows).
+   * - When no external filters: all IDs known to the connectivity index (everything in the model).
+   *
+   * Uses the same `filterModelPanelBomParts` that the viewer uses so the BOM always mirrors 3D visibility.
+   */
+  readonly modelElementIdSet = computed(() => {
+    this.connectivityIndex.elementIdMappingCount();
+    const allModelIds = new Set(this.connectivityIndex.uniqueIdToEntityId.keys());
+
+    const filterState = this.externalFilterState();
+    if (!filterState || !hasActiveExternalFilters(filterState)) {
+      return allModelIds;
+    }
+
+    const items = this.bomItems();
+    if (items.length === 0) return allModelIds;
+
+    const filtered = filterModelPanelBomParts(items as unknown as ModelPanelBomPart[], filterState);
+    const visibleIds = new Set<string>();
+    for (const part of filtered) {
+      const rids = (part as unknown as { revitElementIds?: string[] }).revitElementIds;
+      if (rids) {
+        for (const rid of rids) {
+          if (rid?.trim()) {
+            visibleIds.add(rid);
+            const dash = rid.lastIndexOf('-');
+            if (dash >= 0) visibleIds.add(rid.slice(dash + 1));
+          }
+        }
+      }
+    }
+    return visibleIds;
+  });
 
   // Debug toolbar (enabled in dev for testing viewer selection)
   viewerSelectedElementIds = signal<string[]>([]);
@@ -130,9 +277,15 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   // Guard to prevent infinite selection sync loops between BOM and viewer
   private isUpdatingFromBom = false;
 
+  /** After `ready`, strip hides automatically; resets when link state leaves `ready`. */
+  readonly bomReadyStripHidden = signal(false);
+  private bomReadyStripHideTimer: ReturnType<typeof setTimeout> | null = null;
+
   // Detached window reference
   private detachedWindow: Window | null = null;
   private messageHandlerBound = this.handleMessage.bind(this);
+
+  private bomLoadInFlight = false;
 
   constructor() {
     // Set up bidirectional sync with viewer in constructor
@@ -157,11 +310,15 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to BomStateService selection changes (from other windows)
     // This handles selection sync from detached windows
     effect(() => {
+      if (this.bomLoading()) {
+        return;
+      }
       const selectedIds = this.bomStateService.selectedItemIds();
-      const items = this.bomItems(); // Access bomItems to make effect reactive to data changes
+      const items = this.bomItems();
 
       if (selectedIds.length > 0 && items.length > 0) {
-        const matchingItems = items.filter((item) => selectedIds.includes(item.id));
+        const idSet = new Set(selectedIds);
+        const matchingItems = items.filter((item) => idSet.has(item.id));
         if (matchingItems.length > 0) {
           this.selectedItems.set(matchingItems);
         }
@@ -179,12 +336,18 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       // This ensures the counter stays in sync across all windows
       this.viewerSelectedElementIds.set(viewerElementIds);
 
+      if (this.bomLoading()) {
+        return;
+      }
+
+      const viewerIdSet = new Set(viewerElementIds);
+
       // Only process BOM selection if we're in a detached window (main window handles viewer selection via facade)
       if (this.isDetached() && viewerElementIds.length > 0 && this.autoSelectEnabled()) {
         const items = this.bomItems();
         const matchingItems = items.filter((item) => {
           if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
-          return item.revitElementIds.some((id) => viewerElementIds.includes(id));
+          return item.revitElementIds.some((id) => viewerIdSet.has(id));
         });
 
         if (matchingItems.length > 0) {
@@ -201,10 +364,117 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to BomStateService grid state changes (from other windows)
     // This syncs filter/sort changes across windows
     // The computed signal gridStateFromService will react to changes automatically
+
+    // Reload BOM when a model finishes loading so we can switch from mock → full Westminster asset
+    effect(() => {
+      if (!this.modelLoading.hasLoadedModel() || !this.fabricationBomAllowed()) {
+        return;
+      }
+      untracked(() => this.loadBOM());
+    });
+
+    effect(() => {
+      if (this.fabricationBomAllowed()) {
+        return;
+      }
+      untracked(() => this.clearBomDisplayState());
+    });
+  }
+
+  private clearBomDisplayState(): void {
+    this.bomLoadInFlight = false;
+    this.bomItems.set([]);
+    this.workPackages.set([]);
+    this.spools.set([]);
+    this.assemblies.set([]);
+    this.bomLoading.set(false);
+    this.bomError.set(null);
+    this.selectedItems.set([]);
+    this.selectedItem.set(null);
+    this.itemCount.set(0);
+    this.bomUsesWorkerQuery.set(false);
   }
 
   // Computed signal for grid state (reactive binding for template)
   gridStateFromService = computed(() => this.bomStateService.gridState());
+
+  /**
+   * Whether Revit/schedule IDs in the BOM can be mapped to viewer entity indices for 3D select/highlight.
+   * Uses connectivity index data (`elementIdMappingCount`); see UI strip above the grid.
+   */
+  readonly bomTo3dLinkStatus = computed(() => {
+    if (this.isDetached()) {
+      return { state: 'detached' as const };
+    }
+    const building = this.connectivityIndex.isIndexBuilding();
+    const mappedCount = this.connectivityIndex.elementIdMappingCount();
+    const hasModel = this.modelLoading.hasLoadedModel();
+    if (building) {
+      return { state: 'building' as const };
+    }
+    if (!hasModel) {
+      return { state: 'no_model' as const };
+    }
+    if (mappedCount > 0) {
+      return { state: 'ready' as const, mappedCount };
+    }
+    return { state: 'pending' as const };
+  });
+
+  /**
+   * Only the link state string — avoids re-running auto-hide when `mappedCount` updates while still `ready`.
+   */
+  readonly bomTo3dLinkState = computed(() => this.bomTo3dLinkStatus().state);
+
+  /** Auto-hide the green "ready" strip after indexing completes (only `state` retriggers — not mappedCount ticks). */
+  private readonly _bomReadyStripAutoHide = effect((onCleanup) => {
+    const state = this.bomTo3dLinkState();
+    if (this.bomReadyStripHideTimer) {
+      clearTimeout(this.bomReadyStripHideTimer);
+      this.bomReadyStripHideTimer = null;
+    }
+    if (state === 'ready') {
+      this.bomReadyStripHidden.set(false);
+      this.bomReadyStripHideTimer = setTimeout(() => {
+        this.bomReadyStripHidden.set(true);
+        this.bomReadyStripHideTimer = null;
+      }, BOM_READY_STRIP_AUTO_HIDE_MS);
+      onCleanup(() => {
+        if (this.bomReadyStripHideTimer) {
+          clearTimeout(this.bomReadyStripHideTimer);
+          this.bomReadyStripHideTimer = null;
+        }
+      });
+    } else {
+      if (this.bomReadyStripHideTimer) {
+        clearTimeout(this.bomReadyStripHideTimer);
+        this.bomReadyStripHideTimer = null;
+      }
+      this.bomReadyStripHidden.set(false);
+    }
+  });
+
+  /** Keep tooltip text in TS to avoid huge template expressions (helps IDE/language service). */
+  bomLinkTooltip(link: { state: 'building' | 'ready' | 'pending' | 'no_model' | 'detached' }): string {
+    switch (link.state) {
+      case 'ready':
+        return 'Toggle "Link to 3D" to filter BOM to model items and enable bidirectional selection sync.';
+      case 'building':
+        return 'Scanning the loaded model for properties. Wait for indexing to finish before enabling Link to 3D.';
+      case 'no_model':
+        return 'Load a 3D model first so the BOM can be linked to 3D elements.';
+      case 'detached':
+        return 'Selections in this BOM are forwarded to the 3D viewer in the main window.';
+      default:
+        return 'Index finished but no element ID mappings yet. Link to 3D may not work until mappings are available.';
+    }
+  }
+
+  bomLinkIconName(link: { state: 'building' | 'ready' | 'pending' | 'no_model' | 'detached' }): string {
+    if (link.state === 'ready' || link.state === 'detached') return 'check_circle';
+    if (link.state === 'building') return 'hourglass_empty';
+    return 'link_off';
+  }
 
   ngOnInit(): void {
     // Listen for messages from parent window (if detached) or child window (if parent)
@@ -221,6 +491,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => {
         this.bomStateService.requestState();
       }, 500); // Small delay to ensure BroadcastChannel is ready
+    } else {
+      // Docked BOM in the main viewer: avoid duplicate viewer↔BOM forwarding when the detached bridge is active
+      this.bomViewerBridge.deactivate();
     }
 
     // Load initial BOM data
@@ -277,59 +550,189 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // }
   }
 
-  // Load BOM data from static mock database
+  /**
+   * Loads BOM rows: full Westminster schedule asset (~4k items) when
+   * `westminster-pipe-demo-2024` is in `ViewerModelLoadingService`, otherwise the 40-row mock.
+   * When the Westminster payload is already in `BomDataService` memory cache (e.g. background prefetch), applies it without a loading spinner.
+   */
   loadBOM(_itemCount?: number): void {
+    if (!this.fabricationBomAllowed()) {
+      this.clearBomDisplayState();
+      return;
+    }
+    if (this.bomLoadInFlight) {
+      return;
+    }
+    this.bomLoadInFlight = true;
+
+    const scheduleOverride = this.scheduleModelsForBom();
+    const models =
+      scheduleOverride && scheduleOverride.length > 0 ? scheduleOverride : this.modelLoading.getLoadedModels();
+    const cached = this.bomData.getCachedWestminsterPayload();
+    const detachedWantsFullBom = this.isDetached();
+    // Always show the loading shell first. Cache hits (e.g. prefetch) used to skip this and jump
+    // straight to a 4k-row grid, which hid the placeholder and maximized main-thread freezes.
+    // Detached window has its own BomDataService cache: allow fast path when Westminster is already warm in this window.
+    if (cached && (models.length > 0 || detachedWantsFullBom)) {
+      this.bomError.set(null);
+      this.bomLoading.set(true);
+      const startTime = performance.now();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          this.applyBomPayload(cached, startTime);
+        });
+      });
+      return;
+    }
+
     this.bomLoading.set(true);
     this.bomError.set(null);
 
     const startTime = performance.now();
 
-    // Simulate async loading
-    setTimeout(() => {
-      try {
-        // Use static mock database for consistent data across all windows
-        const { items: allItems, workPackages, assemblies, spools } = getMockBOMData();
-
-        let items = allItems;
-        const filterAssemblyId = this.filterAssemblyId();
-        const filterWorkPackageId = this.filterWorkPackageId();
-        if (filterAssemblyId) {
-          items = allItems.filter((i) => i.assemblyId === filterAssemblyId);
-        } else if (filterWorkPackageId) {
-          items = allItems.filter((i) => i.workPackageId === filterWorkPackageId);
-        }
-
-        this.bomItems.set(items);
-        this.workPackages.set(workPackages);
-        this.assemblies.set(assemblies);
-        this.spools.set(spools);
-        this.itemCount.set(items.length);
-        this.dataLoadTime.set(Math.round(performance.now() - startTime));
-
-        // After BOM loads, check if there's a pending selection from BomStateService
-        // This handles the case where selection broadcast arrived before data loaded
-        setTimeout(() => {
-          const selectedIds = this.bomStateService.selectedItemIds();
-          if (selectedIds.length > 0 && items.length > 0) {
-            const matchingItems = items.filter((item) => selectedIds.includes(item.id));
-            if (matchingItems.length > 0) {
-              this.selectedItems.set(matchingItems);
-            }
+    this.bomData
+      .loadBomPayload(models, { preferFullWestminsterAsset: detachedWantsFullBom })
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (payload) => {
+          try {
+            requestAnimationFrame(() => {
+              this.applyBomPayload(payload, startTime);
+            });
+          } catch {
+            this.bomError.set('Failed to load BOM data');
+            this.bomLoading.set(false);
+            this.bomLoadInFlight = false;
+            this.toastService.warning('BOM load failed. Please retry.');
           }
-        }, 100);
+        },
+        error: () => {
+          this.bomError.set('Failed to load BOM data');
+          this.bomLoading.set(false);
+          this.bomLoadInFlight = false;
+          this.toastService.warning('BOM load failed. Please retry.');
+        },
+      });
+  }
 
-        this.bomLoading.set(false);
+  /** Clears cached Westminster BOM and reloads from `/assets` (full network + parse). */
+  refreshBOM(): void {
+    this.bomData.clearWestminsterCache();
+    this.bomLoadInFlight = false;
+    this.loadBOM();
+  }
 
-        // Send data to detached window if it exists
-        if (this.detachedWindow && !this.detachedWindow.closed) {
-          this.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
+  private applyBomPayload(payload: BomDataPayload, startTime: number): void {
+    bomPerfMark('panel-apply-start');
+    const workerBacked = payload.workerBacked === true;
+
+    const { items: allItems, workPackages, assemblies, spools } = payload;
+    const filterAssemblyId = this.filterAssemblyId();
+    const filterWorkPackageId = this.filterWorkPackageId();
+
+    this.workPackages.set(workPackages);
+    this.assemblies.set(assemblies);
+    this.spools.set(spools);
+
+    if (workerBacked) {
+      const defaultFilter = {
+        searchTerm: '',
+        filterCategory: 'all' as const,
+        filterWorkPackage: 'all',
+        filterSpool: 'all',
+        filterStatus: 'all' as const,
+        panelFilterAssemblyId: filterAssemblyId,
+        panelFilterWorkPackageId: filterWorkPackageId,
+      };
+      void this.bomQueryWorker.queryAllFiltered(defaultFilter).then((result) => {
+        if (isDevMode()) {
+          // eslint-disable-next-line no-console -- perf diagnostics (dev only)
+          console.time('[BOM] set signals + mount grid');
         }
-      } catch (error) {
-        this.bomError.set('Failed to load BOM data');
-        this.bomLoading.set(false);
-        this.toastService.warning('BOM load failed. Please retry.');
+        this.bomItems.set(result.data);
+        this.bomUsesWorkerQuery.set(false);
+        this.itemCount.set(result.totalCount);
+
+        const elapsed = Math.round(performance.now() - startTime);
+        this.dataLoadTime.set(elapsed);
+        if (isDevMode()) {
+          // eslint-disable-next-line no-console -- perf diagnostics (dev only)
+          console.debug(`[BOM] worker transferred ${result.totalCount} rows: ${elapsed}ms`);
+        }
+
+        this.restoreSelectionAfterLoad(result.data);
+
+        requestAnimationFrame(() => {
+          this.bomLoading.set(false);
+          this.bomLoadInFlight = false;
+          if (isDevMode()) {
+            // eslint-disable-next-line no-console -- perf diagnostics (dev only)
+            console.timeEnd('[BOM] set signals + mount grid');
+          }
+          bomPerfMark('panel-apply-end');
+          bomPerfMeasure('panel.applyBomPayload', 'panel-apply-start', 'panel-apply-end');
+        });
+
+        if (this.detachedWindow && !this.detachedWindow.closed) {
+          this.sendBomDataToDetached(result.data, workPackages, assemblies, spools, false);
+        }
+      });
+      return;
+    }
+
+    this.bomUsesWorkerQuery.set(false);
+    let items = allItems;
+    if (filterAssemblyId) {
+      items = allItems.filter((i) => i.assemblyId === filterAssemblyId);
+    } else if (filterWorkPackageId) {
+      items = allItems.filter((i) => i.workPackageId === filterWorkPackageId);
+    }
+
+    this.bomItems.set(items);
+    this.itemCount.set(items.length);
+
+    const elapsed = Math.round(performance.now() - startTime);
+    this.dataLoadTime.set(elapsed);
+    if (isDevMode()) {
+      // eslint-disable-next-line no-console -- perf diagnostics (dev only)
+      console.debug(`[BOM] panel received payload (${items.length} rows): ${elapsed}ms`);
+    }
+
+    this.restoreSelectionAfterLoad(items);
+
+    requestAnimationFrame(() => {
+      this.bomLoading.set(false);
+      this.bomLoadInFlight = false;
+      bomPerfMark('panel-apply-end');
+      bomPerfMeasure('panel.applyBomPayload', 'panel-apply-start', 'panel-apply-end');
+    });
+
+    if (this.detachedWindow && !this.detachedWindow.closed) {
+      this.sendBomDataToDetached(items, workPackages, assemblies, spools, false);
+    }
+  }
+
+  private restoreSelectionAfterLoad(items: BOMItem[]): void {
+    setTimeout(() => {
+      const selectedIds = this.bomStateService.selectedItemIds();
+      if (selectedIds.length > 0 && items.length > 0) {
+        const idSet = new Set(selectedIds);
+        const matchingItems = items.filter((item) => idSet.has(item.id));
+        if (matchingItems.length > 0) {
+          this.selectedItems.set(matchingItems);
+        }
       }
-    }, 200); // Small delay to show loading state
+    }, 100);
+  }
+
+  private sendBomDataToDetached(
+    items: BOMItem[],
+    workPackages: WorkPackage[],
+    assemblies: BOMAssembly[],
+    spools: Spool[],
+    _workerBacked: boolean,
+  ): void {
+    this.sendMessage('BOM_DATA', { items, workPackages, assemblies, spools });
   }
 
   // Handle item selection from grid
@@ -337,14 +740,24 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedItem.set(item);
     this.itemSelected.emit(item);
 
-    // Sync select in 3D viewer if enabled
-    if (this.autoSelectEnabled() && item.revitElementIds?.length) {
-      this.highlightElementsIn3D(item.revitElementIds);
+    if (this.autoSelectEnabled()) {
+      this.isUpdatingFromBom = true;
+      if (this.isDetached()) {
+        const ids = item.revitElementIds || [];
+        if (ids.length > 0) {
+          this.bomStateService.requestViewerSelect(ids);
+        }
+      } else {
+        void this.selectInViewer([item]);
+      }
+      setTimeout(() => {
+        this.isUpdatingFromBom = false;
+      }, 100);
     }
 
     // Send message to detached window or parent
     this.sendMessage('BOM_SELECT', {
-      itemId: item.id,
+      itemIds: [item.id],
       elementIds: item.revitElementIds || [],
     });
   }
@@ -357,21 +770,29 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const itemIds = items.map((item) => item.id);
     this.bomStateService.updateSelection(itemIds);
 
-    // Set guard to prevent infinite loop when viewer selection triggers back
-    this.isUpdatingFromBom = true;
+    if (this.autoSelectEnabled()) {
+      this.isUpdatingFromBom = true;
 
-    // Sync selection to 3D viewer
-    if (items.length > 0) {
-      this.selectInViewer(items);
-    } else {
-      // Clear viewer selection when BOM selection is cleared
-      this.assemblyFacade.setSelectedElements([]);
+      if (items.length === 0) {
+        if (this.isDetached()) {
+          this.bomStateService.requestViewerSelect([]);
+        } else {
+          this.assemblyFacade.setSelectedElements([]);
+          this.viewerIntegration.clearViewerSelection();
+        }
+      } else if (this.isDetached()) {
+        const ids = getElementIdsFromBomItems(items);
+        if (ids.length > 0) {
+          this.bomStateService.requestViewerSelect(ids);
+        }
+      } else {
+        void this.selectInViewer(items);
+      }
+
+      setTimeout(() => {
+        this.isUpdatingFromBom = false;
+      }, 100);
     }
-
-    // Reset guard after a short delay to allow viewer events to settle
-    setTimeout(() => {
-      this.isUpdatingFromBom = false;
-    }, 100);
   }
 
   /**
@@ -387,25 +808,29 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
-    // If we have real element IDs, use them
     if (elementIds.length > 0) {
-      this.assemblyFacade.setSelectedElements(elementIds);
+      const viewerIds = this.connectivityIndex.toViewerElementIds(elementIds);
+      const idsForViewer = viewerIds.length > 0 ? viewerIds : elementIds;
 
-      // Try multiple selection approaches
-      // Method 1: Try selectElementsInViewer (standard API approach)
-      let success = await this.viewerIntegration.selectElementsInViewer(elementIds);
+      this.assemblyFacade.setSelectedElements(idsForViewer);
+      this.viewerIntegration.isProgrammaticSelection.set(true);
+      try {
+        let success = await this.viewerIntegration.selectElementsInViewer(idsForViewer);
 
-      if (!success) {
-        // Method 2: Try simulateViewerSelection (workaround approach)
-        success = await this.viewerIntegration.simulateViewerSelection(elementIds);
+        if (!success) {
+          success = await this.viewerIntegration.simulateViewerSelection(idsForViewer);
+        }
+
+        if (!success) {
+          this.highlightElementsIn3D(idsForViewer);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      } finally {
+        this.viewerIntegration.isProgrammaticSelection.set(false);
       }
 
-      if (!success && this.autoSelectEnabled()) {
-        // Method 3: Try highlighting as fallback
-        this.highlightElementsIn3D(elementIds);
-      }
-
-      this.itemsHighlighted.emit(elementIds);
+      this.itemsHighlighted.emit(idsForViewer);
       return;
     }
 
@@ -440,7 +865,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         success = await this.viewerIntegration.simulateViewerSelection(selectedIds);
       }
 
-      if (!success && this.autoSelectEnabled()) {
+      if (!success) {
         this.highlightElementsIn3D(selectedIds);
       }
 
@@ -463,7 +888,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     this.bomStateService.updateGridState(state);
   }
 
-  // Handle export request
   onExportRequested(format: 'csv' | 'excel'): void {
     const items = this.bomItems();
     const csv = buildBomCsv(items);
@@ -485,8 +909,10 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Highlight elements in the 3D viewer
   private highlightElementsIn3D(elementIds: string[]): void {
-    if (tryInvokeViewerSelectionHost(this.getTcFabViewer(), elementIds)) return;
-    this.viewerIntegration.highlightElements(elementIds, '#0063a3');
+    const resolved = this.connectivityIndex.toViewerElementIds(elementIds);
+    const ids = resolved.length > 0 ? resolved : elementIds;
+    if (tryInvokeViewerSelectionHost(this.getTcFabViewer(), ids)) return;
+    this.viewerIntegration.highlightElements(ids, '#0063a3');
   }
 
   // Isolate elements in 3D viewer
@@ -526,9 +952,12 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
     this.panelDetached.emit();
-    const { detachedUrl, features } = buildDetachedWindowConfig(window.location.origin, window.screen);
+    const { detachedUrl, features } = buildDetachedWindowConfig(window.location.origin, window.screen, {
+      fabricationBom: this.fabricationBomAllowed(),
+    });
 
     // Open window synchronously (must be called directly from user interaction)
+    this.seedDetachedWindowSessionToken();
     this.detachedWindow = window.open(detachedUrl, 'BOM_Panel', features);
 
     if (!this.detachedWindow || this.detachedWindow.closed || typeof this.detachedWindow.closed === 'undefined') {
@@ -548,12 +977,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Send initial data once window loads (legacy postMessage - keep for compatibility)
     this.detachedWindow.addEventListener('load', () => {
-      this.sendMessage('BOM_DATA', {
-        items: this.bomItems(),
-        workPackages: this.workPackages(),
-        assemblies: this.assemblies(),
-        spools: this.spools(),
-      });
+      this.sendBomDataToDetached(
+        this.bomItems(),
+        this.workPackages(),
+        this.assemblies(),
+        this.spools(),
+        false,
+      );
     });
 
     // Set up a listener for when the window closes
@@ -587,21 +1017,26 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
     switch (type) {
       case 'BOM_DATA':
-        if (payload.items) this.bomItems.set(payload.items);
+        if (payload.items?.length) {
+          this.bomItems.set(payload.items);
+        }
         if (payload.workPackages) this.workPackages.set(payload.workPackages);
         if (payload.assemblies) this.assemblies.set(payload.assemblies);
         if (payload.spools) this.spools.set(payload.spools);
         break;
 
-      case 'BOM_SELECT':
-        // Handle selection from other window
-        if (payload.itemIds) {
-          const items = this.bomItems().filter((i) => payload.itemIds.includes(i.id));
+      case 'BOM_SELECT': {
+        const ids =
+          payload.itemIds?.length ? payload.itemIds : payload.itemId ? [payload.itemId] : [];
+        if (ids.length > 0) {
+          const idSet = new Set(ids);
+          const items = this.bomItems().filter((i) => idSet.has(i.id));
           if (items.length > 0) {
             this.selectedItems.set(items);
           }
         }
         break;
+      }
 
       case 'VIEWER_SELECTION':
         // Handle viewer selection update from main window (for detached window)
@@ -623,12 +1058,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
       case 'VIEWER_READY':
         if (this.detachedWindow) {
-          this.sendMessage('BOM_DATA', {
-            items: this.bomItems(),
-            workPackages: this.workPackages(),
-            assemblies: this.assemblies(),
-            spools: this.spools(),
-          });
+          this.sendBomDataToDetached(
+            this.bomItems(),
+            this.workPackages(),
+            this.assemblies(),
+            this.spools(),
+            false,
+          );
         }
         break;
 
@@ -656,7 +1092,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // Reload with different item count
   reloadWithCount(count: number): void {
     this.loadBOM(count);
   }
@@ -667,47 +1102,57 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Handle selection changes from the viewer
   private onViewerSelectionChanged(elementIds: string[]): void {
-    // Skip if this was triggered by BOM selection (prevent infinite loop)
     if (this.isUpdatingFromBom) {
       return;
     }
 
     if (elementIds.length === 0) {
-      // Clear BOM selection when viewer selection is cleared
       this.selectedItems.set([]);
       this.bomStateService.updateSelection([]);
 
-      // Forward to detached window if open (legacy postMessage - keep for compatibility)
       if (this.detachedWindow && !this.detachedWindow.closed) {
         this.sendMessage('VIEWER_SELECTION', { elementIds: [] });
       }
       return;
     }
 
-    // Find BOM items that match the selected element IDs
-    const items = this.bomItems();
-
-    // First try to find real matches
-    let matchingItems = items.filter((item) => {
-      if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
-      return item.revitElementIds.some((id) => elementIds.includes(id));
-    });
-
-    // Check if these are fake element IDs generated by BOM selection
-    // If so, don't re-select BOM items (avoid loop)
     const isFakeBomSelection = elementIds.some((id) => id.startsWith('fake-element-'));
     if (isFakeBomSelection) {
       return;
     }
 
-    // FAKE MODE: If no real matches found, select proportional random BOM items
-    // This allows testing the viewer-BOM interaction without real element mapping
-    if (matchingItems.length === 0 && items.length > 0) {
-      // Select 1-5 items based on how many viewer elements were selected
-      const numToSelect = Math.min(Math.max(1, Math.ceil(elementIds.length / 2)), 5, items.length);
+    // Viewer element IDs are "modelId-entityId" (e.g. "abc-123").
+    // BOM items use Revit Unique IDs (e.g. "docGuid-hexSuffix").
+    // Resolve via the connectivity index so the two worlds can match.
+    const revitIdSet = new Set<string>();
+    for (const viewerEid of elementIds) {
+      revitIdSet.add(viewerEid);
+      const dash = viewerEid.lastIndexOf('-');
+      if (dash < 0) continue;
+      const entityId = parseInt(viewerEid.slice(dash + 1), 10);
+      if (isNaN(entityId)) continue;
+      const uniqueId = this.connectivityIndex.entityIdToUniqueId.get(entityId);
+      if (uniqueId) {
+        revitIdSet.add(uniqueId);
+        const sDash = uniqueId.lastIndexOf('-');
+        if (sDash >= 0) revitIdSet.add(uniqueId.slice(sDash + 1));
+      }
+    }
 
-      // Use a simple hash of element IDs to get consistent "random" selection
-      // This ensures the same viewer selection always selects the same BOM items
+    const items = this.bomItems();
+
+    let matchingItems = items.filter((item) => {
+      if (!item.revitElementIds || item.revitElementIds.length === 0) return false;
+      return item.revitElementIds.some((rid) => {
+        if (revitIdSet.has(rid)) return true;
+        const dash = rid.lastIndexOf('-');
+        return dash >= 0 && revitIdSet.has(rid.slice(dash + 1));
+      });
+    });
+
+    // Fallback: select proportional random BOM items for demo models without real ID mapping
+    if (matchingItems.length === 0 && items.length > 0) {
+      const numToSelect = Math.min(Math.max(1, Math.ceil(elementIds.length / 2)), 5, items.length);
       const hash = elementIds
         .join('')
         .split('')
@@ -722,17 +1167,20 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (matchingItems.length > 0) {
-      this.selectedItems.set(matchingItems);
-      const itemIds = matchingItems.map((i) => i.id);
-      this.bomStateService.updateSelection(itemIds);
+      this.applyViewerToBomSelection(matchingItems, elementIds);
+    }
+  }
 
-      // Forward viewer selection to detached window if open (legacy postMessage - keep for compatibility)
-      if (this.detachedWindow && !this.detachedWindow.closed) {
-        this.sendMessage('VIEWER_SELECTION', {
-          elementIds,
-          itemIds,
-        });
-      }
+  private applyViewerToBomSelection(matchingItems: BOMItem[], elementIds: string[]): void {
+    this.selectedItems.set(matchingItems);
+    const itemIds = matchingItems.map((i) => i.id);
+    this.bomStateService.updateSelection(itemIds);
+
+    if (this.detachedWindow && !this.detachedWindow.closed) {
+      this.sendMessage('VIEWER_SELECTION', {
+        elementIds,
+        itemIds,
+      });
     }
   }
 
@@ -759,6 +1207,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
           },
           '*'
         );
+        this.bomStateService.requestViewerSelect(elementIds);
       }
 
       // Sync to detached window if we're the main window
@@ -768,6 +1217,36 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
           elementIds,
         });
       }
+    }
+  }
+
+  private seedDetachedWindowSessionToken(): void {
+    try {
+      const token = sessionStorage.getItem(FABUI_DESIGN_SESSION_TOKEN_KEY);
+      if (!token) return;
+
+      const handoffPayload = JSON.stringify({
+        token,
+        createdAt: Date.now(),
+      });
+
+      localStorage.setItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY, handoffPayload);
+
+      window.setTimeout(() => {
+        const current = localStorage.getItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+        if (!current) return;
+
+        try {
+          const parsed = JSON.parse(current) as { token?: string; createdAt?: number };
+          if (parsed?.token === token) {
+            localStorage.removeItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+          }
+        } catch {
+          localStorage.removeItem(FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY);
+        }
+      }, SESSION_TOKEN_HANDOFF_TTL_MS);
+    } catch (error) {
+      console.warn('Failed to seed detached window auth token:', error);
     }
   }
 }

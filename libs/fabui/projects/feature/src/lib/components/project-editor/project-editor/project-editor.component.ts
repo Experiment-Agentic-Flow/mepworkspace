@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterModule, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -12,8 +12,10 @@ import { ProjectEditorIntegrationsComponent } from '../project-editor-integratio
 import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
 import { ProjectEditorSiteAddressComponent } from '../project-editor-site-address/project-editor-site-address.component';
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
+import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
-import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-project-editor',
@@ -29,8 +31,7 @@ import { ModusWcButton, ModusWcIcon, ModusWcAccordion, ModusWcCollapse } from '@
     ProjectEditorTagsComponent,
     ModusWcButton,
     ModusWcIcon,
-    //ModusWcAccordion,
-    //ModusWcCollapse,
+    FabuiModalComponent,
   ],
   providers: [
     {
@@ -49,10 +50,11 @@ export class ProjectEditorComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
 
   readonly tabs: ProjectEditorTab[] = [
-    { id: 'basics', labelKey: 'projects.editor.menu.basics' },
-    { id: 'siteAddress', labelKey: 'projects.editor.menu.siteAddress' },
-    { id: 'integrations', labelKey: 'projects.editor.menu.integrations' },
-    { id: 'tags', labelKey: 'projects.editor.menu.tags' },
+    { id: 'basics', groupId: 'projectDetails', labelKey: 'projects.editor.menu.basics' },
+    { id: 'siteAddress', groupId: 'projectDetails', labelKey: 'projects.editor.menu.siteAddress' },
+    { id: 'integrations', groupId: 'projectDetails', labelKey: 'projects.editor.menu.integrations' },
+    { id: 'tags', groupId: 'projectDetails', labelKey: 'projects.editor.menu.tags' },
+    //{ id: 'notifications', groupId: 'advanced', labelKey: 'projects.editor.menu.notifications' },
   ];
 
   readonly projectId = signal<string | null>(null);
@@ -60,9 +62,11 @@ export class ProjectEditorComponent {
   readonly draft = signal<Partial<ProjectWizardDraft>>({});
   readonly activeTab = signal<ProjectEditorTabId>('basics');
   readonly syncingFromUrl = signal(false);
+  readonly returnUrl = signal<string | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<unknown | null>(null);
+  readonly deleteConfirmOpen = signal(false);
   //--- in edit mode - all forms should be valid by default, update validity of each tab as values are being edited.
   //--- we can have projects in invalid states (ex: with values that don't exist in picklists anymore)
   //--- that's ok - wrong values will be rejected by the api and messages will be shown to users.
@@ -71,6 +75,7 @@ export class ProjectEditorComponent {
     siteAddress: true,
     integrations: true,
     tags: true,
+    //notifications: true,
   });
 
   readonly canSave = computed(() => {
@@ -80,6 +85,17 @@ export class ProjectEditorComponent {
 
   readonly canDelete = computed(() => {
     return !!this.projectId() && !this.loading() && !this.saving();
+  });
+
+  readonly hasChanges = computed(() => {
+    const original = this.project();
+    const current = this.draft();
+    if (!original) {
+      return false;
+    }
+    const originalPayload = this.buildUpdateRequest(original, { ...original });
+    const currentPayload = this.buildUpdateRequest(original, current);
+    return JSON.stringify(originalPayload) !== JSON.stringify(currentPayload);
   });
 
   constructor() {
@@ -95,7 +111,11 @@ export class ProjectEditorComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.syncingFromUrl.set(true);
       const tab = params.get('tab');
+      const returnUrl = getReturnUrlParam(params);
       this.activeTab.set(this.isTabId(tab) ? tab : 'basics');
+      if (returnUrl !== this.returnUrl()) {
+        this.returnUrl.set(returnUrl);
+      }
       queueMicrotask(() => this.syncingFromUrl.set(false));
     });
 
@@ -149,6 +169,15 @@ export class ProjectEditorComponent {
         this.project.set(updated);
         this.draft.set({ ...updated });
       });
+
+    this.projectsFacade.deleteProjectSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        if (!action?.id || action.id !== this.projectId()) {
+          return;
+        }
+        this.router.navigate(['/projects']);
+      });
   }
 
   onTabChange(tabId: ProjectEditorTabId): void {
@@ -166,6 +195,14 @@ export class ProjectEditorComponent {
     this.tabValidity.update((current) => ({ ...current, [tabId]: isValid }));
   }
 
+  resetDraft(): void {
+    const original = this.project();
+    if (!original) {
+      return;
+    }
+    this.draft.set({ ...original, tags: original.tags ? [...original.tags] : [] });
+  }
+
   saveProject(): void {
     const id = this.projectId();
     if (!id || !this.canSave()) {
@@ -175,18 +212,67 @@ export class ProjectEditorComponent {
     this.projectsFacade.updateProject(id, request, 'projects.project-update');
   }
 
+  requestDelete(): void {
+    if (!this.canDelete()) {
+      return;
+    }
+    this.deleteConfirmOpen.set(true);
+  }
+
+  cancelDelete(): void {
+    this.deleteConfirmOpen.set(false);
+  }
+
+  confirmDelete(): void {
+    this.deleteConfirmOpen.set(false);
+    this.deleteProject();
+  }
+
   deleteProject(): void {
     const id = this.projectId();
     if (!id) {
       return;
     }
-    const request = this.buildUpdateRequest(this.project(), this.draft());
     this.projectsFacade.deleteProject(id, 'projects.project-delete');
   }
 
+  backLink(): UrlTree | string[] {
+    return buildReturnUrlLink(this.router, this.returnUrl());
+  }
+
   private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {
+
+    const payload = {
+      description: draft.description ?? null,
+      materialType: draft.materialType ?? null,
+      name: draft.name ?? null,
+      priority: draft.priority ?? null,
+      startDate: draft.startDate ?? null,
+      status: draft.status ?? null,
+      assignedShop: draft.assignedShop ?? null,
+      color: draft.color ?? null,
+      company: draft.company ?? null,
+      jobsiteAddress: draft.jobsiteAddress ?? null,
+      notes: draft.notes ?? null,
+      number: draft.number ?? null,
+      prefix: draft.prefix ?? null,
+      primaryMaterial: draft.primaryMaterial ?? null,
+      projectPhoto: draft.projectPhoto ?? null,
+      projectType: draft.projectType ?? null,
+      sequence: draft.sequence ?? null,
+      estimatedCompletion: draft.estimatedCompletion ?? null,
+      actualCompletion: draft.actualCompletion ?? null,
+      suffix: draft.suffix ?? null,
+      tags: draft.tags ?? null,
+      trimbleConnect: draft.trimbleConnect ?? null,
+      projectManagement: draft.projectManagement ?? null,
+    };
+
+    return payload;
+
+    /*
     const pick = (value: string | null | undefined, fallback: string | null | undefined): string =>
-      (value ?? fallback ?? '').toString();
+    (value ?? fallback ?? '').toString();
 
     return {
       description: pick(draft.description ?? null, base?.description ?? null),
@@ -213,6 +299,7 @@ export class ProjectEditorComponent {
       trimbleConnect: draft.trimbleConnect ?? base?.trimbleConnect,
       projectManagement: draft.projectManagement ?? base?.projectManagement,
     };
+    */
   }
 
   private isTabId(value: string | null): value is ProjectEditorTabId {

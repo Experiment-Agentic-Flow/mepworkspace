@@ -16,7 +16,7 @@ export function provideEcuiSharedGraphicalTakeoffConfig() : Provider {
       customWorkflowToolbarButtons: signal([
         {
           onClick: () => {
-            toggler.toggleTakeoffCalculatorPanel();      
+            toggler.toggleTakeoffCalculatorPanel();
           },
           isActive$: toObservable(toggler.isTakeoffCalculatorPanelOpen),
           isDisabled$: of(false),
@@ -27,7 +27,7 @@ export function provideEcuiSharedGraphicalTakeoffConfig() : Provider {
           id: GraphicalTakeoffCalculatorToggler.ecuiTakeoffCalculatorButtonId
         }
       ]),
-    } 
+    }
   });
 }
 

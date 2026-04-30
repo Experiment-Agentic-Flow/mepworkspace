@@ -58,6 +58,36 @@
   "drawingNewVersion": {
     "toastContent": "Van deze tekening is onlangs een versie gemaakt. Wilt u deze vergelijken met de vorige versie en uw kwantificaties aanpassen?",
     "compareButton": "Vergelijken"
+  },
+  "overlayCanvasControls": {
+    "dimensionsAndRotation": "Afmetingen en rotatie",
+    "overlayColors": "Overlay kleuren"
+  },
+  "setup": {
+    "title": "Tekening vergelijken",
+    "compareButton": "Vergelijken",
+    "scale": "Schaal",
+    "uploaded": "Geüpload",
+    "noDrawings": "Geen tekeningen",
+    "drawing": "Tekening",
+    "deletedDrawing": "Verwijderde tekening"
+  },
+  "alignment": {
+    "deleteExistingOverlayMessage": "Deze overlay bestaat al en het wordt verwijderd wanneer deze nieuwe overlay wordt opgeslagen",
+    "autoAlignSuccessToastMsg": "Resultaten van auto-uitlijning worden hierboven getoond. Annotaties kunnen nu worden gekopieerd naar de nieuwe tekening. Handmatig uitlijnen kan worden gebruikt om de tekeninguitlijning aan te passen.",
+    "manualAlignSuccessToastMsg": "De tekeningen zijn handmatig uitgelijnd. Kopieer uw annotaties naar de nieuwe tekening of klik op 'Handmatig uitlijnen' om de uitlijning van de tekening te verfijnen.",
+    "realignSuccessToastMsg": "Tekeningen uitgelijnd met behulp van de gekozen punten. Lijn de tekeningen opnieuw uit en keer terug naar de Kwantificeren-pagina, of klik op Handmatig uitlijnen om de uitlijning van de tekening te verfijnen.",
+    "firstManualAlignToastMsg": "Tekening 1: Plaats twee punten op de eerste tekening. Het is belangrijk om dezelfde twee punten op elke tekening te kiezen.",
+    "secondManualAlignToastMsg": "Tekening 2: Selecteer dezelfde twee punten in dezelfde volgorde op de tweede tekening. Het is belangrijk om dezelfde twee punten te kiezen die in de eerste tekening zijn gebruikt.",
+    "completeMsg": "Tekeningen zijn succesvol vergeleken. Annotaties zijn op de herziene tekening geplaatst",
+    "failedMsg": "Tekening vergelijken was niet volledig succesvol. Annotaties zijn gekopieerd naar de herziene tekening en deze zijn verwijderd uit de oorspronkelijke tekening.",
+    "scaleChangeNotification": {
+      "scaleDetectedMsg": "Verschillende schaal gedetecteerd",
+      "popUpContent": "De schaal van de nieuwe tekening is anders dan de schaal van de originele tekening en deze is bijgewerkt om overeen te komen met de schaal van de originele tekening. Bekijk en wijzig de schaal op de nieuwe tekening nadat de annotaties zijn gekopieerd.",
+      "okButton": "OK",
+      "cancelButton": "Annuleren"
+    },
+    "versusAbbreviation": "vs."
   }
 }
 

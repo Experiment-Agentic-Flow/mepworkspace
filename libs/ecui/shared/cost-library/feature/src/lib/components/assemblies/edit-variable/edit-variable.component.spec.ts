@@ -20,11 +20,11 @@ describe('EditVariableComponent', () => {
   let fixture: ComponentFixture<EditVariableComponent>;
   const units = new UnitOfMeasureAndMetadata();
   let unit = new UnitDto();
-  unit.code =  'sqft';
+  unit.code = 'sqft';
   units.uom = new Array<UnitDto>();
   units.uom.push(unit);
   unit = new UnitDto();
-  unit.code =  'meter';
+  unit.code = 'meter';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
 
@@ -32,7 +32,7 @@ describe('EditVariableComponent', () => {
   vc1.code = 1;
   vc1.name = "name 1";
   vc1.order = 1;
-  
+
   const vc2 = new VariableChoice();
 
   vc2.code = 2;
@@ -54,9 +54,9 @@ describe('EditVariableComponent', () => {
         EditVariableComponent,
       ],
       imports: [
-        TextInputComponent, 
-        AutoCompleteComponent, 
-        TabsComponent, 
+        TextInputComponent,
+        AutoCompleteComponent,
+        TabsComponent,
         TabComponent,
         InputLabelComponent,
         TextInputErrorComponent,
@@ -64,10 +64,10 @@ describe('EditVariableComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-        TranslocoLocaleModule, FormsModule 
+        TranslocoLocaleModule, FormsModule
       ],
       providers: [
         //{ provide: UnitsFacade, useFactory: () => unitsFacadeStub },
@@ -85,422 +85,455 @@ describe('EditVariableComponent', () => {
     vc1.code = 1;
     vc1.name = "name 1";
     vc1.order = 1;
- 
+
     vc2.code = 2;
     vc2.name = "name 2";
     vc2.order = 2;
   });
 
-  it('should create', () => {
-    const variable = new Variable();
-    variable.name = 'name';
-    variable.note = 'note';
-    variable.unit = 'unit';
-    variable.minimum = 2;
-    variable.maximum = 5;
-    variable.initialValue = 2;
-    //variable.variableType = 0;
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
-    component.autoSelectNameOnLoad = true;
-    component.ngOnChanges({
-      allVariables: new SimpleChange(null, component.allVariables, null),
-      autoSelectNameOnLoad: new SimpleChange(null, component.autoSelectNameOnLoad, null),
-      variableToEdit: new SimpleChange(null, component.variableToEdit, null)
+  describe('component creation', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+
+      const vc = vc1;
+      const row = new VariableChoiceRow(vc);
+      expect(row.code).toBe(vc1.code);
+      expect(row.name).toBe(vc.name);
+
+      row.code = 2;
+      row.name = 'test2';
+      expect(row.code).toBe(vc.code);
+      expect(row.name).toBe(vc.name);
     });
-    fixture.detectChanges();
-
-    expect(component).toBeTruthy();
   });
 
-  it('set undefined value', () => {
-    const variable = new Variable();
-    variable.name = 'name';
-    variable.note = 'note';
-    variable.unit = 'unit';
-    variable.minimum = 2;
-    variable.maximum = 5;
-    variable.initialValue = 2;
-    //variable.variableType = 0;
-    component.variables = undefined;
-    component.variableToEdit = variable;
-    fixture.detectChanges();
+  describe('ngOnChanges', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      const variable = new Variable();
+      variable.name = 'name';
+      variable.note = 'note';
+      variable.unit = 'unit';
+      variable.minimum = 2;
+      variable.maximum = 5;
+      variable.initialValue = 2;
+      //variable.variableType = 0;
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+      component.autoSelectNameOnLoad = true;
+      component.ngOnChanges({
+        allVariables: new SimpleChange(null, component.allVariables, null),
+        autoSelectNameOnLoad: new SimpleChange(null, component.autoSelectNameOnLoad, null),
+        variableToEdit: new SimpleChange(null, component.variableToEdit, null)
+      });
+      fixture.detectChanges();
 
-    expect(component.variables).toBeUndefined();
+      expect(component).toBeTruthy();
+    });
+
+    it('set undefined value', () => { // COVERAGE_ONLY
+      const variable = new Variable();
+      variable.name = 'name';
+      variable.note = 'note';
+      variable.unit = 'unit';
+      variable.minimum = 2;
+      variable.maximum = 5;
+      variable.initialValue = 2;
+      //variable.variableType = 0;
+      component.variables = undefined;
+      component.variableToEdit = variable;
+      fixture.detectChanges();
+
+      expect(component.variables).toBeUndefined();
+    });
   });
 
-  it('On variable name and note change', () => {
-    component.variableToEdit = new Variable();
-    fixture.detectChanges();
-    component.variableNameLogic = new TextInputLogic();
-    component.variableNameLogic.value = 'name';
-    component.variable = new Variable();
-    component.variable.name = 'old name';
-    component.variable.note = 'old note';
-    const spy = spyOn(component.fieldChanged, 'emit');
-    component.onNameChange();
-    expect(spy).toHaveBeenCalled();
-
-    component.note = 'note';
-    component.variableToEdit.note = 'note';
-    component.onNoteFocusOut();
-    expect(spy).toHaveBeenCalled();
-
-    component.note = 'note1';
-    component.onNoteFocusOut();
-
-    component.note = undefined;
-    component.variableToEdit.note = undefined;
-    component.onNoteFocusOut();
-    expect(spy).toHaveBeenCalled();
-
-    component.minimumLogic.value = 'minimum';
-    component.onMinimumChange();
-    expect(spy).toHaveBeenCalled();
-
-    component.maximumLogic.value = '5';
-    component.onMaximumChange();
-    expect(spy).toHaveBeenCalled();
-
-    component.initialValueLogic.value = '1';
-    component.onInitialValueChange();
-    expect(spy).toHaveBeenCalled();
-
-    component.minimumLogic.value = '10';
-    component.onMinimumChange();
-
-    component.maximumLogic.value = '15';
-    component.onMaximumChange();
-    expect(spy).toHaveBeenCalled();
+  describe('ngOnInit', () => {
+    it('else part with ngOnInit', () => { // COVERAGE_ONLY
+      //const spy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(undefined));
+      //const spy = spyOnProperty(unitRepositoryStub, 'getUnits').and.returnValue(of(undefined));
+      //component.ngOnInit()
+      //expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('on Suggestion Selected', () => {
-    const u1 = new UnitDto();
-    u1.name = 'sqft';
-    u1.code =  'sqft';
-    const u2 = new UnitDto();
-    u1.name = 'm2';
-    u2.code =  'm2';
+  describe('setFieldValues', () => {
+    it('should set field values', () => {
+      const variable = new Variable();
+      variable.name = 'var 1';
+      variable.note = 'var 1';
+      variable.unit = 'sqft';
+      variable.minimum = 1;
+      variable.maximum = 3;
+      variable.initialValue = 3;
 
-    const selection = new SuggestionSelection();
-    const v = new UnitDto();
-    v.name = 'sqft';
-    v.code =  'sqft';
-    selection.suggestion = new UnitSearchType(v, v.code);
-    component.unitSearchProvider.setItems([u1, u2]);
+      component.autoSelectNameOnLoad = true;
+      component.setFieldValues(variable);
 
-    expect(component.unitSearchProvider.suggestions.length).toBe(2);
+      // For else part
+      component.autoSelectNameOnLoad = false;
+      component.setFieldValues(variable);
 
-    component.onUnitSelected(selection);
-    expect(component.variableUnitLogic.hasError).toBeFalsy();
+      expect(component.variableNameLogic.value).toBe(variable.name);
+      expect(component.variableUnitLogic.value).toBe(variable.unit);
+      expect(component.note).toBe(variable.note);
+      expect(component.minimumLogic.integerValue).toBe(variable.minimum);
+      expect(component.maximumLogic.integerValue).toBe(variable.maximum);
+      expect(component.initialValueLogic.integerValue).toBe(variable.initialValue);
+
+      variable.note = undefined
+      component.setFieldValues(variable);
+      expect(component.note).toBe('');
+    });
   });
 
-  it('onUnitEntered', () => {
-    const u1 = new UnitDto();
-    u1.code =  'sqft';
-    const u2 = new UnitDto();
-    u2.code =  'm2';
-    component.unitSearchProvider.setItems([u1, u2]);
-    component.onUnitEntered();
+  describe('validateVariableNameBlur', () => {
+    it('validate variable on blur', () => {
+      component.variableToEdit = new Variable();
+      component.variableToEdit.name = "name";
+      fixture.detectChanges();
+      component.variableNameLogic = new TextInputLogic();
+      expect(component.variableNameLogic.validatorBlur).toBeFalsy();
+      component.validateVariableNameBlur();
+      expect(component.variableNameLogic.errorCode).toBe('fieldIsRequired');
 
-    component.variableUnitLogic.value = 'sqft';
-    component.onUnitEntered();
-    expect(component.variableUnitLogic.hasError).toBeFalsy();
+      component.variableNameLogic.value = 'name';
+      component.validateVariableNameBlur();
+      expect(component.variableNameLogic.errorCode).toBe('');
 
-    component.variableUnitLogic.value = 'aaa';
-    component.onUnitEntered();
-    expect(component.variableUnitLogic.hasError).toBeTruthy();
+      component.variableNameLogic.value =
+        'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+      component.validateVariableNameBlur();
+      expect(component.variableNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      //  expect(component.variableNameLogic.validateBlur()).toBeFalsy();
+
+      const variable = new Variable();
+      variable.id = '2';
+      variable.name = 'name1';
+      component.allVariables = [];
+      component.allVariables.push(variable);
+
+      component.variableNameLogic.value = 'name1';
+      component.validateVariableNameBlur();
+      expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
+
+      component.variableNameLogic.value = 'name1';
+      component.variableToEdit.name = "name1";
+      component.validateVariableNameBlur();
+      expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
+    });
   });
 
-  it('validate variable on blur', () => {
-    component.variableToEdit = new Variable();
-    component.variableToEdit.name = "name";
-    fixture.detectChanges();
-    component.variableNameLogic = new TextInputLogic();
-    expect(component.variableNameLogic.validatorBlur).toBeFalsy();
-    component.validateVariableNameBlur();
-    expect(component.variableNameLogic.errorCode).toBe('fieldIsRequired');
+  describe('validateVariableNameKey', () => {
+    it('validate variable on key', () => {
+      component.variableNameLogic.value = '';
+      component.validateVariableNameKey();
 
-    component.variableNameLogic.value = 'name';
-    component.validateVariableNameBlur();
-    expect(component.variableNameLogic.errorCode).toBe('');
+      component.variableNameLogic.value = 'name';
+      component.validateVariableNameKey();
+      expect(component.variableNameLogic.errorCode).toBe('');
 
-    component.variableNameLogic.value =
-      'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-    component.validateVariableNameBlur();
-    expect(component.variableNameLogic.errorCode).toBe('fieldMustBeFewerChars');
-    //  expect(component.variableNameLogic.validateBlur()).toBeFalsy();
-
-    const variable = new Variable();
-    variable.id = '2';
-    variable.name = 'name1';
-    component.allVariables = [];
-    component.allVariables.push(variable);
-
-    component.variableNameLogic.value = 'name1';
-    component.validateVariableNameBlur();
-    expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
-
-    component.variableNameLogic.value = 'name1';
-    component.variableToEdit.name = "name1";
-    component.validateVariableNameBlur();
-    expect(component.variableNameLogic.errorCode).toBe('variableNameAlreadyExists');
+      component.variableNameLogic.value =
+        'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+      component.validateVariableNameKey();
+      expect(component.variableNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+    });
   });
 
-  it('validate variable on key', () => {
-    component.variableNameLogic.value = '';
-    component.validateVariableNameKey();
+  describe('onUnitSelected', () => {
+    it('on Suggestion Selected', () => {
+      const u1 = new UnitDto();
+      u1.name = 'sqft';
+      u1.code = 'sqft';
+      const u2 = new UnitDto();
+      u1.name = 'm2';
+      u2.code = 'm2';
 
-    component.variableNameLogic.value = 'name';
-    component.validateVariableNameKey();
-    expect(component.variableNameLogic.errorCode).toBe('');
+      const selection = new SuggestionSelection();
+      const v = new UnitDto();
+      v.name = 'sqft';
+      v.code = 'sqft';
+      selection.suggestion = new UnitSearchType(v, v.code);
+      component.unitSearchProvider.setItems([u1, u2]);
 
-    component.variableNameLogic.value =
-      'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-    component.validateVariableNameKey();
-    expect(component.variableNameLogic.errorCode).toBe('fieldMustBeFewerChars');
+      expect(component.unitSearchProvider.suggestions.length).toBe(2);
+
+      component.onUnitSelected(selection);
+      expect(component.variableUnitLogic.hasError).toBeFalsy();
+    });
   });
 
-  it('else part with ngOnInit', () => {
-    //const spy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(undefined));
-    //const spy = spyOnProperty(unitRepositoryStub, 'getUnits').and.returnValue(of(undefined));
-    //component.ngOnInit()
-    //expect(spy).toHaveBeenCalled();
+  describe('onUnitEntered', () => {
+    it('onUnitEntered', () => {
+      const u1 = new UnitDto();
+      u1.code = 'sqft';
+      const u2 = new UnitDto();
+      u2.code = 'm2';
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.onUnitEntered();
+
+      component.variableUnitLogic.value = 'sqft';
+      component.onUnitEntered();
+      expect(component.variableUnitLogic.hasError).toBeFalsy();
+
+      component.variableUnitLogic.value = 'aaa';
+      component.onUnitEntered();
+      expect(component.variableUnitLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('get tooltip', () => {
-    component.variableNameLogic.value = 'variableName';
-    component.maximumLogic.value = '';
-    component.minimumLogic.value = '';
-    component.note = 'note';
-    component.variableUnitLogic.value = 'variableUnit';
-    component.initialValueLogic.value = 'initValue';
-
-    expect(component.toolTipMaximum).toEqual('');
-    expect(component.toolTipMinimum).toEqual('');
-    expect(component.toolTipVariableName).toEqual('variableName');
-    expect(component.toolTipInitialValue).toEqual('initValue');
-    expect(component.toolTipVariableUnitLogic).toEqual('variableUnit');
-    expect(component.toolTipNote).toEqual('note');
-
-    component.initialValueLogic.value = undefined;
-    expect(component.toolTipInitialValue).toEqual('');
+  describe('createChoiceColumnInfos', () => {
+    it('should createChoiceColumnInfos', () => {
+      component.createChoiceColumnInfos();
+      expect(component.choicesColumnInfos.length).toBeGreaterThan(0);
+    });
   });
 
-  it('should set field values', () => {
-    const variable = new Variable();
-    variable.name = 'var 1';
-    variable.note = 'var 1';
-    variable.unit = 'sqft';
-    variable.minimum = 1;
-    variable.maximum = 3;
-    variable.initialValue = 3;
+  describe('onChoiceTextEditChanged', () => {
+    it('should onTextEditChanged', () => {
+      const variable = new Variable("111", "name", "ft");
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
 
-    component.autoSelectNameOnLoad = true;
-    component.setFieldValues(variable);
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
 
-    // For else part
-    component.autoSelectNameOnLoad = false;
-    component.setFieldValues(variable);
+      vcRow2.code = 3;
 
-    expect(component.variableNameLogic.value).toBe(variable.name);
-    expect(component.variableUnitLogic.value).toBe(variable.unit);
-    expect(component.note).toBe(variable.note);
-    expect(component.minimumLogic.integerValue).toBe(variable.minimum);
-    expect(component.maximumLogic.integerValue).toBe(variable.maximum);
-    expect(component.initialValueLogic.integerValue).toBe(variable.initialValue);
+      vcRow1.code = 1;
+      vcRow1.codeLogic.setValueDirect(2);
+      component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
+      expect(vcRow1.code).toBe(2);
 
-    variable.note = undefined
-    component.setFieldValues(variable);
-    expect(component.note).toBe('');
+      vcRow1.codeLogic.setValueDirect(3);
+      component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
+      expect(vcRow1.code).toBe(2);
+      expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
+
+      vcRow1.nameLogic.setValueDirect("name 4 ");
+      component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
+      expect(vcRow1.name).toBe("name 4");
+
+    });
   });
 
-  it('Else part for Changes on name, max, initial', () => {
-    const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
-    
-    component.variable = new Variable();
-    component.variable.name = 'old name';
-    component.variableNameLogic = new TextInputLogic();
-    component.variableNameLogic.errorCode = 'error';
-    component.variableNameLogic.value = 'test';
-    component.onNameChange();
-    expect(fieldChangedSpy).toHaveBeenCalledWith({ fieldName: 'name', oldValue: 'old name', newValue: 'test' });
+  describe('createVariableChoice', () => {
+    it('should createVariableChoice', () => {
+      const variable = new Variable("111", "name", "ft");
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
 
-    component.initialValueLogic = new TextInputLogic();
-    component.initialValueLogic.setInitialValue(1);
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
 
-    component.variable = new Variable();
-    component.variable.initialValue = 1;
-    fixture.detectChanges();
-    component.onInitialValueChange();
-    // Should not emit when value hasn't changed
-    fieldChangedSpy.calls.reset();
-    expect(fieldChangedSpy).not.toHaveBeenCalled();
+      component.createVariableChoice(new VariableChoice());
+      expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
 
-    component.maximumLogic = new TextInputLogic();
-    component.maximumLogic.setInitialValue(1);
+      component.onChoiceRowClick({ row: vcRow1, textInputFieldName: 'name' });
+      expect(component.selectedVariableChoiceRow === vcRow1).toBeTruthy();
 
-    component.variable = new Variable();
-    component.variable.maximum = 1;
-    fixture.detectChanges();
-
-    component.onMaximumChange();
-    // Should not emit when value hasn't changed
-    expect(fieldChangedSpy).not.toHaveBeenCalled();
+      component.onNonChoiceRowClick();
+      expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+    });
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('deleteChoice', () => {
+    it('should deleteChoice', () => {
+      const variable = new Variable("111", "name", "ft");
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
 
-    const vc = vc1;
-    const row = new VariableChoiceRow(vc);
-    expect(row.code).toBe(vc1.code);
-    expect(row.name).toBe(vc.name);
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      component.deleteChoice(vcRow1);
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
 
-    row.code = 2;
-    row.name = 'test2';
-    expect(row.code).toBe(vc.code);
-    expect(row.name).toBe(vc.name);
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      component.deleteChoice(vcRow1);
+      expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      component.deleteChoice(vcRow2);
+      expect(component.selectedVariableChoiceRow).toBe(vcRow1);
+
+      // coverage
+      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+    });
   });
 
-  it('should deleteChoice', () => {
-    const variable = new Variable("111", "name", "ft");
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+  describe('duplicateChoice', () => {
+    it('should duplicateChoice', () => {
+      const variable = new Variable("111", "name", "ft", [vc1, vc2]);
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    component.deleteChoice(vcRow1);
-    expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+      component.duplicateChoice(vcRow1);
+      expect(component.selectedVariableChoiceRow.order).toBe(3);
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    component.deleteChoice(vcRow1);
-    expect(component.selectedVariableChoiceRow).toBe(vcRow2);
-
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    component.deleteChoice(vcRow2);
-    expect(component.selectedVariableChoiceRow).toBe(vcRow1);
-
-    // coverage
-    component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+      // coverage
+      component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+    });
   });
 
-  it('should duplicateChoice', () => {
-    const variable = new Variable("111", "name", "ft", [vc1, vc2]);
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
-    
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    component.duplicateChoice(vcRow1);
-    expect(component.selectedVariableChoiceRow.order).toBe(3);
-    
-    // coverage
-    component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+  describe('validateChoiceFieldChange', () => {
+    it('should validateChoiceFieldChange', () => {
+      const variable = new Variable("111", "name", "ft");
+      const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
+
+      variable.choices = [vc1, vc2];
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+
+      vcRow1.isNewItem = true;
+      let error = component.validateChoiceFieldChange(vcRow1, codeFieldName, "2");
+      expect(error.errorCode).toBe("codeAlreadyExists2");
+
+      vcRow2.isNewItem = false;
+      error = component.validateChoiceFieldChange(vcRow2, codeFieldName, "");
+      expect(error.errorCode).toBe("fieldIsRequired");
+    });
   });
 
-  it('should createChoiceColumnInfos', () => {
-    component.createChoiceColumnInfos();
-    expect(component.choicesColumnInfos.length).toBeGreaterThan(0);
+  describe('validateInitialValue', () => {
+    it('should validateInitialValue', () => {
+      const variable = new Variable("111", "name", "ft");
+      const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
+
+      variable.choices = [vc1, vc2];
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
+
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
+
+      component.variableToEdit.initialValue = 5;
+      component.validateInitialValue();
+      expect(component.variableToEdit.initialValue).toBe(0);
+    });
   });
 
-  it('should onTextEditChanged', () => {
-    const variable = new Variable("111", "name", "ft");
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+  describe('choiceOrderChanged', () => {
+    it('should choiceOrderChange', () => {
+      const variable = new Variable("111", "name", "ft");
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
+      variable.choices = [vc1, vc2];
+      component.variableToEdit = variable;
+      component.allVariables = [variable];
 
-    vcRow2.code = 3;
+      component.variableChoiceRows = [vcRow1, vcRow2];
+      component.selectedVariableChoiceRow = vcRow1;
 
-    vcRow1.code = 1;
-    vcRow1.codeLogic.setValueDirect(2); 
-    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
-    expect(vcRow1.code).toBe(2);
+      component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
-    vcRow1.codeLogic.setValueDirect(3); 
-    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
-    expect(vcRow1.code).toBe(2);
-    expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
-
-    vcRow1.nameLogic.setValueDirect("name 4 "); 
-    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
-    expect(vcRow1.name).toBe("name 4");
-    
+      expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
+      expect(component.variableToEdit.choices[0].code).toBe(2);
+    });
   });
 
-  it('should createVariableChoice', () => {
-    const variable = new Variable("111", "name", "ft");
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+  describe('general', () => {
+    it('On variable name and note change', () => {
+      component.variableToEdit = new Variable();
+      fixture.detectChanges();
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.value = 'name';
+      component.variable = new Variable();
+      component.variable.name = 'old name';
+      component.variable.note = 'old note';
+      const spy = spyOn(component.fieldChanged, 'emit');
+      component.onNameChange();
+      expect(spy).toHaveBeenCalled();
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
+      component.note = 'note';
+      component.variableToEdit.note = 'note';
+      component.onNoteFocusOut();
+      expect(spy).toHaveBeenCalled();
 
-    component.createVariableChoice(new VariableChoice());
-    expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+      component.note = 'note1';
+      component.onNoteFocusOut();
 
-    component.onChoiceRowClick({ row: vcRow1, textInputFieldName: 'name' });
-    expect(component.selectedVariableChoiceRow === vcRow1).toBeTruthy();
+      component.note = undefined;
+      component.variableToEdit.note = undefined;
+      component.onNoteFocusOut();
+      expect(spy).toHaveBeenCalled();
 
-    component.onNonChoiceRowClick();
-    expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
-  });
+      component.minimumLogic.value = 'minimum';
+      component.onMinimumChange();
+      expect(spy).toHaveBeenCalled();
 
+      component.maximumLogic.value = '5';
+      component.onMaximumChange();
+      expect(spy).toHaveBeenCalled();
 
-  it('should validateChoiceFieldChange', () => {
-    const variable = new Variable("111", "name", "ft");
-    const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
-    
-    variable.choices = [vc1, vc2];
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+      component.initialValueLogic.value = '1';
+      component.onInitialValueChange();
+      expect(spy).toHaveBeenCalled();
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
+      component.minimumLogic.value = '10';
+      component.onMinimumChange();
 
-    vcRow1.isNewItem = true;
-    let error = component.validateChoiceFieldChange(vcRow1, codeFieldName, "2");
-    expect(error.errorCode).toBe("codeAlreadyExists2");
+      component.maximumLogic.value = '15';
+      component.onMaximumChange();
+      expect(spy).toHaveBeenCalled();
+    });
 
-    vcRow2.isNewItem = false;
-    error = component.validateChoiceFieldChange(vcRow2, codeFieldName, "");
-    expect(error.errorCode).toBe("fieldIsRequired");
-  });
+    it('Else part for Changes on name, max, initial', () => {
+      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
 
-  it('should validateInitialValue', () => {
-    const variable = new Variable("111", "name", "ft");
-    const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
-    
-    variable.choices = [vc1, vc2];
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+      component.variable = new Variable();
+      component.variable.name = 'old name';
+      component.variableNameLogic = new TextInputLogic();
+      component.variableNameLogic.errorCode = 'error';
+      component.variableNameLogic.value = 'test';
+      component.onNameChange();
+      expect(fieldChangedSpy).toHaveBeenCalledWith({ fieldName: 'name', oldValue: 'old name', newValue: 'test' });
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    
-    component.variableToEdit.initialValue = 5;
-    component.validateInitialValue();
-    expect(component.variableToEdit.initialValue).toBe(0);
-  });
+      component.initialValueLogic = new TextInputLogic();
+      component.initialValueLogic.setInitialValue(1);
 
-  it('should choiceOrderChange', () => {
-    const variable = new Variable("111", "name", "ft");
-    
-    variable.choices = [vc1, vc2];
-    component.variableToEdit = variable;
-    component.allVariables = [variable];
+      component.variable = new Variable();
+      component.variable.initialValue = 1;
+      fixture.detectChanges();
+      component.onInitialValueChange();
+      // Should not emit when value hasn't changed
+      fieldChangedSpy.calls.reset();
+      expect(fieldChangedSpy).not.toHaveBeenCalled();
 
-    component.variableChoiceRows = [vcRow1, vcRow2];
-    component.selectedVariableChoiceRow = vcRow1;
-    
-    component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
+      component.maximumLogic = new TextInputLogic();
+      component.maximumLogic.setInitialValue(1);
 
-    expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
-    expect(component.variableToEdit.choices[0].code).toBe(2);
+      component.variable = new Variable();
+      component.variable.maximum = 1;
+      fixture.detectChanges();
+
+      component.onMaximumChange();
+      // Should not emit when value hasn't changed
+      expect(fieldChangedSpy).not.toHaveBeenCalled();
+    });
+
+    it('get tooltip', () => {
+      component.variableNameLogic.value = 'variableName';
+      component.maximumLogic.value = '';
+      component.minimumLogic.value = '';
+      component.note = 'note';
+      component.variableUnitLogic.value = 'variableUnit';
+      component.initialValueLogic.value = 'initValue';
+
+      expect(component.toolTipMaximum).toEqual('');
+      expect(component.toolTipMinimum).toEqual('');
+      expect(component.toolTipVariableName).toEqual('variableName');
+      expect(component.toolTipInitialValue).toEqual('initValue');
+      expect(component.toolTipVariableUnitLogic).toEqual('variableUnit');
+      expect(component.toolTipNote).toEqual('note');
+
+      component.initialValueLogic.value = undefined;
+      expect(component.toolTipInitialValue).toEqual('');
+    });
   });
 
 });

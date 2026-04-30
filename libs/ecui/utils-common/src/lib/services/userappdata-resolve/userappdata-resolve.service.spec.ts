@@ -5,7 +5,7 @@ import { of, Observable } from 'rxjs';
 
 describe('UserAppDataResolverService', () => {
   beforeEach(() => {
-    const stateServiceStub: StateService = <any>{
+    const stateServiceStub = {
       get isUserSettingsLoaded$() {
         return of({});
       }
@@ -19,20 +19,24 @@ describe('UserAppDataResolverService', () => {
     });
   });
 
-  it('should be created', () => {
-    const service: UserAppDataResolverService = TestBed.inject(UserAppDataResolverService);
-    expect(service).toBeTruthy();
+  describe('service creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service = TestBed.inject(UserAppDataResolverService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('should call isUserSettingsLoaded$ on resolve', () => {
-    const stateService = TestBed.inject(StateService);
-    Object.defineProperty(stateService, 'isUserSettingsLoaded$', { get: () => of(true) });
+  describe('resolve', () => {
+    it('should call isUserSettingsLoaded$ on resolve', () => {
+      const stateService = TestBed.inject(StateService);
+      Object.defineProperty(stateService, 'isUserSettingsLoaded$', { get: () => of(true) });
 
-    const service: UserAppDataResolverService = TestBed.inject(UserAppDataResolverService);
-    const emits = [];
-    (service.resolve() as Observable<boolean>).subscribe(result => emits.push(result));
+      const service = TestBed.inject(UserAppDataResolverService);
+      const emits = [];
+      service.resolve().subscribe(result => emits.push(result));
 
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(true);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(true);
+    });
   });
 });

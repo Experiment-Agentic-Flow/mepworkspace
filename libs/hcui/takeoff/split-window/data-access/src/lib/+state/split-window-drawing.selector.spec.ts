@@ -33,4 +33,38 @@ describe('WindowDrawing Selectors', () => {
       mode: TakeoffMode.Add,
     });
   });
+
+  it('getIsTwoStageCommit should return true when activeTakeoff has isTwoStageCommit set to true', () => {
+    const result = windowDrawingQuery.getIsTwoStageCommit.projector({
+      ...initialState,
+      activeTakeoff: {
+        estimateLineItemId: '1',
+        measureType: ItemMeasureType.Count,
+        itemDescription: 'description',
+        isAssembly: false,
+        mode: TakeoffMode.Add,
+        isTwoStageCommit: true,
+      },
+    });
+    expect(result).toBe(true);
+  });
+
+  it('getIsTwoStageCommit should return false when activeTakeoff has isTwoStageCommit not set', () => {
+    const result = windowDrawingQuery.getIsTwoStageCommit.projector({
+      ...initialState,
+      activeTakeoff: {
+        estimateLineItemId: '1',
+        measureType: ItemMeasureType.Count,
+        itemDescription: 'description',
+        isAssembly: false,
+        mode: TakeoffMode.Add,
+      },
+    });
+    expect(result).toBe(false);
+  });
+
+  it('getIsTwoStageCommit should return false when activeTakeoff is null', () => {
+    const result = windowDrawingQuery.getIsTwoStageCommit.projector(initialState);
+    expect(result).toBe(false);
+  });
 });

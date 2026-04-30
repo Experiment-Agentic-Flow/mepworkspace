@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: row;
   gap: 1rem;
+  padding: 1rem;
   @media (max-width: 1200px) {
     flex-direction: column;
   }
@@ -21,22 +22,28 @@
   gap: 1rem;
 }
 
+.wizard-step-form__col-divider {
+  width: 1px;
+  background-color: var(--fab-color-surface-secondary);
+  @media (max-width: 1200px) {
+    display: none;
+  }
+}
+
 .wizard-step-form__fieldset {
   margin: 0;
-  padding: 1rem;
+  padding: 0;
   border-radius: var(--rounded-box);
   background-color: var(--fab-color-surface-primary);
   border: 0px solid var(--fab-color-surface-secondary);
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-  }
 }
 
 .wizard-step-form__legend {
   font-weight: 600;
-	font-size: 1.1rem;
+  font-size: 1.1rem;
   width: auto;
   padding: 0 0.5rem;
+  display: none;
 }
 
 .wizard-step-form__grid {
@@ -69,9 +76,9 @@
           color: var(--fab-color-status-error);
         }
       }
-      & input[type="text"],
-      & input[type="date"],
-      & select, & textarea {
+      & input[type='text'],
+      & select,
+      & textarea {
         width: 100%;
       }
     }
@@ -80,49 +87,25 @@
   @media (max-width: 768px) {
     flex-direction: column;
   }
-}
 
-/*
-.wizard-step-form__field {
-  display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-
-  &.wizard-step-form__option-group {
-    flex-grow: 0;
-    display: flex;
-    flex-direction: column;
-    white-space: nowrap;
-    overflow: hidden;
-    min-width: 40%;
-    max-width: 40%;
-    gap: 0.5rem;
-    padding: 1rem;
-    background-color: var(--fab-color-surface-secondary);
-    border-radius: var(--rounded-box);
-
-    @media (max-width: 768px) {
-      min-width: 100%;
-      max-width: 100%;
+  &.photo-grid {
+    position: relative;
+    & .photo-action-group {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      padding: 0.5rem;
+      & .wizard-step-form__field {
+        display: flex;
+        flex-direction: row;
+        gap: 0.5rem;
+        justify-content: flex-end;
+      }
     }
   }
-
-  &.wizard-step-form__form-group {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: row;
-    gap: 0.5rem;
-    background-color: var(--fab-color-surface-primary);
-    border-radius: var(--rounded-box);
-    & input[type="text"] {
-      flex-grow: 1;
-    }
-  }
-
 }
-*/
 
-/*--- photo ---*/
+// Photo
 .wizard-step-form__file-dropzone {
   width: 100% !important;
   height: auto !important;
@@ -132,24 +115,87 @@
   position: relative;
   width: 100%;
   height: 9rem;
-  margin-bottom: 0rem;
-  background-color: var(--fab-color-surface-secondary);
+  margin: 0;
+  padding: 1px;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.5rem;
-  border-radius: 0.5rem;
   cursor: pointer;
+  border: 2px dashed var(--fab-color-border-default);
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  transition:
+    background-color 0.2s ease-in-out,
+    border-color 0.2s ease-in-out;
 }
 
 .wizard-step-form__photo-preview:hover {
-  background-color: var(--fab-color-border-default);
+  background-color: var(--fab-color-interactive-pale);
+  border-color: var(--fab-color-interactive-primary);
 }
 
 .wizard-step-form__photo-preview-image {
-  border-radius: 0.5rem;
+  border-radius: var(--fab-radius-lg);
   object-fit: cover;
   width: 100%;
   height: 100%;
+}
+
+// Color patette
+.wizard-step-form__color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wizard-step-form__color-swatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition:
+    transform 0.1s ease-in-out,
+    box-shadow 0.1s ease-in-out;
+}
+
+.wizard-step-form__color-swatch:hover {
+  transform: scale(1.15);
+}
+
+.wizard-step-form__color-swatch.is-selected::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.95rem;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: translate(-50%, -60%) rotate(45deg);
+}
+
+.wizard-step-form__color-swatch[data-tone='light'].is-selected::after {
+  border-right-color: #111111;
+  border-bottom-color: #111111;
+}
+
+.wizard-step-form__color-swatch:focus-visible {
+  outline: none;
+  transform: scale(1.15);
+}
+
+// Color preview input (display-only, preserves dynamic background when disabled)
+#projectColor:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+// Number (readonly) input
+[formControlName='number'] {
+  font-weight: 600;
+  color: var(--fab-color-interactive-primary);
 }

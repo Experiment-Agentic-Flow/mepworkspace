@@ -1,5 +1,8 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep .wbs-select-wrapper {
-  margin: $spacing-02;
+  margin: $spacing-02 $spacing-03;
+}
+.price-labor-wrapper {
+  padding: $spacing-02 $spacing-03;
 }

@@ -1,88 +1,54 @@
-<div class="side-panel-container">
-  <dx-resizable
-    [handles]="toolbarCollapsed() ? 'none' : 'left'"
-    [width]="panelWidth()"
-    [minWidth]="300"
-    [maxWidth]="1200"
-    (onResize)="onPanelResize($event)"
-    [elementAttr]="{ class: 'fabui-side-panel-resizable' }"
-    class="resizable-wrapper"
-    [class.collapsed]="toolbarCollapsed()"
-    [style.width.px]="panelWidth()"
-  >
-    <!-- Toggle Button - Attached to left edge of panel -->
-    <button
-      class="panel-toggle-button"
-      [class.active]="!toolbarCollapsed()"
-      [title]="'viewer3D.title' | transloco"
-      (click)="toggleToolbar()"
-    >
-      <i class="modus-icons">clipboard_planning</i>
-    </button>
+<fabui-panel
+  [open]="panelOpen()"
+  [position]="position"
+  [dock]="'parent'"
+  [size]="panelWidth()"
+  [minSize]="panelMinSize()"
+  [maxSize]="panelMaxSize()"
+  [overrideStyles]="'fabui-side-panel-resizable'"
+  (resizing)="onPanelResizing($event)"
+  (resized)="onPanelResized($event)"
+>
+  <div class="side-panel-header" panel-header>
+    <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
+    <div class="header-actions">
+      <fabui-toolbar
+        [orientation]="'horizontal'"
+        [dock]="'host'"
+        [positionX]="'end'"
+        [positionY]="'center'"
+        [buttonSize]="'sm'"
+        [buttonColor]="'primary'"
+        [tools]="headerTools()"
+        (toolSelected)="onHeaderToolSelected($event)"
+      ></fabui-toolbar>
+    </div>
+  </div>
 
-    <div class="bom-panel">
-      <!-- Header -->
-      <div class="side-panel-header">
-        <h2 class="panel-title">{{ 'viewer3D.title' | transloco }}</h2>
-        <div class="header-actions">
-          @if (!detachedWindowOpen()) {
-          <modus-wc-button
-            color="primary"
-            shape="rectangle"
-            size="sm"
-            variant="borderless"
-            title="{{ 'viewer3D.detach' | transloco }}"
-            (buttonClick)="detach()">
-             <i class="modus-icons">window_dock_undock</i>
-          </modus-wc-button>
-          }
-          <modus-wc-button
-            color="primary"
-            shape="rectangle"
-            size="sm"
-            variant="borderless"
-            title="{{ 'viewer3D.refresh' | transloco }}"
-            (buttonClick)="refreshData()">
-            <i class="modus-icons">refresh</i>
-          </modus-wc-button>
-          <modus-wc-button
-            color="primary"
-            shape="rectangle"
-            size="sm"
-            variant="borderless"
-            title="{{ 'viewer3D.close' | transloco }}"
-            (buttonClick)="close()">
-            <i class="modus-icons">close</i>
+  <div class="panel-body-host" panel-body>
+    <div class="bom-panel-content">
+      @if (loading) {
+        <div class="loading-state">
+          <modus-wc-progress indeterminate></modus-wc-progress>
+          <p>{{ 'viewer3D.loading' | transloco }}</p>
+        </div>
+      } @else if (error) {
+        <div class="error-state">
+          <i class="modus-icons error-icon">error</i>
+          <p>{{ error }}</p>
+          <modus-wc-button size="sm" variant="filled" (buttonClick)="refreshData()">
+            {{ 'viewer3D.retry' | transloco }}
           </modus-wc-button>
         </div>
-      </div>
-
-      <!-- Content -->
-      <div class="bom-panel-content">
-        @if (loading) {
-          <div class="loading-state">
-            <modus-wc-progress indeterminate></modus-wc-progress>
-            <p>{{ 'viewer3D.loading' | transloco }}</p>
-          </div>
-        } @else if (error) {
-          <div class="error-state">
-            <i class="modus-icons error-icon">error</i>
-            <p>{{ error }}</p>
-            <modus-wc-button size="sm" variant="filled" (buttonClick)="refreshData()">
-              {{ 'viewer3D.retry' | transloco }}
-            </modus-wc-button>
-          </div>
-        } @else {
-          <!-- BOM Grid Component -->
-          <div class="grid-wrapper">
-            <fabui-bom-grid
-              [items]="items"
-              gridContainerSelector=".grid-wrapper"
-              (gridOptionChanged)="onGridOptionChanged($event)"
-            ></fabui-bom-grid>
-          </div>
-        }
-      </div>
+      } @else {
+        <div class="grid-wrapper">
+          <fabui-bom-grid
+            [items]="items"
+            gridContainerSelector=".grid-wrapper"
+            (gridOptionChanged)="onGridOptionChanged($event)"
+          ></fabui-bom-grid>
+        </div>
+      }
     </div>
-  </dx-resizable>
-</div>
+  </div>
+</fabui-panel>

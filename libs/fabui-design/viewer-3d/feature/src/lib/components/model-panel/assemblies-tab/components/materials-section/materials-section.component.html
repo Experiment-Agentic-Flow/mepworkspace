@@ -1,0 +1,84 @@
+<modus-wc-collapse
+  [expanded]="isExpanded()"
+  [bordered]="true"
+  collapseId="materials-section"
+  (expandedChange)="onCollapseExpandedChange($event)"
+>
+  <div slot="header" class="materials-header-content">
+    <div class="header-left">
+      <modus-wc-icon name="inventory_2" decorative size="sm" class="materials-icon"></modus-wc-icon>
+      <span class="materials-title">Materials</span>
+      @if (selectedCount() > 0 && activeMaterials().length > 0) {
+        <modus-wc-badge color="primary" size="sm">
+          {{ activeMaterials().length }}
+        </modus-wc-badge>
+      }
+    </div>
+    <div class="header-actions" (click)="$event.stopPropagation()"></div>
+  </div>
+
+  <div slot="content" class="materials-content">
+    @if (selectedCount() === 0) {
+      <div class="empty-materials">
+        <modus-wc-icon name="category" decorative size="lg"></modus-wc-icon>
+        <p>Select parts to detect Corsa materials</p>
+        <span class="hint">Materials are inferred from the current selection</span>
+      </div>
+    } @else {
+      <p class="materials-sub">Corsa materials from your selection — adjust with add or remove.</p>
+
+      <div class="chip-row" role="list" [attr.aria-label]="'Assembly materials'">
+        @for (abbr of activeMaterials(); track abbr) {
+          <div class="chip-list-item" role="listitem">
+            <modus-wc-chip
+              size="sm"
+              [label]="abbr"
+              variant="outlined"
+              [showRemove]="true"
+              (chipRemove)="onRemoveAbbreviation(abbr)"
+            >
+            </modus-wc-chip>
+          </div>
+        }
+        @if (activeMaterials().length === 0) {
+          <span class="no-materials">No Corsa materials detected — add materials below.</span>
+        }
+      </div>
+
+      @if (availableToAdd().length > 0) {
+        <div class="add-row">
+          <modus-wc-button
+            variant="borderless"
+            color="primary"
+            size="sm"
+            (buttonClick)="toggleAddPicker()"
+          >
+            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+            {{ showAddPicker() ? 'Hide materials' : 'Add material' }}
+          </modus-wc-button>
+        </div>
+      }
+
+      @if (showAddPicker() && availableToAdd().length > 0) {
+        <div class="picker-panel" role="region" aria-label="Add Corsa material">
+          <span class="picker-label">Available</span>
+          <div class="picker-chips">
+            @for (entry of availableToAdd(); track entry.corsaAbbreviation + entry.parentMaterial) {
+              <div
+                class="chip-hit"
+                role="button"
+                tabindex="0"
+                [attr.title]="entry.parentMaterial"
+                (click)="onAddFromCatalog(entry)"
+                (keydown.enter)="onAddFromCatalog(entry)"
+                (keydown.space)="$event.preventDefault(); onAddFromCatalog(entry)"
+              >
+                <modus-wc-chip size="sm" [label]="entry.corsaAbbreviation" variant="outlined"> </modus-wc-chip>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</modus-wc-collapse>

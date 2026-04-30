@@ -3,6 +3,8 @@ import {
   AiDrawing,
   AiScheduleItem,
   AISymbol,
+  AISymbolsPatch,
+  AutocountAICategory,
   Count,
   CreateAISymbolsRequest,
   MatchSelection,
@@ -277,5 +279,41 @@ export const loadAISymbolsSuccess = createAction(
 );
 export const loadAISymbolsFailure = createAction(
   '[AutoCount] Load AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadAISymbolCategories = createAction('[AutoCount] Load AI Symbol Categories');
+export const loadAISymbolCategoriesSuccess = createAction(
+  '[AutoCount] Load AI Symbol Categories Success',
+  (payload: { aiSymbolCategories: AutocountAICategory[] }) => payload
+);
+export const loadAISymbolCategoriesFailure = createAction(
+  '[AutoCount] Load AI Symbol Categories Failure',
+  (payload: { error: any }) => payload
+);
+
+export const deleteAISymbols = createAction(
+  '[AutoCount] Delete AI Symbols',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsSuccess = createAction(
+  '[AutoCount] Delete AI Symbols Success',
+  (payload: { symbolIds: string[] }) => payload
+);
+export const deleteAISymbolsFailure = createAction(
+  '[AutoCount] Delete AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const patchAISymbols = createAction(
+  '[AutoCount] Patch AI Symbols',
+  (payload: { aiSymbolsPatch: AISymbolsPatch }) => payload
+);
+export const patchAISymbolsSuccess = createAction(
+  '[AutoCount] Patch AI Symbols Success',
+  (payload: { updatedAISymbols: AISymbol[] }) => payload
+);
+export const patchAISymbolsFailure = createAction(
+  '[AutoCount] Patch AI Symbols Failure',
   (payload: { error: any }) => payload
 );

@@ -43,227 +43,229 @@ import { CategorizeFields } from "../../../data/categorize-fields";
 //
 @Injectable({ providedIn: "root" })
 export class Transition {
-    private _estimate: Estimate;
-    private allEstimateFields: FieldInfo[] = [];
-    private allEstimateItemFields: FieldInfo[] = [];
-    private allTotalsPageItemFields: FieldInfo[] = [];
-    private allTotalsPageRowItemFields: FieldInfo[] = [];
-    private allWbsItemFields: FieldInfo[] = [];
-    public estimateViewRecManager: EstimateViewRecManager;
-    private wbsHierarchyVMs: WbsHierarchyVM[];
-    private costTypeDtos: CostTypeDto[];
-    private keyQuantityTypes: KeyQuantityType[];
-    private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
-    public translationLanguageChanged: TranslationLanguageChanged;
-    private totalsForThisView: string;
-    public estimateDataSourceParts = new EstimateDataSourceParts();
-    public undoRedoStack: UndoRedoStack;
-    public estimateItemDisplayCategories: DisplayCategory[] = [];
-    public totalsPageItemDisplayCategories: DisplayCategory[] = [];
-    public wbsItemDisplayCategories: DisplayCategory[] = [];
-    //public repriceDisplayCategories: DisplayCategory[] = [];
-    public wbsDisplayCategoryLabel: string;
-    public defaultTwineViews: DefaultTwineViews;
+  private _estimate: Estimate;
+  private allEstimateFields: FieldInfo[] = [];
+  private allEstimateItemFields: FieldInfo[] = [];
+  private allTotalsPageItemFields: FieldInfo[] = [];
+  private allTotalsPageRowItemFields: FieldInfo[] = [];
+  private allWbsItemFields: FieldInfo[] = [];
+  public estimateViewRecManager: EstimateViewRecManager;
+  private wbsHierarchyVMs: WbsHierarchyVM[];
+  private costTypeDtos: CostTypeDto[];
+  private keyQuantityTypes: KeyQuantityType[];
+  private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
+  public translationLanguageChanged: TranslationLanguageChanged;
+  private totalsForThisView: string;
+  public estimateDataSourceParts = new EstimateDataSourceParts();
+  public undoRedoStack: UndoRedoStack;
+  public estimateItemDisplayCategories: DisplayCategory[] = [];
+  public totalsPageItemDisplayCategories: DisplayCategory[] = [];
+  public wbsItemDisplayCategories: DisplayCategory[] = [];
+  //public repriceDisplayCategories: DisplayCategory[] = [];
+  public wbsDisplayCategoryLabel: string;
+  public defaultTwineViews: DefaultTwineViews;
 
-    constructor(
-        public viewState: ViewState,
-        public estimateLoader: EstimateLoader,
-        private formulaRepository: FormulaRepository,
-        private translation: TranslocoService,
-        public viewInfoLoader: ViewInfoLoader,
-        public takeoffCalculatorService: TakeoffCalculatorService) {
+  constructor(
+    public viewState: ViewState,
+    public estimateLoader: EstimateLoader,
+    private formulaRepository: FormulaRepository,
+    private translation: TranslocoService,
+    public viewInfoLoader: ViewInfoLoader,
+    public takeoffCalculatorService: TakeoffCalculatorService) {
 
-        this.undoRedoStack = new UndoRedoStack();
+    this.undoRedoStack = new UndoRedoStack();
 
-        this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
-        this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
-        this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
-        this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
-        this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: object, fromRec: object, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec as EstimatingEntity, fromRec as EstimatingEntity, mode);
-        this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
-        this.setupProdUnit();
+    this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
+    this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
+    this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
+    this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
+    this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: object, fromRec: object, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec as EstimatingEntity, fromRec as EstimatingEntity, mode);
+    this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
+    this.setupProdUnit();
 
-        this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-        this.initialize();
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.initialize();
+  }
+
+  private setupProdUnit() {
+    this.estimateViewRecManager.prodUnitTimeOverQuantity = this.translation.translate("productivityUnit.timeOverQuantity");
+    this.estimateViewRecManager.prodUnitQuantityOverTime = this.translation.translate("productivityUnit.quantityOverTime");
+    this.estimateViewRecManager.prodUnitHourText = this.translation.translate("productivityUnit.hourText");
+    this.estimateViewRecManager.prodUnitUnitText = this.translation.translate("productivityUnit.unitText");
+  }
+
+  private languageChanged() {
+    const viewTypeId = this.estimateViewRecManager.viewRecTypeId as TypeId;
+    this.totalsForThisView = this.translation.translate("spreadsheet.footerText.totals_for_this_view");
+    this.setupFooterText(this.estimate, viewTypeId);
+    this.setupProdUnit();
+    this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
+    // fieldinfo displaynames are translated
+    this.fieldDisplayNameChanged(viewTypeId);
+  }
+
+  public fieldDisplayNameChanged(viewTypeId: TypeId) {
+    this.setupFieldInfos(this.estimate);
+    this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(viewTypeId)]; // create new array object
+  }
+
+  private initialize() {
+    this.estimateDataSourceParts = new EstimateDataSourceParts();
+    this.estimateDataSourceParts.estimateItems = undefined;
+    this.estimateDataSourceParts.totalsPageItems = undefined;
+    this.estimateDataSourceParts.wbsHierarchies = undefined;
+    this.estimateDataSourceParts.wbsEstimateIntersectDtos = undefined;
+    this.estimateDataSourceParts.keyQuantityTypes = undefined;
+    this.estimateDataSourceParts.costTypes = undefined;
+  }
+
+  public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[]) {
+    if (estimateItems && estimateItems.length) {
+      estimate.repairEstimateItemsOrder(estimateItems);
+
+      // add the items to the estimate view model
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
+      this.viewState.gridDataHasChanged();
     }
+  }
 
-    private setupProdUnit() {
-      this.estimateViewRecManager.prodUnitTimeOverQuantity = this.translation.translate("productivityUnit.timeOverQuantity");
-      this.estimateViewRecManager.prodUnitQuantityOverTime = this.translation.translate("productivityUnit.quantityOverTime");
-      this.estimateViewRecManager.prodUnitHourText = this.translation.translate("productivityUnit.hourText");
-      this.estimateViewRecManager.prodUnitUnitText = this.translation.translate("productivityUnit.unitText");
-    }
+  refreshGridAfterAddingItems(itemIdOrIds: string | string[], focusedItemRowCallback?: (rowIndex: number) => void) {
+    let itemIds = Array.isArray(itemIdOrIds) ? itemIdOrIds : [itemIdOrIds];
 
-    private languageChanged() {
-        const viewTypeId = this.estimateViewRecManager.viewRecTypeId as TypeId;
-        this.totalsForThisView = this.translation.translate("spreadsheet.footerText.totals_for_this_view");
-        this.setupFooterText(this.estimate, viewTypeId);
-        this.setupProdUnit();
-        this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
-        // fieldinfo displaynames are translated
-        this.fieldDisplayNameChanged(viewTypeId);
-    }
+    // inform the view state.  This will case the new view to be built using the records in the estimate and
+    //this.viewState.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
+    this.viewState.refreshGrid(ViewTableRowsChangedReason.rows, () => {
 
-    public fieldDisplayNameChanged(viewTypeId: TypeId) {
-        this.setupFieldInfos(this.estimate);
-        this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(viewTypeId)]; // create new array object
-    }
+      // try to set the focus on the takeoff column (or desrip column if not takeoff column available) of the first row that was added and is in this view
 
-    private initialize() {
-        this.estimateDataSourceParts = new EstimateDataSourceParts();
-        this.estimateDataSourceParts.estimateItems = undefined;
-        this.estimateDataSourceParts.totalsPageItems = undefined;
-        this.estimateDataSourceParts.wbsHierarchies = undefined;
-        this.estimateDataSourceParts.wbsEstimateIntersectDtos = undefined;
-        this.estimateDataSourceParts.keyQuantityTypes = undefined;
-        this.estimateDataSourceParts.costTypes = undefined;
-    }
-
-    public addEstimateItems(estimate: Estimate, estimateItems: EstimateItem[]) {
-        if (estimateItems && estimateItems.length) {
-            estimate.repairEstimateItemsOrder(estimateItems);
-
-            // add the items to the estimate view model
-            EstimateDataSource.addEstimateItemsToEstimate(estimate, estimateItems);
-            this.viewState.gridDataHasChanged();
+      // find the first item that is in this view
+      let rowIndex = -1;
+      for (let ix = 0; ix < itemIds.length; ++ix) {
+        rowIndex = this.viewState.viewTable.getRowIndexFromId(itemIds[ix]);
+        if (rowIndex >= 0) {
+          break;
         }
-    }
+      }
 
-    refreshGridAfterAddingItems(itemIdOrIds: string | string[], focusedItemRowCallback?: (rowIndex: number) => void) {
-        let itemIds = Array.isArray(itemIdOrIds) ? itemIdOrIds : [itemIdOrIds];
-      
-        // inform the view state.  This will case the new view to be built using the records in the estimate and
-        //this.viewState.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
-        this.viewState.refreshGrid(ViewTableRowsChangedReason.rows, () => {
-
-            // try to set the focus on the takeoff column (or desrip column if not takeoff column available) of the first row that was added and is in this view
-
-            // find the first item that is in this view
-            let rowIndex = -1;
-            for (let ix = 0; ix < itemIds.length; ++ix) {
-              rowIndex = this.viewState.viewTable.getRowIndexFromId(itemIds[ix]);
-              if (rowIndex >= 0)
-                break;
-            }
-
-            let colIndex = 0;
-            for (let ix = 0; ix < this.viewState.columns.length; ++ix) {
-                const fieldName = this.viewState.columns[ix].fieldName;
-                if (fieldName === EstimateItem.nameof("takeoffQuantity")) {
-                    colIndex = ix;
-                    break;
-                } else if (fieldName === EstimateItem.nameof("description")) {
-                    colIndex = ix;
-                }
-            }
-
-            if (rowIndex >= 0 && colIndex >= 0) {
-                this.viewState.setSelectionToCell(rowIndex, colIndex);
-                this.viewState.setFocusOnGrid();
-            }
-
-            if (rowIndex >= 0) {
-                this.viewState.gridSelectedItemChangedHandler();
-            } 
-            
-            if (focusedItemRowCallback) {
-              focusedItemRowCallback(rowIndex);
-            }
-        });
-    }
-
-    setEstimate(value: Estimate, estimateDataAccess: EstimateDataAccess) {
-        this._estimate = value;
-        this.estimateViewRecManager.viewGroupRecFactoryParams = this._estimate;
-
-        if (this._estimate) {
-            this.estimateViewRecManager.estimateDataAccess = estimateDataAccess;
-
-            if ( ! this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName) {
-                this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");
-            }
-
-            this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
-            if ( ! this._estimate.formulaRepository)
-              this._estimate.formulaRepository = new RepositoryById<Formula>();
-              
-            if (this.formulaRepository) {
-                this.formulaRepository.getFormulas().subscribe(formulas => {
-                    this._estimate.formulaRepository.load(formulas);
-                });
-            }
+      let colIndex = 0;
+      for (let ix = 0; ix < this.viewState.columns.length; ++ix) {
+        const fieldName = this.viewState.columns[ix].fieldName;
+        if (fieldName === EstimateItem.nameof("takeoffQuantity")) {
+          colIndex = ix;
+          break;
+        } else if (fieldName === EstimateItem.nameof("description")) {
+          colIndex = ix;
         }
-    }
+      }
 
-    get estimate(): Estimate {
-        return this._estimate;
-    }
+      if (rowIndex >= 0 && colIndex >= 0) {
+        this.viewState.setSelectionToCell(rowIndex, colIndex);
+        this.viewState.setFocusOnGrid();
+      }
 
-    private estimateItemTotalingFieldNames(estimate: Estimate): string[] {
-        
-        const costTypes = estimate.costTypes.getAll(); // we already have removed unused deleted cost types fro estimate.costTypes
-        const fieldNames: string[] = [];
+      if (rowIndex >= 0) {
+        this.viewState.gridSelectedItemChangedHandler();
+      }
 
-        fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
-        fieldNames.push(FieldPath.nameof<EstimateItem>("grossTotal"));
+      if (focusedItemRowCallback) {
+        focusedItemRowCallback(rowIndex);
+      }
+    });
+  }
 
-        costTypes.forEach(ct => {
-            const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("totalAdjusted")));
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
-            if ( ! ct.quantityIsNotTotalizable) {
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantityAdjusted")));
-            }
+  setEstimate(value: Estimate, estimateDataAccess: EstimateDataAccess) {
+    this._estimate = value;
+    this.estimateViewRecManager.viewGroupRecFactoryParams = this._estimate;
+
+    if (this._estimate) {
+      this.estimateViewRecManager.estimateDataAccess = estimateDataAccess;
+
+      if ( ! this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName) {
+        this._estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = this.translation.translate("estimates.estimate.alternate.baseEstimateName");
+      }
+
+      this._estimate.unassignedWbsItemName = this.translation.translate("wbsRow.Unassigned_Wbs");
+      if ( ! this._estimate.formulaRepository) {
+        this._estimate.formulaRepository = new RepositoryById<Formula>();
+      }
+
+      if (this.formulaRepository) {
+        this.formulaRepository.getFormulas().subscribe(formulas => {
+          this._estimate.formulaRepository.load(formulas);
         });
-
-        return fieldNames;
+      }
     }
+  }
+
+  get estimate(): Estimate {
+    return this._estimate;
+  }
+
+  private estimateItemTotalingFieldNames(estimate: Estimate): string[] {
+
+    const costTypes = estimate.costTypes.getAll(); // we already have removed unused deleted cost types fro estimate.costTypes
+    const fieldNames: string[] = [];
+
+    fieldNames.push(FieldPath.nameof<EstimateItem>("total"));
+    fieldNames.push(FieldPath.nameof<EstimateItem>("grossTotal"));
+
+    costTypes.forEach(ct => {
+      const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("total")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("totalAdjusted")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossTotal")));
+      if ( ! ct.quantityIsNotTotalizable) {
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantity")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantityAdjusted")));
+      }
+    });
+
+    return fieldNames;
+  }
 
 
-    private estimateItemTotalsBarAdditionalFieldNames(estimate: Estimate): string[] {
-        const costTypes = estimate.costTypes.getAll();// we already have removed unused deleted cost types fro estimate.costTypes
-        const fieldNames: string[] = [];
+  private estimateItemTotalsBarAdditionalFieldNames(estimate: Estimate): string[] {
+    const costTypes = estimate.costTypes.getAll();// we already have removed unused deleted cost types fro estimate.costTypes
+    const fieldNames: string[] = [];
 
-        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffQuantity"));
-        fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffUnit"));
-        fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCost"));
-        fieldNames.push(FieldPath.nameof<EstimateItem>("grossUnitCost"));
-        //fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCostAdjusted"));
+    fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffQuantity"));
+    fieldNames.push(FieldPath.nameof<EstimateItem>("takeoffUnit"));
+    fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCost"));
+    fieldNames.push(FieldPath.nameof<EstimateItem>("grossUnitCost"));
+    //fieldNames.push(FieldPath.nameof<EstimateItem>("totalUnitCostAdjusted"));
 
-        costTypes.forEach(ct => {
-            const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
-            if (ct.hasHours) {
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversion")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionByUnit")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionUnit")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjusted")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjustedByUnit")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionInverted")));
-                fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjustedInverted")));
-            }
+    costTypes.forEach(ct => {
+      const fieldName = FieldPath.nameof<EstimateItem>("costItemsByCode");
+      if (ct.hasHours) {
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversion")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionByUnit")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionUnit")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjusted")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjustedByUnit")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionInverted")));
+        fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("conversionAdjustedInverted")));
+      }
 
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantityAdjustment")));
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("costAdjustment")));
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossUnitCost")));
-            
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCost")));
-            fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCostAdjusted")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("quantityAdjustment")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("costAdjustment")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("grossUnitCost")));
 
-            // I think we decided that back-calculated rate is not all that helpful
-            // if (ct.hasRate) {
-            //     fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rate")));
-            //     fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rateAdjusted")));
-            // }
-        });
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCost")));
+      fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("unitCostAdjusted")));
 
-        return fieldNames;
-    }
+      // I think we decided that back-calculated rate is not all that helpful
+      // if (ct.hasRate) {
+      //     fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rate")));
+      //     fieldNames.push(FieldPath.makeObjectPath(fieldName, ct.code, FieldPath.nameof<CostItem>("rateAdjusted")));
+      // }
+    });
+
+    return fieldNames;
+  }
 
 
-    private estimatePartAdded() {
-        if (this.estimate &&
+  private estimatePartAdded() {
+    if (this.estimate &&
             this.estimateDataSourceParts.estimateItems &&
             this.estimate.totalsPageItems && this.estimate.totalsPageItems.length &&
             //this.wbsItemVMs &&
@@ -271,331 +273,334 @@ export class Transition {
             this.keyQuantityTypes &&
             this.wbsHierarchyVMs &&
             this.wbsEstimateIntersectDtos) {
-            this.estimateDataIsReady();
-        }
+      this.estimateDataIsReady();
     }
+  }
 
-    private estimateDataIsReady() {
-        try {
-        // is everybody here yet?
+  private estimateDataIsReady() {
+    try {
+      // is everybody here yet?
 
-            //make a local copy of this
-            const estimate = this.estimate;
+      //make a local copy of this
+      const estimate = this.estimate;
 
-            this.estimateViewRecManager.estimate = estimate;
+      this.estimateViewRecManager.estimate = estimate;
 
-            estimate.setNextEstimateItemOrder(this.estimateDataSourceParts.estimateItems);
+      estimate.setNextEstimateItemOrder(this.estimateDataSourceParts.estimateItems);
 
-            //DW: Needed?
-            this.viewState.clearGridRows();
+      //DW: Needed?
+      this.viewState.clearGridRows();
 
-            this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
-            this.estimateDataSourceParts.keyQuantityTypes = this.getKeyQuantityTypes(estimate);
-            this.estimateDataSourceParts.wbsHierarchies = this.getWbsHierarchies();
-            this.estimateDataSourceParts.totalsPageItems = estimate.totalsPageItems.getAll();
-            this.estimateDataSourceParts.wbsEstimateIntersectDtos = this.wbsEstimateIntersectDtos;
+      this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
+      this.estimateDataSourceParts.keyQuantityTypes = this.getKeyQuantityTypes(estimate);
+      this.estimateDataSourceParts.wbsHierarchies = this.getWbsHierarchies();
+      this.estimateDataSourceParts.totalsPageItems = estimate.totalsPageItems.getAll();
+      this.estimateDataSourceParts.wbsEstimateIntersectDtos = this.wbsEstimateIntersectDtos;
 
-            // DON'T use timeout here or EstimateComponent will get data prematurely
-            //setTimeout(() => {
-                if (estimate.name === "mock estimate")
-                    EstimateDataSource.buildMockEstimate(estimate);
-                else
-                    this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
+      // DON'T use timeout here or EstimateComponent will get data prematurely
+      //setTimeout(() => {
+      if (estimate.name === "mock estimate") {
+        EstimateDataSource.buildMockEstimate(estimate);
+      } else {
+        this.estimateLoader.loadMongo(estimate, this.estimateDataSourceParts);
+      }
 
-                estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
+      estimate.repairEstimateItemsOrder(estimate.estimateItems.getAll());
 
-                // now that we have an estimate, we can finalize the viewManager
-                this.estimateViewRecManager.viewRecParent = estimate;
-                this.viewState.viewRecManager = this.estimateViewRecManager;
+      // now that we have an estimate, we can finalize the viewManager
+      this.estimateViewRecManager.viewRecParent = estimate;
+      this.viewState.viewRecManager = this.estimateViewRecManager;
 
-                this.setupFieldInfos(estimate);
+      this.setupFieldInfos(estimate);
 
-                this.viewState.gridDataHasChanged();
+      this.viewState.gridDataHasChanged();
 
-                // for now
-                this.estimateViewRecManager.calculateTotalsPage();
-                /*let viewInfo = this.viewState.getViewInfo();
+      // for now
+      this.estimateViewRecManager.calculateTotalsPage();
+      /*let viewInfo = this.viewState.getViewInfo();
                 if (viewInfo && viewInfo.type == ViewInfoType.TrimbleSupplied) {
                     this.viewState.setViewInfoByNameAndType(viewInfo);
                 }*/
 
-                // for the next go around
-                //this.estimateDataSourceParts.estimateItems = undefined;
-                //this.estimate = undefined;
-            //}, 0);
-        }
-        catch (error) {
-          console.error("oops: estimatePartAdded: " + JSON.stringify(error));
-        }
+      // for the next go around
+      //this.estimateDataSourceParts.estimateItems = undefined;
+      //this.estimate = undefined;
+      //}, 0);
+    } catch (error) {
+      console.error("oops: estimatePartAdded: " + JSON.stringify(error));
     }
+  }
 
-    public loadNewWbsHierarchy(wbsHierachy: WbsHierarchyVM, viewRecTypeId: TypeId) {
-      this.loadNewWbsHierarchies(this.estimate, [wbsHierachy], viewRecTypeId);
-    }
+  public loadNewWbsHierarchy(wbsHierachy: WbsHierarchyVM, viewRecTypeId: TypeId) {
+    this.loadNewWbsHierarchies(this.estimate, [wbsHierachy], viewRecTypeId);
+  }
 
-    public loadNewWbsHierarchies(estimate: Estimate, wbsHierachies: WbsHierarchyVM[], viewRecTypeId: TypeId) {
-      try {
-          const estimateDataSourceParts = new EstimateDataSourceParts(); 
-          estimateDataSourceParts.wbsHierarchies = wbsHierachies;
-          EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
-          
-          for (const wbsHierachy of wbsHierachies) {
-            let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
-            let wbsTypeCodeBottom = wbsTypeBottom.code;
-            
-            estimate.estimateItems.forEach(ei => {
-                let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
-                if (!wbsItem) {
-                    ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
-                }
-            });
+  public loadNewWbsHierarchies(estimate: Estimate, wbsHierachies: WbsHierarchyVM[], viewRecTypeId: TypeId) {
+    try {
+      const estimateDataSourceParts = new EstimateDataSourceParts();
+      estimateDataSourceParts.wbsHierarchies = wbsHierachies;
+      EstimateDataSource.connectEstimatePartsMongo(estimate, estimateDataSourceParts)
+
+      for (const wbsHierachy of wbsHierachies) {
+        let wbsTypeBottom = estimate.wbsTypes.getById(wbsHierachy.wbsTypes.last().id);
+        let wbsTypeCodeBottom = wbsTypeBottom.code;
+
+        estimate.estimateItems.forEach(ei => {
+          let wbsItem = ei.wbsItemsByCode[wbsTypeCodeBottom];
+          if (!wbsItem) {
+            ei.assignWbsItemByWbsTypeCode(wbsTypeCodeBottom, wbsTypeBottom.unassignedWbsItem);
           }
+        });
+      }
 
-          this.setupFieldInfos(estimate);
-          const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
-          this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+      this.setupFieldInfos(estimate);
+      const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
+      this.viewState.insertColumnManager.displayCategories = [...displayCategories];
 
-          //updated viewRecFieldInfos from which the field information is fetched while inserting the column
-          this.viewState.viewRecFieldInfos = this.allEstimateItemFields;       
-      } catch (error) {
+      //updated viewRecFieldInfos from which the field information is fetched while inserting the column
+      this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
+    } catch (error) {
       //alert("oops: estimatePartAdded: " + JSON.stringify(error));
+    }
+  }
+
+  public refreshFieldInfoOnWbsDelete(viewRecTypeId: TypeId) {
+    const estimate = this.estimate;
+    this.setupFieldInfos(estimate);
+
+    const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
+    this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+
+    this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
+  }
+
+  public setUpViewManagerForEstimate(estimate: Estimate, typeId: TypeId) {
+    if (typeId === TypeId.EstimateItem) {
+      this.estimateViewRecManager.viewRecTypeId = EstimateItem.typeId;
+      this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
+      this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
+      this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
+      this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
+
+      this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
+      this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
+
+      this.viewState.viewRecManager = this.estimateViewRecManager;
+      this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
+      const displayCategories = this.loadFieldDisplayCategories(TypeId.EstimateItem);
+      this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+      this.setupFooterText(this.estimate, typeId);
+    } else if (typeId === TypeId.TotalsPageRowItem) {
+      this.estimateViewRecManager.viewRecTypeId = TypeId.TotalsPageRowItem;
+      this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => TotalsPageRowItemGroupRow.factory(forTotalize, params, template);
+      this.estimateViewRecManager.orderOverride = undefined;
+      this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
+      this.estimateViewRecManager.viewRowCreate = undefined;
+
+      this.estimateViewRecManager.totalingFieldNames = [];
+      this.estimateViewRecManager.totalsBarAdditionalFieldNames = [];
+
+      this.viewState.viewRecManager = this.estimateViewRecManager;
+      this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
+      const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageItem);
+      this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+      this.setupFooterText(this.estimate, typeId);
+    } else if (typeId === TypeId.WbsItem) {
+      this.estimateViewRecManager.viewRecTypeId = TypeId.WbsItem;
+      this.estimateViewRecManager.orderOverride = undefined;
+      this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
+      this.estimateViewRecManager.viewRowCreate = undefined;
+
+      this.estimateViewRecManager.totalingFieldNames = [];
+      this.estimateViewRecManager.totalsBarAdditionalFieldNames = [];
+
+      this.viewState.viewRecManager = this.estimateViewRecManager;
+      this.viewState.viewRecFieldInfos = this.allWbsItemFields;
+      const displayCategories = this.loadFieldDisplayCategories(TypeId.WbsItem);
+      this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+      this.setupFooterText(this.estimate, typeId);
+    } else {
+      this.viewState.viewRecManager = new DefaultViewRecManager(typeId);
+      this.viewState.viewRecFieldInfos = [];
+      this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(typeId)];
+    }
+  }
+
+  private setupFooterText(estimate: Estimate, typeId: TypeId) {
+    if (typeId === TypeId.EstimateItem) {
+      this.viewState.setFooterDescriptionOrName(this.totalsForThisView);
+    } else if (typeId === TypeId.TotalsPageRowItem) {
+      this.viewState.setFooterDescriptionOrName("");
+    } else {
+      this.viewState.setFooterDescriptionOrName("");
+    }
+  }
+
+  public setupFieldInfos(estimate: Estimate) {
+    let costTypes: CostType[] = [];
+    let wbsTypes: WbsType[] = [];
+
+    let prevSuppress = TranslationUtils.suppressConsoleWarnings(this.translation, true);
+    try {
+      if (estimate) {
+        if (estimate.costTypes) {
+          costTypes = estimate.costTypes.getAll();//.filter(ct => ! ct.isDeleted);
+          costTypes.sort((a,b) => a.order - b.order);
+          costTypes = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
+        }
+
+        if (estimate.wbsTypes) {
+          wbsTypes = estimate.wbsTypes.getAll();
+
+          const showOnlyEstimateWbsTypesUsedByThisEstimate = true;
+          if (showOnlyEstimateWbsTypesUsedByThisEstimate) {
+            wbsTypes = wbsTypes.filter(wt => wt.estimateId === estimate.id);
+          }
+        }
+
+        this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
+        this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
+      }
+
+      this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
+      this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
+      const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(estimate ? estimate.enableRateTables : false, estimate ? estimate.enableAlternates : false);
+      this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
+      this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
+      this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
+
+      if (estimate) {
+        estimate.setFieldInfosByTypeId(EstimateItem.typeId, this.allEstimateItemFields);
+        estimate.setFieldInfosByTypeId(TotalsPageItem.typeId, this.allTotalsPageItemFields);
+        estimate.setFieldInfosByTypeId(TotalsPageRowItem.typeId, this.allTotalsPageRowItemFields);
+        estimate.setFieldInfosByTypeId(WbsItem.typeId, this.allWbsItemFields);
+        estimate.setFieldInfosByTypeId(Estimate.typeId, this.allEstimateFields);
+      }
+    } finally {
+      TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
+    }
+
+    const keyWbsType = wbsTypes.find(wt => wt.isKeyType);
+    // We got all needed so update TWINE views
+
+    this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
+    this.viewInfoLoader.updateTwineViews(this.defaultTwineViews);
+  }
+
+  public setEstimateItems(items: EstimateItem[]) {
+    this.estimateDataSourceParts.estimateItems = items;
+    this.estimatePartAdded();
+  }
+
+  public setWbsHierarchies(wbsHierarchyVMs: WbsHierarchyVM[], estimateId: string) {
+    this.wbsHierarchyVMs = wbsHierarchyVMs;
+    if ( ! wbsHierarchyVMs) {
+      return;
+    }
+
+    this.wbsHierarchyVMs = wbsHierarchyVMs.filter(wt =>
+      (wt.wbsTypeClient === WbsTypeClients.system) ||
+            (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === estimateId)
+    );
+
+    this.estimatePartAdded();
+  }
+
+  private getWbsHierarchies() : WbsHierarchyVM[] {
+    return this.wbsHierarchyVMs;
+  }
+
+  public setWbsEstimateIntersects(wbsEstimateIntersectDtos: WbsEstimateIntersectDto[]) {
+    this.wbsEstimateIntersectDtos = wbsEstimateIntersectDtos;
+    if (wbsEstimateIntersectDtos) {
+      this.estimatePartAdded();
+    }
+  }
+
+  public setTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]) {
+    const costTypeCodes = this.costTypeDtos.map(ct => ct.code);
+    // commented this line for following issues MEPTW-3119,  MEPTW-3120,  MEPTW-3121,  MEPTW-3160
+    // if (totalsPageItemDtos) {
+    TotalsPageItem.loadItemsIntoEstimate(this.estimate, totalsPageItemDtos, costTypeCodes, this.estimateViewRecManager.estimateDataAccess, this.translation);
+    // }
+    this.estimatePartAdded();
+  }
+
+  public setKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
+    this.keyQuantityTypes = keyQuantityTypes;
+    this.estimatePartAdded();
+  }
+
+  private getKeyQuantityTypes(estimate: Estimate): KeyQuantityType[] {
+    return this.keyQuantityTypes;
+  }
+
+  public setCostTypes(costTypeDtos: CostTypeDto[]) {
+    this.costTypeDtos = costTypeDtos;
+    this.estimatePartAdded();
+  }
+
+  public getCostTypes(estimate: Estimate): CostType[] {
+
+    const costTypes: CostType[] = [];
+    if (this.costTypeDtos) {
+      try {
+        this.costTypeDtos.forEach(ct => {
+          const costType = new CostType(estimate, ct.id, ct.name, ct.code);
+          costType.fromDto(ct);
+          costTypes.push(costType);
+
+        });
+
+      } catch (error) {
+      //alert("oops: setCostTypes:" + JSON.stringify(error));
       }
     }
 
-    public refreshFieldInfoOnWbsDelete(viewRecTypeId: TypeId) {
-        const estimate = this.estimate;
-        this.setupFieldInfos(estimate);
+    return costTypes;
+  }
 
-        const displayCategories = this.loadFieldDisplayCategories(viewRecTypeId);
-        this.viewState.insertColumnManager.displayCategories = [...displayCategories];
+  public loadFieldDisplayCategories(typeId: TypeId): DisplayCategory[] {
+    let cats: DisplayCategory[] = [];
+    const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
 
-        this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
+    if (typeId === TypeId.EstimateItem) {
+      cats = CategorizeFields.estimateItemFields(this.estimate, this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
+      this.estimateItemDisplayCategories.clear();
+      cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
+    } else if (typeId === TypeId.TotalsPageItem) {
+      cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageItemFields);
+      this.totalsPageItemDisplayCategories.clear();
+      cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
+    } else if (typeId === TypeId.WbsItem) {
+      cats = WbsItem.categorizeWbsItemFields(this.allWbsItemFields);
+      this.wbsItemDisplayCategories.clear();
+      cats.forEach(cat => this.wbsItemDisplayCategories.push(cat));
     }
 
-    public setUpViewManagerForEstimate(estimate: Estimate, typeId: TypeId) {
-        if (typeId === TypeId.EstimateItem) {
-            this.estimateViewRecManager.viewRecTypeId = EstimateItem.typeId;
-            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
-            this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
-            this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow, rowData: object) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row, rowData);
-            this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
+    return cats;
+  }
 
-            this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
-            this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
+  public getRepriceFieldDisplayCategories(costTypes: CostType[], wbsTypes: WbsType[]): DisplayCategory[] {
+    let cats = [];
+    const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
+    const fieldInfos = this.allEstimateItemFields;
 
-            this.viewState.viewRecManager = this.estimateViewRecManager;
-            this.viewState.viewRecFieldInfos = this.allEstimateItemFields;
-            const displayCategories = this.loadFieldDisplayCategories(TypeId.EstimateItem);
-            this.viewState.insertColumnManager.displayCategories = [...displayCategories];
-            this.setupFooterText(this.estimate, typeId);
-        } else if (typeId === TypeId.TotalsPageRowItem) {
-            this.estimateViewRecManager.viewRecTypeId = TypeId.TotalsPageRowItem;
-            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => TotalsPageRowItemGroupRow.factory(forTotalize, params, template);
-            this.estimateViewRecManager.orderOverride = undefined;
-            this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
-            this.estimateViewRecManager.viewRowCreate = undefined;
+    wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.find(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
 
-            this.estimateViewRecManager.totalingFieldNames = [];
-            this.estimateViewRecManager.totalsBarAdditionalFieldNames = [];
+    cats = CategorizeFields.estimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
 
-            this.viewState.viewRecManager = this.estimateViewRecManager;
-            this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
-            const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageItem);
-            this.viewState.insertColumnManager.displayCategories = [...displayCategories]; 
-            this.setupFooterText(this.estimate, typeId);
-        } else if (typeId === TypeId.WbsItem) {
-            this.estimateViewRecManager.viewRecTypeId = TypeId.WbsItem;
-            this.estimateViewRecManager.orderOverride = undefined;
-            this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
-            this.estimateViewRecManager.viewRowCreate = undefined;
+    return cats;
+  }
 
-            this.estimateViewRecManager.totalingFieldNames = [];
-            this.estimateViewRecManager.totalsBarAdditionalFieldNames = [];
-
-            this.viewState.viewRecManager = this.estimateViewRecManager;
-            this.viewState.viewRecFieldInfos = this.allWbsItemFields;
-            const displayCategories = this.loadFieldDisplayCategories(TypeId.WbsItem);
-            this.viewState.insertColumnManager.displayCategories = [...displayCategories]; 
-            this.setupFooterText(this.estimate, typeId);
-        } else  {
-            this.viewState.viewRecManager = new DefaultViewRecManager(typeId);
-            this.viewState.viewRecFieldInfos = [];
-            this.viewState.insertColumnManager.displayCategories = [...this.loadFieldDisplayCategories(typeId)];
-        }
+  private addSubtractZeroTotals(toRec: EstimatingEntity, fromRec: EstimatingEntity, mode: AddSubtractZero): void {
+    if (toRec instanceof EstimateItemGroupRow) {
+      const groupItem = toRec as EstimateItemGroupRow;
+      const estimateItemOrUnassigned = fromRec as EstimateItem;
+      let doIt = mode === AddSubtractZero.Zero || estimateItemOrUnassigned instanceof EstimateItem;
+      if (doIt) {
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(this.estimate, groupItem, estimateItemOrUnassigned, mode);
+      }
     }
-
-    private setupFooterText(estimate: Estimate, typeId: TypeId) {
-        if (typeId === TypeId.EstimateItem) {
-            this.viewState.setFooterDescriptionOrName(this.totalsForThisView);
-        } else if (typeId === TypeId.TotalsPageRowItem) {
-            this.viewState.setFooterDescriptionOrName("");
-        } else  {
-            this.viewState.setFooterDescriptionOrName("");
-        }
-    }
-
-    public setupFieldInfos(estimate: Estimate) {
-        let costTypes: CostType[] = [];
-        let wbsTypes: WbsType[] = [];
-
-        let prevSuppress = TranslationUtils.suppressConsoleWarnings(this.translation, true);
-        try {
-            if (estimate) {
-                if (estimate.costTypes) {
-                    costTypes = estimate.costTypes.getAll();//.filter(ct => ! ct.isDeleted);
-                    costTypes.sort((a,b) => a.order-b.order);
-                    costTypes = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
-                }
-
-                if (estimate.wbsTypes) {
-                    wbsTypes = estimate.wbsTypes.getAll();
-                
-                    const showOnlyEstimateWbsTypesUsedByThisEstimate = true;
-                    if (showOnlyEstimateWbsTypesUsedByThisEstimate)
-                        wbsTypes = wbsTypes.filter(wt => wt.estimateId === estimate.id);
-                }
-
-                this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
-                this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
-            }
-
-            this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
-            this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-            const estimateItemTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(estimate ? estimate.enableRateTables : false, estimate ? estimate.enableAlternates : false);
-            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, estimateItemTemplates, costTypes, wbsTypes);
-            this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
-            this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
-            
-            if (estimate) {
-                estimate.setFieldInfosByTypeId(EstimateItem.typeId, this.allEstimateItemFields);
-                estimate.setFieldInfosByTypeId(TotalsPageItem.typeId, this.allTotalsPageItemFields);
-                estimate.setFieldInfosByTypeId(TotalsPageRowItem.typeId, this.allTotalsPageRowItemFields);
-                estimate.setFieldInfosByTypeId(WbsItem.typeId, this.allWbsItemFields);
-                estimate.setFieldInfosByTypeId(Estimate.typeId, this.allEstimateFields);
-            }
-        } finally {
-            TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
-        }
-
-        const keyWbsType = wbsTypes.find(wt => wt.isKeyType);
-        // We got all needed so update TWINE views
-
-        this.defaultTwineViews = new DefaultTwineViews(this.translation, this.allEstimateItemFields, this.allTotalsPageRowItemFields, this.allWbsItemFields, costTypes, keyWbsType);
-        this.viewInfoLoader.updateTwineViews(this.defaultTwineViews);
-    }
-
-    public setEstimateItems(items: EstimateItem[]) {
-        this.estimateDataSourceParts.estimateItems = items;
-        this.estimatePartAdded();
-    }
-
-    public setWbsHierarchies(wbsHierarchyVMs: WbsHierarchyVM[], estimateId: string) {
-      this.wbsHierarchyVMs = wbsHierarchyVMs;
-      if ( ! wbsHierarchyVMs)
-            return;
-
-      this.wbsHierarchyVMs = wbsHierarchyVMs.filter(wt =>
-            (wt.wbsTypeClient === WbsTypeClients.system) ||
-            (wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === estimateId)
-        );
-
-        this.estimatePartAdded();
-    }
-
-    private getWbsHierarchies() : WbsHierarchyVM[] {
-      return this.wbsHierarchyVMs;
-    }
-
-    public setWbsEstimateIntersects(wbsEstimateIntersectDtos: WbsEstimateIntersectDto[]) {
-        this.wbsEstimateIntersectDtos = wbsEstimateIntersectDtos;
-        if (wbsEstimateIntersectDtos) {
-            this.estimatePartAdded();
-        }
-    }
-
-    public setTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]) {
-        const costTypeCodes = this.costTypeDtos.map(ct => ct.code);
-        // commented this line for following issues MEPTW-3119,  MEPTW-3120,  MEPTW-3121,  MEPTW-3160
-        // if (totalsPageItemDtos) {
-            TotalsPageItem.loadItemsIntoEstimate(this.estimate, totalsPageItemDtos, costTypeCodes, this.estimateViewRecManager.estimateDataAccess, this.translation);
-        // }
-        this.estimatePartAdded();
-    }
-
-    public setKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
-      this.keyQuantityTypes = keyQuantityTypes;
-      this.estimatePartAdded();
-    }
-
-    private getKeyQuantityTypes(estimate: Estimate): KeyQuantityType[] {
-      return this.keyQuantityTypes;
-    }
-
-    public setCostTypes(costTypeDtos: CostTypeDto[]) {
-        this.costTypeDtos = costTypeDtos;
-        this.estimatePartAdded();
-    }
-
-    public getCostTypes(estimate: Estimate): CostType[] {
-
-        const costTypes: CostType[] = [];
-        if (this.costTypeDtos)
-            try {
-                this.costTypeDtos.forEach(ct => {
-                    const costType = new CostType(estimate, ct.id, ct.name, ct.code);
-                    costType.fromDto(ct);
-                    costTypes.push(costType);
-
-                });
-
-            } catch (error) {
-                //alert("oops: setCostTypes:" + JSON.stringify(error));
-            }
-
-        return costTypes;
-    }
-
-    public loadFieldDisplayCategories(typeId: TypeId): DisplayCategory[] {
-        let cats: DisplayCategory[] = [];
-        const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
- 
-        if (typeId === TypeId.EstimateItem) {
-            cats = CategorizeFields.estimateItemFields(this.estimate, this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
-            this.estimateItemDisplayCategories.clear();
-            cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
-        } else if (typeId === TypeId.TotalsPageItem) {
-            cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageItemFields);
-            this.totalsPageItemDisplayCategories.clear();
-            cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
-        } else if (typeId === TypeId.WbsItem) {
-            cats = WbsItem.categorizeWbsItemFields(this.allWbsItemFields);
-            this.wbsItemDisplayCategories.clear();
-            cats.forEach(cat => this.wbsItemDisplayCategories.push(cat));
-        }
-
-        return cats;
-    }
-
-    public getRepriceFieldDisplayCategories(costTypes: CostType[], wbsTypes: WbsType[]): DisplayCategory[] {
-      let cats = [];
-      const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");      
-      const fieldInfos = this.allEstimateItemFields;
-      
-      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.find(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
-
-      cats = CategorizeFields.estimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
-
-      return cats;
-    }
-
-    private addSubtractZeroTotals(toRec: EstimatingEntity, fromRec: EstimatingEntity, mode: AddSubtractZero): void {
-        if (toRec instanceof EstimateItemGroupRow) {
-            const groupItem = toRec as EstimateItemGroupRow;
-            const estimateItemOrUnassigned = fromRec as EstimateItem;
-            let doIt = mode === AddSubtractZero.Zero || estimateItemOrUnassigned instanceof EstimateItem;
-            if (doIt) {
-                EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(this.estimate, groupItem, estimateItemOrUnassigned, mode);
-            }
-        }
-    }
-}    
+  }
+}

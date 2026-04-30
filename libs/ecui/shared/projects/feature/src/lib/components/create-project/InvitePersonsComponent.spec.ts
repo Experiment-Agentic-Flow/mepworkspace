@@ -8,41 +8,45 @@ import { InvitePersonsComponent } from "./InvitePersonsComponent";
 import { InvitePersonsLogic } from "./InvitePersonsLogic";
 import { setRoles } from "./InvitePersonsLogic.spec";
 
-describe(InvitePersonsComponent.name, () => {
-    let comp: InvitePersonsComponent;
-    let fixture: ComponentFixture<InvitePersonsComponent>;
+describe('InvitePersonsComponent', () => {
+  let comp: InvitePersonsComponent;
+  let fixture: ComponentFixture<InvitePersonsComponent>;
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-            declarations: [ InvitePersonsComponent, MockComponent(UserAvatarComponent), MockComponent(BsComboBoxComponent) ],
-            imports: [ FormsModule ],
-            providers: [
-              provideZoneChangeDetection()
-            ]
-        }).compileComponents();
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      declarations: [ InvitePersonsComponent, MockComponent(UserAvatarComponent), MockComponent(BsComboBoxComponent) ],
+      imports: [ FormsModule ],
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(InvitePersonsComponent);
+    comp = fixture.componentInstance;
+    comp.invitePersonsLogic = new InvitePersonsLogic();
+    setRoles(comp.invitePersonsLogic);
+    comp.invitePersonsLogic.init({email: "owner@example.com", name: "Owner"});
+    fixture.detectChanges();
+  });
+
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(comp).toBeDefined();
+      expect(comp.roles).toBeDefined();
     });
+  });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(InvitePersonsComponent);
-        comp = fixture.componentInstance;
-        comp.invitePersonsLogic = new InvitePersonsLogic();
-        setRoles(comp.invitePersonsLogic);
-        comp.invitePersonsLogic.init({email: "owner@example.com", name: "Owner"});
-        fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(comp).toBeDefined();
-        expect(comp.roles).toBeDefined();
-    });
-
+  describe('general', () => {
     it('can add/remove person', () => {
-        comp.onPersonSelected("user1@example.com");
-        expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
+      comp.onPersonSelected("user1@example.com");
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
 
-        comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[1]);
-        expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[1]);
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
 
-        comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[0]);
+      comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[0]);
     });
+  });
 });

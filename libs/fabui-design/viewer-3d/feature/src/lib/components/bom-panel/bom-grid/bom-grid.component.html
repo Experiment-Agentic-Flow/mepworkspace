@@ -50,13 +50,13 @@
         <div class="link-to-3d-content" (mouseenter)="onLinkTo3DMouseEnter()" (mouseleave)="onLinkTo3DMouseLeave()">
           <modus-wc-tooltip
             #linkTo3DTooltip
-            content="Link the selection to the 3d object selection"
+            content="When on, the BOM shows only items in the 3D model, respects the viewer filter panel, and selection syncs between BOM and viewer. When off, all BOM items are shown unfiltered with no 3D interaction."
             position="right"
             [forceOpen]="linkTo3DTooltipVisible()"
           >
             <div class="link-to-3d-content">
               <modus-wc-input-label label-text="Link to 3D" size="md"></modus-wc-input-label>
-              <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (switchClick)="onAutoSelectToggle($event)">
+              <modus-wc-switch size="sm" [value]="autoSelectEnabled()" (inputChange)="onAutoSelectToggle()">
               </modus-wc-switch>
             </div>
           </modus-wc-tooltip>
@@ -162,11 +162,12 @@
   <!-- Data Grid -->
   <div class="grid-wrapper">
     <dx-data-grid
-      [dataSource]="filteredItems()"
+      [dataSource]="gridDataSourceForView()"
+      [remoteOperations]="false"
       [showBorders]="true"
       [hoverStateEnabled]="true"
       [rowAlternationEnabled]="true"
-      [columnAutoWidth]="true"
+      [columnAutoWidth]="false"
       [allowColumnResizing]="true"
       [allowColumnReordering]="true"
       [wordWrapEnabled]="false"
@@ -179,8 +180,9 @@
       (onOptionChanged)="onGridOptionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
-      <!-- Scrolling - Virtual Mode for large datasets -->
-      <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
+      <!-- Scrolling: standard mode avoids DevExtreme's virtual-scroll infinite
+           render loop that fires onContentReady 500+ times with mode="virtual". -->
+      <dxo-scrolling mode="standard" [useNative]="true"></dxo-scrolling>
 
       <!-- Selection -->
       <dxo-selection
@@ -196,16 +198,17 @@
       <!-- Filter Row - Disabled -->
       <dxo-filter-row [visible]="false"></dxo-filter-row>
 
-      <!-- Header Filter -->
-      <dxo-header-filter [visible]="true"></dxo-header-filter>
+      <!-- Header Filter: off for large BOMs (distinct-value scan is expensive on ~4k rows) -->
+      <dxo-header-filter [visible]="false"></dxo-header-filter>
 
-      <!-- Grouping -->
+      <!-- Grouping: disabled for large BOMs (paged CustomStore cannot drive grouped remote loads) -->
       <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
       <dxo-group-panel [visible]="true" [allowColumnDragging]="true"> </dxo-group-panel>
 
       <!-- Paging -->
       <dxo-paging [pageSize]="pageSize"></dxo-paging>
       <dxo-pager
+        [visible]="'auto'"
         [showPageSizeSelector]="true"
         [allowedPageSizes]="allowedPageSizes"
         [showInfo]="true"
@@ -230,48 +233,7 @@
       <!-- Export - Disabled, using custom button -->
       <dxo-export [enabled]="false"></dxo-export>
 
-      <!-- Summary -->
-      <dxo-summary>
-        <!-- Total items (grand total at bottom) -->
-        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Qty: {0}"></dxi-total-item>
-        <dxi-total-item
-          column="totalWeight"
-          summaryType="sum"
-          displayFormat="Weight: {0} lb"
-          valueFormat="#,##0.00"
-        ></dxi-total-item>
-
-        <!-- Group totals (inline in group rows) -->
-        <dxi-group-item
-          column="quantity"
-          summaryType="sum"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'quantity'"
-          [customizeText]="formatGroupQuantity"
-        >
-        </dxi-group-item>
-
-        <dxi-group-item
-          column="totalWeight"
-          summaryType="sum"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'totalWeight'"
-          [customizeText]="formatGroupWeight"
-        >
-        </dxi-group-item>
-
-        <!-- Count of items in group -->
-        <dxi-group-item
-          summaryType="count"
-          [showInGroupFooter]="false"
-          [alignByColumn]="true"
-          [showInColumn]="'partNumber'"
-          [customizeText]="formatGroupCount"
-        >
-        </dxi-group-item>
-      </dxo-summary>
+      <!-- Built-in grid summaries removed for large BOMs: DevExtreme scans all rows. Totals are in the summary bar above. -->
 
       <!-- Columns -->
       <dxi-column
@@ -280,7 +242,7 @@
         [width]="120"
         [minWidth]="100"
         [allowGrouping]="false"
-        sortOrder="asc"
+        [sortOrder]="partNumberInitialSort()"
       >
       </dxi-column>
 

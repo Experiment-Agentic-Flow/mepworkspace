@@ -50,8 +50,6 @@ namespace liveCount_e2e.Helper
     public void RunAutomatedTakeoffProcessFromDrawingsPage()
     {
       _drawingsPage.ClickRunAutomatedTakeoffButton();
-      _drawingsPage.WaitForVisibilityOfAiScaleDetectionSpinner();
-      _drawingsPage.WaitForInvisibilityOfAiScaleDetectionSpinner();
       _drawingsPage.WaitForAutomatedTakeoffCompleteIcon();
     }
 
