@@ -28,11 +28,11 @@ applyTo: "**/*.spec.ts"
 ```typescript
   let myServiceMock: MyService;
 ```
-- `jest.clearAllMocks()` must be the **first statement** in `beforeEach`. This resets spy call counts and return values so no test leaks into the next.
+- `jest.resetAllMocks()` must be the **first statement** in `beforeEach`. This resets spy call counts and return values so no test leaks into the next.
 - **Initialize mocks e.g. via `MockService()` in `beforeEach` with minimal defaults i.e. prevent runtime errors; they are **not** for assertions, then configure TestBed in the same `beforeEach`** so the provider binding picks up the fresh instance:
 ```typescript
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
     myMock = MockService(MyService, { myProp: '' /* minimal defaults */ });
     TestBed.configureTestingModule({
       providers: [{ provide: MyService, useValue: myMock }],
