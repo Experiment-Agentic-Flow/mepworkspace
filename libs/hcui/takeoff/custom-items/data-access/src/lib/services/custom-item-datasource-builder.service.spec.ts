@@ -8,7 +8,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MockService } from 'ng-mocks';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
-import { sign } from 'crypto';
 
 describe('CustomItemDataSourceBuilderService', () => {
   const baseUrlMock = 'http://mock-api.com';

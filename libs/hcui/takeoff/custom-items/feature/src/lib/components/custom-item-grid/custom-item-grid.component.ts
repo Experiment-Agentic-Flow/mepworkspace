@@ -57,8 +57,8 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
-  toastService = inject(MepToastService);
-  itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private readonly toastService = inject(MepToastService);
+  private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -86,10 +86,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
-
-    this.dataSource.on('loadError', (error) => {
-      this.toastService.error(error.message);
-    });
+    this.dataSource.on('loadError', (e) => this.onLoadError(e));
 
     this.gridOptions.onRowUpdated = (e) => {
       if (e.error) {
@@ -210,6 +207,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dataSource.off('loadError', this.onLoadError);
     this.unsubscribe$.next();
   }
 
@@ -219,6 +217,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  private onLoadError(error: any) {
+    this.toastService.error(error.message);
   }
 
   private refreshGrid() {
