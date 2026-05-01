@@ -194,6 +194,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       //Cpc
       cpc: cable.cpc ?? null,
+      cpcDisplayName: cable.cpcDisplayName ?? null,
 
       length: cable.cableLength?.length ?? null,
       
