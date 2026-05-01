@@ -994,6 +994,6 @@ describe('CustomItemGridComponent', () => {
 
     fixture.componentInstance.ngOnDestroy();
 
-    expect(mockDataSource.off).toHaveBeenCalledWith('loadError', expect.any(Function));
+    expect(mockDataSource.off).toHaveBeenCalledWith('loadError', handler);
   });
 });

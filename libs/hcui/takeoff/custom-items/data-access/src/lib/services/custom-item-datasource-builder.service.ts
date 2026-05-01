@@ -11,8 +11,8 @@ import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class CustomItemDataSourceBuilderService {
-  dataSource!: DataSource;
-  private httpClient = inject(HttpClient);
+  private dataSource!: DataSource;
+  private readonly httpClient = inject(HttpClient);
   private readonly estimatesApi = inject(EstimatesApi);
   private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
 
@@ -65,7 +65,7 @@ export class CustomItemDataSourceBuilderService {
   }
 
   private loadComponents(estimateId: string, dxLoadOptions: LoadOptions): Promise<any> {
-    var dxParams = buildDxQueryParams(dxLoadOptions);
+    const dxParams = buildDxQueryParams(dxLoadOptions);
     const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/components`;
     return firstValueFrom(this.httpClient.get<any>(url, { params: dxParams }));
   }
