@@ -86,7 +86,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
-    this.dataSource.on('loadError', this.onLoadError.bind(this));
+    this.dataSource.on('loadError', this.loadErrorHandler);
 
     this.gridOptions.onRowUpdated = (e) => {
       if (e.error) {
@@ -207,7 +207,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.dataSource.off('loadError', this.onLoadError);
+    this.dataSource.off('loadError', this.loadErrorHandler);
     this.unsubscribe$.next();
   }
 
@@ -219,9 +219,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
 
-  private onLoadError(error: any) {
-    this.toastService.error(error.message);
-  }
+  private loadErrorHandler = (e) => {
+    this.toastService.error(e.message);
+  };
 
   private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
