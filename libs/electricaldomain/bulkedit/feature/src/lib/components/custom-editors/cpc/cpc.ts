@@ -2,28 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { MatSelectModule } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   CableFacade,
   Cpc,
   CpcOptions,
-  GenericCpcConductor,
-  SeparateCpcConductor,
-  SeparateCpcConductorOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
-import { BulkEditCpcComponent } from './components/bulkedit-cpc/bulkedit-cpc.component';
-import { BulkEditArmouredCpcComponent } from './components/bulkedit-armoured-cpc/bulkedit-armoured-cpc.component';
-import { BulkEditEarthCpcComponent } from './components/bulkedit-earth-cpc/bulkedit-earth-cpc.component';
-import { BulkEditIntegralCpcComponent } from './components/bulkedit-integral-cpc/bulkedit-integral-cpc.component';
-import { BulkEditMetallicConduitCpcComponent } from './components/bulkedit-metallic-conduit-cpc/bulkedit-metallic-conduit-cpc.component';
-import { BulkEditMetallicTrunkingCpcComponent } from './components/bulkedit-metallic-trunking-cpc/bulkedit-metallic-trunking-cpc.component';
-import { BulkEditSeparateCpcComponent } from './components/bulkedit-separate-cpc/bulkedit-separate-cpc.component';
-import { BulkEditSheathedCpcComponent } from './components/bulkedit-sheathed-cpc/bulkedit-sheathed-cpc.component';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
@@ -43,14 +32,6 @@ defineCustomElements();
     MatIconModule,
     MatTooltipModule,
     MatSelectModule,
-    BulkEditCpcComponent,
-    BulkEditSheathedCpcComponent,
-    BulkEditArmouredCpcComponent,
-    BulkEditIntegralCpcComponent,
-    BulkEditSeparateCpcComponent,
-    BulkEditMetallicConduitCpcComponent,
-    BulkEditMetallicTrunkingCpcComponent,
-    BulkEditEarthCpcComponent,
     OverrideButtonsComponent,
     MatSelectModule,
     NumberWithUnitsPipe,
