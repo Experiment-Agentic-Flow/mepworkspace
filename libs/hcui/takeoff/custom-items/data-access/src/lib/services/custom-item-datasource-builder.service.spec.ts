@@ -15,7 +15,7 @@ describe('CustomItemDataSourceBuilderService', () => {
   let estimatesApiMock: EstimatesApi;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
     estimatesApiMock = MockService(EstimatesApi, { selectedEstimateId: signal('') });
 
     TestBed.configureTestingModule({
