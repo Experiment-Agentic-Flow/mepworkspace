@@ -253,8 +253,8 @@ export class CloseoutFacade {
     this.store.dispatch(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItem({ selectedEstimateId }));
   }
 
-  loadLaborDetailFromLineItem(selectedEstimateId: string) {
-    this.store.dispatch(new CloseoutActions.LoadLaborDetailFromLineItem(selectedEstimateId));
+  loadLaborBreakdown(selectedEstimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadLaborBreakdown(selectedEstimateId));
   }
 
   loadBreakdownUsingLineItemData(breakdownsPayload: BreakdownsPayload, estimateId: string) {

@@ -169,7 +169,7 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.estimateLineItemBaseURI + '/summary/records/notifications?estimateID=' + estimateId
+      this.estimateLineItemBaseURI + `/v1/${estimateId}/view/missing-price-labor`
     );
   }
 

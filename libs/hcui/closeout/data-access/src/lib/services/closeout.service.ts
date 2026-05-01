@@ -52,11 +52,11 @@ export class CloseoutService {
   }
 
   getTotalLaborFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/labor/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/total-labor`);
   }
 
-  getLaborDetailFromLineItem(estimateId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.estimateLineItemBaseURI}/labor/detail/${estimateId}`);
+  getLaborBreakdown(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/labor-breakdown`);
   }
   //END LABOR
 
@@ -151,7 +151,7 @@ export class CloseoutService {
   }
 
   getTotalPriceFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/price/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/total-price/`);
   }
   //END FINAL PRICING
 
