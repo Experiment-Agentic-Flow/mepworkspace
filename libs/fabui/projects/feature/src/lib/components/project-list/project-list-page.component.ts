@@ -200,11 +200,6 @@ export class ProjectListPageComponent {
         this.loadFilterPanelProjects(term, tags, fields);
       });
 
-    const term = this.debouncedSearchTerm();
-    const tags = this.normalizeSearchTags(this.debouncedSearchTags());
-    const fields = this.searchFields();
-    this.loadFilterPanelProjects(term, tags, fields);
-
     effect(() => {
       if (this.syncingFromUrl()) {
         return;
