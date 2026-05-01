@@ -13,7 +13,7 @@
     }
   </div>
 
-  <div class="dashboard-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+  <div class="dashboard-content" [mepSpinner]="loading()" mepSpinnerSize="medium">
     @if (!loading() && totalFileItems() === 0) {
       <div class="no-files-message">
         <img class="no-files-message-image" src="assets/images/files.svg" alt="No Files" />
