@@ -86,7 +86,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
-    this.dataSource.on('loadError', (e) => this.onLoadError(e));
+    this.dataSource.on('loadError', this.onLoadError.bind(this));
 
     this.gridOptions.onRowUpdated = (e) => {
       if (e.error) {
