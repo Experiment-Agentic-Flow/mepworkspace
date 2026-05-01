@@ -46,7 +46,6 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   cellInfoIp = input.required<any>();
   selectedCableId = input.required<string>();
   cpcIp = input.required<Cpc>();
-  // cpcOptsIp = input.required<CpcOptions>();
 
   cpc: Cpc | undefined | null;
   cpcOpts: CpcOptions | null | undefined;
