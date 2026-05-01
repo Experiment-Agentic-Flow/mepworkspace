@@ -1,5 +1,4 @@
 {
-  "changeNotSavedMessage": "Changes could not be saved",
   "enabledReplaceButtonTooltip": "Replace Item",
   "disabledReplaceButtonTooltip": "To replace an item, select a row first",
   "itemDescriptionAndSizeMustBeUnique": "The combination of the Item description and Size must be unique. Please enter a different item description or size",

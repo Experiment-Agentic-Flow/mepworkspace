@@ -30,7 +30,6 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -57,7 +56,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
-  private readonly toastService = inject(MepToastService);
   private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
@@ -86,14 +84,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
-    this.dataSource.on('loadError', this.loadErrorHandler);
 
     this.gridOptions.onRowUpdated = (e) => {
-      if (e.error) {
-        this.toastService.error(this.translocoService.translate('takeoffCustomItemsFeature.changeNotSavedMessage'));
-      } else {
-        this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
-      }
+      this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
     };
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
@@ -111,10 +104,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     });
 
     this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      console.log("Takeoff created, refreshing grid");
       this.refreshGrid();
     });
 
     this.customItemGridFacade.refreshCustomItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      // Clear selection before refresh as the grid tries to restore selection by key which
+      // triggers a phantom fetch for the replaced item that no longer exists in the data source.
+      // NOTE: refresh$ currently only emits after a successful custom item replacement. Revisit this if that behaviour changes.
+      this.mepGrid.dxGrid.instance.clearSelection();
       this.refreshGrid();
     });
 
@@ -151,6 +149,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
+      grid.component.refresh();
     };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -207,7 +206,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.dataSource.off('loadError', this.loadErrorHandler);
     this.unsubscribe$.next();
   }
 
@@ -218,10 +216,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
-
-  private loadErrorHandler = (e) => {
-    this.toastService.error(e.message);
-  };
 
   private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();

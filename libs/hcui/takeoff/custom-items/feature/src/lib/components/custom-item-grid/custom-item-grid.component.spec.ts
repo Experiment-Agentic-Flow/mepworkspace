@@ -10,14 +10,13 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
@@ -25,7 +24,6 @@ import { CustomItemGridComponent } from './custom-item-grid.component';
 describe('CustomItemGridComponent', () => {
   let mockDataSource: any;
   let customItemDataSourceBuilderService: CustomItemDataSourceBuilderService;
-  let toastServiceMock: MepToastService;
   let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
   let coreTakeoffFacade: CoreTakeoffFacade;
 
@@ -39,9 +37,6 @@ describe('CustomItemGridComponent', () => {
     customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService, {
       getDataSource: jest.fn().mockReturnValue(mockDataSource),
     });
-
-    toastServiceMock = MockService(MepToastService);
-    spyOnAllFunctions(toastServiceMock);
 
     itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
     spyOnAllFunctions(itemUpdateNotificationsServiceMock);
@@ -100,7 +95,6 @@ describe('CustomItemGridComponent', () => {
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: MepToastService, useFactory: () => toastServiceMock },
         { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
       ],
@@ -144,36 +138,40 @@ describe('CustomItemGridComponent', () => {
     });
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
-      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
-      coreTakeoffFacade.takeoffCreated$ = of({} as any);
+      const takeoffCreatedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffCreated$ = takeoffCreatedSubject.asObservable();
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
-      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.deselectRow = of(false);
+      
+      // Act
+      takeoffCreatedSubject.next();
+      fixture.detectChanges();
+
+      // Assert
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
-      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
-      const facade = TestBed.inject(CustomItemGridFacade);
-      facade.refreshCustomItems$ = new BehaviorSubject(undefined);
+    it('should refresh grid when the refreshCustomItems$ emits and clear current selections', () => {
+      const itemGridFacadeMock = TestBed.inject(CustomItemGridFacade);
+      itemGridFacadeMock.refreshCustomItems$ = new BehaviorSubject(undefined);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, clearSelection() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      const clearSelectionSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'clearSelection');
 
       component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+      expect(clearSelectionSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
@@ -234,25 +232,6 @@ describe('CustomItemGridComponent', () => {
 
         expect(refreshGridSpy).not.toHaveBeenCalled();
       });
-    });
-
-    it('should show error toast when dataSource load fails', () => {
-      const { fixture, component } = createComponent();
-      fixture.detectChanges();
-
-      const loadErrorCallback = mockDataSource.on.mock.calls.find(([event]: [string]) => event === 'loadError')[1];
-      loadErrorCallback({ message: 'Failed to load data' });
-
-      expect(toastServiceMock.error).toHaveBeenCalledWith('Failed to load data');
-    });
-
-    it('should show error toast when row update fails', () => {
-      const { fixture, component } = createComponent();
-      fixture.detectChanges();
-
-      component.gridOptions.onRowUpdated({ error: new Error('update failed') } as any);
-
-      expect(toastServiceMock.error).toHaveBeenCalledWith('takeoffCustomItemsFeature.changeNotSavedMessage');
     });
 
     it('should notify estimate item update on successful row update', () => {
@@ -447,9 +426,21 @@ describe('CustomItemGridComponent', () => {
     component.deselectRow = of(false);
 
     fixture.detectChanges();
-    const grid = { component: { cancelEditData: jest.fn() } };
+    const grid = { component: { cancelEditData: jest.fn(), refresh(){}  } };
     component.gridOptions.onDataErrorOccurred(<any>grid);
     expect(grid.component.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('should clear grid error state when an error occurs', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+
+    component.deselectRow = of(false);
+
+    fixture.detectChanges();
+    const grid = { component: { refresh: jest.fn(), cancelEditData() {} } };
+    component.gridOptions.onDataErrorOccurred(<any>grid);
+    expect(grid.component.refresh).toHaveBeenCalled();
   });
 
   it('should emit selectionChanged when  grid row selection changed', () => {
@@ -983,17 +974,5 @@ describe('CustomItemGridComponent', () => {
 
       expect(noDataDiv.innerHTML).not.toContain('<mep-no-data-placeholder></mep-no-data-placeholder>');
     });
-  });
-
-  it('should deregister loadError handler on destroy', () => {
-    const fixture = TestBed.createComponent(CustomItemGridComponent);
-    fixture.detectChanges();
-
-    // Find the handler registered
-    const handler = mockDataSource.on.mock.calls.find(([event]) => event === 'loadError')[1];
-
-    fixture.componentInstance.ngOnDestroy();
-
-    expect(mockDataSource.off).toHaveBeenCalledWith('loadError', handler);
   });
 });
