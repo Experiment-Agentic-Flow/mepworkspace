@@ -100,10 +100,12 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   onSave(): void {
     this.showPopup = false;
     this.cellInfoIp().setValue(this.cpc); // This causes the RowUpdating event to fire in the grid.
+    this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
   onCancel(): void {
     this.showPopup = false;
+    this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
   }
 
   getCpcOptions(): void {
