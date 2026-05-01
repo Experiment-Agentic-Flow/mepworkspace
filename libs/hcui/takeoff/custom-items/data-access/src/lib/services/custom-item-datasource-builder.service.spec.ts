@@ -57,9 +57,10 @@ describe('CustomItemDataSourceBuilderService', () => {
       estimatesApiMock.selectedEstimateId = signal('estimate-123');
 
       const subject = TestBed.inject(CustomItemDataSourceBuilderService);
-      subject.getDataSource();
+      const dataSource = subject.getDataSource();
 
-      subject.dataSource.load();
+      // Act
+      dataSource.load();
 
       const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/components`);
       expect(req.request.method).toBe('GET');
