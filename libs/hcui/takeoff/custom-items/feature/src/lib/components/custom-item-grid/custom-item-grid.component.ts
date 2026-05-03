@@ -57,6 +57,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private isRefreshing = false;
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
@@ -104,7 +105,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     });
 
     this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      console.log("Takeoff created, refreshing grid");
       this.refreshGrid();
     });
 
@@ -149,7 +149,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
       grid.component.cancelEditData();
-      grid.component.refresh();
+      this.refreshGrid();
     };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -218,7 +218,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   private refreshGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
+    if (this.isRefreshing) return;
+    this.isRefreshing = true;
+    this.mepGrid.dxGrid?.instance.refresh().then((_) => (this.isRefreshing = false));
   }
 
   private addNoDataText(event: any) {
