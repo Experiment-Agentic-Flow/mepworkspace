@@ -1,5 +1,5 @@
 import { provideZoneChangeDetection } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -16,7 +16,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, lastValueFrom, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './custom-item-grid.component';
@@ -109,35 +109,21 @@ describe('CustomItemGridComponent', () => {
   function createComponent() {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.deselectRow = of(false);
+
     return { fixture, component };
   }
 
   it('should create', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.deselectRow = of(false);
 
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
-      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
-
-      const fixture = TestBed.createComponent(CustomItemGridComponent);
-      const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
-      fixture.detectChanges();
-
-      expect(customItemDataSourceBuilderService.getDataSource).toHaveBeenCalled();
-    });
-
-    it('should refresh grid when the takeoffSuccess$ emits a value', () => {
+  describe('Grid refresh', () => {
+    it('should refresh when the takeoff is created', () => {
       const takeoffCreatedSubject = new Subject<void>();
       coreTakeoffFacade.takeoffCreated$ = takeoffCreatedSubject.asObservable();
 
@@ -147,8 +133,7 @@ describe('CustomItemGridComponent', () => {
 
       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      component.deselectRow = of(false);
-      
+
       // Act
       takeoffCreatedSubject.next();
       fixture.detectChanges();
@@ -157,24 +142,42 @@ describe('CustomItemGridComponent', () => {
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should refresh grid when the refreshCustomItems$ emits and clear current selections', () => {
+    it('should refresh when a refesh request is receieved', () => {
       const itemGridFacadeMock = TestBed.inject(CustomItemGridFacade);
       itemGridFacadeMock.refreshCustomItems$ = new BehaviorSubject(undefined);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, clearSelection() {} } } };
+      component.mepGrid = <MEPGridComponent>{
+        dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, clearSelection() {} } },
+      };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       const clearSelectionSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'clearSelection');
 
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
       expect(clearSelectionSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
+    it('should not try to refresh the selected item (which the grid invokes automatically after a full refresh) when item selection exists', () => {
+      const itemGridFacadeMock = TestBed.inject(CustomItemGridFacade);
+      itemGridFacadeMock.refreshCustomItems$ = new BehaviorSubject(undefined);
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = <MEPGridComponent>{
+        dxGrid: <DxDataGridComponent>{ instance: { refresh() {}, clearSelection() {} } },
+      };
+
+      // Clear selection called to clear the previously selected item which may not even exist in the new refreshed data
+      const clearSelectionSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'clearSelection');
+      fixture.detectChanges();
+
+      expect(clearSelectionSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refresh when takeoff is deleted', () => {
       stateService.isDeleteTakeoffSuccessfully$ = of(true);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -187,7 +190,7 @@ describe('CustomItemGridComponent', () => {
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
+    it('should not refresh when takeoff is not deleted successfully', () => {
       stateService.isDeleteTakeoffSuccessfully$ = of(false);
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -200,7 +203,7 @@ describe('CustomItemGridComponent', () => {
       expect(refreshGridSpy).not.toHaveBeenCalled();
     });
 
-    it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
+    it('should refresh and stop the spinner when delete error information is emitted', () => {
       stateService.deleteErrorInformation$ = of({ errorMessage: 'error on delete' });
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -220,7 +223,7 @@ describe('CustomItemGridComponent', () => {
       { deleteErrorInformation: null },
       { deleteErrorInformation: { errorMessage: undefined } },
     ].forEach((testData) => {
-      it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
+      it(`should not refresh when delete error information is null or undefined`, () => {
         stateService.deleteErrorInformation$ = of(testData.deleteErrorInformation);
 
         const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -232,6 +235,61 @@ describe('CustomItemGridComponent', () => {
 
         expect(refreshGridSpy).not.toHaveBeenCalled();
       });
+    });
+
+    it('should refresh the grid to force clear grid update error state when an error occurs during update', () => {
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGridMock = {
+        component: { cancelEditData() {} },
+        dxGrid: { instance: <any>{ deselectAll() {}, refresh: jest.fn().mockReturnValue(Promise.resolve()) } },
+      };
+      component.mepGrid = mepGridMock as any;
+
+      component.gridOptions.onDataErrorOccurred(mepGridMock as any);
+      expect(mepGridMock.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should NOT refresh the grid whilst the grid is already in the process of refreshing', fakeAsync(() => {
+      const refreshSubject = new Subject();
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const mepGridMock = {
+        component: { cancelEditData() {} },
+        dxGrid: {
+          instance: <any>{ deselectAll() {}, refresh: jest.fn().mockReturnValue(firstValueFrom(refreshSubject)) },
+        },
+      };
+      component.mepGrid = mepGridMock as any;
+
+      // Act
+      component.gridOptions.onDataErrorOccurred(mepGridMock as any); // Refresh
+      tick(100);
+      component.gridOptions.onDataErrorOccurred(mepGridMock as any); // Ignore
+      tick(100);
+      refreshSubject.next(null);
+      tick(100);
+      component.gridOptions.onDataErrorOccurred(mepGridMock as any); // Refresh
+      tick(100);
+
+      // Assert
+      expect(mepGridMock.dxGrid.instance.refresh).toHaveBeenCalledTimes(2);
+    }));
+  });
+
+  describe('ngOnInit', () => {
+    it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
+      const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+      jest.spyOn(customItemDataSourceBuilderService, 'getDataSource');
+
+      const fixture = TestBed.createComponent(CustomItemGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      expect(customItemDataSourceBuilderService.getDataSource).toHaveBeenCalled();
     });
 
     it('should notify estimate item update on successful row update', () => {
@@ -248,8 +306,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow grid to get data from server side', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.remoteOperations).toBeTruthy();
@@ -258,8 +314,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow cell level editing', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.editing.mode).toEqual('cell');
@@ -268,8 +322,6 @@ describe('CustomItemGridComponent', () => {
     it('should select the whole text of cell when starting to edit', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.editing.selectTextOnEditStart).toBeTruthy();
@@ -278,8 +330,6 @@ describe('CustomItemGridComponent', () => {
     it('should show row selector to select the row', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.selection.showRowSelector).toBeTruthy();
@@ -288,8 +338,6 @@ describe('CustomItemGridComponent', () => {
     it('should show the scroll bar when hover on the grid', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
@@ -298,8 +346,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow on demand data loading', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
@@ -309,8 +355,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow grid load 100 data at a time', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.paging.pageSize).toEqual(100);
@@ -319,8 +363,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow editing on keyboard navigation', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.keyboardNavigation.editOnKeyPress).toBeTruthy();
@@ -329,8 +371,6 @@ describe('CustomItemGridComponent', () => {
     it('should allow grid to show toolbar on the top', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       component.isToolbarVisible = true;
       fixture.detectChanges();
 
@@ -341,9 +381,6 @@ describe('CustomItemGridComponent', () => {
       stateService.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
-
       fixture.detectChanges();
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('custom-items-grid-user-state-user-id-1');
@@ -352,8 +389,6 @@ describe('CustomItemGridComponent', () => {
     it('should set grid editing refresh mode to repaint', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.editing.refreshMode).toEqual('repaint');
@@ -363,10 +398,7 @@ describe('CustomItemGridComponent', () => {
       stateService.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       component.gridStoreKey = 'sampleKey';
-
       fixture.detectChanges();
 
       expect(component.gridOptions.stateStoring.storageKey).toEqual('sampleKey-user-state-user-id-1');
@@ -375,8 +407,6 @@ describe('CustomItemGridComponent', () => {
     it('should set repaintChangesOnly on true', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.repaintChangesOnly).toEqual(true);
@@ -386,7 +416,6 @@ describe('CustomItemGridComponent', () => {
   it('should deselect the row when deselectRow is true', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-
     component.deselectRow = of(true);
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
@@ -399,7 +428,18 @@ describe('CustomItemGridComponent', () => {
   it('should NOT call deselect row when deselectRow input is not supplied', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
+    fixture.detectChanges();
+
+    expect(deselectSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT call deselect row when deselectRow is false', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.deselectRow = of(false);
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -411,9 +451,6 @@ describe('CustomItemGridComponent', () => {
   it('should hide the error row message on grid', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-
-    component.deselectRow = of(false);
-
     fixture.detectChanges();
 
     expect(component.gridOptions.errorRowEnabled).toBeFalsy();
@@ -423,31 +460,15 @@ describe('CustomItemGridComponent', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
 
-    component.deselectRow = of(false);
-
     fixture.detectChanges();
-    const grid = { component: { cancelEditData: jest.fn(), refresh(){}  } };
+    const grid = { component: { cancelEditData: jest.fn(), refresh() {} } };
     component.gridOptions.onDataErrorOccurred(<any>grid);
     expect(grid.component.cancelEditData).toHaveBeenCalled();
-  });
-
-  it('should clear grid error state when an error occurs', () => {
-    const fixture = TestBed.createComponent(CustomItemGridComponent);
-    const component = fixture.componentInstance;
-
-    component.deselectRow = of(false);
-
-    fixture.detectChanges();
-    const grid = { component: { refresh: jest.fn(), cancelEditData() {} } };
-    component.gridOptions.onDataErrorOccurred(<any>grid);
-    expect(grid.component.refresh).toHaveBeenCalled();
   });
 
   it('should emit selectionChanged when  grid row selection changed', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-
-    component.deselectRow = of(false);
     fixture.detectChanges();
 
     jest.spyOn(component.selectionChanged, 'emit');
@@ -460,8 +481,6 @@ describe('CustomItemGridComponent', () => {
     it('should be visible while isToolbarVisible is true ', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       component.isToolbarVisible = true;
       fixture.detectChanges();
 
@@ -471,7 +490,7 @@ describe('CustomItemGridComponent', () => {
     it('should NOT be visible while isToolbarVisible is false ', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.deselectRow = of(false);
+
       component.isToolbarVisible = false;
       fixture.detectChanges();
 
@@ -481,7 +500,7 @@ describe('CustomItemGridComponent', () => {
     it('should create custom item on toolbar button click', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.deselectRow = of(false);
+
       fixture.detectChanges();
       jest.spyOn(component.createCustomItem, 'emit');
 
@@ -493,8 +512,6 @@ describe('CustomItemGridComponent', () => {
     it('should not enable takeoff toolbar button if grid row not selected', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       let expected;
@@ -507,8 +524,6 @@ describe('CustomItemGridComponent', () => {
     it('should enable takeoff toolbar button on grid row selection', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
 
       let expected;
@@ -521,8 +536,6 @@ describe('CustomItemGridComponent', () => {
     it('should takeoff selected custom grid row', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
       jest.spyOn(component.takeoffSelectedCustomItem, 'emit');
 
@@ -536,8 +549,6 @@ describe('CustomItemGridComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-
-      component.deselectRow = of(false);
       fixture.detectChanges();
       jest.spyOn(component.takeoffSelectedCustomItem, 'emit');
 
@@ -614,7 +625,6 @@ describe('CustomItemGridComponent', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
 
-      component.deselectRow = of(false);
       component.isGridEditingDisabled = false;
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
@@ -643,7 +653,6 @@ describe('CustomItemGridComponent', () => {
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
 
-      component.deselectRow = of(false);
       component.isGridEditingDisabled = true;
       component.gridOptions.columns = columnList;
       fixture.detectChanges();
