@@ -273,6 +273,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
+    subject.getRepricedEstItemsSubject = new Subject<RepriceDetails>();
+    spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+ 
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
     expect(hideSpy).toHaveBeenCalled();
 
@@ -332,9 +335,11 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
+    subject.getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    spyOn(subject.getRepricedCLItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
 
-    subject.getRepricedCLItemsObservable$ = of(repriceDetails);
     expect(hideSpy).toHaveBeenCalled();
 
     adapters[1].cancelClicked();
