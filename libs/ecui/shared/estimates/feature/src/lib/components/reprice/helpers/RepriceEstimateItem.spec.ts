@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { CostDto, CostLibrary, CostLibraryDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate, EstimateItem, WbsHierarchy, WbsItem, WbsItemFlags, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
-import { of, Subject } from 'rxjs';
+import { of, ReplaySubject, Subject } from 'rxjs';
 import { RepriceDetails, RepriceEstimateItem } from './RepriceEstimateItem';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
@@ -22,7 +22,7 @@ describe('RepriceEstimateItem', () => {
   item.costs['Labor@East'].conversion = 8;
   results.push(item);
 
-  let getRepricedEstItemsSubject = new Subject<any>();
+  let getRepricedEstItemsSubject = new ReplaySubject<any>(1);
   let getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();  
 
   const costLibraries = [

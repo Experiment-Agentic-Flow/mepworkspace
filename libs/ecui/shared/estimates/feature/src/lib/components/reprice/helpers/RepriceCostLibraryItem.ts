@@ -5,7 +5,7 @@ import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/sha
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { Subject, take, takeUntil } from 'rxjs';
+import { ReplaySubject, Subject, take, takeUntil } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
@@ -30,7 +30,7 @@ export class RepriceCostLibraryItem {
   estimate: Estimate;
   items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
-  private getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+  private getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>;
 
   estimateItemIndexSubject = new Subject<number>();
   estimateItemIndexObservable$ = this.estimateItemIndexSubject.asObservable();
@@ -48,7 +48,7 @@ export class RepriceCostLibraryItem {
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  applyRepricing(data: RepriceDetails, getRepricedCLItemsSubject: Subject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
+  applyRepricing(data: RepriceDetails, getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
     this.getRepricedCLItemsSubject = getRepricedCLItemsSubject;
     this.estimate = estimate
     this.costLibraries = costLibraries;
