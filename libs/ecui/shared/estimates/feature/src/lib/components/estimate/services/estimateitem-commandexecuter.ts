@@ -53,7 +53,7 @@ import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { map, take, takeUntil } from 'rxjs/operators';
-import { Observable, Subject } from 'rxjs';
+import { Observable, ReplaySubject, Subject } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -70,8 +70,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
     private unsubscribe = new Subject<void>();
     
-    getRepricedCLItemsSubject: Subject<RepriceDetails>;
-    getRepricedEstItemsSubject: Subject<RepriceDetails>;
+    getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>;
+    getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
 
     constructor(
       public commandRouter: CommandRouter,      
@@ -287,7 +287,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           this.saveUserSettingsRepriceFields(event.repriceDetails.fieldNames);
 
           const repriceEstimateItem = new RepriceEstimateItem(this._itemService, this._modalAdapters, this.translation);
-
+          this.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
           const getRepricedEstItemsObservable$ = this.getRepricedEstItemsSubject.asObservable();       
 
           getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
@@ -375,13 +375,14 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
       }
 
-      if (state) 
+      if (state) {
         state.isDisabled = !canReprice;
 
         const viewInfo = this.viewState.getViewInfo();
         if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
           state.isHidden = canReprice;
         }
+      }
 
       return canReprice;
     }
@@ -410,9 +411,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
                     
           const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._modalAdapters, this.translation);
 
+          this.getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
           const getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
       
-          getRepricedCLItemsObservable$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((result) => {
+          getRepricedCLItemsObservable$.pipe(take(1)).subscribe((result) => {
             this.costLibraryItemsBatchUpdate(
               result.costTypesToAdd,
               result.itemsToUpdate,

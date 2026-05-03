@@ -11,15 +11,13 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { of, Subject, throwError } from 'rxjs';
+import { of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
-import { RepriceMode } from '../../reprice/helpers/reprice-mode';
 import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibraryItem';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
@@ -273,7 +271,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    subject.getRepricedEstItemsSubject = new Subject<RepriceDetails>();
+    subject.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
     spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
  
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });
@@ -335,7 +333,7 @@ describe('EstimateItemCommandExecuter', () => {
 
     let hideSpy = spyOn(adapters[1], 'hide');
 
-    subject.getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    subject.getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     spyOn(subject.getRepricedCLItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
 
     adapters[1].confirmClicked({ repriceDetails: repriceDetails });

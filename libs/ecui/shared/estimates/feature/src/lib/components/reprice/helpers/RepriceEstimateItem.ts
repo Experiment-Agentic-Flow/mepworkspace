@@ -3,7 +3,7 @@ import { ConversionUnitKey, CostItemFlags } from '@hcworkspace/ecui/shared/cost-
 import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { Subject } from 'rxjs';
+import { ReplaySubject, Subject } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
@@ -25,7 +25,7 @@ export class RepriceEstimateItem {
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
   costLibraries: CostLibraryDto[] = [];
   items:ItemDto[] =[];
-  private getRepricedEstItemsSubject = new Subject<RepriceDetails>();
+  private getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
 
   constructor(
     public itemService: CostLibraryItemService,
@@ -34,7 +34,7 @@ export class RepriceEstimateItem {
     this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedRepricingItem>();
   }
 
-  applyRepricing(data: RepriceDetails, getRepricedEstItemsSubject: Subject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
+  applyRepricing(data: RepriceDetails, getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
     this.getRepricedEstItemsSubject = getRepricedEstItemsSubject;
     this.estimate = estimate;
     this.costLibraries = costLibraries;

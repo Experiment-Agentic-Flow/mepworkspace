@@ -10,7 +10,7 @@ import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType, CostType as EstCostType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { of, Subject } from 'rxjs';
+import { of, ReplaySubject, Subject } from 'rxjs';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -128,7 +128,7 @@ describe('RepriceCostLibraryItem', () => {
     const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     
-    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>();
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
     getRepricedCLItemsObservable$.subscribe((result) => {
       subject.itemsToUpdate = result.itemsToUpdate;
@@ -195,7 +195,7 @@ describe('RepriceCostLibraryItem', () => {
     subject.costCenterId = 'CostcenterID';
     subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
 
-    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();    
 
     getRepricedCLItemsObservable$.subscribe((result) => {
@@ -286,7 +286,7 @@ describe('RepriceCostLibraryItem', () => {
       ];
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
-      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
       getRepricedCLItemsObservable$.subscribe((result) => {
@@ -313,7 +313,7 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
       getRepricedCLItemsObservable$.subscribe((result) => {
@@ -348,7 +348,7 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>();
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
       getRepricedCLItemsObservable$.subscribe((result) => {
@@ -383,7 +383,7 @@ describe('RepriceCostLibraryItem', () => {
 
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>();
       let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
       getRepricedCLItemsObservable$.subscribe((result) => {
         subject.itemsToUpdate = result.itemsToUpdate;
@@ -439,7 +439,7 @@ describe('RepriceCostLibraryItem', () => {
     ];    
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>();
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
     
     getRepricedCLItemsObservable$.subscribe((result) => {
@@ -495,7 +495,7 @@ describe('RepriceCostLibraryItem', () => {
     ];
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    let getRepricedCLItemsSubject = new Subject<RepriceDetails>();
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
