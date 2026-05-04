@@ -1,10 +1,10 @@
-<div *transloco="let t">
+<div *transloco="let t; scope: 'bulkedit'">
   @if (isWaitingForFilterSignal()) {
-    <p>Waiting for filter...</p>
+    <p>{{ t('bulkedit.protectiveDevice.waitingState') }}</p>
   } @else {
     @defer (when bulkProtectiveDevicesLoadedSignal()) {
       @if (bulkProtectiveDevicesSignal().length === 0) {
-        <p>No protective devices found for this project.</p>
+        <p>{{ t('bulkedit.protectiveDevice.emptyState') }}</p>
       } @else {
       <bulkedit-grid
       [dataSource]="gridDataSource()"
@@ -13,10 +13,10 @@
       }
     } @loading {
       <div>
-        <p>Loading protective devices...</p>
+        <p>{{ t('bulkedit.protectiveDevice.loadingState') }}</p>
       </div>
     } @placeholder {
-      <p>Fetching data...</p>
+      <p>{{ t('bulkedit.protectiveDevice.fetchingState') }}</p>
     }
   }
 </div>
