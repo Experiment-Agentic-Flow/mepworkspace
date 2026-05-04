@@ -265,6 +265,20 @@
       </fabui-filter-section>
     }
 
+    @if (groupSection(); as grp) {
+      <fabui-filter-section
+        [title]="grp.title"
+        [options]="grp.options"
+        [selectedValues]="grp.selectedValues"
+        [showSearch]="grp.showSearch ?? grp.options.length > 8"
+        [expanded]="grp.expanded ?? false"
+        (selectionChanged)="onFilterChange({ sectionId: 'group', value: $event.value, selected: $event.selected })"
+        (selectAll)="onSelectAll({ sectionId: 'group', selectAll: true })"
+        (deselectAll)="onSelectAll({ sectionId: 'group', selectAll: false })"
+      >
+      </fabui-filter-section>
+    }
+
     <!-- Project Type Filter -->
     @if (projectTypeSection(); as projectType) {
       <fabui-filter-section

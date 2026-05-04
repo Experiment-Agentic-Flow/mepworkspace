@@ -4,6 +4,10 @@
       @if (hasSubFocus() && parentLabel()) {
         <button class="breadcrumb-parent" (click)="onNavigateToParent()">{{ parentLabel() }}</button>
         <span class="breadcrumb-separator">›</span>
+        @if (groupSegmentLabel()) {
+          <span class="breadcrumb-group">{{ groupSegmentLabel() }}</span>
+          <span class="breadcrumb-separator">›</span>
+        }
         <span class="breadcrumb-current">{{ barLabel() }}</span>
       } @else {
         {{ barLabel() }}
