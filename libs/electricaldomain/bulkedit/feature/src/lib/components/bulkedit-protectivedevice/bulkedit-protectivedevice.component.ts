@@ -44,7 +44,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   gridDataSource = this.bulkProtectiveDevicesSignal;
 
-  gridOptions: BulkEditGridOptions = {
+  readonly gridOptions: BulkEditGridOptions = {
     keyExpr: 'ownerId',
     columns: [
       {
