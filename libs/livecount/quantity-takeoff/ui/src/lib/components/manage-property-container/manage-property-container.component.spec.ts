@@ -18,11 +18,11 @@ describe('ManagePropertyContainerComponent', () => {
   let fixture: ComponentFixture<ManagePropertyContainerComponent>;
   let modelsFacadeMock: Partial<ModelsFacade>;
   let featureFlagsApiMock: Partial<FeatureFlagsApi>;
-  
+
   let hasCustomPropertiesFeatureFlag: boolean;
 
   beforeEach(async () => {
-    hasCustomPropertiesFeatureFlag=true;
+    hasCustomPropertiesFeatureFlag = true;
     modelsFacadeMock = {
       models$: of([
         { id: '1', activeVersion: { name: 'Model 1' } } as Model3D,
@@ -30,9 +30,9 @@ describe('ManagePropertyContainerComponent', () => {
       ]),
     };
 
-     featureFlagsApiMock = {
-       getFlagStatus: () => signal(hasCustomPropertiesFeatureFlag),
-     };
+    featureFlagsApiMock = {
+      getFlagStatus: () => signal(hasCustomPropertiesFeatureFlag),
+    };
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -53,9 +53,10 @@ describe('ManagePropertyContainerComponent', () => {
         }),
         MockModule(DxTemplateModule),
       ],
-      providers: [{ provide: ModelsFacade, useValue: modelsFacadeMock },
+      providers: [
+        { provide: ModelsFacade, useValue: modelsFacadeMock },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -70,17 +71,17 @@ describe('ManagePropertyContainerComponent', () => {
   });
 
   it('should create a deep copy of inactiveColumnsList in originalInactiveColumnsList', () => {
-      const mockColumns: PropertyInfo[] = [
-        { id: 'col1', modelId: 'm1', setName: 'Set1', name: 'Column 1' } as PropertyInfo,
-        { id: 'col2', modelId: 'm1', setName: 'Set2', name: 'Column 2' } as PropertyInfo,
-      ];
-      component.inactiveColumnsList = mockColumns;
+    const mockColumns: PropertyInfo[] = [
+      { id: 'col1', modelId: 'm1', setName: 'Set1', name: 'Column 1' } as PropertyInfo,
+      { id: 'col2', modelId: 'm1', setName: 'Set2', name: 'Column 2' } as PropertyInfo,
+    ];
+    component.inactiveColumnsList = mockColumns;
 
-      component.ngOnInit();
+    component.ngOnInit();
 
-      expect(component.originalInactiveColumnsList).toHaveLength(2);
-      expect(component.originalInactiveColumnsList).toEqual(mockColumns);
-    });
+    expect(component.originalInactiveColumnsList).toHaveLength(2);
+    expect(component.originalInactiveColumnsList).toEqual(mockColumns);
+  });
 
   describe('models$', () => {
     it('should populate modelIdNameList from modelsFacade observable', () => {
@@ -107,7 +108,7 @@ describe('ManagePropertyContainerComponent', () => {
     });
 
     it('should have all property types selected by default', () => {
-      component.propertyTypesList.forEach(propType => {
+      component.propertyTypesList.forEach((propType) => {
         expect(propType.selected).toBe(true);
       });
     });
@@ -263,7 +264,6 @@ describe('ManagePropertyContainerComponent', () => {
   });
 
   describe('LC_3DQTO_CustomProperties Feature Flag', () => {
-    
     it('should show custom properties button when LC_3DQTO_CustomProperties feature flag is enabled', () => {
       hasCustomPropertiesFeatureFlag = true;
       fixture = TestBed.createComponent(ManagePropertyContainerComponent);
@@ -333,7 +333,7 @@ describe('ManagePropertyContainerComponent', () => {
       expect(component['currentPropertyTypeSelection'].size).toBe(2);
       expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toBe(true);
       expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
-      
+
       // Verify property sets were NOT rebuilt (they should remain unchanged)
       expect(component.propertySetsList).toEqual(initialPropertySets);
     });
@@ -359,7 +359,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       // All columns should be visible when both types are selected
       expect(component.filteredInactiveColumnsList).toHaveLength(4);
-      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3', 'col4']);
+      expect(component.filteredInactiveColumnsList.map((col) => col.id)).toEqual(['col1', 'col2', 'col3', 'col4']);
     });
 
     it('should show only quantity properties when quantityProperties is selected alone', () => {
@@ -368,22 +368,20 @@ describe('ManagePropertyContainerComponent', () => {
         { id: 'col2', modelId: 'm2', setName: 'Set1', type: 1 } as PropertyInfo, // AreaMeasure (quantitative)
         { id: 'col3', modelId: 'm1', setName: 'Set1', type: 2 } as PropertyInfo, // VolumeMeasure (quantitative)
         { id: 'col4', modelId: 'm2', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
-        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 8 } as PropertyInfo, 
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 8 } as PropertyInfo,
       ];
       component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
 
       const event: FilterableItemSelectionEvent = {
         type: FilterCategoryType.PropertyTypes,
-        items: [
-          { id: 'quantityProperties', name: 'quantityProperties', selected: true },
-        ],
+        items: [{ id: 'quantityProperties', name: 'quantityProperties', selected: true }],
       };
 
       component.applyFilterSelection(event);
 
       // Only quantity properties should be visible
       expect(component.filteredInactiveColumnsList).toHaveLength(3);
-      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col1', 'col2', 'col3']);
+      expect(component.filteredInactiveColumnsList.map((col) => col.id)).toEqual(['col1', 'col2', 'col3']);
     });
 
     it('should show only descriptive properties when descriptiveProperties is selected alone', () => {
@@ -392,25 +390,21 @@ describe('ManagePropertyContainerComponent', () => {
         { id: 'col2', modelId: 'm2', setName: 'Set1', type: 2 } as PropertyInfo, // AreaMeasure (quantitative)
         { id: 'col3', modelId: 'm1', setName: 'Set1', type: 5 } as PropertyInfo, // String (descriptive)
         { id: 'col4', modelId: 'm2', setName: 'Set1', type: 10 } as PropertyInfo,
-        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 7 } as PropertyInfo, 
+        { id: 'col5', modelId: 'm1', setName: 'Set1', type: 7 } as PropertyInfo,
       ];
       component.filteredInactiveColumnsList = [...component.inactiveColumnsList];
 
       const event: FilterableItemSelectionEvent = {
         type: FilterCategoryType.PropertyTypes,
-        items: [
-          { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
-        ],
+        items: [{ id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true }],
       };
 
       component.applyFilterSelection(event);
 
       // Only descriptive (non-quantitative) properties should be visible
       expect(component.filteredInactiveColumnsList).toHaveLength(3);
-      expect(component.filteredInactiveColumnsList.map(col => col.id)).toEqual(['col3', 'col4', 'col5']);
+      expect(component.filteredInactiveColumnsList.map((col) => col.id)).toEqual(['col3', 'col4', 'col5']);
     });
-
-
 
     it('should update model selection and rebuild property sets when model selection changes', () => {
       component['currentPropertySetSelection'] = new Set(['Set1', 'Set2']);
@@ -419,7 +413,7 @@ describe('ManagePropertyContainerComponent', () => {
         { id: 'quantityProperties', name: 'quantityProperties', selected: true },
         { id: 'descriptiveProperties', name: 'descriptiveProperties', selected: true },
       ];
-      
+
       const event: FilterableItemSelectionEvent = {
         type: FilterCategoryType.Models,
         items: [{ id: 'm1', name: 'Model 1', selected: true }],
@@ -445,8 +439,8 @@ describe('ManagePropertyContainerComponent', () => {
         type: FilterCategoryType.Models,
         items: [
           { id: 'm1', name: 'Model 1', selected: true },
-          { id: 'm2', name: 'Model 2', selected: true }
-        ]
+          { id: 'm2', name: 'Model 2', selected: true },
+        ],
       };
 
       jest.spyOn<any, any>(component, 'buildPropertySetOptions');
@@ -461,9 +455,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       const event: FilterableItemSelectionEvent = {
         type: FilterCategoryType.Models,
-        items: [
-          { id: 'm2', name: 'Model 2', selected: true }
-        ]
+        items: [{ id: 'm2', name: 'Model 2', selected: true }],
       };
 
       jest.spyOn<any, any>(component, 'buildPropertySetOptions');
@@ -548,6 +540,26 @@ describe('ManagePropertyContainerComponent', () => {
       component['buildPropertySetOptions']();
 
       expect(component.propertySetsList).toEqual([]);
+    });
+  });
+
+  describe('inline custom property editing', () => {
+    it('should set isInlineEditInProgress to true when onAddCustomPropertyClick is called', () => {
+      component.isInlineEditInProgress.set(false);
+      component.onAddCustomPropertyClick();
+      expect(component.isInlineEditInProgress()).toBe(true);
+    });
+
+    it('should set isInlineEditInProgress to false when onInlineEditCancelled is called', () => {
+      component.isInlineEditInProgress.set(true);
+      component.onInlineEditCancelled();
+      expect(component.isInlineEditInProgress()).toBe(false);
+    });
+
+    it('should set isInlineEditInProgress to false when onInlineEditConfirmed is called', () => {
+      component.isInlineEditInProgress.set(true);
+      component.onInlineEditConfirmed({ name: 'Test Property', type: 1 });
+      expect(component.isInlineEditInProgress()).toBe(false);
     });
   });
 });

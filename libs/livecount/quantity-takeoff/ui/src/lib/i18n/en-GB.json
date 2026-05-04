@@ -15,6 +15,17 @@
     "searchPlaceholder": "Search",
     "noItemsToDisplay": "There are no items to display. Clear the filters."
   },
+  "inlineCustomProperty": {
+    "propertyName": "Property name",
+    "type": "Type",
+    "descriptive": "Descriptive",
+    "count": "Count",
+    "length": "Length",
+    "area": "Area",
+    "volume": "Volume",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
   "filterDropdown": {
     "selectAll": "Select All",
     "apply": "Apply",
