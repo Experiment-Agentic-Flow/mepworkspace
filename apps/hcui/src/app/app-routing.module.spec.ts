@@ -33,7 +33,7 @@ describe('Authentication Guards', () => {
     expect(projectsRoute?.canActivate).toBeDefined();
   });
 
-  it('should require authentication and selected customer for mycontent routes', () => {
+  it('should require authentication and selected customer for my-content routes', () => {
     const itemLibraryRoute = appRoutes.find((r) => r.path === 'mycontent/item-library');
 
     expect(itemLibraryRoute).toBeDefined();

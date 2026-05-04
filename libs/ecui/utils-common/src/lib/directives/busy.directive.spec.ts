@@ -30,7 +30,13 @@ describe('BusyDirective', () => {
     fixture.detectChanges();
   });
 
-  describe('busy functionality', () => {
+  describe('component creation', () => {
+    it('should create the host component and directive', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
+  });
+
+  describe('mepBusy', () => {
     it('should set the background and spinner to display block when busy', () => {
       const background = fixture.debugElement.query(By.css("[data-test='mep-busy-background']"));
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
@@ -57,8 +63,7 @@ describe('BusyDirective', () => {
     });
   });
 
-  describe('position functionality', () => {
-
+  describe('mepBusyPosition', () => {
     it('should position the spinner both horizontally and vertically center to the parent when the position is set to center', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 
@@ -82,7 +87,7 @@ describe('BusyDirective', () => {
     });
   });
 
-  describe('size functionality', () => {
+  describe('mepBusySize', () => {
     it('should set the background size property to 24 x 24 when small', () => {
       const spinner = fixture.debugElement.query(By.css("[data-test='mep-busy-spinner']"));
 

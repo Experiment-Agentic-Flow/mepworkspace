@@ -49,7 +49,7 @@ describe('RepriceEstimateItem', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -99,9 +99,9 @@ describe('RepriceEstimateItem', () => {
     item.costs = { Labor: new CostDto() };
     results.push(item);
 
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    expect(subject.applyRepricing).toHaveBeenCalled;
-  });
+      spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      expect(subject.applyRepricing).toHaveBeenCalled;
+    });
 
   it('should apply repricing for CostTypes Fields with cost centers', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);

@@ -1,1 +1,1 @@
-export { Tag, TagQueryParams } from './lib/models/tag.model';
+export { Tag, TagQueryParams, TagType } from './lib/models/tag.model';

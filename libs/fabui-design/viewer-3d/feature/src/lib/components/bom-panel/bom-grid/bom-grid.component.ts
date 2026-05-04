@@ -12,6 +12,8 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import {
   ModusWcButtonComponent,
   ModusWcCheckboxComponent,
@@ -28,12 +30,11 @@ import {
   BOMCategory,
   BOMItemStatus,
   BOMSummary,
-  BOMFilterState,
   WorkPackage,
   Spool,
   MaterialTotalBySize,
 } from '../bom.models';
-import { ModelFilterState, DISCIPLINE_CATEGORIES } from '../../model-panel/filters-tab/filter.models';
+import { ModelFilterState } from '../../model-panel/filters-tab/filter.models';
 import { BOMGridFilterState } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   STORAGE_KEYS,
@@ -94,12 +95,17 @@ interface RowPreparedEvent {
   groupIndex?: number;
 }
 
-interface SummaryOptions {
-  name?: string;
-  summaryProcess?: string;
-  totalValue?: number;
-  value?: BOMItem;
-}
+const EMPTY_BOM_SUMMARY: BOMSummary = {
+  totalItems: 0,
+  totalQuantity: 0,
+  totalWeight: 0,
+  totalCost: 0,
+  categoryCounts: {} as Record<BOMCategory, number>,
+  statusCounts: {} as Record<BOMItemStatus, number>,
+  workPackageCounts: {},
+  materialTotalsBySize: [],
+};
+
 
 @Component({
   selector: 'fabui-bom-grid',
@@ -136,6 +142,18 @@ export class BomGridComponent implements OnInit, OnDestroy {
   // External selection input (from parent component - for viewer selection sync)
   externalSelectedItems = input<BOMItem[]>([]);
 
+  /**
+   * Set of Revit Element Unique IDs (or their suffixes) that exist in the loaded 3D model.
+   * When `filterInModelOnly` is on, only BOM items whose `revitElementIds` intersect this set are shown.
+   */
+  modelElementIds = input<Set<string>>(new Set());
+
+  /**
+   * When non-empty, restricts the grid to BOM items whose `revitElementIds` intersect this set.
+   * Used by the focus view to show only elements belonging to a specific assembly or work package.
+   */
+  focusRevitIds = input<Set<string>>(new Set());
+
   // Outputs
   itemSelected = output<BOMItem>();
   itemsSelected = output<BOMItem[]>();
@@ -155,7 +173,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
   private _lastAppliedStateString = '';
 
   // State
-  private _items = signal<BOMItem[]>([]);
   selectedItems = signal<BOMItem[]>([]);
   searchTerm = signal('');
   groupBy = signal<'none' | 'category' | 'workPackage' | 'spool' | 'assembly'>('none');
@@ -179,7 +196,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
   private isApplyingExternalSelection = false;
 
   // Grid configuration
-  pageSize = 50;
+  pageSize = 500;
   allowedPageSizes = [25, 50, 100, 250, 500];
 
   // Column visibility
@@ -208,124 +225,115 @@ export class BomGridComponent implements OnInit, OnDestroy {
     { value: '10000', label: 'Loading: 10,000 items' },
   ];
 
-  // Computed: Filtered items
-  filteredItems = computed(() => {
-    let result = this._items();
+  filteredItems = computed(() => this.applyAllBomFilters());
 
-    // Apply external filter state from filter panel (takes precedence)
-    const externalFilter = this.externalFilterState();
-    if (externalFilter) {
-      // Discipline filter (coupled with category)
-      if (externalFilter.disciplines.length > 0) {
-        const allowedCategories: BOMCategory[] = [];
-        externalFilter.disciplines.forEach((d) => {
-          const cats = DISCIPLINE_CATEGORIES[d];
-          if (cats) {
-            allowedCategories.push(...cats);
-          }
-        });
-        result = result.filter((item) => allowedCategories.includes(item.category));
-      }
-
-      // Category filter
-      if (externalFilter.categories.length > 0) {
-        result = result.filter((item) => externalFilter.categories.includes(item.category));
-      }
-
-      // Status filter
-      if (externalFilter.statuses.length > 0) {
-        result = result.filter((item) => externalFilter.statuses.includes(item.status));
-      }
-
-      // Work Package filter
-      if (externalFilter.workPackages.length > 0 || externalFilter.includeUnassignedWorkPackage) {
-        result = result.filter((item) => {
-          const isUnassigned = !item.workPackageId;
-          if (isUnassigned) {
-            return externalFilter.includeUnassignedWorkPackage;
-          }
-          return externalFilter.workPackages.includes(item.workPackageId || '');
-        });
-      }
-
-      // Assembly filter (spool)
-      if (externalFilter.assemblies.length > 0 || externalFilter.includeUnassignedAssembly) {
-        result = result.filter((item) => {
-          const isUnassigned = !item.spoolId;
-          if (isUnassigned) {
-            return externalFilter.includeUnassignedAssembly;
-          }
-          return externalFilter.assemblies.includes(item.spoolId || '');
-        });
-      }
-
-      // Location filters
-      if (externalFilter.floors.length > 0) {
-        result = result.filter((item) => item.floor && externalFilter.floors.includes(item.floor));
-      }
-
-      if (externalFilter.areas.length > 0) {
-        result = result.filter((item) => item.area && externalFilter.areas.includes(item.area));
-      }
-
-      if (externalFilter.zones.length > 0) {
-        result = result.filter((item) => item.zone && externalFilter.zones.includes(item.zone));
-      }
-    }
-
-    // Internal BOM grid filters (applied after external filters)
-    // Search filter
-    const search = this.searchTerm().toLowerCase();
-    if (search) {
-      result = result.filter(
-        (item) =>
-          item.partNumber.toLowerCase().includes(search) ||
-          item.name.toLowerCase().includes(search) ||
-          item.familyName.toLowerCase().includes(search) ||
-          item.workPackageName?.toLowerCase().includes(search) ||
-          item.spoolName?.toLowerCase().includes(search) ||
-          item.properties['material']?.toString().toLowerCase().includes(search)
-      );
-    }
-
-    // Category filter (only if not already filtered by external filter)
-    if (!externalFilter?.categories.length) {
-      const category = this.filterCategory();
-      if (category !== 'all') {
-        result = result.filter((item) => item.category === category);
-      }
-    }
-
-    // Work Package filter (only if not already filtered by external filter)
-    if (!externalFilter?.workPackages.length && !externalFilter?.includeUnassignedWorkPackage) {
-      const wp = this.filterWorkPackage();
-      if (wp !== 'all') {
-        result = result.filter((item) => item.workPackageId === wp);
-      }
-    }
-
-    // Spool filter (only if not already filtered by external filter)
-    if (!externalFilter?.assemblies.length && !externalFilter?.includeUnassignedAssembly) {
-      const spool = this.filterSpool();
-      if (spool !== 'all') {
-        result = result.filter((item) => item.spoolId === spool);
-      }
-    }
-
-    // Status filter (only if not already filtered by external filter)
-    if (!externalFilter?.statuses.length) {
-      const status = this.filterStatus();
-      if (status !== 'all') {
-        result = result.filter((item) => item.status === status);
-      }
-    }
-
-    return result;
+  bomGridDataSource = computed(() => {
+    const filtered = this.filteredItems();
+    // #region agent log
+    const _dsT0 = performance.now();
+    // #endregion
+    const ds = new DataSource({
+      store: new ArrayStore({ data: filtered, key: 'id' }),
+      paginate: true,
+      pageSize: this.pageSize,
+    });
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:bomGridDataSource',message:'DataSource created',data:{itemCount:filtered.length,elapsedMs:performance.now()-_dsT0},timestamp:Date.now(),hypothesisId:'B1'})}).catch(()=>{});
+    // #endregion
+    return ds;
   });
 
-  // Computed: Summary statistics
-  summary = computed<BOMSummary>(() => {
-    const items = this.filteredItems();
+  gridDataSourceForView = computed(() => this.bomGridDataSource());
+
+  partNumberInitialSort = computed<'asc' | undefined>(() => undefined);
+
+  /** Summary stats; updated on idle after `filteredItems` changes so initial grid paint is not blocked by O(n) aggregation. */
+  summary = signal<BOMSummary>(EMPTY_BOM_SUMMARY);
+
+  /**
+   * Single-pass filter equivalent to the previous chained `.filter()` calls (fewer allocations).
+   */
+  private applyAllBomFilters(): BOMItem[] {
+    // #region agent log
+    const _filterT0 = performance.now();
+    // #endregion
+    const source = this.items();
+    const search = this.searchTerm().toLowerCase();
+    const internalCategory = this.filterCategory();
+    const internalWp = this.filterWorkPackage();
+    const internalSpool = this.filterSpool();
+    const internalStatus = this.filterStatus();
+    const linkedTo3D = this.autoSelectEnabled();
+    // When linked to 3D the parent computes a set of visible Revit IDs (model presence + external filters).
+    // The grid only needs this single membership check; all external filter logic lives in the parent.
+    const modelIds = linkedTo3D ? this.modelElementIds() : undefined;
+    const focusIds = this.focusRevitIds();
+    const hasFocusFilter = focusIds.size > 0;
+
+    const out: BOMItem[] = [];
+    for (const item of source) {
+      if (hasFocusFilter) {
+        const ids = item.revitElementIds;
+        if (!ids || ids.length === 0) {
+          continue;
+        }
+        const inFocus = ids.some((rid) => {
+          if (focusIds.has(rid)) return true;
+          const dash = rid.lastIndexOf('-');
+          return dash >= 0 && focusIds.has(rid.slice(dash + 1));
+        });
+        if (!inFocus) continue;
+      }
+
+      if (modelIds && modelIds.size > 0) {
+        const ids = item.revitElementIds;
+        if (!ids || ids.length === 0) {
+          continue;
+        }
+        const inModel = ids.some((rid) => {
+          if (modelIds.has(rid)) return true;
+          const dash = rid.lastIndexOf('-');
+          return dash >= 0 && modelIds.has(rid.slice(dash + 1));
+        });
+        if (!inModel) continue;
+      }
+
+      if (search) {
+        const mat = item.properties['material']?.toString().toLowerCase() ?? '';
+        if (
+          !item.partNumber.toLowerCase().includes(search) &&
+          !item.name.toLowerCase().includes(search) &&
+          !item.familyName.toLowerCase().includes(search) &&
+          !(item.workPackageName?.toLowerCase().includes(search) ?? false) &&
+          !(item.spoolName?.toLowerCase().includes(search) ?? false) &&
+          !mat.includes(search)
+        ) {
+          continue;
+        }
+      }
+
+      if (internalCategory !== 'all' && item.category !== internalCategory) {
+        continue;
+      }
+      if (internalWp !== 'all' && item.workPackageId !== internalWp) {
+        continue;
+      }
+      if (internalSpool !== 'all' && item.spoolId !== internalSpool) {
+        continue;
+      }
+      if (internalStatus !== 'all' && item.status !== internalStatus) {
+        continue;
+      }
+
+      out.push(item);
+    }
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:applyAllBomFilters',message:'applyAllBomFilters completed',data:{inputCount:source.length,outputCount:out.length,elapsedMs:performance.now()-_filterT0},timestamp:Date.now(),hypothesisId:'B2'})}).catch(()=>{});
+    // #endregion
+    return out;
+  }
+
+  private computeSummaryFromItems(items: BOMItem[]): BOMSummary {
     const categoryCounts = {} as Record<BOMCategory, number>;
     const statusCounts = {} as Record<BOMItemStatus, number>;
     const workPackageCounts = {} as Record<string, number>;
@@ -334,10 +342,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
     let totalWeight = 0;
     let totalCost = 0;
 
-    // Calculate material totals grouped by size, category, and material spec
     const materialGroups = new Map<string, MaterialTotalBySize>();
 
-    items.forEach((item) => {
+    for (const item of items) {
       totalQuantity += item.quantity;
       totalWeight += item.totalWeight || 0;
       totalCost += item.totalCost || 0;
@@ -348,13 +355,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
         workPackageCounts[item.workPackageName] = (workPackageCounts[item.workPackageName] || 0) + 1;
       }
 
-      // Group by size, category, and material spec for procurement reporting
       if (item.size && item.length && ['Pipe', 'Ductwork'].includes(item.category)) {
         const materialSpec = item.materialSpecification || (item.properties['material'] as string) || 'Unknown';
         const groupKey = `${item.size}|${item.category}|${materialSpec}`;
 
         if (!materialGroups.has(groupKey)) {
-          // Determine standard length based on material/size (typical pipe lengths: 20' or 21')
           const standardLength = this.getStandardLength(item.category, item.size, materialSpec);
 
           materialGroups.set(groupKey, {
@@ -375,12 +380,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
         group.totalQuantity += item.quantity;
         group.totalWeight += item.totalWeight || 0;
 
-        // Calculate full-length pieces needed
         if (group.standardLength) {
           group.fullLengths = Math.ceil(group.totalLength / group.standardLength);
         }
       }
-    });
+    }
 
     return {
       totalItems: items.length,
@@ -392,7 +396,7 @@ export class BomGridComponent implements OnInit, OnDestroy {
       workPackageCounts,
       materialTotalsBySize: Array.from(materialGroups.values()),
     };
-  });
+  }
 
   /**
    * Get standard length for pipe/duct based on category and material
@@ -449,11 +453,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    // Sync items input to internal _items signal
-    effect(() => {
-      this._items.set(this.items());
-    });
-
     // Sync external selection input - apply when changed (with comparison to avoid loops)
     let prevExternalIds: string[] = [];
     effect(() => {
@@ -491,7 +490,39 @@ export class BomGridComponent implements OnInit, OnDestroy {
         this.emitGridState();
       }
     });
+
+    // Defer O(n) summary aggregation so the grid can paint before heavy totals run
+    effect((onCleanup) => {
+      this.filteredItems();
+      let idleHandle: number | undefined;
+      const run = (): void => {
+        // #region agent log
+        const _sumT0 = performance.now();
+        // #endregion
+        this.summary.set(this.computeSummaryFromItems(this.filteredItems()));
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:summary-effect',message:'Summary computed',data:{elapsedMs:performance.now()-_sumT0},timestamp:Date.now(),hypothesisId:'B4'})}).catch(()=>{});
+        // #endregion
+      };
+      if (typeof requestIdleCallback !== 'undefined') {
+        idleHandle = requestIdleCallback(run, { timeout: 500 });
+      } else {
+        idleHandle = window.setTimeout(run, 0) as unknown as number;
+      }
+      onCleanup(() => {
+        if (idleHandle !== undefined) {
+          if (typeof cancelIdleCallback !== 'undefined') {
+            cancelIdleCallback(idleHandle);
+          } else {
+            clearTimeout(idleHandle as unknown as ReturnType<typeof setTimeout>);
+          }
+        }
+      });
+    });
   }
+
+
+  private bannerDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     // Load toolbar collapsed state from localStorage
@@ -499,6 +530,25 @@ export class BomGridComponent implements OnInit, OnDestroy {
     if (saved !== null) {
       this.toolbarCollapsed.set(saved === 'true');
     }
+
+    this.scheduleDevExtremeBannerDismiss();
+  }
+
+  /**
+   * DevExtreme shows a trial banner (`<dx-license>`) on every grid init when no license key
+   * is configured. The banner re-creates itself on DOM removal (anti-tampering), so it
+   * reappears each time this component mounts. Auto-click the close button after a short delay
+   * so devs without a local license key don't have to dismiss it manually each time.
+   */
+  private scheduleDevExtremeBannerDismiss(): void {
+    if (this.bannerDismissTimer) clearTimeout(this.bannerDismissTimer);
+    this.bannerDismissTimer = setTimeout(() => {
+      const banner = document.querySelector('dx-license');
+      if (banner instanceof HTMLElement) {
+        const closeBtn = banner.lastElementChild;
+        if (closeBtn instanceof HTMLElement) closeBtn.click();
+      }
+    }, 300);
   }
 
   /**
@@ -667,17 +717,8 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAutoSelectToggle(event?: CustomEvent<boolean | { checked?: boolean }> | Event): void {
-    const detailChecked =
-      event instanceof CustomEvent
-        ? typeof event.detail === 'boolean'
-          ? event.detail
-          : event.detail?.checked
-        : undefined;
-    const targetChecked =
-      event && !(event instanceof CustomEvent) ? (event.target as HTMLInputElement | null)?.checked : undefined;
-    const checked = detailChecked ?? targetChecked ?? !this.autoSelectEnabled();
-    this.autoSelectToggled.emit(checked);
+  onAutoSelectToggle(): void {
+    this.autoSelectToggled.emit(!this.autoSelectEnabled());
   }
 
   // Hover explanation handlers for "Link to 3D" toggle
@@ -703,9 +744,11 @@ export class BomGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Clean up hover explanation timeout on destroy
     if (this.linkTo3DTooltipTimeout) {
       clearTimeout(this.linkTo3DTooltipTimeout);
+    }
+    if (this.bannerDismissTimer) {
+      clearTimeout(this.bannerDismissTimer);
     }
   }
 
@@ -763,6 +806,38 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** DevExtreme row keys may not be `===` comparable across sources (e.g. grouping). */
+  private gridRowKeyEquals(a: unknown, b: unknown): boolean {
+    if (a === b) return true;
+    if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+      return a.every((v, i) => v === (b as unknown[])[i]);
+    }
+    return false;
+  }
+
+  /**
+   * Map selected data-row keys to BOM items. Prefer grid row objects, then fall back to
+   * `filteredItems()` so checkbox selection still resolves after paging / DataSource quirks
+   * where `selectedRowsData` omits rows or `id` type does not match `key` strictly.
+   */
+  private resolveSelectedBomDataRows(keys: unknown[], rowDataCandidates: BOMItem[]): BOMItem[] {
+    const byId = new Map(this.filteredItems().map((it) => [String(it.id), it]));
+    const candidateList = [...rowDataCandidates];
+    const seen = new Set<string>();
+    const out: BOMItem[] = [];
+
+    for (const key of keys) {
+      const keyStr = String(key);
+      const fromCandidate = candidateList.find((r) => r && String(r.id) === keyStr);
+      const item = fromCandidate ?? byId.get(keyStr);
+      if (item && !seen.has(item.id)) {
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+    return out;
+  }
+
   onSelectionChanged(e: GridSelectionChangedEvent): void {
     if (!this.dataGrid?.instance) return;
 
@@ -772,26 +847,31 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
 
     const grid = this.dataGrid.instance;
-    const selectedRowKeys = e.selectedRowKeys || [];
-    const selectedRowsData = e.selectedRowsData || [];
+    const selectedRowKeys = (grid.getSelectedRowKeys() as unknown[]) ?? e.selectedRowKeys ?? [];
+    const mergedRowData = [
+      ...((e.selectedRowsData as BOMItem[]) || []),
+      ...((grid.getSelectedRowsData() as BOMItem[]) || []),
+    ];
+    const rowDataDedup = mergedRowData.filter(
+      (row, idx, arr) => row && arr.findIndex((x) => x && String(x.id) === String(row.id)) === idx,
+    );
 
     // Check if any group rows are selected - if so, convert to child selection
     const visibleRows = grid.getVisibleRows() as GridVisibleRow[];
     const groupRowsSelected: GridVisibleRow[] = [];
-    const dataRowsSelected: BOMItem[] = [];
+    const dataRowKeys: unknown[] = [];
 
     // Separate group rows from data rows
     selectedRowKeys.forEach((key) => {
-      const row = visibleRows.find((r) => r.key === key);
+      const row = visibleRows.find((r) => this.gridRowKeyEquals(r.key, key));
       if (row && row.rowType === 'group') {
         groupRowsSelected.push(row);
       } else {
-        const dataRow = selectedRowsData.find((r: BOMItem) => r.id === key);
-        if (dataRow) {
-          dataRowsSelected.push(dataRow);
-        }
+        dataRowKeys.push(key);
       }
     });
+
+    const dataRowsSelected = this.resolveSelectedBomDataRows(dataRowKeys, rowDataDedup);
 
     // If group rows are selected, select their children instead
     if (groupRowsSelected.length > 0) {
@@ -869,11 +949,17 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.dataGrid.instance.deselectRows([rowKey]);
     }
 
-    // Update selection state immediately
-    const selectedRows = this.dataGrid.instance.getSelectedRowsData() as BOMItem[];
-    this.selectedItems.set(selectedRows);
-    this.selectionUpdateTrigger.update((v) => v + 1); // Trigger reactivity
-    this.itemsSelected.emit(selectedRows);
+    // Selection state can lag one microtask behind selectRows/deselectRows — resolve from keys + store.
+    queueMicrotask(() => {
+      if (!this.dataGrid?.instance) return;
+      const grid = this.dataGrid.instance;
+      const keys = (grid.getSelectedRowKeys() as unknown[]) ?? [];
+      const candidates = (grid.getSelectedRowsData() as BOMItem[]) ?? [];
+      const selectedRows = this.resolveSelectedBomDataRows(keys, candidates);
+      this.selectedItems.set(selectedRows);
+      this.selectionUpdateTrigger.update((v) => v + 1);
+      this.itemsSelected.emit(selectedRows);
+    });
   }
 
   // Check if all rows are selected (reactive)
@@ -926,11 +1012,16 @@ export class BomGridComponent implements OnInit, OnDestroy {
       this.dataGrid.instance.deselectRows(rowKeys);
     }
 
-    // Update selection state immediately
-    const selectedRows = this.dataGrid.instance.getSelectedRowsData() as BOMItem[];
-    this.selectedItems.set(selectedRows);
-    this.selectionUpdateTrigger.update((v) => v + 1); // Trigger reactivity
-    this.itemsSelected.emit(selectedRows);
+    queueMicrotask(() => {
+      if (!this.dataGrid?.instance) return;
+      const grid = this.dataGrid.instance;
+      const keys = (grid.getSelectedRowKeys() as unknown[]) ?? [];
+      const candidates = (grid.getSelectedRowsData() as BOMItem[]) ?? [];
+      const selectedRows = this.resolveSelectedBomDataRows(keys, candidates);
+      this.selectedItems.set(selectedRows);
+      this.selectionUpdateTrigger.update((v) => v + 1);
+      this.itemsSelected.emit(selectedRows);
+    });
   }
 
   onRowPrepared(e: RowPreparedEvent): void {
@@ -976,7 +1067,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Actions
   exportToCSV(): void {
     this.exportRequested.emit('csv');
   }
@@ -1170,7 +1260,46 @@ export class BomGridComponent implements OnInit, OnDestroy {
   /**
    * Called when grid content is ready - add close buttons to group panel items
    */
+  // #region agent log
+  private _contentReadySeq = 0;
+  private _contentReadyT0 = 0;
+  // #endregion
+
+  private _dimensionsUpdated = false;
+
   onContentReady(_e: unknown): void {
+    // #region agent log
+    if (this._contentReadySeq === 0) this._contentReadyT0 = performance.now();
+    this._contentReadySeq++;
+    fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:onContentReady',message:'Grid onContentReady fired',data:{seq:this._contentReadySeq,elapsedSinceFirstMs:performance.now()-this._contentReadyT0},timestamp:Date.now(),hypothesisId:'B1'})}).catch(()=>{});
+    if (this._contentReadySeq === 1) {
+      try {
+        const pagerEl = (document.querySelector('.dx-pager') || document.querySelector('[class*="pager"]')) as HTMLElement | null;
+        const btns = pagerEl ? pagerEl.querySelectorAll('button, [role="button"], .dx-button, [class*="navigate"], [class*="prev"], [class*="next"]') : [];
+        const btnInfo = Array.from(btns).map((b) => { const el = b as HTMLElement; return {tag: el.tagName, cls: el.className?.toString().substring(0, 300), ariaLabel: el.getAttribute('aria-label'), inner: el.innerHTML?.substring(0, 200)}; });
+        const rowsView = document.querySelector('.dx-datagrid-rowsview') as HTMLElement;
+        const gridEl = document.querySelector('.dx-datagrid') as HTMLElement;
+        const gridWrapper = document.querySelector('.grid-wrapper') as HTMLElement;
+        const pagerWrapper = document.querySelector('.dx-datagrid-pager') as HTMLElement;
+        fetch('http://127.0.0.1:7242/ingest/b996a4f4-2fb1-4f10-849a-1408a8993f8a',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'25fab8'},body:JSON.stringify({sessionId:'25fab8',location:'bom-grid.component.ts:onContentReady:layout',message:'Grid layout dimensions',data:{
+          pagerClass:pagerEl?.className?.toString().substring(0,200),btnCount:btns.length,btns:btnInfo,
+          gridWrapper:{h:gridWrapper?.offsetHeight,scrollH:gridWrapper?.scrollHeight,style:gridWrapper?.getAttribute('style')?.substring(0,200),computedH:gridWrapper?getComputedStyle(gridWrapper).height:'N/A',computedOverflow:gridWrapper?getComputedStyle(gridWrapper).overflow:'N/A'},
+          grid:{h:gridEl?.offsetHeight,scrollH:gridEl?.scrollHeight,style:gridEl?.getAttribute('style')?.substring(0,200),computedDisplay:gridEl?getComputedStyle(gridEl).display:'N/A',computedH:gridEl?getComputedStyle(gridEl).height:'N/A'},
+          rowsView:{h:rowsView?.offsetHeight,scrollH:rowsView?.scrollHeight,style:rowsView?.getAttribute('style')?.substring(0,200),computedH:rowsView?getComputedStyle(rowsView).height:'N/A',computedOverflow:rowsView?getComputedStyle(rowsView).overflowY:'N/A',computedFlex:rowsView?getComputedStyle(rowsView).flex:'N/A'},
+          pager:{h:pagerEl?.offsetHeight,rect:pagerEl?.getBoundingClientRect()},
+          pagerWrap:{h:pagerWrapper?.offsetHeight,style:pagerWrapper?.getAttribute('style')?.substring(0,200)}
+        },timestamp:Date.now(),hypothesisId:'P2'})}).catch(()=>{});
+      } catch(_e2) { /* ignore */ }
+    }
+    // #endregion
+
+    // Force DevExtreme to recalculate its layout after our flex CSS kicks in.
+    // Without this, the pager is rendered off-screen on the first paint.
+    if (!this._dimensionsUpdated && this.dataGrid?.instance) {
+      this._dimensionsUpdated = true;
+      requestAnimationFrame(() => this.dataGrid?.instance?.updateDimensions());
+    }
+
     // Add close buttons to any existing group panel items
     setTimeout(() => this.addCloseButtonsToGroupPanelItems(), UI_TIMING.tiny);
   }
@@ -1200,9 +1329,9 @@ export class BomGridComponent implements OnInit, OnDestroy {
     }
 
     // IMPORTANT: `grid.getDataSource().items()` can return grouped nodes when grouping is enabled.
-    // Our grid input `[dataSource]="filteredItems()"` is already the flat, filtered list, so use it
+    // Our grid uses the flat filtered list (`filteredItems` / `bomGridDataSource`), so use it
     // to reliably find ALL children regardless of scroll position or expand/collapse state.
-    const allItems: BOMItem[] = this.filteredItems?.() ?? [];
+    const allItems: BOMItem[] = this.filteredItems();
 
     // Filter items that match the group key.
     //
@@ -1374,40 +1503,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
   formatCurrency(value: number | undefined): string {
     if (value === undefined || value === null) return '-';
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);
-  }
-
-  // Group totals formatting
-  formatGroupQuantity(e: { value?: number }): string {
-    const value = e.value ?? 0;
-    return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-  }
-
-  formatGroupWeight(e: { value?: number }): string {
-    const value = e.value ?? 0;
-    return `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} lb`;
-  }
-
-  formatGroupCount(e: { value?: number }): string {
-    const value = e.value ?? 0;
-    return `(${value.toLocaleString('en-US')})`;
-  }
-
-  // Custom summary calculation
-  calculateSummary(options: SummaryOptions): void {
-    if (options.name === 'totalWeight') {
-      if (options.summaryProcess === 'start') {
-        options.totalValue = 0;
-      } else if (options.summaryProcess === 'calculate') {
-        options.totalValue += options.value.totalWeight || 0;
-      }
-    }
-    if (options.name === 'totalQuantity') {
-      if (options.summaryProcess === 'start') {
-        options.totalValue = 0;
-      } else if (options.summaryProcess === 'calculate') {
-        options.totalValue += options.value.quantity || 0;
-      }
-    }
   }
 
   // Get material from properties

@@ -1,8 +1,8 @@
-import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject } from '@angular/core';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
 import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
@@ -39,6 +39,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideTransloco, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -67,13 +68,14 @@ import {
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
 
-// HTTP loader that serves app-level translation assets
+// No-op Transloco loader. fabui-design does not ship translations of its own;
+// Transloco is only retained to satisfy shared libraries that use the
+// *transloco directive internally. Returning an empty translation map avoids
+// any HTTP calls or i18n asset management in this app.
 @Injectable({ providedIn: 'root' })
-class TranslocoHttpLoader implements TranslocoLoader {
-  private readonly http = inject(HttpClient);
-
-  getTranslation(lang: string): Observable<Translation> {
-    return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
+class TranslocoNoopLoader implements TranslocoLoader {
+  getTranslation(_lang: string): Observable<Translation> {
+    return of({});
   }
 }
 
@@ -82,6 +84,8 @@ class TranslocoHttpLoader implements TranslocoLoader {
   imports: [
     BrowserModule,
     HttpClientModule,
+    // Single Modus WC registration (APP_INITIALIZER). See docs/troubleshooting/MODUS-2.0-FIX.md
+    ModusAngularComponentsModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -132,7 +136,7 @@ class TranslocoHttpLoader implements TranslocoLoader {
         reRenderOnLangChange: false,
         prodMode: true,
       },
-      loader: TranslocoHttpLoader,
+      loader: TranslocoNoopLoader,
     }),
     provideTranslocoLocale(),
   ],

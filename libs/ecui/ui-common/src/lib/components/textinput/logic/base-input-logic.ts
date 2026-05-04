@@ -10,7 +10,9 @@ export class BaseInputLogic {
   errorArgs: object | string[];
 
   static getBorderBottom(value: any) {
-    if (value.hasError) return BaseInputLogic.errorBorderBottom;
+    if (value.hasError) {
+      return BaseInputLogic.errorBorderBottom;
+    }
     return value.focused ? BaseInputLogic.focusedBorderBottom : BaseInputLogic.defaultBorderBottom;
   }
 

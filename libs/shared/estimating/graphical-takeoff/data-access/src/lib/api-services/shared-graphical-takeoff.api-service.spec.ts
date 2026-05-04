@@ -21,6 +21,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
+import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
@@ -31,6 +32,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
+  let ocrSearchHighlightService: OcrSearchHighlightService;
   let drawingCompareManager: DrawingCompareManager;
 
   beforeEach(() => {
@@ -87,9 +89,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
       cancelAllSelectionRectangles: jest.fn().mockName('cancelAllSelectionRectangles'),
     });
 
+    ocrSearchHighlightService = MockService(OcrSearchHighlightService);
+
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
-    }
+    });
 
     exportService = MockService(ExportService, {
       exportDrawings() {
@@ -110,6 +114,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+        { provide: OcrSearchHighlightService, useValue: ocrSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
       ],
     });
@@ -258,39 +263,53 @@ describe('SharedGraphicalTakeoffApiService', () => {
           expect(api.takeoffInProgressQty()).toBeUndefined();
         });
 
-        it('should return quantities from pending annotation groups if current group is null and multi-page run is in progress', () => {
+        it('should use the last matching pending group when multiple pages share the same multiPageId', () => {
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
             .mockImplementation(signal({ isLinkToEstimatingStep: false } as TakeoffInProgress));
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockImplementation(signal(true));
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo')
-            .mockImplementation(signal({ multiPageId: 'multi-page-id-2' } as any));
+            .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
           jest.spyOn(annotationsApi, 'currentAnnotation$', 'get').mockReturnValue(of(undefined));
           jest.spyOn(annotationsApi, 'selectedAnnotationGroups').mockImplementation(signal([]));
 
-          const group1 = { id: 'group-1', multiPageId: 'other-id', annotations: [{ id: 'p1' }] } as AnnotationGroup;
-          const group2 = {
-            id: 'group-2',
-            multiPageId: 'multi-page-id-2',
+          const page1Group = {
+            id: 'page-1-group',
+            multiPageId: 'multi-page-id',
+            annotations: [{ id: 'p1' }],
+          } as AnnotationGroup;
+          const page2Group = {
+            id: 'page-2-group',
+            multiPageId: 'multi-page-id',
             annotations: [{ id: 'p2' }],
+          } as AnnotationGroup;
+          const page3Group = {
+            id: 'page-3-group',
+            multiPageId: 'multi-page-id',
+            annotations: [{ id: 'p3' }],
           } as AnnotationGroup;
           jest.spyOn(annotationsApi, 'pendingAnnotationGroups').mockImplementation(
             signal({
-              'group-1': group1,
-              'group-2': group2,
+              'page-1-group': page1Group,
+              'page-2-group': page2Group,
+              'page-3-group': page3Group,
             })
           );
 
           jest.spyOn(annotationQuantityProcessor, 'getMeasurementQuantities').mockImplementation((group) => {
-            if (group === group2) {
-              return { countedCount: 10 } as Quantities;
+            if (group === page3Group) {
+              return { countedLength: 30 } as Quantities;
+            }
+            if (group === page1Group) {
+              return { countedLength: 10 } as Quantities;
             }
             return undefined;
           });
 
           const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-          expect(api.takeoffInProgressQty()).toEqual({ countedCount: 10 } as Quantities);
+          expect(api.takeoffInProgressQty()).toEqual({ countedLength: 30 } as Quantities);
+          expect(annotationQuantityProcessor.getMeasurementQuantities).toHaveBeenCalledWith(page3Group);
         });
 
         it('should return undefined if multi-page run is in progress but no matching multiPageId found', () => {
@@ -781,6 +800,36 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.removeOverlayImage();
 
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleSearchText()', () => {
+    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.toggleSearchText();
+
+      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
+    });
+  });
+
+  describe('highlightOcrSearchResults()', () => {
+    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
+      const activeIndex = 0;
+
+      api.highlightOcrSearchResults(highlights, activeIndex);
+
+      expect(sharedGraphicalTakeoffFacade.highlightOcrSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
+    });
+  });
+
+  describe('clearOcrSearchHighlights()', () => {
+    it('should call clearOcrSearchHighlights from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.clearOcrSearchHighlights();
+
+      expect(sharedGraphicalTakeoffFacade.clearOcrSearchHighlights).toHaveBeenCalled();
     });
   });
 });

@@ -210,7 +210,8 @@ const routes: Routes = [
       menuType: menuType.jobs,
       menuItemIds: ['menuModels'],
       featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
-      includeFileDownloadURL: false
+      includeFileDownloadURL: false,
+      checkNewVersionAvailability: true
     },
   },
   {
@@ -254,7 +255,8 @@ const routes: Routes = [
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
       featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
-      includeFileDownloadURL: true
+      includeFileDownloadURL: true,
+      checkNewVersionAvailability: false
     },
   },
   {

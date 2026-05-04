@@ -17,6 +17,11 @@ export const assemblyLibraryItemAdded = createAction(
     props<{ item: AssemblyItem  }>()
   );
   
+  export const assemblyAdded = createAction(
+    '[Assembly Takeoff] Assembly Added',
+    props<{ itemId: string; catalog: string }>()
+  );
+
   export const assemblyItemDeleted = createAction(
     '[Assembly Takeoff] Assembly Item Deleted',
     props<{ assemblyItemId: string }>()
@@ -44,5 +49,5 @@ export const assemblyLibraryItemAdded = createAction(
 
   export const addedAssemblyItemDetailsLoaded = createAction(
     '[Assembly Takeoff] Added Assembly Item Details Loaded',
-    props<{ item: AssemblyItem }>()
+    props<{ item: AssemblyItem[] }>()
   );

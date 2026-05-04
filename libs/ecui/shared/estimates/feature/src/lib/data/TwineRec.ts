@@ -58,22 +58,25 @@ export abstract class TwineRec implements ViewRec {
   }
 
   static defaultRecord(): TwineRec {
-    if (TwineRec.defaultTwineRec === undefined) 
-        TwineRec.setUpTwineRecDefaults();
+    if (TwineRec.defaultTwineRec === undefined) {
+      TwineRec.setUpTwineRecDefaults();
+    }
 
     return TwineRec.defaultTwineRec;
   }
 
   static defaultObject(): object {
-    if (TwineRec.defaultTwineRecObject === undefined) 
-        TwineRec.setUpTwineRecDefaults();
+    if (TwineRec.defaultTwineRecObject === undefined) {
+      TwineRec.setUpTwineRecDefaults();
+    }
 
     return TwineRec.defaultTwineRecObject;
   }
 
   static defaultObjectKeys(): string[] {
-    if (TwineRec.defaultTwineRecObject === undefined) 
-        TwineRec.setUpTwineRecDefaults();
+    if (TwineRec.defaultTwineRecObject === undefined) {
+      TwineRec.setUpTwineRecDefaults();
+    }
 
     return Object.keys(TwineRec.defaultObject());
   }
@@ -89,9 +92,10 @@ export abstract class TwineRec implements ViewRec {
     const defaultKeys = this.defaultObjectKeys();
 
     defaultKeys.forEach(key => {
-        if (this[key] !== undefined)
-            json[key] = this[key];
-    });    
+      if (this[key] !== undefined) {
+        json[key] = this[key];
+      }
+    });
 
     return json;
   }
@@ -122,7 +126,9 @@ export abstract class TwineRec implements ViewRec {
 
   public copyFieldValue(entityFrom: TwineRec, fieldName: string): any {
     const value = FieldPath.getValueFromPropertyPath(entityFrom, fieldName);
-    if (typeof value === 'undefined') return value;
+    if (typeof value === 'undefined') {
+      return value;
+    }
 
     return FieldPath.setValueFromPropertyPath(this, fieldName, value);
   }
@@ -168,19 +174,22 @@ export abstract class TwineRec implements ViewRec {
     const newType = typeof newValue;
 
     // was there a change actually made?
-    if (oldValue === newValue) 
+    if (oldValue === newValue) {
       return false;
+    }
 
     // user should not be able to do this
-    if (newValue == undefined) 
+    if (newValue == undefined) {
       return false;
+    }
 
     // was there a change actually made (if we treat undefined original value as default type value)?
     if (oldValue == undefined) {
-      if (newValue === 0 || newValue === '' || newValue === false) 
+      if (newValue === 0 || newValue === '' || newValue === false) {
         return false;
+      }
     }
-    
+
     this.setFieldValue(fieldName, newValue);
 
     if (this.fieldChangeRequiresRecalc(fieldName)) {
@@ -216,7 +225,7 @@ export abstract class TwineGroupRec extends TwineRec implements ViewGroupRec {
     return allowed;
   }
 
-    // Uncomment if needed
+  // Uncomment if needed
   /*addSubtractCopyNumbers(fromRec: TwineRec, fieldNames: Array<string>, mode: number, createProps: boolean): void {
 
         for (let propName of fieldNames) {
@@ -301,12 +310,13 @@ export class EstimatingEntity extends TwineRec {
 
     const isString = typeof estimateOrEstimateId === 'string';
 
-    if (isString) 
+    if (isString) {
       this.estimateId = estimateOrEstimateId as string;
-    else {
+    } else {
       this.estimate = estimateOrEstimateId as Estimate;
-      if (this.estimate) 
+      if (this.estimate) {
         this.estimateId = this.estimate.id;
+      }
     }
   }
 
@@ -326,12 +336,13 @@ export class EstimatingGroupEntity extends TwineGroupRec {
 
     const isString = typeof estimateOrEstimateId === 'string';
 
-    if (isString) 
+    if (isString) {
       this.estimateId = estimateOrEstimateId as string;
-    else {
+    } else {
       this.estimate = estimateOrEstimateId as Estimate;
-      if (this.estimate) 
+      if (this.estimate) {
         this.estimateId = this.estimate.id;
+      }
     }
   }
 }

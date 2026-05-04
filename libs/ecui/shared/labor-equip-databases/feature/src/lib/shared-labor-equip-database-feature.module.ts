@@ -17,7 +17,7 @@ import { LabEqDatabaseTablesContainer } from './containers/db-tables-container/d
 import { LabEqCrewContainerComponent } from "./containers/crewfleet-container/labeq-crew-container.component";
 import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/labeq-fleet-container.component";
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
-import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
+import { LabEqCrewFleetComponent } from "./components/labeq-crewfleet/labeq-crewfleet.component";
 import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';

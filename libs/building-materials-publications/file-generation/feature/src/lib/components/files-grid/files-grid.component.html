@@ -1,9 +1,9 @@
 <div class="files-grid-container">
-  <div id="grid" class="grid-table">
+  <div class="grid-table">
     <dx-data-grid
       #dataGrid
-      id="files-grid-container"
-      class="file-generation-grid"
+      id="files-generation-grid"
+      class="files-generation-grid"
       [dataSource]="files()"
       noDataText="No results found"
       [columnAutoWidth]="true"
@@ -64,27 +64,71 @@
       />
 
       <div *dxTemplate="let cell of 'actionsTemplate'" class="files-grid-actions-button-container">
-        <button class="files-grid-actions-button" id="clearButton" (click)="showFileActions()">
-          <modus-wc-icon name="more_vertical" decorative size="sm"></modus-wc-icon>
-        </button>
+        <mep-file-actions-menu
+          [fileStatus]="cell.data.status"
+          (menuItemSelected)="executeFileAction($event, cell.data)"
+        ></mep-file-actions-menu>
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'">
-        <span [class]="`file-status-label ${cell.value.toLowerCase()}`">{{ cell.value }}</span>
+        @if (cell.data?.statusDetails) {
+          <modus-wc-tooltip [content]="cell.data?.statusDetails" position="bottom">
+            <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
+              {{ cell.value }}
+            </span>
+          </modus-wc-tooltip>
+        } @else {
+          <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
+            {{ cell.value }}
+          </span>
+        }
       </div>
 
       <div *dxTemplate="let cell of 'changesTemplate'">
         <span
+          [id]="`file-changes-label-${cell.data.id}`"
           class="file-changes-label"
           [class]="{
             'has-changes': cell.value,
             'no-changes': !cell.value,
           }"
-          >{{ cell.value ? cell.data.changesDetails.changed : 'No' }} changes
+          >{{ cell.value ? (cell.data.changesDetails | fileChangesTotal) : 'No' }} changes
           @if (cell.value) {
             <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
           }
         </span>
+
+        @if (cell.value) {
+          <dx-tooltip
+            hideEvent="mouseleave"
+            showEvent="mouseenter"
+            minWidth="266px"
+            [hideOnOutsideClick]="false"
+            [target]="`#file-changes-label-${cell.data.id}`"
+            [wrapperAttr]="{ class: 'file-changes-tooltip' }"
+            [position]="{ offset: { x: 0, y: -4 } }"
+          >
+            <div *dxTemplate="let data = data of 'content'">
+              <div class="tooltip-title">File Summary</div>
+              <div class="tooltip-row">
+                <span>Price went up +</span>
+                <span>{{ cell.data.changesDetails.increase }} items</span>
+              </div>
+              <div class="tooltip-row">
+                <span>Price went down -</span>
+                <span>{{ cell.data.changesDetails.decrease }} items</span>
+              </div>
+              <div class="tooltip-row">
+                <span>New item N</span>
+                <span>{{ cell.data.changesDetails.new }} items</span>
+              </div>
+              <div class="tooltip-row">
+                <span>Changes in the row X</span>
+                <span>{{ cell.data.changesDetails.changed }} items</span>
+              </div>
+            </div>
+          </dx-tooltip>
+        }
       </div>
     </dx-data-grid>
   </div>

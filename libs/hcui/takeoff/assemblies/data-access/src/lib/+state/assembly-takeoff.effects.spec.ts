@@ -365,6 +365,23 @@ describe('AssemblyTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError as any }));
       });
+
+      it('should dispatch a takeoff content loading failure action when there is no provider ', () => {
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[]);
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        const emits = <any>[];
+        effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+        // Act
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
+        actions$.next(testCaseAction(selectedContent));
+
+        // Assert
+        expect(emits[0]).toEqual(
+          CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
+        );
+      });
     });
   });
 
@@ -393,7 +410,7 @@ describe('AssemblyTakeoffEffects', () => {
         actions$.next(testCase.action);
 
         // Assert
-        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: assemblyItem }));
+        expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [assemblyItem] }));
       });
     });
 
@@ -419,6 +436,95 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError }));
+    });
+
+    it('should dispatch a takeoff content loading failure action when there is no provider ', () => {
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$.next(AssemblyItemsAction.assemblyLibraryItemAdded(selectedContent));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
+      );
+    });
+  });
+
+  describe('loadAddedAssemblyComponents$', () => {
+    it('should load additional content details from the correct provider and emit an assemblyItemDetailsLoaded action when a assembly has been added', () => {
+      const assemblyItem = mockAssemblyItem();
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: jest
+          .fn()
+          .mockName('getContentDetails')
+          .mockReturnValue(
+            of({
+              children: [assemblyItem] as any,
+            })
+          ),
+      };
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockMapper = TestBed.inject(AssemblyMapperService);
+      jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyAdded({ catalog: 'test-catalog', itemId: 'item-id-1' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [assemblyItem] }));
+    });
+
+    it('should dispatch a takeoff content loading failure action when failing to load content', () => {
+      const mockError = {
+        status: 0,
+        message: 'A error happened',
+      };
+      const expectedProvider = {
+        providerKey: 'test-catalog',
+        getContentDetails: () => throwError(mockError),
+      };
+
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$.next(AssemblyItemsAction.assemblyAdded(selectedContent));
+
+      // Assert
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError }));
+    });
+
+    it('should dispatch a takeoff content loading failure action when there is no provider ', () => {
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[]);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = <any>[];
+      effect.loadAddedAssemblyComponents$.subscribe((action) => emits.push(action));
+
+      // Act
+      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
+      actions$.next(AssemblyItemsAction.assemblyAdded(selectedContent));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.contentLoadingFailure({ error: new Error(`No provider found for catalog: test-catalog`) })
+      );
     });
   });
 
@@ -527,7 +633,7 @@ describe('AssemblyTakeoffEffects', () => {
         assemblyItems: [],
         assemblyType: AssemblyType.Count,
         assemblyCategory: 'Category',
-        key: designationKey
+        key: designationKey,
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
         catalog: 'test-catalog',
@@ -595,9 +701,12 @@ describe('AssemblyTakeoffEffects', () => {
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyItems: [],
         assemblyType: AssemblyType.Count,
-        assemblyCategory: 'Category'
+        assemblyCategory: 'Category',
       } as any);
-      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog', description: coreTakeoffDescription } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {
+        catalog: 'test-catalog',
+        description: coreTakeoffDescription,
+      } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
@@ -902,6 +1011,24 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+    }));
+
+    it('should NOT calculate when there are no assembly items', fakeAsync(() => {
+      setupMockState({ assemblyItems: [] });
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      jest
+        .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+        .mockReturnValue(of({} as AssemblyPriceLabor));
+
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      effect.calculateAssemblyPriceLabor$.subscribe();
+
+      // Act
+      actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }));
+      tick(100);
+
+      // Assert
+      expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
     }));
   });
 

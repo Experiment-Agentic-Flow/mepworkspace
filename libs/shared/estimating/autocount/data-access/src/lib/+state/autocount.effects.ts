@@ -567,6 +567,24 @@ export class AutocountEffects {
     )
   );
 
+  loadAISymbolCategories$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbolCategories),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbolCategories().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolCategoriesSuccess({
+              aiSymbolCategories: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolCategoriesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   deleteAISymbols$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deleteAISymbols),

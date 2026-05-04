@@ -54,6 +54,22 @@
   flex-shrink: 0;
 }
 
+.loading-state {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 12px;
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--fab-color-text-secondary);
+  }
+}
+
 .inline-alert {
   padding: 8px 12px;
 }

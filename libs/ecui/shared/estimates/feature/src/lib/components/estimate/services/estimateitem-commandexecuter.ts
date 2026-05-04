@@ -22,17 +22,17 @@ import {
 
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
-EstimateItem,
-EstimateItemGroupRow,
-EstimateItemParentFooter,
+  EstimateItem,
+  EstimateItemGroupRow,
+  EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
 import { CostLibrary, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-types/model";
 import {
-RepriceDetails,
-RepriceEstimateItem,
+  RepriceDetails,
+  RepriceEstimateItem,
 } from '../../reprice/helpers/RepriceEstimateItem';
 import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibraryItem';
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
@@ -93,119 +93,117 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       this.costLibraries = costLibraries;
     }
 
-    public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
-      const selection = this.viewState.getSelection();
-      let canOpen = false;
+  public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
+    const selection = this.viewState.getSelection();
+    let canOpen = false;
 
-      if (selection.isSingleRowSelection || selection.isSingleCell) {
+    if (selection.isSingleRowSelection || selection.isSingleCell) {
+      const row = this.viewState.getActiveRow();
+      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItem && row.dataItem.isNormalItem) {
+        canOpen = true;
+      }
+    }
+
+    if (state) {
+      state.isDisabled = !canOpen;
+    }
+
+    const viewInfo = this.viewState.getViewInfo();
+    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+      state.isHidden = !canOpen;
+    }
+
+    return canOpen;
+  }
+
+  public executeEstimateItemExplorer(arg?: any): boolean {
+    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+
+    if (this.queryEstimateItemExplorer(undefined, arg)) {
+      const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'estimateItemExplorer');
+      if (modalAdapter) {
         const row = this.viewState.getActiveRow();
-        if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItem && row.dataItem.isNormalItem) {
-          canOpen = true;
-        }
-      }
+        let estimateItem = row.dataItem as EstimateItem;
+        let estimateItemCloned = estimateItem.clone(undefined, true);
 
-      if (state) 
-        state.isDisabled = !canOpen;
-        
-      const viewInfo = this.viewState.getViewInfo();
-      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
-        state.isHidden = !canOpen;
-      }
+        modalAdapter.confirmClicked = (estimateItemEdited) => {
+          let calculateTotalsPage = this.processChangedEstimateItem(
+            estimateItemEdited,
+            estimateItem,
+            ChangeMethod.Edit
+          );
+          modalAdapter.hide();
 
-      return canOpen;
+          if (calculateTotalsPage) {
+            vrm.calculateTotalsPage();
+          }
+        };
+
+        modalAdapter.cancelClicked = (estimateItemEdited) => {
+          modalAdapter.hide();
+        };
+
+        modalAdapter.init(estimateItemCloned);
+        modalAdapter.show();
+
+        return true;
+      }
     }
 
-    public executeEstimateItemExplorer(arg?: any): boolean {
-      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    return false;
+  }
 
-      if (this.queryEstimateItemExplorer(undefined, arg)) {
-        const modalAdapter = this._modalAdapters?.find((ma) => ma.id === 'estimateItemExplorer');
-        if (modalAdapter) {
-          const row = this.viewState.getActiveRow();
-          let estimateItem = row.dataItem as EstimateItem;
-          let estimateItemCloned = estimateItem.clone(undefined, true);
+  processChangedEstimateItem(
+    estimateItemThatWasEdited: EstimateItem,
+    estimateItemBeforeEditing: EstimateItem,
+    changeMethod: ChangeMethod
+  ): boolean {
+    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
 
-          modalAdapter.confirmClicked = (estimateItemEdited) => {
-            let calculateTotalsPage = this.processChangedEstimateItem(
-              estimateItemEdited,
-              estimateItem,
-              ChangeMethod.Edit
-            );
-            modalAdapter.hide();
+    estimateItemBeforeEditing.ensureUnassignedWbsItems();
+    estimateItemThatWasEdited.ensureUnassignedWbsItems();
 
-            if (calculateTotalsPage) {
-              vrm.calculateTotalsPage();
-            }
-          };
+    // Assemble an UndoableChanges object for this editing session
+    const trackableChangeUpdate = estimateItemBeforeEditing.getTrackableChangeUpdate(
+      estimateItemThatWasEdited,
+      changeMethod
+    );
+    const fieldNamesFromChangesFrom = vrm.getPropertyPathsFromObject(
+      EstimateItem.typeId,
+      trackableChangeUpdate.fromValues
+    );
+    const fieldNamesFromChangesTo = vrm.getPropertyPathsFromObject(EstimateItem.typeId, trackableChangeUpdate.toValues);
+    const changedFieldNames = FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
 
-          modalAdapter.cancelClicked = (estimateItemEdited) => {
-            modalAdapter.hide();
-          };
+    if (changedFieldNames.includes(EstimateItem.nameof("takeoffQuantity"))) {
+      const pass = estimateItemThatWasEdited.addEditPass(estimateItemBeforeEditing.takeoffQuantity, estimateItemBeforeEditing.takeoffUnit, estimateItemThatWasEdited.takeoffQuantity, estimateItemThatWasEdited.takeoffUnit);
+      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
 
-          modalAdapter.init(estimateItemCloned);
-          modalAdapter.show();
-
-          return true;
-        }
-      }
-
-      return false;
+      trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
     }
 
-    processChangedEstimateItem(
-      estimateItemThatWasEdited: EstimateItem,
-      estimateItemBeforeEditing: EstimateItem,
-      changeMethod: ChangeMethod
-    ): boolean {
-      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const calculateTotalsPage = vrm.estimateItemFieldChangesEffectTotalsPage(
+      estimateItemThatWasEdited,
+      changedFieldNames
+    );
 
-      estimateItemBeforeEditing.ensureUnassignedWbsItems();
-      estimateItemThatWasEdited.ensureUnassignedWbsItems();
+    estimateItemThatWasEdited.clone(estimateItemBeforeEditing, true);
 
-      // Assemble an UndoableChanges object for this editing session
-      const trackableChangeUpdate = estimateItemBeforeEditing.getTrackableChangeUpdate(
-        estimateItemThatWasEdited,
-        changeMethod
-      );
-      const fieldNamesFromChangesFrom = vrm.getPropertyPathsFromObject(
-        EstimateItem.typeId,
-        trackableChangeUpdate.fromValues
-      );
-      const fieldNamesFromChangesTo = vrm.getPropertyPathsFromObject(EstimateItem.typeId, trackableChangeUpdate.toValues);
-      const changedFieldNames = FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
+    vrm.estimateDataAccess.updateItem(
+      estimateItemBeforeEditing.typeId,
+      estimateItemBeforeEditing,
+      '',
+      trackableChangeUpdate,
+      changeMethod
+    );
+    EstimateChangeHelper.beforeUpdateItem(trackableChangeUpdate, estimateItemBeforeEditing);
 
-      if (changedFieldNames.includes(EstimateItem.nameof("takeoffQuantity"))) {
-        const pass = estimateItemThatWasEdited.addEditPass(estimateItemBeforeEditing.takeoffQuantity, estimateItemBeforeEditing.takeoffUnit, estimateItemThatWasEdited.takeoffQuantity, estimateItemThatWasEdited.takeoffUnit);
-        const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-        
-        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
-      }
-
-      const calculateTotalsPage = vrm.estimateItemFieldChangesEffectTotalsPage(
-        estimateItemThatWasEdited,
-        changedFieldNames
-      );
-
-      estimateItemThatWasEdited.clone(estimateItemBeforeEditing, true);
-
-      vrm.estimateDataAccess.updateItem(
-        estimateItemBeforeEditing.typeId,
-        estimateItemBeforeEditing,
-        '',
-        trackableChangeUpdate,
-        changeMethod
-      );
-      EstimateChangeHelper.beforeUpdateItem(trackableChangeUpdate, estimateItemBeforeEditing);
-
-      // DEV: Do this after updateItem because ECH.beforeUpdateItem may delete wbsItemsByCode, making posted TCU w/ empty from/toValues
-      //Do not add history entry if both from and to values are empty
-      if (changedFieldNames.length && trackableChangeUpdate && (Object.keys(trackableChangeUpdate.fromValues).length !== 0
+    // DEV: Do this after updateItem because ECH.beforeUpdateItem may delete wbsItemsByCode, making posted TCU w/ empty from/toValues
+    //Do not add history entry if both from and to values are empty
+    if (changedFieldNames.length && trackableChangeUpdate && (Object.keys(trackableChangeUpdate.fromValues).length !== 0
         || Object.keys(trackableChangeUpdate.toValues).length !== 0)) {
-        this.undoRedoStack.addChange(trackableChangeUpdate, vrm.uiContext);
-        vrm.trackableChangeHappened(trackableChangeUpdate);
-      }
-
-      return calculateTotalsPage;
+      this.undoRedoStack.addChange(trackableChangeUpdate, vrm.uiContext);
+      vrm.trackableChangeHappened(trackableChangeUpdate);
     }
 
     public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
@@ -234,16 +232,16 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
       }
 
-      if (state) 
-        state.isDisabled = !canReprice;
-
-        const viewInfo = this.viewState.getViewInfo();
-        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
-          state.isHidden = canReprice;
+        if (selectedGroupRow) {
           canReprice = false;
+        } else {
+          canReprice = true;
         }
+      }
+    }
 
-      return canReprice;
+    if (state) {
+      state.isDisabled = !canReprice;
     }
 
     public executeRepriceEstimateItem(arg?: any): boolean {
@@ -316,20 +314,20 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-        modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
-          modalAdapter.hide();
-        };
+      modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
+        modalAdapter.hide();
+      };
 
-        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
-          data.selectedFields = fields;
-          modalAdapter.init(data);
-          modalAdapter.show();
-        });
+      this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+        data.selectedFields = fields;
+        modalAdapter.init(data);
+        modalAdapter.show();
+      });
 
-        return true;
-      }
-      return false;
+      return true;
     }
+    return false;
+  }
 
     public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
@@ -356,6 +354,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           }
         }
       }
+    }
 
       if (state) {
         state.isDisabled = !canReprice;
@@ -408,213 +407,226 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           
           repriceCostLibraryItem.applyRepricing(event.repriceDetails, this.getRepricedCLItemsSubject, estimate, this.costLibraries);
 
-          modalAdapter.hide();
-        };
+        const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
 
-        modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
-          modalAdapter.hide();
-        };
-
-        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
-          data.selectedFields = fields;
-          modalAdapter.init(data);
-          modalAdapter.show();
+        repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
+          this.costLibraryItemsBatchUpdate(
+            result.costTypesToAdd,
+            result.itemsToUpdate,
+            result.repricedItemIds.length,
+            result.selectedItemIds.length,
+            event.repriceDetails.toShowSnackBar
+          )
         });
 
-        return true;
-      }
-      return false;
-    }
+        repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
 
-    public queryUpdateEstimateItemsFromLinkedMeasurements(state: CommandState, arg?: any): boolean {
-      const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
-      
-      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
-        this.viewState, 
-        this.undoRedoStack, 
-        this.translation,
-        this.snackbarService,
-        this.takeoffCalculatorService,        
-        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
-        null,
-        new EstimateItemPassModifier(),
-        confirmLongOperationModal,
-        this.environmentInjector);
-        
-      return command.queryCommand(state, arg);
-    }
-
-    public executeUpdateEstimateItemsFromLinkedMeasurements(arg?: any): boolean {
-      const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
-
-      const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
-        this.viewState, 
-        this.undoRedoStack, 
-        this.translation,
-        this.snackbarService,
-        this.takeoffCalculatorService,        
-        (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
-        null,
-        new EstimateItemPassModifier(),
-        confirmLongOperationModal,
-        this.environmentInjector);
-
-      return command.executeCommand(arg);
-    }
-
-    public costLibraryItemsBatchUpdate(
-      costItemsToAdd: {[itemId: string]: JsonPatch}, 
-      itemsToUpdate: {[itemId: string]: JsonPatch},
-      repricedItemIdsCount: number, 
-      selectedItemIdsCount: number,
-      showSnackBar: boolean)
-    {
-      let costlibraryItemIdsWithCostTypesAdded : string[] = [];
-      let costlibraryItemIdsWithPatches : string[] = [];
-      if (costItemsToAdd) {
-        costlibraryItemIdsWithCostTypesAdded = Object.keys(costItemsToAdd);
-      }
-      if (itemsToUpdate) {
-        costlibraryItemIdsWithPatches = Object.keys(itemsToUpdate);
-      }
-      // Combine the two arrays, remove duplicates
-      const combinedItemIds = [...costlibraryItemIdsWithCostTypesAdded, ...costlibraryItemIdsWithPatches];
-      const costLibraryItemIds = Array.from(new Set(combinedItemIds));
-
-      const batchUpdateCounts : ItemsBatchUpdateRequestCounts = {
-        costLibraryItemsTotalCount : costLibraryItemIds.length,
-        costLibraryItemsWithCostItemsAddedCount : costlibraryItemIdsWithCostTypesAdded.length,
-        costLibraryItemsWithPatchesCount : costlibraryItemIdsWithPatches.length,
-        repricedItemIdsCount: repricedItemIdsCount,
-        selectedItemIdsCount: selectedItemIdsCount
+        modalAdapter.hide();
       };
 
-      if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
-        this._itemService.patchItems(costItemsToAdd)
-          .subscribe({
-            next: (requestChunks) => {
-              const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
+      modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
+        modalAdapter.hide();
+      };
 
-              if (failedCount == 0) {
-                if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
-                  // Both cost types and other properties to update
-                  this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
-                } else {
-                  // Only the items cost types were updated, show the message based on the estimate item selection counts
-                  this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
-                }
-              } else {
-                // Some item cost types failed to be updated, show the message
-                const costTypesFailureMessage = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
-                  failedCount: failedCount,
-                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount,
-                });
-                this.showSnackBar(showSnackBar, costTypesFailureMessage, SnackbarEntryMessageType.Error);
-              }
-            },
-            error: (error) => {
-              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
-                errorMessage: error?.message,
-              });
-              this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
-            }
-          });
-      } else {
-        // No cost types to add, proceed with items update
-        if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
-          this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
-        } else {
-          // Nothing to update, show the message based on the estimate item selection counts
-          this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
-        }
-      }
+      this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+        data.selectedFields = fields;
+        modalAdapter.init(data);
+        modalAdapter.show();
+      });
+
+      return true;
     }
+    return false;
+  }
 
-    private patchItemsRequest(patches: {[itemId: string]: JsonPatch}, showSnackBar: boolean, batchUpdateCounts: ItemsBatchUpdateRequestCounts) {
-      this._itemService.patchItems(patches).subscribe({
-        next: (requestChunks) => {
-          const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
-          if (showSnackBar) {
+  public queryUpdateEstimateItemsFromLinkedMeasurements(state: CommandState, arg?: any): boolean {
+    const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+
+    const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+      this.viewState,
+      this.undoRedoStack,
+      this.translation,
+      this.snackbarService,
+      this.takeoffCalculatorService,
+      (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+      null,
+      new EstimateItemPassModifier(),
+      confirmLongOperationModal,
+      this.environmentInjector);
+
+    return command.queryCommand(state, arg);
+  }
+
+  public executeUpdateEstimateItemsFromLinkedMeasurements(arg?: any): boolean {
+    const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
+
+    const command = new UpdateEstimateItemsFromLinkedMeasurementsCommand(
+      this.viewState,
+      this.undoRedoStack,
+      this.translation,
+      this.snackbarService,
+      this.takeoffCalculatorService,
+      (this.viewState.viewRecManager as EstimateViewRecManager).estimateDataAccess,
+      null,
+      new EstimateItemPassModifier(),
+      confirmLongOperationModal,
+      this.environmentInjector);
+
+    return command.executeCommand(arg);
+  }
+
+  public costLibraryItemsBatchUpdate(
+    costItemsToAdd: {[itemId: string]: JsonPatch},
+    itemsToUpdate: {[itemId: string]: JsonPatch},
+    repricedItemIdsCount: number,
+    selectedItemIdsCount: number,
+    showSnackBar: boolean) {
+    let costlibraryItemIdsWithCostTypesAdded : string[] = [];
+    let costlibraryItemIdsWithPatches : string[] = [];
+    if (costItemsToAdd) {
+      costlibraryItemIdsWithCostTypesAdded = Object.keys(costItemsToAdd);
+    }
+    if (itemsToUpdate) {
+      costlibraryItemIdsWithPatches = Object.keys(itemsToUpdate);
+    }
+    // Combine the two arrays, remove duplicates
+    const combinedItemIds = [...costlibraryItemIdsWithCostTypesAdded, ...costlibraryItemIdsWithPatches];
+    const costLibraryItemIds = Array.from(new Set(combinedItemIds));
+
+    const batchUpdateCounts : ItemsBatchUpdateRequestCounts = {
+      costLibraryItemsTotalCount : costLibraryItemIds.length,
+      costLibraryItemsWithCostItemsAddedCount : costlibraryItemIdsWithCostTypesAdded.length,
+      costLibraryItemsWithPatchesCount : costlibraryItemIdsWithPatches.length,
+      repricedItemIdsCount: repricedItemIdsCount,
+      selectedItemIdsCount: selectedItemIdsCount
+    };
+
+    if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+      this._itemService.patchItems(costItemsToAdd)
+        .subscribe({
+          next: (requestChunks) => {
+            const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
+
             if (failedCount == 0) {
-              // Success, show the message based on the estimate item selection counts
-              this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
-            } else {
-              if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
-                // Cost types were previously added, so it is a partial failure
-                const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', {
-                  failedCount: failedCount,
-                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount
-                });
-                this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+              if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
+                // Both cost types and other properties to update
+                this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
               } else {
-                // No cost types were previously added, so it is a partial failure
-                const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
-                  failedCount: failedCount,
-                  totalCount: batchUpdateCounts.costLibraryItemsTotalCount
-                });
-                this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
-              }              
-            }
-          }
-        },
-        error: (error) => {
-          if (showSnackBar) {
-            if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
-              // Cost types were added, so it is a partial failure
-              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
-                failedCount: batchUpdateCounts.costLibraryItemsWithPatchesCount,
+                // Only the items cost types were updated, show the message based on the estimate item selection counts
+                this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+              }
+            } else {
+              // Some item cost types failed to be updated, show the message
+              const costTypesFailureMessage = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+                failedCount: failedCount,
                 totalCount: batchUpdateCounts.costLibraryItemsTotalCount,
               });
+              this.showSnackBar(showSnackBar, costTypesFailureMessage, SnackbarEntryMessageType.Error);
+            }
+          },
+          error: (error) => {
+            const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
+              errorMessage: error?.message,
+            });
+            this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+          }
+        });
+    } else {
+      // No cost types to add, proceed with items update
+      if (batchUpdateCounts.costLibraryItemsWithPatchesCount > 0) {
+        this.patchItemsRequest(itemsToUpdate, showSnackBar, batchUpdateCounts);
+      } else {
+        // Nothing to update, show the message based on the estimate item selection counts
+        this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+      }
+    }
+  }
+
+  private patchItemsRequest(patches: {[itemId: string]: JsonPatch}, showSnackBar: boolean, batchUpdateCounts: ItemsBatchUpdateRequestCounts) {
+    this._itemService.patchItems(patches).subscribe({
+      next: (requestChunks) => {
+        const failedCount = this.getFailedItemsCountFromChunks(requestChunks);
+        if (showSnackBar) {
+          if (failedCount == 0) {
+            // Success, show the message based on the estimate item selection counts
+            this.showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar, batchUpdateCounts.repricedItemIdsCount, batchUpdateCounts.selectedItemIdsCount);
+          } else {
+            if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+              // Cost types were previously added, so it is a partial failure
+              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateSecondRequestFailure', {
+                failedCount: failedCount,
+                totalCount: batchUpdateCounts.costLibraryItemsTotalCount
+              });
               this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
             } else {
-              // No cost types were previously added, show the error message
-              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
-                errorMessage: error?.message,
+              // No cost types were previously added, so it is a partial failure
+              const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+                failedCount: failedCount,
+                totalCount: batchUpdateCounts.costLibraryItemsTotalCount
               });
               this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
             }
           }
         }
-      });
-    }
-  
-    private getFailedItemsCountFromChunks(requestChunks: ItemsPatchChunk[]): number {
-      let failedCount = 0;
-      requestChunks.forEach(chunk => {
-        if (chunk.errorMessage) {
-          failedCount += chunk.chunkSize;
+      },
+      error: (error) => {
+        if (showSnackBar) {
+          if (batchUpdateCounts.costLibraryItemsWithCostItemsAddedCount > 0) {
+            // Cost types were added, so it is a partial failure
+            const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateFirstRequestPartialFailure', {
+              failedCount: batchUpdateCounts.costLibraryItemsWithPatchesCount,
+              totalCount: batchUpdateCounts.costLibraryItemsTotalCount,
+            });
+            this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+          } else {
+            // No cost types were previously added, show the error message
+            const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsBatchUpdateCompleteFailure', {
+              errorMessage: error?.message,
+            });
+            this.showSnackBar(showSnackBar, message, SnackbarEntryMessageType.Error);
+          }
         }
+      }
+    });
+  }
+
+  private getFailedItemsCountFromChunks(requestChunks: ItemsPatchChunk[]): number {
+    let failedCount = 0;
+    requestChunks.forEach(chunk => {
+      if (chunk.errorMessage) {
+        failedCount += chunk.chunkSize;
+      }
+    });
+    return failedCount;
+  }
+
+  private showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar: boolean, changedCount: number, selectedCount: number) {
+    if (showSnackBar) {
+      const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {
+        changedCount,
+        selectedCount,
       });
-      return failedCount;
+      this.showSnackBar(showSnackBar, message);
     }
+  }
 
-    private showCostLibraryItemsBatchUpdateSuccessSnackbar(showSnackBar: boolean, changedCount: number, selectedCount: number) {
-      if (showSnackBar) {
-        const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {
-          changedCount,
-          selectedCount,
-        });
-        this.showSnackBar(showSnackBar, message);
-      }
+  private showSnackBar(toShowSnackBar: boolean, message: string, messageType: SnackbarEntryMessageType = SnackbarEntryMessageType.Success) {
+    if (toShowSnackBar && this.snackbarService) {
+      this.snackbarService.show('twineworkspace-estimates', messageType, message, SnackbarEntryActionType.None);
     }
+  }
 
-    private showSnackBar(toShowSnackBar: boolean, message: string, messageType: SnackbarEntryMessageType = SnackbarEntryMessageType.Success) {
-      if (toShowSnackBar && this.snackbarService) {
-        this.snackbarService.show('twineworkspace-estimates', messageType, message, SnackbarEntryActionType.None);
-      }
-    }
+  saveUserSettingsRepriceFields(fieldNames: string[]) {
+    this.userAppSettingManager.setSettingByKeys(fieldNames, FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"));
+  }
 
-    saveUserSettingsRepriceFields(fieldNames: string[]) {
-      this.userAppSettingManager.setSettingByKeys(fieldNames, FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"));
-    }
-
-    getUserSettingsRepriceFields(): Observable<string[]> {
-      return this.userAppSettingManager
+  getUserSettingsRepriceFields(): Observable<string[]> {
+    return this.userAppSettingManager
       .getSettingByKeys(FieldPath.nameof<UserDataModelValue>("reprice"), FieldPath.nameof<UserAppSettingsReprice>("selectedEstimateItemFieldNames"))
       .pipe(take(1), map((fields: string[]) => {
         return Array.isArray(fields) ? [...fields] : [];
       }));
-    }
+  }
 
   //callbacks from choose box
   private isChoosable(item: object, fieldName: string): { isChoosableColumn: boolean; canOpenChooser: boolean; isReadOnly: boolean } {
@@ -638,7 +650,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
 
-  return obj;
+    return obj;
   }
 
   //=============================================================================
@@ -649,7 +661,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     let canOpen = false;
 
     if (selection.isSingleCell) {
-      const rowAndCol = this.viewState.getFocusCellData();      
+      const rowAndCol = this.viewState.getFocusCellData();
       if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
         if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
@@ -666,8 +678,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canOpen;
+    }
 
     return canOpen;
   }
@@ -682,11 +695,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     if (this.queryChooseBox(undefined)) {
       const modalAdapter = this._modalAdapters?.find((ma) => ma.id === "chooseBox");
       if (modalAdapter) {
-        const rowAndCol = this.viewState.getFocusCellData();      
+        const rowAndCol = this.viewState.getFocusCellData();
         if (rowAndCol && ViewRow.isDataItemRow(rowAndCol.row)) {
-          const wbsChooser = new WbsChooser(this.translation, estimateViewRecManager);          
+          const wbsChooser = new WbsChooser(this.translation, estimateViewRecManager);
           const estimateItem = rowAndCol.row.dataItem as EstimateItem;
-          
+
           wbsChooser.estimate = estimate;
           if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
             const columnInfo = rowAndCol.columnInfo;
@@ -698,10 +711,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
               estimateViewRecManager.calculateTotalsPage();
               // in case there are items visible whose isActive state has changed
               this.viewState.invalidateGrid();
-        
+
               const viewInfo = this.viewState.getViewInfo();
-              if (viewInfo.key !== ViewInfoKeys.Takeoff)
+              if (viewInfo.key !== ViewInfoKeys.Takeoff) {
                 this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh)
+              }
 
               modalAdapter.hide();
             };
@@ -738,7 +752,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         const estimateItem = rowAndCol.row.dataItem as EstimateItem;
         if (estimateItem instanceof EstimateItem && (estimateItem.isNormalItem || estimateItem.isCombinedTotalItem)) {
           const columnInfo = rowAndCol.columnInfo;
-          const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);        
+          const cifn = estimateItem.getCostItemAndFieldName(columnInfo.fieldName);
           if (cifn && (cifn.fieldName === FieldPath.nameof<CostItem>("code") || cifn.fieldName === FieldPath.nameof<CostItem>("nameFromCode"))) {
             canOpen = cifn.costItem?.costType?.costCategory === CostCategory.Labor;
           }
@@ -746,8 +760,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       }
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canOpen;
+    }
 
     return canOpen;
   }
@@ -803,7 +818,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
               if (calculateTotalsPage) {
                 estimateViewRecManager.calculateTotalsPage();
-              }           
+              }
             }
 
             modalAdapter.hide();
@@ -846,7 +861,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         }
       }
     }
-    
+
     return undefined;
   }
 
@@ -862,8 +877,9 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       canOpen = !!wbsCell;
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canOpen;
+    }
 
     return canOpen;
   }
@@ -886,11 +902,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.confirmClicked = (wbsItemId) => {
             const estimateItem = wbsCell.estimateItem;
             let wbsItem: WbsItem | undefined;
-            if (!wbsItemId)
+            if (!wbsItemId) {
               wbsItem = wbsType.unassignedWbsItem;
-            else
+            } else {
               wbsItem = estimateViewRecManager.estimate.wbsItems.find(wi => wi.id === wbsItemId);
-    
+            }
+
             if (wbsItem) {
               if (estimateItem.isCombinedTotalItem) {
                 const fieldName = EstimateItem.composeWbsItemFieldName(wbsItem);
@@ -904,7 +921,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
             // in case there are items visible whose isActive state has changed
             estimate.updateAlternateActivation(undefined);
-    
+
             this.viewState.invalidateGrid();
 
             modalAdapter.hide();
@@ -925,4 +942,4 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     return false;
   }
- }
+}

@@ -45,7 +45,7 @@
 export function collectDeepDifferences(
   expected: unknown,
   actual: unknown,
-  keysToRemove: Set<string>, 
+  keysToRemove: Set<string>,
   keysToIgnore: string[] = []
 ): string[] {
   const actualComparable = sanitizeComparisonValue(actual, keysToRemove);

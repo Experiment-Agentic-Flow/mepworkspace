@@ -56,7 +56,7 @@ describe('RepriceCostLibraryItem', () => {
             langs: { en: {} },
             translocoConfig: {
               availableLangs: ['en'],
-               defaultLang: 'en',
+              defaultLang: 'en',
             }
           }),
         ],
@@ -65,7 +65,7 @@ describe('RepriceCostLibraryItem', () => {
         ],
       }).compileComponents();
     });
-    
+
   beforeEach(() => {
     translation = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translation, 'translate');
@@ -524,10 +524,11 @@ describe('RepriceCostLibraryItem', () => {
     expect(spy).toHaveBeenCalled();
     expect(subject.estimateItemIndex).toEqual(1);
 
-    subject.estimateItems = estimateItems;
-    subject.estimateItemIndex = estimateItems.length - 1;
-    subject.getNextEstimateItem();
-    expect(subject.costItemsRepriced).toBeTruthy();
+      subject.estimateItems = estimateItems;
+      subject.estimateItemIndex = estimateItems.length - 1;
+      subject.getNextEstimateItem();
+      expect(subject.costItemsRepriced).toBeTruthy();
+    });
   });
 
   it('should updated cost center in estimate item',()=>{
@@ -561,8 +562,9 @@ describe('RepriceCostLibraryItem', () => {
     const costTypes: CostTypeDto[] = [];
     costTypes.push(ctMat);
 
-    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.addCostType('1', [new CostCenterDto()])
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      subject.addCostType('1', [new CostCenterDto()])
+    });
   });
 
   it('create Json Patch',()=>{
@@ -577,9 +579,9 @@ describe('RepriceCostLibraryItem', () => {
     const costTypes: CostTypeDto[] = [];
     costTypes.push(ctMat);
 
-    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    const clItemUpdateCostType = {
-      costItem:
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      const clItemUpdateCostType = {
+        costItem:
       {
         code: null,
         conversion: 2,
@@ -592,26 +594,28 @@ describe('RepriceCostLibraryItem', () => {
         unit: null,
         unitCost: 44,
       },
-      costTypeCode: "Labor@south"
-    }
-    subject.createJsonPatch("unitCost",4, clItemUpdateCostType, "1");
-    expect(subject.itemPatches.items.length).toBeGreaterThan(0);
-    expect(subject.itemRepriced).toBe(true);
+        costTypeCode: "Labor@south"
+      }
+      subject.createJsonPatch("unitCost",4, clItemUpdateCostType, "1");
+      expect(subject.itemPatches.items.length).toBeGreaterThan(0);
+      expect(subject.itemRepriced).toBe(true);
+    });
   });
 
-  it("should update even if there is no costcenter and costtype in CL Item",()=>{
-    const ctMat = new CostTypeDto();
-    ctMat.name = 'Labor';
-    ctMat.code = 'Labor';
-    ctMat.id = '1';
-    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
-    ctMat.quantityAdjustmentMethod = 1;
-    const costTypes: CostTypeDto[] = [];
-    costTypes.push(ctMat);
-    let costItem = new CostItem('EstimateID', 'CostId');
-    costItem.code = 'Labor';
-    costItem.conversion = 5;
-    costItem.quantityAdjustmentMethod = 1;
+  describe('getCLItemCostsDetail', () => {
+    it("should update even if there is no costcenter and costtype in CL Item",()=>{
+      const ctMat = new CostTypeDto();
+      ctMat.name = 'Labor';
+      ctMat.code = 'Labor';
+      ctMat.id = '1';
+      ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+      ctMat.quantityAdjustmentMethod = 1;
+      const costTypes: CostTypeDto[] = [];
+      costTypes.push(ctMat);
+      let costItem = new CostItem('EstimateID', 'CostId');
+      costItem.code = 'Labor';
+      costItem.conversion = 5;
+      costItem.quantityAdjustmentMethod = 1;
 
     const estimate = new Estimate('estid', 'estname');   
     addCostTypesToEstimate(estimate, [ctMat]);

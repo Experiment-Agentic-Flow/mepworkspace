@@ -18,96 +18,104 @@ import { LabEqFleetContainerComponent } from "./labeq-fleet-container.component"
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe(LabEqFleetContainerComponent.name, () => {
-    let component: LabEqFleetContainerComponent;
-    let fixture: ComponentFixture<LabEqFleetContainerComponent>;
+  let component: LabEqFleetContainerComponent;
+  let fixture: ComponentFixture<LabEqFleetContainerComponent>;
 
-    const LabEqDbFacadeStub = <any>{
-        get allTrades$() {
-          return of([]);
-        },        
-        get allCrews$() {
-            return of([]);
-        },
-        updateCrew: () => { },
-    };
+  const LabEqDbFacadeStub = <any>{
+    get allTrades$() {
+      return of([]);
+    },
+    get allCrews$() {
+      return of([]);
+    },
+    updateCrew: () => { },
+  };
 
-    const snackBarServiceStub = <any>{
-        show() { },
-        clearEntry() { }
-    };
+  const snackBarServiceStub = <any>{
+    show() { },
+    clearEntry() { }
+  };
 
-    const featureFlagsApiStub = {
-        get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
-        get flagsLoaded$() { return of(true) }
-    };
+  const featureFlagsApiStub = {
+    get featureFlagData$() {
+      return of({ Twine_LaborRateTables: true })
+    },
+    get flagsLoaded$() {
+      return of(true)
+    }
+  };
 
-    beforeEach(async () => {
-        TestBed.configureTestingModule({
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
-                    langs: { en: {} },
-                    translocoConfig: {
-                        availableLangs: ['en'],
-                        defaultLang: 'en',
-                    }
-                }),
-                TranslocoLocaleModule,
-                RouterTestingModule.withRoutes([{ path: "labor/crews/c1", component: LabEqFleetContainerComponent }]),
-                StoreModule.forRoot({}),
-                LabEqFleetContainerComponent,
-                MockComponent(LabEqFleetContainerComponent)
-            ],
-            providers: [
-                { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        UtilsCommonModule,
+        UiCommonModule,
+        FormsModule,
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        RouterTestingModule.withRoutes([{ path: "labor/crews/c1", component: LabEqFleetContainerComponent }]),
+        StoreModule.forRoot({}),
+        LabEqFleetContainerComponent,
+        MockComponent(LabEqFleetContainerComponent)
+      ],
+      providers: [
+        { provide: Store },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         provideZoneChangeDetection()
       ]
-        }).compileComponents();
-    });
+    }).compileComponents();
+  });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(LabEqFleetContainerComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LabEqFleetContainerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-    it("should create the component", () => {
-        expect(component).toBeTruthy();
+  describe("component creation", () => {
+    it("should create the component", () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
     });
+  });
 
+  describe("onUpdateFleet", () => {
     it("should call updateCrew when onUpdateFleet", () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.onUpdateFleet(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.onUpdateFleet(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
 
     it("should call updateFleet when onUpdateFleet", () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.onUpdateFleet(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.onUpdateFleet(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
+  });
 
-
-    it("should filterPieces", () => {
+  describe("filterPieces", () => {
+    it("should filter pieces by fleet database id", () => {
       component.allPieces = undefined;
       component.fleet = undefined;
       component.pieces = undefined;
@@ -127,9 +135,10 @@ describe(LabEqFleetContainerComponent.name, () => {
       component.filterPieces();
       expect(component.pieces.length).toBe(1);
     });
+  });
 
-
-    it("should fleetsLoaded", () => {
+  describe("fleetsLoaded", () => {
+    it("should update the fleet when a matching fleet is loaded", () => {
       component.fleet = undefined;
 
       component.fleetsLoaded("123", []);
@@ -152,4 +161,5 @@ describe(LabEqFleetContainerComponent.name, () => {
       expect(component.fleet).toBe(fleet);
 
     });
+  });
 });

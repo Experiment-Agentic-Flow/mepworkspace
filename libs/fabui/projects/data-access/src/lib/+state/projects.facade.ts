@@ -21,6 +21,7 @@ export class ProjectsFacade {
   public readonly tcProjects$: Observable<TCProject[]>;
 
   public readonly projects$: Observable<Project[]>;
+  public readonly latestProjectColor$: Observable<string | null>;
   public readonly selectedProject$: Observable<Project | null>;
   public readonly selectedProjectLoading$: Observable<boolean>;
   public readonly totalProjectCount$: Observable<number>;
@@ -43,6 +44,7 @@ export class ProjectsFacade {
     this.tcProjects$ = this.store.pipe(select(projectsQuery.getTCProjects));
 
     this.projects$ = this.store.pipe(select(projectsQuery.getProjects));
+    this.latestProjectColor$ = this.store.pipe(select(projectsQuery.getLatestProjectColor));
     this.selectedProject$ = this.store.pipe(select(projectsQuery.getSelectedProject));
     this.selectedProjectLoading$ = this.store.pipe(select(projectsQuery.getSelectedProjectLoading));
     this.totalProjectCount$ = this.store.pipe(select(projectsQuery.getTotalProjectCount));
@@ -71,6 +73,11 @@ export class ProjectsFacade {
   public getProjects(request: Partial<SearchProjectsRequest>, apiMessagesContext?: string): void {
     const payload = apiMessagesContext ? { request, apiMessagesContext } : { request };
     this.store.dispatch(ProjectsActions.getProjects(payload));
+  }
+
+  public getLatestProjectColor(apiMessagesContext?: string): void {
+    const payload = apiMessagesContext ? { apiMessagesContext } : {};
+    this.store.dispatch(ProjectsActions.getLatestProjectColor(payload));
   }
 
   public getProjectById(id: string, apiMessagesContext?: string): void {

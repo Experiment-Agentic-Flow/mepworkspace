@@ -20,8 +20,9 @@ export class AssemblyMember {
   updateMember: boolean;
 
   constructor(dto?: AssemblyMemberDto, costLibraryItems?: { id: string, description: string, code: string }[]) {
-    if (dto)
+    if (dto) {
       this.loadFromDto(dto, costLibraryItems)
+    }
   }
 
   get title(): string {
@@ -45,7 +46,9 @@ export class AssemblyMember {
     this.lookupVariables = dto.lookupVariables;
     this.formulaDefinition = dto.formulaDefinition;
     this.formulaMetaData = FormulaMetaData.fromDto(dto.formulaMetaData);
-    this.items = dto.items ? dto.items.map((itemDto) => { return new AssemblyMemberItem(itemDto, costLibraryItems)}) : [];
+    this.items = dto.items ? dto.items.map((itemDto) => {
+      return new AssemblyMemberItem(itemDto, costLibraryItems)
+    }) : [];
     if (this.items.length === 1) {
       this.costLibraryItemDescription = this.items[0].costLibraryItemDescription;
       this.costLibraryItemCode = this.items[0].costLibraryItemCode;
@@ -64,10 +67,12 @@ export class AssemblyMember {
     dto.lookupVariables = this.lookupVariables;
     dto.formulaDefinition = this.formulaDefinition;
     dto.formulaMetaData = FormulaMetaData.toDto(this.formulaMetaData);
-    dto.items = this.items ? this.items.map((item) => { return item.toDto()}) : [];
+    dto.items = this.items ? this.items.map((item) => {
+      return item.toDto()
+    }) : [];
     dto.updateMember = dto.updateMember;
 
     return dto;
-  }  
+  }
 }
 

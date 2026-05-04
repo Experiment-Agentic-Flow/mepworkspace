@@ -56,10 +56,10 @@ export class RepriceEstimateItem {
 
     this.itemService.getItemsByIds(itemIds).subscribe((items) => {
       this.items = items;
-      const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
-      items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;   
-      if(deletedClItems.length > 0){
-        let deletedItems: DeletedRepricingItem[] =[];        
+      const deletedClItems = items ? this.estimateItems.filter((estItemFields)=>
+        items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;
+      if (deletedClItems.length > 0) {
+        let deletedItems: DeletedRepricingItem[] = [];
         deletedClItems.forEach(deletedClItem => {
             let deletedItem = new DeletedRepricingItem();
             deletedItem.code = deletedClItem.code;
@@ -113,7 +113,7 @@ export class RepriceEstimateItem {
               let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
               this.costsRepricing(estimateItem, fieldName, sourceValue, getPropertyName);
               if (!this.repriceComplete) {
-                 this.repriceComplete = true;
+                this.repriceComplete = true;
               }
             } else {
               this.repriceComplete = false;
@@ -144,7 +144,7 @@ export class RepriceEstimateItem {
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             this.wbsRepricing(estimateItem, fieldName, item);
             if (!this.repriceComplete) {
-               this.repriceComplete = true;
+              this.repriceComplete = true;
             }
           } else {
             // to update other than costs and wbs fields
@@ -177,14 +177,16 @@ export class RepriceEstimateItem {
     let oldValue = estimateItem.getFieldValue(fieldName);
     let newValue = FieldPath.getValueFromPropertyPath(sourceValue, propertyName);
 
-    if(propertyName === "flags") {
+    if (propertyName === "flags") {
       propertyName = "conversionUnit";
       newValue = newValue == CostItemFlags.None ? ConversionUnitKey.TimePerQty : ConversionUnitKey.QtyPerTime
     }
-    if(newValue === 0) 
-       newValue = undefined;
-    if(oldValue === ConversionUnitKey.TimePerQty) 
-       oldValue = undefined;
+    if (newValue === 0) {
+      newValue = undefined;
+    }
+    if (oldValue === ConversionUnitKey.TimePerQty) {
+      oldValue = undefined;
+    }
 
     if (oldValue !== newValue) {
       this.itemRepriced = true;
@@ -221,7 +223,8 @@ export class RepriceEstimateItem {
             );
           }
         }
-    }}
+      }
+    }
   }
 
   getSourceItemCostsDetail(item: any, costTypeName: string, estimateItem: EstimateItem): any {
@@ -255,7 +258,8 @@ export class RepriceEstimateItem {
       this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("code"), "Code", 160, DataType.String),
       this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("description"), "Description", 320, DataType.String),
       this.createColumnInfo(FieldPath.nameof<DeletedRepricingItem>("costLibrary"), "Cost Library", 240, DataType.String)
-   ];}
+    ];
+  }
 
   private createColumnInfo(
     fieldName: string,
@@ -274,7 +278,7 @@ export class RepriceEstimateItem {
 
     return columnInfo;
   }
-  
+
 }
 
 export class RepriceDetails {

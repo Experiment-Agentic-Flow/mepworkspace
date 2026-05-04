@@ -6,9 +6,10 @@ import { Observable, of } from 'rxjs';
 import { DatabaseTablesResolver } from './database-tables.resolver';
 import { hot } from 'jasmine-marbles';
 
-describe('DatabaseTablesResolverService', () => {
+describe('DatabaseTablesResolver', () => {
   let service: DatabaseTablesResolver;
   let actions$: Observable<any> = <any>{};
+
   beforeEach(() => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
       loadAllTrades() { },
@@ -46,45 +47,50 @@ describe('DatabaseTablesResolverService', () => {
     service = TestBed.inject(DatabaseTablesResolver);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  describe('resolve', () => {
+    // redesign for bookmarked pages
+    xit('should load all trades', fakeAsync(() => {
+      const facade = TestBed.inject(LabEqDbsFacade);
+      const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+      const route: ActivatedRouteSnapshot = <any>{};
+      flush();
+      service.resolve(route, <any>{});
+      expect(loadAllTradesSpy).toHaveBeenCalled();
+    }));
+
+    // redesign for bookmarked pages
+    xit('should reroute to databases all trades', fakeAsync(() => {
+      const facade = TestBed.inject(LabEqDbsFacade);
+      facade.selectedDbId$ = of(null);
+      const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+      const route: ActivatedRouteSnapshot = <any>{};
+      flush();
+      service.resolve(route, <any>{});
+      expect(loadAllTradesSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should NOT perform any redirects when there is an error loading databaes ', () => {
+      const loadError = TradesLoadError({ error: Error('error') });
+      actions$ = hot('a', { a: loadError });
+
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(facadeStub, 'loadAllTrades');
+      const spy = jest.spyOn(facadeStub, 'tradesError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
+
+      const route: ActivatedRouteSnapshot = <any>{};
+      const expected$ = hot('#', null, loadError);
+      service.resolve(route, <any>{});
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  // redesign for bookmarked pages
-  xit('should load all trades', fakeAsync(() => {
-    const facade = TestBed.inject(LabEqDbsFacade);
-    const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
-    const route: ActivatedRouteSnapshot = <any>{};
-    flush();
-    service.resolve(route, <any>{});
-    expect(loadAllTradesSpy).toHaveBeenCalled();
-  }));
-
-  // redesign for bookmarked pages
-  xit('should reroute to databases all trades', fakeAsync(() => {
-    const facade = TestBed.inject(LabEqDbsFacade);
-    facade.selectedDbId$ = of(null);
-    const loadAllTradesSpy = jest.spyOn(facade, 'loadAllTrades');
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
-    const route: ActivatedRouteSnapshot = <any>{};
-    flush();
-    service.resolve(route, <any>{});
-    expect(loadAllTradesSpy).not.toHaveBeenCalled();
-  }));
-  it('should NOT perform any redirects when there is an error loading databaes ', () => {
-    const loadError = TradesLoadError({ error: Error('error') });
-    actions$ = hot('a', { a: loadError });
-
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    jest.spyOn(facadeStub, 'loadAllTrades');
-    const spy = jest.spyOn(facadeStub, 'tradesError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
-
-    const route: ActivatedRouteSnapshot = <any>{};
-    const expected$ = hot('#', null, loadError);
-    service.resolve(route, <any>{});
-    expect(spy).toHaveBeenCalled();
+  describe('general', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+    });
   });
 });
