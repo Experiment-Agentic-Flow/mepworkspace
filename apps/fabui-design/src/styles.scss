@@ -91,6 +91,21 @@ body {
 }
 
 /* ========================================
+   🎨 MODUS WEB COMPONENT FOUC PREVENTION
+   ======================================== */
+
+// Hide Modus Web Components until they are fully registered by the browser.
+// Custom elements that haven't been defined yet render as empty unknown elements
+// and then "pop in" once the JS bundle registers them — causing a visible flash.
+// The :not(:defined) selector matches exactly that pre-registration window,
+// so we keep them invisible (but still in layout) until they are ready.
+modus-wc-button-group:not(:defined),
+modus-wc-button:not(:defined),
+modus-wc-icon:not(:defined) {
+  visibility: hidden;
+}
+
+/* ========================================
    🎨 MODUS COMPONENT GLOBAL OVERRIDES
    ======================================== */
 
@@ -191,6 +206,32 @@ modus-wc-side-navigation
   .modus-wc-menu-item:not(.modus-wc-menu-item-selected)
   i.modus-wc-icon::before {
   color: var(--fab-color-text-primary) !important;
+}
+
+// Force primary (blue) icon/text color on SELECTED sidenav items.
+// Modus only sets `color` on the li element; it then adds `color: inherit`
+// on the inner button only for :hover / :focus. Once a selected item loses
+// focus (e.g. user clicks the hamburger or main content), the button falls
+// back to the user-agent button color and the icon renders dark on the
+// pale-blue tile. Mirror the non-selected override at every nested level
+// so the glyph stays the primary color regardless of focus state.
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected button,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  .modus-wc-menu-item-content,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  i.modus-wc-icon,
+modus-wc-side-navigation
+  .modus-wc-menu-item.modus-wc-menu-item-selected
+  i.modus-wc-icon::before {
+  color: var(--modus-wc-color-primary) !important;
 }
 
 // Keep sidenav icon visual size consistent across expanded/collapsed states.
@@ -294,3 +335,51 @@ fabui-model-panel-project-selector modus-wc-select.project-select modus-wc-input
 modus-wc-navbar .modus-wc-navbar [slot='end'] .user modus-wc-card article.modus-wc-card {
   box-shadow: var(--fab-shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
 }
+
+/* ========================================
+   FabUI — Modus CSS icons bridge (@trimble-oss/modus-icons-css)
+   In `new` mode, IconModeService sets `mask-image: var(--modus-icon-{slug})` inline on the
+   `<modus-wc-icon>` host. The host itself paints the masked glyph; its 1em box is driven by
+   `font-size` (which mirrors the modus-wc-icon `size` attribute), so xs/sm/md scale match the
+   legacy renderer instead of the modus-icons-css default 24×24. Stencil's inner `<i>` is
+   hidden so it doesn't double-render.
+   ======================================== */
+
+html[data-icon-mode='new'] modus-wc-icon[data-fabui-css-replaced='true'] {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+
+  > i {
+    display: none !important;
+  }
+}
+
+/* In new mode, hide Stencil's hard-coded SVGs inside replaced navbar action buttons; our `[data-fabui-navbar-overlay]` span paints the masked Modus CSS glyph instead. */
+html[data-icon-mode='new'] modus-wc-navbar modus-wc-button[data-fabui-navbar-replaced] svg {
+  display: none !important;
+}
+
+html[data-icon-mode='new'] modus-wc-navbar [data-fabui-navbar-overlay] {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  pointer-events: none;
+}
+

@@ -5,7 +5,7 @@
  * Implements the core connectivity detection logic across tiers 0-4.
  */
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, isDevMode } from '@angular/core';
 import { DomainType } from '../../models/assembly.model';
 import { ConnectivityIndexService, type ParsedConnection } from './connectivity-index.service';
 import { BoundingBoxService } from './bounding-box.service';
@@ -65,25 +65,84 @@ export class ConnectedElementResolverService {
     const priorityOrder = direction === 'forward' ? [...orderedEntityIds].reverse() : orderedEntityIds;
     const tierConfig = this.config.config().tiers;
 
-    // TIER 0: System Name (pipes only)
-    for (const entityId of priorityOrder) {
-      const result = await this.findConnectedBySystemName(entityId, selectedEntityIds, modelId, direction);
-      if (result) return { elements: [result], tier: 0 };
+    // Dev-mode diagnostic: log the index state once per grow call.
+    if (isDevMode()) {
+      const graphSize = this.index.connectionGraph.size;
+      const uniqueIdMapSize = this.index.uniqueIdToEntityId.size;
+      const sampleEntityId = priorityOrder[0];
+      const sampleGraph = sampleEntityId !== undefined ? this.index.connectionGraph.get(sampleEntityId) : undefined;
+      const sampleUniqueId = sampleEntityId !== undefined ? this.index.entityIdToUniqueId.get(sampleEntityId) : undefined;
+      // eslint-disable-next-line no-console -- intentional dev diagnostic
+      console.debug(
+        `[grow] dir=${direction} priorityOrder=[${priorityOrder.slice(0, 3).join(',')}...] ` +
+          `indexBuilt=${this.index.indexBuilt} graphSize=${graphSize} uniqueIdMapSize=${uniqueIdMapSize} ` +
+          `sampleEntity=${sampleEntityId} sampleGraph=${JSON.stringify(sampleGraph)} sampleUniqueId=${sampleUniqueId}`
+      );
     }
 
-    // TIER 1 & 2
+    // TIER 1, 1.5 & 2 — connection-graph and proximity (most accurate; must run before tier 0).
+    // Tracks whether any priority entity has known connection data so we can detect dead ends.
+    let anyEntityHasConnectionData = false;
+
     for (const entityId of priorityOrder) {
       const allConnections = this.index.connectionGraph.get(entityId) || [];
       const unselectedConnections = allConnections.filter((id) => !selectedUniqueIds.has(id));
 
-      if (unselectedConnections.length > 0 && tierConfig.enableTier1) {
-        const targetEntityId = this.index.uniqueIdToEntityId.get(unselectedConnections[0]);
-        if (targetEntityId !== undefined) return { elements: [`${modelId}-${targetEntityId}`], tier: 1 };
+      if (allConnections.length > 0) anyEntityHasConnectionData = true;
+
+      if (tierConfig.enableTier1) {
+        if (unselectedConnections.length > 0) {
+          // Fast path: use the pre-built uniqueIdToEntityId map.
+          const targetEntityId = this.index.uniqueIdToEntityId.get(unselectedConnections[0]);
+          if (targetEntityId !== undefined) return { elements: [`${modelId}-${targetEntityId}`], tier: 1 };
+
+          // Fallback path: the connection graph has IDs but the uniqueId→entityId map returned
+          // undefined. This happens when the Element Unique ID format in the indexed element
+          // differs from the format used in the connection property (e.g. braces vs. no braces,
+          // or a suffix mismatch). Try all unselected IDs before giving up.
+          for (const connId of unselectedConnections) {
+            const eid = this.index.uniqueIdToEntityId.get(connId);
+            if (eid !== undefined && !selectedEntityIds.has(eid)) {
+              return { elements: [`${modelId}-${eid}`], tier: 1 };
+            }
+          }
+
+          // If still unresolved, perform on-demand property read so the result is correct
+          // even if the pre-indexed unique IDs are in a different format.
+          const onDemandResult = await this.findConnectedByOnDemandRead(
+            entityId,
+            selectedEntityIds,
+            selectedUniqueIds,
+            modelId,
+            model
+          );
+          if (onDemandResult) {
+            anyEntityHasConnectionData = true;
+            return { elements: [onDemandResult], tier: 1 };
+          }
+        } else if (allConnections.length === 0) {
+          // Tier 1.5: connection graph was not populated for this entity (e.g. models loaded via
+          // the iframe spool-index path, or models whose connection properties weren't indexed).
+          // Read from the property cache (populated by buildIndex) or fall back to a live
+          // model.getProperties() call, then resolve via the O(1) uniqueIdToEntityId map.
+          const onDemandResult = await this.findConnectedByOnDemandRead(
+            entityId,
+            selectedEntityIds,
+            selectedUniqueIds,
+            modelId,
+            model
+          );
+          if (onDemandResult) {
+            anyEntityHasConnectionData = true;
+            return { elements: [onDemandResult], tier: 1 };
+          }
+        }
       }
 
       if (tierConfig.enableTier2) {
         const cachedConnections = this.index.parsedConnectionsCache.get(entityId);
         if (cachedConnections?.length > 0) {
+          anyEntityHasConnectionData = true;
           const proximityResult = await this.findConnectedByProximityFromCache(
             entityId,
             cachedConnections,
@@ -93,6 +152,30 @@ export class ConnectedElementResolverService {
           );
           if (proximityResult) return { elements: [proximityResult], tier: 2 };
         }
+      }
+    }
+
+    // Dead-end detection: if any priority entity had connection data (graph or proximity cache)
+    // but all its connections are already selected, this is the end of the run.
+    // Do NOT fall through to geometric tiers (system name, system template, bbox) which would
+    // pick physically unrelated elements from the same system or nearby space.
+    if (anyEntityHasConnectionData) {
+      if (isDevMode())
+        // eslint-disable-next-line no-console -- intentional dev diagnostic
+        console.debug('[grow] connection graph exhausted — end of run');
+      return { elements: [] };
+    }
+
+    // TIER 0: System Name (pipes only).
+    // Only reached when the index has NO connection data for any priority entity.
+    // This handles older/simpler models that lack connection properties.
+    for (const entityId of priorityOrder) {
+      const result = await this.findConnectedBySystemName(entityId, selectedEntityIds, modelId, direction);
+      if (result) {
+        if (isDevMode())
+          // eslint-disable-next-line no-console -- intentional dev diagnostic
+          console.debug(`[grow] tier 0 hit for entity ${entityId} → ${result}`);
+        return { elements: [result], tier: 0 };
       }
     }
 
@@ -125,6 +208,52 @@ export class ConnectedElementResolverService {
     }
 
     return { elements: [] };
+  }
+
+  /**
+   * Tier 1.5 — On-demand connection lookup via property cache or live model read.
+   *
+   * Fires only when the pre-built connectionGraph has no entries for an entity.
+   * Checks the in-memory propertyCache first (fast, no API call) then falls back
+   * to model.getProperties() so models loaded via the iframe spool-index path
+   * (which skip _buildConnectivityIndex) are also handled correctly.
+   */
+  private async findConnectedByOnDemandRead(
+    sourceEntityId: number,
+    selectedEntityIds: Set<number>,
+    selectedUniqueIds: Set<string>,
+    modelId: string,
+    model: { getProperties: (id: number) => Promise<any[] | null> }
+  ): Promise<string | null> {
+    // Prefer the property cache populated by _buildConnectivityIndex (no async cost).
+    let props: any[] | null = this.index.propertyCache.get(`${modelId}-${sourceEntityId}`) ?? null;
+
+    if (!props) {
+      try {
+        const result = await model.getProperties(sourceEntityId);
+        if (result && Array.isArray(result)) props = result;
+      } catch {
+        /* ignore — model may not support this API */
+      }
+    }
+
+    if (!props) return null;
+
+    const connIds = this.index.extractConnectionIds(props);
+    const unselected = connIds.filter((id) => !selectedUniqueIds.has(id));
+    if (unselected.length === 0) return null;
+
+    // Try each unselected connection ID against the index map using both the raw form and
+    // a normalised form (strip curly braces) to handle Revit GUID format variations.
+    for (const connId of unselected) {
+      for (const candidate of [connId, connId.replace(/[{}]/g, '')]) {
+        const eid = this.index.uniqueIdToEntityId.get(candidate);
+        if (eid !== undefined && !selectedEntityIds.has(eid)) {
+          return `${modelId}-${eid}`;
+        }
+      }
+    }
+    return null;
   }
 
   async findConnectedBySystemName(

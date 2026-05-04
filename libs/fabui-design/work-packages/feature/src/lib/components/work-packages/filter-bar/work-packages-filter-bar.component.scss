@@ -23,21 +23,10 @@
     flex-wrap: wrap;
   }
 
-  // View toggle group - prevent initial flicker by hiding until ready
+  // View toggle group
   .view-toggle-group {
     display: flex;
     align-items: center;
-
-    // Hide completely until ready to prevent any visual flicker
-    opacity: 0;
-    visibility: hidden;
-
-    // Show once ready with smooth fade-in
-    &.transitions-enabled {
-      opacity: 1;
-      visibility: visible;
-      transition: opacity 0.15s ease;
-    }
   }
 
   // Search input wrapper

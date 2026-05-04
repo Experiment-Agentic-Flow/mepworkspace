@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import { DEFAULT_FILTER_STATE, ModelFilterState } from '../filters-tab/filter.models';
@@ -60,21 +61,40 @@ export function buildModelVisibilityPayload(
   };
 }
 
+/**
+ * Loads a Trimble Connect file thumbnail as an authenticated blob URL.
+ *
+ * The `tokenThumburl=true` endpoint returns a `/data/{id}/{pathToken}` URL, but that URL
+ * still requires a valid session (responds 401 INVALID_SESSION when loaded directly by an
+ * <img> tag which cannot attach the bearer token). We fetch the binary through HttpClient
+ * so the auth interceptor adds the Authorization header, then wrap it in an object URL.
+ *
+ * Caller is responsible for revoking the returned URL via `URL.revokeObjectURL()` when the
+ * thumbnail is no longer displayed to avoid leaking blob references.
+ */
 export async function loadThumbnailUrl(
   httpClient: HttpClient,
   connectUri: string,
   fileId: string
 ): Promise<string | null> {
   try {
-    const response = await httpClient
-      .get<{
+    const response = await firstValueFrom(
+      httpClient.get<{
         id: string;
         versionId: string;
         thumbnailUrl: string[];
       }>(`${connectUri}/files/${fileId}?tokenThumburl=true`)
-      .toPromise();
+    );
 
-    return response?.thumbnailUrl?.[0] ?? null;
+    const signedUrl = response?.thumbnailUrl?.[0];
+    if (!signedUrl) return null;
+
+    const blob = await firstValueFrom(
+      httpClient.get(signedUrl, { responseType: 'blob' })
+    );
+
+    if (!blob) return null;
+    return URL.createObjectURL(blob);
   } catch {
     return null;
   }

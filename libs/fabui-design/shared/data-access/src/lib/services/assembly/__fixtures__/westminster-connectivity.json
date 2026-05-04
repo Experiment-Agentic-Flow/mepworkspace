@@ -1,0 +1,31 @@
+{
+  "modelId": "westminster-fixture",
+  "entities": [
+    {
+      "entityId": 501,
+      "properties": [
+        {
+          "name": "Pset_Fabrication_Envelope",
+          "properties": [
+            { "name": "Element Unique ID", "value": "uid-501" },
+            { "name": "Connection connected object ID-1", "value": "uid-peer-main-run" }
+          ]
+        }
+      ]
+    },
+    {
+      "entityId": 502,
+      "properties": [
+        {
+          "name": "Mechanical_Fabrication",
+          "properties": [
+            { "name": "Element Unique ID", "value": "uid-502" },
+            { "name": "Connection Point-1", "value": "(0, 0, 0)" },
+            { "name": "Connection Direction-1", "value": "(0, 0, 1)" },
+            { "name": "Connection connected object ID-1", "value": "uid-501" }
+          ]
+        }
+      ]
+    }
+  ]
+}
