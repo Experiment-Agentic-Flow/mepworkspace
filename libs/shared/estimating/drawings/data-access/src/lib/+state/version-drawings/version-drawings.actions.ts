@@ -58,3 +58,23 @@ export const orchestrateCopyAnnotationsCancelFailed = createAction(
   '[Version Drawings] Orchestrate Copy Annotations Cancel Failed',
   props<{ correlationId: string  }>()
 );
+
+export const restoreDrawingVersion = createAction(
+  '[Version Drawings] Restore Drawing Version',
+  props<{ drawingTobeRestoredId: string; currentDrawingId: string }>()
+);
+
+export const restoreDrawingVersionStarted = createAction(
+ '[Version Drawings] Restore Drawing Version Started',
+);
+
+export const restoreDrawingVersionSuccess = createAction(
+  '[Version Drawings] Restore Drawing Version Success'
+);
+
+export const restoreDrawingVersionFailed = createAction(
+  '[Version Drawings] Restore Drawing Version Failed',
+  props<{ correlationId: string, description: string, errorMessage: string }>()
+);
+
+

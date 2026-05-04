@@ -61,19 +61,109 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('expandAll()', () => {
-    it('should call instance.expandAll(0) on the data grid', () => {
-      const mockInstance = { expandAll: jest.fn() };
+    it('should call expandRow with wrapped key for each manufacturer group', () => {
+      const mockInstance = { expandRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+      ]);
+
+      component.expandAll();
+
+      expect(mockInstance.expandRow).toHaveBeenCalledWith(['Acme']);
+      expect(mockInstance.expandRow).toHaveBeenCalledWith(['Beta']);
+      expect(mockInstance.expandRow).toHaveBeenCalledTimes(2);
+    });
+
+    it('should set allExpanded to true', () => {
+      const mockInstance = { expandRow: jest.fn() };
       jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
 
       component.expandAll();
 
-      expect(mockInstance.expandAll).toHaveBeenCalledWith(0);
+      expect(component.allExpanded()).toBe(true);
     });
 
     it('should not throw when dataGrid is undefined', () => {
       jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
 
       expect(() => component.expandAll()).not.toThrow();
+    });
+  });
+
+  describe('collapseAll()', () => {
+    it('should call collapseRow with wrapped key for each manufacturer group', () => {
+      const mockInstance = { collapseRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+      ]);
+
+      component.collapseAll();
+
+      expect(mockInstance.collapseRow).toHaveBeenCalledWith(['Acme']);
+      expect(mockInstance.collapseRow).toHaveBeenCalledWith(['Beta']);
+    });
+
+    it('should set allExpanded to false', () => {
+      const mockInstance = { collapseRow: jest.fn() };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      component.allExpanded.set(true);
+
+      component.collapseAll();
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should not throw when dataGrid is undefined', () => {
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
+
+      expect(() => component.collapseAll()).not.toThrow();
+    });
+  });
+
+  describe('onRowExpanded()', () => {
+    it('should set allExpanded to true when all groups are expanded', () => {
+      const mockInstance = { isRowExpanded: jest.fn().mockReturnValue(true) };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' })]);
+
+      component.onRowExpanded({} as any);
+
+      expect(component.allExpanded()).toBe(true);
+    });
+
+    it('should set allExpanded to false when not all groups are expanded', () => {
+      const mockInstance = { isRowExpanded: jest.fn().mockReturnValue(false) };
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue({ instance: mockInstance } as any);
+      fixture.componentRef.setInput('files', [
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Acme' }),
+        makeJob(FileJobStatus.Completed, { manufacturerName: 'Beta' }),
+      ]);
+      component.allExpanded.set(true);
+
+      component.onRowExpanded({} as any);
+
+      expect(component.allExpanded()).toBe(false);
+    });
+
+    it('should not throw when dataGrid is undefined', () => {
+      jest.spyOn(component as any, 'dataGrid').mockReturnValue(undefined);
+
+      expect(() => component.onRowExpanded({} as any)).not.toThrow();
+    });
+  });
+
+  describe('onRowCollapsed()', () => {
+    it('should set allExpanded to false', () => {
+      component.allExpanded.set(true);
+
+      component.onRowCollapsed({} as any);
+
+      expect(component.allExpanded()).toBe(false);
     });
   });
 
@@ -91,7 +181,7 @@ describe('FileProcessingDashboardGridComponent', () => {
   });
 
   describe('isOpenDisabled()', () => {
-    it('returns false only when active step is Mapping with InProgress status', () => {
+    it('returns false when active step has InProgress status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
@@ -100,7 +190,16 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(false);
     });
 
-    it('returns true when active step is Mapping with NotStarted status', () => {
+    it('returns false when active step has Completed status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns true when active step has NotStarted status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.NotStarted }],
@@ -109,7 +208,7 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns true when active step is Mapping with Processing status', () => {
+    it('returns true when active step has Processing status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
@@ -118,10 +217,10 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns true when active step is Mapping with Completed status', () => {
+    it('returns true when active step has Failed status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed }],
       });
 
       expect(component.isOpenDisabled(file)).toBe(true);
@@ -136,22 +235,49 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.isOpenDisabled(file)).toBe(true);
     });
 
-    it('returns true when activeStep is not Mapping', () => {
+    it('returns false when activeStep is BusinessRulesConfiguration with InProgress status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
         activeStep: FileJobStepName.BusinessRulesConfiguration,
         steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
       });
 
-      expect(component.isOpenDisabled(file)).toBe(true);
+      expect(component.isOpenDisabled(file)).toBe(false);
     });
 
-    it('returns true when activeStep is not found in steps', () => {
+    it('returns true when activeStep is Ingestion with InProgress status', () => {
       const file = makeJob(FileJobStatus.InProgress, {
-        activeStep: FileJobStepName.BusinessRulesConfiguration,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Processing }],
+        activeStep: FileJobStepName.Ingestion,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
       });
 
       expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns false when activeStep is Ingestion with Completed status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Ingestion,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file status is Completed regardless of activeStep or step statuses', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file status is Completed and has no activeStep', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: null,
+        steps: [],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
     });
   });
 

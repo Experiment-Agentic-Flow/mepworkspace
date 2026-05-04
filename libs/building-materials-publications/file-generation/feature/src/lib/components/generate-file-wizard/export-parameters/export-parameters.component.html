@@ -1,6 +1,6 @@
 <div class="export-parameters-container">
   <h2 class="export-parameters-title">{{ title }}</h2>
-  <div class="export-parameters-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+  <div class="export-parameters-content" [mepSpinner]="loading()" mepSpinnerSize="medium">
     @if (!loading()) {
       <form class="export-parameters-form" autocomplete="off">
         <div class="main-form-group">
@@ -109,7 +109,6 @@
             inputmode="text"
             type="text"
             max-length="50"
-            [required]="true"
             [value]="value()?.cancelDate"
             (inputChange)="inputChanged($event)"
           ></modus-wc-text-input>

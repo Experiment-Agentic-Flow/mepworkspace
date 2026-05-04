@@ -50,125 +50,127 @@ describe('AccessGuard', () => {
     });
   });
 
-  it('should activate route when the information about the user and selected customer is acquired', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsApi = TestBed.inject(TermsOfServiceApi);
-    const authfacade = TestBed.inject(MepAuthenticateFacade);
-
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
-
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-    const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should navigate to customers route when there is no customer selected', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsApi = TestBed.inject(TermsOfServiceApi);
-    const authfacade = TestBed.inject(MepAuthenticateFacade);
-
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(false));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
-
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-
-    const router: Router = TestBed.inject(Router);
-    const urlTree = new UrlTree();
-    spyOn(router, 'parseUrl').and.returnValue(urlTree);
-
-    const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toBe(urlTree);
-    expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.CUSTOMERS);
-  });
-
-  it('should navigate to estimates route when the customer is selected and the session is acquired even if the terms are not accepted', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsApi = TestBed.inject(TermsOfServiceApi);
-    const authfacade = TestBed.inject(MepAuthenticateFacade);
-
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
-    spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
-
-    const router: Router = TestBed.inject(Router);
-    const urlTree = new UrlTree();
-    spyOn(router, 'parseUrl').and.returnValue(urlTree);
-
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
-
-    const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
-
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toBe(urlTree);
-    expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.ESTIMATES);
-  });
-
-  [
-    { sessionAcquired: true, licenseCheckedOut: false },
-    { sessionAcquired: false, licenseCheckedOut: true },
-  ].forEach((testcase) => {
-    it('should navigate to api error if the session is not acquired', () => {
+  describe('canActivate', () => {
+    it('should activate route when the information about the user and selected customer is acquired', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       const licenseFacade = TestBed.inject(LicenseFacade);
       const termsApi = TestBed.inject(TermsOfServiceApi);
       const authfacade = TestBed.inject(MepAuthenticateFacade);
 
       spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(testcase.licenseCheckedOut));
-      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(testcase.sessionAcquired));
+      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
+      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
       spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-      const router: Router = TestBed.inject(Router);
+      const accessGuard = TestBed.inject(AccessGuard);
+      const emits = [];
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('should navigate to customers route when there is no customer selected', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const termsApi = TestBed.inject(TermsOfServiceApi);
+      const authfacade = TestBed.inject(MepAuthenticateFacade);
+
+      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
+      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
+
+      const accessGuard = TestBed.inject(AccessGuard);
+
+      const router = TestBed.inject(Router);
       const urlTree = new UrlTree();
       spyOn(router, 'parseUrl').and.returnValue(urlTree);
-
-      const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
       const emits = [];
       (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBe(urlTree);
-      expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.API_ERROR);
+      expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.CUSTOMERS);
     });
-  });
 
-  it('should logout when terms are not accepted', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const termsApi = TestBed.inject(TermsOfServiceApi);
-    const authfacade = TestBed.inject(MepAuthenticateFacade);
+    it('should navigate to estimates route when the customer is selected and the session is acquired even if the terms are not accepted', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const termsApi = TestBed.inject(TermsOfServiceApi);
+      const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(false));
-    spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
+      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
+      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
 
-    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
+      const router = TestBed.inject(Router);
+      const urlTree = new UrlTree();
+      spyOn(router, 'parseUrl').and.returnValue(urlTree);
 
-    const spylogout = spyOn(authfacade, 'logout');
+      const accessGuard = TestBed.inject(AccessGuard);
 
-    const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+      const emits = [];
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
-    expect(emits.length).toEqual(1);
-    expect(emits[0]).toBeFalsy();
-    expect(spylogout).toHaveBeenCalled();
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(urlTree);
+      expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.ESTIMATES);
+    });
+
+    [
+      { sessionAcquired: true, licenseCheckedOut: false },
+      { sessionAcquired: false, licenseCheckedOut: true },
+    ].forEach((testcase) => {
+      it('should navigate to api error if the session is not acquired', () => {
+        const customerFacade = TestBed.inject(CustomerFacade);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        const termsApi = TestBed.inject(TermsOfServiceApi);
+        const authfacade = TestBed.inject(MepAuthenticateFacade);
+
+        spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
+        spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(testcase.licenseCheckedOut));
+        spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(testcase.sessionAcquired));
+        spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(true));
+
+        const router = TestBed.inject(Router);
+        const urlTree = new UrlTree();
+        spyOn(router, 'parseUrl').and.returnValue(urlTree);
+
+        const accessGuard = TestBed.inject(AccessGuard);
+
+        const emits = [];
+        (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(urlTree);
+        expect(router.parseUrl).toHaveBeenCalledWith(ROUTE_PATHS.API_ERROR);
+      });
+    });
+
+    it('should logout when terms are not accepted', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const termsApi = TestBed.inject(TermsOfServiceApi);
+      const authfacade = TestBed.inject(MepAuthenticateFacade);
+
+      spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
+      spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(false));
+      spyOnProperty(termsApi, 'isTermsAccepted$').and.returnValue(of(false));
+
+      const accessGuard = TestBed.inject(AccessGuard);
+
+      const spylogout = spyOn(authfacade, 'logout');
+
+      const emits = [];
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeFalsy();
+      expect(spylogout).toHaveBeenCalled();
+    });
   });
 });

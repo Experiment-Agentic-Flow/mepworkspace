@@ -9,8 +9,7 @@ import { TextInputErrorComponent } from "../../textinput/text-input-error/textin
 import { PlusMinusTextInputComponent } from "../../plus-minus-textinput/plus-minus-textinput.component";
 import { PrimaryButtonComponent } from "../../buttons/primary-button/primary-button.component";
 
-export class ConfirmModalData extends BaseModalData
-{
+export class ConfirmModalData extends BaseModalData {
   // May switch back to TI when it supports not firing editComplete when clicking out
   validatorKey: (logic: any) => boolean;
   validatorBlur: (logic: any) => boolean;
@@ -26,7 +25,7 @@ export class ConfirmModalData extends BaseModalData
   selector: "bs-confirm-modal",
   templateUrl: "./bs-confirm-modal.component.html",
   styleUrls: [
-      "./../bs-modal.css"
+    "./../bs-modal.css"
   ],
   imports: [NgClass, FormsModule, TextInputErrorComponent, PlusMinusTextInputComponent, PrimaryButtonComponent]
 })
@@ -43,11 +42,13 @@ export class BsConfirmModalComponent extends BsBaseModal {
   confirmText = "";
 
   @Input() inputType = "text";
-  @Input() numberConfig: NumberConfig;  // For number input only
+  @Input() numberConfig: NumberConfig; // For number input only
 
   // May factor out these into text config
   private _value = "";
-  get value() { return this._value; }
+  get value() {
+    return this._value;
+  }
   set value(value: string) {
     this._hasChanges = true;
     this._value = value;
@@ -56,10 +57,14 @@ export class BsConfirmModalComponent extends BsBaseModal {
       this.validatorKey(this);
     }
   }
-  get hasValue(): boolean { return this._value.trim().length > 0; }
+  get hasValue(): boolean {
+    return this._value.trim().length > 0;
+  }
 
   private _hasChanges = false;
-  get hasChanges() { return this._hasChanges; }
+  get hasChanges() {
+    return this._hasChanges;
+  }
 
   focused = false;
   hoverErrorIcon = false;
@@ -70,10 +75,12 @@ export class BsConfirmModalComponent extends BsBaseModal {
   // Error message
   errorCode = "";
   errorArgs: object | string[];
-  get hasError() { return this.errorCode.length > 0; }
+  get hasError() {
+    return this.errorCode.length > 0;
+  }
 
   get inputTooltip() {
-    return this.hasValue? this.value : '';
+    return this.hasValue ? this.value : '';
   }
 
   get okDisabled() {
@@ -91,12 +98,13 @@ export class BsConfirmModalComponent extends BsBaseModal {
   }
 
   get borderBottom() {
-    if (this.hasError)
+    if (this.hasError) {
       return "2px solid #E72B2D";
-    else if (this.focused)
+    } else if (this.focused) {
       return "2px solid #009AD9";
-    else
+    } else {
       return "2px solid #DCDCDD";
+    }
   }
 
   init(data: ConfirmModalData) {
@@ -127,7 +135,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
   hide() {
     super.hide();
-  } 
+  }
 
   onCancel() {
     this.cancelClicked.emit(this.eventArgs);

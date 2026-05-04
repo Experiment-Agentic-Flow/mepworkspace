@@ -184,12 +184,14 @@
     "title": "Project Details",
     "subtitle": "Configure project information and preferences",
     "edit": "Edit settings",
+    "workPackages": "Work Packages",
     "loading": "Loading project details...",
     "loadError": "Unable to load project details"
   },
   "editor": {
     "title": "Project Details",
     "subtitle": "Update project information and preferences",
+    "undo": "Undo Changes",
     "save": "Save",
     "update": "Update",
     "saving": "Saving...",
@@ -286,8 +288,10 @@
         "newProjectLabel": "New project from scratch"
       },
       "integrations": {
-        "noIntegration": "No integration",
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
+        "cancel": "Cancel",
+        "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
         "createNewTCProject": "Create new Trimble Connect project",
         "description": "Connect external project systems.",
@@ -295,6 +299,7 @@
         "linkExistingProject": "Link to existing project",
         "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
+        "noIntegration": "No integration",
         "projectSight": "ProjectSight",
         "projectSightModeAriaLabel": "ProjectSight mode",
         "projectSightPortfolioLabel": "ProjectSight portfolio",

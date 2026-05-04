@@ -4,7 +4,26 @@
   @if (showHeader()) {
     <div class="bom-panel-header">
       <div class="header-left">
-        <h2 class="panel-title">Bill of Materials</h2>
+        <div class="header-title-row">
+          <h2 class="panel-title">Bill of Materials</h2>
+          @if (isDetached()) {
+            @let linkHdr = bomTo3dLinkStatus();
+            <div
+              class="bom-3d-link-strip bom-3d-link-strip--header-inline bom-3d-link-strip--ready"
+              [attr.title]="bomLinkTooltip(linkHdr)"
+            >
+              <modus-wc-icon
+                [name]="bomLinkIconName(linkHdr)"
+                size="sm"
+                decorative
+                class="bom-3d-link-strip__icon"
+              ></modus-wc-icon>
+              <span class="bom-3d-link-strip__text">
+                Connected to 3D viewer — selections sync via main window
+              </span>
+            </div>
+          }
+        </div>
         @if (selectedItems().length > 0) {
           <modus-wc-badge color="secondary" size="sm"> {{ selectedItems().length }} selected </modus-wc-badge>
         }
@@ -54,7 +73,7 @@
           icon-only
           aria-label="Refresh"
           title="Refresh"
-          (buttonClick)="loadBOM()"
+          (buttonClick)="refreshBOM()"
         >
           <modus-wc-icon name="refresh" size="sm"></modus-wc-icon>
         </modus-wc-button>
@@ -79,10 +98,42 @@
 
   <!-- Content -->
   <div class="bom-panel-content">
-    @if (bomLoading()) {
-      <div class="loading-state">
-        <modus-wc-progress indeterminate></modus-wc-progress>
-        <p>Loading BOM data...</p>
+    @if (!fabricationBomAllowed()) {
+      <div class="bom-fabrication-gated" role="status">
+        <div class="bom-fabrication-gated__body">
+          <div class="empty-state">
+            <modus-wc-icon name="table" decorative size="lg"></modus-wc-icon>
+            <p>No fabrication schedule loaded</p>
+            <span class="hint">
+              Reference and preview models do not include schedule data. Use a Corsa fabrication model to view parts,
+              work packages, and assemblies in the BOM.
+            </span>
+          </div>
+        </div>
+      </div>
+    } @else if (bomLoading()) {
+      <div class="bom-loading-placeholder" aria-busy="true" aria-label="Loading bill of materials">
+        <div class="bom-loading-placeholder__header">
+          <modus-wc-icon name="table" decorative size="lg" class="bom-loading-placeholder__icon"></modus-wc-icon>
+          <div class="bom-loading-placeholder__titles">
+            <h3 class="bom-loading-placeholder__title">Bill of Materials</h3>
+            <p class="bom-loading-placeholder__subtitle">Loading schedule in the background…</p>
+          </div>
+        </div>
+        <modus-wc-progress indeterminate class="bom-loading-placeholder__progress"></modus-wc-progress>
+        <p class="bom-loading-placeholder__hint">
+          The full BOM is fetched once per session and kept in memory, so reopening this panel stays fast.
+        </p>
+        <div class="bom-loading-placeholder__skeleton" aria-hidden="true">
+          @for (row of [1, 2, 3, 4, 5, 6, 7, 8]; track row) {
+            <div class="bom-skeleton-row">
+              <span class="bom-skeleton-cell bom-skeleton-cell--sm"></span>
+              <span class="bom-skeleton-cell bom-skeleton-cell--lg"></span>
+              <span class="bom-skeleton-cell bom-skeleton-cell--md"></span>
+              <span class="bom-skeleton-cell bom-skeleton-cell--xs"></span>
+            </div>
+          }
+        </div>
       </div>
     } @else if (bomError()) {
       <div class="error-state">
@@ -91,14 +142,51 @@
         <modus-wc-button color="secondary" size="sm" (buttonClick)="loadBOM()"> Retry </modus-wc-button>
       </div>
     } @else {
+      @let link = bomTo3dLinkStatus();
+      @if (link.state !== 'detached' && ((link.state !== 'ready') || !bomReadyStripHidden())) {
+        <div
+          class="bom-3d-link-strip"
+          [class.bom-3d-link-strip--building]="link.state === 'building'"
+          [class.bom-3d-link-strip--pending]="link.state === 'pending'"
+          [class.bom-3d-link-strip--ready]="link.state === 'ready'"
+          [class.bom-3d-link-strip--nomodel]="link.state === 'no_model'"
+          [attr.title]="bomLinkTooltip(link)"
+        >
+          <modus-wc-icon
+            [name]="bomLinkIconName(link)"
+            size="sm"
+            decorative
+            class="bom-3d-link-strip__icon"
+          ></modus-wc-icon>
+          <span class="bom-3d-link-strip__text">
+            @switch (link.state) {
+              @case ('building') {
+                Indexing model for BOM / 3D link…
+              }
+              @case ('ready') {
+                BOM / 3D link ready ({{ link.mappedCount }} Revit IDs mapped)
+              }
+              @case ('no_model') {
+                Load a model to enable BOM / 3D selection
+              }
+              @case ('pending') {
+                BOM / 3D link pending — no Revit ID map yet (wait for index or Element Unique ID data)
+              }
+            }
+          </span>
+        </div>
+      }
       <fabui-bom-grid
         [items]="bomItems()"
         [workPackages]="workPackages()"
         [spools]="spools()"
         [autoSelectEnabled]="autoSelectEnabled()"
+        [externalFilterState]="externalFilterState()"
         [itemCount]="itemCount()"
         [gridState]="gridStateFromService()"
         [externalSelectedItems]="selectedItems()"
+        [modelElementIds]="modelElementIdSet()"
+        [focusRevitIds]="focusRevitIdSet()"
         (itemSelected)="onItemSelected($event)"
         (itemsSelected)="onItemsSelected($event)"
         (autoSelectToggled)="onAutoSelectToggled($event)"

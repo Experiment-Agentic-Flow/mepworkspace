@@ -38,7 +38,7 @@ describe('FilterRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         StoreModule.forRoot({}), UiCommonModule
@@ -62,76 +62,7 @@ describe('FilterRowComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(component.isDisabled).toBeFalsy();
-  });
-
-  it('should not allow undefined values', () => {
-    component.setEditingInfo = undefined;
-    component.setAllEditingInfo = undefined;
-    component.setFieldListDropdownPanel = undefined;
-    component.setDivRow = undefined;
-
-    expect(component.setEditingInfo).toBeUndefined();
-    expect(component.setAllEditingInfo).toBeUndefined();
-    expect(component.setFieldListDropdownPanel).toBeUndefined();
-    expect(component.setDivRow).toBeUndefined();
-  })
-
-  it('can expand and collapse', () => {
-    expect(component.editingInfo.isExpanded).toBeFalsy();
-
-    component.expandOrCollapseRowInfo();
-    expect(component.editingInfo.isExpanded).toBeTruthy();
-
-    component.onExpandorCollapseRowInfoKeypress({ key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent);
-
-    component.onExpandorCollapseRowInfoKeypress({ key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent);
-
-    component.editingInfo.id = undefined;
-    component.editingInfo.isCreateSave = true;
-    component.expandOrCollapseRowInfo();
-    expect(component.editingInfo.isExpanded).toBeTruthy();
-  });
-
-  it('can select for new one', () => {
-    setupDC();
-    const spy2 = jest.spyOn(component.filterCreated, 'emit');
-
-    const selectedField = new FieldChooserFieldInfo('code', 'Code');
-    component.onFieldSelection(selectedField);
-
-    expect(component.editingInfo.isNewRow).toBeFalsy();
-    expect(spy2).toHaveBeenCalled();
-
-    expect(component.isDisabled).toBeFalsy();
-
-    // else path
-    component.editingInfo.id = undefined;
-    component.onFieldSelection(selectedField);
-  });
-
-  it('can toggle and/or', () => {
-    setupDC();
-
-    const filters = [
-      FilterModel.fromInfo(new ViewConditionInfo('typeId', 'code', 'Code', DataType.String)),
-      FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String))
-    ];
-    filters[1].filterSource.source = [];
-
-    component.setAllEditingInfo = filters;
-    component.setEditingInfo = filters[1];
-
-    expect(component.editingInfo.condition.booleanOr).toBeTruthy();
-    const spy = jest.spyOn(component.andToggled, 'emit');
-
-    component.toggleAnd();
-    expect(component.editingInfo.condition.booleanOr).toBeFalsy();
-    expect(spy).toHaveBeenCalled();
-  });
-
+  // Shared helper
   function setupDC() {
     const dc = new DisplayCategory('', '');
     dc.members = [new FieldInfo('code', 'Code', DataType.String), new FieldInfo('description', 'Description', DataType.String)];
@@ -142,67 +73,151 @@ describe('FilterRowComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('onFilterChanged', () => {
-    const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
-    const spy = jest.spyOn(component.filterChanged, 'emit');
-
-    let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
-    fm.filterSource.condition = new NoneCondition();
-    fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
-    component.editingInfo = fm;
-    
-    component.onFilterChanged(evt);
-    expect(spy).toHaveBeenCalled();
-
-    evt.changeType = FilterChangeTypes.SelectAll;
-    component.onFilterChanged(evt);
-
-    evt.changeType = FilterChangeTypes.ItemUnchecked;
-    evt.data = '1';
-    component.onFilterChanged(evt);
-    evt.data = '0'; // else path
-    component.onFilterChanged(evt);
-
-    evt.changeType = FilterChangeTypes.ItemChecked;
-    evt.data = '1';
-    component.onFilterChanged(evt);
-    evt.data = '0';
-    component.onFilterChanged(evt);
-
-    evt.changeType = FilterChangeTypes.ConditionChanged;
-    evt.data = undefined;
-    component.onFilterChanged(evt);
-
-    // Ditto
-    fm.filterSource.filterByValueChecked = undefined;
-    component.updateSetOfValues(fm);
-  });
- 
-  it('sort - string datatype', () => {
-    component.isActive = false;
-    const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
-    let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.String, ConditionCriteria.None));
-    fm.filterSource.condition = new NoneCondition();
-    fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
-    fm.filterSource.dispalySource = [{"checked": false,"found": true,"value": "30","text": "30"},{"checked": true,"found": true,"value": "30","text": "30"},{"checked": false,"found": true,"value": "30","text": "30"}]
-    component.editingInfo = fm;
-    component.isActive = true;
-
-    expect(component.editingInfo).toBeDefined();
-    expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
+  describe('component creation', () => {
+    it('should create the component and default isDisabled false', () => {
+      expect(component).toBeTruthy();
+      expect(component.isDisabled).toBeFalsy();
+    });
   });
 
-  it('sort - number datatype', () => {
-    const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
-    let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
-    fm.filterSource.condition = new NoneCondition();
-    fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
-    fm.filterSource.dispalySource = [{"checked": false,"found": true,"value": "30","text": "30"},{"checked": true,"found": true,"value": "30","text": "30"},{"checked": false,"found": true,"value": "30","text": "30"}]
-    component.editingInfo = fm;
-    component.isActive = true;
-    
-    expect(component.editingInfo).toBeDefined();
-    expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
+  describe('expandOrCollapseRowInfo', () => {
+    it('should expand and preserve expanded state and handle keypress', () => {
+      expect(component.editingInfo.isExpanded).toBeFalsy();
+
+      component.expandOrCollapseRowInfo();
+      expect(component.editingInfo.isExpanded).toBeTruthy();
+
+      component.onExpandorCollapseRowInfoKeypress({ key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent);
+
+      component.onExpandorCollapseRowInfoKeypress({ key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent);
+
+      component.editingInfo.id = undefined;
+      component.editingInfo.isCreateSave = true;
+      component.expandOrCollapseRowInfo();
+      expect(component.editingInfo.isExpanded).toBeTruthy();
+    });
+  });
+
+  describe('onFieldSelection', () => {
+    it('should generate filter and emit when selecting a new field', () => {
+      setupDC();
+      const spy2 = jest.spyOn(component.filterCreated, 'emit');
+
+      const selectedField = new FieldChooserFieldInfo('code', 'Code');
+      component.onFieldSelection(selectedField);
+
+      expect(component.editingInfo.isNewRow).toBeFalsy();
+      expect(spy2).toHaveBeenCalled();
+
+      expect(component.isDisabled).toBeFalsy();
+
+      // else path
+      component.editingInfo.id = undefined;
+      component.onFieldSelection(selectedField);
+    });
+  });
+
+  describe('toggleAnd', () => {
+    it('should toggle booleanOr and emit previous value', () => {
+      setupDC();
+
+      const filters = [
+        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'code', 'Code', DataType.String)),
+        FilterModel.fromInfo(new ViewConditionInfo('typeId', 'description', 'Description', DataType.String))
+      ];
+      filters[1].filterSource.source = [];
+
+      component.setAllEditingInfo = filters;
+      component.setEditingInfo = filters[1];
+
+      expect(component.editingInfo.condition.booleanOr).toBeTruthy();
+      const spy = jest.spyOn(component.andToggled, 'emit');
+
+      component.toggleAnd();
+      expect(component.editingInfo.condition.booleanOr).toBeFalsy();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFilterChanged', () => {
+    it('should handle different filter change types and update set of values', () => {
+      const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
+      const spy = jest.spyOn(component.filterChanged, 'emit');
+
+      let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
+      fm.filterSource.condition = new NoneCondition();
+      fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
+      component.editingInfo = fm;
+
+      component.onFilterChanged(evt);
+      expect(spy).toHaveBeenCalled();
+
+      evt.changeType = FilterChangeTypes.SelectAll;
+      component.onFilterChanged(evt);
+
+      evt.changeType = FilterChangeTypes.ItemUnchecked;
+      evt.data = '1';
+      component.onFilterChanged(evt);
+      evt.data = '0'; // else path
+      component.onFilterChanged(evt);
+
+      evt.changeType = FilterChangeTypes.ItemChecked;
+      evt.data = '1';
+      component.onFilterChanged(evt);
+      evt.data = '0';
+      component.onFilterChanged(evt);
+
+      evt.changeType = FilterChangeTypes.ConditionChanged;
+      evt.data = undefined;
+      component.onFilterChanged(evt);
+
+      // Ditto
+      fm.filterSource.filterByValueChecked = undefined;
+      component.updateSetOfValues(fm);
+    });
+  });
+
+  describe('isActive', () => {
+    it('should sort when dataType is string', () => {
+      component.isActive = false;
+      const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
+      let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.String, ConditionCriteria.None));
+      fm.filterSource.condition = new NoneCondition();
+      fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
+      fm.filterSource.dispalySource = [{"checked": false,"found": true,"value": "30","text": "30"},{"checked": true,"found": true,"value": "30","text": "30"},{"checked": false,"found": true,"value": "30","text": "30"}]
+      component.editingInfo = fm;
+      component.isActive = true;
+
+      expect(component.editingInfo).toBeDefined();
+      expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
+    });
+
+    it('should sort when dataType is number', () => {
+      const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
+      let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
+      fm.filterSource.condition = new NoneCondition();
+      fm.filterSource.filterByValueChecked = {'1': new ValueChecked(true), '2': new ValueChecked(true)};
+      fm.filterSource.dispalySource = [{"checked": false,"found": true,"value": "30","text": "30"},{"checked": true,"found": true,"value": "30","text": "30"},{"checked": false,"found": true,"value": "30","text": "30"}]
+      component.editingInfo = fm;
+      component.isActive = true;
+
+      expect(component.editingInfo).toBeDefined();
+      expect(component.editingInfo.filterSource.dispalySource.length).toBe(3);
+    });
+  });
+
+  describe('general', () => {
+    it('should not allow undefined values', () => { // COVERAGE_ONLY
+      component.setEditingInfo = undefined;
+      component.setAllEditingInfo = undefined;
+      component.setFieldListDropdownPanel = undefined;
+      component.setDivRow = undefined;
+
+      expect(component.setEditingInfo).toBeUndefined();
+      expect(component.setAllEditingInfo).toBeUndefined();
+      expect(component.setFieldListDropdownPanel).toBeUndefined();
+      expect(component.setDivRow).toBeUndefined();
+    });
   });
 
 });

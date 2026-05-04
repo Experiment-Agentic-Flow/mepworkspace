@@ -1,371 +1,137 @@
-# FAB UI Documentation Index
+# FAB UI Documentation
 
-Welcome to the FAB UI documentation! This directory contains comprehensive guides for developing, testing, and maintaining the FAB UI application.
-
----
-
-## 📖 Documentation Overview
-
-### 🎨 Responsive Design & UI
-
-**Core Responsive Documentation:**
-
-- **[Responsive Summary](./RESPONSIVE-SUMMARY.md)** 📋
-
-  - **What:** Executive summary and one-page overview
-  - **When to use:** Quick overview, sharing with stakeholders, onboarding
-  - **Covers:** At-a-glance breakpoints, navigation states, key decisions, metrics
-  - **Status:** ✅ Production Standard
-
-- **[Responsive Design Guide](./responsive-design-guide.md)** 📱💻
-
-  - **What:** Complete responsive design system documentation
-  - **When to use:** Reference for understanding breakpoints, layout behavior, and responsive patterns
-  - **Covers:** Breakpoint system, layout responsiveness, side navigation, component guidelines, testing
-  - **Status:** ✅ Production Standard
-
-- **[Responsive Quick Reference](./responsive-quick-reference.md)** ⚡
-
-  - **What:** At-a-glance reference card for common responsive patterns
-  - **When to use:** Quick lookup while coding (bookmarks recommended)
-  - **Covers:** Breakpoints, side nav states, typography, button patterns, spacing
-  - **Status:** ✅ Production Ready
-
-- **[Responsive Layout Diagrams](./responsive-layout-diagrams.md)** 🎨
-  - **What:** Visual diagrams showing layout behavior at each breakpoint
-  - **When to use:** Understanding visual layout changes, onboarding, design reviews
-  - **Covers:** ASCII diagrams, state transitions, component behavior, z-index layering
-  - **Status:** ✅ Production Ready
-
-**Component-Specific Patterns:**
-
-- **[Mobile-Responsive Page Headers Guide](./mobile-responsive-page-headers.md)** 📄
-
-  - **What:** Standardized pattern for page headers across all screen sizes
-  - **When to use:** Creating new pages or updating existing page headers
-  - **Covers:** HTML structure, SCSS patterns, button responsiveness, typography scaling
-  - **Status:** ✅ Standard Pattern - Use for All New Pages
-
-- **[Modal Form Alignment Guide](./modal-form-alignment-guide.md)** 📝
-  - **What:** Guidelines for forms and modals across screen sizes
-  - **When to use:** Creating modals, dialogs, or complex forms
-  - **Covers:** Form layouts, modal sizing, responsive columns, validation display
-  - **Status:** ✅ Production Standard
+Welcome to the FAB UI documentation. This directory contains comprehensive guides for developing, testing, and maintaining the FAB UI (Corsa) application.
 
 ---
 
-### 🧪 Testing & Quality
+## Directory Structure
 
-**Testing Documentation:**
-
-- **[Angular 18 Testing Guide](./angular18-testing-guide.md)** 🧪
-
-  - **What:** Comprehensive guide for testing with Angular 18+ and Jest
-  - **When to use:** Writing or updating unit tests for components/services
-  - **Covers:** Jest setup, testing standalone components, signals, mocking, best practices
-  - **Status:** ✅ Active Guide
-
-- **[Unit Testing Guide](./unit-testing-guide.md)** 📋
-
-  - **What:** General unit testing patterns and examples
-  - **When to use:** Reference for common testing scenarios
-  - **Covers:** Component testing, service testing, async testing, test doubles
-  - **Status:** ✅ Active Reference
-
-- **[Unit Testing Integration Notes](./unit-testing-integration-notes.md)** 🔗
-  - **What:** Notes on integrating unit tests into the CI/CD pipeline
-  - **When to use:** Setting up automated testing or troubleshooting CI
-  - **Covers:** Configuration, automation, known issues, workarounds
-  - **Status:** ✅ Reference
-
-**Project-Level Testing Docs:**
-
-See also (in parent directory):
-
-- `../TESTING-REQUIREMENTS.md` - Testing requirements and standards
-- `../TESTING.md` - General testing setup
-- `../TEST-TROUBLESHOOTING.md` - Common testing issues and solutions
+```
+docs/
+  README.md              ← You are here
+  INDEX.md               ← Categorized quick-reference index
+  adr/                   ← Architecture Decision Records
+  architecture/          ← Integration, refactoring, and Modus overrides
+  features/              ← Feature-specific implementation guides
+  frds/                  ← Feature Requirements Documents
+  guides/                ← Process guides (Gherkin, workflow extraction)
+  reference/             ← Domain glossary, Jira epic map
+  responsive/            ← Responsive design system documentation
+  templates/             ← Prompt & document templates for agent workflows
+  testing/               ← Unit testing and Angular 18 testing guides
+  troubleshooting/       ← Fix guides and investigations
+  workflow-extractions/  ← Gherkin extractions and user stories per feature
+```
 
 ---
 
-### 🔧 Integration & Configuration
+## Documentation by Category
 
-- **[Integration Notes](./integration-notes.md)** 🔌
+### Responsive Design & UI
 
-  - **What:** Notes on integrating FAB UI with other systems and modules
-  - **When to use:** Setting up authentication, navigation, or feature modules
-  - **Covers:** Module integration, configuration, dependencies, troubleshooting
-  - **Status:** ✅ Active Reference
+- [Responsive Summary](./responsive/RESPONSIVE-SUMMARY.md) - Executive overview
+- [Responsive Design Guide](./responsive/responsive-design-guide.md) - Complete responsive system
+- [Responsive Quick Reference](./responsive/responsive-quick-reference.md) - Patterns cheat sheet
+- [Responsive Layout Diagrams](./responsive/responsive-layout-diagrams.md) - Visual layouts
+- [Mobile-Responsive Page Headers](./responsive/mobile-responsive-page-headers.md) - Standard header pattern
 
-- **[Localization Parity Fixes](./localization-parity-fixes.md)** 🌍
-  - **What:** Documentation of localization fixes and internationalization patterns
-  - **When to use:** Adding translations or debugging i18n issues
-  - **Covers:** Translation keys, Transloco setup, locale handling, known issues
-  - **Status:** ✅ Reference
+### Testing & Quality
+
+- [Angular 18 Testing Guide](./testing/angular18-testing-guide.md) - Jest, standalone components, signals
+- [Unit Testing Guide](./testing/unit-testing-guide.md) - General unit testing patterns
+- [Unit Testing Integration Notes](./testing/unit-testing-integration-notes.md) - CI/CD integration
+
+### Architecture & Integration
+
+- [Integration Notes](./architecture/integration-notes.md) - Auth, NgRx, Transloco, navigation
+- [3D Viewer Service Refactor](./architecture/3d-viewer-service-refactor-summary.md) - FAB-owned 3D viewer services
+- [Trimble Connect Files Analysis](./architecture/trimble-connect-files-integration-analysis.md) - TC file loading feasibility
+- [Localization Parity Fixes](./architecture/localization-parity-fixes.md) - i18n alignment with HCUI
+- [Modus Overrides Overview](./architecture/modus-overrides-overview.md) - CSS overrides catalog
+- [Modus Overrides Decision Table](./architecture/modus-overrides-decision-table.md) - Keep/simplify/remove decisions
+
+### Feature Implementation Guides
+
+- [BOM Feature Guide](./features/BOM_FEATURE_IMPLEMENTATION_GUIDE.md) - BOM panel, filters, 3D sync
+- [BOM Checklist](./features/BOM_IMPLEMENTATION_CHECKLIST.md) - Step-by-step BOM re-implementation
+- [Connected Element Selection](./features/CONNECTED-ELEMENT-SELECTION.md) - MEP element selection in 3D viewer
+- [Work Packages Panel](./features/WORK-PACKAGES-PANEL-2026-02-12.md) - Work packages in 3D viewer
+- [Web3D Dark Mode Request](./features/WEB3D-DARK-MODE-REQUEST.md) - Dark mode spec for 3D viewer
+- [Corsa Feature Flags Guide](./features/corsa-feature-flags-guide.md) - Feature flag system
+
+### Troubleshooting & Fixes
+
+- [3D Viewer Black Screen Fix](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md) - Missing web3d packages
+- [Modus 2.0 Fix](./troubleshooting/MODUS-2.0-FIX.md) - DOMException / duplicate custom element
+- [Shared Library Refactor Rollback](./troubleshooting/ROLLBACK-shared-library-refactor.md) - Rollback steps
+- [Viewer Toolbar Overflow Fix](./troubleshooting/VIEWER_TOOLBAR_OVERFLOW_FIX.md) - Toolbar button overflow
+- [IFC Model Loading Investigation](./troubleshooting/ifc-model-loading-investigation.md) - IFC loading via TC API
+
+### Reference
+
+- [Domain Glossary](./reference/DOMAIN_GLOSSARY.md) - Canonical Corsa terms for scenarios, stories, UI
+- [Jira Epic Map](./reference/JIRA_EPIC_MAP.md) - Story-doc epics to FAB Jira epic keys
+
+### Feature Requirements Documents (FRDs)
+
+- [FRDs README](./frds/README.md) - FRD folder conventions
+- [Assembly Creation & Management FRD](./frds/ASSEMBLY_CREATION_AND_MANAGEMENT_FRD.md)
+
+### Architecture Decision Records (ADRs)
+
+- [ADR Template](./adr/ADR-000-template.md) - ADR format template
+- [ADR-001: API Search & Pagination](./adr/ADR-001-api-search-and-pagination.md)
+- [ADR-002: Specification Pattern MongoDB](./adr/ADR-002-specification-pattern-mongodb.md)
+
+### Process Guides
+
+- [Gherkin Syntax Guide](./guides/GHERKIN_SYNTAX_GUIDE.md) - Writing Gherkin for workflow extractions
+- [Workflow Extraction Process](./guides/WORKFLOW_EXTRACTION_PROCESS.md) - End-to-end extraction process
+
+### Templates
+
+- [Requirements Extraction Prompt](./templates/REQUIREMENTS_EXTRACTION_PROMPT.md)
+- [User Stories Template](./templates/USER_STORIES_TEMPLATE.md)
+- [Workflow Extraction Template](./templates/WORKFLOW_EXTRACTION_TEMPLATE.md)
+
+### Workflow Extractions
+
+See [workflow-extractions/README.md](./workflow-extractions/README.md) for the full listing of paired workflow extraction + user story documents.
 
 ---
 
-## 🚀 Quick Start by Task
-
-### I want to...
+## Quick Start by Task
 
 **Build a new page:**
-
-1. Read: [Mobile-Responsive Page Headers Guide](./mobile-responsive-page-headers.md)
-2. Reference: [Responsive Quick Reference](./responsive-quick-reference.md)
-3. Test using: [Responsive Design Guide - Testing Section](./responsive-design-guide.md#testing--verification)
+1. [Mobile-Responsive Page Headers](./responsive/mobile-responsive-page-headers.md)
+2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
+3. [Responsive Design Guide - Testing](./responsive/responsive-design-guide.md#testing--verification)
 
 **Make a component responsive:**
-
-1. Read: [Responsive Design Guide](./responsive-design-guide.md)
-2. Quick lookup: [Responsive Quick Reference](./responsive-quick-reference.md)
-3. Visualize: [Responsive Layout Diagrams](./responsive-layout-diagrams.md)
-
-**Create a modal or form:**
-
-1. Read: [Modal Form Alignment Guide](./modal-form-alignment-guide.md)
-2. Reference: [Responsive Quick Reference - Spacing](./responsive-quick-reference.md#-spacing-scale)
+1. [Responsive Design Guide](./responsive/responsive-design-guide.md)
+2. [Responsive Quick Reference](./responsive/responsive-quick-reference.md)
+3. [Responsive Layout Diagrams](./responsive/responsive-layout-diagrams.md)
 
 **Write unit tests:**
-
-1. Read: [Angular 18 Testing Guide](./angular18-testing-guide.md)
-2. Reference: [Unit Testing Guide](./unit-testing-guide.md)
-3. Troubleshoot: `../TEST-TROUBLESHOOTING.md`
-
-**Understand the layout:**
-
-1. Visualize: [Responsive Layout Diagrams](./responsive-layout-diagrams.md)
-2. Details: [Responsive Design Guide - Layout Section](./responsive-design-guide.md#layout-responsiveness)
-
-**Debug responsive issues:**
-
-1. Check: [Responsive Design Guide - Testing Section](./responsive-design-guide.md#testing--verification)
-2. Verify: [Responsive Layout Diagrams - Testing Matrix](./responsive-layout-diagrams.md#testing-matrix)
-3. Troubleshoot: [Responsive Design Guide - Troubleshooting](./responsive-design-guide.md#troubleshooting)
+1. [Angular 18 Testing Guide](./testing/angular18-testing-guide.md)
+2. [Unit Testing Guide](./testing/unit-testing-guide.md)
 
 **Add internationalization:**
-
-1. Read: [Localization Parity Fixes](./localization-parity-fixes.md)
-2. Reference: `../README.md` (Internationalization section)
+1. [Localization Parity Fixes](./architecture/localization-parity-fixes.md)
 
 ---
 
-## 📚 Documentation by Category
+## Contributing to Documentation
 
-### Design System & UI/UX
+When adding new documentation:
 
-- [Responsive Design Guide](./responsive-design-guide.md) - Comprehensive responsive system
-- [Responsive Quick Reference](./responsive-quick-reference.md) - Quick patterns lookup
-- [Responsive Layout Diagrams](./responsive-layout-diagrams.md) - Visual layouts
-- [Mobile-Responsive Page Headers](./mobile-responsive-page-headers.md) - Page header patterns
-- [Modal Form Alignment Guide](./modal-form-alignment-guide.md) - Form patterns
-
-### Testing & Quality Assurance
-
-- [Angular 18 Testing Guide](./angular18-testing-guide.md) - Modern Angular testing
-- [Unit Testing Guide](./unit-testing-guide.md) - Unit testing patterns
-- [Unit Testing Integration Notes](./unit-testing-integration-notes.md) - CI/CD integration
-
-### Integration & Configuration
-
-- [Integration Notes](./integration-notes.md) - System integration
-- [Localization Parity Fixes](./localization-parity-fixes.md) - i18n setup
+1. Place files in the appropriate subdirectory
+2. Use descriptive filenames (kebab-case for general docs, UPPER_SNAKE for feature-specific)
+3. Update this README and INDEX.md with the new file
+4. Include "Last Updated" date in the document
+5. Link from related docs for discoverability
 
 ---
 
-## 🎯 Recommended Reading Order
-
-### For New Developers
-
-**Week 1 - Getting Started:**
-
-1. `../README.md` - Project overview and setup
-2. [Integration Notes](./integration-notes.md) - Understanding module structure
-3. [Responsive Quick Reference](./responsive-quick-reference.md) - Bookmark for daily use
-
-**Week 2 - Building Features:**
-
-1. [Responsive Design Guide](./responsive-design-guide.md) - Deep dive into responsive system
-2. [Mobile-Responsive Page Headers](./mobile-responsive-page-headers.md) - Standard patterns
-3. [Angular 18 Testing Guide](./angular18-testing-guide.md) - Writing tests
-
-**Week 3 - Advanced Topics:**
-
-1. [Modal Form Alignment Guide](./modal-form-alignment-guide.md) - Complex UI patterns
-2. [Responsive Layout Diagrams](./responsive-layout-diagrams.md) - Visual understanding
-3. [Unit Testing Integration Notes](./unit-testing-integration-notes.md) - CI/CD setup
-
-### For Experienced Developers
-
-**Quick Onboarding:**
-
-1. [Responsive Summary](./RESPONSIVE-SUMMARY.md) - Executive overview
-2. [Responsive Quick Reference](./responsive-quick-reference.md) - Patterns cheat sheet
-3. [Mobile-Responsive Page Headers](./mobile-responsive-page-headers.md) - Standard patterns
-4. [Angular 18 Testing Guide](./angular18-testing-guide.md) - Testing approach
-
-**Deep Dive (as needed):**
-
-- [Responsive Design Guide](./responsive-design-guide.md) - Full system details
-- [Responsive Layout Diagrams](./responsive-layout-diagrams.md) - Visual reference
-
----
-
-## 🔍 Documentation Search Guide
-
-### Find by Keyword
-
-**Breakpoints:**
-
-- Primary: [Responsive Design Guide - Breakpoint System](./responsive-design-guide.md#breakpoint-system)
-- Quick: [Responsive Quick Reference - Breakpoints](./responsive-quick-reference.md#-breakpoints)
-
-**Side Navigation:**
-
-- Behavior: [Responsive Design Guide - Side Navigation](./responsive-design-guide.md#side-navigation-behavior)
-- Diagrams: [Responsive Layout Diagrams - Layout Overview](./responsive-layout-diagrams.md#layout-overview-by-breakpoint)
-
-**Page Headers:**
-
-- Guide: [Mobile-Responsive Page Headers](./mobile-responsive-page-headers.md)
-- Quick: [Responsive Quick Reference - Page Header Pattern](./responsive-quick-reference.md#-page-header-pattern)
-
-**Forms & Modals:**
-
-- Full Guide: [Modal Form Alignment Guide](./modal-form-alignment-guide.md)
-- Responsive: [Responsive Design Guide - Component Guidelines](./responsive-design-guide.md#component-guidelines)
-
-**Testing:**
-
-- Angular 18: [Angular 18 Testing Guide](./angular18-testing-guide.md)
-- General: [Unit Testing Guide](./unit-testing-guide.md)
-- Responsive Testing: [Responsive Design Guide - Testing](./responsive-design-guide.md#testing--verification)
-
-**Typography:**
-
-- Scale: [Responsive Design Guide - Typography Scale](./responsive-design-guide.md#typography-scale)
-- Quick: [Responsive Quick Reference - Typography Scale](./responsive-quick-reference.md#-typography-scale)
-
-**Spacing:**
-
-- System: [Responsive Design Guide - Spacing Scale](./responsive-design-guide.md#spacing-scale)
-- Quick: [Responsive Quick Reference - Spacing Scale](./responsive-quick-reference.md#-spacing-scale)
-
-**Buttons:**
-
-- Responsive: [Responsive Quick Reference - Button Patterns](./responsive-quick-reference.md#-button-patterns)
-- Headers: [Mobile-Responsive Page Headers - Implementation](./mobile-responsive-page-headers.md#implementation)
-
----
-
-## 🛠️ Contributing to Documentation
-
-### When to Update Docs
-
-**Always update when:**
-
-- Adding new responsive patterns
-- Changing breakpoint behavior
-- Adding new components with responsive behavior
-- Updating testing approaches
-- Fixing bugs that affect documented patterns
-
-### Documentation Standards
-
-**Format:**
-
-- Use Markdown (`.md`) for all docs
-- Include "Last Updated" date at bottom
-- Mark status clearly (✅ Production Ready, 🚧 WIP, etc.)
-- Use consistent heading structure
-
-**Content:**
-
-- Start with overview and "When to use"
-- Include code examples
-- Add visual diagrams where helpful
-- Provide troubleshooting section
-- Link to related documentation
-
-**File Naming:**
-
-- Use lowercase with hyphens: `my-guide-name.md`
-- Be descriptive: `mobile-responsive-page-headers.md` not `headers.md`
-
-### How to Add New Documentation
-
-1. **Create file** in `/apps/fabui-design/docs/`
-2. **Follow existing format** (see any current guide)
-3. **Add entry** to this README index
-4. **Update parent README** (`../README.md`) if relevant
-5. **Link from related docs** for discoverability
-
----
-
-## 📊 Documentation Status
-
-| Document                       | Status        | Last Updated | Maintainer  |
-| ------------------------------ | ------------- | ------------ | ----------- |
-| Responsive Summary             | ✅ Production | 2025-11-13   | FAB UI Team |
-| Responsive Design Guide        | ✅ Production | 2025-11-13   | FAB UI Team |
-| Responsive Quick Reference     | ✅ Production | 2025-11-13   | FAB UI Team |
-| Responsive Layout Diagrams     | ✅ Production | 2025-11-13   | FAB UI Team |
-| Mobile-Responsive Page Headers | ✅ Production | 2025-11-13   | FAB UI Team |
-| Modal Form Alignment Guide     | ✅ Active     | -            | FAB UI Team |
-| Angular 18 Testing Guide       | ✅ Active     | -            | FAB UI Team |
-| Unit Testing Guide             | ✅ Active     | -            | FAB UI Team |
-| Integration Notes              | ✅ Active     | -            | FAB UI Team |
-| Localization Parity Fixes      | ✅ Reference  | -            | FAB UI Team |
-
----
-
-## 🔗 Related Resources
-
-### Internal Links
-
-- [Project Root README](../README.md) - Main project documentation
-- [Testing Requirements](../TESTING-REQUIREMENTS.md) - Testing standards
-- [Integration Notes (Root)](../INTEGRATION-NOTES.md) - High-level integration notes
-
-### External Links
-
-- [Angular Documentation](https://angular.io/docs)
-- [Modus Design System](https://modus.trimble.com/)
-- [Nx Documentation](https://nx.dev/)
-- [Jest Documentation](https://jestjs.io/)
-
----
-
-## 💡 Tips for Using This Documentation
-
-1. **Bookmark frequently used docs** - Especially the Quick Reference
-2. **Use browser search** (Ctrl/Cmd+F) within docs to find specific topics
-3. **Check "Last Updated" dates** - Ensure you're reading current information
-4. **Cross-reference related docs** - Follow links between guides
-5. **Test examples** - Code snippets are production-tested
-6. **Keep docs open** while coding - Reference as you implement
-7. **Update docs** when you discover missing info
-
----
-
-## 📞 Getting Help
-
-**Can't find what you need?**
-
-1. **Search this index** using Ctrl/Cmd+F
-2. **Check the specific guide** for detailed information
-3. **Review related documentation** via links
-4. **Check project root** `../README.md` for architecture overview
-5. **Ask the team** if documentation is unclear or missing
-
-**Found an issue with documentation?**
-
-- Update the doc and submit a PR
-- Create an issue with suggestions
-- Notify the team for major changes
-
----
-
-**Documentation Index Last Updated:** November 13, 2025  
-**Maintained By:** FAB UI Development Team  
-**Total Documents:** 11 guides + 3 project-level docs
+**Last Updated:** April 2026
+**Maintained By:** FAB UI Development Team

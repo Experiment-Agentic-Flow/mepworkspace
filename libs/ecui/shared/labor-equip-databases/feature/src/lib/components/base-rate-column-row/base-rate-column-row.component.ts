@@ -33,17 +33,18 @@ export class LabEqBaseRateColumnRowComponent {
   rowlabelTemplate: string;
   readonly nameInputIdPrefix = "base-rate-column-row-name-";
   readonly bodyDivIdPrefix = "base-rate-column-row-body-";
-  
+
   constructor(public transloco: TranslocoService) {
     this.rowlabelTemplate = this.transloco.translate("fieldDisplayNames.labEqRateTable.baseRate");
   }
 
   rowLabel(baseRateColumnRow: BaseRateColumnRow): string {
     let index = this.allBaseRateColumnRows.indexOf(baseRateColumnRow);
-    if (index < 0)
-      index = 0;  
-    else 
+    if (index < 0) {
+      index = 0;
+    } else {
       index++;
+    }
 
     let label = this.rowlabelTemplate.replace("[[index]]", index.toString());
     label += " - " + this.baseRateColumnRow.name;
@@ -51,8 +52,9 @@ export class LabEqBaseRateColumnRowComponent {
   }
 
   trashClicked() {
-    if (this.rowDeleted)
+    if (this.rowDeleted) {
       this.rowDeleted.emit({ row: this.baseRateColumnRow});
+    }
   }
 
   changedName() {
@@ -60,17 +62,18 @@ export class LabEqBaseRateColumnRowComponent {
     const oldValue = this.baseRateColumnRow.name;
     const dupName = this.allBaseRateColumnRows.find((bcr) => bcr != this.baseRateColumnRow && bcr.name.toLowerCase() == newName.toLowerCase());
     if (oldValue !== newName) {
-    if (this.rowUpdated)
-      this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name"), oldValue: oldValue });
+      if (this.rowUpdated) {
+        this.rowUpdated.emit({ row: this.baseRateColumnRow, fieldName: FieldPath.nameof<BaseRateColumnRow>("name"), oldValue: oldValue });
+      }
 
-    if (this.baseRateColumnRow.nameLogic.value !== newName)
-      this.baseRateColumnRow.nameLogic.value = newName;
+      if (this.baseRateColumnRow.nameLogic.value !== newName) {
+        this.baseRateColumnRow.nameLogic.value = newName;
+      }
     }
 
-    if(oldValue === newName && dupName)
-    {
+    if (oldValue === newName && dupName) {
       this.baseRateColumnRow.nameLogic.errorCode = "nameAlreadyExists2";
     }
-    
+
   }
 }

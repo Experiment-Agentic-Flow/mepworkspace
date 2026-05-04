@@ -104,6 +104,7 @@ import {
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
@@ -118,6 +119,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let authenticateApi: AuthenticateApi;
   let autocountApi: AutocountApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
@@ -134,6 +136,10 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toastService: MepToastService;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+    });
+
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffEditingDisabled() {
         return signal(false);
@@ -392,6 +398,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
       manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
+      toggleSearchText: { description: 'toggleSearchText' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -492,6 +499,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();

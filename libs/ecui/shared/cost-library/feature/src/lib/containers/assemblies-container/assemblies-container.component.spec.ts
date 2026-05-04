@@ -69,7 +69,7 @@ describe('AssembliesContainerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -84,7 +84,7 @@ describe('AssembliesContainerComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -94,424 +94,462 @@ describe('AssembliesContainerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should check ngOnInit and ngDestroy calls - deletedAssemblyId$', () => {
-    spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined) as any);
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined) as any);
-    const deletedAssemblyId = spyOnProperty(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
-    deletedAssemblyId.and.returnValue(of('102') as any);
-    component.ngOnInit();
+  describe('ngOnInit', () => {
+    it('should load assemblies and update state when costLibraryId is set', () => {
+      component.costLibraryId = '12';
+      const assembly = new AssemblyDto();
+      assembly.libraryId = '12';
+      const assemblies = [assembly];
 
-    spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
-    component.ngOnDestroy();
-    expect(assembliesFacadeStub.clearDeletedAssembly).toHaveBeenCalled();
+      spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies) as any);
+      component.ngOnInit();
+      expect(component.assemblies.length).toBeGreaterThan(0);
+      expect(component.columnHeadersLogic.rows.length).toBeGreaterThan(0);
+
+      component.resortedRows('');
+      expect(component.assemblies.length).toBeGreaterThan(0);
+
+      component.showSnackbar('', SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+
+      component.onKeyPress({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      spyOn(event, 'stopPropagation');
+      component.onKeyPress(event);
+      expect(event.stopPropagation).toHaveBeenCalled();
+
+      //TODO: fix it
+      // spyOnProperty(TestBed.inject(AssembliesFacade), 'error$').and.returnValue(throwError('error'));
+      // component.ngOnInit();
+      // expect(component.showSnackbar).toBeTruthy();
+
+      // spyOnProperty(TestBed.inject(AssembliesFacade), 'deleteAssemblyError$').and.returnValue(throwError('error'));
+      // component.ngOnInit();
+      // expect(component.showSnackbar).toBeTruthy();
+    });
+
+    it('should update assembly when createdAssembly$ emits', () => {
+      const assembly = new AssemblyDto();
+      assembly.id = '1';
+      assembly.description = "test";
+      assembly.code = '2';
+      assembly.note = 'test';
+
+      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(assembly));
+      const fixture = TestBed.createComponent(AssembliesContainerComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.assembly).toEqual(assembly);
+    });
   });
 
-  it('should delete assembly directly if it has no details associated', () => {
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.description = 'sample';
-    assembly.members = [];
-    assembly.variables = [];
-    assembly.wbsItemsByCode = {};
-    component.assemblies = [];
+  describe('ngOnDestroy', () => {
+    it('should call clearDeletedAssembly when destroyed', () => {
+      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined) as any);
+      spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined) as any);
+      const deletedAssemblyId = spyOnProperty(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
+      deletedAssemblyId.and.returnValue(of('102') as any);
+      component.ngOnInit();
 
-    component.assemblies.push(assembly.toDto());
-    spyOn(assembliesFacadeStub, 'deleteAssembly');
-    component.moreClicked(MoreKeys.Delete, assembly.id);
-    expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
-    expect(component.deleteAssemblyhasDetails).toBe(false);
+      spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
+      component.ngOnDestroy();
+      expect(assembliesFacadeStub.clearDeletedAssembly).toHaveBeenCalled();
+    });
   });
 
-  it('should delete assembly if it has no details associated', () => {
-    const assembly = new Assembly();
-    assembly.id = '2';
-    assembly.description = 'sample assembly';
-    assembly.wbsItemsByCode = {};
+  describe('moreClicked', () => {
+    it('should delete assembly directly if it has no details associated', () => {
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.description = 'sample';
+      assembly.members = [];
+      assembly.variables = [];
+      assembly.wbsItemsByCode = {};
+      component.assemblies = [];
 
-    const member = new AssemblyMember();
-    member.description = 'sample assembly member';
-    const variable = new Variable();
-    variable.name = 'sample variable';
-    assembly.members = [];
-    assembly.variables = [];
-    assembly.members.push(member);
-    assembly.variables.push(variable);
+      component.assemblies.push(assembly.toDto());
+      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      component.moreClicked(MoreKeys.Delete, assembly.id);
+      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
+      expect(component.deleteAssemblyhasDetails).toBe(false);
+    });
 
-    component.assemblies = [];
-    component.assemblies.push(assembly.toDto());
-    component.moreClicked(MoreKeys.Delete, assembly.id);
-    expect(component.deleteAssemblyhasDetails).toBe(true);
+    it('should delete assembly if it has no details associated', () => {
+      const assembly = new Assembly();
+      assembly.id = '2';
+      assembly.description = 'sample assembly';
+      assembly.wbsItemsByCode = {};
+
+      const member = new AssemblyMember();
+      member.description = 'sample assembly member';
+      const variable = new Variable();
+      variable.name = 'sample variable';
+      assembly.members = [];
+      assembly.variables = [];
+      assembly.members.push(member);
+      assembly.variables.push(variable);
+
+      component.assemblies = [];
+      component.assemblies.push(assembly.toDto());
+      component.moreClicked(MoreKeys.Delete, assembly.id);
+      expect(component.deleteAssemblyhasDetails).toBe(true);
+    });
+
+    it('no other option should perform delete If more key selected as delete in more button', () => {
+      component.moreClicked(MoreKeys.Edit, undefined);
+
+      // Else part for showAssemblyDeleteConfirmModal
+      component.assemblyDeleteConfirmModal = undefined;
+      component.showAssemblyDeleteConfirmModal();
+      expect(component.idRemoving).toBe(undefined);
+    });
+
+    it('should edit assembly', () => {
+      const library = new LibraryDataVM();
+      component.library = library;
+      const assemblies: AssemblyDto[] = [];
+      const assembly = new AssemblyDto();
+      assembly.id = '1';
+      assembly.description = "test";
+      assembly.code = '2';
+      assembly.note = 'test';
+      assemblies.push(assembly);
+      component.assemblies = assemblies;
+
+      component.moreClicked(MoreKeys.Duplicate, assembly.id);
+      expect(component.assemblies.length).toBeGreaterThan(0);
+
+      assembly.description = "Copy of test";
+      component.moreClicked(MoreKeys.Duplicate, assembly.id);
+      expect(component.assemblies.length).toBeGreaterThan(0);
+
+      assembly.description = "Copy 1 of test";
+      component.moreClicked(MoreKeys.Duplicate, assembly.id);
+      expect(component.assemblies.length).toBeGreaterThan(0);
+    });
   });
 
-  it('no other option should perform delete If more key selected as delete in more button', () => {
-    component.moreClicked(MoreKeys.Edit, undefined);
+  describe('assemblyDeleteConfirmOk', () => {
+    it('should delete assembly when user confirm OK to delete', () => {
+      component.idRemoving = '1';
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.description = 'sample';
+      assembly.wbsItemsByCode = {};
+      assembly.members = [];
+      assembly.variables = [];
+      component.assemblies = [];
 
-    // Else part for showAssemblyDeleteConfirmModal
-    component.assemblyDeleteConfirmModal = undefined;
-    component.showAssemblyDeleteConfirmModal();
-    expect(component.idRemoving).toBe(undefined);
+      component.assemblies.push(assembly.toDto());
+      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      component.assemblyDeleteConfirmOk();
+      expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
+    });
   });
 
-  it('should delete assembly when user confirm OK to delete', () => {
-    component.idRemoving = '1';
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.description = 'sample';
-    assembly.wbsItemsByCode = {};
-    assembly.members = [];
-    assembly.variables = [];
-    component.assemblies = [];
-
-    component.assemblies.push(assembly.toDto());
-    spyOn(assembliesFacadeStub, 'deleteAssembly');
-    component.assemblyDeleteConfirmOk();
-    expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalled();
+  describe('assemblyDeleteConfirmCancel', () => {
+    it('should abort delete assembly operation when user confirm cancel to delete', () => {
+      component.idRemoving = '1';
+      component.assemblyDeleteConfirmCancel();
+      expect(component.idRemoving).toBe(undefined);
+    });
   });
 
-  it('should abort delete assembly operation when user confirm cancel to delete', () => {
-    component.idRemoving = '1';
-    component.assemblyDeleteConfirmCancel();
-    expect(component.idRemoving).toBe(undefined);
+  describe('navigateToAssembly', () => {
+    it('navigateToAssembly', () => { // COVERAGE_ONLY
+      const library = new LibraryDataVM();
+      component.library = library;
+      component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("1")];
+
+      const assemblies: AssemblyDto[] = [];
+      const assembly = new AssemblyDto();
+      assembly.id = '1';
+      assembly.code = '2';
+      assembly.note = 'test';
+      assemblies.push(assembly);
+      component.assemblies = assemblies;
+      component.navigateToAssembly('1');
+      expect(component.assemblies).toBeDefined();
+    });
   });
 
-  it('else part with ngOnInit', () => {
-    component.costLibraryId = '12';
-    const assembly = new AssemblyDto();
-    assembly.libraryId = '12';
-    const assemblies = [assembly];
+  describe('initializeEmptyState', () => {
+    it('should initializeEmptyState', () => {
+      const assemblyDto = new AssemblyDto();
+      component.isLoading = true;
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("loadingProgressText");
 
-    spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies) as any);
-    component.ngOnInit();
-    expect(component.assemblies.length).toBeGreaterThan(0);
-    expect(component.columnHeadersLogic.rows.length).toBeGreaterThan(0);
+      component.isLoading = false;
 
-    component.resortedRows('');
-    expect(component.assemblies.length).toBeGreaterThan(0);
+      component.assemblyRows = [];
+      component.assemblies = [];
+      component.showingSearchResults = false;
+      component.selectedWbsItem = undefined;
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("costLibrary.assembliesContainer.emptyStateNoRowsTitle");
 
-    component.showSnackbar('', SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+      component.assemblies = [ assemblyDto ];
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesSelected");
 
-    component.onKeyPress({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      component.selectedWbsItem = new WbsItem();
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies");
 
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'stopPropagation');
-    component.onKeyPress(event);
-    expect(event.stopPropagation).toHaveBeenCalled();
+      component.showingSearchResults = true;
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesMatchSearch");
 
-    //TODO: fix it
-    // spyOnProperty(TestBed.inject(AssembliesFacade), 'error$').and.returnValue(throwError('error'));
-    // component.ngOnInit();
-    // expect(component.showSnackbar).toBeTruthy();
-
-    // spyOnProperty(TestBed.inject(AssembliesFacade), 'deleteAssemblyError$').and.returnValue(throwError('error'));
-    // component.ngOnInit();
-    // expect(component.showSnackbar).toBeTruthy();
+      const assembly = new Assembly()
+      assembly.loadFromDto(assemblyDto, [], []);
+      component.assemblyRows = [ assembly];
+      component.initializeEmptyState();
+      expect(component.emptyStateData.title).toBe("");
+    });
   });
 
-  it('navigateToAssembly', () => {
-    const library = new LibraryDataVM();
-    component.library = library;
-    component.library.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("1")];
+  describe('formatListLabels', () => {
+    it('should formatListLabels', () => {
+      const assemblyDto = new AssemblyDto();
+      component.assemblies = [ ];
+      component.assemblyRows = [ ];
 
-    const assemblies: AssemblyDto[] = [];
-    const assembly = new AssemblyDto();
-    assembly.id = '1';
-    assembly.code = '2';
-    assembly.note = 'test';
-    assemblies.push(assembly);
-    component.assemblies = assemblies;
-    component.navigateToAssembly('1');
-    expect(component.assemblies).toBeDefined();
+      component.formatListLabels();
+      expect(component.assemblyListResultsLabel ).toBe("");
+      expect(component.wbsListResultsLabel ).toBe("");
+
+      component.assemblies = [ assemblyDto ];
+      const assembly = new Assembly();
+      assembly.loadFromDto(assemblyDto, [], []);
+      component.assemblyRows = [ assembly ];
+      component.formatListLabels();
+      expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountAllOfLabel");
+
+      component.assemblies = [ assemblyDto];
+      component.assemblyRows = [];
+      component.formatListLabels();
+      expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountOfLabel");
+
+
+      component.showingSearchResults = true;
+      component.formatListLabels();
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.wbsListResultsLabel).toBe(component.searchResultsLabel);
+
+      component.showingSearchResults = false;
+      const wbsItem = new WbsItem();
+      wbsItem.code = "123";
+      component.formatListLabels(wbsItem);
+      expect(component.assemblyListResultsLabel ).toBe("123");
+      expect(component.wbsListResultsLabel).toBe("");
+
+    });
   });
 
-  it('should edit assembly', () => {
-    const library = new LibraryDataVM();
-    component.library = library;
-    const assemblies: AssemblyDto[] = [];
-    const assembly = new AssemblyDto();
-    assembly.id = '1';
-    assembly.description = "test";
-    assembly.code = '2';
-    assembly.note = 'test';
-    assemblies.push(assembly);
-    component.assemblies = assemblies;
+  describe('setSearchState', () => {
+    it('should setSearchState', () => {
+      const searchState = new SearchState();
+      const assembly = new AssemblyDto();
+      const assembly2 = new AssemblyDto();
+      assembly.description = "Description";
+      assembly2.description = "Descrip";
 
-    component.moreClicked(MoreKeys.Duplicate, assembly.id);
-    expect(component.assemblies.length).toBeGreaterThan(0);
+      component.isLoading = false;
+      component.assemblies = [ assembly, assembly2 ];
+      component.assemblyRows = [ ];
 
-    assembly.description = "Copy of test";
-    component.moreClicked(MoreKeys.Duplicate, assembly.id);
-    expect(component.assemblies.length).toBeGreaterThan(0);
+      searchState.searchInputText = "descrip";
+      component.setSearchState(searchState);
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyRows.length).toBe(2);
 
-    assembly.description = "Copy 1 of test";
-    component.moreClicked(MoreKeys.Duplicate, assembly.id);
-    expect(component.assemblies.length).toBeGreaterThan(0);
+      searchState.searchInputText = "descrip";
+      searchState.matchWholeWord = true;
+      component.setSearchState(searchState);
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyRows.length).toBe(1);
+
+      searchState.searchInputText = "descrip";
+      searchState.matchWholeWord = true;
+      component.setSearchState(searchState);
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyRows.length).toBe(1);
+
+      searchState.searchInputText = "descrip";
+      searchState.matchWholeWord = true;
+      searchState.matchCase = true;
+      component.setSearchState(searchState);
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyRows.length).toBe(0);
+
+      searchState.searchInputText = "";
+      component.setSearchState(searchState);
+      expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
+      expect(component.assemblyRows.length).toBe(2);
+
+    });
   });
 
-  it('current assembly need to be updated with created assembly', () => {
-    const assembly = new AssemblyDto();
-    assembly.id = '1';
-    assembly.description = "test";
-    assembly.code = '2';
-    assembly.note = 'test';
+  describe('checkForHasDetails', () => {
+    it('should checkForHasDetails', () => {
+      const assembly = new AssemblyDto();
 
-    spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(assembly));
-    const fixture = TestBed.createComponent(AssembliesContainerComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      assembly.members = [];
+      assembly.variables = [];
 
-    expect(component.assembly).toEqual(assembly);
+      component.assemblies = [ assembly ];
+      assembly.id = "1";
+
+      component.deleteAssemblyhasDetails = true;
+      component.checkForHasDetails("1");
+      expect(component.deleteAssemblyhasDetails).toBe(false);
+    });
   });
 
-  it('should initializeEmptyState', () => {
-    const assemblyDto = new AssemblyDto();
-    component.isLoading = true;
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("loadingProgressText");
-
-    component.isLoading = false;
-
-    component.assemblyRows = [];
-    component.assemblies = [];
-    component.showingSearchResults = false;
-    component.selectedWbsItem = undefined;
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("costLibrary.assembliesContainer.emptyStateNoRowsTitle");
-
-    component.assemblies = [ assemblyDto ];
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesSelected");
-
-    component.selectedWbsItem = new WbsItem();
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoAssemblies");
-
-    component.showingSearchResults = true;
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noAssembliesMatchSearch");
-
-    const assembly = new Assembly()
-    assembly.loadFromDto(assemblyDto, [], []);
-    component.assemblyRows = [ assembly];
-    component.initializeEmptyState();
-    expect(component.emptyStateData.title).toBe("");
+  describe('onBrowseByWbsChanged', () => {
+    it('should onBrowseByWbsChanged', () => {
+      const spy = spyOn(component, 'browseByWbsChanged');
+      component.onBrowseByWbsChanged("1");
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should formatListLabels', () => {
-    const assemblyDto = new AssemblyDto();    
-    component.assemblies  = [ ];
-    component.assemblyRows = [ ];
-
-    component.formatListLabels();
-    expect(component.assemblyListResultsLabel ).toBe("");
-    expect(component.wbsListResultsLabel  ).toBe("");
-
-    component.assemblies  = [ assemblyDto ];
-    const assembly = new Assembly();
-    assembly.loadFromDto(assemblyDto, [], []);
-    component.assemblyRows = [ assembly ];
-    component.formatListLabels();
-    expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountAllOfLabel");
-
-    component.assemblies  = [ assemblyDto];
-    component.assemblyRows = [];
-    component.formatListLabels();
-    expect(component.assemblyListCountLabel ).toBe("itemsOrAssembliesBrowser.assemblyCountOfLabel");
-
-
-    component.showingSearchResults  = true;
-    component.formatListLabels();
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.wbsListResultsLabel).toBe(component.searchResultsLabel);
-
-    component.showingSearchResults  = false;
-    const wbsItem = new WbsItem();
-    wbsItem.code = "123";
-    component.formatListLabels(wbsItem);
-    expect(component.assemblyListResultsLabel ).toBe("123");
-    expect(component.wbsListResultsLabel).toBe("");
-
+  describe('onBrowserWbsItemClicked', () => {
+    it('should onBrowserWbsItemClicked', () => {
+      const selectedWbsItem = new BrowserListWbsItem();
+      const spy = spyOn(component, 'setSelectedWbsItem');
+      component.onBrowserWbsItemClicked(selectedWbsItem);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should setSearchState', () => {
-    const searchState = new SearchState();
-    const assembly = new AssemblyDto();
-    const assembly2 = new AssemblyDto();
-    assembly.description = "Description";
-    assembly2.description = "Descrip";
+  describe('setSelectedWbsItem', () => {
+    it('should selectWbsItem', () => {
+      const assembly = new AssemblyDto();
 
-    component.isLoading = false;
-    component.assemblies  = [ assembly, assembly2 ];
-    component.assemblyRows = [  ];
+      assembly.members = [];
+      assembly.variables = [];
 
-    searchState.searchInputText = "descrip";
-    component.setSearchState(searchState);
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(2);
+      component.assemblies = [ assembly ];
+      assembly.id = "1";
 
-    searchState.searchInputText = "descrip";
-    searchState.matchWholeWord = true;
-    component.setSearchState(searchState);
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(1);
+      let selectedWbsItem = new BrowserListWbsItem();
+      selectedWbsItem.id = "1";
+      selectedWbsItem.code = "code1";
 
-    searchState.searchInputText = "descrip";
-    searchState.matchWholeWord = true;
-    component.setSearchState(searchState);
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(1);    
+      component.setSelectedWbsItem(selectedWbsItem);
+      expect(component.selectedWbsItem.id).toBe("1");
+      expect(component.assemblyRows.length).toBe(0);
 
-    searchState.searchInputText = "descrip";
-    searchState.matchWholeWord = true;
-    searchState.matchCase = true;
-    component.setSearchState(searchState);
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(0);        
-
-    searchState.searchInputText = "";
-    component.setSearchState(searchState);
-    expect(component.assemblyListResultsLabel ).toBe(component.searchResultsLabel);
-    expect(component.assemblyRows.length).toBe(2);   
-
+      component.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
+      assembly.workBreakDownIds = {};
+      const last = component.browseByWbsHierarchy.wbsTypes.last();
+      selectedWbsItem.wbsItemDto = last.wbsItems[0].wbsItemDto;
+      assembly.workBreakDownIds[last.code] = selectedWbsItem.id;
+      component.setSelectedWbsItem(selectedWbsItem);
+      expect(component.assemblyRows.length).toBe(1);
+    });
   });
 
+  describe('initializeFromWbsHierarchies', () => {
+    it('should initializeFromWbsHierarchies', () => {
+      let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-  it('should checkForHasDetails', () => {
-    const assembly = new AssemblyDto();
+      component.initializeFromWbsHierarchies(wbsHierarchies);
+      expect(component.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
+      expect(component.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
+      expect(component.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
+    });
+  });
 
-    assembly.members = [];
-    assembly.variables = [];
+  describe('browseByWbsChanged', () => {
+    xit('should browseByWbsChanged', () => {
+      const assembly = new AssemblyDto();
 
-    component.assemblies  = [ assembly ];
-    assembly.id = "1";
+      assembly.members = [];
+      assembly.variables = [];
 
-    component.deleteAssemblyhasDetails = true;
-    component.checkForHasDetails("1");
-    expect(component.deleteAssemblyhasDetails).toBe(false);
-   });
+      component.assemblies = [ assembly ];
+      assembly.id = "1";
 
-   it('should onBrowseByWbsChanged', () => {
-    const spy = spyOn(component, 'browseByWbsChanged');
-    component.onBrowseByWbsChanged("1");
-    expect(spy).toHaveBeenCalled();
-   });
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-   it('should onBrowserWbsItemClicked', () => {
-    const selectedWbsItem = new BrowserListWbsItem();
-    const spy = spyOn(component, 'setSelectedWbsItem');
-    component.onBrowserWbsItemClicked(selectedWbsItem);
-    expect(spy).toHaveBeenCalled();
-   });
+      component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
+      component.browseByWbsHierarchyId = "";
+      component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
+      expect(component.isBrowseByWbsNone).toBe(false);
 
-   it('should selectWbsItem', () => {
-    const assembly = new AssemblyDto();
+      component.browseByWbsHierarchyId = "";
+      component.browseByWbsChanged(component.wbsHierarchiesAndNone[1].id);
+      expect(component.isBrowseByWbsNone).toBe(true);
 
-    assembly.members = [];
-    assembly.variables = [];
+      component.browseByWbsHierarchyId = "";
+      component.selectedWbsItemId = component.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id;
+      component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
+    });
+  });
 
-    component.assemblies  = [ assembly ];
-    assembly.id = "1";
+  describe('set_wbsHierarchies', () => {
+    it('should set_wbsHierarchies', () => {
+      const assembly = new AssemblyDto();
+      const spy = spyOn(component, 'browseByWbsChanged');
 
-    let selectedWbsItem = new BrowserListWbsItem();
-    selectedWbsItem.id = "1";
-    selectedWbsItem.code = "code1";
+      assembly.members = [];
+      assembly.variables = [];
 
-    component.setSelectedWbsItem(selectedWbsItem);
-    expect(component.selectedWbsItem.id).toBe("1");
-    expect(component.assemblyRows.length).toBe(0);
+      component.assemblies = [ assembly ];
+      assembly.id = "1";
 
-    component.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
-    assembly.workBreakDownIds = {};
-    const last = component.browseByWbsHierarchy.wbsTypes.last();
-    selectedWbsItem.wbsItemDto = last.wbsItems[0].wbsItemDto;
-    assembly.workBreakDownIds[last.code] = selectedWbsItem.id;
-    component.setSelectedWbsItem(selectedWbsItem);
-    expect(component.assemblyRows.length).toBe(1);
-  });   
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
 
-  it('should initializeFromWbsHierarchies', () => {
-    let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
+      component.browseByWbsHierarchyId = undefined;
+      component.set_wbsHierarchies = component.wbsHierarchies;
+      expect(spy).not.toHaveBeenCalled();
 
-    component.initializeFromWbsHierarchies(wbsHierarchies);
-    expect(component.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
-    expect(component.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
-    expect(component.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
-  });    
+      component.browseByWbsHierarchyId = "aaa"
+      component.set_wbsHierarchies = component.wbsHierarchies;
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 
-  xit('should browseByWbsChanged', () => {
-    const assembly = new AssemblyDto();
+  describe('set_browseByWbsHierarchyId', () => {
+    it('should set_browseByWbsHierarchyId', () => {
+      component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      component.browseByWbsHierarchyId = undefined;
+      component.set_browseByWbsHierarchyId = "1";
+      expect(component.browseByWbsHierarchyId).toBe("1");
+    });
+  });
 
-    assembly.members = [];
-    assembly.variables = [];
+  describe('setSelectedWbsItemById', () => {
+    it('should setSelectedWbsItemById', () => {
+      component.setSelectedWbsItemById("1");
+      expect(component.selectedWbsItemId).toBe("1");
+    });
+  });
 
-    component.assemblies  = [ assembly ];
-    assembly.id = "1";
+  describe('cloneAssembly', () => {
+    it('should cloneAssembly', () => {
+      let dto = new AssemblyDto();
+      dto.id = "1";
+      dto.members = [new AssemblyMemberDto()];
+      dto.variables = [new Variable()];
 
-    component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+      let cloned = component.cloneAssembly(dto);
+      expect(cloned.originalId).toBe("1");
 
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
-    component.browseByWbsHierarchyId = "";
-    component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
-    expect(component.isBrowseByWbsNone).toBe(false);
-    
-    component.browseByWbsHierarchyId = "";
-    component.browseByWbsChanged(component.wbsHierarchiesAndNone[1].id);
-    expect(component.isBrowseByWbsNone).toBe(true);
-
-    component.browseByWbsHierarchyId = "";
-    component.selectedWbsItemId = component.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id; 
-    component.browseByWbsChanged(component.wbsHierarchiesAndNone[0].id);
-  });  
-
-  it('should set_wbsHierarchies', () => {
-    const assembly = new AssemblyDto();
-    const spy = spyOn(component, 'browseByWbsChanged');
-
-    assembly.members = [];
-    assembly.variables = [];
-
-    component.assemblies  = [ assembly ];
-    assembly.id = "1";
-
-    component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
-
-    component.wbsHierarchiesAndNone = [component.wbsHierarchies[0], component.wbsItemsBrowser.createNoneWbsHierarchy()];
-    component.browseByWbsHierarchyId = undefined;
-    component.set_wbsHierarchies = component.wbsHierarchies;
-    expect(spy).not.toHaveBeenCalled();
-    
-    component.browseByWbsHierarchyId = "aaa"
-    component.set_wbsHierarchies = component.wbsHierarchies;
-    expect(spy).toHaveBeenCalled();
-  });  
-
-  it('should set_browseByWbsHierarchyId', () => {
-    component.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
-    component.browseByWbsHierarchyId = undefined;
-    component.set_browseByWbsHierarchyId = "1";
-    expect(component.browseByWbsHierarchyId).toBe("1");
-  }); 
-
-
-  it('should setSelectedWbsItemById', () => {
-    component.setSelectedWbsItemById("1");
-    expect(component.selectedWbsItemId).toBe("1");
-  }); 
-
-  it('should cloneAssembly', () => {
-    let dto = new AssemblyDto();
-    dto.id = "1";
-    dto.members = [new AssemblyMemberDto()];
-    dto.variables = [new Variable()];
-
-    let cloned = component.cloneAssembly(dto);
-    expect(cloned.originalId).toBe("1");
-    
-    expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
-    expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
+      expect(Object.keys(dto.members).length).toBe(Object.keys(cloned.members).length);
+      expect(Object.keys(dto.variables).length).toBe(Object.keys(cloned.variables).length);
+    });
   });
 
 });

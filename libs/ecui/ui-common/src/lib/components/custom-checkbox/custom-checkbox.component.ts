@@ -5,110 +5,114 @@ import { NgStyle } from "@angular/common";
 // Custom checkbox that works with Edge, which can't render heavy check mark (U+2714)
 // Its hover and focus states should be like those of icon button
 @Component({
-    selector: "custom-checkbox",
-    inputs: ["id", "value", "checked", "disabled"],
-    outputs: ["onCheckbox"],
-    templateUrl: "./custom-checkbox.component.html",
-    styleUrls: [
-        "./custom-checkbox.component.scss"
-    ],
-    imports: [NgStyle]
+  selector: "custom-checkbox",
+  inputs: ["id", "value", "checked", "disabled"],
+  outputs: ["onCheckbox"],
+  templateUrl: "./custom-checkbox.component.html",
+  styleUrls: [
+    "./custom-checkbox.component.scss"
+  ],
+  imports: [NgStyle]
 })
 export class CustomCheckBoxComponent {
-    @Input() dataTestField = "";
-    @Input() noFocus = false;
-    @Input() paddingLeft = '35';
-    @Input() marginLeft: string;
-    @Output() onFocusEvent = new EventEmitter<void>();
+  @Input() dataTestField = "";
+  @Input() noFocus = false;
+  @Input() paddingLeft = '35';
+  @Input() marginLeft: string;
+  @Output() onFocusEvent = new EventEmitter<void>();
 
-    id: string;
-    value: any;
-    // See this and other for indeterminate
-    // https://css-tricks.com/indeterminate-checkboxes/
-    checked = false;
-    disabled = false;
-    onCheckbox = new EventEmitter<any>();
+  id: string;
+  value: any;
+  // See this and other for indeterminate
+  // https://css-tricks.com/indeterminate-checkboxes/
+  checked = false;
+  disabled = false;
+  onCheckbox = new EventEmitter<any>();
 
-    // States; public for tests
-    hovering = false;
-    focusing = false;
-    // Also for space/enter keydown
-    clicking = false;
+  // States; public for tests
+  hovering = false;
+  focusing = false;
+  // Also for space/enter keydown
+  clicking = false;
 
-    // And their colors/opacities
-    readonly focusingColor = "#177DB6";
-    readonly hoveringColor = "#E2E2E7";
-    readonly focusingOpacity = 0.15;
-    readonly hoveringOpacity = 0.5;
+  // And their colors/opacities
+  readonly focusingColor = "#177DB6";
+  readonly hoveringColor = "#E2E2E7";
+  readonly focusingOpacity = 0.15;
+  readonly hoveringOpacity = 0.5;
 
-    get showHighlight() {
-        return !this.disabled && (this.hovering || this.focusing);
+  get showHighlight() {
+    return !this.disabled && (this.hovering || this.focusing);
+  }
+
+  // Prefer clicking to hover to focus
+  get highlightColor() {
+    return this.hovering ? this.hoveringColor : this.focusingColor;
+  }
+
+  get highlightOpacity() {
+    return this.hovering ? this.hoveringOpacity : this.focusingOpacity;
+  }
+
+  onMouseEnter() {
+    if (!this.disabled) {
+      this.hovering = true;
     }
+  }
 
-    // Prefer clicking to hover to focus
-    get highlightColor() {
-        return this.hovering ? this.hoveringColor : this.focusingColor;
+  onMouseLeave() {
+    if (!this.disabled) {
+      this.hovering = false;
     }
+  }
 
-    get highlightOpacity() {
-        return this.hovering ? this.hoveringOpacity : this.focusingOpacity;
-    }
+  onFocus() {
+    this.focusing = true;
+    this.onFocusEvent.next();
+  }
 
-    onMouseEnter() {
-        if (!this.disabled)
-            this.hovering = true;
-    }
+  onFocusOut() {
+    this.focusing = false;
+  }
 
-    onMouseLeave() {
-        if (!this.disabled)
-            this.hovering = false;
+  onMouseDown(cb: HTMLInputElement) {
+    if (!this.disabled) {
+      this.clicking = true;
+      this.checkboxClicked();
+      // Set focus to cb since FF/Edge don't do it
+      if (cb) {
+        cb.focus();
+      }
     }
+  }
 
-    onFocus() {
-        this.focusing = true;
-        this.onFocusEvent.next();
+  onMouseUp() {
+    if (!this.disabled) {
+      this.clicking = false;
     }
+  }
 
-    onFocusOut() {
-        this.focusing = false;
+  onKeyDown(event: KeyboardEvent) {
+    if (!this.disabled && (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
+      this.clicking = true;
     }
+  }
 
-    onMouseDown(cb: HTMLInputElement) {
-        if (!this.disabled) {
-            this.clicking = true;
-            this.checkboxClicked();
-            // Set focus to cb since FF/Edge don't do it
-            if (cb) {
-                cb.focus();
-            }
-        }
+  onKeyUp(event: KeyboardEvent) {
+    if (!this.disabled && (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
+      this.clicking = false;
+      //console.log(`ccb(${this.id}).onClick: checked=${this.checked}, cb.checked=${cb.checked}`)
+      this.checkboxClicked();
     }
+  }
 
-    onMouseUp() {
-        if (!this.disabled)
-            this.clicking = false;
-    }
+  private checkboxClicked() {
+    this.checked = !this.checked;
+    //console.log(`checkboxClicked: ${this.checked}`)
+    this.onCheckbox.next(event);
+  }
 
-    onKeyDown(event: KeyboardEvent) {
-        if (!this.disabled && (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space))
-            this.clicking = true;
-    }
-
-    onKeyUp(event: KeyboardEvent) {
-        if (!this.disabled && (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space)) {
-            this.clicking = false;
-            //console.log(`ccb(${this.id}).onClick: checked=${this.checked}, cb.checked=${cb.checked}`)
-            this.checkboxClicked();
-        }
-    }
-
-    private checkboxClicked() {
-        this.checked = !this.checked;
-        //console.log(`checkboxClicked: ${this.checked}`)
-        this.onCheckbox.next(event);
-    }
-
-    click() {
-        this.checkboxClicked();
-    }
+  click() {
+    this.checkboxClicked();
+  }
 }

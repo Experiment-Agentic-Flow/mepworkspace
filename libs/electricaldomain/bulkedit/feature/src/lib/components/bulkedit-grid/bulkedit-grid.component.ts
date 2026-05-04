@@ -5,16 +5,15 @@ import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from 
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
-  EditCanceledEvent,
   EditingStartEvent,
   EditorPreparingEvent,
   FocusedCellChangedEvent,
   OptionChangedEvent,
-  RowUpdatedEvent,
   RowUpdatingEvent,
   RowClickEvent,
   SavedEvent,
-  SelectionChangedEvent  
+  SelectionChangedEvent,
+  CellClickEvent,
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 
@@ -196,6 +195,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
   onRowClick = output<RowClickEvent>();
+  onCellClick = output<CellClickEvent>();
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
@@ -271,6 +271,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onRowClick.emit(event);
   }
 
+  handleCellClick(event: CellClickEvent): void {
+    this.gridOptions()?.onCellClick?.(event);
+    this.onCellClick.emit(event);
+  }
+
   handleSelectionChanged(event: SelectionChangedEvent): void {
     this.selectedRowKeys.set(event.selectedRowKeys as (string | number)[]);
     this.gridOptions()?.onSelectionChanged?.(event);
@@ -278,21 +283,21 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
-  handleContentReady(event: ContentReadyEvent): void {
-    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-    if (gridElement) this.filterBtnDir?.sync(gridElement);
-    this.gridOptions()?.onContentReady?.(event);
-    this.onContentReady.emit(event);
-  }
+ handleContentReady(event: ContentReadyEvent): void {
+  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+  this.gridOptions()?.onContentReady?.(event);
+  this.onContentReady.emit(event);
+}
 
-  handleOptionChanged(event: OptionChangedEvent): void {
-    if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
-      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-      if (gridElement) this.filterBtnDir?.sync(gridElement);
-    }
-    this.gridOptions()?.onOptionChanged?.(event);
-    this.onOptionChanged.emit(event);
+handleOptionChanged(event: OptionChangedEvent): void {
+  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+    if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
   }
+  this.gridOptions()?.onOptionChanged?.(event);
+  this.onOptionChanged.emit(event);
+}
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);

@@ -6,7 +6,7 @@ import {
   ProjectPriority,
   ProjectStatus,
 } from '@hcworkspace/fabui-design/projects/models';
-import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
+import { FABUI_DESIGN_CORSA_API_URI, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { map, Observable } from 'rxjs';
 
 interface ProjectsSearchResponseDto {
@@ -27,15 +27,8 @@ export class ProjectsService {
   getProjects(
     page: number = 1,
     pageSize: number = 100
-  ): Observable<{ projects: Project[]; totalCount: number; stats: ProjectAggregateStats }> {
+  ): Observable<SearchResponse<Project, ProjectAggregateStats>> {
     const searchParams = {
-      // Optional params:
-      // status: undefined,
-      // priority: undefined,
-      // projectType: undefined,
-      // materialType: undefined,
-      // location: undefined,
-      // searchTerm: undefined,
       pagination: {
         page: page,
         pageSize: pageSize,
@@ -45,15 +38,21 @@ export class ProjectsService {
     };
     return this.httpClient.post<ProjectsSearchResponseDto>(`${this.corsaApiUri}/project/search`, searchParams).pipe(
       map((result) => {
-        const pagination = result.pagination;
+        const totalCount = result.pagination.totalCount;
+        const totalPages = pageSize > 0 ? Math.ceil(totalCount / pageSize) : 0;
+        const pageIndex = Math.max(0, page - 1);
         return {
-          projects: result.projects,
-          totalCount: pagination.totalCount,
-          stats: result.stats || {
-            totalActiveProjects: 0,
-            totalAvgCompletion: 0,
+          data: result.projects,
+          pagination: {
+            pageIndex,
+            pageSize,
+            totalItems: totalCount,
+            totalPages,
+            hasPrevious: pageIndex > 0,
+            hasNext: pageIndex < totalPages - 1,
           },
-        };
+          meta: result.stats || { totalActiveProjects: 0, totalAvgCompletion: 0 },
+        } as SearchResponse<Project, ProjectAggregateStats>;
       })
     );
   }
@@ -61,6 +60,11 @@ export class ProjectsService {
   createProject(projectData: Partial<Project>): Observable<Project> {
     const validProject = this.validateProjectData({ ...projectData });
     return this.httpClient.post<Project>(`${this.corsaApiUri}/project`, validProject);
+  }
+
+  updateProject(id: string, projectData: Partial<Project>): Observable<Project> {
+    const validProject = this.validateProjectData({ ...projectData });
+    return this.httpClient.patch<Project>(`${this.corsaApiUri}/project/${id}`, validProject);
   }
 
   deleteProject(project: Project): Observable<Project> {

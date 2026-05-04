@@ -33,20 +33,20 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSid
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
-  @Input() crews: LabEqCrewDto[] = [];  
+  @Input() crews: LabEqCrewDto[] = [];
 
   @Input() labEqType: LabEqType;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
   @Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
   @Input() isCrew = false;
-  
+
   @Input('breadcrumbItems') set setBreadcrumbItems(breadcrumbItems: BreadcrumbItem[]) {
     if (breadcrumbItems) {
       this.breadcrumbItems = breadcrumbItems;
     }
   }
-  
+
   @Output() updateCrewFleet = new EventEmitter<LabEqCrewDto>();
   @Output() selectedRateTable = new EventEmitter<string>();
   @Output() codeUpdated = new EventEmitter<string>();
@@ -56,15 +56,15 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   public selectedRow: LabEqCrewMemberRow | undefined;
   public tradeOrPieceCheckboxes: TradePieceListCheckBox[] = [];
   public tradesList: TradePieceListCheckBox[] = [];
-  
+
   public columnInfos: SimpleColumnInfo[] = [];
 
   unsubscribe = new Subject<void>();
   featureRateTablesAndCrews = false;
   validateInputField: TableValidateInputField;
   private focusHelper = new FocusHelper();
-  private translationLanguageChanged: TranslationLanguageChanged;  
-  
+  private translationLanguageChanged: TranslationLanguageChanged;
+
 
   translocoKeyPrefix: string;
   membersLabel: string;
@@ -80,7 +80,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   crewCodeLogic: TextInputLogic = new TextInputLogic();
   rateTableLogic: TextInputLogic = new TextInputLogic();
   baseRateTableLogic: TextInputLogic = new TextInputLogic();
-  rateTableSearchProvider = new NameSearchProvider();  
+  rateTableSearchProvider = new NameSearchProvider();
   baseRateSearchProvider = new NameSearchProvider();
   rateTableEscapeKeyReverts = true;
   baseRateEscapeKeyReverts = true;
@@ -96,22 +96,26 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   initialSortFieldName = "";
 
   public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
-  
+
   statusbarEntries: ViewColumnInfo[] = [
-    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "V4:Z+", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo, 
-    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "."  + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo
-];  
+    {label: "Total Crew Members", fieldName: this.prefixCrewMembers + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewMembers"), format: "V4:Z+", dataType: DataType.Number} as ViewColumnInfo,
+    {label: "Total Composite Rate", fieldName: this.prefixCompositeRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCompositeRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo,
+    {label: "Total Crew Rate", fieldName: this.prefixCrewRate + "." + FieldPath.nameof<LabEqCrewMemberRow>("totalCrewRate"), format: "C2:Z+", dataType: DataType.Number} as ViewColumnInfo
+  ];
   // this is just temporary
-  get crewOrFleetCodeAndName(): string { return this.crewOrFleet ? (this.crewOrFleet.code + " " + this.crewOrFleet.name) : "";}
-  
+  get crewOrFleetCodeAndName(): string {
+    return this.crewOrFleet ? (this.crewOrFleet.code + " " + this.crewOrFleet.name) : "";
+  }
+
   constructor(
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {
 
     this.validateInputField = new TableValidateInputField();
-    this.validateInputField.testChangedValue = (item: LabEqCrewMemberRow, fieldName: string, newValue: any) => { return this.validateFieldChange(item, fieldName, newValue); };
+    this.validateInputField.testChangedValue = (item: LabEqCrewMemberRow, fieldName: string, newValue: any) => {
+      return this.validateFieldChange(item, fieldName, newValue);
+    };
 
     this.columnInfos = [];
 
@@ -131,28 +135,28 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
             case this.prefixCrewMembers: {
               let totalCrewMembers = this.getTotalCrewMembers();
               //if(totalCrewMembers) {
-                text = FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);                
+              text = FormatParse.getFormattedValueText(totalCrewMembers, columnInfo.format);
               //}
               break;
             }
 
             case this.prefixCrewRate: {
-              if(this.memberRows.length > 0) {
+              if (this.memberRows.length > 0) {
                 let totalCrewRate = this.getTotalCrewRate();
                 //if(totalCrewRate) {
-                  text = FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
+                text = FormatParse.getFormattedValueText(totalCrewRate, columnInfo.format);
                 //}
               }
               break;
             }
 
             case this.prefixCompositeRate: {
-              if(this.memberRows.length > 0) {
+              if (this.memberRows.length > 0) {
                 let totalCrewMembers = this.getTotalCrewMembers();
                 let totalCrewRate = this.getTotalCrewRate();
                 let totalCompositeRate = totalCrewRate / totalCrewMembers;
                 //if(totalCompositeRate) {
-                  text = FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
+                text = FormatParse.getFormattedValueText(totalCompositeRate, columnInfo.format);
                 //}
               }
               break;
@@ -167,7 +171,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   getTotalCrewMembers() {
     let totalCrewMemers;
-    if(this.memberRows.length > 0) {
+    if (this.memberRows.length > 0) {
       totalCrewMemers = this.memberRows?.map(a => a.quantity).reduce(function (a, b) {
         return a + b;
       });
@@ -177,7 +181,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
   getTotalCrewRate() {
     let totalCrewRate;
-    if(this.memberRows.length > 0) {
+    if (this.memberRows.length > 0) {
       totalCrewRate = this.memberRows?.map(a => a.totalMembersRate).reduce(function (a, b) {
         return a + b;
       });
@@ -189,8 +193,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.loadColumnLabels(this.columnInfos);
     this.initializeEmptyState();
     this.loadLabels();
-    if (this.findState)
+    if (this.findState) {
       this.findState.languageChanged();
+    }
   }
 
   initData() {
@@ -200,7 +205,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       this.crewNameLogic.value = this.crewOrFleet.name;
       this.crewOrFleet?.crewMembers?.forEach(member => {
         let tradeExists = this.tradesOrPieces.find(t => t.id === member.tradeId);
-        if(tradeExists) {
+        if (tradeExists) {
           const memberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
           this.memberRows.push(memberRow);
         }
@@ -212,9 +217,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.crewCodeLogic.validatorBlur = () => this.validateCrewCodeBlur();
     this.crewCodeLogic.validatorKey = () => this.validateCrewCodeKey();
-    
+
     this.crewNameLogic.validatorBlur = () => this.validateCrewName();
-    this.crewNameLogic.validatorKey = () => this.validateCrewName();    
+    this.crewNameLogic.validatorKey = () => this.validateCrewName();
   }
 
   validateFieldChange(row: LabEqCrewMemberRow, fieldName: string, newValue: string): { errorCode: string, errorArgs: object } {
@@ -287,7 +292,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.translocoKeyPrefix = "labEqCrewFleet." + (this.labEqType === LabEqType.Equipment ? "equipment." : "labor.");
     this.loadLabels();
     this.initializeEmptyState();
-    this.columnInfos = this.createTableColumnInfos();    
+    this.columnInfos = this.createTableColumnInfos();
     this.initialSortFieldName = this.columnInfos[2].fieldName;
 
     this.initData();
@@ -302,12 +307,12 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.initData();
     let value = selectedRateTable.suggestion.getValue();
     this.selectedRateTable.emit(value?.id);
-    this.loadBaseRateColumnValue(value);   
+    this.loadBaseRateColumnValue(value);
   }
 
   loadBaseRateColumnValue(values) {
-    let baseRateColumn =  values?.baseRateColumns;
-    if(baseRateColumn) {
+    let baseRateColumn = values?.baseRateColumns;
+    if (baseRateColumn) {
       this.baseRateSearchProvider?.setItems(baseRateColumn);
       this.baseRateSearchProvider.reloadSuggestions();
     }
@@ -336,23 +341,25 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   }
 
   onCrewCodeChanged() {
-    if (!this.crewCodeLogic.hasError)
-    this.codeUpdated.emit(this.crewCodeLogic.value);
+    if (!this.crewCodeLogic.hasError) {
+      this.codeUpdated.emit(this.crewCodeLogic.value);
+    }
   }
 
   onCrewNameChanged() {
-    if (!this.crewNameLogic.hasError)
-    this.nameUpdated.emit(this.crewNameLogic.value);
+    if (!this.crewNameLogic.hasError) {
+      this.nameUpdated.emit(this.crewNameLogic.value);
+    }
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-    this.translationLanguageChanged.destroy();      
+    this.translationLanguageChanged.destroy();
   }
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
-  }  
+  }
 
   ngAfterViewInit() {
   }
@@ -404,14 +411,14 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     const member = new CrewMember();
     member.tradeId = tradeId;
     member.quantity = 0;
-    
+
     let newLabEqCrewMemberRow = new LabEqCrewMemberRow(member, this.tradesOrPieces, this.rateTableMembers, this.selectedBaseRate);
 
-    if(this.selectedRow) {
+    if (this.selectedRow) {
       selectedIndex = this.memberRows.findIndex(member => member.tradeId === this.selectedRow.tradeId);
     }
 
-    if(selectedIndex > -1) {
+    if (selectedIndex > -1) {
       this.memberRows.splice(selectedIndex, 0, newLabEqCrewMemberRow);
     } else {
       this.memberRows.push(newLabEqCrewMemberRow);
@@ -422,7 +429,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       let cmp = 0;
       let aTrade = this.tradesOrPieces.find(elem => elem.id === a.tradeId);
       let bTrade = this.tradesOrPieces.find(elem => elem.id === b.tradeId);
-      
+
       if (aTrade && bTrade) {
         cmp = FieldUtils.compareStrings(aTrade.code, bTrade.code);
       }
@@ -458,8 +465,8 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     const row = this.memberRows.find(row => row.tradeId === tradeId)
     this.removeItemRow(row);
     this.crewOrFleet.crewMembers = [];
-    this.memberRows.forEach(row => { 
-        this.crewOrFleet.crewMembers.push(row.member);
+    this.memberRows.forEach(row => {
+      this.crewOrFleet.crewMembers.push(row.member);
     });
 
     this.updateCrewFleet.emit(this.crewOrFleet);
@@ -469,12 +476,14 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     let index = this.memberRows.indexOf(item);
 
     this.memberRows.remove(item);
-    if (index >= this.memberRows.length)
+    if (index >= this.memberRows.length) {
       index = this.memberRows.length - 1;
+    }
 
     this.selectedRow = undefined;
-    if (index >= 0)
+    if (index >= 0) {
       this.selectedRow = this.memberRows[index];
+    }
   }
 
   onTextEditChanged(event: { row: LabEqCrewMemberRow, fieldName: string, newValue: string }) {
@@ -486,10 +495,10 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
       row.quantity = quantity;
       row.totalMembersRate = row.quantity * row.memberRate;
       this.crewOrFleet.crewMembers = this.memberRows.map(mr => mr.member);
-      this.updateCrewFleet.emit(this.crewOrFleet);      
+      this.updateCrewFleet.emit(this.crewOrFleet);
     }
   }
-  
+
   initializeEmptyState() {
     let prefix = this.translocoKeyPrefix ?? "";
     this.emptyStateData = new EmptyStateData();
@@ -516,8 +525,9 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     };
 
     findState.getFindStartAt = () => {
-      if (!this.selectedRow)
+      if (!this.selectedRow) {
         return undefined;
+      }
 
       const selectedItem = this.memberRows.find(item => item === this.selectedRow);
       const rowIndex = selectedItem ? this.memberRows.indexOf(selectedItem) : 0;
@@ -540,11 +550,11 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
   loadColumnLabels(columnInfos: SimpleColumnInfo[]) {
     let prefix = this.translocoKeyPrefix ?? "";
     columnInfos.forEach(ci => {
-      const key = prefix + "fieldNames." + ci.fieldName;    
+      const key = prefix + "fieldNames." + ci.fieldName;
       ci.fieldDisplayName = this.translation.translate(key);
       ci.label = ci.fieldDisplayName;
     });
-  }  
+  }
 
   createTableColumnInfos(): SimpleColumnInfo[] {
     const columnInfos: SimpleColumnInfo[] = [];
@@ -556,7 +566,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
 
     this.loadColumnLabels(columnInfos);
     return columnInfos;
-    }  
+  }
 
   private createColumnInfo(
     fieldName: string,
@@ -571,7 +581,7 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     columnInfo.label = label;
     columnInfo.maxLengthOrValue = maxLength;
     return columnInfo;
-  }      
+  }
 
   get breadCrumb() {
     return this.breadcrumbItems;
@@ -596,39 +606,49 @@ export class LabEqCrewMemberRow {
 
   constructor(public member: CrewMember, public trades: LabEqTradeDto[], public rateTableMembers?: LabEqRateTableMemberDto[], public selectedBaseRate?: string) {
     this.id = FieldUtils.createGuidString();
-    
+
     let trade = this.tradeById(member.tradeId);
     this._code = trade.code;
     this._name = trade.name;
 
-    if(this.rateTableMembers && trade && this.selectedBaseRate) {
+    if (this.rateTableMembers && trade && this.selectedBaseRate) {
       let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);
-      let memberBaseRate = rateTableMember?.memberBaseRates?.find(mb => mb.baseRateColumnId === this.selectedBaseRate);      
+      let memberBaseRate = rateTableMember?.memberBaseRates?.find(mb => mb.baseRateColumnId === this.selectedBaseRate);
       this.memberRate = memberBaseRate?.totalRate;
       this.totalMembersRate = member.quantity * this.memberRate;
     }
   }
 
   private tradeById(id: string): { id: string, code: string, name: string } {
-    return this.trades.find(t => t.id == id) ?? {id: id,  code: "", name: ""};
+    return this.trades.find(t => t.id == id) ?? {id: id, code: "", name: ""};
   }
 
   // private tradeByCode(code: string): { id: string, code: string, name: string } {
   //   return this.trades.find(t => t.code == code) ?? { id: "", code: code, name: ""};
   // }
 
-  get code(): string {return this._code ?? "";}
-  // set code(value: string) { 
+  get code(): string {
+    return this._code ?? "";
+  }
+  // set code(value: string) {
   //   const trade = this.tradeByCode(value);
   //   this._code = value;
   //   this._name = trade.name;
   //   this.member.tradeId = trade.id;
   // }
 
-  get quantity(): number { return this.member.quantity; }
-  set quantity(value: number) { this.member.quantity = value; }
+  get quantity(): number {
+    return this.member.quantity;
+  }
+  set quantity(value: number) {
+    this.member.quantity = value;
+  }
 
-  get name(): string { return this._name; }
-  get tradeId(): string { return this.member.tradeId; }
- 
+  get name(): string {
+    return this._name;
+  }
+  get tradeId(): string {
+    return this.member.tradeId;
+  }
+
 }

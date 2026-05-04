@@ -78,13 +78,18 @@ export function downloadTextFile(content: string, mimeType: string, fileName: st
   window.URL.revokeObjectURL(url);
 }
 
-export function buildDetachedWindowConfig(origin: string, screen: Screen): { detachedUrl: string; features: string } {
+export function buildDetachedWindowConfig(
+  origin: string,
+  screen: Screen,
+  options?: { fabricationBom: boolean },
+): { detachedUrl: string; features: string } {
   const width = Math.min(1400, screen.availWidth * 0.7);
   const height = Math.min(900, screen.availHeight * 0.8);
   const left = Math.max(0, (screen.availWidth - width) / 2);
   const top = Math.max(0, (screen.availHeight - height) / 2);
 
-  const detachedUrl = `${origin}/bom-detached?detached=true&panel=bom`;
+  const fab = options ? `&fabricationBom=${options.fabricationBom ? '1' : '0'}` : '';
+  const detachedUrl = `${origin}/bom-detached?detached=true&panel=bom${fab}`;
   const features = [
     `width=${width}`,
     `height=${height}`,

@@ -3,7 +3,7 @@ export class TotalsPageItemDto {
   static constraints = {
     subtotalName: { maxLength: 300 }
   };
-  
+
   public id: string;
   public name: string;
   public estimateId:string;

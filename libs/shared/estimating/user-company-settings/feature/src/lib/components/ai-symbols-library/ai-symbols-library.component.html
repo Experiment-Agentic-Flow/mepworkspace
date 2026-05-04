@@ -8,7 +8,7 @@
             #searchInput
             type="text"
             class="theme-input input-with-icon"
-            [placeholder]="translocoService.translate('settings.symbolsLibrary.searchPlaceholder')"
+            [placeholder]="t('searchPlaceholder')"
             [value]="searchText()"
             (input)="searchText.set(searchInput.value)"
             autocomplete="off"
@@ -21,16 +21,34 @@
       <div #moveMenuContainer class="ai-symbols-left-panel-menu" (click)="$event.stopPropagation()">
         <div class="divider"></div>
         <div
-          id="ai-symbols-move-button"
-          class="ai-symbols-move-button"
+          id="ai-symbols-left-panel-menu-merge-button"
+          class="ai-symbols-left-panel-menu-button"
+          [class.is-disabled]="!canMergeSelectedClasses()"
+          (click)="canMergeSelectedClasses() && isMergeClassesPopupVisible.set(!isMergeClassesPopupVisible())"
+        >
+          <span class="ai-symbols-left-panel-menu-button-icon ai-symbols-merge-button-icon"> </span>
+        </div>
+
+        <div
+          id="ai-symbols-left-panel-menu-move-button"
+          class="ai-symbols-left-panel-menu-button"
           [class.is-open]="isMoveMenuOpen"
-          [class.is-disabled]="!hasCheckedClasses()"
+          [class.is-disabled]="!canMoveSelectedClasses()"
           (click)="toggleMoveMenu()"
         >
-          <span class="ai-symbols-move-button-icon"> </span>
+          <span class="ai-symbols-left-panel-menu-button-icon ai-symbols-move-button-icon"> </span>
         </div>
 
         <div class="divider"></div>
+
+        <div
+          id="ai-symbols-left-panel-menu-delete-button"
+          class="ai-symbols-left-panel-menu-button"
+          [class.is-disabled]="!canDeleteSelectedClasses()"
+          (click)="deleteSelectedClasses()"
+        >
+          <span class="ai-symbols-left-panel-menu-button-icon ai-symbols-delete-button-icon"> </span>
+        </div>
 
         @if (isMoveMenuOpen) {
           <div class="ai-symbols-move-dropdown" (click)="$event.stopPropagation()">
@@ -50,8 +68,33 @@
         }
       </div>
     </div>
-    <dx-tooltip target="#ai-symbols-move-button" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-      <span>{{ hasCheckedClasses() ? t('moveToCategoryEnabledTooltip') : t('moveToCategoryDisabledTooltip') }}</span>
+    <dx-tooltip
+      target="#ai-symbols-left-panel-menu-merge-button"
+      position="bottom"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <span>{{ canMergeSelectedClasses() ? t('mergeClassesEnabledTooltip') : t('mergeClassesDisabledTooltip') }}</span>
+    </dx-tooltip>
+    <dx-tooltip
+      target="#ai-symbols-left-panel-menu-move-button"
+      position="bottom"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <span>{{
+        canMoveSelectedClasses() ? t('moveToCategoryEnabledTooltip') : t('moveToCategoryDisabledTooltip')
+      }}</span>
+    </dx-tooltip>
+    <dx-tooltip
+      target="#ai-symbols-left-panel-menu-delete-button"
+      position="bottom"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <span>{{
+        canDeleteSelectedClasses() ? t('deleteClassesEnabledTooltip') : t('deleteClassesDisabledTooltip')
+      }}</span>
     </dx-tooltip>
 
     <div class="ai-symbols-library">
@@ -78,9 +121,9 @@
                   <div class="ai-symbol-name-row">
                     <div class="ai-symbol-name" [innerHTML]="classItem.name | highlight: searchText()"></div>
                     @if (editingClass !== classItem) {
-                        <span class="edit-symbols-btn" (click)="startEditClass(classItem)">
-                          {{ t('editSymbols') }}
-                        </span>
+                      <span class="edit-symbols-btn" (click)="startEditClass(classItem)">
+                        {{ t('editSymbols') }}
+                      </span>
                     } @else {
                       <span class="editing-state-label">{{ t('editing') }}</span>
                     }
@@ -139,4 +182,11 @@
       </div>
     }
   </div>
+
+  @if (isMergeClassesPopupVisible()) {
+    <mep-ai-symbols-merge-classes-popup
+      [classesToMerge]="getCheckedClasses()"
+      (onClose)="isMergeClassesPopupVisible.set(false)"
+    ></mep-ai-symbols-merge-classes-popup>
+  }
 </div>

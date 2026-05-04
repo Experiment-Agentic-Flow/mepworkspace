@@ -8,7 +8,9 @@ describe('FormulasModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(FormulasModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(FormulasModule).toBeDefined();
+    });
   });
 });

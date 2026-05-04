@@ -5,6 +5,7 @@
   },
   "designation": {
     "columns": {
+      "key": "Key",
       "name": "Name",
       "assemblyType": "Takeoff Type"
     },

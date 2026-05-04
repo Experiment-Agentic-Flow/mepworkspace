@@ -14,12 +14,12 @@ import { TextInputValidatorBase } from "./text-input-validator-base";
   selector: "[text-input-on-input-validator]",
   exportAs: "text-input-on-input-validator"
 })
-export class TextInputOnInputValidatorDirective extends  TextInputValidatorBase {
+export class TextInputOnInputValidatorDirective extends TextInputValidatorBase {
 
   constructor(
     renderer: Renderer2,
     hostElement: ElementRef) {
-      super(renderer, hostElement);
+    super(renderer, hostElement);
   }
 
   /**

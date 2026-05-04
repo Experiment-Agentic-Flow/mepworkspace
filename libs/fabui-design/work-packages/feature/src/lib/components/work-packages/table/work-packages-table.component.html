@@ -2,138 +2,364 @@
   #dataGrid
   id="workPackagesGrid"
   [dataSource]="workPackages()"
-  [showBorders]="true"
-  [showRowLines]="true"
+  [showBorders]="false"
+  [showRowLines]="false"
+  [showColumnLines]="false"
   [allowColumnResizing]="true"
-  [columnAutoWidth]="true"
+  [allowColumnReordering]="true"
+  [columnAutoWidth]="false"
   [rowAlternationEnabled]="false"
+  [hoverStateEnabled]="true"
+  [wordWrapEnabled]="true"
   keyExpr="id"
+  width="100%"
+  height="100%"
+  noDataText=""
   (onSelectionChanged)="onSelectionChanged($event)"
+  (onRowClick)="onRowClicked($event)"
+  (onRowPrepared)="onRowPrepared($event)"
 >
   <!-- Selection -->
-  <dxo-selection mode="multiple" showCheckBoxesMode="always" />
+  <dxo-selection mode="multiple" showCheckBoxesMode="always" [allowSelectAll]="true" />
 
   <!-- Sorting -->
   <dxo-sorting mode="multiple" />
 
-  <!-- Paging -->
-  <dxo-paging [enabled]="true" [pageSize]="pageSize()" [pageIndex]="currentPage() - 1" />
+  <!-- Virtual Scrolling -->
+  <dxo-scrolling mode="virtual" rowRenderingMode="virtual" />
 
-  <!-- Pager -->
-  <dxo-pager
-    [visible]="true"
-    [showPageSizeSelector]="true"
-    [allowedPageSizes]="pageSizes"
-    [showInfo]="true"
-    infoText="Page {0} of {1} ({2} items)"
-    (pageIndexChange)="onPageIndexChange($event)"
-    (pageSizeChange)="onPageSizeChange($event)"
+  <!-- Paging (works with virtual scrolling for page size) -->
+  <dxo-paging [pageSize]="50" />
+
+  <!-- Column Chooser with checkboxes -->
+  <dxo-column-chooser
+    [enabled]="true"
+    mode="select"
+    [width]="300"
+    [height]="400"
+    title="Column Chooser"
+  >
+    <dxo-search [enabled]="true" />
+  </dxo-column-chooser>
+
+  <!-- State Persistence -->
+  <dxo-state-storing [enabled]="true" type="localStorage" [storageKey]="gridStorageKey()" />
+
+  <!-- Load Panel — disabled; using custom skeleton overlay instead -->
+  <dxo-load-panel [enabled]="false" />
+
+  <!-- Header Filter - hidden for clean look -->
+  <dxo-header-filter [visible]="false" />
+
+  <!-- ==================== COLUMNS ==================== -->
+
+  <!-- Color Stripe -->
+  <dxi-column
+    caption=""
+    [width]="4"
+    [minWidth]="4"
+    [allowSorting]="false"
+    [allowFiltering]="false"
+    [allowGrouping]="false"
+    [allowResizing]="false"
+    [allowReordering]="false"
+    [allowHiding]="false"
+    [fixed]="true"
+    fixedPosition="left"
+    cellTemplate="colorStripeTemplate"
+    cssClass="col-color-stripe"
   />
 
-  <!-- Column Chooser -->
-  <dxo-column-chooser [enabled]="false" />
+  <!-- Package ID — no fixed width; fills remaining space -->
+  <dxi-column
+    dataField="packageId"
+    caption="Package ID"
+    [minWidth]="120"
+    cellTemplate="nameTemplate"
+  />
 
-  <!-- Load Panel -->
-  <dxo-load-panel [enabled]="true" />
-
-  <!-- Columns -->
-
-  <!-- Work Package Name -->
-  <dxi-column dataField="name" caption="Work Package" [width]="250" [allowSorting]="true" cellTemplate="nameTemplate" />
-
-  <!-- Status -->
-  <dxi-column dataField="status" caption="Status" [width]="140" [allowSorting]="true" cellTemplate="statusTemplate" />
-
-  <!-- Project -->
+  <!-- Project — no fixed width; fills remaining space -->
   <dxi-column
     dataField="projectId"
-    caption="Project"
-    [width]="180"
-    [allowSorting]="true"
+    caption="Project Name"
+    [minWidth]="150"
+    [visible]="!hideProjectColumn()"
     cellTemplate="projectTemplate"
   />
 
-  <!-- Priority -->
-  <dxi-column dataField="priority" caption="Priority" [width]="80" [allowSorting]="true" alignment="center" />
-
-  <!-- Progress -->
-  <dxi-column caption="Progress" [width]="150" [allowSorting]="false" cellTemplate="progressTemplate" />
-
-  <!-- Materials -->
+  <!-- Status -->
   <dxi-column
-    dataField="materials"
-    caption="Materials"
-    [width]="200"
-    [allowSorting]="false"
-    cellTemplate="materialsTemplate"
+    dataField="status"
+    caption="Status"
+    [width]="120"
+    [minWidth]="100"
+    cellTemplate="statusTemplate"
   />
 
-  <!-- Tags -->
-  <dxi-column dataField="tags" caption="Tags" [width]="180" [allowSorting]="false" cellTemplate="tagsTemplate" />
+  <!-- Workshop -->
+  <dxi-column
+    dataField="workshopAssignments"
+    caption="Workshop"
+    [width]="140"
+    [minWidth]="100"
+    [allowSorting]="false"
+    cellTemplate="workshopTemplate"
+  />
 
   <!-- Work Area -->
-  <dxi-column caption="Work Area" [width]="160" [allowSorting]="false" cellTemplate="workAreasTemplate" />
+  <dxi-column
+    caption="Work Area"
+    [width]="130"
+    [minWidth]="100"
+    [allowSorting]="false"
+    cellTemplate="workAreasTemplate"
+  />
 
-  <!-- Due Date -->
+  <!-- Due Date (default sort ascending) -->
   <dxi-column
     dataField="dueDate"
     caption="Due Date"
     [width]="120"
-    [allowSorting]="true"
+    [minWidth]="100"
+    sortOrder="asc"
+    [sortIndex]="0"
     cellTemplate="dueDateTemplate"
   />
 
-  <!-- Cell Templates -->
+  <!-- VDC Due Date (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="vdcDueDate"
+    caption="VDC Due Date"
+    [width]="120"
+    [minWidth]="100"
+    [visible]="false"
+    cellTemplate="vdcDueDateTemplate"
+  />
 
-  <!-- Name Template -->
+  <!-- Fabrication Start (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="fabricationStartDate"
+    caption="Fab Start"
+    [width]="130"
+    [minWidth]="100"
+    [visible]="false"
+    cellTemplate="fabStartDateTemplate"
+  />
+
+  <!-- Progress -->
+  <dxi-column
+    caption="Progress"
+    [width]="150"
+    [minWidth]="120"
+    [allowSorting]="false"
+    cellTemplate="progressTemplate"
+  />
+
+  <!-- Materials -->
+  <dxi-column
+    dataField="materials"
+    caption="Material"
+    [width]="140"
+    [minWidth]="100"
+    [allowSorting]="false"
+    cellTemplate="materialsTemplate"
+  />
+
+  <!-- Qty Assemblies -->
+  <dxi-column
+    dataField="assemblyCount"
+    caption="Qty Assemblies"
+    [width]="100"
+    [minWidth]="80"
+    alignment="center"
+  />
+
+  <!-- Tags -->
+  <dxi-column
+    dataField="tags"
+    caption="Tags"
+    [minWidth]="120"
+    [allowSorting]="false"
+    cellTemplate="tagsTemplate"
+  />
+
+  <!-- Description (hidden by default, discoverable via column chooser) -->
+  <dxi-column
+    dataField="description"
+    caption="Description"
+    [minWidth]="150"
+    [visible]="false"
+    cellTemplate="descriptionTemplate"
+  />
+
+  <!-- Actions -->
+  <dxi-column
+    caption=""
+    [width]="72"
+    [minWidth]="72"
+    [allowSorting]="false"
+    [allowFiltering]="false"
+    [allowGrouping]="false"
+    [allowResizing]="false"
+    [allowReordering]="false"
+    [allowHiding]="false"
+    cellTemplate="actionsTemplate"
+    cssClass="col-actions"
+  />
+
+  <!-- ==================== CELL TEMPLATES ==================== -->
+
+  <!-- Color Stripe -->
+  <div *dxTemplate="let cell of 'colorStripeTemplate'">
+    <div class="color-stripe" [style.background-color]="getProjectColor(cell.data.projectId)"></div>
+  </div>
+
+  <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <div class="name-cell">
-      <span class="wp-name">{{ data.data.name }}</span>
-      @if (data.data.description) {
-        <span class="wp-description">{{ data.data.description }}</span>
-      }
-    </div>
+    <a class="package-id-link">{{ data.data.packageId }}</a>
   </div>
 
-  <!-- Status Template -->
+  <!-- Description -->
+  <div *dxTemplate="let data of 'descriptionTemplate'">
+    <span class="wp-description-cell">{{ data.data.description || '—' }}</span>
+  </div>
+
+  <!-- Status -->
   <div *dxTemplate="let data of 'statusTemplate'">
-    <fabui-work-package-status-cell
-      [status]="data.data.status"
-      [isEditing]="editingRowId() === data.data.id"
-      (click)="onStatusCellClick(data.data)"
-      (statusSelect)="onStatusSelect(data.data, $event)"
-    />
+    <modus-wc-badge [color]="getStatusBadgeColor(data.data.status)" size="sm">
+      {{ data.data.status }}
+    </modus-wc-badge>
   </div>
 
-  <!-- Project Template -->
+  <!-- Project -->
   <div *dxTemplate="let data of 'projectTemplate'">
     <fabui-work-package-project-cell [project]="getProject(data.data.projectId)" />
   </div>
 
-  <!-- Progress Template -->
-  <div *dxTemplate="let data of 'progressTemplate'">
-    <fabui-work-package-progress-cell [completedItems]="data.data.completedItems" [totalItems]="data.data.totalItems" />
+  <!-- Workshop -->
+  <div *dxTemplate="let data of 'workshopTemplate'">
+    <fabui-work-package-workshops-cell
+      [assignments]="data.data.workshopAssignments"
+      [workshops]="workshops()"
+    />
   </div>
 
-  <!-- Materials Template -->
+  <!-- Progress -->
+  <div *dxTemplate="let data of 'progressTemplate'">
+    <fabui-work-package-progress-cell
+      [completedItems]="data.data.completedItems"
+      [totalItems]="data.data.totalItems"
+    />
+  </div>
+
+  <!-- Materials -->
   <div *dxTemplate="let data of 'materialsTemplate'">
     <fabui-work-package-materials-cell [materials]="data.data.materials" />
   </div>
 
-  <!-- Tags Template -->
+  <!-- Tags -->
   <div *dxTemplate="let data of 'tagsTemplate'">
     <fabui-work-package-tags-cell [tags]="data.data.tags" />
   </div>
 
-  <!-- Work Areas Template -->
+  <!-- Work Areas -->
   <div *dxTemplate="let data of 'workAreasTemplate'">
-    <fabui-work-package-work-areas-cell [workAreaSlugs]="data.data.workAreaSlugs" [workAreas]="workAreas()" />
+    <fabui-work-package-work-areas-cell
+      [workAreaSlugs]="data.data.workAreaSlugs"
+      [workAreas]="workAreas()"
+    />
   </div>
 
-  <!-- Due Date Template -->
+  <!-- Due Date -->
   <div *dxTemplate="let data of 'dueDateTemplate'">
     <span class="due-date" [class.past-due]="isPastDue(data.data.dueDate)">
+      @if (isPastDue(data.data.dueDate)) {
+        <modus-wc-icon name="schedule" decorative size="sm" class="date-icon"></modus-wc-icon>
+      }
       {{ formatDate(data.data.dueDate) }}
     </span>
   </div>
+
+  <!-- VDC Due Date -->
+  <div *dxTemplate="let data of 'vdcDueDateTemplate'">
+    <span class="due-date">{{ formatDate(data.data.vdcDueDate) }}</span>
+  </div>
+
+  <!-- Fabrication Start Date -->
+  <div *dxTemplate="let data of 'fabStartDateTemplate'">
+    <span class="due-date">{{ formatDate(data.data.fabricationStartDate) }}</span>
+  </div>
+
+  <!-- Actions -->
+  <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
+    <button
+      class="action-icon-btn edit"
+      (click)="onEditClick(cell.data); $event.stopPropagation()"
+      title="Edit work package"
+    >
+      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+    </button>
+    <button
+      class="action-icon-btn delete"
+      (click)="onDeleteClick(cell.data); $event.stopPropagation()"
+      title="Delete work package"
+    >
+      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+    </button>
+  </div>
 </dx-data-grid>
+
+<!-- Skeleton loading overlay -->
+@if (loading() && workPackages().length === 0) {
+  <div class="skeleton-overlay">
+    <!-- Skeleton header -->
+    <div class="skeleton-header">
+      <div class="skeleton-header-cell skel-checkbox"></div>
+      <div class="skeleton-header-cell skel-stripe"></div>
+      <div class="skeleton-header-cell skel-id"></div>
+      <div class="skeleton-header-cell skel-project"></div>
+      <div class="skeleton-header-cell skel-status"></div>
+      <div class="skeleton-header-cell skel-area"></div>
+      <div class="skeleton-header-cell skel-date"></div>
+      <div class="skeleton-header-cell skel-progress"></div>
+      <div class="skeleton-header-cell skel-material"></div>
+      <div class="skeleton-header-cell skel-tags"></div>
+    </div>
+    @for (i of skeletonRows; track i) {
+      <div class="skeleton-row" [style.animation-delay.ms]="i * 60">
+        <div class="skeleton-cell skel-checkbox"><div class="skel-box skel-check-box"></div></div>
+        <div class="skeleton-cell skel-stripe"><div class="skel-color-bar" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-id"><div class="skel-box skel-text-sm" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-project">
+          <div class="skel-box skel-dot" [style.animation-delay.ms]="i * 60"></div>
+          <div class="skel-box skel-text-md" [style.animation-delay.ms]="i * 60"></div>
+        </div>
+        <div class="skeleton-cell skel-status"><div class="skel-box skel-badge" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-area"><div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-date"><div class="skel-box skel-text-date" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-progress">
+          <div class="skel-box skel-progress-bar" [style.animation-delay.ms]="i * 60"></div>
+          <div class="skel-box skel-text-xs" [style.animation-delay.ms]="i * 60"></div>
+        </div>
+        <div class="skeleton-cell skel-material"><div class="skel-box skel-chip-sm" [style.animation-delay.ms]="i * 60"></div></div>
+        <div class="skeleton-cell skel-tags">
+          <div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60"></div>
+          <div class="skel-box skel-chip" [style.animation-delay.ms]="i * 60 + 30"></div>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- Empty state overlay (shown when no data and not loading) -->
+@if (!loading() && workPackages().length === 0) {
+  <div class="empty-state-overlay">
+    <modus-wc-icon name="inbox" decorative size="md" class="notranslate empty-icon"></modus-wc-icon>
+    <h3>No work packages found</h3>
+    <p>Create a new work package to get started.</p>
+    <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
+      <modus-wc-icon name="add" decorative></modus-wc-icon>
+      New Work Package
+    </modus-wc-button>
+  </div>
+}

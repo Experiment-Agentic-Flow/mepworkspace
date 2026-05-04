@@ -16,7 +16,7 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 export class EcuiSharedEstimatesStateService extends StateService {
   userSettings$: Observable<any>;
   isMetricAnnotations = false;
-  
+
   constructor(
     private estimatesFacade: EstimatesFacade,
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
@@ -27,7 +27,7 @@ export class EcuiSharedEstimatesStateService extends StateService {
     this.userSettings$ = this.sharedUserCompanySettingsApi.userCompanySettings$;
     this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(takeUntilDestroyed()).subscribe((measurementSystem) => {
       this.isMetricAnnotations = measurementSystem === MeasurementSystem.MetricScale;
-    });      
+    });
   }
 
   public saveUserSettings(settings) {

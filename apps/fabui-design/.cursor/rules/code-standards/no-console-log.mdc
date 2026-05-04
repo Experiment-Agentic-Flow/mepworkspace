@@ -1,0 +1,221 @@
+# No Console.log in FAB UI Production Code
+
+## 🚫 Rule: No console.log, console.warn, or console.error
+
+**Do NOT add console statements to production code in FAB UI.** These are only for temporary debugging and must be removed before committing to develop or main branches.
+
+---
+
+## ✅ Use Logger Utility Instead
+
+For logging needs, use the existing Logger utility from `libs/shared/utilities/logger`:
+
+```typescript
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+
+export class MyComponent {
+  private logger = new Logger('MyComponent');
+
+  loadData() {
+    this.logger.info('Loading data...');
+    
+    this.service.getData().subscribe({
+      next: (data) => {
+        this.logger.info('Data loaded successfully', { count: data.length });
+      },
+      error: (error) => {
+        this.logger.error('Failed to load data', error);
+      }
+    });
+  }
+}
+```
+
+### Logger Benefits
+
+- ✅ Can be controlled/filtered by environment
+- ✅ Can be disabled in production builds
+- ✅ Provides context (component name, timestamp, severity)
+- ✅ Professional logging framework
+- ✅ Structured logging with metadata
+
+---
+
+## 🔍 Why No Console Statements?
+
+### Performance
+- Console statements in production can impact performance
+- Especially problematic in loops or frequently-called functions
+
+### Security
+- Console logs can expose sensitive information
+- Production apps shouldn't leak implementation details
+
+### Professionalism
+- Production code should be clean and polished
+- Debug statements make code look unfinished
+
+### Code Quality
+- Following team conventions maintains consistency
+- Makes code reviews easier
+
+---
+
+## 🛠️ Temporary Debugging
+
+If you need to add console.log for **temporary local debugging**:
+
+1. ✅ Add the console.log
+2. 🐛 Debug your issue
+3. 🗑️ **Remove it before committing**
+
+**Never commit console.log statements to the repository.**
+
+---
+
+## 📋 Pre-Commit Checklist
+
+Before committing any code:
+
+- [ ] ✅ Search for `console.log` in your changed files
+- [ ] ✅ Search for `console.warn` in your changed files
+- [ ] ✅ Search for `console.error` in your changed files
+- [ ] ✅ Replace with Logger utility if logging is needed
+- [ ] ✅ Remove if it was temporary debugging
+
+---
+
+## 🔧 Quick Search Commands
+
+### VS Code Search
+
+```
+Ctrl+Shift+F (Windows/Linux)
+Cmd+Shift+F (Mac)
+
+Search: console\.log
+Search: console\.warn
+Search: console\.error
+```
+
+### Terminal Search (in FAB UI only)
+
+```bash
+# Search for console.log in FAB UI
+grep -r "console.log" apps/fabui-design/src/
+grep -r "console.log" libs/fabui-design/
+
+# Count occurrences
+grep -r "console.log" apps/fabui-design/src/ | wc -l
+```
+
+---
+
+## ❌ Don't Do This
+
+```typescript
+// ❌ WRONG: Console statements in production code
+export class ProjectsComponent {
+  loadProjects() {
+    console.log('Loading projects...');
+    
+    this.facade.getProjects();
+    
+    this.facade.projects$.subscribe(projects => {
+      console.log('Received projects:', projects);
+      this.projects.set(projects);
+    });
+  }
+  
+  onError(error: any) {
+    console.error('Error occurred:', error);
+  }
+}
+```
+
+---
+
+## ✅ Do This Instead
+
+```typescript
+// ✅ CORRECT: Use Logger utility
+import { Logger } from '@hcworkspace/shared/utilities/logger';
+
+export class ProjectsComponent {
+  private logger = new Logger('ProjectsComponent');
+  
+  loadProjects() {
+    this.logger.info('Loading projects');
+    
+    this.facade.getProjects();
+    
+    this.facade.projects$.subscribe(projects => {
+      this.logger.info('Received projects', { count: projects.length });
+      this.projects.set(projects);
+    });
+  }
+  
+  onError(error: any) {
+    this.logger.error('Failed to load projects', error);
+  }
+}
+```
+
+---
+
+## 🎯 Exception: Commented Console Logs
+
+Commented-out console.logs are acceptable if they document debugging approaches:
+
+```typescript
+// ✅ ACCEPTABLE: Commented out, documents debugging approach
+export class ComplexComponent {
+  processData() {
+    // Uncomment for debugging:
+    // console.log('processData called', { data: this.data() });
+    
+    const result = this.transform();
+    return result;
+  }
+}
+```
+
+But prefer removing them entirely unless they provide documentation value.
+
+---
+
+## 📚 Related Standards
+
+- **Code Quality**: See `.cursor/rules/code-standards/code-quality.mdc`
+- **Angular Patterns**: See `.cursor/rules/angular/angular-patterns.mdc`
+- **Testing Standards**: See `.cursor/rules/testing/testing-standards.mdc`
+
+---
+
+## 🔄 Enforcement
+
+This rule is enforced through:
+
+1. ✅ **Code Reviews** - Reviewers will reject PRs with console statements
+2. ✅ **Manual Checks** - Developers check before committing
+3. ✅ **Team Convention** - Established team practice
+
+Future: Consider adding ESLint rule to automate enforcement.
+
+---
+
+## 💡 Summary
+
+| ❌ Don't | ✅ Do |
+|---|---|
+| `console.log('data')` | `this.logger.info('data')` |
+| `console.error('error')` | `this.logger.error('error', err)` |
+| `console.warn('warning')` | `this.logger.warn('warning')` |
+| Leave in production code | Remove before committing |
+
+**Remember:** The Logger utility provides everything console does, but with better control, context, and professionalism.
+
+---
+
+**Last Updated:** November 17, 2025  
+**Applies To:** FAB UI application only (`apps/fabui-design/`, `libs/fabui-design/`)

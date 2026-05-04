@@ -74,22 +74,6 @@ export class NavigationStateService implements StateService {
           items: [],
           dataProductId: 'workPackages',
         },
-        {
-          id: 'viewer3d',
-          text: '3D Viewer',
-          link: '/viewer-3d',
-          icon: 'cube',
-          items: [],
-          dataProductId: 'viewer3d',
-        },
-        {
-          id: 'focus',
-          text: 'Focus',
-          link: '/focus',
-          icon: 'window_template',
-          items: [],
-          dataProductId: 'focus',
-        },
       ],
       menuBottom: [
         {
@@ -97,7 +81,7 @@ export class NavigationStateService implements StateService {
           text: 'Developer Tools',
           link: undefined, // No direct link when it has sub-items - only expandable
           icon: 'labs.svg',
-          items: [this.settingsMenu(), this.uiComponentsDemo()],
+          items: [this.settingsMenu()],
           dataProductId: 'developerTools',
         },
       ],

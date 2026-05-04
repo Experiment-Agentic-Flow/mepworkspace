@@ -31,8 +31,11 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { DrawingCompareAlignV2ContainerComponent } from './drawing-compare-align-v2-container.component';
+import { OverlayCanvasControlsComponent } from '../../components/overlay-canvas-controls/overlay-canvas-controls.component';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -58,6 +61,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let versionDrawingsApi: VersionDrawingsApi;
   let manualAlignTransform$: Subject<any>;
+  let sharedUserCompanySettingsApi: SharedUserCompanySettingsApi;
+  let userSettingsApi: UserSettingsApi;
 
   beforeEach(async () => {
     manualAlignTransform$ = new Subject<any>();
@@ -76,6 +81,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       setOverlayImage: jest.fn().mockResolvedValue(undefined),
       setCanvasBackgroundColor: jest.fn().mockResolvedValue(undefined),
       setBackgroundImageColor: jest.fn(),
+      setManualAlignImageColor: jest.fn(),
+      setOverlayImageColor: jest.fn(),
       adjustViewportForPanel: jest.fn(),
       fitAndCenterImage: jest.fn(),
       manualAlignTransform$: manualAlignTransform$.asObservable(),
@@ -112,10 +119,25 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       requestsInProgress$: EMPTY,
       orchestrateCopyAnnotations: jest.fn(),
       orchestrateCopyAnnotationsToNewDrawingsCompleted: jest.fn(),
+      createVersionDrawingHub: jest.fn(),
+      disconnectVersionDrawingHub: jest.fn(),
     } as any;
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       undo: { description: 'undo' } as KeyboardShortcutData,
+    });
+
+    sharedUserCompanySettingsApi = MockService(SharedUserCompanySettingsApi, {
+      userCompanySettings: signal({
+        overlaySettings: {
+          initialDrawingColor: '#A10000',
+          revisedDrawingColor: '#012394',
+        },
+      }),
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      updateUserSettings: jest.fn(),
     });
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
@@ -151,6 +173,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(OverlayCanvasControlsComponent),
       ],
       providers: [
         DrawingCompareSnackbarService,
@@ -165,6 +188,8 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: VersionDrawingsApi, useValue: versionDrawingsApi },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
+        { provide: SharedUserCompanySettingsApi, useValue: sharedUserCompanySettingsApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -205,6 +230,17 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     it('should set estimateId from selectedEstimateId$', () => {
       createComponent();
       expect(component.estimateId).toBe('selectedEstimate');
+    });
+
+    it('should call versionDrawingsApi.createVersionDrawingHub with the selectedEstimateId when selectedEstimateId$ emits', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      const mockEstimateId = 'mock-estimate-id';
+      estimatesApi.selectedEstimateId$ = of(mockEstimateId);
+
+      createComponent();
+
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.createVersionDrawingHub).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 
@@ -597,7 +633,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.deactivateDrawingCompareMode(true);
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: true,
-        message: 'sharedAnnotations.drawingCompare.completeMsg',
+        message: 'sharedDrawingCompareFeature.alignment.completeMsg',
       });
     });
 
@@ -607,7 +643,7 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
       component.deactivateDrawingCompareMode(false);
       expect(component.deactivateDrawingCompare.emit).toHaveBeenCalledWith({
         success: false,
-        message: 'sharedAnnotations.drawingCompare.failedMsg',
+        message: 'sharedDrawingCompareFeature.alignment.failedMsg',
       });
     });
 
@@ -1175,12 +1211,96 @@ describe('DrawingCompareAlignV2ContainerComponent', () => {
     });
   });
 
+  describe('setCurrentOverlayColors()', () => {
+    it('should set colors from userCompanySettings when not already set', () => {
+      createComponent();
+      component.currentInitialDrawingColor = undefined;
+      component.currentRevisedDrawingColor = undefined;
+      component.setCurrentOverlayColors();
+      expect(component.currentInitialDrawingColor).toBe('#A10000');
+      expect(component.currentRevisedDrawingColor).toBe('#012394');
+    });
+
+    it('should not overwrite colors already set on the component', () => {
+      createComponent();
+      component.currentInitialDrawingColor = '#111111';
+      component.currentRevisedDrawingColor = '#222222';
+      component.setCurrentOverlayColors();
+      expect(component.currentInitialDrawingColor).toBe('#111111');
+      expect(component.currentRevisedDrawingColor).toBe('#222222');
+    });
+
+    it('should fall back to undefined when overlaySettings is not present', () => {
+      const api = TestBed.inject(SharedUserCompanySettingsApi);
+      (api as any).userCompanySettings = signal({});
+      createComponent();
+      component.currentInitialDrawingColor = undefined;
+      component.currentRevisedDrawingColor = undefined;
+      component.setCurrentOverlayColors();
+      expect(component.currentInitialDrawingColor).toBeUndefined();
+      expect(component.currentRevisedDrawingColor).toBeUndefined();
+    });
+  });
+
+  describe('saveOverlayColorsToUserSettings()', () => {
+    it('should call updateUserSettings with the current overlay colors', () => {
+      createComponent();
+      component.currentInitialDrawingColor = '#AABBCC';
+      component.currentRevisedDrawingColor = '#DDEEFF';
+      jest.spyOn(userSettingsApi, 'updateUserSettings');
+      component.saveOverlayColorsToUserSettings();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('overlaySettings', {
+        revisedDrawingColor: '#DDEEFF',
+        initialDrawingColor: '#AABBCC',
+      });
+    });
+  });
+
+  describe('onInitialDrawingColorChange()', () => {
+    it('should update currentInitialDrawingColor and call setBackgroundImageColor', () => {
+      createComponent();
+      component.onInitialDrawingColorChange('#FF0000');
+      expect(component.currentInitialDrawingColor).toBe('#FF0000');
+      expect(drawingCompareManager.setBackgroundImageColor).toHaveBeenCalledWith('#FF0000');
+    });
+  });
+
+  describe('onRevisedDrawingColorChange()', () => {
+    it('should update currentRevisedDrawingColor and call setOverlayImageColor when not in manual align mode', () => {
+      createComponent();
+      component.isInManualAlignMode = false;
+      component.onRevisedDrawingColorChange('#00FF00');
+      expect(component.currentRevisedDrawingColor).toBe('#00FF00');
+      expect(drawingCompareManager.setOverlayImageColor).toHaveBeenCalledWith('#00FF00');
+      expect(drawingCompareManager.setManualAlignImageColor).not.toHaveBeenCalled();
+    });
+
+    it('should update currentRevisedDrawingColor and call setManualAlignImageColor when in manual align mode', () => {
+      createComponent();
+      component.isInManualAlignMode = true;
+      component.onRevisedDrawingColorChange('#00FF00');
+      expect(component.currentRevisedDrawingColor).toBe('#00FF00');
+      expect(drawingCompareManager.setManualAlignImageColor).toHaveBeenCalledWith('#00FF00');
+      expect(drawingCompareManager.setOverlayImageColor).not.toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnDestroy()', () => {
     it('should complete the unsubscribe$ subject on destroy', () => {
       createComponent();
       const nextSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(nextSpy).toHaveBeenCalled();
+    });
+
+    it('should call versionDrawingsApi.disconnectVersionDrawingHub with the current estimateId', () => {
+      createComponent();
+      component.estimateId = 'mock-estimate-id';
+
+      component.ngOnDestroy();
+
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledTimes(1);
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('mock-estimate-id');
     });
   });
 });

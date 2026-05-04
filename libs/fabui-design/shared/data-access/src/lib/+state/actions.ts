@@ -1,7 +1,9 @@
 import { createAction, props } from '@ngrx/store';
+import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
 import { Project } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
+import { ProjectAggregateStats } from './service';
 
 export const getPicklists = createAction('[FabShared] Get Picklists', props<{ listNames: string[] }>());
 export const getPicklistsSuccess = createAction(
@@ -30,10 +32,7 @@ export const getProjects = createAction('[DataAccess] Get Projects', props<{ pag
 export const getProjectsSuccess = createAction(
   '[DataAccess] Get Projects Success',
   props<{
-    projects: Project[];
-    totalCount: number;
-    totalActiveProjects: number;
-    totalAvgCompletion: number;
+    response: SearchResponse<Project, ProjectAggregateStats>;
     append?: boolean;
   }>()
 );
@@ -50,6 +49,13 @@ export const getTasksFailure = createAction('[DataAccess] Get Tasks Failure', pr
 export const createProject = createAction('[DataAccess] Create Project', props<{ project: Partial<Project> }>());
 export const createProjectSuccess = createAction('[DataAccess] Create Project Success', props<{ project: Project }>());
 export const createProjectFailure = createAction('[DataAccess] Create Project Failure', props<{ error: any }>());
+
+export const updateProject = createAction(
+  '[DataAccess] Update Project',
+  props<{ id: string; project: Partial<Project> }>()
+);
+export const updateProjectSuccess = createAction('[DataAccess] Update Project Success', props<{ project: Project }>());
+export const updateProjectFailure = createAction('[DataAccess] Update Project Failure', props<{ error: any }>());
 
 export const deleteProject = createAction('[DataAccess] Delete Project', props<{ project: Project }>());
 export const deleteProjectSuccess = createAction('[DataAccess] Delete Project Success', props<{ project: Project }>());

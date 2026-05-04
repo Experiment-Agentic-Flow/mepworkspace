@@ -8,7 +8,9 @@ describe('SharedCostTypesFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedCostTypesFeatureModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedCostTypesFeatureModule).toBeDefined();
+    });
   });
 });
