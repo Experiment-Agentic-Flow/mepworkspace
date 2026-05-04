@@ -201,4 +201,22 @@ describe('FileGenerationService', () => {
       expect(result).toEqual(expectedResponse);
     });
   });
+
+  describe('deleteExport', () => {
+    it('should call delete export http endpoint', () => {
+      const exportId = 'export-123';
+      let completed = false;
+
+      service.deleteExport(exportId).subscribe(() => {
+        completed = true;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}`);
+      expect(request.request.method).toBe('DELETE');
+
+      request.flush(null);
+
+      expect(completed).toBe(true);
+    });
+  });
 });

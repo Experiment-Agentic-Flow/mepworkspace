@@ -21,6 +21,7 @@ export class FileGenerationFacade {
   formats$ = this.store.pipe(select(FileGenerationSelectors.selectFormats));
   fieldSets$ = this.store.pipe(select(FileGenerationSelectors.selectFieldSets));
   createdExportId$ = this.store.pipe(select(FileGenerationSelectors.selectCreatedExportId));
+  deletedExportFileName$ = this.store.pipe(select(FileGenerationSelectors.selectDeletedExportFileName));
 
   init() {
     this.store.dispatch(FileGenerationActions.fileGenerationInit());
@@ -32,6 +33,10 @@ export class FileGenerationFacade {
 
   createExport(exportData: ExportParameters): void {
     this.store.dispatch(FileGenerationActions.createExport({ exportData }));
+  }
+
+  deleteExport(exportId: string): void {
+    this.store.dispatch(FileGenerationActions.deleteExport({ exportId }));
   }
 
   downloadFile(exportId: string, fileName: string): void {

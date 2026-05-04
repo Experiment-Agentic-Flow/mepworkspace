@@ -9,10 +9,10 @@ import {
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxMultiViewModule } from 'devextreme-angular';
 import { GenerateFileWizardService } from '../../services';
-import { CancelConfirmationModalComponent } from './cancel-confirmation-modal/cancel-confirmation-modal.component';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
+import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'mep-generate-file-wizard',
@@ -21,7 +21,7 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
     SelectPublicationTypeComponent,
     SelectManufacturerComponent,
     ExportParametersComponent,
-    CancelConfirmationModalComponent,
+    ConfirmationModalComponent,
     SharedUserInterfaceMepSpinnerModule,
   ],
   templateUrl: './generate-file-wizard.component.html',
@@ -79,8 +79,8 @@ export class GenerateFileWizardComponent {
     this.isShowCancelConfirmationModal = true;
   }
 
-  cancelWizard(isCanceled: boolean): void {
-    isCanceled && this.generateFileWizardService.cancelWizard();
+  cancelWizard(isConfirmed: boolean): void {
+    isConfirmed && this.generateFileWizardService.cancelWizard();
   }
 
   generateFile(): void {
