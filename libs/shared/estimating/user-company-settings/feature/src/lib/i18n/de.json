@@ -137,7 +137,7 @@
     "mergeClasses": {
       "title": "[Merge classes]",
       "description": "[Merging classes will combine all associated symbols. This cannot be undone.]",
-      "mergedClassName": "[Combined category name]",
+      "mergedClassName": "[CCombined class name]",
       "other": "[Other]",
       "merge": "[Merge]",
       "cancel": "[Cancel]"
