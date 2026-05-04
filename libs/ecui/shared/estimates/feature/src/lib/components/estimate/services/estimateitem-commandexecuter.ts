@@ -63,35 +63,35 @@ interface ItemsBatchUpdateRequestCounts {
 }
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
-    private readonly _modalAdapters: ModalAdapter[];
-    private _itemService: CostLibraryItemService;
-    private costLibraries: CostLibrary[];
-    private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
-    
-    getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>;
-    getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
+  private readonly _modalAdapters: ModalAdapter[];
+  private _itemService: CostLibraryItemService;
+  private costLibraries: CostLibrary[];
+  private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
+  
+  getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>;
+  getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
 
-    constructor(
-      public commandRouter: CommandRouter,      
-      public viewState: ViewState,
-      public undoRedoStack: UndoRedoStack,
-      public snackbarService: SnackbarService,
-      public takeoffCalculatorService: TakeoffCalculatorService,     
-      public translation: TranslocoService,
-      modalAdapters: ModalAdapter[],
-      public userAppSettingManager: UserAppSettingManager,
-      itemService: CostLibraryItemService,
-      costLibraries: CostLibrary[],
-    ) {
-      super(
-        'estimateItem',
-        EstimateItemCommandNames,
-      );
+  constructor(
+    public commandRouter: CommandRouter,      
+    public viewState: ViewState,
+    public undoRedoStack: UndoRedoStack,
+    public snackbarService: SnackbarService,
+    public takeoffCalculatorService: TakeoffCalculatorService,     
+    public translation: TranslocoService,
+    modalAdapters: ModalAdapter[],
+    public userAppSettingManager: UserAppSettingManager,
+    itemService: CostLibraryItemService,
+    costLibraries: CostLibrary[],
+  ) {
+    super(
+      'estimateItem',
+      EstimateItemCommandNames,
+    );
 
-      this._modalAdapters = modalAdapters;
-      this._itemService = itemService;
-      this.costLibraries = costLibraries;
-    }
+    this._modalAdapters = modalAdapters;
+    this._itemService = itemService;
+    this.costLibraries = costLibraries;
+  }
 
   public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
     const selection = this.viewState.getSelection();
@@ -196,6 +196,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       trackableChangeUpdate,
       changeMethod
     );
+
     EstimateChangeHelper.beforeUpdateItem(trackableChangeUpdate, estimateItemBeforeEditing);
 
     // DEV: Do this after updateItem because ECH.beforeUpdateItem may delete wbsItemsByCode, making posted TCU w/ empty from/toValues
@@ -206,14 +207,14 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       vrm.trackableChangeHappened(trackableChangeUpdate);
     }
 
-      return calculateTotalsPage;
+    return calculateTotalsPage;
   }
 
   public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
     let canReprice = false;
 
     // feature unavailable until costLibraries has loaded
-    if (this.costLibraries) {
+    if (this.costLibraries?.length) {
       const selection = this.viewState.getSelection();
       if (selection.isRowSelection) {
         const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
@@ -256,7 +257,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, selectedFields: [] };
 
-      if (this.costLibraries && this.queryRepriceEstimateItem(undefined, arg)) {
+      if (this.costLibraries?.length && this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         for (let ix = 0; ix < selectetdRows.length; ix++) {
@@ -318,26 +319,27 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           modalAdapter.hide();
         };
 
-      modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
-        modalAdapter.hide();
-      };
+        modalAdapter.cancelClicked = (unused) => {
+          modalAdapter.hide();
+        };
 
-      this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
-        data.selectedFields = fields;
-        modalAdapter.init(data);
-        modalAdapter.show();
-      });
+        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+          data.selectedFields = fields;
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
 
-      return true;
+        return true;
+      }
+
+      return false;
     }
-    return false;
-  }
 
     public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
       let canReprice = false;
       
       // feature unavailable until these have loaded
-      if (this.costLibraries) {      
+      if (this.costLibraries?.length) {      
         const selection = this.viewState.getSelection();
         if (selection.isRowSelection) {
           const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
@@ -378,7 +380,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       let estimateItemsBeingRepriced: EstimateItem[] = [];
       let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: [] };
 
-      if (this.costLibraries && this.queryRepriceCostLibraryItem(undefined, arg)) {
+      if (this.costLibraries?.length && this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         // let calculateTotalsPage = false;
@@ -410,23 +412,24 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           
           repriceCostLibraryItem.applyRepricing(event.repriceDetails, this.getRepricedCLItemsSubject, estimate, this.costLibraries);
 
-        modalAdapter.hide();
-      };
+          modalAdapter.hide();
+        }
 
-      modalAdapter.cancelClicked = (estimateItemsForRepricing) => {
-        modalAdapter.hide();
-      };
+        modalAdapter.cancelClicked = (unused) => {
+          modalAdapter.hide();
+        };
 
-      this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
-        data.selectedFields = fields;
-        modalAdapter.init(data);
-        modalAdapter.show();
-      });
+        this.getUserSettingsRepriceFields().subscribe((fields: string[]) => {
+          data.selectedFields = fields;
+          modalAdapter.init(data);
+          modalAdapter.show();
+        });
 
-      return true;
+        return true;
+      }
+
+      return false;
     }
-    return false;
-  }
 
   public queryUpdateEstimateItemsFromLinkedMeasurements(state: CommandState, arg?: any): boolean {
     const confirmLongOperationModal = this._modalAdapters.find((ma) => ma.id === ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);

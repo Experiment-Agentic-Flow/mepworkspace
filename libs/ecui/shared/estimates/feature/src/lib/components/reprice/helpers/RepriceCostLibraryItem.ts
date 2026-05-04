@@ -50,9 +50,9 @@ export class RepriceCostLibraryItem {
 
   applyRepricing(data: RepriceDetails, getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>, estimate: Estimate, costLibraries: CostLibrary[]) {
     this.getRepricedCLItemsSubject = getRepricedCLItemsSubject;
-    this.estimate = estimate
+    this.estimate = estimate;
     this.costLibraries = costLibraries;
-    this.costTypes = this.estimate.costTypes.map((ct) => CostTypeVM.fromDto(ct.toDto() as CostTypeDto));
+    this.costTypes = this.estimate?.costTypes.map((ct) => CostTypeVM.fromDto(ct.toDto() as CostTypeDto)) ?? [];
     this.estimateItemIndex = 0;
     this.getToRepriceCLItemDetails(data);
     this.estimateItems = this.estimateItems.filter((estimateItem) => !estimateItem.isAssemblyHeaderOrFooter);
@@ -91,7 +91,7 @@ export class RepriceCostLibraryItem {
        deletedClItems.forEach(deletedClItem => {
            let deletedItem = new DeletedRepricingItem();
            deletedItem.code = deletedClItem.code;
-           deletedItem.description= deletedClItem.description;
+           deletedItem.description = deletedClItem.description;
            deletedItem.costLibrary = this.costLibraries?.find((lib)=>lib.id === deletedClItem?.costLibraryId)?.name ??
             this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage");
 
@@ -103,7 +103,7 @@ export class RepriceCostLibraryItem {
           this.createColumnInfos();
           this.deletedItemColumnHeadersLogic.rows = deletedItems;
           const deletedData = {
-            columnInfos:this.deletedItemColumnInfos ,
+            columnInfos:this.deletedItemColumnInfos,
             columnHeadersLogic: this.deletedItemColumnHeadersLogic,
             deletedItemMessage: this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedItemMessage"),
             titleText: this.translation.translate<string>("insertColumns.repriceCostLibraryItemTitle"),
@@ -113,11 +113,11 @@ export class RepriceCostLibraryItem {
           
           modalAdapter.init(deletedData);
           modalAdapter.show();
-          modalAdapter.confirmClicked = ()=>{
+          modalAdapter.confirmClicked = () => {
             modalAdapter.hide();
             if (this.items) this.updateItems(data);
           }
-          modalAdapter.cancelClicked=()=>{
+          modalAdapter.cancelClicked= () => {
             modalAdapter.hide();
           }
         }
