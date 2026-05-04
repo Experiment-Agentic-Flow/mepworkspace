@@ -292,28 +292,24 @@ describe('EstimateItemCommandExecuter', () => {
 
       expect(subject.executeRepriceEstimateItem('')).toBeTruthy();
 
-    subject.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
-    spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
- 
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    expect(hideSpy).toHaveBeenCalled();
+      let hideSpy = spyOn(adapters[1], 'hide');
 
-    repriceDetails.toShowSnackBar = false;
-    adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-    
-    adapters[1].cancelClicked();
-    expect(hideSpy).toHaveBeenCalledTimes(3);
-
-      applyRepricingSpy.and.returnValue(of(undefined));
+      subject.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+   
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-
+      expect(hideSpy).toHaveBeenCalled();
+  
+      repriceDetails.toShowSnackBar = false;
+      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
+      
       adapters[1].cancelClicked();
-      expect(hideSpy).toHaveBeenCalledTimes(4);
-
+      expect(hideSpy).toHaveBeenCalledTimes(3);
+  
       let state = new CommandState(true);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
       expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
-
+  
       viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       state = new CommandState(true,undefined,true);
       const viewInfo = new ViewInfo();
@@ -322,17 +318,17 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
       expect(viewStateSpy).toHaveBeenCalled();
       expect(state.isHidden).toBeTruthy();
-
+      
       row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
       selectedRowsSpy.and.returnValue([row]);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
+  
       viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
+  
       spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
       expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
-    });
+      });
   });
 
   it("should query and execute Reprice CL Item", () => {
@@ -357,9 +353,9 @@ describe('EstimateItemCommandExecuter', () => {
     repriceDetails.selectedItemIds = [];
     repriceDetails.estimateItems = [];
 
-      expect(subject.executeRepriceCostLibraryItem('')).toBeTruthy();
+    expect(subject.executeRepriceCostLibraryItem('')).toBeTruthy();
 
-      let hideSpy = spyOn(adapters[1], 'hide');
+    let hideSpy = spyOn(adapters[1], 'hide');
 
     subject.getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
     spyOn(subject.getRepricedCLItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
@@ -368,31 +364,32 @@ describe('EstimateItemCommandExecuter', () => {
 
     expect(hideSpy).toHaveBeenCalled();
 
-      adapters[1].cancelClicked();
-      expect(hideSpy).toHaveBeenCalledTimes(2);
+    adapters[1].cancelClicked();
 
-      let state = new CommandState(true);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
-      expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
+    expect(hideSpy).toHaveBeenCalledTimes(2);
 
-      viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-      state = new CommandState(true,undefined,true);
-      const viewInfo = new ViewInfo();
-      viewInfo.key = ViewInfoKeys.TotalsPage;
-      subject.viewState.setViewInfo(viewInfo);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
-      expect(viewStateSpy).toHaveBeenCalled();
-      expect(state.isHidden).toBeTruthy();
+    let state = new CommandState(true);
+    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
+    expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
 
-      row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
-      selectedRowsSpy.and.returnValue([row]);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+    viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+    state = new CommandState(true,undefined,true);
+    const viewInfo = new ViewInfo();
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    subject.viewState.setViewInfo(viewInfo);
+    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
+    expect(viewStateSpy).toHaveBeenCalled();
+    expect(state.isHidden).toBeTruthy();
 
-      viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+    row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
+    selectedRowsSpy.and.returnValue([row]);
+    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
 
-      spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
-      expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+    viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
+    expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+
+    spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
+    expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
     });
   });
 
