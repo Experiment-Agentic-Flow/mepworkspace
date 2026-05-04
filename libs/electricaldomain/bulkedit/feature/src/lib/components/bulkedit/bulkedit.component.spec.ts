@@ -3,7 +3,8 @@ import { signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { BulkEditApplyService, BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { BulkEditComponent, getTranslatedColumnCaption } from './bulkedit.component';
+import { BulkEditComponent } from './bulkedit.component';
+import { getTranslatedColumnCaption } from '../../utils/transloco.utils';
 
 describe('BulkEditComponent', () => {
   let component: BulkEditComponent;

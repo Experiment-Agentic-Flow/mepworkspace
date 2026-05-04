@@ -32,7 +32,6 @@ export class BulkEditComponent {
   readonly applyDisabled = computed(() => this.applying() || this.updating() || this.modifiedCableIds().length === 0);
 
   constructor() {
-    console.log('constructor');
     this.translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     this.translocoService.setDefaultLang('en');
     let lang = this.route.snapshot?.queryParamMap?.get('lang') ?? this.translocoService.getActiveLang();
@@ -45,17 +44,4 @@ export class BulkEditComponent {
   onApplyClick(): void {
     this.applyService.triggerApply();
   }
-}
-
-/**
- * Utility function to get translated column captions with a fallback value
- */
-export function getTranslatedColumnCaption(translocoService: TranslocoService, unscopedKey: string, fallbackValue: string): string {
-  console.log('getTranslatedColumnCaption');
-  const translationKey = `bulkedit.${unscopedKey}`;
-  const translation = translocoService.translate(translationKey);
-  if (translation === translationKey) {
-    return fallbackValue;
-  }
-  return translation;
 }

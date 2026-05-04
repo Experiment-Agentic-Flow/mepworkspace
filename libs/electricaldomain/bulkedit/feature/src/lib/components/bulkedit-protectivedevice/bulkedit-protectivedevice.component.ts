@@ -7,7 +7,8 @@ import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component'
 import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { BulkEditComponent, getTranslatedColumnCaption } from '../bulkedit/bulkedit.component';
+import { BulkEditComponent } from '../bulkedit/bulkedit.component';
+import { getTranslatedColumnCaption } from '../../utils/transloco.utils';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
