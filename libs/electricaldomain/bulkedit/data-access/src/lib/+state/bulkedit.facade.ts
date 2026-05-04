@@ -95,7 +95,7 @@ export class BulkEditFacade {
 
   //#region Bulk protective devices methods
 
-  getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[]): void {
+  getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
   }
 
