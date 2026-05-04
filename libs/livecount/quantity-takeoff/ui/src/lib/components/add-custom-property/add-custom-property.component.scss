@@ -1,0 +1,216 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.add-custom-property-inline {
+  background: var(--neutral-white, #fff);
+  border-left: 4px solid rgb(1, 154, 235);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  overflow: visible;
+}
+
+.inline-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.form-fields {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+}
+
+.name-field {
+  flex: 1;
+  padding-left: 67px;
+}
+
+.type-field {
+  min-width: 140px;
+  flex: 0 1 180px;
+  position: relative;
+  z-index: 1;
+}
+
+.field-label {
+  display: block;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+  margin-bottom: 4px;
+}
+
+.required-asterisk {
+  color: #da212c;
+}
+
+.property-name-input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #6a6e79;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: rgb(1, 154, 235);
+    box-shadow: 0 0 0 1px rgb(1, 154, 235);
+  }
+}
+
+// Custom dropdown
+.type-dropdown-wrapper {
+  position: relative;
+}
+
+.type-dropdown-trigger {
+  width: 100%;
+  height: 32px;
+  padding: 4px 28px 4px 8px;
+  border: 1px solid #6a6e79;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+  box-sizing: border-box;
+  background: var(--neutral-white, #fff);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  position: relative;
+
+  &:focus {
+    outline: none;
+    border-color: rgb(1, 154, 235);
+    box-shadow: 0 0 0 1px rgb(1, 154, 235);
+  }
+}
+
+.type-dropdown-wrapper.open .type-dropdown-trigger {
+  border-color: rgb(1, 154, 235);
+  box-shadow: 0 0 0 1px rgb(1, 154, 235);
+}
+
+.trigger-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #6a6e79;
+  pointer-events: none;
+}
+
+.type-dropdown-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  background: var(--neutral-white, #fff);
+  border: 1px solid #217cbb;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.type-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #e8f4fd;
+  }
+
+  &.selected {
+    background-color: #dceefb;
+    font-weight: 700;
+    color: rgb(1, 154, 235);
+  }
+}
+
+.summation-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.inline-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cancel-btn {
+  padding: 4px 12px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  color: $col_trimble_brand_blue;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25%;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+
+  &:focus,
+  &:active {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.confirm-btn {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+  height: 28px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 1px solid $col_trimble_brand_blue;
+  border-radius: 4px;
+  color: $col_trimble_brand_blue;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.25%;
+  font-family: 'Open Sans', $primary-font, sans-serif;
+
+  &:focus,
+  &:active {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    color: $col_neutral_gray_4;
+    border-color: $col_neutral_gray_4;
+    cursor: default;
+    background: none;
+  }
+}
