@@ -106,11 +106,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
     if (state) {
       state.isDisabled = !canOpen;
-    }
 
-    const viewInfo = this.viewState.getViewInfo();
-    if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
-      state.isHidden = !canOpen;
+      const viewInfo = this.viewState.getViewInfo();
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+        state.isHidden = !canOpen;
+      }
     }
 
     return canOpen;
@@ -206,43 +206,47 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       vrm.trackableChangeHappened(trackableChangeUpdate);
     }
 
-    public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
-      let canReprice = false;
+      return calculateTotalsPage;
+  }
 
-      // feature unavailable until costLibraries has loaded
-      if (this.costLibraries) {
-        const selection = this.viewState.getSelection();
-        if (selection.isRowSelection) {
-          const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
-          if (selection.isSingleRowSelection) {
-            canReprice =
-              rows.filter(
-                (row) =>
-                  !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
-              ).length > 0;
+  public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
+    let canReprice = false;
+
+    // feature unavailable until costLibraries has loaded
+    if (this.costLibraries) {
+      const selection = this.viewState.getSelection();
+      if (selection.isRowSelection) {
+        const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
+        if (selection.isSingleRowSelection) {
+          canReprice =
+            rows.filter(
+              (row) =>
+                !(row.dataItem instanceof EstimateItemParentFooter) && !(row.dataItem instanceof EstimateItemGroupRow)
+            ).length > 0;
+        } else {
+          let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
+
+          if (selectedGroupRow) {
+            canReprice = false;
           } else {
-            let selectedGroupRow = rows.filter((row) => row.dataItem instanceof EstimateItemGroupRow).length > 0;
-
-            if (selectedGroupRow) {
-              canReprice = false;
-            } else {
-              canReprice = true;
-            }
+            canReprice = true;
           }
         }
       }
+    }
 
-        if (selectedGroupRow) {
-          canReprice = false;
-        } else {
-          canReprice = true;
-        }
+    if (state) { 
+      state.isDisabled = !canReprice;
+
+      const viewInfo = this.viewState.getViewInfo();
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+        state.isHidden = canReprice;
+        canReprice = false;
       }
     }
 
-    if (state) {
-      state.isDisabled = !canReprice;
-    }
+    return canReprice;
+  }
 
     public executeRepriceEstimateItem(arg?: any): boolean {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
@@ -354,7 +358,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           }
         }
       }
-    }
 
       if (state) {
         state.isDisabled = !canReprice;
@@ -406,20 +409,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           });
           
           repriceCostLibraryItem.applyRepricing(event.repriceDetails, this.getRepricedCLItemsSubject, estimate, this.costLibraries);
-
-        const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
-
-        repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
-          this.costLibraryItemsBatchUpdate(
-            result.costTypesToAdd,
-            result.itemsToUpdate,
-            result.repricedItemIds.length,
-            result.selectedItemIds.length,
-            event.repriceDetails.toShowSnackBar
-          )
-        });
-
-        repriceCostLibraryItem.repriceCostLibraryItem(event.repriceDetails);
 
         modalAdapter.hide();
       };

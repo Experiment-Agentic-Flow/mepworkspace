@@ -524,11 +524,10 @@ describe('RepriceCostLibraryItem', () => {
     expect(spy).toHaveBeenCalled();
     expect(subject.estimateItemIndex).toEqual(1);
 
-      subject.estimateItems = estimateItems;
-      subject.estimateItemIndex = estimateItems.length - 1;
-      subject.getNextEstimateItem();
-      expect(subject.costItemsRepriced).toBeTruthy();
-    });
+    subject.estimateItems = estimateItems;
+    subject.estimateItemIndex = estimateItems.length - 1;
+    subject.getNextEstimateItem();
+    expect(subject.costItemsRepriced).toBeTruthy();
   });
 
   it('should updated cost center in estimate item',()=>{
@@ -564,7 +563,6 @@ describe('RepriceCostLibraryItem', () => {
 
       subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
       subject.addCostType('1', [new CostCenterDto()])
-    });
   });
 
   it('create Json Patch',()=>{
@@ -579,27 +577,26 @@ describe('RepriceCostLibraryItem', () => {
     const costTypes: CostTypeDto[] = [];
     costTypes.push(ctMat);
 
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      const clItemUpdateCostType = {
-        costItem:
-      {
-        code: null,
-        conversion: 2,
-        costCenterId: "123e9974-cdb3-4631-b6b4-e56fd4ec3d44",
-        costTypeId: "1",
-        flags: 0,
-        jobCostCategoryId: null,
-        quantityAdjustment: 0,
-        rate: 22,
-        unit: null,
-        unitCost: 44,
-      },
-        costTypeCode: "Labor@south"
-      }
-      subject.createJsonPatch("unitCost",4, clItemUpdateCostType, "1");
-      expect(subject.itemPatches.items.length).toBeGreaterThan(0);
-      expect(subject.itemRepriced).toBe(true);
-    });
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    const clItemUpdateCostType = {
+      costItem:
+    {
+      code: null,
+      conversion: 2,
+      costCenterId: "123e9974-cdb3-4631-b6b4-e56fd4ec3d44",
+      costTypeId: "1",
+      flags: 0,
+      jobCostCategoryId: null,
+      quantityAdjustment: 0,
+      rate: 22,
+      unit: null,
+      unitCost: 44,
+    },
+      costTypeCode: "Labor@south"
+    }
+    subject.createJsonPatch("unitCost",4, clItemUpdateCostType, "1");
+    expect(subject.itemPatches.items.length).toBeGreaterThan(0);
+    expect(subject.itemRepriced).toBe(true);
   });
 
   describe('getCLItemCostsDetail', () => {
@@ -659,5 +656,7 @@ describe('RepriceCostLibraryItem', () => {
     item.costs = { 'Labor': new CostDto() };
 
     expect(subject.getCLItemCostsDetail(item, "Labor", estimateItem)).toEqual({costTypeCode: "Labor", costItem: new CostDto()});
-  })
+  });
+  });
 });
+  
