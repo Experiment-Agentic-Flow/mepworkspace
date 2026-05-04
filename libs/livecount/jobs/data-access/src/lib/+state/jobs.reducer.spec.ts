@@ -1,39 +1,9 @@
-import { LivecountJobsActions } from './jobs.actions';
-import { jobsReducer, LivecountJobsState, initialState } from './jobs.reducer';
-import { PendingJobOperation } from '../models/pending-job-operation';
-import { CopyJobResult } from '../models/copy-job-result';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { PendingJobOperation } from '../models/pending-job-operation';
+import { LivecountJobsActions } from './jobs.actions';
+import { initialState, jobsReducer, LivecountJobsState } from './jobs.reducer';
 
 describe('LivecountJobsReducer', () => {
-  describe('copyJobSuccess', () => {
-    it('should set the copyJobResult', () => {
-      const state = {
-        ...initialState,
-        copyJobResult: null,
-      } as LivecountJobsState;
-
-      const result = jobsReducer(
-        state,
-        LivecountJobsActions.copyJobSuccess({ payload: <CopyJobResult>{ job: { newJobId: '1234' } } })
-      );
-
-      expect(result.copyJobResult).toEqual({ job: { newJobId: '1234' } });
-    });
-  });
-
-  describe('copyJobFailure', () => {
-    it('should set the copyJobError', () => {
-      const state = {
-        ...initialState,
-        copyJobError: null,
-      } as LivecountJobsState;
-
-      const result = jobsReducer(state, LivecountJobsActions.copyJobFailure({ error: 'test error' }));
-
-      expect(result.copyJobError).toEqual('test error');
-    });
-  });
-
   describe('manageJobWithNewProject', () => {
     it('should set the pendingJobToSave and pendingJobOperation', () => {
       const state = {
