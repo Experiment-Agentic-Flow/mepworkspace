@@ -14,9 +14,13 @@ import { loader } from '../../transloco.scope';
   providers: [
     provideTranslocoScope({
       scope: 'bulkedit',
-      loader,
+      loader: loader,
     }),
-  ]
+    provideTranslocoScope({
+        scope: 'common',
+        loader: loader,
+    }),
+  ],
 })
 export class BulkEditComponent {
   private readonly applyService = inject(BulkEditApplyService);
