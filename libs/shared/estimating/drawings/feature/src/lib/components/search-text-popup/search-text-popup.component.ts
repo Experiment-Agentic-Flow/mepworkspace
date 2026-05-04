@@ -86,6 +86,7 @@ export class SearchTextPopupComponent {
 
   closeSearchTextContainer(): void {
     if (this.isSearchTextVisible()) {
+      this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
       this.sharedGraphicalTakeoffApi.toggleSearchText();
     }
   }

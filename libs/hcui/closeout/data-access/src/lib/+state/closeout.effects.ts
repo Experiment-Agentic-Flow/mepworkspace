@@ -714,21 +714,21 @@ export class CloseoutEffects {
     )
   );
 
-  loadLaborDetailFromLineItem$ = createEffect(() =>
+  loadLaborBreakdown$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
+      ofType(CloseoutActions.CloseoutActionTypes.LoadLaborBreakdown),
       fetch({
-        run: (action: CloseoutActions.LoadLaborDetailFromLineItem) => {
-          return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
+        run: (action: CloseoutActions.LoadLaborBreakdown) => {
+          return this.closeoutService.getLaborBreakdown(action.selectedEstimateId).pipe(
             map((data) => {
-              return new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
-                drawingBreakdowns: data.item1,
-                wbsBreakdowns: data.item2,
+              return new CloseoutActions.LoadLaborBreakdownSuccess({
+                drawingBreakdowns: data.drawingBreakdown,
+                wbsBreakdowns: data.wbsBreakdown,
               });
             })
           );
         },
-        onError: (action: CloseoutActions.LoadLaborDetailFromLineItem, error) => {
+        onError: (action: CloseoutActions.LoadLaborBreakdown, error) => {
           console.error('Error', error);
           return new CloseoutActions.LoadLineItemError(error);
         },
