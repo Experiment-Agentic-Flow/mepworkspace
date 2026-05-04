@@ -514,6 +514,42 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits).toEqual([]);
     });
+
+    it('should NOT emit when listId is missing or undefined on a Specialized assembly', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+          listId: undefined,
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
+
+    it('should NOT emit when listId is null on a Specialized assembly', () => {
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Specialized,
+          listId: null as any,
+        })
+      );
+
+      expect(emits).toEqual([]);
+    });
   });
 
   describe('loadAssemblyItem$', () => {
