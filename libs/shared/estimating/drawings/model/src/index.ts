@@ -13,3 +13,4 @@ export * from './lib/models/drawing-versioning-results.model';
 export * from './lib/models/drawing-versioning-failure.model';
 export * from './lib/models/version-drawing-request.model';
 export * from './lib/models/converted-drawing-status.model';
+export * from './lib/models/restore-drawing-version-request.model';
