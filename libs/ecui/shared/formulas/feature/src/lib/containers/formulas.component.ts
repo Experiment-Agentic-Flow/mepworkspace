@@ -142,8 +142,11 @@ export class FormulasComponent implements OnInit, OnDestroy {
 
     do {
       const indexText = FormatParse.getFormattedNumberText(n, '');
-      if (defaultNameFormat.indexOf(replacement) < 0) name = defaultNameFormat + indexText;
-      else name = defaultNameFormat.replace(replacement, indexText);
+      if (defaultNameFormat.indexOf(replacement) < 0) {
+        name = defaultNameFormat + indexText;
+      } else {
+        name = defaultNameFormat.replace(replacement, indexText);
+      }
 
       formula = this.allFormulas.find((f) => f.name === name);
       ++n;

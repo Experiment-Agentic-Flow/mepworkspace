@@ -31,7 +31,16 @@ describe('estimateItemsQuery', () => {
     };
   });
 
-  describe('general', () => {
+  describe('getSelectedEstimateItem', () => {
+    it('should return the selected estimate item when the state contains one', () => {
+      const expected = createEstimateItem('21');
+      let selectedEstimateItem = estimateItemsQuery.getSelectedEstimateItem(storeState);
+
+      expect(selectedEstimateItem).toEqual(<any>expected);
+    });
+  });
+
+  describe('getSelectedEstimateItems', () => {
     it('should return selected estimate items and error when the state is populated', () => {
       let items: EstimateItemModel[] = estimateItemsQuery.getSelectedEstimateItems(storeState);
       let error = estimateItemsQuery.getError(storeState);
@@ -53,15 +62,6 @@ describe('estimateItemsQuery', () => {
       expect(item.id).toBe('1');
       expect(error.message).toBe('error');
       expect(error.type).toBe('add');
-    });
-  });
-
-  describe('getSelectedEstimateItem', () => {
-    it('should return the selected estimate item when the state contains one', () => {
-      const expected = createEstimateItem('21');
-      let selectedEstimateItem = estimateItemsQuery.getSelectedEstimateItem(storeState);
-
-      expect(selectedEstimateItem).toEqual(<any>expected);
     });
   });
 });

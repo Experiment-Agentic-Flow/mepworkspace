@@ -72,7 +72,7 @@ describe(CreateCostlibraryComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -101,11 +101,13 @@ describe(CreateCostlibraryComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  describe('onInit', () => {
+  describe('ngOnInit', () => {
     it('should assign systemwbses observables.', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       spyOn(wbsLoadSaveStub, 'getWbsHierarchies').and.returnValue(
@@ -137,20 +139,20 @@ describe(CreateCostlibraryComponent.name, () => {
       expect(subject.showSnackbar).toBeTruthy();
     });
 
-    it('should check loadError$ observables.', () => {
+    it('should check loadError$ observables.', () => { // COVERAGE_ONLY
       const costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
       spyOnProperty(costLibrariesFacadestub, 'loadError$').and.returnValue(of('error') as any);
 
       const testFixture = TestBed.createComponent(CreateCostlibraryComponent);
       const subject = testFixture.componentInstance;
-      const spy= spyOn(costLibrariesFacadestub, 'clearCostLibraryError')
+      const spy = spyOn(costLibrariesFacadestub, 'clearCostLibraryError');
       testFixture.detectChanges();
 
       expect(subject.showSnackbar).toBeTruthy();
     });
   });
 
-  describe('Cost Centers feature flag', () => {
+  describe('enableCostCenters', () => {
     it('should hide cost center related UI when feature flag is disabled', () => {
       mockFeatureFlagSignal.set(false);
       fixture.detectChanges();
@@ -164,234 +166,240 @@ describe(CreateCostlibraryComponent.name, () => {
     });
   });
 
-  it('enable or disable cost center field', () => {
-    component.enableOrDisableButtons = false;
-    fixture.detectChanges();
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'east' }];
+  describe('setSwitchOnOrOff', () => {
+    it('should toggle cost center fields and remove duplicate entries when enabled', () => {
+      component.enableOrDisableButtons = false;
+      fixture.detectChanges();
+      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'east' }];
 
-    component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeTruthy();
-    expect(component.costCenters.length).toBe(1);
+      component.setSwitchOnOrOff();
+      expect(component.enableOrDisableButtons).toBeTruthy();
+      expect(component.costCenters.length).toBe(1);
 
-    component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeFalsy();
+      component.setSwitchOnOrOff();
+      expect(component.enableOrDisableButtons).toBeFalsy();
+    });
   });
 
-  it('should create cost library with any alphanumeric chars', () => {
-    component.placeholder = "cost center";
-    component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
-    const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><';
-    component.name.value = alphaNumeric;
-    component.validateNameKey();
-    expect(component.name.errorCode).toBeFalsy();
+  describe('validateNameKey', () => {
+    it('should create cost library with any alphanumeric chars', () => {
+      component.placeholder = 'cost center';
+      component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
+      const alphaNumeric = 'abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><';
+      component.name.value = alphaNumeric;
+      component.validateNameKey();
+      expect(component.name.errorCode).toBeFalsy();
+    });
+
+    it('should not create cost library with more than 100 char length', () => {
+      const maxLength =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs';
+      component.name.value = maxLength;
+      component.validateNameKey();
+      expect(component.name.errorCode).toBeTruthy();
+    });
+
+    it('should create cost library with 100 char length', () => {
+      const nameLength =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr';
+      component.name.value = nameLength;
+      component.validateNameKey();
+      expect(component.name.errorCode).toBeFalsy();
+    });
   });
 
-  it('should not create cost library w/o name', () => {
-    component.name.value = '';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+  describe('validateNameBlur', () => {
+    it('should not create cost library w/o name', () => {
+      component.name.value = '';
+      component.validateNameBlur();
+      expect(component.name.errorCode).toBeTruthy();
+    });
+
+    it('should not create cost library with less than 3 char length', () => {
+      component.name.value = 'AB';
+      component.validateNameBlur();
+      expect(component.name.errorCode).toBeTruthy();
+    });
   });
 
-  it('should not create cost library with less than 3 char length', () => {
-    component.name.value = 'AB';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
+  describe('createCostLibrary', () => {
+    it('should create cost library', () => {
+      component.placeholder = 'cost center';
+      component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
+      component.name.value = 'test';
+      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+      component.selectedWbsChip({ id: '1', isSelected: true } as ChipItem);
+      component.selectedWbsChip({ id: '2', isSelected: true } as ChipItem);
+      component.enableOrDisableButtons = true;
+
+      costLibraryService = TestBed.inject(CostLibraryService);
+      const newService = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+        of({ id: '1', name: 'name', isOnline: true }) as any
+      );
+      component.createCostLibrary();
+      fixture.detectChanges();
+      expect(newService).toHaveBeenCalled();
+
+      component.costCenters = [];
+      component.createCostLibrary();
+      expect(component.costCenters).toEqual([]);
+
+      // newService.and.returnValue(throwError('error'));
+      // component.createCostLibrary();
+      // expect(component.showSnackbar).toBeTruthy();
+    });
+
+    it('should not create cost library', () => {
+      component.name.value = 'test';
+      component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+
+      costLibraryService = TestBed.inject(CostLibraryService);
+      const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
+        of({ id: undefined, name: 'name', isOnline: true }) as any
+      );
+      component.createCostLibrary();
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  // it('should validate duplicate cost library name', () => {
-  //   component.name.value = 'cl1';
-  //   component.costLibraries = undefined;
-  //   component.createCostLibraryName();
+  describe('selectedWbsChip', () => {
+    it('should select available system wbses to create for cost library', () => { // COVERAGE_ONLY
+      const item = { id: '1', isSelected: true } as ChipItem;
+      component.selectedWbsChip(item);
+      expect(item.isSelected).toBeTruthy();
+    });
 
-  //   component.costLibraries = [{ id: '123', name: 'cl1', isOnline: true }];
-  //   component.createCostLibraryName();
-  //   component.name.value = 'cl1';
-  //   component.validateNameBlur();
-  //   expect(component.costLibraries).toBeDefined();
-  // });
-
-  it('should not create cost library with more than 100 char length', () => {
-    const maxLength =
-      'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs';
-    component.name.value = maxLength;
-    component.validateNameKey();
-    expect(component.name.errorCode).toBeTruthy();
+    it('unselect the selected system wbses to create for cost library', () => { // COVERAGE_ONLY
+      const item = { id: '1', isSelected: false } as ChipItem;
+      component.selectedWbsChip(item);
+      expect(item.isSelected).toBeFalsy();
+    });
   });
 
-  it('should create cost library with 100 char length', () => {
-    const nameLength =
-      'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr';
-    component.name.value = nameLength;
-    component.validateNameKey();
-    expect(component.name.errorCode).toBeFalsy();
+  describe('createButtonDisabled', () => {
+    it('should disable create when cost center field has error', () => {
+      component.name.value = 'hello';
+      component.placeholder = 'cost center';
+      component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
+      component.enableOrDisableButtons = true;
+      component.hasCostCenterError = true;
+      component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+      fixture.detectChanges();
+      expect(component.createButtonDisabled).toBe(true);
+
+      component.hasCostCenterError = false;
+      fixture.detectChanges();
+      expect(component.createButtonDisabled).toBe(false);
+    });
   });
 
-  it('should create cost library', () => {
-    component.placeholder = "cost center";
-    component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
-    component.name.value = 'test';
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
-    component.selectedWbsChip({ id: '1', isSelected: true } as ChipItem);
-    component.selectedWbsChip({ id: '2', isSelected: true } as ChipItem);
-    component.enableOrDisableButtons = true;
+  describe('onTogglePlaceholder', () => {
+    it('should update placeholder in cost center field', () => {
+      component.onTogglePlaceholder([]);
+      expect(component.placeholder.length).toBeGreaterThan(0);
 
-    costLibraryService = TestBed.inject(CostLibraryService);
-    const newService = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
-      of({ id: '1', name: 'name', isOnline: true }) as any
-    );
-    component.createCostLibrary();
-    fixture.detectChanges();
-    expect(newService).toHaveBeenCalled();
-
-    component.costCenters = [];
-    component.createCostLibrary();
-    expect(component.costCenters).toEqual([]);
-
-    // newService.and.returnValue(throwError('error'));
-    // component.createCostLibrary();
-    // expect(component.showSnackbar).toBeTruthy();
+      component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
+      expect(component.placeholder).toBe('');
+    });
   });
 
-  it('should not create cost library', () => {
-    component.name.value = 'test';
-    component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
+  describe('removeCostCenter', () => {
+    it('should remove cost center', () => {
+      component.enableOrDisableButtons = true;
+      component.hasCostCenterError = true;
+      component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+      component.removeCostCenter('1');
+      fixture.detectChanges();
 
-    costLibraryService = TestBed.inject(CostLibraryService);
-    const spy = spyOn(costLibraryService, 'createCostLibrary').and.returnValue(
-      of({ id: undefined, name: 'name', isOnline: true }) as any
-    );
-    component.createCostLibrary();
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+      expect(component.costCenters.length).toBe(0);
+    });
   });
 
-  it('on Tab by esc key should navigate back to libraries page', () => {
-    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+  describe('removeEditCostCenter', () => {
+    it('should remove while editing cost center', () => {
+      component.enableOrDisableButtons = true;
+      component.hasCostCenterError = true;
+      component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+      component.removeEditCostCenter('1');
+      fixture.detectChanges();
 
-    const spy = spyOn(component, 'cancel');
-    component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
-    expect(spy).toHaveBeenCalled();
-
-    component.onTabKeyEscape({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    fixture.detectChanges();
-
-    component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-
-    component.cancel();
-    component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+      expect(component.costCenters.length).toBe(0);
+    });
   });
 
-  it('on Tab by enter key should switch on/off cost center toggle', () => {
-    const spy = spyOn(component, 'setSwitchOnOrOff');
-    component.onTabKeySwitchGroup({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    expect(spy).not.toHaveBeenCalled();
+  describe('updateCostCenter', () => {
+    it('can update cost center', () => {
+      component.enableOrDisableButtons = true;
+      component.hasCostCenterError = true;
+      component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+      component.updateCostCenter({ id: '1' } as ChipItem);
+      fixture.detectChanges();
 
-    component.onTabKeySwitchGroup({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-
-    component.onTabKeySwitchGroup({ key: KeyboardEventKey.Space } as KeyboardEvent);
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+      expect(component.costCenters.length).toBe(1);
+    });
   });
 
-  it('should select available system wbses to create for cost library', () => {
-    const item = { id: '1', isSelected: true } as ChipItem;
-    component.selectedWbsChip(item);
-    expect(item.isSelected).toBeTruthy();
+  describe('addCostCenter', () => {
+    it('can addCostCenter', () => {
+      const stub = (contCenter: CostCenter) => { /* do nothing */ };
+      //component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
+      component.addCostCenter('test', { addChip: stub } as unknown as ChipWbsBoxComponent);
+
+      expect(component.costCenters.find(cc => cc.name == 'test')).toBeTruthy();
+    });
   });
 
-  it('unselect the selected system wbses to create for cost library', () => {
-    const item = { id: '1', isSelected: false } as ChipItem;
-    component.selectedWbsChip(item);
-    expect(item.isSelected).toBeFalsy();
+  describe('onTabKeySwitchGroup', () => {
+    it('should switch cost center toggle when Enter or Space is pressed', () => {
+      const spy = spyOn(component, 'setSwitchOnOrOff');
+      component.onTabKeySwitchGroup({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      expect(spy).not.toHaveBeenCalled();
+
+      component.onTabKeySwitchGroup({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+
+      component.onTabKeySwitchGroup({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('create button should be disabled when cost center field has error', () => {
-    component.name.value = "hello";
-    component.placeholder = "cost center";
-    component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
-    component.enableOrDisableButtons = true;
-    component.hasCostCenterError = true;
-    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    fixture.detectChanges();
-    expect(component.createButtonDisabled).toBe(true);
+  describe('cancel', () => {
+    it('should navigate back to libraries when current URL matches create path', () => {
+      component.cancel();
 
-    component.hasCostCenterError = false;
-    fixture.detectChanges();
-    expect(component.createButtonDisabled).toBe(false);
+      const router = TestBed.inject(Router);
+      const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create' as any);
+      const spy = spyOn(router, 'navigate');
+
+      component.createCostLibraryURL = '/libraries/costs/create';
+      component.cancel();
+      expect(routeSpy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('remove cost center', () => {
-    component.enableOrDisableButtons = true;
-    component.hasCostCenterError = true;
-    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    component.removeCostCenter('1');
-    fixture.detectChanges();
+  describe('general', () => {
+    it('should call cancel when keyboard handlers receive Escape, Enter, or Space', () => {
+      component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
-    expect(component.costCenters.length).toBe(0);
+      const spy = spyOn(component, 'cancel');
+      component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+      expect(spy).toHaveBeenCalled();
+
+      component.onTabKeyEscape({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      fixture.detectChanges();
+
+      component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+
+      component.cancel();
+      component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
   });
-
-  it('should remove while editing cost center', () => {
-    component.enableOrDisableButtons = true;
-    component.hasCostCenterError = true;
-    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    component.removeEditCostCenter('1');
-    fixture.detectChanges();
-
-    expect(component.costCenters.length).toBe(0);
-  });
-
-  it('can update cost center', () => {
-    component.enableOrDisableButtons = true;
-    component.hasCostCenterError = true;
-    component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    component.updateCostCenter({ id: '1' } as ChipItem);
-    fixture.detectChanges();
-
-    expect(component.costCenters.length).toBe(1);
-  });
-
-  it('can addCostCenter', () => {
-    const stub = (contCenter: CostCenter) => { /* do nothing */ };
-    //component.costCenters.push({ id: '1', name: 'east' } as CostCenter);
-    component.addCostCenter("test", { addChip: stub } as unknown as ChipWbsBoxComponent);
-
-    expect(component.costCenters.find(cc => cc.name == "test")).toBeTruthy();
-  });
-
-  it('should update placeholder in cost center field', () => {
-    component.onTogglePlaceholder([]);
-    expect(component.placeholder.length).toBeGreaterThan(0);
-
-    component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
-    expect(component.placeholder).toBe('');
-  });
-
-  it('should add CostCenter', () => {
-    component.cancel();
-
-    const router = TestBed.inject(Router);
-    const routeSpy = spyOnProperty(router, 'url', 'get').and.returnValue('/libraries/costs/create' as any);
-    const spy = spyOn(router, 'navigate');
-
-    component.createCostLibraryURL = '/libraries/costs/create';
-    component.cancel()
-    expect(routeSpy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  //TODO: fix it
-  // it('should validate error', () => {
-  //   spyOnProperty(TestBed.inject(CostLibrariesFacade), 'error$').and.returnValue(throwError('error'));
-  //   const snackbarService = TestBed.inject(SnackbarService);
-  //   const spy = spyOn(snackbarService, 'show');
-  //   component.ngOnInit();
-  //   expect(component.showSnackbar).toBeTruthy();
-  //   expect(spy).toHaveBeenCalled();
-  // });
 });

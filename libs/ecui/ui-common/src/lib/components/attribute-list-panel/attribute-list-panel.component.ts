@@ -3,8 +3,8 @@ import { Component, ContentChildren, QueryList, Directive, Input } from "@angula
 
 @Directive({ selector: '[attribute]' })
 export class Attribute {
-    @Input("attribute-name") name: string;
-    @Input("attribute-value") value: string;
+  @Input("attribute-name") name: string;
+  @Input("attribute-value") value: string;
 }
 
 /**
@@ -20,5 +20,5 @@ export class Attribute {
 })
 export class AttributeListPanelComponent {
 
-    @ContentChildren(Attribute) attributes: QueryList<Attribute>;
+  @ContentChildren(Attribute) attributes: QueryList<Attribute>;
 }

@@ -19,7 +19,9 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
 
   private eventHandler = (e: any): any => {
     const evn = this.evtNames.find(en => en.startsWith(e.type));
-    if (!evn) return;
+    if (!evn) {
+      return;
+    }
 
     const ce = new CustomEvent(evn, {
       bubbles: true,
@@ -37,11 +39,15 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     const eventName = changes['eventName'];
-    if (!eventName) return;
+    if (!eventName) {
+      return;
+    }
 
     this.eventName.split(',').forEach(tok => {
       tok = tok.trim();
-      if (tok.length) this.evtNames.push(tok);
+      if (tok.length) {
+        this.evtNames.push(tok);
+      }
     });
 
     if (eventName.previousValue) {

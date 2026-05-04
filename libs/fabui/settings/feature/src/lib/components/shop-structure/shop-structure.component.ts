@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   ChangeDetectionStrategy,
@@ -12,7 +13,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
-import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { featureScopeFactory } from '../../transloco.scope';
 
 interface ShopStructureWorkshopItem {
   index: number;
@@ -26,7 +29,7 @@ interface ShopStructureWorkshopItem {
 @Component({
   selector: 'fabui-shop-structure',
   standalone: true,
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, SlicePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './shop-structure.component.html',
   styleUrl: './shop-structure.component.scss',
@@ -39,6 +42,7 @@ export class ShopStructureComponent implements OnInit {
 
   private readonly settingsFacade = inject(SettingsFacade);
   private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly workshops = signal<ShopStructureWorkshopItem[]>([]);
@@ -66,15 +70,55 @@ export class ShopStructureComponent implements OnInit {
       this.conflictWorkshopIndex.set(null);
     });
 
+    this.settingsFacade.createWorkshopSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('settings.shopStructure.toast.created'),
+        'toastSuccess-workshopCreated'
+      );
+    });
+
     this.settingsFacade.createWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ isConflict }) => {
       this.handleWorkshopMutationFailure(isConflict);
+      if (!isConflict) {
+        this.toastService.error(
+          this.translocoService.translate('settings.shopStructure.toast.createFailed'),
+          'toastError-workshopCreateFailed'
+        );
+      }
+    });
+
+    this.settingsFacade.patchWorkshopNameSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('settings.shopStructure.toast.updated'),
+        'toastSuccess-workshopUpdated'
+      );
     });
 
     this.settingsFacade.patchWorkshopNameFailure$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ isConflict }) => {
         this.handleWorkshopMutationFailure(isConflict);
+        if (!isConflict) {
+          this.toastService.error(
+            this.translocoService.translate('settings.shopStructure.toast.updateFailed'),
+            'toastError-workshopUpdateFailed'
+          );
+        }
       });
+
+    this.settingsFacade.deleteWorkshopSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.success(
+        this.translocoService.translate('settings.shopStructure.toast.deleted'),
+        'toastSuccess-workshopDeleted'
+      );
+    });
+
+    this.settingsFacade.deleteWorkshopFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.toastService.error(
+        this.translocoService.translate('settings.shopStructure.toast.deleteFailed'),
+        'toastError-workshopDeleteFailed'
+      );
+    });
   }
 
   ngOnInit(): void {

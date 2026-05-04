@@ -6,7 +6,7 @@ import { TabInfo } from './tab-info';
 
 /*
  * The TabManager service is responsible for managing the tabs/windows that are open in the application and their roles
- * in the multi-window communication system. It uses the BroadcastChannel API to communicate the lifecycle status between tabs 
+ * in the multi-window communication system. It uses the BroadcastChannel API to communicate the lifecycle status between tabs
  * and keeps track of the current tab's information (id, estimateId, role) as well as the information of other tabs.
  * The TabManager doesn't enforce any specific domain rules.
  */
@@ -23,7 +23,7 @@ export class TabManager implements OnDestroy {
 
   private readonly channel: BroadcastChannel;
   private readonly myTab: TabInfo = { id: '', estimateId: null, role: null };
-  
+
   // Use signal so components get the current value immediately
   public readonly otherTabs = signal<TabInfo[]>([]);
 
@@ -34,7 +34,7 @@ export class TabManager implements OnDestroy {
     const storedId = sessionStorage.getItem(this.ecuiSessionStorageKey_Id);
     const storedEstimateId = sessionStorage.getItem(this.ecuiSessionStorageKey_EstimateId);
     const storedRole = sessionStorage.getItem(this.ecuiSessionStorageKey_Role);
-    
+
     // Generate a unique session key to detect duplicates
     const existingSessionKey = sessionStorage.getItem(this.ecuiSessionStorageKey_SessionKey);
     const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
@@ -45,7 +45,7 @@ export class TabManager implements OnDestroy {
     if (isReload) {
       this.writeToConsole('Tab reload detected');
     }
-    
+
     // Only treat as duplicate when sessionStorage was copied into a new tab
     // (not on refresh/reload).
     if (storedId && existingSessionKey && !isReload) {
@@ -60,7 +60,7 @@ export class TabManager implements OnDestroy {
       this.myTab.estimateId = storedEstimateId || null;
       this.myTab.role = this.isTabRole(storedRole) ? storedRole : null;
     }
-    
+
     // Mark this tab as initialized and store the ID
     sessionStorage.setItem(this.ecuiSessionStorageKey_Id, this.myTab.id);
     sessionStorage.setItem(this.ecuiSessionStorageKey_SessionKey, sessionKey);
@@ -77,7 +77,7 @@ export class TabManager implements OnDestroy {
 
     // Announce presence to other tabs
     this.announcePresence();
-    
+
     // Ask others tabs who is there - defer to next tick to ensure handler is ready
     setTimeout(() => {
       this.writeToConsole('Requesting presence from other tabs');
@@ -146,12 +146,12 @@ export class TabManager implements OnDestroy {
   }
 
   private announcePresence() {
-    const message : TabBroadcastMessage = { 
-      type: 'ANNOUNCE_PRESENCE', 
-      from: this.myTab.id, 
-      estimateId: this.myTab.estimateId, 
+    const message : TabBroadcastMessage = {
+      type: 'ANNOUNCE_PRESENCE',
+      from: this.myTab.id,
+      estimateId: this.myTab.estimateId,
       role: this.myTab.role };
-     this.channel.postMessage(message);
+    this.channel.postMessage(message);
   }
 
   ngOnDestroy() {

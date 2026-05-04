@@ -1,6 +1,6 @@
-import { 
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, 
-  SuggestionSelection, PlaceSearchType, SearchProvider, 
+import {
+  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType,
+  SuggestionSelection, PlaceSearchType, SearchProvider,
   CodeAndNameSearchProvider, CodeAndNameSearchType
 } from '@hcworkspace/ecui/ui-common'
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
@@ -16,38 +16,42 @@ describe("NameSearchProvider", () => {
 
   beforeEach(() => subject = new NameSearchProvider<TestEntity>());
 
-  it("Should init properly", () => {
-    expect(subject.canEdit).toBeTruthy();
-    expect(subject.hasItems).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
+  describe("component creation", () => {
+    it("Should init properly", () => { // COVERAGE_ONLY
+      expect(subject.canEdit).toBeTruthy();
+      expect(subject.hasItems).toBeFalsy();
+      expect(subject.suggestions.length).toBe(0);
+    });
   });
 
-  it("can handle entities", () => {
-    const entities: TestEntity[] = [];
-    let unit = new TestEntity();
-    unit.id = "1";
-    unit.name = "ft";
-    entities.push(unit);
+  describe("setItems", () => {
+    it("can handle entities", () => {
+      const entities: TestEntity[] = [];
+      let unit = new TestEntity();
+      unit.id = "1";
+      unit.name = "ft";
+      entities.push(unit);
 
-    unit = new TestEntity();
-    unit.id = "2";
-    unit.name = "m";
-    entities.push(unit);
+      unit = new TestEntity();
+      unit.id = "2";
+      unit.name = "m";
+      entities.push(unit);
 
-    subject.setItems(entities);
-    subject.reloadSuggestions();
+      subject.setItems(entities);
+      subject.reloadSuggestions();
 
-    expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("ft")).toBe(1); // ft
-    expect(subject.suggest("mm")).toBe(0);
+      expect(subject.hasItems).toBeTruthy();
+      expect(subject.suggest("ft")).toBe(1); // ft
+      expect(subject.suggest("mm")).toBe(0);
 
-    expect(subject.getEnteredValue("m")).toBe('m');
-    expect(subject.getEnteredId("m")).toBe('2');
-    expect(subject.getEnteredValue("mm")).toBeUndefined();
+      expect(subject.getEnteredValue("m")).toBe('m');
+      expect(subject.getEnteredId("m")).toBe('2');
+      expect(subject.getEnteredValue("mm")).toBeUndefined();
 
-    const ss = new SuggestionSelection();
-    ss.suggestion = new NameSearchType<TestEntity>(entities[0]);
-    expect(subject.getSelectedValue(ss)).toBe("ft");
+      const ss = new SuggestionSelection();
+      ss.suggestion = new NameSearchType<TestEntity>(entities[0]);
+      expect(subject.getSelectedValue(ss)).toBe("ft");
+    });
   });
 });
 
@@ -56,9 +60,11 @@ describe("PlaceSearchType", () => {
 
   beforeEach(() => subject = new PlaceSearchType("New York"));
 
-  it("Should init properly", () => {
-    expect(subject.toString()).toBe("New York");
-    expect(subject.toString()).toBe("New York");
+  describe("toString", () => {
+    it("Should init properly", () => {
+      expect(subject.toString()).toBe("New York");
+      expect(subject.toString()).toBe("New York");
+    });
   });
 });
 
@@ -67,15 +73,16 @@ describe("SearchProvider", () => {
 
   beforeEach(() => subject = new SearchProvider());
 
-  it("Should init properly", () => {
-
-    subject.reloadSuggestions(false);
-    let suggsel = new SuggestionSelection();
-    expect(subject.canEdit).toBeFalsy();
-    expect(subject.getSelectedValue(suggsel)).toBeFalsy();
-    expect(subject.getSelectedObject(suggsel)).toBeFalsy();
-    expect(subject.getEnteredValue("")).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
+  describe("reloadSuggestions", () => {
+    it("Should init properly", () => { // COVERAGE_ONLY
+      subject.reloadSuggestions(false);
+      let suggsel = new SuggestionSelection();
+      expect(subject.canEdit).toBeFalsy();
+      expect(subject.getSelectedValue(suggsel)).toBeFalsy();
+      expect(subject.getSelectedObject(suggsel)).toBeFalsy();
+      expect(subject.getEnteredValue("")).toBeFalsy();
+      expect(subject.suggestions.length).toBe(0);
+    });
   });
 });
 
@@ -84,40 +91,44 @@ describe("UnitSearchProvider", () => {
 
   beforeEach(() => subject = new UnitSearchProvider());
 
-  it("Should init properly", () => {
-    expect(subject.canEdit).toBeTruthy();
-    expect(subject.hasItems).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
+  describe("component creation", () => {
+    it("Should init properly", () => { // COVERAGE_ONLY
+      expect(subject.canEdit).toBeTruthy();
+      expect(subject.hasItems).toBeFalsy();
+      expect(subject.suggestions.length).toBe(0);
+    });
   });
 
-  it("can handle units", () => {
-    const units: UnitDto[] = [];
-    let unit = new UnitDto();
-    unit.id = "1";
-    unit.name = "Feet";
-    unit.code = "ft";
-    unit.aliasCodes = "FT";
-    units.push(unit);
+  describe("setItems", () => {
+    it("can handle units", () => {
+      const units: UnitDto[] = [];
+      let unit = new UnitDto();
+      unit.id = "1";
+      unit.name = "Feet";
+      unit.code = "ft";
+      unit.aliasCodes = "FT";
+      units.push(unit);
 
-    unit = new UnitDto();
-    unit.id = "2";
-    unit.name = "Meters";
-    unit.code = "m";
-    units.push(unit);
+      unit = new UnitDto();
+      unit.id = "2";
+      unit.name = "Meters";
+      unit.code = "m";
+      units.push(unit);
 
-    subject.setItems(units);
-    subject.reloadSuggestions();
+      subject.setItems(units);
+      subject.reloadSuggestions();
 
-    expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("ft")).toBe(1); // ft
-    expect(subject.suggest("mm")).toBe(0);
+      expect(subject.hasItems).toBeTruthy();
+      expect(subject.suggest("ft")).toBe(1); // ft
+      expect(subject.suggest("mm")).toBe(0);
 
-    expect(subject.getEnteredValue("m")).toBe('m');
-    expect(subject.getEnteredValue("mm")).toBeUndefined();
+      expect(subject.getEnteredValue("m")).toBe('m');
+      expect(subject.getEnteredValue("mm")).toBeUndefined();
 
-    const ss = new SuggestionSelection();
-    ss.suggestion = new UnitSearchType(units[0], "FT");
-    expect(subject.getSelectedValue(ss)).toBe("FT");
+      const ss = new SuggestionSelection();
+      ss.suggestion = new UnitSearchType(units[0], "FT");
+      expect(subject.getSelectedValue(ss)).toBe("FT");
+    });
   });
 });
 
@@ -126,36 +137,40 @@ describe("FormulaSearchProvider", () => {
 
   beforeEach(() => subject = new FormulaSearchProvider());
 
-  it("Should init properly", () => {
-    expect(subject.canEdit).toBeTruthy();
-    expect(subject.hasItems).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
+  describe("component creation", () => {
+    it("Should init properly", () => { // COVERAGE_ONLY
+      expect(subject.canEdit).toBeTruthy();
+      expect(subject.hasItems).toBeFalsy();
+      expect(subject.suggestions.length).toBe(0);
+    });
   });
 
-  it("can handle entities", () => {
-    const formulas: { id: string, name: string}[] = [];
-    let formula = { id: "1", name: "formula1"}
-    formulas.push(formula);
+  describe("setItems", () => {
+    it("can handle entities", () => {
+      const formulas: { id: string, name: string}[] = [];
+      let formula = { id: "1", name: "formula1"}
+      formulas.push(formula);
 
-    formula = { id: "2", name: "formula2"}
-    formulas.push(formula);
+      formula = { id: "2", name: "formula2"}
+      formulas.push(formula);
 
-    expect(subject.suggest("formula1")).toBe(0);
-    expect(subject.suggest("")).toBe(-1);
+      expect(subject.suggest("formula1")).toBe(0);
+      expect(subject.suggest("")).toBe(-1);
 
-    subject.setItems(formulas);
-    subject.reloadSuggestions();
+      subject.setItems(formulas);
+      subject.reloadSuggestions();
 
-    expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("formula1")).toBe(1);
-    expect(subject.suggest("formulax")).toBe(0);
+      expect(subject.hasItems).toBeTruthy();
+      expect(subject.suggest("formula1")).toBe(1);
+      expect(subject.suggest("formulax")).toBe(0);
 
-    //expect(subject.getEnteredValue("m")).toBe('m');
-    expect(subject.getEnteredValue("formulax")).toBeUndefined();
+      //expect(subject.getEnteredValue("m")).toBe('m');
+      expect(subject.getEnteredValue("formulax")).toBeUndefined();
 
-    const ss = new SuggestionSelection();
-    ss.suggestion = new FormulaSearchType(formulas[0], 'formula1');
-    expect(subject.getSelectedValue(ss)).toBe("formula1");
+      const ss = new SuggestionSelection();
+      ss.suggestion = new FormulaSearchType(formulas[0], 'formula1');
+      expect(subject.getSelectedValue(ss)).toBe("formula1");
+    });
   });
 });
 
@@ -198,36 +213,40 @@ describe("CodeAndNameSearchProvider", () => {
 
   beforeEach(() => subject = new CodeAndNameSearchProvider());
 
-  it("Should init properly", () => {
-    expect(subject.canEdit).toBeTruthy();
-    expect(subject.hasItems).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
+  describe("component creation", () => {
+    it("Should init properly", () => { // COVERAGE_ONLY
+      expect(subject.canEdit).toBeTruthy();
+      expect(subject.hasItems).toBeFalsy();
+      expect(subject.suggestions.length).toBe(0);
+    });
   });
 
-  it("can handle data", () => {
-    const trades: { id: string, code: string, name: string}[] = [];
-    let trade = { id: "1", code: "CARP", name: "Carpenter"};
-    trades.push(trade);
+  describe("setItems", () => {
+    it("can handle data", () => {
+      const trades: { id: string, code: string, name: string}[] = [];
+      let trade = { id: "1", code: "CARP", name: "Carpenter"};
+      trades.push(trade);
 
-    trade = { id: "2", code: "CLAB", name: "Laborer"};
-    trades.push(trade);
+      trade = { id: "2", code: "CLAB", name: "Laborer"};
+      trades.push(trade);
 
-    subject.setItems(trades);
-    subject.reloadSuggestions();
+      subject.setItems(trades);
+      subject.reloadSuggestions();
 
-    expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("CARP")).toBe(1);
-    expect(subject.suggest("XYZ")).toBe(0);
+      expect(subject.hasItems).toBeTruthy();
+      expect(subject.suggest("CARP")).toBe(1);
+      expect(subject.suggest("XYZ")).toBe(0);
 
-    //expect(subject.getEnteredValue("CARP")).toBe('CARP');
-    //expect(subject.getEnteredValue("XYZ")).toBeUndefined();
+      //expect(subject.getEnteredValue("CARP")).toBe('CARP');
+      //expect(subject.getEnteredValue("XYZ")).toBeUndefined();
 
-    subject.findItem("CARP");
-    subject.matchItem("CARP");
-    subject.matchItemCode("CARP");
+      subject.findItem("CARP");
+      subject.matchItem("CARP");
+      subject.matchItemCode("CARP");
 
-    const ss = new SuggestionSelection();
-    ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");
-    expect(subject.getSelectedValue(ss)).toBe("CARP");
+      const ss = new SuggestionSelection();
+      ss.suggestion = new CodeAndNameSearchType(trades[0], "CARP");
+      expect(subject.getSelectedValue(ss)).toBe("CARP");
+    });
   });
 });

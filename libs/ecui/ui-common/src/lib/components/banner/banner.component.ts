@@ -6,6 +6,6 @@ import { BannerService } from './banner-service';
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.css']
 })
-  export class BannerComponent {
-      constructor(readonly bannerService: BannerService) {}
-  }
+export class BannerComponent {
+  constructor(readonly bannerService: BannerService) {}
+}

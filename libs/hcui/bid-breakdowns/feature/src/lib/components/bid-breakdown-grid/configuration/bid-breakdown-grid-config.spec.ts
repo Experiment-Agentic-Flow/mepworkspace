@@ -38,7 +38,7 @@ describe('BidBreakdownGridConfig', () => {
     { dataField: 'generalExpensesCost', caption: 'Gen Exp', dataType: 'number' },
     { dataField: 'subContractorsCost', caption: 'Subcontractors', dataType: 'number' },
     { dataField: 'quotesCost', caption: 'Quotes', dataType: 'number' },
-    { dataField: 'adjustementsCost', caption: 'Adjustments', dataType: 'number' },
+    { dataField: 'adjustmentsCost', caption: 'Adjustments', dataType: 'number' },
     { dataField: 'overheadCost', caption: 'Overhead', dataType: 'number' },
     { dataField: 'markupCost', caption: 'Markup', dataType: 'number' },
     { dataField: 'materialPerQty', caption: 'Material/Qty', dataType: 'number' },

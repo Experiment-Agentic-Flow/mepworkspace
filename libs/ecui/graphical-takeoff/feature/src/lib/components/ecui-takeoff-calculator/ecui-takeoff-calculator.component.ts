@@ -82,8 +82,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   private noAnnotationSelectedLabel: string;
 
   get itemCalculatorHeader(): string {
-    if (this.showingPassReview) 
-    {
+    if (this.showingPassReview) {
       return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
     }
 
@@ -153,7 +152,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
     if (this.takeoffCalculatorService) {
       this.takeoffCalculatorService.changes$.subscribe((change) => {
-        if (change) this.processTakeoffCalculatorServiceChange(change.key, change.value);
+        if (change) {
+          this.processTakeoffCalculatorServiceChange(change.key, change.value);
+        }
       });
     }
   }
@@ -175,7 +176,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   onAutoLinkEnabledChanged(newValue: boolean) {
-   this.autoLinkEnabledChanged.emit(newValue);
+    this.autoLinkEnabledChanged.emit(newValue);
   }
 
   onAutoUpdateEnabledChanged(newValue: boolean) {
@@ -228,10 +229,11 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     if (key === TakeoffCalculatorMessageKey.AnnotationsChanged) {
       if (value) {
         let changes: AnnotationsChange[];
-        if (typeof value === 'string') 
+        if (typeof value === 'string') {
           changes = JSON.parse(value) as AnnotationsChange[];
-        else 
+        } else {
           changes = value;
+        }
 
         if (Array.isArray(changes)) {
           GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
@@ -241,21 +243,24 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
       if (value) {
         let changes: PassesChange;
 
-        if (this.showInputConsoleMessages) 
+        if (this.showInputConsoleMessages) {
           console.log('GTC Received passes A');
+        }
 
-        if (typeof value === 'string') 
+        if (typeof value === 'string') {
           changes = JSON.parse(value) as PassesChange;
-        else 
+        } else {
           changes = value;
+        }
 
         if (
           this.selectedEstimateItem &&
           this.selectedEstimateItem.id === changes.estimateItemId &&
           changes.passesByNumber
         ) {
-          if (this.showInputConsoleMessages)
+          if (this.showInputConsoleMessages) {
             console.log('GTC Received passes B: ' + Object.keys(changes.passesByNumber).length);
+          }
 
           this.passesByNumber = changes.passesByNumber;
         }

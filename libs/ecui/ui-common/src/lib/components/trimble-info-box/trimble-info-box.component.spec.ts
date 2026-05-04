@@ -18,7 +18,7 @@ describe('TrimbleInfoBoxComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule],
@@ -26,7 +26,7 @@ describe('TrimbleInfoBoxComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   describe('visible', () => {

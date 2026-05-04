@@ -27,12 +27,12 @@ describe(ChipWbsBoxComponent.name, () => {
         TextInputComponent,
         TextInputErrorComponent,
         InputLabelComponent,
-        FormsModule, HttpClientModule, 
+        FormsModule, HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -111,8 +111,8 @@ describe(ChipWbsBoxComponent.name, () => {
     it('onErrorValidator should be called when the onKeyUp method calls', () => {
       component.escapeKeyReverts = true;
       component.textInput.value = 'new';
-      component.textInput.errorCode='';
-      component.escapeKeyReverts=true;
+      component.textInput.errorCode = '';
+      component.escapeKeyReverts = true;
       const spy = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
@@ -150,16 +150,16 @@ describe(ChipWbsBoxComponent.name, () => {
       expect(component.textInput.tabDown).toBeFalsy();
 
       component.restoreFocusOnError = true;
-      component.escapeKeyReverts=true;
+      component.escapeKeyReverts = true;
       component.textInput.value = 'new';
       component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.tabDown).toBeTruthy();
 
-      component.escapeKeyReverts=true;
+      component.escapeKeyReverts = true;
       component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
-      component.escapeKeyReverts=false;
+      component.escapeKeyReverts = false;
       component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
       fixture.detectChanges();
@@ -189,7 +189,7 @@ describe(ChipWbsBoxComponent.name, () => {
       component.placeHolderText();
       fixture.detectChanges();
 
-      component.onTogglePlaceholder=undefined;
+      component.onTogglePlaceholder = undefined;
       component.placeHolderText();
 
       expect(spy).toHaveBeenCalled();
@@ -292,7 +292,7 @@ describe(ChipWbsBoxComponent.name, () => {
       expect(component.items).toBeTruthy();
 
       component.textInput.value = '';
-      component.textInput.focused=false;
+      component.textInput.focused = false;
       component.setInputWidth();
       expect(component.items).toBeTruthy();
 
@@ -371,7 +371,7 @@ describe(ChipWbsBoxComponent.name, () => {
       const spy = jest.spyOn(component.onCostCenterRemove, 'emit').mockImplementation(() => {});
       let item = new InputChipItem('1', 'west', new InputChipConfig(false, true));
       item.textInput.errorCode = 'fieldIsRequired';
-      component.items=[];
+      component.items = [];
       component.items.push(item);
       component.items.push(item);
       component.removeChip('1');
@@ -382,7 +382,7 @@ describe(ChipWbsBoxComponent.name, () => {
       //component.items=[];
       component.items.push(item);
       component.items.push(item);
-      const result=(component.onCostCenterRemove.emit as any).mock.calls[spy.mock.calls.length - 1][0];
+      const result = (component.onCostCenterRemove.emit as any).mock.calls[spy.mock.calls.length - 1][0];
       component.removeChip('2');
       expect(spy).toHaveBeenCalled();
       expect(result).toMatch('1');
@@ -433,17 +433,17 @@ describe(ChipWbsBoxComponent.name, () => {
 
   describe('onFocusOut', () => {
     it('should on focus out of chip-wbs box', () => {
-      component.textInput=new TextInputLogic();
+      component.textInput = new TextInputLogic();
       component.textInput.value = '';
       component.textInput.errorCode = '';
-      component.escapeKeyReverts=true;
+      component.escapeKeyReverts = true;
       const spy = jest.spyOn(component.onFocusOutEvent, 'emit');
       component.onFocusOut();
 
-      component.escapeKeyReverts=false;
+      component.escapeKeyReverts = false;
       component.onFocusOut();
 
-      component.multiple=true;
+      component.multiple = true;
       component.textInput.value = '';
       component.textInput.errorCode = 'error';
       component.restoreFocusOnError = true;
@@ -511,7 +511,11 @@ describe(ChipWbsBoxComponent.name, () => {
       component.disableEditWhileAdding(null);
 
       component.textInput.value = 'test';
-      const event = { onResult: (result: boolean) => { if (result) { return true }; return false; } };
+      const event = { onResult: (result: boolean) => {
+        if (result) {
+          return true
+        }; return false;
+      } };
       component.disableEditWhileAdding(event.onResult);
       fixture.detectChanges();
       expect(component.textInput.hasValue).toBeTruthy();

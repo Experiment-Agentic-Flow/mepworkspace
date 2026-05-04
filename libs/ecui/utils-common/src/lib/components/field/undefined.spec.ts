@@ -21,16 +21,6 @@ describe('Undefined', () => {
     });
   });
 
-  describe('toValue', () => {
-    it('should return defaultValue when value is undefined', () => {
-      expect(Undefined.toValue(undefined, 0)).toEqual(0);
-    });
-
-    it('should return input value when value is defined', () => {
-      expect(Undefined.toValue(1, 0)).toEqual(1);
-    });
-  });
-
   describe('toFalse', () => {
     it('should return false when value is undefined', () => {
       expect(Undefined.toFalse(undefined)).toEqual(false);
@@ -39,6 +29,16 @@ describe('Undefined', () => {
     it('should return input boolean value when value is defined', () => {
       expect(Undefined.toFalse(false)).toEqual(false);
       expect(Undefined.toFalse(true)).toEqual(true);
+    });
+  });
+
+  describe('toValue', () => {
+    it('should return defaultValue when value is undefined', () => {
+      expect(Undefined.toValue(undefined, 0)).toEqual(0);
+    });
+
+    it('should return input value when value is defined', () => {
+      expect(Undefined.toValue(1, 0)).toEqual(1);
     });
   });
 });

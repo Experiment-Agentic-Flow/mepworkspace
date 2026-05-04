@@ -9,7 +9,7 @@ export class UnitType {
   dimensionLength: number;
   dimensionTime: number;
   dimensionWeight: number;
-  dimensionMoney: number;  
+  dimensionMoney: number;
 
   static fromDto(dto: UnitTypeDto): UnitType {
     const vm = new UnitType();

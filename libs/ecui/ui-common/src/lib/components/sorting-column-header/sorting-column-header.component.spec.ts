@@ -28,7 +28,7 @@ describe('SortingColumnHeaderComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -70,7 +70,7 @@ describe('SortingColumnHeaderComponent', () => {
       component.notSortable = false;
       component.columnHeadersLogic.rows = rows;
       expect(component.showSortArrow).toBeTruthy();
-      
+
       component.onSortBy = new EventEmitter();
       const spy = jest.spyOn(component.onSortBy, 'emit');
       component.onClick(new MouseEvent("click"));
@@ -163,19 +163,23 @@ describe('SortingColumnHeaderComponent', () => {
       it('can sort rows', () => {
         component.columnHeadersLogic.addSort('name', DataType.String);
         expect(component.columnHeadersLogic.rows).toEqual([]);
-        
-        component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
+
+        component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{
+          return 1;
+        }
         component.columnHeadersLogic.rows = [...rows];
         component.columnHeadersLogic.sortRows();
         expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
       });
 
       it('sort Rows else case',()=>{
-         component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
-         component.columnHeadersLogic.rows = [];
-         component.columnHeadersLogic.rows = [...rows];
-         component.columnHeadersLogic.sortRows();
-         expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
+        component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{
+          return 0;
+        }
+        component.columnHeadersLogic.rows = [];
+        component.columnHeadersLogic.rows = [...rows];
+        component.columnHeadersLogic.sortRows();
+        expect(component.columnHeadersLogic.rows === rows).toBeFalsy();
       });
     });
   });

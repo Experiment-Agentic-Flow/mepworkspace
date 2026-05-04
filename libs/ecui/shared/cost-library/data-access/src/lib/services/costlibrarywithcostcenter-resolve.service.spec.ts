@@ -25,46 +25,50 @@ describe('CostLibraryWithCostCenterResolverService', () => {
     });
   });
 
-  it('should be created', () => {
-    const service: CostLibraryWithCostCenterResolverService = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service: CostLibraryWithCostCenterResolverService = TestBed.inject(CostLibraryWithCostCenterResolverService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('should call costLibrariesWithCostCenters()', () => {
-    const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    const costLibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
-    const loadSpy = jest.spyOn(costLibrariesFacadeStub, 'costLibrariesWithCostCenters');
+  describe('resolve', () => {
+    it('should call costLibrariesWithCostCenters()', () => {
+      const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
+      const costLibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
+      const loadSpy = jest.spyOn(costLibrariesFacadeStub, 'costLibrariesWithCostCenters');
 
-    service.resolve();
+      service.resolve();
 
-    expect(loadSpy).toHaveBeenCalled();
-  });
-
-  it('should provide true on action CostLibrariesLoaded', () => {
-    const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    let hasLoaded = false;
-    service.resolve().subscribe(() => {
-      hasLoaded = true;
+      expect(loadSpy).toHaveBeenCalled();
     });
 
-    actions$.next(new CostLibrariesLoaded(<any>{}));
-    loaded$.next(true);
+    it('should provide true on action CostLibrariesLoaded', () => {
+      const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
+      let hasLoaded = false;
+      service.resolve().subscribe(() => {
+        hasLoaded = true;
+      });
 
-    expect(hasLoaded).toEqual(true);
-  });
+      actions$.next(new CostLibrariesLoaded(<any>{}));
+      loaded$.next(true);
 
-  it('should provide error on action CostLibrariesLoadError', () => {
-    const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    let hasError = false;
-    service.resolve().subscribe(
-      () => {},
-      () => {
-        hasError = true;
-      }
-    );
+      expect(hasLoaded).toEqual(true);
+    });
 
-    actions$.next(new CostLibrariesLoadError(<any>{}));
+    it('should provide error on action CostLibrariesLoadError', () => {
+      const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
+      let hasError = false;
+      service.resolve().subscribe(
+        () => {},
+        () => {
+          hasError = true;
+        }
+      );
 
-    expect(hasError).toEqual(true);
+      actions$.next(new CostLibrariesLoadError(<any>{}));
+
+      expect(hasError).toEqual(true);
+    });
   });
 });

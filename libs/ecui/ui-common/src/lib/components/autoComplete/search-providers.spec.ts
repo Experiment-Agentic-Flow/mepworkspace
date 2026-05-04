@@ -1,4 +1,4 @@
-import { 
+import {
   NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType,
   CodeNumberAndNameSearchProvider,
   CodeNumberAndNameSearchType} from "./search-providers"

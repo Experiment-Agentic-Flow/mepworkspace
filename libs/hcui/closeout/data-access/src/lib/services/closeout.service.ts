@@ -19,6 +19,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
 import {
   CostAllocation,
+  CostAllocationResponse,
   DeleteWbsCostAllocationRequest,
   UpdateWbsCostAllocation,
 } from '@hcworkspace/hcui/closeout/model';
@@ -51,11 +52,11 @@ export class CloseoutService {
   }
 
   getTotalLaborFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/labor/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/total-labor`);
   }
 
-  getLaborDetailFromLineItem(estimateId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.estimateLineItemBaseURI}/labor/detail/${estimateId}`);
+  getLaborBreakdown(estimateId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/labor-breakdown`);
   }
   //END LABOR
 
@@ -150,7 +151,7 @@ export class CloseoutService {
   }
 
   getTotalPriceFromLineItem(estimateId: string): Observable<number> {
-    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/price/total/${estimateId}`);
+    return this.httpClient.get<number>(`${this.estimateLineItemBaseURI}/v1/${estimateId}/view/total-price/`);
   }
   //END FINAL PRICING
 
@@ -254,8 +255,8 @@ export class CloseoutService {
   }
   //END CLOSEOUT USING LINE ITEM DATA
 
-  getCostAllocation(estimateId: string): Observable<CostAllocation[]> {
-    return this.httpClient.get<CostAllocation[]>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
+  getCostAllocation(estimateId: string): Observable<CostAllocationResponse> {
+    return this.httpClient.get<CostAllocationResponse>(`${this.closeoutBaseUri}/costallocation/${estimateId}`);
   }
 
   updateCostAllocation(update: UpdateWbsCostAllocation[]): Observable<CostAllocation[]> {

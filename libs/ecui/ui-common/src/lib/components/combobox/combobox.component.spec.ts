@@ -385,17 +385,17 @@ describe(ComboBoxComponent.name, () => {
       component.ngOnChanges(
         {
           selectedValue: new SimpleChange(null, available[0].id, false),
-      });
+        });
       expect(component.source.length).toBe(3);
 
       component.ngOnChanges(
         {
           selectedValue: new SimpleChange(null, "3", false),
-      });
+        });
       expect(component.source[0].id).not.toEqual("3");
 
       component.ngOnChanges({
-          selectedValue: new SimpleChange(undefined, undefined, false),
+        selectedValue: new SimpleChange(undefined, undefined, false),
       });
       expect(component.source.length).toBe(3);
 
@@ -403,7 +403,7 @@ describe(ComboBoxComponent.name, () => {
       component.ngOnChanges(
         {
           selectedValue: new SimpleChange(null, available[0].id, false),
-      });
+        });
       expect(component.source).toBeUndefined();
     });
   });

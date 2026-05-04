@@ -98,6 +98,7 @@
     "paste": "Coller",
     "fitToWindow": "Adapter à la fenêtre",
     "crosshairs": "Pointeurs",
+    "textSearch": "Recherche de texte",
     "addToRun": "Ajouter à l'exécution",
     "previousDrawing": "Dessin précédent",
     "nextDrawing": "Dessin suivant",
@@ -149,6 +150,24 @@
     "moveTo": "Passer à...",
     "moveToCategoryEnabledTooltip": "Déplacer les classes dans une autre catégorie",
     "moveToCategoryDisabledTooltip": "Sélectionnez une ou plusieurs classes à déplacer dans une autre catégorie",
-    "enterDescription": "Entrer une description"
+    "enterDescription": "Entrer une description",
+    "mergeClassesEnabledTooltip": "Fusionner les classes",
+    "mergeClassesDisabledTooltip": "Sélectionnez deux classes ou plus de la même catégorie à fusionner",
+    "deleteClassesEnabledTooltip": "Supprimer la ou les classes",
+    "deleteClassesDisabledTooltip": "Sélectionnez une ou plusieurs classes à supprimer",
+    "mergeClasses": {
+      "title": "Fusionner les classes",
+      "description": "La fusion des classes combinera tous les symboles associés. Cette opération est irréversible.",
+      "mergedClassName": "Nom de classe combiné",
+      "other": "Autre",
+      "merge": "Fusionner",
+      "cancel": "Annuler"
+    },
+    "deleteClasses": {
+      "title": "Supprimer les classes",
+      "description": "Lorsque vous supprimez une classe, vous ne pourrez plus l'utiliser lors du décollage automatique.<br/><br/>Cette action est irréversible. Voulez-vous vraiment continuer?",
+      "delete": "Supprimer",
+      "cancel": "Abbrechen"
+    }
   }
 }

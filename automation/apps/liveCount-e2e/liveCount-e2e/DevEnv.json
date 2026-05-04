@@ -1,6 +1,7 @@
 {
   "Environment": {
     "BaseUrl": "https://dev-livecountapp.mepdevelopment.com",
+    "LCStudioURL": "https://dev-livecount-studio.mepdevelopment.net",
     "Logins": [
       {
         "RegionIndustryId": "LcSelenium",

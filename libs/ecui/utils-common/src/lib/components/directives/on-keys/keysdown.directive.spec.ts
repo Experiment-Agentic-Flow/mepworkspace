@@ -10,8 +10,8 @@ describe('KeysDownDirective', () => {
     subject = new KeysDownDirective(eleRef);
   });
 
-  describe('component creation', () => {
-    it('should create an instance', () => { // COVERAGE_ONLY
+  describe('onKeyDown', () => {
+    it('should handle keydown for matching and non-matching keys', () => { // COVERAGE_ONLY
       subject.keys = "Enter";
       const event = new KeyboardEvent("keydown", { key: "Enter", ctrlKey: false, altKey: false, shiftKey: false});
       subject.onKeyDown(event);
@@ -21,6 +21,4 @@ describe('KeysDownDirective', () => {
       expect(subject).toBeTruthy();
     });
   });
-
-  // No other specific tests mapped to methods; keep future tests organized under specific describe blocks.
 });
