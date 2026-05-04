@@ -7,6 +7,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
+import { getNumberOfCircuitsPerSupport } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 defineCustomElements()
 
@@ -38,6 +39,6 @@ export class CableSupportUi {
   }
 
   getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number): string {
-    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : this.tlService.translate("cable.grouping.notApplicable");
+    return getNumberOfCircuitsPerSupport(noOfSupports, noInGroup, this.tlService.translate("cable.grouping.notApplicable"));
   }
 }

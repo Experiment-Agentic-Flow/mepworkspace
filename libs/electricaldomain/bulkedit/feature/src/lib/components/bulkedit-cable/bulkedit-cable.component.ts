@@ -8,6 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import { getNumberOfCircuitsPerSupport } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -57,7 +58,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
-    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue'] as const;
+    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
+    'noOfSupports'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -278,6 +280,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : null,
       groupingArrangementDisplay: cable.displayableGroupedCablesSettings?.groupingArrangementDisplayName ?? '',
       groupingArrangementAvailable: cable.displayableGroupedCablesSettings?.groupingArrangementAvailable ?? false,
+      noOfSupports: (cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false)
+        ? (cable.groupedCablesSettings?.noOfSupports ?? null)
+        : null,
+      noOfSupportsAvailable: cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false,
+      numberOfSupportsPerGroup: (cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false)
+        ? getNumberOfCircuitsPerSupport(cable.groupedCablesSettings?.noOfSupports ?? null, cable.groupedCablesSettings?.noInGroup ?? null, "N/A")
+        : '',
     }))
   );
 
@@ -603,6 +612,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'complianceRulesResult',
         caption: 'Concealed Cables Compliance',
+        cssClass: 'readonly-column',
         allowEditing: false,
         width: 130,
         minWidth: 120,
@@ -677,6 +687,27 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           displayExpr: 'description',
         },
         calculateDisplayValue: (rowData: any) => this.resolveGroupingArrangementDisplayText(rowData)
+      },
+      {
+        dataField: 'noOfSupports',
+        caption: 'No. of Supports',
+        allowEditing: true,
+        width: 150,
+        minWidth: 120,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveNoOfSupportsDisplayText(rowData)
+      },
+      {
+        dataField: 'numberOfSupportsPerGroup',
+        caption: 'Number of supports per group',
+        cssClass: 'readonly-column',
+        allowEditing: false,
+        width: 150,
+        minWidth: 120,
       },
     ],
     paging: {
@@ -1024,6 +1055,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         searchEnabled: true,
       };
     }
+
+    if (event.dataField === 'noOfSupports') {
+      if (!event.row?.data?.noOfSupportsAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentValue = event.row?.data?.noOfSupports as number | null;
+      const currentDisplayText = currentValue != null ? String(currentValue) : '';
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createNoOfSupportsCustomStore(cableId, currentValue, currentDisplayText),
+        searchEnabled: true,
+      };
+    }
   }
 
   /**
@@ -1232,6 +1277,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.groupedCablesSettings = { ...patch.groupedCablesSettings, groupingArrangement: newData.groupingArrangementValue };
     }
 
+    // No. of Supports
+    if ('noOfSupports' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, noOfSupports: newData.noOfSupports };
+    }
+
     // Step 2. Determine which multi-edit column was changed
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
@@ -1284,6 +1334,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           // Skip rows where Grouping Arrangement is not available
           if ('groupingArrangementValue' in newData && !otherCable.displayableGroupedCablesSettings?.groupingArrangementAvailable) continue;
           
+          // Skip rows where No. of Supports is not available
+          if ('noOfSupports' in newData && !otherCable.displayableGroupedCablesSettings?.noOfSupportsAvailable) continue;
+
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
           if (otherPreEdit) {
@@ -1391,6 +1444,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] ?? null,
       noInGroup: rowData['noInGroup'] ?? null,
       groupingArrangementValue: rowData['groupingArrangementValue'] ?? null,
+      noOfSupports: rowData['noOfSupports'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1618,11 +1672,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           ...(rowData['isSpacedMoreThanTwo'] != null && { isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] }),
         }
         : originalCable?.parallelCablesSettings,
-      groupedCablesSettings: (rowData['noInGroup'] != null || rowData['groupingArrangementValue'] != null)
+      groupedCablesSettings: (rowData['noInGroup'] != null || rowData['groupingArrangementValue'] != null || rowData['noOfSupports'] != null)
         ? {
           ...originalCable?.groupedCablesSettings,
           ...(rowData['noInGroup'] != null && { noInGroup: rowData['noInGroup'] }),
           ...(rowData['groupingArrangementValue'] != null && { groupingArrangement: rowData['groupingArrangementValue'] }),
+          ...(rowData['noOfSupports'] != null && { noOfSupports: rowData['noOfSupports'] }),
         }
         : originalCable?.groupedCablesSettings,
       cpc: originalCable?.cpc,
@@ -1889,6 +1944,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!rowData?.groupingArrangementAvailable) return '';
 
     return rowData.groupingArrangementDisplay ?? '';
+  }
+
+  /**
+   * Resolves the display text for the number of supports value.
+   */
+  private resolveNoOfSupportsDisplayText(rowData: any): string {
+    if (!rowData?.noOfSupportsAvailable) return '';
+    return rowData.noOfSupports != null ? String(rowData.noOfSupports) : '';
   }
 
   //
@@ -2450,6 +2513,43 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             map((opts) => opts[cableId]),
             filter((rowOpt) => !!rowOpt?.options?.groupedCablesSettings?.groupingArrangement?.availableOptions && !rowOpt.loading),
             map((rowOpt) => this.mapOptions(rowOpt!.options!.groupedCablesSettings!.groupingArrangement!.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  //
+  // No Of Supports CustomStore
+  //
+
+  private createNoOfSupportsCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.groupedCablesSettings?.noOfSupports?.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.groupedCablesSettings.noOfSupports.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.groupedCablesSettings?.noOfSupports?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.groupedCablesSettings!.noOfSupports!.availableOptions))
           )
         ).catch(() => stubItem);
       },
