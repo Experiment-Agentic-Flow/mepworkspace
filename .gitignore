@@ -8,13 +8,6 @@
 /out-tsc
 .npmrc
 
-# environment files
-.env
-.env.local
-.env.*.local
-.env.*
-!.env.*.example
-
 # devextreme license
 devextreme-license.ts
 
