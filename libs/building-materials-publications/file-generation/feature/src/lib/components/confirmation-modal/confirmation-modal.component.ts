@@ -59,11 +59,9 @@ export class ConfirmationModalComponent {
     dialogEl.style.maxWidth = `${this.DIALOG_MAX_WIDTH}px`;
     dialogEl.style.position = 'absolute';
 
-    // Default: below the stick element, right-aligned to its right edge
     dialogEl.style.top = `${stickRect.bottom}px`;
     dialogEl.style.left = `${stickRect.right - this.DIALOG_MAX_WIDTH}px`;
 
-    // If dialog overflows the viewport bottom, flip it above the stick element
     const dialogRect = dialogEl.getBoundingClientRect();
     if (dialogRect.bottom > window.innerHeight) {
       dialogEl.style.top = `${stickRect.top - dialogRect.height}px`;
