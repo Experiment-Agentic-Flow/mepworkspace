@@ -5,3 +5,6 @@
 .env.*.local
 .env.*
 !.env.*.example
+
+# Local MCP configuration
+.mcp.json
