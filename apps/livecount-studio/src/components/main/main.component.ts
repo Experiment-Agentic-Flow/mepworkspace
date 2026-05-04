@@ -30,13 +30,15 @@ import {
   loginEnvironment,
   loginEnvironments,
 } from '../../utils/studio-env';
+import { CopyJobComponent } from '../copy-job.component';
 import { CustomerDataComponent } from '../customer-data.component';
 import { JsonTableComponent } from '../json-table.component';
-import { PaginatedRequestComponent } from '../paginated-request.component';
 import { NavigationDropdownComponent } from '../navigation-dropdown.component';
+import { PaginatedRequestComponent } from '../paginated-request.component';
 
 @Component({
   imports: [
+    CopyJobComponent,
     CustomerDataComponent,
     FormsModule,
     JsonTableComponent,
@@ -96,6 +98,7 @@ export class MainComponent {
   readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
   readonly jsonTakeoffItemsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonTakeoffItemsDialog');
   readonly jsonModelsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonModelsDialog');
+  readonly copyJobDialog = viewChild(CopyJobComponent);
 
   readonly livecountFrame = viewChild<ElementRef<HTMLIFrameElement>>('livecountFrame');
   readonly livecountWindow = computed(() => this.livecountFrame()?.nativeElement.contentWindow ?? undefined);
@@ -154,6 +157,20 @@ export class MainComponent {
         console.error('Failed to create job', error);
         alert(`Failed to create job\n${error?.message || error}`);
       });
+  }
+
+  readonly canOpenCopyJobDialog = computed(() => {
+    const validJobId = this.jobId().trim().length > 0;
+    return validJobId;
+  });
+
+  openCopyJobDialog() {
+    this.copyJobDialog()?.open();
+  }
+
+  handleCopyJobSuccess(newJobId: string) {
+    this.jobId.set(newJobId);
+    this.setJobActive();
   }
 
   readonly getLegacyDrawingsRequest = signal<RequestResult<any[]>>({ status: 'none' });
