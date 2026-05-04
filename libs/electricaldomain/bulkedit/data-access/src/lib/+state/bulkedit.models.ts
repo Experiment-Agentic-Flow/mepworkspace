@@ -254,6 +254,7 @@ export interface DisplayableParallelCablesSettings {
 export interface DisplayableGroupedCablesSettings {
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
+  noOfSupportsAvailable?: boolean | null; 
 }
 
 /**
@@ -304,7 +305,11 @@ export interface ViewCablePatch {
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
   parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
-  groupedCablesSettings?: { noInGroup?: number | null; groupingArrangement?: GroupingArrangement | null } | null;
+  groupedCablesSettings?: { 
+    noInGroup?: number | null;
+    groupingArrangement?: GroupingArrangement | null;
+    noOfSupports?: number | null
+  } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
