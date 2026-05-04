@@ -137,6 +137,14 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   };
 
   constructor() {
+    this.filterProvider.requestFilter('protectiveDevice');
+    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
+      // Only when the filter is received we should call the API to get the protective devices.
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
+        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
+      }
+     })
 
     // Find alternative for getting the regulation
     this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
@@ -157,18 +165,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       );
     }
   }
-
-  constructor() {
-    this.filterProvider.requestFilter('protectiveDevice');
-    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilter = filter?.include as DeviceOwnershipFilter[] | undefined;
-      // Only when the filter is received we should call the API to get the protective devices.
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
-        this.bulkEditFacade.getBulkProtectiveDevices(this.projectId, this.bulkEditFilter);
-      }
-     })
-  }
-
   ngOnInit(): void {
     const projectId = this.projectId;
     if (projectId && !this.isSelectionMade && !this.isCancelButtonClicked && !this.isWaitingForFilterSignal()) {
