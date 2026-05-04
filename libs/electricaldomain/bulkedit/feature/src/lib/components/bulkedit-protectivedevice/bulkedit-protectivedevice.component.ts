@@ -4,49 +4,49 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BulkEditFacade, BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceCombinationOptions, DeviceType, DeviceUseCase, NavigationServiceAction, Regulation, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { loader } from '../../transloco.scope';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { BulkEditComponent } from '../bulkedit/bulkedit.component';
+import { getTranslatedColumnCaption } from '../../utils/transloco.utils';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
   imports: [CommonModule, TranslocoDirective, DxDataGridModule, BulkEditGridComponent],
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'bulkedit',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-        scope: 'common',
-        loader: loader,
-    }),
-  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
-  private readonly translocoService = inject(TranslocoService);
   private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
   private readonly router = inject(Router);
   private readonly projectFacade = inject(ProjectFacade);
+  private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly isSelectionMade : boolean;
   private readonly isCancelButtonClicked: boolean;
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
+  private readonly translocoService = this.bulkEditComponent.translocoService;
 
   private regulation: Regulation = DefaultRegulation;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
+
+  private readonly defaultColumnCaptions = {
+    displayableOwnerName: 'Owner Name',
+    protectedComponentName: 'Protected Component Name',
+    ocpd: 'OCPD',
+    rcd: 'RCD',
+    afdd: 'AFDD',
+  } as const;
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -65,7 +65,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     columns: [
       {
         dataField: 'displayableOwnerName',
-        caption: 'Owner Name',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ownerName', this.defaultColumnCaptions.displayableOwnerName),
         allowEditing: false,
         allowFiltering: true,
         width: 150,
@@ -75,7 +75,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'protectedComponentName',
-        caption: 'Protected Component Name',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.protectedComponentName', this.defaultColumnCaptions.protectedComponentName),
         allowEditing: false,
         allowFiltering: true,
         width: 200,
@@ -85,7 +85,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'ocpd',
-        caption: 'OCPD',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
         allowFiltering: true,
         width: 350,
@@ -94,7 +94,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'rcd',
-        caption: 'RCD',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.rcd', this.defaultColumnCaptions.rcd),
         allowEditing: false,
         allowFiltering: true,
         width: 350,
@@ -103,7 +103,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
       },
       {
         dataField: 'afdd',
-        caption: 'AFDD',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afdd', this.defaultColumnCaptions.afdd),
         allowEditing: false,
         allowFiltering: true,
         width: 350,

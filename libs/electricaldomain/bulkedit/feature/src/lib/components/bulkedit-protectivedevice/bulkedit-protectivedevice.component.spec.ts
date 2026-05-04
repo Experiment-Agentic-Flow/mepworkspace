@@ -6,6 +6,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
 import { BulkEditFacade, BulkEditProtectiveDeviceRowOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 
 type MockedBulkEditFacade = Pick<
   BulkEditFacade,
@@ -16,7 +17,7 @@ type MockedBulkEditFacade = Pick<
   | 'updateBulkProtectiveDeviceRow'
 >;
 
-type MockedActivatedRoute = Pick<ActivatedRoute, 'parent'>;
+type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
 
 type GridColumnLike = {
   dataField?: string;
@@ -33,6 +34,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let paramMapGetMock: jest.Mock<string | null, [string]>;
 
   const mockProjectId = 'test-project-123';
+  const bulkEditComponentMock = {
+    translocoService: {
+      translate: jest.fn((key: string) => key),
+    },
+  } as unknown as BulkEditComponent;
 
   const createMockProtectiveDevice = (overrides: Partial<ProtectiveDevice> = {}): ProtectiveDevice => ({
     id: 'device-1',
@@ -99,6 +105,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     };
 
     activatedRouteMock = {
+      snapshot: {
+        queryParamMap: {
+          get: jest.fn().mockReturnValue(null),
+        },
+      },
       parent: {
         snapshot: {
           paramMap: {
@@ -116,6 +127,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: BulkEditComponent, useValue: bulkEditComponentMock },
       ],
     }).compileComponents();
 
@@ -134,7 +146,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should have grid options configured correctly', () => {
       expect(component.gridOptions.keyExpr).toBe('ownerId');
-      expect(component.gridOptions.columns).toHaveLength(6);
+      expect(component.gridOptions.columns).toHaveLength(5);
       expect(component.gridOptions.paging.enabled).toBe(false);
       expect(component.gridOptions.editing.mode).toBe('cell');
       expect(component.gridOptions.selection.mode).toBe('multiple');
@@ -147,7 +159,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(dataFields).toContain('rcd');
       expect(dataFields).toContain('afdd');
       expect(dataFields).toContain('displayableOwnerName');
-      expect(dataFields).toContain('locationId');
       expect(dataFields).toContain('protectedComponentName');
     });
   });
@@ -174,11 +185,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   describe('onRowUpdating', () => {
     it('should update single row when multi-editable column is changed', () => {
       const ownerId = 'owner-123';
-      const event = createRowUpdatingEvent(ownerId, { locationId: 'new-location' });
+      const event = createRowUpdatingEvent(ownerId, { protectedComponentName: 'Updated Component' });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith([ownerId], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith([ownerId], { protectedComponentName: 'Updated Component' });
     });
 
     it('should update multiple rows when multi-edit conditions are met', () => {
@@ -191,11 +202,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1', 'owner-2']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const event = createRowUpdatingEvent('owner-1', { protectedComponentName: 'Updated Component' });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1', 'owner-2'], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1', 'owner-2'], { protectedComponentName: 'Updated Component' });
       expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledTimes(1);
     });
 
@@ -206,7 +217,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const event = createRowUpdatingEvent('owner-1', { protectedComponentName: 'Updated Component' });
 
       component['onRowUpdating'](event);
 
@@ -214,7 +225,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should not update when key is missing', () => {
-      const event = createRowUpdatingEvent(undefined, { locationId: 'new-location' });
+      const event = createRowUpdatingEvent(undefined, { protectedComponentName: 'Updated Component' });
 
       component['onRowUpdating'](event);
 
@@ -250,11 +261,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       component.selectedRowKeys.set(['owner-1', 'owner-2-nonexistent']);
 
-      const event = createRowUpdatingEvent('owner-1', { locationId: 'new-location' });
+      const event = createRowUpdatingEvent('owner-1', { protectedComponentName: 'Updated Component' });
 
       component['onRowUpdating'](event);
 
-      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1'], { locationId: 'new-location' });
+      expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledWith(['owner-1'], { protectedComponentName: 'Updated Component' });
       expect(bulkEditFacadeMock.updateBulkProtectiveDeviceRow).toHaveBeenCalledTimes(1);
     });
   });
@@ -407,7 +418,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
   describe('getProtectiveDeviceDisplayValue', () => {
     it('should return formatted display value with all device properties', () => {
-      const device = createMockProtectiveDevice();
+      const device = createMockProtectiveDevice({ rating: 16 });
       const result = component['getProtectiveDeviceDisplayValue'](device);
 
       expect(result).toBe('Test Mfg / Test Family / Test Type / Test Protection');
@@ -419,6 +430,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         family: '',
         type: 'Test Type',
         protection: undefined,
+        rating: 16,
       });
       const result = component['getProtectiveDeviceDisplayValue'](device);
 
@@ -431,6 +443,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         family: '   ',
         type: 'Test Type',
         protection: 'Test Protection',
+        rating: 16,
       });
       const result = component['getProtectiveDeviceDisplayValue'](device);
 
