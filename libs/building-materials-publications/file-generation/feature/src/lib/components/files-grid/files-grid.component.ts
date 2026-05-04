@@ -33,7 +33,7 @@ export class FilesGridComponent {
     effect(() => {
       const deletedFileName = this.deletedFileName();
 
-      if (this.deletedFileName()) {
+      if (deletedFileName) {
         this.notificationsManager.showSuccess(deletedFileName, 'was successfully deleted.');
       }
     });
