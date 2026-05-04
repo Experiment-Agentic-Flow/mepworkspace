@@ -14,6 +14,13 @@
       </div>
     }
 
+    @if (showSavedToast() && lastSavedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
+
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
       [loading]="loading()"
@@ -34,6 +41,22 @@
       (selectionSyncRequested)="onSelectionSync($event)"
     >
     </fabui-work-package-form>
+  } @else if (showGroupForm() && expandedWpId()) {
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">Creating Group</span>
+    </div>
+    <fabui-work-package-group-form
+      [workPackageId]="expandedWpId()!"
+      [allAssemblies]="allAssemblies()"
+      [availableLooseElementIds]="ungroupedLooseIdsForGroupForm()"
+      [selectedElementIds]="selectedElementIds()"
+      [loading]="loading()"
+      (formSubmitted)="onGroupFormSubmitted($event)"
+      (cancelRequested)="onCancelGroupForm()"
+      (clearSelectionRequested)="onClearViewerSelectionForGroupForm()"
+      (selectionToggleRequested)="onGroupSelectionToggle($event)"
+    >
+    </fabui-work-package-group-form>
   } @else {
     <!-- Create button -->
     <div class="create-button-section">
@@ -69,7 +92,7 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [highlightedWpId]="lastCreatedWpId()"
+    [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
     [expandedWpId]="expandedWpId()"
     [assemblySubFocusId]="viewerAssemblySubFocusId()"
     [looseComponentsActive]="looseComponentsPanelActive()"
@@ -81,10 +104,12 @@
     [assemblyFormWorkPackages]="workPackages()"
     [assemblyFormLoading]="loading()"
     [assemblyFormEditingAssembly]="editingAssemblyInWp()"
-    [disabled]="showForm()"
-    [assemblyFormLocksSiblingRows]="showAssemblyForm()"
+    [disabled]="showForm() || showGroupForm()"
+    [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
+    [looseActiveGroupId]="looseActiveGroupId()"
     [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (focusInViewerRequested)="onWorkPackageFocusInViewer($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"
@@ -97,6 +122,10 @@
     (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
     (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
     (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+    (startCreateGroupRequested)="onStartCreateGroup($event)"
+    (groupRenameRequested)="onGroupRename($event)"
+    (groupDeleteRequested)="onGroupDelete($event)"
+    (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
 </div>

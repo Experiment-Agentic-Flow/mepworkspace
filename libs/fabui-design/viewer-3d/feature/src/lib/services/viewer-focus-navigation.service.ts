@@ -238,10 +238,17 @@ export class ViewerFocusNavigationService {
 
     const loosePartIds: string[] = [];
     if (wp.children) {
-      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-      if (looseContainer?.children) {
+      const collectLoose = (looseContainer: IFabItem | undefined): void => {
+        if (!looseContainer?.children) return;
         for (const loose of looseContainer.children) {
           if (loose.itemIds) loosePartIds.push(...loose.itemIds);
+        }
+      };
+      for (const ch of wp.children) {
+        if (ch.fabItemType === 'loose') {
+          collectLoose(ch);
+        } else if (ch.fabItemType === 'group') {
+          collectLoose(ch.children?.find((c) => c.fabItemType === 'loose'));
         }
       }
     }

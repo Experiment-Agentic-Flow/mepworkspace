@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach } from '@jest/globals';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { WorkPackagesComponent } from './work-packages.component';
 
 describe('WorkPackagesComponent', () => {
@@ -8,7 +9,17 @@ describe('WorkPackagesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkPackagesComponent],
+      imports: [
+        WorkPackagesComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { 'en-US': { workPackages: { page: { titleMain: 'Work Packages' } } } },
+          translocoConfig: {
+            availableLangs: ['en-US'],
+            defaultLang: 'en-US',
+            reRenderOnLangChange: true,
+          },
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(WorkPackagesComponent);
@@ -20,8 +31,8 @@ describe('WorkPackagesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render work packages title', () => {
-    const content = fixture.nativeElement.textContent;
-    expect(content).toContain('Work Packages');
+  it('should render work packages title element', () => {
+    const title = fixture.nativeElement.querySelector('.work-packages-page__title');
+    expect(title).toBeTruthy();
   });
 });

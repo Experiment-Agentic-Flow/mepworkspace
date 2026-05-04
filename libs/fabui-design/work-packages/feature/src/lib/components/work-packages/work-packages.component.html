@@ -108,24 +108,39 @@
       <div class="main-content">
         <!-- Table View (DevExtreme DataGrid) -->
         @if (viewMode() === 'table') {
-          <fabui-work-packages-table
-            [workPackages]="workPackages()"
-            [projects]="projects()"
-            [workshops]="workshops()"
-            [selectedIds]="selectedIds()"
-            [totalCount]="totalCount()"
-            [loading]="isLoading()"
-            [loadingMore]="isLoadingMore()"
-            [hideProjectColumn]="embedded()"
-            (selectionChange)="onSelectionChange($event)"
-            (statusChange)="onStatusChange($event)"
-            (priorityChange)="onPriorityChange($event)"
-            (workshopChange)="onWorkshopChange($event)"
-            (rowClick)="onWorkPackagePrimaryActivate($event)"
-            (editClick)="onEditWorkPackage($event)"
-            (deleteClick)="onDeleteWorkPackage($event)"
-            (createClick)="onCreateWorkPackage()"
-          />
+          @if (isLoading() && workPackages().length === 0) {
+            <div class="table-loading-skeleton" aria-label="Loading work packages">
+              @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+                <div class="table-loading-row">
+                  <modus-wc-skeleton class="table-cell-skeleton id-cell"></modus-wc-skeleton>
+                  <modus-wc-skeleton class="table-cell-skeleton name-cell"></modus-wc-skeleton>
+                  <modus-wc-skeleton class="table-cell-skeleton status-cell"></modus-wc-skeleton>
+                  <modus-wc-skeleton class="table-cell-skeleton date-cell"></modus-wc-skeleton>
+                  <modus-wc-skeleton class="table-cell-skeleton meta-cell"></modus-wc-skeleton>
+                </div>
+              }
+            </div>
+          } @else {
+            <fabui-work-packages-table
+              [workPackages]="workPackages()"
+              [projects]="projects()"
+              [workshops]="workshops()"
+              [selectedIds]="selectedIds()"
+              [totalCount]="totalCount()"
+              [loading]="isLoading()"
+              [loadingMore]="isLoadingMore()"
+              [hideProjectColumn]="embedded()"
+              (selectionChange)="onSelectionChange($event)"
+              (statusChange)="onStatusChange($event)"
+              (priorityChange)="onPriorityChange($event)"
+              (workshopChange)="onWorkshopChange($event)"
+              (rowClick)="onWorkPackagePrimaryActivate($event)"
+              (editClick)="onEditWorkPackage($event)"
+              (deleteClick)="onDeleteWorkPackage($event)"
+              (addGroupClick)="onAddGroupToWorkPackage($event)"
+              (createClick)="onCreateWorkPackage()"
+            />
+          }
         }
 
         <!-- Board View (only shows released to shop packages) -->
@@ -177,6 +192,25 @@
   (confirm)="onConfirmRelease($event)"
   (cancel)="onCancelRelease()"
 />
+
+<!-- Add Group Modal -->
+<fabui-modal
+  [visible]="showAddGroupModal()"
+  title="Add Group"
+  width="440px"
+  (closed)="onAddGroupCancel()"
+>
+  <modus-wc-text-input
+    label="Group name"
+    placeholder="Enter group name"
+    [value]="addGroupNameDraft()"
+    size="md"
+    (inputChange)="onAddGroupNameInput($event)"
+  ></modus-wc-text-input>
+
+  <modus-wc-button footer variant="outlined" (buttonClick)="onAddGroupCancel()">Cancel</modus-wc-button>
+  <modus-wc-button footer variant="fill" color="primary" [disabled]="!addGroupNameDraft().trim()" (buttonClick)="onAddGroupConfirm()">Add Group</modus-wc-button>
+</fabui-modal>
 
 <!-- Delete Confirmation Modal -->
 <fabui-modal

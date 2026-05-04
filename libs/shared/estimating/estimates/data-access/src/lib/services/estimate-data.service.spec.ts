@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { inject, TestBed } from '@angular/core/testing';
 import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
@@ -35,7 +35,6 @@ describe('EstimateDataService', () => {
         EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
         { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' },
       ],
     });
