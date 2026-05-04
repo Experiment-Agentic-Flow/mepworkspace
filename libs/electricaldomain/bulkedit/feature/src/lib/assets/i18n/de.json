@@ -5,6 +5,7 @@
         "applyingState": "Anwenden"
     },
     "protectiveDevice": {
+        "waitingState": "Warten auf Filter...",
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
         "loadingState": "Schutzgeräte werden geladen...",
         "fetchingState": "Daten werden abgerufen...",

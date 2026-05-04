@@ -1,18 +1,22 @@
 <div *transloco="let t; scope: 'bulkedit'">
-  @defer (when bulkProtectiveDevicesLoadedSignal()) {
-    @if (bulkProtectiveDevicesSignal().length === 0) {
-    <p>{{ t('bulkedit.protectiveDevice.emptyState') }}</p>
-    } @else {
+  @if (isWaitingForFilterSignal()) {
+    <p>{{ t('bulkedit.protectiveDevice.waitingState') }}</p>
+  } @else {
+    @defer (when bulkProtectiveDevicesLoadedSignal()) {
+      @if (bulkProtectiveDevicesSignal().length === 0) {
+        <p>{{ t('bulkedit.protectiveDevice.emptyState') }}</p>
+      } @else {
       <bulkedit-grid
       [dataSource]="gridDataSource()"
       [gridOptions]="gridOptions">
       </bulkedit-grid>
+      }
+    } @loading {
+      <div>
+        <p>{{ t('bulkedit.protectiveDevice.loadingState') }}</p>
+      </div>
+    } @placeholder {
+      <p>{{ t('bulkedit.protectiveDevice.fetchingState') }}</p>
     }
-  } @loading {
-    <div>
-      <p>{{ t('bulkedit.protectiveDevice.loadingState') }}</p>
-    </div>
-  } @placeholder {
-    <p>{{ t('bulkedit.protectiveDevice.fetchingState') }}</p>
   }
 </div>
