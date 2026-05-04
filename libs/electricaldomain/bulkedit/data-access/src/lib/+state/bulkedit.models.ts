@@ -12,6 +12,7 @@ import {
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -146,6 +147,7 @@ export interface BulkEditGridOptions {
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
+  onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
   onRowUpdated?: (event: RowUpdatedEvent) => void;
   onSelectionChanged?: (event: SelectionChangedEvent) => void;
@@ -358,7 +360,7 @@ export interface BulkEditFilter {
 
 export interface DisplayableDeviceCombination extends DeviceCombination {
   ownerId? : string;
-  displayableOwnerName ? : string;
+  displayableOwnerName? : string;
   locationId? : string;
   protectedComponentId? : string;
   protectedComponentName? : string;
@@ -372,6 +374,11 @@ export interface BulkEditProtectiveDeviceRowOptions {
   options: DeviceCombinationOptions | null;
   loading: boolean;
   error?: string | null;
+}
+
+export interface DeviceOwnershipFilter {
+  ownerId: Guid;
+  locationId: string;
 }
 
 //#endregion
