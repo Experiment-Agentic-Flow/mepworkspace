@@ -680,7 +680,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.modalAdapters,
       this.userAppSettingManager,
       this.itemService,
-      this.costLibraryFacade,
+      this.costLibraries,
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -1192,9 +1192,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngOnInit() {
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
-      this.costLibraries = costLibraries
+      this.costLibraries.clear();
+      costLibraries
         .filter((costLibrary) => costLibrary.isOnline === true)
-        .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+        .sort((a, b) => FieldUtils.compareStrings(a.name, b.name))
+        .forEach((cl) => this.costLibraries.push(cl));
     });
 
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {

@@ -5,9 +5,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrary, CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -38,7 +36,7 @@ describe('EstimateItemCommandExecuter', () => {
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
-  let costLibrariesFacadestub : CostLibrariesFacade;
+  let costLibraries: CostLibrary[] = [];
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
@@ -71,18 +69,6 @@ describe('EstimateItemCommandExecuter', () => {
     downloadImage(id: string) { },
     update(id: string, patch: JsonPatch) { return of(undefined) },
     getItemsByIds() { return of([new ItemDto()]) }
-  };
-
-  const costTypeServiceStub = <any>{
-    getAllCostTypes() { return of([]) },
-  };
-
-  const costLibraryFacadeStub = <any>{
-    loadAll() { return of([]) },
-    
-    get allCostlibraries$() {
-      return of([]);
-    },
   };
 
   const stateServiceMockStub = <any>{
@@ -124,8 +110,6 @@ describe('EstimateItemCommandExecuter', () => {
       ],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        { provide: CosttypeService, useFactory: () => costTypeServiceStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibraryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceMockStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
@@ -153,7 +137,6 @@ describe('EstimateItemCommandExecuter', () => {
     const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
 
     itemService = TestBed.inject(CostLibraryItemService);
-    costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
 
     TestBed.runInInjectionContext(() => {
       subject = new EstimateItemCommandExecuter(
@@ -166,7 +149,7 @@ describe('EstimateItemCommandExecuter', () => {
         adapters,
         userAppSettingManagerStub,
         itemService,
-        costLibrariesFacadestub,
+        costLibraries,
       );
     });
   });
@@ -237,7 +220,7 @@ describe('EstimateItemCommandExecuter', () => {
         adapters,
         userAppSettingManagerStub,
         itemService,
-        costLibrariesFacadestub,
+        costLibraries,
       );
     });
     expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
