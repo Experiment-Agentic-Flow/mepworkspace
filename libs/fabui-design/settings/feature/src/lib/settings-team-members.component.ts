@@ -5,6 +5,7 @@ import {
   ModusWcTextInputComponent,
   ModusWcIconComponent,
   ModusWcBadgeComponent,
+  ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
 import { LabelBadgeComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -85,6 +86,7 @@ export interface TeamMember {
     ModusWcTextInputComponent,
     ModusWcIconComponent,
     ModusWcBadgeComponent,
+    ModusWcLoaderComponent,
     LabelBadgeComponent,
   ],
   templateUrl: './settings-team-members.component.html',

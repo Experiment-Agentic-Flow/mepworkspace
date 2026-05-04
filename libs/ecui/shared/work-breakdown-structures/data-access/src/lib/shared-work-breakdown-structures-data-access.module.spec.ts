@@ -8,8 +8,10 @@ describe('SharedWorkBreakdownStructuresDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedWorkBreakdownStructuresDataAccessModule).toBeDefined();
-    SharedWorkBreakdownStructuresDataAccessModule.forRoot({wbsURI: 'wbsURI'});
+  describe('forRoot', () => {
+    it('should return module providers when configured', () => { // COVERAGE_ONLY
+      expect(SharedWorkBreakdownStructuresDataAccessModule).toBeDefined();
+      SharedWorkBreakdownStructuresDataAccessModule.forRoot({wbsURI: 'wbsURI'});
+    });
   });
 });

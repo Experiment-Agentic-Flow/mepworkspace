@@ -37,7 +37,7 @@ export const mapToEstimateLineItem = (
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice:
-      estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ||
+      estimateLineItem.priceOrigin === PriceOrigin.CompanyPriced ||
       estimateLineItem.priceOrigin === PriceOrigin.CompanyDiscounted
         ? estimateLineItem.unitPrice
         : takeoff.pricing.price,

@@ -8,40 +8,40 @@ import { ChangeHistoryRowComponent } from './change-history-row/change-history-r
 import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
-    selector: 'twineworkspace-change-history',
-    templateUrl: './change-history.component.html',
-    styleUrls: ['./change-history.component.css'],
-    imports: [TabsComponent, TabComponent, ChangeFilterComponent, WaitingTextComponent, ChangeHistoryRowComponent, TranslocoDirective]
+  selector: 'twineworkspace-change-history',
+  templateUrl: './change-history.component.html',
+  styleUrls: ['./change-history.component.css'],
+  imports: [TabsComponent, TabComponent, ChangeFilterComponent, WaitingTextComponent, ChangeHistoryRowComponent, TranslocoDirective]
 })
 export class ChangeHistoryComponent {
-    @ViewChild('tabsComp') tabsComp: TabsComponent;
-    @Input({required: true}) changeHelper: ChangeHelper;
-    private sub: Subscription;
+  @ViewChild('tabsComp') tabsComp: TabsComponent;
+  @Input({required: true}) changeHelper: ChangeHelper;
+  private sub: Subscription;
 
-    ngOnInit() {
-        this.sub = this.changeHelper.viewChanged.subscribe((data: boolean[]) => {
-            for (let i = 0; i < data.length; i++) {
-                this.tabsComp.tabs[i].visible = data[i];
-            }
-            this.checkTabs();
-        });
-    }
+  ngOnInit() {
+    this.sub = this.changeHelper.viewChanged.subscribe((data: boolean[]) => {
+      for (let i = 0; i < data.length; i++) {
+        this.tabsComp.tabs[i].visible = data[i];
+      }
+      this.checkTabs();
+    });
+  }
 
-    ngAfterViewInit() {
-        this.checkTabs();
-    }
+  ngAfterViewInit() {
+    this.checkTabs();
+  }
 
-    ngOnDestroy() {
-        if (this.sub) {
-            this.sub.unsubscribe();
-            this.sub = undefined;
-        }
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+      this.sub = undefined;
     }
+  }
 
-    private checkTabs() {
-        const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
-        if (visTabs.length && !visTabs.some(tab => tab.active)) {
-            this.tabsComp.selectTab(visTabs[0]);
-        }
+  private checkTabs() {
+    const visTabs = this.tabsComp.tabs.filter(tab => tab.visible);
+    if (visTabs.length && !visTabs.some(tab => tab.active)) {
+      this.tabsComp.selectTab(visTabs[0]);
     }
+  }
 }

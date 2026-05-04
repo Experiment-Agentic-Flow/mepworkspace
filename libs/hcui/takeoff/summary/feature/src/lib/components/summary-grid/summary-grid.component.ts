@@ -28,7 +28,7 @@ import {
   SummaryFacade,
   SummaryRequestOptions,
   StateService,
-  ManufacturerPriceUpdateFacade,
+  PricingUpdateFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { filter, map, startWith, switchMap, take, withLatestFrom } from 'rxjs/operators';
@@ -184,7 +184,7 @@ export class SummaryGridComponent implements OnInit {
     private toastService: MepToastService,
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
-    private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
+    private pricingUpdateFacade: PricingUpdateFacade,
     private readonly dialogService: MepDialogService,
     private readonly userSettingsApi: UserSettingsApi
   ) {
@@ -270,7 +270,7 @@ export class SummaryGridComponent implements OnInit {
       this.workBreakdownTrees = wbsTreeList;
     });
 
-    this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
+    this.pricingUpdateFacade.pricingUpdateStatus$
       .pipe(
         filter((status) => status?.progress == 100),
         takeUntilDestroyed(this.destroyRef)

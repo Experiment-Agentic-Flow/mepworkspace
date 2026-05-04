@@ -2,15 +2,15 @@ import { Subject, Subscription } from "rxjs";
 import { AddSubtractZero, CssStyleOverride, GroupRowFactory, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack, FormatValue, FieldPath, FieldUtils, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
-import { 
+import {
   DataType,
-  ChangeType, 
+  ChangeType,
   ChangeMethod,
   UndoableChangeField,
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
   ValueToText
- } from '@hcworkspace/ecui/utils-common-model';
+} from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
@@ -28,28 +28,60 @@ export class LabEqRateTable {
   //public labEqType: LabEqType;
 
 
-  public get id() { return this.labEqRateTableDto.id;};
-  public set id(value : string) { this.labEqRateTableDto.id = value;};
-  public get databaseId() { return this.labEqRateTableDto.databaseId;};
-  public set databaseId(value : string) { this.labEqRateTableDto.databaseId = value;};
-  
-  public get name() { return this.labEqRateTableDto.name;};
-  public set name(value : string) { this.labEqRateTableDto.name = value;};
+  public get id() {
+    return this.labEqRateTableDto.id;
+  };
+  public set id(value : string) {
+    this.labEqRateTableDto.id = value;
+  };
+  public get databaseId() {
+    return this.labEqRateTableDto.databaseId;
+  };
+  public set databaseId(value : string) {
+    this.labEqRateTableDto.databaseId = value;
+  };
 
-  public get currency() { return this.labEqRateTableDto.currency;};
-  public set currency(value : string) { this.labEqRateTableDto.currency = value;};
+  public get name() {
+    return this.labEqRateTableDto.name;
+  };
+  public set name(value : string) {
+    this.labEqRateTableDto.name = value;
+  };
 
-  public get multiplier() { return this.labEqRateTableDto.multiplier;};
-  public set multiplier(value : number) { this.labEqRateTableDto.multiplier = value;};
+  public get currency() {
+    return this.labEqRateTableDto.currency;
+  };
+  public set currency(value : string) {
+    this.labEqRateTableDto.currency = value;
+  };
 
-  public get notes() { return this.labEqRateTableDto.notes;};
-  public set notes(value : string) { this.labEqRateTableDto.notes = value;};
+  public get multiplier() {
+    return this.labEqRateTableDto.multiplier;
+  };
+  public set multiplier(value : number) {
+    this.labEqRateTableDto.multiplier = value;
+  };
 
-  public get baseRateColumns(): BaseRateColumn[] { return this.labEqRateTableDto.baseRateColumns;}
-  public set baseRateColumns(value: BaseRateColumn[]) { this.labEqRateTableDto.baseRateColumns = value;}
+  public get notes() {
+    return this.labEqRateTableDto.notes;
+  };
+  public set notes(value : string) {
+    this.labEqRateTableDto.notes = value;
+  };
 
-  public get userRateColumns(): UserRateColumn[] { return this.labEqRateTableDto.userRateColumns;};
-  public set userRateColumns(value: UserRateColumn[]) { this.labEqRateTableDto.userRateColumns = value;}
+  public get baseRateColumns(): BaseRateColumn[] {
+    return this.labEqRateTableDto.baseRateColumns;
+  }
+  public set baseRateColumns(value: BaseRateColumn[]) {
+    this.labEqRateTableDto.baseRateColumns = value;
+  }
+
+  public get userRateColumns(): UserRateColumn[] {
+    return this.labEqRateTableDto.userRateColumns;
+  };
+  public set userRateColumns(value: UserRateColumn[]) {
+    this.labEqRateTableDto.userRateColumns = value;
+  }
 
   constructor(labEqRateTableDto: LabEqRateTableDto, public databaseName: string, public labEqType: LabEqType) {
     this.labEqRateTableDto = labEqRateTableDto;
@@ -67,7 +99,7 @@ export class LabEqRateTable {
   public getFieldValue(fieldName: string): any {
     const value = FieldPath.getValueFromPropertyPath(this, fieldName);
     return value;
-}
+  }
 
 }
 
@@ -79,40 +111,73 @@ export class LabEqRateTableMemberRow {
   public labEqRateTable: LabEqRateTable;
 
 
-  get id(): string { return this.memberDto.id;}
+  get id(): string {
+    return this.memberDto.id;
+  }
   set id(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
-  get databaseId() { return this.memberDto.databaseId;};
-  set databaseId(value : string) { this.memberDto.databaseId = value;};
+  get databaseId() {
+    return this.memberDto.databaseId;
+  };
+  set databaseId(value : string) {
+    this.memberDto.databaseId = value;
+  };
 
-  get code(): string { return this.tradeDto.code;}
+  get code(): string {
+    return this.tradeDto.code;
+  }
   set code(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
-  get name(): string { return this.tradeDto.name;}
+  get name(): string {
+    return this.tradeDto.name;
+  }
   set name(value: string) { /* readonly, but certain UTs work better when there is a setter */ }
 
-  get hidden(): boolean { return this.memberDto.hidden; }
-  set hidden(value: boolean) { this.memberDto.hidden = value; }
+  get hidden(): boolean {
+    return this.memberDto.hidden;
+  }
+  set hidden(value: boolean) {
+    this.memberDto.hidden = value;
+  }
 
-  get isDeleted(): boolean { return this.memberDto.isDeleted; }
-  set isDeleted(value: boolean) { this.memberDto.isDeleted = value; }
+  get isDeleted(): boolean {
+    return this.memberDto.isDeleted;
+  }
+  set isDeleted(value: boolean) {
+    this.memberDto.isDeleted = value;
+  }
 
-  get tradeId(): string { return this.memberDto.tradeId; }
-  set tradeId(value: string) { this.memberDto.tradeId = value; }
+  get tradeId(): string {
+    return this.memberDto.tradeId;
+  }
+  set tradeId(value: string) {
+    this.memberDto.tradeId = value;
+  }
 
-  get rateTableId(): string { return this.memberDto.rateTableId; }
-  set rateTableId(value: string) { this.memberDto.rateTableId = value; }
+  get rateTableId(): string {
+    return this.memberDto.rateTableId;
+  }
+  set rateTableId(value: string) {
+    this.memberDto.rateTableId = value;
+  }
 
-  get memberBaseRates(): MemberBaseRate[] { return this.memberDto.memberBaseRates; }
-  get memberUserRates(): MemberUserRate[] { return this.memberDto.memberUserRates; }
+  get memberBaseRates(): MemberBaseRate[] {
+    return this.memberDto.memberBaseRates;
+  }
+  get memberUserRates(): MemberUserRate[] {
+    return this.memberDto.memberUserRates;
+  }
 
   constructor(memberDto: LabEqRateTableMemberDto, tradeDto: LabEqTradeDto, isNewItem = false, labEqRateTable?: LabEqRateTable) {
     this.isNewItem = isNewItem;
-    if (this.isNewItem && ! memberDto.id)
-      memberDto.id = FieldUtils.createGuidString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
+    if (this.isNewItem && ! memberDto.id) {
+      memberDto.id = FieldUtils.createGuidString();
+    } // we allow multiple new items, so we don't rely on blank id to find the newly created item
 
-    if (memberDto.hidden == undefined)
-        memberDto.hidden = false;
-    if (memberDto.isDeleted == undefined)
-        memberDto.isDeleted = false;
+    if (memberDto.hidden == undefined) {
+      memberDto.hidden = false;
+    }
+    if (memberDto.isDeleted == undefined) {
+      memberDto.isDeleted = false;
+    }
 
     this.memberDto = memberDto;
     if ( ! memberDto.memberUserRates) {
@@ -149,37 +214,40 @@ export class LabEqRateTableMemberRow {
   }
 
   public getFieldValue(fieldName: string): any {
-      const value = FieldPath.getValueFromPropertyPath(this, fieldName);
-      return value;
+    const value = FieldPath.getValueFromPropertyPath(this, fieldName);
+    return value;
   }
 
   public copyFieldValue(member: LabEqRateTableMemberRow, fieldName: string): any {
-      return LabEqRateTableMemberRow.copyFieldValueFromTo(this, member, fieldName);
+    return LabEqRateTableMemberRow.copyFieldValueFromTo(this, member, fieldName);
   }
 
   // might need a static version of this for view generation handling of copying values.  Handy for Paste cell too
   public static copyFieldValueFromTo(
-      memberTo: LabEqRateTableMemberRow,
-      memberFrom: LabEqRateTableMemberRow,
-      fieldName: string
+    memberTo: LabEqRateTableMemberRow,
+    memberFrom: LabEqRateTableMemberRow,
+    fieldName: string
   ): any {
 
-      const value = FieldPath.getValueFromPropertyPath(memberFrom, fieldName);
-      if (typeof value === "undefined")
-          return value;
+    const value = FieldPath.getValueFromPropertyPath(memberFrom, fieldName);
+    if (typeof value === "undefined") {
+      return value;
+    }
 
-      return memberTo.setFieldValue(fieldName, value);
-  }  
+    return memberTo.setFieldValue(fieldName, value);
+  }
 
   public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
     let allowed = false;
 
-    if (LabEqRateTableMemberRow.isBaseRateColumnFieldName(fieldName))
+    if (LabEqRateTableMemberRow.isBaseRateColumnFieldName(fieldName)) {
       allowed = true;
+    }
 
-      // TODO - this is just for Percent
-    if (LabEqRateTableMemberRow.isUserRateColumnFieldName(fieldName))
+    // TODO - this is just for Percent
+    if (LabEqRateTableMemberRow.isUserRateColumnFieldName(fieldName)) {
       allowed = true;
+    }
 
     return allowed;
   }
@@ -195,7 +263,7 @@ export class LabEqRateTableMemberRow {
     }
 
     return undefined;
-  } 
+  }
 
   public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
     memberRows.forEach((memberRow) => {
@@ -228,7 +296,9 @@ export class LabEqRateTableMemberRow {
               if (userRate && userRate.value != 0) {
                 userRate.value = 0;
                 userRate.amount = 0;
-                if (mur.applyTo) mur.applyTo = ''
+                if (mur.applyTo) {
+                  mur.applyTo = ''
+                }
               }
             }
           }
@@ -271,7 +341,7 @@ export class LabEqRateTableMemberRow {
     });
   }
 
-  public getUserRate(fieldNameChanged: string): MemberUserRate  {
+  public getUserRate(fieldNameChanged: string): MemberUserRate {
     let parts = fieldNameChanged.split("[");
     if (parts.length > 1 && parts[0] == FieldPath.nameof<LabEqRateTableMemberRow>("memberUserRates")) {
       parts = parts[1].split("]");
@@ -282,7 +352,7 @@ export class LabEqRateTableMemberRow {
     }
 
     return undefined;
-  } 
+  }
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any, isSettingsChanged?: boolean): TrackableChangeUpdate {
     return LabEqRateTableMemberRow.recalcOnFieldChange(this, fieldNameChanged, oldValue, newValue, isSettingsChanged);
@@ -316,8 +386,9 @@ export class LabEqRateTableMemberRow {
           }
         }
         let index = memberRow.memberBaseRates.indexOf(baseRate);
-        if (memberRow.memberBaseRates[index].rates == undefined)
-        memberRow.memberBaseRates[index].rates = [];
+        if (memberRow.memberBaseRates[index].rates == undefined) {
+          memberRow.memberBaseRates[index].rates = [];
+        }
       }
     } catch (error) {
     }
@@ -330,7 +401,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
   public fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
   public fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
-  
+
   public fieldValueFormatter: (
     dataItem: object,
     value: any,
@@ -350,7 +421,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
-  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
+  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
   public uiContext: { components: { component: object; data: any }[] };
@@ -360,7 +431,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public viewRecParent: ViewRecParent | undefined;
   public totalingFieldNames: string[] = [];
   public totalsBarAdditionalFieldNames: string[] = [];
-  
+
   public updateRateTableMember : (row: LabEqRateTableMemberRow | LabEqRateTableMemberRow[]) => void;
 
   public trackableChangeHappenedSubject = new Subject<TrackableChange>();
@@ -390,34 +461,36 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   }
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
-    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo) {
       this.undoRedoStack.startBlock(this.uiContext, type, method);
+    }
   }
 
   private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
-    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo) {
       this.undoRedoStack.endBlock();
-  }  
+    }
+  }
 
   trackableChangeHappened(trackableChange: TrackableChange) {
     this.trackableChangeHappenedSubject.next(trackableChange);
   }
 
   static isTotalRateColumnFieldName(fieldName: string): boolean {
-    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") && 
+    return fieldName.startsWith(FieldPath.nameof<LabEqRateTableMemberRow>("memberBaseRates") + "[") &&
       fieldName.endsWith("]." + FieldPath.nameof<MemberBaseRate>("totalRate"));
   }
 
   private styleFieldValue(row: ViewRow, value: any, fieldName: string, dataType: DataType): CssStyleOverride {
-      let style: CssStyleOverride = undefined;
-      if (LabEqRateTableViewRecManager.isTotalRateColumnFieldName(fieldName)) {
-        style = new CssStyleOverride();
-        style.borderLeftWidth = "thick";
-        // can't get border left width working, lets try bold for a temprary solution 
-        style.fontWeight = "700";
-      }
+    let style: CssStyleOverride = undefined;
+    if (LabEqRateTableViewRecManager.isTotalRateColumnFieldName(fieldName)) {
+      style = new CssStyleOverride();
+      style.borderLeftWidth = "thick";
+      // can't get border left width working, lets try bold for a temprary solution
+      style.fontWeight = "700";
+    }
 
-      return style;
+    return style;
   }
 
   private formatFieldValue(
@@ -426,10 +499,10 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     fieldName: string,
     dataType: DataType,
     formatString: string,
-    valueToTextMap: ValueToText[]    
+    valueToTextMap: ValueToText[]
   ): string {
     let text: string;
-  
+
     const row = dataItem as LabEqRateTableMemberRow;
     const labEqRateTable = this.viewRecParent as LabEqRateTable;
 
@@ -437,9 +510,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
       let indexOfOpenBracket = fieldName.indexOf("[");
       let indexOfCloseBracket = fieldName.indexOf("]");
       if (indexOfOpenBracket > 0 && indexOfCloseBracket > indexOfOpenBracket) {
-        let indexTextValue = fieldName.substring(indexOfOpenBracket+1, indexOfCloseBracket);
+        let indexTextValue = fieldName.substring(indexOfOpenBracket + 1, indexOfCloseBracket);
         let indexValue = parseInt(indexTextValue);
-        let userRateColumn = labEqRateTable.userRateColumns[indexValue]; 
+        let userRateColumn = labEqRateTable.userRateColumns[indexValue];
         // if (userRateColumn && userRateColumn.valueType == LabEqUserRateColumnType.Percent) {
         //     formatString = "P";
         // }
@@ -490,10 +563,10 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
     if (saveChanges && this.updateRateTableMember && !isSettingsChanged) {
       this.updateRateTableMember(entity);
-    } else{
-      if(isSettingsChanged) {
+    } else {
+      if (isSettingsChanged) {
         let memberRow = entity.labEqRateTable.memberRows.find(member=> !member.isNewItem);
-        if(memberRow) {
+        if (memberRow) {
           this.updateRateTableMember(memberRow);
         }
       }
@@ -535,7 +608,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     }
 
     return true;
-  }  
+  }
 
   public getViewRecs(): ViewRec[] {
     let viewRecs: ViewRec[] = [];
@@ -549,8 +622,9 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
   // not sure if we will need this, actually
   createBlankItem(typeId: string, pseudo?: boolean): ViewRec | undefined {
-    if (typeId != LabEqTypeId.RateTableMemberRowTypeId)
+    if (typeId != LabEqTypeId.RateTableMemberRowTypeId) {
       return undefined;
+    }
 
     return new LabEqRateTableMemberRow(new LabEqRateTableMemberDto(), new LabEqTradeDto(), true);
   }
@@ -566,7 +640,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
 
 
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
-     // const labEqRateTable = this.viewRecParent as LabEqRateTable;
+    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
     // const valuesObject = isRedo ? uc.toValues : uc.fromValues;
     // const otherValuesObject = isRedo ? uc.fromValues : uc.toValues;
 
@@ -586,13 +660,13 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
     // if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
     //   this.viewState.setSelectionByRowIdAndFieldName(member.id, uc.baseChangeFieldName);
     // }
-    
+
     // entity = member;
 
     // if (entity) {
     //   const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
     //   this.viewState.notifyFieldChanged(entity, LabEqTypeId.RateTableMemberRowTypeId, uc.baseChangeFieldName, method);
-      
+
     //   const tcu = new TrackableChangeUpdate(
     //     uc.idOfRow,
     //     uc.idOfRecord,
@@ -632,8 +706,8 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
           if (component1.component instanceof SpreadsheetComponent) {
             const currentViewId = this.viewState.getViewInfo()?.id;
             const newViewId = typeof (uiContext.components[0].data) == "string" ? uiContext.components[0].data : "";
-            
-            // if (currentViewId !== newViewId) 
+
+            // if (currentViewId !== newViewId)
             //     estimateComponent.changeView(newViewId, true);
 
             this.uiContextActiveComponent = component1;

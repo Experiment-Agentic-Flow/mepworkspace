@@ -10,9 +10,9 @@ import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
 })
 export class RateTableService {
   private requestOptions = { headers: {} };
-  private baseUrl: string;  
+  private baseUrl: string;
 
-  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { 
+  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/ratetable';
   }
 
@@ -52,15 +52,15 @@ export class RateTableService {
   }
 
   createRateTableMember(ratetableMember: LabEqRateTableMemberDto): Observable<LabEqRateTableMemberDto> {
-    return this.httpClient.post<LabEqRateTableMemberDto>(this.baseUrl+ '/rateTableMember/', ratetableMember);
+    return this.httpClient.post<LabEqRateTableMemberDto>(this.baseUrl + '/rateTableMember/', ratetableMember);
   }
 
   updateRateTableMember<LabEqRateTableMemberDto>(ratetableMember: LabEqRateTableMemberDto[]): Observable<LabEqRateTableMemberDto[]> {
-    return this.httpClient.put<LabEqRateTableMemberDto[]>(this.baseUrl+ '/rateTableMember/', ratetableMember);
+    return this.httpClient.put<LabEqRateTableMemberDto[]>(this.baseUrl + '/rateTableMember/', ratetableMember);
   }
 
   deleteRateTableMembers(ratetableIds: string[]): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.baseUrl+ '/batchDelete/' + ratetableIds);
+    return this.httpClient.delete<boolean>(this.baseUrl + '/batchDelete/' + ratetableIds);
   }
 
   addBaseRate(rateTableId: string, baseRateColumn: BaseRateColumn): Observable<LabEqRateTableDto> {

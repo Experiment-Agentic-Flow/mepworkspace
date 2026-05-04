@@ -188,6 +188,10 @@ export class DrawingCompareManager {
       ActiveCanvas.backgroundCanvas.overlayImage = null;
     }
     this.setActiveOverlayColor(null);
+    const backgroundImage = ActiveCanvas.backgroundCanvas?.backgroundImage as fabric.Image;
+    if (backgroundImage) {
+      backgroundImage.opacity = this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
+    }
   }
 
   setBackgroundImageColor(color: string) {

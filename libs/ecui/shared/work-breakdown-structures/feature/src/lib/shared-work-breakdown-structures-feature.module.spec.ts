@@ -9,8 +9,10 @@ describe('SharedWorkBreakdownStructuresFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    const module = new SharedWorkBreakdownStructuresFeatureModule(new ModalUrlService());
-    expect(module).toBeDefined();
+  describe('constructor', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      const module = new SharedWorkBreakdownStructuresFeatureModule(new ModalUrlService());
+      expect(module).toBeDefined();
+    });
   });
 });

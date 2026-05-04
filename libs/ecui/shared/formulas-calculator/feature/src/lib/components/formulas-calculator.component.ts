@@ -69,7 +69,7 @@ export class FormulasCalculatorComponent {
           if (formula.formulaDefinition !== this.formulaCalculatorState.formulaDefinition() || formula?.unit !== this.resultUnit()) {
             this.setFormula(formula);
           }
-        } 
+        }
       });
     });
   }
@@ -79,7 +79,7 @@ export class FormulasCalculatorComponent {
   }
 
   onChangeVariableValue(variable: FormulasCalculatorVariable): void {
-    if (variable.textInputLogic.hasError) { 
+    if (variable.textInputLogic.hasError) {
       return;
     }
 
@@ -143,30 +143,30 @@ export class FormulasCalculatorComponent {
   private setFormula(formula: Formula) {
     this.formulaCalculatorState.formulaLoaded(formula);
     this.formulasCalculatorVariablesList = this.formulaCalculatorState.variablesList().map((variable) => new FormulasCalculatorVariable(variable));
-    
+
     if (this.allVariablesHaveValues()) {
       this.calculate();
     }
   }
 
   private allVariablesHaveValues(): boolean {
-    return this.formulasCalculatorVariablesList.length > 0 && 
+    return this.formulasCalculatorVariablesList.length > 0 &&
            this.formulasCalculatorVariablesList.every(v => v.textInputLogic.hasValue);
   }
 
   private hasOtherFieldsError(): boolean {
-      const variables = this.formulasCalculatorVariablesList;
-      for (const v of variables) {
-        const code = v.textInputLogic.errorCode;
-        if (
-          code !== '' &&
+    const variables = this.formulasCalculatorVariablesList;
+    for (const v of variables) {
+      const code = v.textInputLogic.errorCode;
+      if (
+        code !== '' &&
           code !== FormulasCalculatorVariable.valueBelowMinWarnCode &&
           code !== FormulasCalculatorVariable.valueAboveMaxWarnCode
-        ) {
-          return true;
-        }
+      ) {
+        return true;
       }
-      return false;
+    }
+    return false;
   }
 
   private calculate(): void {

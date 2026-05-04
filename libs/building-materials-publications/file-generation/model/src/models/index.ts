@@ -5,3 +5,4 @@ export * from './manufacturer.model';
 export * from './format.model';
 export * from './field-set.model';
 export * from './export.model';
+export * from './toast-notification.model';

@@ -101,3 +101,24 @@ export const selectUnmappedRequiredFields = createSelector(
       (f) => !mappings.some((mapping) => !mapping.ignored && mapping.targetFields?.includes(f.name))
     )
 );
+
+export const selectHasMappingChanged = createSelector(
+  selectFileMapping,
+  selectOriginalFileMapping,
+  (fileMapping, originalFileMapping) => fileMapping !== originalFileMapping
+);
+
+export const selectFileProcessingJob = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.fileProcessingJob
+);
+
+export const selectCalculations = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.calculations ?? []
+);
+
+export const selectComparisonResults = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.comparisonResults
+);

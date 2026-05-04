@@ -406,7 +406,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private createRunOnTakeoffStarted() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.closeAndDisableBottomPanel();
+      if (this.activeContainer !== TakeoffContainerType.Specialized) {
+        this.closeAndDisableBottomPanel();
+      }
 
       if (takeoff.mode === TakeoffMode.Add && !takeoff.isLinked) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
@@ -778,7 +780,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         const isTakeoffInProgress = Boolean(takeoffInProgress);
 
         if (isTakeoffInProgress) {
-          this.closeAndDisableBottomPanel();
+          if (this.activeContainer !== TakeoffContainerType.Specialized) {
+            this.closeAndDisableBottomPanel();
+          }
         } else {
           this.openAndEnableBottomPanel();
         }

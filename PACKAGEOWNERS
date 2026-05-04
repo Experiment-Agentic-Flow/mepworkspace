@@ -86,6 +86,7 @@
     "ngx-powerbi":                                     @@Analytics,
     "ngx-resize-observer":                             @@PinkPanther,
     "ngx-trim-directive":                              @@PinkPanther @@Quantum,
+    "papaparse":                                       @@Willow
     "pdfjs-dist":                                      @@PinkPanther,
     "powerbi-client":                                  @@Analytics @@Beethoven,
     "powerbi-client-angular":                          @@Beethoven,

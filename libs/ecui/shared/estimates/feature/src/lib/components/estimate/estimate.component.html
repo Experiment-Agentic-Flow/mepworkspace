@@ -332,6 +332,14 @@
                 }
                 @case ('takeoffCalculator') {
                   <div>
+                    @if (featureTakeoffCalculatorRefactoring()) {
+                      <twineworkspace-takeoff-calculator-new-spreadsheetview
+                        [estimateItem]="takeoffCalculatorEstimateItem"
+                        [containerHeight]="sidePanelHeight()"
+                        [heightWithoutVariables]="370"
+                        [titleHeight]="60"
+                      ></twineworkspace-takeoff-calculator-new-spreadsheetview>
+                    } @else {
                     <twineworkspace-takeoff-calculator
                       #takeoffCalculator
                       [isActive]="!activeSidePanelIsTakeoffCalc"
@@ -352,6 +360,7 @@
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
+                    }
                   </div>
                 }
                 @case ('changeHistory') {

@@ -130,25 +130,28 @@ const GENERAL_TAGS = [
 interface WorkshopConfig {
   tag: string; // The workshop tag (e.g., 'Threaded', 'Welded')
   slug: string; // Column slug for assignment
-  workAreaSlug: string; // Work area slug (e.g., 'copper', 'threaded', 'pvc')
+  workAreaSlug: string; // Work area slug (e.g., 'copper', 'carbon-steel', 'pvc')
   materials: Material[]; // Materials typically used in this workshop
   namePrefixes: string[]; // Realistic name prefixes for this type of work
 }
 
 const WORKSHOP_CONFIGS: WorkshopConfig[] = [
   {
-    tag: 'Threaded',
+    tag: 'Carbon Steel',
     slug: 'pipe-shop',
-    workAreaSlug: 'threaded',
-    materials: ['Carbon', 'Stainless', 'Malleable'],
-    namePrefixes: ['Threaded Pipe', 'Gas Piping', 'Black Iron', 'Galvanized', 'Steam Piping'],
-  },
-  {
-    tag: 'Welded',
-    slug: 'pipe-shop',
-    workAreaSlug: 'welded',
-    materials: ['Carbon', 'Stainless', 'Alloy'],
-    namePrefixes: ['Welded Pipe', 'Process Piping', 'High Pressure', 'Industrial', 'Structural Steel'],
+    workAreaSlug: 'carbon-steel',
+    materials: ['Carbon', 'Stainless', 'Malleable', 'Alloy'],
+    namePrefixes: [
+      'Threaded Pipe',
+      'Welded Pipe',
+      'Gas Piping',
+      'Black Iron',
+      'Galvanized',
+      'Steam Piping',
+      'Process Piping',
+      'High Pressure',
+      'Industrial',
+    ],
   },
   {
     tag: 'Soldered',
@@ -425,7 +428,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 25,
       tags: ['Welded', 'Critical Path'],
-      workAreaSlugs: ['threaded'],
+      workAreaSlugs: ['carbon-steel'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),
@@ -453,7 +456,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       completedItems: 0,
       totalItems: 20,
       tags: ['Welded', 'Critical Path'],
-      workAreaSlugs: ['welded'],
+      workAreaSlugs: ['carbon-steel'],
       materials: ['Carbon', 'Stainless'],
       createdAt: daysAgo(5),
       updatedAt: daysAgo(1),

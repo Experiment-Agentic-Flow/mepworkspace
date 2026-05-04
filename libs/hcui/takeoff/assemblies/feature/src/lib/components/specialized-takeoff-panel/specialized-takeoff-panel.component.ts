@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, model, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -83,11 +83,10 @@ export class SpecializedTakeoffPanelComponent {
   readonly wbsAccordionItems: { title: string }[] = [
     { title: this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.workBreakdownTitle`) },
   ];
-  readonly assemblyDescriptionControl = new FormControl(this.assemblyFacade.specializedAssemblyDescription() ?? '', [
-    Validators.required,
-  ]);
+  readonly assemblyDescriptionControl = new FormControl('', [Validators.required]);
 
   constructor() {
+    this.syncDescriptionToFormControl();
     this.handleAssemblyDescriptionValueChanges();
   }
 
@@ -105,6 +104,14 @@ export class SpecializedTakeoffPanelComponent {
   onAddBaseAssemblyClicked() {
     this.assemblyFacade.assemblyItemsAddedToPreview();
     this.selectedStageIndex = TakeoffStage.Accessories;
+  }
+
+  private syncDescriptionToFormControl() {
+    toObservable(this.assemblyFacade.specializedAssemblyDescription)
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((description) => {
+        this.assemblyDescriptionControl.setValue(description, { emitEvent: false });
+      });
   }
 
   private handleAssemblyDescriptionValueChanges() {

@@ -7,6 +7,7 @@ export const PROJECTS_FEATURE_KEY = 'fabProjects';
 export interface ProjectsState {
   tcProjects: TCProject[];
   projects: Project[];
+  latestProjectColor: string | null;
   selectedProject: Project | null;
   selectedProjectLoading: boolean;
   totalProjectCount: number;
@@ -21,6 +22,7 @@ export interface ProjectsState {
 export const initialState: ProjectsState = {
   tcProjects: [],
   projects: [],
+  latestProjectColor: null,
   selectedProject: null,
   selectedProjectLoading: false,
   totalProjectCount: 0,
@@ -79,6 +81,21 @@ export const projectsReducer = createReducer(
   on(ProjectsActions.getProjectsFailure, (state, { error }) => ({
     ...state,
     loading: false,
+    error,
+  })),
+
+  // Get latest Project color
+  on(ProjectsActions.getLatestProjectColor, (state) => ({
+    ...state,
+    error: null,
+  })),
+  on(ProjectsActions.getLatestProjectColorSuccess, (state, { color }) => ({
+    ...state,
+    latestProjectColor: color,
+    error: null,
+  })),
+  on(ProjectsActions.getLatestProjectColorFailure, (state, { error }) => ({
+    ...state,
     error,
   })),
 

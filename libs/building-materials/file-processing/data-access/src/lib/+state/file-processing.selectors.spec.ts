@@ -290,12 +290,56 @@ describe('FileProcessing Selectors', () => {
       };
 
       const result = FileProcessingSelectors.selectFileMapping(stateWithNullMapping);
+    });
+    it('selectCalculations() should return the calculations', () => {
+      const calculations = [
+        {
+          targetField: 'UPC',
+          dataType: 'String',
+          formula: null,
+          sourceFields: [{ name: 'UPC', sampleValues: ['123', '456'] }],
+        },
+        {
+          targetField: 'Price',
+          dataType: 'Number',
+          formula: 'MULTIPLY(Quantity, UnitPrice)',
+          sourceFields: [
+            { name: 'Quantity', sampleValues: ['10'] },
+            { name: 'UnitPrice', sampleValues: ['5.99'] },
+          ],
+        },
+      ];
+      const stateWithCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithCalculations);
+
+      expect(result).toEqual(calculations);
+    });
+
+    it('selectCalculations() should return empty array when calculations is null', () => {
+      const stateWithNullCalculations: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, calculations: null },
+      };
+
+      const result = FileProcessingSelectors.selectCalculations(stateWithNullCalculations);
+
+      expect(result).toEqual([]);
+    });
+
+    it('selectFileProcessingJob() should return null initially', () => {
+      const stateWithNoJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: null },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithNoJob);
 
       expect(result).toBeNull();
     });
 
     it('selectFileMapping() should return the file mapping', () => {
-      const fileMapping = { fieldId: 'f1', fieldMappings: [] } as any;
+      const fileMapping = { fileId: 'f1', fieldMappings: [] } as any;
       const stateWithMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, fileMapping },
       };
@@ -329,7 +373,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           fileMapping: {
-            fieldId: 'f1',
+            fileId: 'f1',
             mappings: [
               makeRow({ targetFields: ['FieldA'] }),
               makeRow({ targetFields: [] }),
@@ -356,7 +400,7 @@ describe('FileProcessing Selectors', () => {
     });
 
     it('selectOriginalFileMapping() should return the original file mapping snapshot', () => {
-      const originalFileMapping = { fieldId: 'f1', mappings: [] } as any;
+      const originalFileMapping = { fileId: 'f1', mappings: [] } as any;
       const stateWithMapping: FileProcessingPartialState = {
         fileProcessing: { ...state.fileProcessing, originalFileMapping },
       };
@@ -379,7 +423,7 @@ describe('FileProcessing Selectors', () => {
     it('selectActiveMappings() should return fileMapping.mappings', () => {
       const mappings = [{ sourceField: 'S', targetFields: ['F'], ignored: false } as any];
       const stateWithMapping: FileProcessingPartialState = {
-        fileProcessing: { ...state.fileProcessing, fileMapping: { fieldId: 'f1', mappings } },
+        fileProcessing: { ...state.fileProcessing, fileMapping: { fileId: 'f1', mappings } },
       };
 
       const result = FileProcessingSelectors.selectActiveMappings(stateWithMapping);
@@ -432,7 +476,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
@@ -457,7 +501,7 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
@@ -482,13 +526,94 @@ describe('FileProcessing Selectors', () => {
         fileProcessing: {
           ...state.fileProcessing,
           targetFields,
-          fileMapping: { fieldId: 'f1', mappings },
+          fileMapping: { fileId: 'f1', mappings },
         },
       };
 
       const result = FileProcessingSelectors.selectUnmappedRequiredFields(stateWithData);
 
       expect(result).toEqual([{ name: 'ProductName', required: true }]);
+    });
+
+    it('selectFileProcessingJob() should return the file processing job', () => {
+      const fileJob = {
+        fileId: 'file-123',
+        fileNo: 1,
+        fileName: 'test.csv',
+        manufacturerName: 'Test Manufacturer',
+        status: 'InProgress' as any,
+        steps: [],
+        priority: 'Medium' as any,
+        updatedAt: '2026-01-01',
+        uploadedBy: 'testuser',
+        countries: [],
+        manufacturerUccNumber: '12345',
+        assignedTo: 'testuser',
+        uploadedAt: '2026-01-01',
+      };
+      const stateWithJob: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileProcessingJob: fileJob },
+      };
+
+      const result = FileProcessingSelectors.selectFileProcessingJob(stateWithJob);
+
+      expect(result).toEqual(fileJob);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are both null', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: null, originalFileMapping: null },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithNull);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return false when fileMapping and originalFileMapping are the same reference', () => {
+      const fileMapping = { fileId: 'f1', mappings: [] } as any;
+      const stateWithSame: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping, originalFileMapping: fileMapping },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithSame);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectHasMappingChanged() should return true when fileMapping and originalFileMapping are different references', () => {
+      const original = { fileId: 'f1', mappings: [] } as any;
+      const changed = { fileId: 'f1', mappings: [{ sourceField: 'S', targetFields: ['F'] }] } as any;
+      const stateWithChanged: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, fileMapping: changed, originalFileMapping: original },
+      };
+
+      const result = FileProcessingSelectors.selectHasMappingChanged(stateWithChanged);
+
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('FileProcessing Selectors (comparisonResults)', () => {
+    it('selectComparisonResults() should return null initially', () => {
+      const stateWithNull: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, comparisonResults: null },
+      };
+
+      const result = FileProcessingSelectors.selectComparisonResults(stateWithNull);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectComparisonResults() should return the comparison results when set', () => {
+      const comparisonResults = { fileId: 'file-123', summary: {}, columns: [], products: {} } as any;
+      const stateWithResults: FileProcessingPartialState = {
+        fileProcessing: { ...state.fileProcessing, comparisonResults },
+      };
+
+      const result = FileProcessingSelectors.selectComparisonResults(stateWithResults);
+
+      expect(result).toEqual(comparisonResults);
     });
   });
 });
