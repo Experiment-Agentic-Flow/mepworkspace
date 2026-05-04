@@ -1,17 +1,18 @@
 import { ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CancelConfirmationModalComponent } from './cancel-confirmation-modal.component';
+import { ConfirmationModalComponent } from './confirmation-modal.component';
 
-describe('CancelConfirmationModalComponent', () => {
-  let fixture: ComponentFixture<CancelConfirmationModalComponent>;
-  let component: CancelConfirmationModalComponent;
+describe('ConfirmationModalComponent', () => {
+  let fixture: ComponentFixture<ConfirmationModalComponent>;
+  let component: ConfirmationModalComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      imports: [CancelConfirmationModalComponent],
+      imports: [ConfirmationModalComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CancelConfirmationModalComponent);
+    fixture = TestBed.createComponent(ConfirmationModalComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -20,14 +21,24 @@ describe('CancelConfirmationModalComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close modal and emit canceled state when cancel is called', () => {
-    const canceledEmitSpy = jest.spyOn(component.canceled, 'emit');
+  it('should close modal and emit true when confirm is called with true', () => {
+    const confirmedEmitSpy = jest.spyOn(component.confirmed, 'emit');
     component.open.set(true);
 
-    component.cancel(true);
+    component.confirm(true);
 
     expect(component.open()).toBe(false);
-    expect(canceledEmitSpy).toHaveBeenCalledWith(true);
+    expect(confirmedEmitSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should close modal and emit false when confirm is called with false', () => {
+    const confirmedEmitSpy = jest.spyOn(component.confirmed, 'emit');
+    component.open.set(true);
+
+    component.confirm(false);
+
+    expect(component.open()).toBe(false);
+    expect(confirmedEmitSpy).toHaveBeenCalledWith(false);
   });
 
   it('should return from syncModal when modalElement is not available', () => {
@@ -91,11 +102,11 @@ describe('CancelConfirmationModalComponent', () => {
   });
 
   it('should position dialog next to stickToElement when it is provided', () => {
-    Object.defineProperty(window, 'scrollY', { value: 10, configurable: true });
-    Object.defineProperty(window, 'scrollX', { value: 20, configurable: true });
-
     const dialogStyles: Partial<CSSStyleDeclaration> = {};
-    const dialogElement = { style: dialogStyles } as HTMLElement;
+    const dialogElement = {
+      style: dialogStyles,
+      getBoundingClientRect: jest.fn().mockReturnValue({ bottom: 300, height: 100 }),
+    } as unknown as HTMLElement;
     const dialog = { showModal: jest.fn(), close: jest.fn() };
 
     component.modalElement = new ElementRef({
@@ -106,8 +117,7 @@ describe('CancelConfirmationModalComponent', () => {
     const stickToElement = {
       getBoundingClientRect: jest.fn().mockReturnValue({
         bottom: 200,
-        left: 300,
-        width: 50,
+        right: 350,
       }),
     } as unknown as HTMLElement;
 
@@ -117,7 +127,35 @@ describe('CancelConfirmationModalComponent', () => {
 
     expect(dialogElement.style.maxWidth).toBe('383px');
     expect(dialogElement.style.position).toBe('absolute');
-    expect(dialogElement.style.top).toBe('210px');
-    expect(dialogElement.style.left).toBe('-13px');
+    expect(dialogElement.style.top).toBe('200px');
+    expect(dialogElement.style.left).toBe('-33px');
+  });
+
+  it('should flip dialog above stickToElement when it overflows viewport bottom', () => {
+    const dialogStyles: Partial<CSSStyleDeclaration> = {};
+    const dialogElement = {
+      style: dialogStyles,
+      getBoundingClientRect: jest.fn().mockReturnValue({ bottom: window.innerHeight + 100, height: 150 }),
+    } as unknown as HTMLElement;
+    const dialog = { showModal: jest.fn(), close: jest.fn() };
+
+    component.modalElement = new ElementRef({
+      firstElementChild: dialog,
+      querySelector: jest.fn().mockReturnValue(dialogElement),
+    } as unknown as HTMLElement);
+
+    const stickToElement = {
+      getBoundingClientRect: jest.fn().mockReturnValue({
+        bottom: 400,
+        right: 350,
+        top: 350,
+      }),
+    } as unknown as HTMLElement;
+
+    fixture.componentRef.setInput('stickToElement', stickToElement);
+
+    (component as any).positionModal();
+
+    expect(dialogElement.style.top).toBe('200px');
   });
 });
