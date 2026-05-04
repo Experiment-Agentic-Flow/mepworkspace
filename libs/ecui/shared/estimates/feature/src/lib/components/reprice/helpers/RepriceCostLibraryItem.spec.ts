@@ -10,7 +10,7 @@ import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType, CostType as EstCostType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { of, ReplaySubject, Subject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';

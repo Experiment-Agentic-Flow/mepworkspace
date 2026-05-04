@@ -5,7 +5,7 @@ import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/sha
 import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
-import { ReplaySubject, Subject, take, takeUntil } from 'rxjs';
+import { ReplaySubject, Subject, take } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceDetails } from './RepriceEstimateItem';
@@ -174,7 +174,7 @@ export class RepriceCostLibraryItem {
       }
     }
 
-    this.estimateItemIndexObservable$.subscribe((index) => {
+    this.estimateItemIndexObservable$.pipe(take(this.estimateItems.length)).subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
@@ -374,7 +374,8 @@ export class RepriceCostLibraryItem {
 
     if (updateAssignment && estimateWbsItem) {  // really should always have a estimateWbsItem, even if it is just the unassigned item
       const costLibrary = this.costLibraries.find(cl => cl.id === item.libraryId);
-      const isWbsLinkedToCL = costLibrary && costLibrary.workBreakdownTypeIds.find(id => id === estimateWbsItem.wbsType.wbsHierarchy.id)?.length > 0;
+      const findId = estimateWbsItem.wbsType?.wbsHierarchy?.id;
+      const isWbsLinkedToCL = costLibrary && costLibrary.workBreakdownTypeIds.find(id => id === findId)?.length > 0;
       if (isWbsLinkedToCL) {
         const patchPath = FieldPath.nameof<ItemDto>("workBreakDownIds") + "/" + estimateWbsItem.wbsType.code;
         this.itemRepriced = true;
