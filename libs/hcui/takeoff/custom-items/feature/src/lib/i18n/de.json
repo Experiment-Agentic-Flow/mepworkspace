@@ -1,4 +1,5 @@
 {
+  "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
   "enabledReplaceButtonTooltip": "Artikel ersetzen",
   "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
   "itemDescriptionAndSizeMustBeUnique": "Die Kombination aus Artikel Bezeichnung und Abmessung muss eindeutig sein. Bitte geben Sie eine andere Artikel Bezeichnung oder Abmessung ein",

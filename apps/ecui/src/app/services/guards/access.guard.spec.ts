@@ -64,7 +64,7 @@ describe('AccessGuard', () => {
 
       const accessGuard = TestBed.inject(AccessGuard);
       const emits = [];
-      (accessGuard.canActivate()  as Observable<boolean>).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(true);
@@ -113,7 +113,7 @@ describe('AccessGuard', () => {
       const accessGuard = TestBed.inject(AccessGuard);
 
       const emits = [];
-      (accessGuard.canActivate()  as Observable<boolean>).subscribe((result) => emits.push(result));
+      (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toBe(urlTree);

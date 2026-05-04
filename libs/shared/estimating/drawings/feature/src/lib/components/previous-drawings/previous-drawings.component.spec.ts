@@ -240,15 +240,35 @@ describe('PreviousDrawingsComponent', () => {
       const restoreEl = fixture.debugElement.query(By.css('mep-restore-drawing'));
       expect(ngMocks.input(restoreEl, 'currentDrawing')).toBe(activeDrawing);
       expect(ngMocks.input(restoreEl, 'previousDrawing')).toBe(previousDrawing);
-    });
+    });   
+  });
 
-    it('should clear drawingToRestore when mep-restore-drawing emits done', () => {
+  describe('onRestoreDrawingComplete', () => {
+    it('should clear drawingToRestore', () => {
       createComponent();
       component.drawingToRestore.set({ id: 'prev-drawing' } as Drawing);
-      fixture.detectChanges();
 
-      ngMocks.output(fixture.debugElement.query(By.css('mep-restore-drawing')), 'done').emit();
-      fixture.detectChanges();
+      component.onRestoreDrawingComplete();
+
+      expect(component.drawingToRestore()).toBeUndefined();
+    });
+
+    it('should emit previousDrawingRestored', () => {
+      createComponent();
+      const emitSpy = jest.spyOn(component.previousDrawingRestored, 'emit');
+
+      component.onRestoreDrawingComplete();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCancelRestoreDrawing', () => {
+    it('should clear drawingToRestore', () => {
+      createComponent();
+      component.drawingToRestore.set({ id: 'prev-drawing' } as Drawing);
+
+      component.onCancelRestoreDrawing();
 
       expect(component.drawingToRestore()).toBeUndefined();
     });

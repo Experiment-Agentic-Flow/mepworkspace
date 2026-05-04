@@ -332,14 +332,14 @@ describe('CloseoutFacade', () => {
     );
   });
 
-  it('loadLaborDetailFromLineItem should dispatch an action with the selected id to load the data', () => {
+  it('loadLaborBreakdown should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(CloseoutFacade);
 
-    subject.loadLaborDetailFromLineItem('test');
+    subject.loadLaborBreakdown('test');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(new CloseoutActions.LoadLaborDetailFromLineItem('test'));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(new CloseoutActions.LoadLaborBreakdown('test'));
   });
 
   // will be fixed as part HON-10027 because the current setup of the state management in this library does not allow for such tests
