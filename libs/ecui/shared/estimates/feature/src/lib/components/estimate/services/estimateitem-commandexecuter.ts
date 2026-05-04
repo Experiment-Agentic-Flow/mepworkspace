@@ -38,7 +38,6 @@ import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibrary
 import { RepriceMode } from '../../reprice/helpers/reprice-mode';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Pass } from '../../../data/pass';
 import { WbsChooser } from '../helpers/WbsChooser';
@@ -52,8 +51,8 @@ import { EnvironmentInjector, inject } from '@angular/core';
 import { EstimateItemPassModifier } from '../estimate-item-pass-modifier';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { map, take, takeUntil } from 'rxjs/operators';
-import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { Observable, ReplaySubject } from 'rxjs';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -68,7 +67,6 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     private _itemService: CostLibraryItemService;
     private costLibraries: CostLibrary[];
     private environmentInjector = inject(EnvironmentInjector); // Helps with the injection of services in commands.
-    private unsubscribe = new Subject<void>();
     
     getRepricedCLItemsSubject: ReplaySubject<RepriceDetails>;
     getRepricedEstItemsSubject: ReplaySubject<RepriceDetails>;
@@ -83,7 +81,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       modalAdapters: ModalAdapter[],
       public userAppSettingManager: UserAppSettingManager,
       itemService: CostLibraryItemService,
-      costLibraryFacade: CostLibrariesFacade,
+      costLibraries: CostLibrary[],
     ) {
       super(
         'estimateItem',
@@ -92,24 +90,8 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       this._modalAdapters = modalAdapters;
       this._itemService = itemService;
-
-      costLibraryFacade.loadAll();
-      costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe({ 
-        next: (costLibraries) => {
-          this.costLibraries = costLibraries;
-        },
-        error: (error) => {
-          this.showSnackBar(true, 'costTypes.loadFailed', SnackbarEntryMessageType.Error);
-        }
-      });
+      this.costLibraries = costLibraries;
     }
-
-    /* someday make this a service?
-    onDestroy() {
-      this.unsubscribe.next();
-      this.unsubscribe.complete();
-    }
-    */
 
     public queryEstimateItemExplorer(state: CommandState, arg?: any): boolean {
       const selection = this.viewState.getSelection();
