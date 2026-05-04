@@ -1,5 +1,3 @@
-// This is the primary spec file for alternate.component. to demonstrate breaking apart long spec files (like estimate.component's).
-// It doesn't mean this component is long.
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';

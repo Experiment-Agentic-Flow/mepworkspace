@@ -31,7 +31,7 @@ describe(UserAvatarComponent.name, () => {
   });
 
   describe('ngOnInit', () => {
-    it('ngOnInit', () => { // COVERAGE_ONLY
+    it('should keep avatar defined after initialization', () => { // COVERAGE_ONLY
       component.avatar = "a";
       UserAvatarComponent.constEmailMember;
       component.ngOnInit();

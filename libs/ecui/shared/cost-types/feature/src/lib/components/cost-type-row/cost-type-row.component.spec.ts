@@ -597,4 +597,4 @@ describe('CostTypeRowComponent', () => {
       expect(component.costTypeRowItem.nativeElement).toBeUndefined();
     });
   });
-
+});

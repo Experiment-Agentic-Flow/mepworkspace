@@ -30,7 +30,7 @@ describe(FormulaService.name, () => {
     ]
   }));
 
-  describe('component creation', () => {
+  describe('service creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
       const service: FormulaService = TestBed.inject(FormulaService);
       expect(service).toBeTruthy();

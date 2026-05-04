@@ -3,11 +3,11 @@ import { availableLanguages, ProviderUiConfig } from "libs/electricaldomain/comm
 
 /*
 For each language, the function uses Promise.all to load two JSON files asynchronously.
-The first JSON file is specific to the cable component and is located in the ./assets/i18n/ directory.
+The first JSON file is specific to the bulk edit component and is located in the ./assets/i18n/ directory.
 The second JSON file contains common translations and is located in the ./../../../../common/assets/i18n/ directory.
 Once both JSON files are loaded, the then method is called with the loaded translation objects.
 These objects are destructured and merged into a single object using the spread operator (...).
-The merged object contains all the translations from both the distributionboard and common translation files.
+The merged object contains all the translations from both the bulk edit and common translation files.
 This merged object is then assigned to the corresponding language key in the accumulator object (acc).
 The final result of the reduce method is an object where each language code maps to a function that loads and merges the respective translation files.
 This loader object can then be used by the translation service to dynamically load the appropriate translations based on the active language.
@@ -16,8 +16,8 @@ export const loader = availableLanguages.reduce((acc: any, lang) => {
   acc[lang] = () => Promise.all([
     import(`./assets/i18n/${lang}.json`),
     import(`./../../../../common/assets/i18n/${lang}.json`)
-  ]).then(([cableTranslations, commonTranslations]) => ({
-    ...cableTranslations.default,
+  ]).then(([bulkEditTranslations, commonTranslations]) => ({
+    ...bulkEditTranslations.default,
     ...commonTranslations.default
   }));
   return acc;

@@ -14,6 +14,12 @@ describe('NonDeletedPipe', () => {
       expect(subject.transform(items, 'name').length).toBe(2);
 
       expect(subject.transform(items, undefined).length).toBe(1);
+    });
+  });
+
+  describe('getPropertyValue', () => {
+    it('should return undefined for missing item and empty property', () => {
+      const subject = new NonDeletedPipe();
       expect(subject.getPropertyValue(undefined, '')).toBe(undefined);
     });
   });

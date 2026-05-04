@@ -222,68 +222,68 @@ describe('CostItem', () => {
   });
 
   describe('recalcCostItemValueChange', () => {
-      let ei: EstimateItem;
+    let ei: EstimateItem;
 
-      beforeEach(() => {
-        subject = new CostItem('est-id', 'costitem-id');
-        ei = new EstimateItem('est-id', 'item-id');
-        subject = new CostItem('est-id', 'item-id');
-        subject.rate = 0;
-        subject.rateAdjusted = 0;
-        subject.costAdjustmentMethod = AdjustmentMethod.MarkupAmount;
-        subject.costAdjustment = 0;
-      });
+    beforeEach(() => {
+      subject = new CostItem('est-id', 'costitem-id');
+      ei = new EstimateItem('est-id', 'item-id');
+      subject = new CostItem('est-id', 'item-id');
+      subject.rate = 0;
+      subject.rateAdjusted = 0;
+      subject.costAdjustmentMethod = AdjustmentMethod.MarkupAmount;
+      subject.costAdjustment = 0;
+    });
 
-      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
-        subject.costType = costTypeLabor;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 4;
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(4);
-      });
+    it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+      subject.costType = costTypeLabor;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 4;
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(4);
+    });
 
-      it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
-        subject.costType = costTypeMaterial;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 4;
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(4);
-      });
+    it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+      subject.costType = costTypeMaterial;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 4;
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(4);
+    });
 
-      it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
-        subject.costType = costTypeOther;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 4;
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(0);
-      });
+    it ('should not update rateAdjusted on costAdjustment change when costItem does not have rate or price', () => {
+      subject.costType = costTypeOther;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 4;
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustment'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(0);
+    });
 
-      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
-        subject.costType = costTypeLabor;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 2;
-        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(-2);
-      });
+    it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+      subject.costType = costTypeLabor;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 2;
+      subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(-2);
+    });
 
-      it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
-        subject.costType = costTypeMaterial;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 2;
-        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(-2);
-      });
+    it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+      subject.costType = costTypeMaterial;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 2;
+      subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount;
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(-2);
+    });
 
-      it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
-        subject.costType = costTypeOther;
-        ei.costItemsByCode[subject.costType.code] = subject;
-        subject.costAdjustment = 2;
-        subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
-        subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
-        expect(subject.rateAdjusted).toBe(0);
-      });
+    it ('should not update rateAdjusted on costAdjustmentMethod change when costItem does not have rate or price', () => {
+      subject.costType = costTypeOther;
+      ei.costItemsByCode[subject.costType.code] = subject;
+      subject.costAdjustment = 2;
+      subject.costAdjustmentMethod = AdjustmentMethod.DiscountAmount
+      subject.recalcCostItemValueChange(ei, CostItem.nameof('costAdjustmentMethod'), ChangeMethod.CellEdit);
+      expect(subject.rateAdjusted).toBe(0);
+    });
     // It has MANY switch cases
     it('recalcCostItemValueChange', () => { // COVERAGE_ONLY
       subject = new CostItem('est-id', 'item-id');

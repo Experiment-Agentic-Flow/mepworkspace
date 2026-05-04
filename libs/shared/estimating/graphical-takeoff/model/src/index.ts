@@ -38,6 +38,7 @@ export * from './lib/fabric-objects/misc/fabric.legend';
 export * from './lib/fabric-objects/misc/fabric.polygon-circle';
 export * from './lib/fabric-objects/misc/fabric.review-circle';
 export * from './lib/fabric-objects/misc/fabric.scale-calibration';
+export * from './lib/fabric-objects/misc/fabric.search-highlight';
 export * from './lib/fabric-objects/misc/fabric.selection-rectangle';
 export * from './lib/link-types.enum';
 export * from './lib/multi-page-run-info';
