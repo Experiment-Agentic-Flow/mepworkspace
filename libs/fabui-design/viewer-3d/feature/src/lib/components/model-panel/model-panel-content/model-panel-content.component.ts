@@ -35,7 +35,9 @@ import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
 import {
   ModusWcButtonComponent,
   ModusWcIconComponent,
+  ModusWcTextInputComponent,
 } from '@hcworkspace/fabui-design/ui-components';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { Project } from '@hcworkspace/shared/platform/projects/model';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -117,6 +119,7 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
+    ModusWcTextInputComponent,
   ],
   templateUrl: './model-panel-content.component.html',
   styleUrls: ['./model-panel-content.component.scss'],
@@ -124,6 +127,7 @@ import { wireModelPanelEffects, wireModelPanelSubscriptions } from './model-pane
 })
 export class ModelPanelContentComponent {
   @ViewChild(WorkPackagesTabComponent) private wpTab?: WorkPackagesTabComponent;
+  @ViewChild(ModelsTabComponent) private modelsTab?: ModelsTabComponent;
 
   // Current active view (from parent component)
   activeView = input<'models' | 'assemblies' | 'workPackages' | 'filters' | 'bom' | 'appearance'>('models');
@@ -403,6 +407,12 @@ export class ModelPanelContentComponent {
         clearTimeout(timer);
       }
       this.ingestionTimers.clear();
+
+      for (const url of this.fileThumbnails().values()) {
+        if (url.startsWith('blob:')) {
+          URL.revokeObjectURL(url);
+        }
+      }
     });
   }
 
@@ -496,6 +506,15 @@ export class ModelPanelContentComponent {
     this.switchTab('workPackages');
   }
 
+  /**
+   * Expand the models-tab accordion section corresponding to the given
+   * classification so the row is visible. Forwarded from
+   * {@link ModelPanelComponent.expandModelSectionFor}.
+   */
+  expandModelSectionFor(section: 'new' | 'corsa' | 'other'): void {
+    this.modelsTab?.expandSectionFor(section);
+  }
+
   submitWpForm(): void {
     this.wpTab?.submitForm();
   }
@@ -519,27 +538,88 @@ export class ModelPanelContentComponent {
    */
   readonly pendingCorsaClassification = signal<FSObject | null>(null);
 
+  /**
+   * File awaiting user confirmation before being demoted FROM a Corsa (Fab) model
+   * to any other classification (reference / other) or removal. Demotion discards
+   * the Fab ingestion artefacts (bill of materials, assemblies, work-package
+   * associations), so we warn the user explicitly before committing.
+   */
+  readonly pendingCorsaDowngrade = signal<{
+    file: FSObject;
+    action: 'reference' | 'other' | 'remove';
+  } | null>(null);
+
+  /**
+   * Destructive-action verification phrase. The user must type this verbatim
+   * (case-insensitive, trimmed) to enable the confirm button in the Fab
+   * downgrade modal. Surfaced as a constant so the template and the matcher
+   * stay in lockstep.
+   */
+  static readonly CORSA_DOWNGRADE_CONFIRM_PHRASE = 'delete';
+
+  /** Current typed value of the Fab-downgrade verification input. */
+  readonly corsaDowngradeConfirmInput = signal('');
+
+  /**
+   * True once the user has typed the verification phrase. Bound to the
+   * `[disabled]` state of the destructive confirm button.
+   */
+  readonly canConfirmCorsaDowngrade = computed(() => {
+    const typed = this.corsaDowngradeConfirmInput().trim().toLowerCase();
+    return typed === ModelPanelContentComponent.CORSA_DOWNGRADE_CONFIRM_PHRASE;
+  });
+
   onModelClassificationAction(
     file: FSObject,
     action: 'corsa' | 'reference' | 'other' | 'remove',
   ): void {
     const pid = this.selectedProject()?.id;
     if (!pid) return;
+
+    const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
+
+    // Demoting from Fab → anything else clears BOM/assembly/WP data derived from
+    // the ingestion. Gate behind an explicit typed confirmation.
+    if (current === 'corsa' && action !== 'corsa') {
+      this.corsaDowngradeConfirmInput.set('');
+      this.pendingCorsaDowngrade.set({ file, action });
+      return;
+    }
+
+    // Promoting → Fab triggers analysis + BOM extraction. Gate behind confirm.
+    if (action === 'corsa' && current !== 'corsa') {
+      this.pendingCorsaClassification.set(file);
+      return;
+    }
+
+    this.applyClassificationAction(pid, file, action);
+  }
+
+  /**
+   * Apply a classification action without any confirmation prompts. Shared by
+   * {@link onModelClassificationAction} (direct path) and the confirmation
+   * handlers (after the user accepts the warning).
+   */
+  private applyClassificationAction(
+    projectId: string,
+    file: FSObject,
+    action: 'corsa' | 'reference' | 'other' | 'remove',
+  ): void {
+    const displayName = file.nm || 'Model';
     if (action === 'remove') {
       if (this.isModelVisible(file.id)) {
         this.toggleModelVisibility(file.id);
       }
-      this.modelClassification.removeFromProject(pid, file.id);
+      this.modelClassification.removeFromProject(projectId, file.id);
+      this.toastService.info(`${displayName} removed from this project.`);
       return;
     }
-    if (action === 'corsa') {
-      const current = this.modelClassification.getEffectiveClassification(pid, file.id, file.nm || '');
-      if (current !== 'corsa') {
-        this.pendingCorsaClassification.set(file);
-        return;
-      }
+    this.modelClassification.classify(projectId, file.id, action, file.nm);
+    if (action === 'reference') {
+      this.toastService.success(`${displayName} marked as a reference model.`);
+    } else if (action === 'other') {
+      this.toastService.success(`${displayName} moved to Other models.`);
     }
-    this.modelClassification.classify(pid, file.id, action, file.nm);
   }
 
   confirmCorsaClassification(): void {
@@ -552,6 +632,40 @@ export class ModelPanelContentComponent {
 
   cancelCorsaClassification(): void {
     this.pendingCorsaClassification.set(null);
+  }
+
+  confirmCorsaDowngrade(): void {
+    // Guard against programmatic / hotkey invocation — the typed phrase is the
+    // source of truth for whether the destructive action should proceed.
+    if (!this.canConfirmCorsaDowngrade()) return;
+    const pending = this.pendingCorsaDowngrade();
+    this.pendingCorsaDowngrade.set(null);
+    this.corsaDowngradeConfirmInput.set('');
+    if (!pending) return;
+    const pid = this.selectedProject()?.id;
+    if (!pid) return;
+    this.applyClassificationAction(pid, pending.file, pending.action);
+  }
+
+  cancelCorsaDowngrade(): void {
+    this.pendingCorsaDowngrade.set(null);
+    this.corsaDowngradeConfirmInput.set('');
+  }
+
+  onCorsaDowngradeConfirmInputChange(event: CustomEvent<string> | Event): void {
+    this.corsaDowngradeConfirmInput.set(extractModusValue(event));
+  }
+
+  /**
+   * Copy shown in the Fab downgrade confirmation dialog. Bound from the
+   * template so we don't push conditional text into the component's HTML.
+   */
+  corsaDowngradeConfirmLabel(): string {
+    const action = this.pendingCorsaDowngrade()?.action;
+    if (action === 'reference') return 'Mark as Reference';
+    if (action === 'other') return 'Move to Other';
+    if (action === 'remove') return 'Remove model';
+    return 'Continue';
   }
 
   /**
@@ -625,8 +739,14 @@ export class ModelPanelContentComponent {
 
   async loadThumbnail(fileId: string): Promise<void> {
     const thumbnailUrl = await loadThumbnailUrl(this.httpClient, this.connectURI, fileId);
+    const existing = this.fileThumbnails().get(fileId);
     const nextThumbnails = withLoadedThumbnail(this.fileThumbnails(), fileId, thumbnailUrl);
-    if (nextThumbnails) this.fileThumbnails.set(nextThumbnails);
+    if (nextThumbnails) {
+      if (existing && existing.startsWith('blob:') && existing !== thumbnailUrl) {
+        URL.revokeObjectURL(existing);
+      }
+      this.fileThumbnails.set(nextThumbnails);
+    }
   }
 
   getThumbnailUrl(fileId: string): string | null {

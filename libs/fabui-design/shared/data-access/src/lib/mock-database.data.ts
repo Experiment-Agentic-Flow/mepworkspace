@@ -6,7 +6,7 @@
  *
  * Total Mock Data:
  * - 10 Workers
- * - 6 Projects (updated with extended fields)
+ * - ~200 Projects (hand-built + generated for pagination; Corsa-shaped via normalizeMockProject)
  * - 8 Work Packages
  * - 8 Tasks
  */
@@ -16,6 +16,7 @@ import { Project, ProjectStatus, ProjectPriority } from './models/project.model'
 import { WorkPackage } from './models/work-package.model';
 import { Task } from './models/task.model';
 import { MockDatabase } from './models/mock-database.model';
+import { normalizeMockProject, type ProjectSeed } from './mock-project-normalize';
 import { PROJECT_COLOR_PALETTE } from '@hcworkspace/fabui-design/shared/util';
 
 // ==================== WORKERS ====================
@@ -114,7 +115,8 @@ export const MOCK_WORKERS: Worker[] = [
 
 // ==================== PROJECTS ====================
 
-export const MOCK_PROJECTS: Project[] = [
+/** Raw seed rows may use `Date` for convenience; `normalizeMockProject` converts to ISO strings. */
+const MOCK_PROJECTS_SEED = [
   {
     id: 'PROJ-001',
     name: 'Downtown Office Complex',
@@ -348,7 +350,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-007',
     name: 'General Hospital',
-    slug: 'general-hospital',
     number: 'GH-2024-007',
     prefix: 'GH',
     sequence: '2024',
@@ -388,7 +389,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-008',
     name: 'Tech Center North',
-    slug: 'tech-center',
     number: 'TCN-2024-008',
     prefix: 'TCN',
     sequence: '2024',
@@ -428,7 +428,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-009',
     name: 'Metro Station #4',
-    slug: 'metro-station',
     number: 'MS4-2024-009',
     prefix: 'MS4',
     sequence: '2024',
@@ -468,7 +467,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-010',
     name: 'Residential Tower B',
-    slug: 'residential-tower',
     number: 'RTB-2024-010',
     prefix: 'RTB',
     sequence: '2024',
@@ -508,7 +506,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-011',
     name: 'Downtown Plaza',
-    slug: 'downtown-plaza',
     number: 'DTP-2024-011',
     prefix: 'DTP',
     sequence: '2024',
@@ -548,7 +545,6 @@ export const MOCK_PROJECTS: Project[] = [
   {
     id: 'PROJ-012',
     name: 'University Campus',
-    slug: 'university-campus',
     number: 'UC-2024-012',
     prefix: 'UC',
     sequence: '2024',
@@ -585,11 +581,11 @@ export const MOCK_PROJECTS: Project[] = [
     shippingPostalCode: '85004',
     shippingCountry: 'United States',
   },
-];
+] as unknown as Project[];
 
 // Generate additional test projects for pagination testing (188 more projects = 200 total)
-const generateTestProjects = (): Project[] => {
-  const testProjects: Project[] = [];
+const generateTestProjects = (): ProjectSeed[] => {
+  const testProjects: ProjectSeed[] = [];
   const statuses = [ProjectStatus.Active, ProjectStatus.Planning, ProjectStatus.OnHold, ProjectStatus.Completed];
   const priorities = [ProjectPriority.Low, ProjectPriority.Medium, ProjectPriority.High, ProjectPriority.Critical];
   const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
@@ -671,8 +667,10 @@ const generateTestProjects = (): Project[] => {
   return testProjects;
 };
 
-// Combine original projects with generated test projects
-MOCK_PROJECTS.push(...generateTestProjects());
+export const MOCK_PROJECTS: Project[] = [
+  ...(MOCK_PROJECTS_SEED as ProjectSeed[]),
+  ...generateTestProjects(),
+].map((p) => normalizeMockProject(p) as Project);
 
 // ==================== WORK PACKAGES ====================
 // TODO: Fix WorkPackage mock data to match model

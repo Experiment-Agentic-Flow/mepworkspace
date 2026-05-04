@@ -121,6 +121,18 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly wpAssemblyCount = computed(() => this.wpContainedAssemblies().length);
 
+  /** Group name for the drilled assembly row breadcrumb (WP › Group › Assembly). */
+  readonly drilledAssemblyGroupName = computed(() => {
+    const id = this.drilledAssemblyId();
+    if (!id) return null;
+    const asm = this.storeAssemblies().find((a) => a.id === id);
+    const gid = asm?.workPackageGroupId;
+    if (!gid) return null;
+    const wp = this.focusedWorkPackage();
+    const node = wp?.children?.find((c) => c.fabItemType === 'group' && c.id === gid);
+    return node?.name ?? null;
+  });
+
   /** Assembly ID derived from 3D viewer selection (element overlap matching). */
   readonly viewerSelectedAssemblyId = computed(() => {
     const elementIds = this.selectedElementIds();
@@ -148,6 +160,9 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Loose Components card is highlighted in the WP Focus side panel. */
   readonly looseComponentsPanelActive = signal(false);
+
+  /** When set, the matching group's loose-components row is highlighted (WP-level uses null). */
+  readonly looseActiveGroupId = signal<string | null>(null);
 
   // --- WP name from context (available before store data loads) ---
   readonly wpName = signal<string>('');
@@ -198,18 +213,11 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     const assemblyIds = this.wpContainedAssemblies().flatMap((a) => a.itemIds ?? []);
 
     const wp = this.focusedWorkPackage();
-    let looseIds: string[] = [];
-    if (wp?.children) {
-      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-      if (looseContainer?.children) {
-        looseIds = looseContainer.children.flatMap((c) => c.itemIds ?? []);
-      }
-    }
-    if (looseIds.length === 0) {
-      looseIds = this.contextLoosePartIds();
-    }
+    const looseIds =
+      wp ? this.collectAllLoosePartIdsUnderWorkPackage(wp) : [];
+    const fallbackLoose = looseIds.length === 0 ? this.contextLoosePartIds() : [];
 
-    return [...assemblyIds, ...looseIds];
+    return [...assemblyIds, ...looseIds, ...fallbackLoose];
   });
 
   // --- Assembly creation state ---
@@ -262,7 +270,10 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     effect(() => {
       const asmId = this.viewerSelectedAssemblyId();
       if (asmId) {
-        untracked(() => this.looseComponentsPanelActive.set(false));
+        untracked(() => {
+          this.looseComponentsPanelActive.set(false);
+          this.looseActiveGroupId.set(null);
+        });
       }
     });
   }
@@ -287,10 +298,19 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   async drillIntoAssembly(assembly: IFabItem): Promise<void> {
     this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
     this.drilledAssemblyId.set(assembly.id);
     this.focusLevel.set('assembly');
 
-    this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name);
+    const wp = this.focusedWorkPackage();
+    let group: { id: string; name: string } | null = null;
+    if (assembly.workPackageGroupId && wp?.children) {
+      const g = wp.children.find(
+        (c) => c.fabItemType === 'group' && c.id === assembly.workPackageGroupId
+      );
+      if (g) group = { id: g.id, name: g.name };
+    }
+    this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name, group);
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
     await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
@@ -299,6 +319,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   async backToWpLevel(): Promise<void> {
     this.drilledAssemblyId.set(null);
     this.focusLevel.set('wp');
+    this.looseActiveGroupId.set(null);
 
     this.viewerStateMachine.clearAssemblySubFocus();
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
@@ -310,12 +331,23 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onAssemblySelected(assembly: IFabItem): void {
     this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
     if (assembly.itemIds?.length) {
       this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
     }
   }
 
   onLooseComponentsClicked(event: { workPackageId: string; elementIds: string[] }): void {
+    this.looseActiveGroupId.set(null);
+    this.looseComponentsPanelActive.set(true);
+    if (event.elementIds.length > 0) {
+      void this.viewerIntegration.selectAndZoomToElements(event.elementIds);
+      this.assemblyFacade.setSelectedElements(event.elementIds);
+    }
+  }
+
+  onGroupLooseComponentsClicked(event: { workPackageId: string; groupId: string; elementIds: string[] }): void {
+    this.looseActiveGroupId.set(event.groupId);
     this.looseComponentsPanelActive.set(true);
     if (event.elementIds.length > 0) {
       void this.viewerIntegration.selectAndZoomToElements(event.elementIds);
@@ -374,16 +406,44 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private collectAllLoosePartIdsUnderWorkPackage(wp: IFabItem): string[] {
+    const ids: string[] = [];
+    const collect = (looseContainer: IFabItem | undefined): void => {
+      if (!looseContainer?.children) return;
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) ids.push(...lc.itemIds);
+      }
+    };
+    for (const ch of wp.children || []) {
+      if (ch.fabItemType === 'loose') collect(ch);
+      else if (ch.fabItemType === 'group') collect(ch.children?.find((c) => c.fabItemType === 'loose'));
+    }
+    return ids;
+  }
+
   private getLoosePartElementIdsForFocusedWp(): string[] {
     const wp = this.focusedWorkPackage();
-    const ids: string[] = [];
-    if (wp?.children) {
-      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-      if (looseContainer?.children) {
-        for (const lc of looseContainer.children) {
-          if (lc.itemIds) ids.push(...lc.itemIds);
-        }
+    const groupId = this.looseActiveGroupId();
+    if (!wp?.children) return [];
+
+    if (groupId) {
+      const g = wp.children.find((c) => c.fabItemType === 'group' && c.id === groupId);
+      const looseContainer = g?.children?.find((c) => c.fabItemType === 'loose');
+      if (!looseContainer?.children) return [];
+      const ids: string[] = [];
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) ids.push(...lc.itemIds);
       }
+      return ids;
+    }
+
+    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+    if (!looseContainer?.children) return [];
+    const ids: string[] = [];
+    for (const lc of looseContainer.children) {
+      if (lc.fabItemType !== 'lc') continue;
+      if (lc.workPackageGroupId) continue;
+      if (lc.itemIds) ids.push(...lc.itemIds);
     }
     return ids;
   }
