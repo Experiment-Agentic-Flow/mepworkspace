@@ -112,6 +112,7 @@ export class AssemblyCreationService {
           height: c.height,
         })) || [],
       boundingBox: e.boundingBox,
+      properties: e.properties,
     }));
 
     // Generate suggested name

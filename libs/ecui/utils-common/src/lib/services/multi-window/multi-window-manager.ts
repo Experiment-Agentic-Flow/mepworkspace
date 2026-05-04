@@ -7,8 +7,7 @@ import { CommunicationStatusChangedPayload } from './communication-status-change
 import { ConnectionStatus } from './connection-status';
 import { MultiWindowMessage } from './multi-window-message';
 
-class MultiWindowRelation
-{
+class MultiWindowRelation {
   estimateId: string = null; // The id of the estimate associated with this relation
   connectionStatus: ConnectionStatus = ConnectionStatus.Disconnected;
   disconnectIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -46,7 +45,7 @@ const REGISTER_CHILD_DELAY_MS = 3000;
 })
 export class MultiWindowManager implements OnDestroy {
   private readonly isLoggingEnabled = false; // Set to true to enable logging
-  
+
   private readonly cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
   private readonly messageSubject = new Subject<MultiWindowMessage>();
   private readonly multiWindowRelationStatusSubject$ = new Subject<CommunicationStatusChangedPayload>();
@@ -55,12 +54,12 @@ export class MultiWindowManager implements OnDestroy {
   public readonly multiWindowMessage$: Observable<MultiWindowMessage> = this.messageSubject.asObservable();
 
   // Will publish status changes for the current window, e.g if a child window was connected or disconnected or a parent window was disconnected.
-  // This is mostly used to highlight or not the drawings navigation side menu item 
+  // This is mostly used to highlight or not the drawings navigation side menu item
   public readonly multiWindowRelationStatusChanged$: Observable<CommunicationStatusChangedPayload> = this.multiWindowRelationStatusSubject$.asObservable();
 
   private readonly channel = new BroadcastChannel('ecui_multiwindowcomm_channel');
   private otherWindows : TabInfo[] = [];
-  
+
   constructor(
     private tabManager: TabManager
   ) {
@@ -109,7 +108,7 @@ export class MultiWindowManager implements OnDestroy {
     const existingEstimateId = this.tabManager.getTabInfo().estimateId;
     if (existingEstimateId === estimateId) {
       this.writeToConsole(`This window is already registered as a listener for: ${estimateId}. Stopping registration as listener.`);
-      return true;      
+      return true;
     }
 
     if (this.tabManager.getTabInfo().role === TabRole.Child) {
@@ -158,7 +157,7 @@ export class MultiWindowManager implements OnDestroy {
     }
 
     const existingParentId = this.getExistingParentId(this.otherWindows, estimateId);
-    if (existingParentId) {      
+    if (existingParentId) {
       this.writeToConsole(`estimate Id ${estimateId} is already registered with window Id: ${existingParentId}. Cannot register as parent.`);
       return false;
     }
@@ -176,8 +175,8 @@ export class MultiWindowManager implements OnDestroy {
    */
   public scheduleRegisterAsChild(estimateId: string): boolean {
     this.writeToConsole(`Attempting to register as child for estimate Id: ${estimateId}`);
-      setTimeout(() => {
-        
+    setTimeout(() => {
+
       if (!estimateId) {
         console.error('MultiWindowManager: Cannot register child with empty estimate Id');
         return false;
@@ -250,7 +249,7 @@ export class MultiWindowManager implements OnDestroy {
     }
 
     this.writeToConsole('Sending message to child with event: ', event, 'and payload: ', payload);
-    
+
     const childWindowId = this.getExistingChildId(this.otherWindows, estimateId);
     if (!childWindowId) {
       this.writeToConsole(`No children window found for estimateId: ${estimateId}`);
@@ -261,7 +260,7 @@ export class MultiWindowManager implements OnDestroy {
       this.writeToConsole(`This window is not registered as a parent for estimateId: ${estimateId}. Cannot send message to child.`);
       return;
     }
-    
+
     const message : MultiWindowMessage = {
       recipientId: childWindowId,
       event: event,
@@ -367,10 +366,10 @@ export class MultiWindowManager implements OnDestroy {
     }
   }
 
-    /**
+  /**
    * Starts polling to detect reconnection after a window disconnection.
    * Transitions from Connected → Pending, and after max attempts → Disconnected.
-   * 
+   *
    * @param estimateId - The estimate id associated with this relation
    * @param config - Configuration for polling behavior and cleanup
    */
@@ -414,7 +413,7 @@ export class MultiWindowManager implements OnDestroy {
 
         // Execute the specific cleanup action for this scenario
         config.onMaxAttemptsReached();
-        
+
         this.cachedRelation.connectionStatus = ConnectionStatus.Disconnected;
 
         this.writeToConsole(
@@ -462,7 +461,7 @@ export class MultiWindowManager implements OnDestroy {
   private getParentsForEstimateId(knownWindows: TabInfo[], estimateId: string): string[] {
     return knownWindows.filter(window => window.estimateId === estimateId && window.role === TabRole.Parent).map(window => window.id);
   }
-  
+
   private getExistingChildId(knownWindows: TabInfo[], estimateId: string): string | null {
     const childIds = this.getChildrenForEstimateId(knownWindows, estimateId);
     if (childIds.length > 1) {
@@ -475,7 +474,7 @@ export class MultiWindowManager implements OnDestroy {
   private getChildrenForEstimateId(knownWindows: TabInfo[], estimateId: string): string[] {
     return knownWindows.filter(window => window.estimateId === estimateId && window.role === TabRole.Child).map(window => window.id);
   }
-    
+
   private writeToConsole(...args: unknown[]): void {
     if (this.isLoggingEnabled) {
       console.log(`${new Date().toISOString()}: MultiWindowManager ${this.tabManager.getTabInfo().id}:`, ...args);

@@ -36,7 +36,8 @@ export class TextInputOnChangeValidatorDirective extends TextInputValidatorBase 
   @Output() validChange = new EventEmitter<string>();
 
   @HostListener("change") onChange() {
-    if(this.validate())
+    if (this.validate()) {
       this.validChange.emit(this._hostElement.value);
+    }
   }
 }

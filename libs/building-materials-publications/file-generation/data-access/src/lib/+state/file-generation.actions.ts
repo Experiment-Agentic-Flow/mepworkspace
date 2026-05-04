@@ -51,6 +51,13 @@ export const createExportFailure = createAction(
   props<{ error: string }>()
 );
 
+export const downloadFile = createAction('[FileGeneration Page] Download File', props<{ exportId: string, fileName: string }>());
+export const downloadFileSuccess = createAction('[FileGeneration Page] Download File Success');
+export const downloadFileFailure = createAction(
+  '[FileGeneration Page] Download File Failure',
+  props<{ error: string }>()
+);
+
 export const loadPublicationTypes = createAction('[FileGeneration Page] Load Publication Types');
 export const loadPublicationTypesSuccess = createAction(
   '[FileGeneration Page] Load Publication Types Success',

@@ -1,6 +1,6 @@
 // 'path' removed – not available in the Karma/webpack browser bundle
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -89,7 +89,7 @@ import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { FormulaEngineServiceStub } from '@hcworkspace/ecui/shared/formula-engine/data-access-testing';
 import {
   FormulaServiceStub,
-  FormulaRepositoryStub,  
+  FormulaRepositoryStub,
 } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
@@ -118,6 +118,7 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
     get flagsLoaded$() {
       return of(true);
     },
+    getFlagStatus: jasmine.createSpy('getFlagStatus').and.returnValue(signal(false)),
   };
 
   const estimateServiceStub = <any>{
@@ -195,9 +196,15 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
   };
 
   const assemblyFormulaRepositoryStub = <any>{
-    getFormulas() { return of([]); },
-    getAssemblyFormulaById() { return of(undefined); },
-    getAssemblyMemberFormulaById() { return of(undefined); },
+    getFormulas() {
+      return of([]);
+    },
+    getAssemblyFormulaById() {
+      return of(undefined);
+    },
+    getAssemblyMemberFormulaById() {
+      return of(undefined);
+    },
     reset() {},
   };
 
@@ -228,9 +235,13 @@ export async function setupEstimateComponentMocksBeforeEachAsync() {
   let store = {};
   const mockLocalStorage = {
     getItem: (key: string): string => (key in store ? store[key] : null),
-    setItem: (key: string, value: string) => { store[key] = `${value}`; },
+    setItem: (key: string, value: string) => {
+      store[key] = `${value}`;
+    },
     removeItem: (key: string) => delete store[key],
-    clear: () => { store = {}; },
+    clear: () => {
+      store = {};
+    },
   } as unknown as Storage;
 
   spyOnProperty(window, 'localStorage', 'get').and.returnValue(mockLocalStorage);
@@ -350,8 +361,8 @@ export function loadEstimateFixture(estimateId: string, scenarioPath: string, co
 
   component.loadEstimateData(estimateId);
 
-  tick();      // flush the forkJoin (all stubs return synchronous of(...))
-  tick(1000);  // flush the setTimeout inside loadEstimateData's subscribe callback
+  tick(); // flush the forkJoin (all stubs return synchronous of(...))
+  tick(1000); // flush the setTimeout inside loadEstimateData's subscribe callback
 }
 
 function importEstimateLoadDataFromFile(scenarioName: string): EstimateLoadData {

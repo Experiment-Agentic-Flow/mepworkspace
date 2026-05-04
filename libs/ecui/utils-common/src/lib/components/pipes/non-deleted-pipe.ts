@@ -3,7 +3,9 @@ import { Pipe, PipeTransform } from "@angular/core";
 @Pipe({ name: 'nonDeleted' })
 export class NonDeletedPipe implements PipeTransform {
   transform(items: any[], property: string): any[] {
-    if (!items) return [];
+    if (!items) {
+      return [];
+    }
     return items.filter(item => (property ? this.getPropertyValue(item, property) : item.isDeleted) !== true);
   }
 

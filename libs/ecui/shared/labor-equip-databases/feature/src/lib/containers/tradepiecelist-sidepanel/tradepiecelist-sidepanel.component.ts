@@ -9,7 +9,7 @@ export class TradePieceListCheckBox {
   id: string;
   code: string;
   name: string;
-  isChecked: boolean; 
+  isChecked: boolean;
 
   constructor(trade: {id: string, code: string, name: string}, isChecked = false) {
     this.id = trade.id;
@@ -23,7 +23,7 @@ export class TradePieceListCheckBoxChange {
   static allCheckBoxId = ""; // static for access outside this component
 
   id: string;
-  isChecked: boolean; 
+  isChecked: boolean;
 
   constructor(id: string, isChecked: boolean) {
     this.id = id;
@@ -32,29 +32,29 @@ export class TradePieceListCheckBoxChange {
 }
 
 @Component({
-    selector: "tradepiecelist-sidepanel",
-    templateUrl: "./tradepiecelist-sidepanel.component.html",
-    styleUrls: ["./tradepiecelist-sidepanel.component.css"],
-    imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe]
+  selector: "tradepiecelist-sidepanel",
+  templateUrl: "./tradepiecelist-sidepanel.component.html",
+  styleUrls: ["./tradepiecelist-sidepanel.component.css"],
+  imports: [TranslocoDirective, TextInputComponent, CustomCheckBoxComponent, EmptyStateComponent, TranslocoPipe]
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
-    allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
+  allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
 
-    tradePieceList: TradePieceListCheckBox[] =  [];
-    allTradePieceList: TradePieceListCheckBox[] =  [];
-    @Input('tradePieceList') set  setTradePieceList(trades: TradePieceListCheckBox[]) {
-      this.tradePieceList = trades;
-      this.allTradePieceList = this.tradePieceList;
-    }
+  tradePieceList: TradePieceListCheckBox[] = [];
+  allTradePieceList: TradePieceListCheckBox[] = [];
+  @Input('tradePieceList') set setTradePieceList(trades: TradePieceListCheckBox[]) {
+    this.tradePieceList = trades;
+    this.allTradePieceList = this.tradePieceList;
+  }
 
-    @Input() labEqType: LabEqType;
-    @Input() includeAllCheck: boolean = true;
-    @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
-    @Input() allChecked: boolean = false;
-    @Input() isRateTable = false;
-    @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
+  @Input() labEqType: LabEqType;
+  @Input() includeAllCheck: boolean = true;
+  @Input() includeSearchFilter: boolean = false; // TODO: this needs to be implemented
+  @Input() allChecked: boolean = false;
+  @Input() isRateTable = false;
+  @Output() checkBoxChanged = new EventEmitter<TradePieceListCheckBoxChange>();
 
-    @Output() checkBoxChangedWithAllOption = new EventEmitter<TradePieceListCheckBox[]>();
+  @Output() checkBoxChangedWithAllOption = new EventEmitter<TradePieceListCheckBox[]>();
 
   @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: TradePieceListCheckBox) {
     if (value) {
@@ -62,7 +62,7 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       if (!this.tradePieceList.find(i => i.id == value.id) && this.tradePieceList.length) {
         let isTradeNotChecked = this.tradePieceList.find(trade => !trade.isChecked);
         this.tradePieceList.splice(0, 0, this.allTradesCheckbox);
-        if(!isTradeNotChecked) {
+        if (!isTradeNotChecked) {
           this.tradePieceList[0].isChecked = true;
         }
         this.allTradePieceList = this.tradePieceList;
@@ -72,37 +72,38 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
 
   allTradesCheckbox: TradePieceListCheckBox;
 
-    private translationLanguageChanged: TranslationLanguageChanged;
-    public allCheckBoxLabel: string = "All";
-    searchTextLogic: TextInputLogic = new TextInputLogic();
+  private translationLanguageChanged: TranslationLanguageChanged;
+  public allCheckBoxLabel: string = "All";
+  searchTextLogic: TextInputLogic = new TextInputLogic();
 
-    constructor(
-        private readonly translation: TranslocoService) {
-        this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    }
+  constructor(
+    private readonly translation: TranslocoService) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+  }
 
-    languageChanged() {
-      this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? "allEquipment" : "allTrades");
-    }
+  languageChanged() {
+    this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? "allEquipment" : "allTrades");
+  }
 
-    ngOnDestroy() {
-        this.translationLanguageChanged.destroy();
-    }
-    translate(key: string): string {
-        return this.translation.translate("labEqRateTable." + key);
-    }
+  ngOnDestroy() {
+    this.translationLanguageChanged.destroy();
+  }
+  translate(key: string): string {
+    return this.translation.translate("labEqRateTable." + key);
+  }
 
-    checkBoxLabel(trade: TradePieceListCheckBox): string {
-      if(this.allTradesCheckbox && this.allTradesCheckbox.id == trade.id) {
-        return trade.name;
-      } else {
-        return trade.code + " - " + trade.name;
-      }
+  checkBoxLabel(trade: TradePieceListCheckBox): string {
+    if (this.allTradesCheckbox && this.allTradesCheckbox.id == trade.id) {
+      return trade.name;
+    } else {
+      return trade.code + " - " + trade.name;
     }
+  }
 
   checkBoxClicked(id: string) {
-    if (this.isDisabled(id))
+    if (this.isDisabled(id)) {
       return;
+    }
     if (this.allTradesCheckbox) {
       let selectedTrades = this.tradePieceList.filter(trade => trade.isChecked == true)
       if (selectedTrades.includes(this.allTradesCheckbox) && id == this.allTradesCheckbox.id) {
@@ -127,47 +128,49 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
       this.checkboxSelection(id);
     }
     this.allTradePieceList = this.tradePieceList;
-    }
+  }
 
-    checkboxSelection(id: string) {
-      if (id == this.allCheckBoxId) {
-        if ( ! this.allChecked)
-          this.tradePieceList.forEach(t => t.isChecked = true);
-
-        this.allChecked = ! this.allChecked;
-        this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, this.allChecked));
-      } else {
-        const trade = this.tradePieceList.find(t => t.id == id);
-        if (trade) {
-          trade.isChecked = ! trade.isChecked;
-          this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, trade.isChecked));
-        }
-      }
-    }
-  
-    isChecked(id: string): boolean {
-      let isChecked = false;
-      if (id == this.allCheckBoxId)
-        isChecked = this.allChecked;
-      else {
-        const trade = this.tradePieceList.find(t => t.id == id);
-        if (trade)
-          isChecked = trade.isChecked;
+  checkboxSelection(id: string) {
+    if (id == this.allCheckBoxId) {
+      if ( ! this.allChecked) {
+        this.tradePieceList.forEach(t => t.isChecked = true);
       }
 
-      return isChecked;
-    }
-
-    isDisabled(id: string): boolean {
-      let isDisabled = false;
-      if (id == this.allCheckBoxId)
-        isDisabled = false;
-      else {
-        isDisabled = this.allChecked;
+      this.allChecked = ! this.allChecked;
+      this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, this.allChecked));
+    } else {
+      const trade = this.tradePieceList.find(t => t.id == id);
+      if (trade) {
+        trade.isChecked = ! trade.isChecked;
+        this.checkBoxChanged.emit(new TradePieceListCheckBoxChange(id, trade.isChecked));
       }
-
-      return isDisabled;
     }
+  }
+
+  isChecked(id: string): boolean {
+    let isChecked = false;
+    if (id == this.allCheckBoxId) {
+      isChecked = this.allChecked;
+    } else {
+      const trade = this.tradePieceList.find(t => t.id == id);
+      if (trade) {
+        isChecked = trade.isChecked;
+      }
+    }
+
+    return isChecked;
+  }
+
+  isDisabled(id: string): boolean {
+    let isDisabled = false;
+    if (id == this.allCheckBoxId) {
+      isDisabled = false;
+    } else {
+      isDisabled = this.allChecked;
+    }
+
+    return isDisabled;
+  }
 
   onKeyUp(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter) {
@@ -176,11 +179,11 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   }
 
   onSearchTextChanged() {
-    if(this.includeSearchFilter) {
+    if (this.includeSearchFilter) {
       let searchText = this.searchTextLogic.value;
-      if(searchText) {
+      if (searchText) {
         this.tradePieceList = this.allTradePieceList.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
-        if(this.tradePieceList.length <= 0) {
+        if (this.tradePieceList.length <= 0) {
           this.searchTextLogic.errorCode = 'noMatchesFound'
         }
       } else {

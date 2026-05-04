@@ -121,15 +121,15 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       if (error) {
-        if(this.assembly.isNewAssembly) {
+        if (this.assembly.isNewAssembly) {
           return;
         } else {
           this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-        this.showSnackbar(
-          this.translation.translate('errorMessageForServiceFailures.gettingAssemblyDatasByCLId'),
-          SnackbarEntryMessageType.Error,
-          SnackbarEntryActionType.None
-        );
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.gettingAssemblyDatasByCLId'),
+            SnackbarEntryMessageType.Error,
+            SnackbarEntryActionType.None
+          );
         }
         this.assembliesFacade.clearAssemblyError();
       }
@@ -176,10 +176,10 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
         this.assembly.imageName = null;
       }
     },
-      error => {
-        // stop spinner on error 
-        this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
-      });
+    error => {
+      // stop spinner on error
+      this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
+    });
 
     this.assembliesFacade?.deletedImageError$?.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
       this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
@@ -232,14 +232,16 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   }
 
   assemblyNameEditingComplete() {
-    if (this.assembly.description !== this.assemblyNameLogic.value)
+    if (this.assembly.description !== this.assemblyNameLogic.value) {
       this.createOrUpdateAssembly();
+    }
   }
 
   assemblyCodeEditingComplete() {
     this.assembly.code = this.assembly.code === undefined ? "" : this.assembly.code;
-    if (this.assembly.code !== this.assemblyCodeLogic.value)
+    if (this.assembly.code !== this.assemblyCodeLogic.value) {
       this.updateAssembly();
+    }
   }
 
   // Snackbar stuff
@@ -308,17 +310,18 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   checkBoxClicked(key: string) {
     if (this.checkedAssemblyItemsKeys && !this.isDisabledCheckbox) {
       const index = this.checkedAssemblyItemsKeys.indexOf(key);
-      if (index < 0)
+      if (index < 0) {
         this.checkedAssemblyItemsKeys.push(key);
-      else
+      } else {
         this.checkedAssemblyItemsKeys.splice(index, 1);
+      }
     }
   }
 
   isChecked(key: string): boolean {
     this.assemblyToggleItem[key] = this.checkedAssemblyItemsKeys && this.checkedAssemblyItemsKeys.some(id => id === key);
     const toggleFlag = this.assemblyToggleItem[key];
-    
+
     // WTF?
     this.assemblyToggle.emit(this.assemblyToggleItem);
     return toggleFlag;
@@ -366,7 +369,9 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     if (this.file || this.imgSrc) {
       event.stopImmediatePropagation();
       // Remove file from input and state
-      if (fileInput) fileInput.value = '';
+      if (fileInput) {
+        fileInput.value = '';
+      }
       this.imgSrc = "";
       this.file = null;
       this.fileRemoved = true;
@@ -389,17 +394,17 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
           this.assembly.imageName = null;
         }
       },
-        (error) => {
-          // stop spinner on error 
-          this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
-          if (error) {
-            this.showSnackbar(
-              this.translation.translate('errorMessageForServiceFailures.deletingImage'),
-              SnackbarEntryMessageType.Error,
-              SnackbarEntryActionType.None
-            );
-          }
+      (error) => {
+        // stop spinner on error
+        this.itemsLoaded.emit({ showLoader: false, isImageUploaded: false });
+        if (error) {
+          this.showSnackbar(
+            this.translation.translate('errorMessageForServiceFailures.deletingImage'),
+            SnackbarEntryMessageType.Error,
+            SnackbarEntryActionType.None
+          );
         }
+      }
       );
     }
   }
@@ -412,13 +417,15 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     }
 
     const file = files[0];
-    if (FileHelper.isImageFile(file?.name))
+    if (FileHelper.isImageFile(file?.name)) {
       this.file = file;
+    }
   }
 
   private getSourceFromReader(): string {
-    if (typeof this._reader.result === "string")
+    if (typeof this._reader.result === "string") {
       return Object.throwIfUndefined<string>(this._reader.result);
+    }
 
     return "";
   }

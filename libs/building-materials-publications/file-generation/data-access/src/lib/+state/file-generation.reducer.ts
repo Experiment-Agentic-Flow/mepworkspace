@@ -23,6 +23,9 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   formats: Format[] | null;
   fieldSets: FieldSet[] | null;
   createdExportId: string | null;
+  isDownloading: boolean;
+  isFailedToDownloadFile: boolean;
+  selectedFileName: string | null;
 }
 
 export interface FileGenerationPartialState {
@@ -39,6 +42,9 @@ export const initialFileGenerationState: FileGenerationState = fileGenerationAda
   formats: null,
   fieldSets: null,
   createdExportId: null,
+  isDownloading: false,
+  isFailedToDownloadFile: false,
+  selectedFileName: null,
 });
 
 const reducer = createReducer(
@@ -72,6 +78,7 @@ const reducer = createReducer(
   on(FileGenerationActions.createExport, (state) => ({
     ...state,
     createdExportId: null,
+    error: null,
   })),
   on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
     ...state,
@@ -83,6 +90,34 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.downloadFile, (state, { exportId, fileName }) => {
+    return {
+      ...state,
+      isDownloading: true,
+      selectedFileName: fileName,
+      isFailedToDownloadFile: false,
+    };
+  }),
+  on(FileGenerationActions.downloadFileFailure, (state, { error }) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: true,
+      error,
+    };
+  }),
+  on(FileGenerationActions.downloadFileSuccess, (state) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: false,
+    };
+  }),
+
+  on(FileGenerationActions.loadPublicationTypes, (state) => ({
+    ...state,
+    publicationTypes: null,
+  })),
   on(FileGenerationActions.loadPublicationTypesSuccess, (state, { publicationTypes }) => ({
     ...state,
     publicationTypes,
@@ -107,6 +142,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFormats, (state) => ({
+    ...state,
+    formats: null,
+  })),
   on(FileGenerationActions.loadFormatsSuccess, (state, { formats }) => ({
     ...state,
     formats,
@@ -117,6 +156,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFieldSets, (state) => ({
+    ...state,
+    fieldSets: null,
+  })),
   on(FileGenerationActions.loadFieldSetsSuccess, (state, { fieldSets }) => ({
     ...state,
     fieldSets,

@@ -15,7 +15,9 @@ export class CrudService {
 
   get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
-    if (languageId) this.setHeader(CrudService.keyAcceptLanguage, languageId);
+    if (languageId) {
+      this.setHeader(CrudService.keyAcceptLanguage, languageId);
+    }
     return this.headers;
   }
 
@@ -171,12 +173,28 @@ export class JsonPatch {
 
 // Helper class to provide base stub for its children
 export class CrudServiceStub {
-  get() { return of([]) }
-  getDeleted() { return of([])}
-  getById(id: string) { return of({ id: id}) }
-  add(item: any) { return of(item) }
-  update(id: string, patch: JsonPatch) { return of({id: id}) }
-  patch(id: string, ids: string[]) { return of({ id: id}) }
-  delete(id: string) { return of(true) }
-  restore(id: string) { return of({ id: id}) }
+  get() {
+    return of([])
+  }
+  getDeleted() {
+    return of([])
+  }
+  getById(id: string) {
+    return of({ id: id})
+  }
+  add(item: any) {
+    return of(item)
+  }
+  update(id: string, patch: JsonPatch) {
+    return of({id: id})
+  }
+  patch(id: string, ids: string[]) {
+    return of({ id: id})
+  }
+  delete(id: string) {
+    return of(true)
+  }
+  restore(id: string) {
+    return of({ id: id})
+  }
 }

@@ -23,11 +23,11 @@ export class WbsHierarchyDto {
   lastModifiedBy: string;
   lastModifiedById: string;
   lastModified: Date;
-  
-  wbsTypeClient: WbsTypeClients;
-  clientId: string;  
 
-  wbsTypes: {    
+  wbsTypeClient: WbsTypeClients;
+  clientId: string;
+
+  wbsTypes: {
     id: string;
     code: string;
     name: string;

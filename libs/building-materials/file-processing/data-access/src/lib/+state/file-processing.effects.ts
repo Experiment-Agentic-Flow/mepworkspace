@@ -1,11 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map, takeUntil } from 'rxjs';
+import { switchMap, catchError, of, map, takeUntil, exhaustMap, concatMap } from 'rxjs';
 import * as FileProcessingActions from './file-processing.actions';
 import { FilesService } from '../services/files/files.service';
 import { ManufacturersService } from '../services/manufacturers/manufacturers.service';
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
+import { CalculationsService } from '../services/calculations/calculations.service';
+import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
+import { TransformationService } from '../services/transformation/transformation.service';
 
 @Injectable()
 export class FileProcessingEffects {
@@ -14,6 +17,9 @@ export class FileProcessingEffects {
   private manufacturersService = inject(ManufacturersService);
   private targetFieldsService = inject(TargetFieldsService);
   private mapingsService = inject(MapingsService);
+  private calculationsService = inject(CalculationsService);
+  private comparisonResultsService = inject(ComparisonResultsService);
+  private transformationService = inject(TransformationService);
 
   uploadFile$ = createEffect(() =>
     this.actions$.pipe(
@@ -141,26 +147,6 @@ export class FileProcessingEffects {
     )
   );
 
-  getSuggestedTargetFields$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(FileProcessingActions.getSuggestedTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getSuggestedTargetFields().pipe(
-          map((suggestedTargetFields) =>
-            FileProcessingActions.getSuggestedTargetFieldsSuccess({ suggestedTargetFields })
-          ),
-          catchError((error) =>
-            of(
-              FileProcessingActions.getSuggestedTargetFieldsFailure({
-                error: error?.message ?? 'Failed to get suggested target fields',
-              })
-            )
-          )
-        )
-      )
-    )
-  );
-
   getMappingFiles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getFileMapping),
@@ -178,4 +164,186 @@ export class FileProcessingEffects {
       )
     )
   );
+
+  saveFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          map((savedFileMapping) => FileProcessingActions.saveFileMappingSuccess({ fileMapping: savedFileMapping })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  saveAndConfirmFileMapping$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.saveAndConfirmFileMapping),
+      exhaustMap(({ fileMapping }) =>
+        this.mapingsService.saveMapping(fileMapping).pipe(
+          concatMap((savedFileMapping) =>
+            this.mapingsService.confirmSaveMapping(savedFileMapping.fileId).pipe(
+              map(() => FileProcessingActions.confirmSaveFileMappingSuccess()),
+              catchError((error) =>
+                of(
+                  FileProcessingActions.confirmSaveFileMappingFailure({
+                    error: error?.error?.title ?? 'Confirm save failed',
+                  })
+                )
+              )
+            )
+          ),
+          catchError((error) =>
+            of(
+              FileProcessingActions.saveFileMappingFailure({
+                error: error?.error?.title ?? 'Save mapping failed',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getCalculations),
+      switchMap(({ fileId }) =>
+        this.calculationsService.getCalculations(fileId).pipe(
+          map((response) => FileProcessingActions.getCalculationsSuccess({ calculations: response.calculations })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getCalculationsFailure({
+                error: error?.message ?? 'Failed to get calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmCalculations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmCalculations),
+      exhaustMap(({ fileId }) =>
+        this.calculationsService.confirmCalculations(fileId).pipe(
+          map(() => FileProcessingActions.confirmCalculationsSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmCalculationsFailure({
+                error: error?.message ?? 'Failed to confirm calculations',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getComparisonResults$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.getComparisonResults),
+      switchMap(({ fileId, pageNumber, pageSize, status }) =>
+        this.comparisonResultsService.getComparisonResults({ fileId, pageNumber, pageSize, status }).pipe(
+          map((results) => FileProcessingActions.getComparisonResultsSuccess({ results })),
+          catchError((error) =>
+            of(
+              FileProcessingActions.getComparisonResultsFailure({
+                error: error?.message ?? 'Failed to get comparison results',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmTransformation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmTransformation),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.confirmTransformation(fileId).pipe(
+          map(() => FileProcessingActions.confirmTransformationSuccess()),
+          catchError((error) =>
+            of(
+              FileProcessingActions.confirmTransformationFailure({
+                error: error?.message ?? 'Failed to confirm transformation',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  confirmComparison$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.confirmComparison),
+      exhaustMap(({ fileId }) =>
+        this.comparisonResultsService.confirmComparison(fileId).pipe(
+          map(() => FileProcessingActions.confirmComparisonSuccess()),
+          catchError((error) =>
+            error?.status === 504
+              ? of(FileProcessingActions.confirmComparisonSuccess())
+              : of(
+                  FileProcessingActions.confirmComparisonFailure({
+                    error: error?.message ?? 'Failed to confirm comparison',
+                  })
+                )
+          )
+        )
+      )
+    )
+  );
+
+  downloadTransformationErrorReport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileProcessingActions.downloadTransformationErrorReport),
+      exhaustMap(({ fileId }) =>
+        this.transformationService.downloadTransformationErrorReport(fileId).pipe(
+          map((response) => {
+            const blob = response.body;
+            if (blob) {
+              const contentDisposition = response.headers.get('content-disposition');
+              const filename =
+                this.getFileNameFromDisposition(contentDisposition) ?? `transformation-errors-${fileId}.xlsx`;
+              const url = window.URL.createObjectURL(blob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = filename;
+              link.click();
+              window.URL.revokeObjectURL(url);
+            }
+            return FileProcessingActions.downloadTransformationErrorReportSuccess();
+          }),
+          catchError((error) =>
+            of(
+              FileProcessingActions.downloadTransformationErrorReportFailure({
+                error: error?.message ?? 'Failed to download transformation error report',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  getFileNameFromDisposition(disposition: string | null): string | null {
+    if (!disposition) {
+      return null;
+    }
+    const utf8Match = disposition.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+    return null;
+  }
 }

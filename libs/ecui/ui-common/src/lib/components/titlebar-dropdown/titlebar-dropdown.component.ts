@@ -7,7 +7,7 @@ import { AngularSvgIconModule } from "angular-svg-icon";
 import { ClickOnEnterOrSpaceDirective } from "@hcworkspace/ecui/utils-common";
 
 export interface TitleBarItem {
-  id: string; 
+  id: string;
   name: string;
 }
 
@@ -34,18 +34,19 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
     //this.selectedItemName = FieldUtils.toLocaleUpperCase(this.selectedItemName);
 
     let title = this.translation.translate("appName");
-    if (this.selectedItemName)
+    if (this.selectedItemName) {
       title += " - " + this.selectedItemName;
+    }
 
-    document.title = title;    
+    document.title = title;
   }
 
   @Input() listOfItems: TitleBarItem[] = [];
-  @Input() isHeader = false;  // No sure exactly what this is for, copied from ToolBarDropdownComponent
+  @Input() isHeader = false; // No sure exactly what this is for, copied from ToolBarDropdownComponent
   @Input() labelNavigateBack = "";
   @Input() labelNumberOfItems = "";
   @Input() labelSwitchItem = "";
-  
+
   @Output() focusout = new EventEmitter();
   @Output() focus = new EventEmitter();
   @Output() idSelected = new EventEmitter<string>();
@@ -68,7 +69,7 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
   }
 
   ngOnInit() {
-    if (this.isHeader){
+    if (this.isHeader) {
       this.iconClass = "header-icon";
     }
   }
@@ -87,10 +88,11 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
     ) {
       this.focused = false;
       this.focusout.emit();
-      if (this.isHeader){
-        const dropdownList = document.getElementById(this.id+"List");
-        if (dropdownList && dropdownList.classList.contains("show")) 
+      if (this.isHeader) {
+        const dropdownList = document.getElementById(this.id + "List");
+        if (dropdownList && dropdownList.classList.contains("show")) {
           dropdownList.classList.remove("show");
+        }
       }
     } else {
       this.focused = true;
@@ -111,11 +113,12 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
   }
 
   navigateToItem(id: string) {
-    if (id === this.selectedItem.id || ! this.idSelected) 
+    if (id === this.selectedItem.id || ! this.idSelected) {
       return;
+    }
     const dropdown = document.getElementById(this.id + "List");
     if (dropdown && dropdown.classList.contains('show')) {
-        dropdown.classList.remove('show');
+      dropdown.classList.remove('show');
     }
     this.idSelected.emit(id);
   }
@@ -125,14 +128,15 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
       this.backSelected.emit();
       const dropdown = document.getElementById(this.id + "List");
       if (dropdown && dropdown.classList.contains('show')) {
-          dropdown.classList.remove('show');
+        dropdown.classList.remove('show');
       }
     }
   }
 
   toggleHeaderDropdown() {
-    const dropdownList = document.getElementById(this.id+"List");
-    if (dropdownList)
+    const dropdownList = document.getElementById(this.id + "List");
+    if (dropdownList) {
       dropdownList.classList.toggle("show");
+    }
   }
 }

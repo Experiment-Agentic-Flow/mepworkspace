@@ -63,11 +63,6 @@ export const selectTargetFields = createSelector(
   (state: FileProcessingState) => state.targetFields
 );
 
-export const selectSuggestedTargetFields = createSelector(
-  selectFileProcessingState,
-  (state: FileProcessingState) => state.suggestedTargetFields
-);
-
 export const selectFileMapping = createSelector(
   selectFileProcessingState,
   (state: FileProcessingState) => state.fileMapping
@@ -105,4 +100,25 @@ export const selectUnmappedRequiredFields = createSelector(
     requiredFields.filter(
       (f) => !mappings.some((mapping) => !mapping.ignored && mapping.targetFields?.includes(f.name))
     )
+);
+
+export const selectHasMappingChanged = createSelector(
+  selectFileMapping,
+  selectOriginalFileMapping,
+  (fileMapping, originalFileMapping) => fileMapping !== originalFileMapping
+);
+
+export const selectFileProcessingJob = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.fileProcessingJob
+);
+
+export const selectCalculations = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.calculations ?? []
+);
+
+export const selectComparisonResults = createSelector(
+  selectFileProcessingState,
+  (state: FileProcessingState) => state.comparisonResults
 );

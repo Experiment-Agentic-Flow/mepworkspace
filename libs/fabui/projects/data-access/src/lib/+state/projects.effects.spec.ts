@@ -523,4 +523,56 @@ describe('ProjectsEffects', () => {
       undefined
     );
   });
+
+  it('should dispatch getLatestProjectColorSuccess with trimmed color when lookup succeeds', async () => {
+    projectsService.searchProjects.mockReturnValue(
+      of({
+        data: [{ id: '1', color: '  #E6194B  ' }],
+        pagination: { totalItems: 1, pageIndex: 0, pageSize: 1 },
+      } as any)
+    );
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({ apiMessagesContext: 'wizard-basics' }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorSuccess({ color: '#E6194B' }));
+    expect(projectsService.searchProjects).toHaveBeenCalledWith(
+      {
+        sort: [{ field: 'createdat', order: 'desc' }],
+        pagination: {
+          type: 'offset',
+          pageIndex: 0,
+          pageSize: 1,
+        },
+      },
+      'wizard-basics'
+    );
+  });
+
+  it('should dispatch getLatestProjectColorSuccess with null when latest project has no color', async () => {
+    projectsService.searchProjects.mockReturnValue(
+      of({
+        data: [{ id: '1', color: '   ' }],
+        pagination: { totalItems: 1, pageIndex: 0, pageSize: 1 },
+      } as any)
+    );
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorSuccess({ color: null }));
+  });
+
+  it('should dispatch getLatestProjectColorFailure when lookup fails', async () => {
+    const error = { message: 'lookup failed' };
+    projectsService.searchProjects.mockReturnValue(throwError(() => error));
+
+    const resultPromise = firstValueFrom(effects.getLatestProjectColor$);
+    actions$.next(ProjectsActions.getLatestProjectColor({}));
+    const result = await resultPromise;
+
+    expect(result).toEqual(ProjectsActions.getLatestProjectColorFailure({ error }));
+  });
 });

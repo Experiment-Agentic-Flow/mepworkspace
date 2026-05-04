@@ -1,5 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
@@ -27,12 +27,12 @@ import { SelectPublicationTypeComponent } from './select-publication-type/select
   templateUrl: './generate-file-wizard.component.html',
   styleUrls: ['./generate-file-wizard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [GenerateFileWizardService],
 })
 export class GenerateFileWizardComponent {
-  private readonly destroyRef = inject(DestroyRef);
   private readonly generateFileWizardService = inject(GenerateFileWizardService);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
+
+  private readonly createdExportId = toSignal(this.fileGenerationFacade.createdExportId$);
 
   readonly loading = signal(false);
   readonly exportError = toSignal(this.fileGenerationFacade.exportError$);
@@ -43,8 +43,15 @@ export class GenerateFileWizardComponent {
 
   constructor() {
     effect(() => {
+      if (this.createdExportId() && this.loading()) {
+        this.loading.set(false);
+        this.generateFileWizardService.completeWizard();
+      }
+    });
+
+    effect(() => {
       const error = this.exportError();
-      if (error) {
+      if (error && this.loading()) {
         // TODO: implement error handling (show error message to the user)
         this.loading.set(false);
         this.generateFileWizardService.completeWizard();
@@ -77,15 +84,8 @@ export class GenerateFileWizardComponent {
   }
 
   generateFile(): void {
-    this.loading.set(true);
     this.fileGenerationFacade.createExport(this.wizardModel().exportParameters);
-
-    this.fileGenerationFacade.createdExportId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((exportId) => {
-      if (exportId) {
-        this.loading.set(false);
-        this.generateFileWizardService.completeWizard();
-      }
-    });
+    this.loading.set(true);
   }
 
   isNextButtonDisabled(): boolean {

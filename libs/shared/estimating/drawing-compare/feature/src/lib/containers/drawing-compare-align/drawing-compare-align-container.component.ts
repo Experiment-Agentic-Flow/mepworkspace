@@ -35,7 +35,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
-  estimateId = null;
+  estimateId = '';
   manualAlignStep1Points: { x: number; y: number }[] = [];
   manualAlignStep2Points: { x: number; y: number }[] = [];
   isInManualAlignMode = false;
@@ -50,7 +50,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
   readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
   readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
-  versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  versus: string = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
   userId: string;
@@ -75,6 +75,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+      this.versionDrawingsApi.createVersionDrawingHub(this.estimateId);
     });
 
     effect(() => {
@@ -217,9 +218,9 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     let message = null;
 
     if (success) {
-      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.completeMsg`);
+      message = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.completeMsg`);
     } else if (success === false) {
-      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.failedMsg`);
+      message = this.translocoService.translate(`sharedDrawingCompareFeature.alignment.failedMsg`);
     }
 
     this.drawingCompareFacade.drawingCompareDeactivated();
@@ -303,7 +304,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),
+      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -372,12 +373,12 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
           ...defaultDialogOptions,
-          message: this.translocoService.translate(`sharedAnnotations.drawingCompare.deleteExistingOverlayMessage`),
+          message: this.translocoService.translate(`sharedDrawingCompareFeature.alignment.deleteExistingOverlayMessage`),
           primaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
+            `sharedDrawingCompareFeature.alignment.scaleChangeNotification.okButton`
           ),
           secondaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
+            `sharedDrawingCompareFeature.alignment.scaleChangeNotification.cancelButton`
           ),
         });
 
@@ -473,6 +474,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   ngOnDestroy() {
+    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
     this.unsubscribe$.next();
   }
 }

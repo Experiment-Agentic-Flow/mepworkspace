@@ -9,145 +9,153 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
-    selector: 'edit-variable',
-    templateUrl: './edit-variable.component.html',
-    styleUrls: ['./edit-variable.component.scss'],
+  selector: 'edit-variable',
+  templateUrl: './edit-variable.component.html',
+  styleUrls: ['./edit-variable.component.scss'],
   standalone: false
 })
 export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, AfterViewChecked {
-    @Input() id: string;
-    @Input() variableToEdit: Variable;
-    @Input() autoSelectNameOnLoad = false;
-    @Input() allVariables: Variable[];
-    @Input() isAssemblyNameHasError = false;
+  @Input() id: string;
+  @Input() variableToEdit: Variable;
+  @Input() autoSelectNameOnLoad = false;
+  @Input() allVariables: Variable[];
+  @Input() isAssemblyNameHasError = false;
 
-    variable: Variable = new Variable(); // just to make some UTs happier
-    variables: Variable[] = []; // just to make some UTs happier
-    variableNameLogic: TextInputLogic = new TextInputLogic();
-    //itemDescriptionLogic: TextInputLogic = new TextInputLogic();
-    maximumLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    minimumLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    initialValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-    showAddItemScreen: boolean;
-    //attributeWbsTypeIds: string[] = [];
-    variableUnitLogic: TextInputLogic = new TextInputLogic();
-    unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
-    unitEscapeKeyReverts = true;
-    note: string;
-    backgroundColor = "#FFFFFF";
-    variableNameMax = Variable.constraints.name.maxLength;
-    focusHelper = new FocusHelper();
-    setActiveTabIndex = -1;
-    maxLength: number = Variable.constraints.value.maxLength;
-    choicesTableGetRowInfo = new TableGetRowInfo();
-    choicesMoreMenuItems: DropdownItem[] = [];
-    variableChoiceRows: VariableChoiceRow[] = [];
-    selectedVariableChoiceRow: VariableChoiceRow;
-    validateChoiceInputField: TableValidateInputField;
-    choicesColumnInfos: SimpleColumnInfo[] = [];
+  variable: Variable = new Variable(); // just to make some UTs happier
+  variables: Variable[] = []; // just to make some UTs happier
+  variableNameLogic: TextInputLogic = new TextInputLogic();
+  //itemDescriptionLogic: TextInputLogic = new TextInputLogic();
+  maximumLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  minimumLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  initialValueLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  showAddItemScreen: boolean;
+  //attributeWbsTypeIds: string[] = [];
+  variableUnitLogic: TextInputLogic = new TextInputLogic();
+  unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
+  unitEscapeKeyReverts = true;
+  note: string;
+  backgroundColor = "#FFFFFF";
+  variableNameMax = Variable.constraints.name.maxLength;
+  focusHelper = new FocusHelper();
+  setActiveTabIndex = -1;
+  maxLength: number = Variable.constraints.value.maxLength;
+  choicesTableGetRowInfo = new TableGetRowInfo();
+  choicesMoreMenuItems: DropdownItem[] = [];
+  variableChoiceRows: VariableChoiceRow[] = [];
+  selectedVariableChoiceRow: VariableChoiceRow;
+  validateChoiceInputField: TableValidateInputField;
+  choicesColumnInfos: SimpleColumnInfo[] = [];
 
-    @Output() fieldChanged = new EventEmitter<{ fieldName: string, oldValue: string | number, newValue: string | number }>();
-    @Output() disableButtonOnError = new EventEmitter();
-    @Output() tabSelectionReset = new EventEmitter<boolean>();
-    @Output() choiceAdded = new EventEmitter<VariableChoice>();
-    @Output() choiceDeleted = new EventEmitter<number>();
-    @Output() choiceChanged = new EventEmitter<{ code: number, fieldName: string, oldValue: string | number, newValue: string | number }>();
-    @Output() choicesReordered = new EventEmitter<VariableChoice[]>();
+  @Output() fieldChanged = new EventEmitter<{ fieldName: string, oldValue: string | number, newValue: string | number }>();
+  @Output() disableButtonOnError = new EventEmitter();
+  @Output() tabSelectionReset = new EventEmitter<boolean>();
+  @Output() choiceAdded = new EventEmitter<VariableChoice>();
+  @Output() choiceDeleted = new EventEmitter<number>();
+  @Output() choiceChanged = new EventEmitter<{ code: number, fieldName: string, oldValue: string | number, newValue: string | number }>();
+  @Output() choicesReordered = new EventEmitter<VariableChoice[]>();
 
-    private translationLanguageChanged: TranslationLanguageChanged;
-    private variableUtilities: VariableUtilities;
-    constructor(
-        private unitRepository: UnitRepository,
-        private translation: TranslocoService) {
+  private translationLanguageChanged: TranslationLanguageChanged;
+  private variableUtilities: VariableUtilities;
+  constructor(
+    private unitRepository: UnitRepository,
+    private translation: TranslocoService) {
 
-        this.variables = [];
-        this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-        this.variableUtilities = new VariableUtilities(translation);
+    this.variables = [];
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.variableUtilities = new VariableUtilities(translation);
 
-        this.choicesTableGetRowInfo.getDragDropInfo = (row: VariableChoice) => this.getChoiceRowDragDropInfo(row);      
-        this.validateChoiceInputField = new TableValidateInputField();
-        this.validateChoiceInputField.testChangedValue = (vcr: VariableChoiceRow, fieldName: string, newValue: any) => { return this.validateChoiceFieldChange(vcr, fieldName, newValue);};
+    this.choicesTableGetRowInfo.getDragDropInfo = (row: VariableChoice) => this.getChoiceRowDragDropInfo(row);
+    this.validateChoiceInputField = new TableValidateInputField();
+    this.validateChoiceInputField.testChangedValue = (vcr: VariableChoiceRow, fieldName: string, newValue: any) => {
+      return this.validateChoiceFieldChange(vcr, fieldName, newValue);
+    };
+  }
+
+  setFieldValues(event: Variable) {
+    this.variableUnitLogic = new TextInputLogic();
+    this.minimumLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    this.maximumLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    this.initialValueLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+
+    this.variableNameLogic.setInitialValue(event.name, true);
+    this.variableUnitLogic.errorCode = "";
+    this.variableUnitLogic.setInitialValue(event.unit);
+    this.note = event.note ? event.note : "";
+    this.minimumLogic.setInitialValue(event.minimum);
+    this.maximumLogic.setInitialValue(event.maximum);
+    this.initialValueLogic.setInitialValue(event.initialValue);
+
+    if (event.choices) {
+      this.variableChoiceRows = event.choices.map(vc => new VariableChoiceRow(vc));
     }
 
-    setFieldValues(event: Variable) {
-        this.variableUnitLogic = new TextInputLogic();
-        this.minimumLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-        this.maximumLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-        this.initialValueLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+    if (this.autoSelectNameOnLoad) {
+      this.focusHelper.requestFocusAndSelectOnId("variableName");
+    }
+  }
 
-        this.variableNameLogic.setInitialValue(event.name, true);
-        this.variableUnitLogic.errorCode = "";
-        this.variableUnitLogic.setInitialValue(event.unit);
-        this.note = event.note ? event.note : "";
-        this.minimumLogic.setInitialValue(event.minimum);
-        this.maximumLogic.setInitialValue(event.maximum);
-        this.initialValueLogic.setInitialValue(event.initialValue);
+  languageChanged() {
+    this.loadChoicesMoreMenu();
+    this.createChoiceColumnInfos();
+    this.minimumLogic.localeChanged();
+    this.maximumLogic.localeChanged();
+    this.initialValueLogic.localeChanged();
+  }
 
-        if (event.choices)
-          this.variableChoiceRows = event.choices.map(vc => new VariableChoiceRow(vc));
+  ngOnDestroy() {
+    this.translationLanguageChanged.destroy();
+  }
 
-        if (this.autoSelectNameOnLoad)
-            this.focusHelper.requestFocusAndSelectOnId("variableName");
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
+
+  // we are using ngOnChanges (rtahre than setters on @Input) so we can control the order of dealing with changes
+  ngOnChanges(changes: SimpleChanges) {
+    const keys = Object.keys(changes);
+    let allVariables: Variable[];
+    let variableToEdit: Variable;
+    let autoSelectNameOnLoad;
+
+    keys.forEach(key => {
+      if (key === FieldPath.nameof<EditVariableComponent>("autoSelectNameOnLoad")) {
+        autoSelectNameOnLoad = changes[key].currentValue;
+      }
+
+      if (key === FieldPath.nameof<EditVariableComponent>("variableToEdit")) {
+        variableToEdit = changes[key].currentValue;
+      }
+
+      if (key === FieldPath.nameof<EditVariableComponent>("allVariables")) {
+        allVariables = changes[key].currentValue;
+      }
+    });
+
+    //make sure this is processed first!
+    if (autoSelectNameOnLoad !== undefined) {
+      this.autoSelectNameOnLoad = autoSelectNameOnLoad;
+      this.setActiveTabIndex = autoSelectNameOnLoad ? 0 : -1;
+      this.tabSelectionReset.emit(false);
     }
 
-    languageChanged() {
-        this.loadChoicesMoreMenu();
-        this.createChoiceColumnInfos();      
-        this.minimumLogic.localeChanged();
-        this.maximumLogic.localeChanged();
-        this.initialValueLogic.localeChanged();
+    // then this
+    if (variableToEdit !== undefined) {
+      this.variable = variableToEdit;
+
+      if (this.variables) {
+        this.variables.remove(this.variable);
+      }
+
+      this.setFieldValues(this.variable);
     }
 
-    ngOnDestroy() {
-        this.translationLanguageChanged.destroy();
+    // and finally this
+    if (allVariables !== undefined) {
+      this.variables = [...allVariables];
+
+      this.variables.remove(this.variable);
     }
-
-    ngAfterViewChecked() {
-        this.focusHelper.setFocusOnPendingId();
-    }
-
-    // we are using ngOnChanges (rtahre than setters on @Input) so we can control the order of dealing with changes
-    ngOnChanges(changes: SimpleChanges) {
-        const keys = Object.keys(changes);
-        let allVariables: Variable[];
-        let variableToEdit: Variable;
-        let autoSelectNameOnLoad;
-
-        keys.forEach(key => {
-            if (key === FieldPath.nameof<EditVariableComponent>("autoSelectNameOnLoad"))
-                autoSelectNameOnLoad = changes[key].currentValue;
-
-            if (key === FieldPath.nameof<EditVariableComponent>("variableToEdit"))
-                variableToEdit = changes[key].currentValue;
-
-            if (key === FieldPath.nameof<EditVariableComponent>("allVariables"))
-                allVariables = changes[key].currentValue;
-        });
-
-        //make sure this is processed first!
-        if (autoSelectNameOnLoad !== undefined) {
-            this.autoSelectNameOnLoad = autoSelectNameOnLoad;
-            this.setActiveTabIndex = autoSelectNameOnLoad ? 0 : -1;
-            this.tabSelectionReset.emit(false);
-          }
-
-        // then this
-        if (variableToEdit !== undefined) {
-            this.variable = variableToEdit;
-
-            if (this.variables)
-                this.variables.remove(this.variable);
-
-            this.setFieldValues(this.variable);
-        }
-
-        // and finally this
-        if (allVariables !== undefined) {
-            this.variables = [...allVariables];
-
-            this.variables.remove(this.variable);
-        }
-    }
+  }
 
   ngOnInit() {
     this.variableNameLogic.validatorBlur = () => this.validateVariableNameBlur();
@@ -160,16 +168,17 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   private onChange(fieldName: string, newValue: string | number) {
     const oldValue = this.variable[fieldName];
-    if (oldValue !== newValue)
+    if (oldValue !== newValue) {
       this.fieldChanged.emit({ fieldName: fieldName, oldValue: oldValue, newValue: newValue });
+    }
   }
 
   private checkName(logic: TextInputLogic): boolean {
     // Due to bug 2709 commented this
     // const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
-   // this.variableNameLogic.errorCode = error.errorCode;
+    // this.variableNameLogic.errorCode = error.errorCode;
     // this.variableNameLogic.errorArgs = error.errorArgs;
-    
+
     // restoring error checking
     const error = this.variableUtilities.validateName(this.variable, this.variableNameLogic.value, this.allVariables);
     this.variableNameLogic.errorCode = error.errorCode;
@@ -179,13 +188,15 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   }
 
   onNameChange() {
-    if (! this.variableNameLogic.errorCode && this.checkName(this.variableNameLogic))
+    if (! this.variableNameLogic.errorCode && this.checkName(this.variableNameLogic)) {
       this.onChange(FieldPath.nameof<Variable>("name"), this.variableNameLogic.value);
+    }
   }
 
   private changedMinMaxInit(fieldName: string, logic: TextInputLogic): boolean {
-    if (this.variable[fieldName] === logic.floatingPointValue)
-      return false; // not changed
+    if (this.variable[fieldName] === logic.floatingPointValue) {
+      return false;
+    } // not changed
 
     const minimum = this.minimumLogic.floatingPointValue;
     const maximum = this.maximumLogic.floatingPointValue;
@@ -208,14 +219,17 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     logic.errorArgs = {};
 
     if (logic.errorCode === "" || logic.errorCode === undefined) {
-      if (this.variable.minimum !== minimum)
+      if (this.variable.minimum !== minimum) {
         this.onChange(FieldPath.nameof<Variable>("minimum"), minimum);
+      }
 
-      if (this.variable.maximum !== maximum)
+      if (this.variable.maximum !== maximum) {
         this.onChange(FieldPath.nameof<Variable>("maximum"), maximum);
+      }
 
-      if (this.variable.initialValue !== initialValue)
+      if (this.variable.initialValue !== initialValue) {
         this.onChange(FieldPath.nameof<Variable>("initialValue"), initialValue);
+      }
     }
   }
 
@@ -235,17 +249,19 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     const newValue = this.note ?? "";
     const oldValue = this.variableToEdit.note ?? "";
 
-    if (newValue !== oldValue)
+    if (newValue !== oldValue) {
       this.onChange(FieldPath.nameof<Variable>("note"), newValue);
+    }
   }
 
   private unitChanged(oldValue: string, newValue: string) {
-    if (newValue === undefined)
+    if (newValue === undefined) {
       newValue = "";
+    }
 
     const changed = oldValue !== newValue;
     if (changed) {
-        this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
+      this.fieldChanged.emit({ fieldName: FieldPath.nameof<Variable>("unit"), newValue: newValue, oldValue: oldValue });
     }
   }
 
@@ -280,8 +296,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         this.variableNameLogic.errorCode = "fieldMustBeFewerChars";
         this.variableNameLogic.errorArgs = { maxLength: this.variableNameMax };
         return false;
-      }
-     else if (this.allVariables && this.variableNameLogic.value) {
+      } else if (this.allVariables && this.variableNameLogic.value) {
         const name = this.variableNameLogic.value.trim();
         const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
@@ -292,8 +307,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
           this.variableNameLogic.errorCode = "variableNameAlreadyExists";
           return false;
         }
-      }
-      else {
+      } else {
         this.variableNameLogic.errorCode = "";
         return true;
       }
@@ -305,12 +319,12 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   validateVariableNameKey() {
     if (this.variableNameLogic.hasValue) {
-        const results = this.variableUtilities.validateNameOnKey(this.variable, this.variableNameLogic.value);
-        if (results.errorCode) {
-            this.variableNameLogic.errorCode = results.errorCode;
-            this.variableNameLogic.errorArgs = results.errorArgs;
-            return false;
-        }
+      const results = this.variableUtilities.validateNameOnKey(this.variable, this.variableNameLogic.value);
+      if (results.errorCode) {
+        this.variableNameLogic.errorCode = results.errorCode;
+        this.variableNameLogic.errorArgs = results.errorArgs;
+        return false;
+      }
     }
 
     this.variableNameLogic.errorCode = "";
@@ -377,13 +391,14 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, align, format);
 
     columnInfo.label = label;
-    if (fieldName === FieldPath.nameof<VariableChoice>("code"))
+    if (fieldName === FieldPath.nameof<VariableChoice>("code")) {
       columnInfo.placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
-    else
+    } else {
       columnInfo.placeholder = this.translation.translate("enterOptionalFieldDisplayNamePlaceholder", columnInfo);
+    }
 
     return columnInfo;
-  }  
+  }
 
   onChoiceRowClick(event: {row: VariableChoiceRow, textInputFieldName: string} ) {
     this.selectedVariableChoiceRow = event.row;
@@ -391,25 +406,26 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
   onNonChoiceRowClick() {
     this.selectedVariableChoiceRow = undefined;
-  }  
+  }
 
   addVariableChoice() {
 
     const choice = new VariableChoice();
     choice.code = 1;
     choice.name = "";
-  
+
     this.createVariableChoice(choice);
   }
-  
+
   createVariableChoice(choice: VariableChoice) {
     this.variableChoiceRows.forEach(vcr => {
-      if (vcr.code >= choice.code) 
+      if (vcr.code >= choice.code) {
         choice.code = vcr.code + 1;
+      }
     });
 
-    choice.order = this.variableChoiceRows.length === 0 ? 1 :  this.variableChoiceRows.map(row => row.order).max() + 1;
-    
+    choice.order = this.variableChoiceRows.length === 0 ? 1 : this.variableChoiceRows.map(row => row.order).max() + 1;
+
     const choiceRow = new VariableChoiceRow(choice, true);
     //const oldChoices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
     this.selectedVariableChoiceRow = choiceRow;
@@ -420,15 +436,15 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     this.choiceAdded.emit(choice);
     //this.fieldChanged.emit({fieldName: FieldPath.nameof<Variable>("choices"), oldValue: oldChoices, newValue: newChoices});
-    this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(choiceRow.id, 0));   
+    this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(choiceRow.id, 0));
   }
 
   getChoiceRowDragDropInfo = (row: VariableChoice): {isRowToDrag: boolean} => {
     const dragDropInfo = {isRowToDrag: false}
     dragDropInfo.isRowToDrag = true;
-    
+
     return dragDropInfo;
-  }  
+  }
 
   onChoiceTextEditChanged(event: {row: VariableChoiceRow, fieldName: string, newValueUnused: string}) {
     const choiceRow = event.row;
@@ -443,9 +459,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
       if (oldCode != newCode) {
         const duplicate = this.variableChoiceRows.some(vcr => vcr.code === newCode);
-        if (duplicate)
+        if (duplicate) {
           choiceRow.codeLogic.errorCode = "codeAlreadyExists2";
-        else {
+        } else {
           choiceRow.code = newCode;
           choiceRow.codeLogic.errorCode = "";
           this.choiceChanged.emit({ code: oldCode, fieldName: event.fieldName, newValue: newCode, oldValue: oldCode });
@@ -460,8 +476,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
         this.choiceChanged.emit({ code: choiceRow.code, fieldName: event.fieldName, newValue: newName, oldValue: oldName });
 
         // update if trimming removed spaces
-        if (choiceRow.nameLogic.value !== newName) 
-          choiceRow.nameLogic.value = newName;        
+        if (choiceRow.nameLogic.value !== newName) {
+          choiceRow.nameLogic.value = newName;
+        }
       }
     }
   }
@@ -489,7 +506,7 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
   }
 
   deleteChoice(choiceRow: VariableChoiceRow) {
-    let index = this.variableChoiceRows.indexOf(choiceRow); 
+    let index = this.variableChoiceRows.indexOf(choiceRow);
     this.variableChoiceRows.remove(choiceRow);
     this.variableToEdit.choices = this.variableChoiceRows.map(vcr => vcr.variableChoice);
 
@@ -497,8 +514,9 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     this.validateInitialValue();
 
-    if (index >= this.variableChoiceRows.length)
-        index = this.variableChoiceRows.length - 1;
+    if (index >= this.variableChoiceRows.length) {
+      index = this.variableChoiceRows.length - 1;
+    }
 
     this.selectedVariableChoiceRow = index >= 0 ? this.variableChoiceRows[index] : undefined;
   }
@@ -507,10 +525,10 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
     const dupChoice = new VariableChoice();
     dupChoice.code = 1;
     dupChoice.order = 1;
-    dupChoice.name = FieldUtils.getCopyOfName(choiceRow.name, 
-      this.variableChoiceRows.map(e => e.name), 
-      VariableChoice.constraints.name.maxLength, 
-      this.translation.translate("copyOf"), 
+    dupChoice.name = FieldUtils.getCopyOfName(choiceRow.name,
+      this.variableChoiceRows.map(e => e.name),
+      VariableChoice.constraints.name.maxLength,
+      this.translation.translate("copyOf"),
       this.translation.translate("copyCountOf"));
     this.createVariableChoice(dupChoice);
   }
@@ -547,19 +565,19 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
 
     if (fieldName == FieldPath.nameof<VariableChoiceRow>("code")) {
 
-      if ( ! row.isNewItem && ! value)
+      if ( ! row.isNewItem && ! value) {
         error.errorCode = "fieldIsRequired";
-      else {
+      } else {
         const newCode = FormatParse.parseFloat(value);
         const match = this.variableChoiceRows.find(vcr => vcr.code === newCode);
         if (match && match !== row) {
-          error.errorCode = "codeAlreadyExists2";        
-        } 
-      }  
+          error.errorCode = "codeAlreadyExists2";
+        }
+      }
     }
 
     return error;
-  }    
+  }
 
   loadChoicesMoreMenu() {
     this.choicesMoreMenuItems.clear();
@@ -581,22 +599,36 @@ export class VariableChoiceRow {
 
   constructor(variableChoice: VariableChoice, isNewItem = false) {
     this.isNewItem = isNewItem;
-    
+
     this.variableChoice = variableChoice;
     this.nameLogic.validatorKey = () => this.validateNameKey();
   }
 
   validateNameKey(): boolean {
-      return TextInputValidator.validateMaxLength(this.nameLogic, VariableChoice.constraints.name.maxLength);
-  }  
-  
+    return TextInputValidator.validateMaxLength(this.nameLogic, VariableChoice.constraints.name.maxLength);
+  }
+
   // just for having an id to set focus to
-  get id(): string {return (this.variableChoice.code ?? "") + "_" + (this.variableChoice.name ?? "");}
-  
-  get name(): string {return this.variableChoice.name;}
-  set name(value: string) { this.variableChoice.name = value;}
-  get code(): number {return this.variableChoice.code;}
-  set code(value: number) { this.variableChoice.code = value;}
-  get order(): number {return this.variableChoice.order;}
-  set order(value: number) { this.variableChoice.order = value;}
+  get id(): string {
+    return (this.variableChoice.code ?? "") + "_" + (this.variableChoice.name ?? "");
+  }
+
+  get name(): string {
+    return this.variableChoice.name;
+  }
+  set name(value: string) {
+    this.variableChoice.name = value;
+  }
+  get code(): number {
+    return this.variableChoice.code;
+  }
+  set code(value: number) {
+    this.variableChoice.code = value;
+  }
+  get order(): number {
+    return this.variableChoice.order;
+  }
+  set order(value: number) {
+    this.variableChoice.order = value;
+  }
 }

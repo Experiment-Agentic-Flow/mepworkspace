@@ -16,7 +16,7 @@ describe(SearchbarComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-              defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -32,67 +32,85 @@ describe(SearchbarComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it("should ngOnInit", () => {
-    component.showSearch = false;
-    component.alwaysShowSearch = true;
-    component.ngOnInit();
-    expect(component.showSearch).toBe(true);
+  describe('ngOnInit', () => {
+    it('should show search when alwaysShowSearch is enabled', () => {
+      component.showSearch = false;
+      component.alwaysShowSearch = true;
+      component.ngOnInit();
+      expect(component.showSearch).toBe(true);
+    });
   });
 
-  it("should onToggleSearchClicked", () => {
-    component.showSearch = false;
-    component.onToggleSearchClicked();
-    expect(component.showSearch).toBe(true);
+  describe('onToggleSearchClicked', () => {
+    it('should toggle showSearch when called', () => {
+      component.showSearch = false;
+      component.onToggleSearchClicked();
+      expect(component.showSearch).toBe(true);
+    });
   });
 
-  it("should addToRecentText", () => {
-    let recentTexts = ["hello", "goodbye"];
-    component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
-    component.addToRecentText("goodbye");
-    recentTexts = component.getRecentTextsFromSource();
-    expect(recentTexts[0]).toBe("goodbye");
+  describe('addToRecentText', () => {
+    it('should move an existing recent text to the front when it is added again', () => {
+      let recentTexts = ["hello", "goodbye"];
+      component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
+      component.addToRecentText("goodbye");
+      recentTexts = component.getRecentTextsFromSource();
+      expect(recentTexts[0]).toBe("goodbye");
+    });
+
+    it('should prepend a new recent text when recent items are already loaded', () => {
+      let recentTexts = ["hello", "goodbye"];
+      component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
+      component.addToRecentText("first");
+      recentTexts = component.getRecentTextsFromSource();
+      expect(recentTexts[0]).toBe("first");
+    });
   });
 
-  it("should loadRecentSearchSource", () => {
-    let recentTexts = ["hello", "goodbye"];
-    component.recentSearchSource = component.loadRecentSearchSource(recentTexts);
-    component.addToRecentText("first");
-    recentTexts = component.getRecentTextsFromSource();
-    expect(recentTexts[0]).toBe("first");
+  describe('onMatchCaseClicked', () => {
+    it('should toggle matchCase when clicked', () => {
+      component.matchCase = false;
+      component.onMatchCaseClicked();
+      expect(component.matchCase).toBeTruthy();
+    });
   });
 
-  it("should onMatchCaseClicked", () => {
-    component.matchCase = false;
-    component.onMatchCaseClicked();
-    expect(component.matchCase).toBeTruthy();
+  describe('onMatchWholeWordClicked', () => {
+    it('should toggle matchWholeWord when clicked', () => {
+      component.matchWholeWord = false;
+      component.onMatchWholeWordClicked();
+      expect(component.matchWholeWord).toBeTruthy();
+    });
   });
 
-  it("should onMatchWholeWordClick", () => {
-    component.matchWholeWord = false;
-    component.onMatchWholeWordClicked();
-    expect(component.matchWholeWord).toBeTruthy();
+  describe('onSearchedTextChanged', () => {
+    it('should update searchInputText when the searched text changes', () => {
+      component.searchInputText = "";
+      component.onSearchedTextChanged("hello");
+      expect(component.searchInputText).toBe("hello");
+    });
   });
 
-  it("should onSearchedTextChanged", () => {
-    component.searchInputText = "";
-    component.onSearchedTextChanged("hello");
-    expect(component.searchInputText).toBe("hello");
+  describe('onSearchGo', () => {
+    it('should emit searchGoClicked when search is triggered', () => {
+      const spy = jest.spyOn(component.searchGoClicked, 'emit');
+      component.onSearchGo();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it("should onSearchGo", () => {
-    const spy = jest.spyOn(component.searchGoClicked, 'emit');
-    component.onSearchGo();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it("should onSearchClear", () => {
-    const spy = jest.spyOn(component.searchClearClicked, 'emit');
-    component.onSearchClear();
-    expect(spy).toHaveBeenCalled();
+  describe('onSearchClear', () => {
+    it('should emit searchClearClicked when search is cleared', () => {
+      const spy = jest.spyOn(component.searchClearClicked, 'emit');
+      component.onSearchClear();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   afterAll(() => {

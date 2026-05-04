@@ -64,6 +64,9 @@
             @if (isTagInputFocused() && !isTagLimitReached()) {
               <div class="wizard-step-form__input-counter">{{ tagInputLength() }}/{{ maxTagLength }}</div>
             }
+            @else {
+              <div class="wizard-step-form__input-counter">&nbsp;</div>
+            }
           </div>
           <button
             [style.display]="'none'"

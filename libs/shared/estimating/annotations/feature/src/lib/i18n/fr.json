@@ -38,6 +38,8 @@
     "setAsEndpoint": "Définir comme point de terminaison",
     "endPointName": "Nom du point de terminaison",
     "endPointNameRequired": "Le nom du point de terminaison est requis",
+    "endPointAdder": "Ajout de point de terminaison",
+    "endPointAdderValueValidation": "[Adder value doit être un nombre supérieur ou égal à 0]",
     "style": "Style",
     "layer": "Calque",
     "highlighter": "Surligneur à main levée",
@@ -134,35 +136,6 @@
     "deleteButton": "Supprimer",
     "cancelButton": "Annuler",
     "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
-  },
-  "drawingCompare": {
-    "title": "Comparaison de dessins",
-    "compareButton": "Comparer",
-    "deleteExistingOverlayMessage": "Cette superposition existe déjà et elle sera supprimée lors de l'enregistrement de cette nouvelle superposition.",
-    "deleteAllOverlaysForDrawingMessagePart1": "La version précédente de cette superposition sera écrasée par cette nouvelle version. Les autres superpositions existantes dérivées de",
-    "deleteAllOverlaysForDrawingMessagePart2": "seront supprimées.",
-    "scale": "Échelle",
-    "uploaded": "Téléchargé",
-    "noDrawings": "Aucun dessin",
-    "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin.",
-    "manualAlignSuccessToastMsg": "Les dessins ont été alignés manuellement. Copiez vos annotations sur le nouveau dessin ou cliquez sur Alignement manuel pour affiner l'alignement.",
-    "realignSuccessToastMsg": "Dessins alignés en utilisant les points d'alignement choisis. Réalignez les dessins et revenez à la page de relevé, ou cliquez sur «Alignement manuel» pour affiner l'alignement du dessin.",
-    "firstManualAlignToastMsg": "Dessin 1 : Placez deux points d'alignement sur le premier dessin. Il est important de choisir les deux mêmes points sur chaque dessin.",
-    "secondManualAlignToastMsg": "Dessin 2 : Sélectionnez les deux mêmes points dans le même ordre sur le second dessin. Il est important de choisir les deux mêmes points que ceux utilisés dans le premier dessin.",
-    "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
-    "failedMsg": "La comparaison des dessins n'a pas été complètement réussie. Les annotations ont été copiées sur le dessin révisé mais elles ont été supprimées du dessin original.",
-    "scaleChangeNotificationMsg": {
-      "scaleDetectedMsg": "Différente échelle détectée",
-      "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
-      "okButton": "OK",
-      "cancelButton": "Annuler"
-    },
-    "errorNotification": {
-      "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-    },
-    "drawing": "Dessin",
-    "deletedDrawing": "Dessin supprimé",
-    "versusAbbreviation": "c."
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",
