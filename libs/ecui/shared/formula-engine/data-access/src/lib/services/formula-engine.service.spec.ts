@@ -25,7 +25,7 @@ describe(FormulaEngineService.name, () => {
   });
 
   describe('evaluateFormula', () => {
-    it('evaluateFormula', () => {
+    it('should call evaluateFormula endpoint and return result', () => {
       // Coverage
       const ef = new EvaluatableFormula();
       ef.formula = new FormulaEngineFormula('1', 'name', 'm', '2 * var1', []);
@@ -47,7 +47,7 @@ describe(FormulaEngineService.name, () => {
   });
 
   describe('evaluateFormulas', () => {
-    it('evaluateFormulas', () => {
+    it('should call evaluateFormulas endpoint and return results', () => {
       localStorage.setItem('languageId', 'en-US'); // Coverage
       const results = [];
       service.evaluateFormulas(undefined).subscribe(result => {
@@ -64,7 +64,7 @@ describe(FormulaEngineService.name, () => {
   });
 
   describe('validateFormula', () => {
-    it('validateFormula', () => {
+    it('should call validateFormula endpoint and return result', () => {
       const results = [];
       service.validateFormula(undefined).subscribe(result => {
         results.push(result);
@@ -80,7 +80,7 @@ describe(FormulaEngineService.name, () => {
   });
 
   describe('validateFormulas', () => {
-    it('validateFormulas', () => {
+    it('should call validateFormulas endpoint and return results', () => {
       const results = [];
       service.validateFormulas(undefined).subscribe(result => {
         results.push(result);

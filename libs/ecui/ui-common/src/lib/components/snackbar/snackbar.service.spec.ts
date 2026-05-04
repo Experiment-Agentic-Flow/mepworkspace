@@ -14,13 +14,6 @@ describe(SnackbarService.name, () => {
     subject.show(caller, messageType, message, actionType, data => {}, {});
   }
 
-  describe('entry', () => {
-    it('should be empty for new one', () => {
-      const subject = new SnackbarService();
-      expect(subject.entry).toBeUndefined();
-      expect(subject.backGroundColor).toBe(SnackbarColors.primary);
-    });
-  });
 
   describe('show', () => {
     it('should work properly for reversible entry', () => {
@@ -73,6 +66,12 @@ describe(SnackbarService.name, () => {
   });
 
   describe('backGroundColor', () => {
+    it('should return primary when entry is undefined', () => {
+      const subject = new SnackbarService();
+      expect(subject.entry).toBeUndefined();
+      expect(subject.backGroundColor).toBe(SnackbarColors.primary);
+    });
+
     it('should show right background color for error', () => {
       const subject = new SnackbarService();
       showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);

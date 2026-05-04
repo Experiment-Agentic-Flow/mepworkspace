@@ -343,7 +343,6 @@ export class ProjectWizardComponent {
       this.draft.set({
         ...project,
         tags: project.tags ? [...project.tags] : [],
-        color: undefined, // Force color to be based on the last project's color
       });
     }
     this.projectCreated.set(true);

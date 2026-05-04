@@ -85,4 +85,26 @@ describe('VersionDrawingsService', () => {
     });
   });
 
+  describe('restoreDrawingVersion', () => {
+    it('should send a post request to restore a drawing version', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+
+      const restoreDrawingVersionRequest = {
+        correlationId: 'correlation-id',
+        drawingToRestoreId: 'drawing-to-restore',
+        currentDrawingId: 'current-drawing',
+        estimateId: 'estimate-id',
+      };
+
+      subject.restoreDrawingVersion(restoreDrawingVersionRequest).subscribe();
+
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions/restore`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(restoreDrawingVersionRequest);
+
+      req.flush({});
+    });
+  });
+
 });

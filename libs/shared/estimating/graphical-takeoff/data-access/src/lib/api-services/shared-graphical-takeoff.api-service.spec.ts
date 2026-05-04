@@ -21,6 +21,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
+import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
@@ -31,6 +32,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
+  let ocrSearchHighlightService: OcrSearchHighlightService;
   let drawingCompareManager: DrawingCompareManager;
 
   beforeEach(() => {
@@ -87,9 +89,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
       cancelAllSelectionRectangles: jest.fn().mockName('cancelAllSelectionRectangles'),
     });
 
+    ocrSearchHighlightService = MockService(OcrSearchHighlightService);
+
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
-    }
+    });
 
     exportService = MockService(ExportService, {
       exportDrawings() {
@@ -110,6 +114,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
+        { provide: OcrSearchHighlightService, useValue: ocrSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
       ],
     });
@@ -795,6 +800,36 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.removeOverlayImage();
 
       expect(drawingCompareManager.removeOverlayImage).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleSearchText()', () => {
+    it('should call toggleSearchText from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.toggleSearchText();
+
+      expect(sharedGraphicalTakeoffFacade.toggleSearchText).toHaveBeenCalled();
+    });
+  });
+
+  describe('highlightOcrSearchResults()', () => {
+    it('should delegate to the shared graphical takeoff facade with the provided highlights and active index', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const highlights = [{ boundingBox: [10, 20, 50, 60] as [number, number, number, number], pageNumber: 1 }];
+      const activeIndex = 0;
+
+      api.highlightOcrSearchResults(highlights, activeIndex);
+
+      expect(sharedGraphicalTakeoffFacade.highlightOcrSearchResults).toHaveBeenCalledWith(highlights, activeIndex);
+    });
+  });
+
+  describe('clearOcrSearchHighlights()', () => {
+    it('should call clearOcrSearchHighlights from the shared graphical takeoff facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      api.clearOcrSearchHighlights();
+
+      expect(sharedGraphicalTakeoffFacade.clearOcrSearchHighlights).toHaveBeenCalled();
     });
   });
 });

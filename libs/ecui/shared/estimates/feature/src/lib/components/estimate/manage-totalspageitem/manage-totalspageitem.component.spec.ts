@@ -103,7 +103,7 @@ describe('ManageTotalsPageItemComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => {
+    it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
       // Coverage
       component.estimateName = 'Estimate';

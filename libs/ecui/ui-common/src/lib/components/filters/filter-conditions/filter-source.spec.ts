@@ -1,7 +1,7 @@
 import { FilterSource, ValueChecked } from './filter-source';
 import { NoneCondition } from './filter-conditions';
 
-describe(FilterSource.name, () => {
+describe('FilterSource', () => {
   let subject: FilterSource;
 
   beforeEach(() => {

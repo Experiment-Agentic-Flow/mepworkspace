@@ -34,14 +34,16 @@ describe('String', () => {
   });
 
   describe('isAlphaNumericSpecials', () => {
-    const str = '"aZ09\'. _+-!@#$%&*^"';
+    const str = "\"aZ09'. _+-!@#$%&*^\"";
+
     it('should return true when the string contains allowed special characters', () => {
       expect(str.isAlphaNumericSpecials()).toBe(true);
     });
   });
 
   describe('isAlphaNumericSpecials1', () => {
-    const str = '"aZ09\'. _+-!@#$%&*;:,\'?=~()[]"';
+    const str = "\"aZ09'. _+-!@#$%&*;:',?=~()[]\"";
+
     it('should return true when the string contains the extended allowed characters', () => {
       expect(str.isAlphaNumericSpecials1()).toBe(true);
     });
@@ -49,6 +51,7 @@ describe('String', () => {
 
   describe('isAlphaNumericWithSpace', () => {
     const strValue = 'string 001';
+
     it('should return true when the string contains letters, numbers, and spaces', () => {
       expect(strValue.isAlphaNumericWithSpace()).toBe(true);
     });
@@ -171,11 +174,11 @@ describe('String', () => {
     });
 
     it('should compare tab-separated values when both strings contain tabs', () => {
-      let str = 'A\t1';
-      expect(str.compareAlphaNumeric('\t')).toBe(1);
+      let str = 'A	1';
+      expect(str.compareAlphaNumeric('	')).toBe(1);
 
-      str = 'A\t11\t1';
-      expect(str.compareAlphaNumeric('\t')).toBe(1);
+      str = 'A	11	1';
+      expect(str.compareAlphaNumeric('	')).toBe(1);
     });
   });
 
@@ -234,25 +237,25 @@ describe('String', () => {
 
   describe('replaceAll', () => {
     it('should replace all matching substrings when given string arguments', () => {
-      const str0 = "quick";
-      let result = str0.replaceAll("quick", "fast");
-      expect(result).toBe("fast");
+      const str0 = 'quick';
+      let result = str0.replaceAll('quick', 'fast');
+      expect(result).toBe('fast');
 
-      const str1 = "the quick fox chased the quicksilver very quickly";
-      result = str1.replaceAll("quick", "fast");
-      expect(result).toBe("the fast fox chased the fastsilver very fastly");
+      const str1 = 'the quick fox chased the quicksilver very quickly';
+      result = str1.replaceAll('quick', 'fast');
+      expect(result).toBe('the fast fox chased the fastsilver very fastly');
 
-      const str2 = "quickquick!";
-      result = str2.replaceAll("quick", "fast");
-      expect(result).toBe("fastfast!");
+      const str2 = 'quickquick!';
+      result = str2.replaceAll('quick', 'fast');
+      expect(result).toBe('fastfast!');
 
-      const str3 = "squick";
-      result = str3.replaceAll("quick", "fast");
-      expect(result).toBe("sfast");
+      const str3 = 'squick';
+      result = str3.replaceAll('quick', 'fast');
+      expect(result).toBe('sfast');
 
-      const str4 = "a quirky day";
-      result = str4.replaceAll("quick", "fast");
-      expect(result).toBe("a quirky day");
+      const str4 = 'a quirky day';
+      result = str4.replaceAll('quick', 'fast');
+      expect(result).toBe('a quirky day');
     });
   });
 });

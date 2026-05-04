@@ -71,8 +71,8 @@ describe('FormulasComponent', () => {
     it('should copy sorted rows into allFormulas when resortedRows is called', () => {
       const formula = new Formula();
       formula.id = '1';
-      formula.name = 'test',
-      formula.unit = 'acre'
+      formula.name = 'test';
+      formula.unit = 'acre';
 
       const formulas: Formula[] = [];
       formulas.push(formula);
@@ -87,8 +87,8 @@ describe('FormulasComponent', () => {
     it('should call showSnackbar when deleting a formula', () => {
       const formula = new Formula();
       formula.id = '1';
-      formula.name = 'test',
-      formula.unit = 'acre'
+      formula.name = 'test';
+      formula.unit = 'acre';
 
       const spy = spyOn(component, 'showSnackbar');
       component.deleteFormula(formula);
@@ -103,14 +103,14 @@ describe('FormulasComponent', () => {
 
       const formula = new Formula();
       formula.id = '1';
-      formula.name = 'test',
-      formula.unit = 'acre'
+      formula.name = 'test';
+      formula.unit = 'acre';
       formula.variables = [variable];
 
       const formula1 = new Formula();
       formula1.id = '1';
-      formula1.name = 'Copy of test',
-      formula1.unit = 'acre'
+      formula1.name = 'Copy of test';
+      formula1.unit = 'acre';
       formula1.variables = [variable];
 
       component.allFormulas.push(formula);

@@ -15,7 +15,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-describe('GraphicalTakeoffStateService', () => {
+describe('EcuiGraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
 
   beforeEach(() => {
@@ -69,35 +69,41 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      expect(subject).toBeTruthy();
+    });
   });
 
-  it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
-    const estimateItem = { id: '1' } as EstimateItemModel;
-    const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
-    spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
-    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+  describe('selectedEstimateItem$', () => {
+    it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
+      const estimateItem = { id: '1' } as EstimateItemModel;
+      const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
+      spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
+      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-    const result = [];
-    service.selectedEstimateItem$.subscribe((res) => result.push(res));
+      const result = [];
+      service.selectedEstimateItem$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual({ id: '1' });
+      expect(result[0]).toEqual({ id: '1' });
+    });
   });
 
-  it('should select estimate item', () => {
-    const estimateItem = { id: '1' } as EstimateItemModel;
-    const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
-    spyOn(estimateItemsFacade, 'selectEstimateItem');
-    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+  describe('selectEstimateItem', () => {
+    it('should select estimate item', () => {
+      const estimateItem = { id: '1' } as EstimateItemModel;
+      const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
+      spyOn(estimateItemsFacade, 'selectEstimateItem');
+      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-    service.selectEstimateItem(estimateItem);
+      service.selectEstimateItem(estimateItem);
 
-    expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+      expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+    });
   });
 
-  describe('AnnotationsFacade', () => {
+  describe('saveAnnotationGroupsByAction', () => {
     it('should call the saveAnnotationGroupsByAction on the AnnotationsFacade when saveAnnotationGroupsByAction is called', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
@@ -109,7 +115,9 @@ describe('GraphicalTakeoffStateService', () => {
         Object({ annotationGroup: Object({ id: '1' }) }),
       ]);
     });
+  });
 
+  describe('clearSelectedAnnotationGroup', () => {
     it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
@@ -117,7 +125,9 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(annotationsFacadeStub.clearSelectedAnnotations).toHaveBeenCalled();
     });
+  });
 
+  describe('deleteAnnotationGroupById', () => {
     it('should call the deleteAnnotationGroupById on the AnnotationsFacade when deleteAnnotationGroupById is called', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
@@ -127,41 +137,45 @@ describe('GraphicalTakeoffStateService', () => {
     });
   });
 
-  it('selectedEstimate$ should return selected estimate id and name from store', () => {
-    const estimate = { id: '1', name: 'Estimate 1' };
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>estimate));
-    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+  describe('selectedEstimate$', () => {
+    it('selectedEstimate$ should return selected estimate id and name from store', () => {
+      const estimate = { id: '1', name: 'Estimate 1' };
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>estimate));
+      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-    const result = [];
-    service.selectedEstimate$.subscribe((res) => result.push(res));
+      const result = [];
+      service.selectedEstimate$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual(estimate);
+      expect(result[0]).toEqual(estimate);
+    });
   });
 
-  it('should getAnnotationGroupQuantities', () => {
-    const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
-    const a = { id: '1', area: 3, length: 2 } as Annotation;
-    const ag = { id: '1', annotations: [a] } as AnnotationGroup;
+  describe('getAnnotationGroupQuantities', () => {
+    it('should getAnnotationGroupQuantities', () => {
+      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      const a = { id: '1', area: 3, length: 2 } as Annotation;
+      const ag = { id: '1', annotations: [a] } as AnnotationGroup;
 
-    service.unlinkTakeoffs([]);
-    service.linkAnnotationGroup('1', '2');
-    let qtys = service.getAnnotationGroupQuantities(undefined);
-    expect(qtys.count).toBeUndefined();
-    expect(qtys.length).toBeUndefined();
-    expect(qtys.area).toBeUndefined();
+      service.unlinkTakeoffs([]);
+      service.linkAnnotationGroup('1', '2');
+      let qtys = service.getAnnotationGroupQuantities(undefined);
+      expect(qtys.count).toBeUndefined();
+      expect(qtys.length).toBeUndefined();
+      expect(qtys.area).toBeUndefined();
 
-    qtys = service.getAnnotationGroupQuantities(ag);
-    expect(qtys.count).toBeDefined();
-    expect(qtys.length).toBeDefined();
-    expect(qtys.area).toBeDefined();
+      qtys = service.getAnnotationGroupQuantities(ag);
+      expect(qtys.count).toBeDefined();
+      expect(qtys.length).toBeDefined();
+      expect(qtys.area).toBeDefined();
 
-    expect(qtys.count.value).toBe(0);
-    expect(qtys.length.value).toBe(2);
-    expect(qtys.area.value).toBe(3);
+      expect(qtys.count.value).toBe(0);
+      expect(qtys.length.value).toBe(2);
+      expect(qtys.area.value).toBe(3);
 
-    expect(qtys.count.unit).toBe('each');
-    expect(qtys.length.unit).toBe('ft');
-    expect(qtys.area.unit).toBe('sqft');
+      expect(qtys.count.unit).toBe('each');
+      expect(qtys.length.unit).toBe('ft');
+      expect(qtys.area.unit).toBe('sqft');
+    });
   });
 });

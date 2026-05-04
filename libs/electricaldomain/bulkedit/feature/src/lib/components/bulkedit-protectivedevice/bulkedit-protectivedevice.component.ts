@@ -1,13 +1,17 @@
-import { Component, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA, viewChild, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
-import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CircuitProtectionDeviceType, ProtectiveDevice, DefaultRegulation, DeviceCombinationOptions, DeviceType, DeviceUseCase, NavigationServiceAction, Regulation, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { loader } from '../../transloco.scope';
+import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
@@ -15,10 +19,34 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   templateUrl: './bulkedit-protectivedevice.component.html',
   styleUrls: ['./bulkedit-protectivedevice.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'bulkedit',
+      loader: loader,
+    }),
+    provideTranslocoScope({
+        scope: 'common',
+        loader: loader,
+    }),
+  ],
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit {
+
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly navigationService = inject(ProtectivedeviceSelectorNavigationService);
+  private readonly router = inject(Router);
+  private readonly projectFacade = inject(ProjectFacade);
+  private readonly isSelectionMade : boolean;
+  private readonly isCancelButtonClicked: boolean;
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
+
+  private regulation: Regulation = DefaultRegulation;
+
+  private get projectId(): string {
+    return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
+  }
   private readonly filterProvider = inject(BulkEditFilterProviderService);
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
@@ -31,16 +59,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   bulkEditFilter: DeviceOwnershipFilter[] | undefined = undefined;
 
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
-
-  private get projectId(): string {
-    return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
-  }
-
-  gridDataSource = this.bulkProtectiveDevicesSignal;
+  gridDataSource = computed(() => this.bulkProtectiveDevicesSignal().map(device => ({
+    ...device,
+    compositeKey: `${device.ownerId.toString()}|${device.locationId}` // Create a composite key for selection and updates
+  })));
 
   readonly gridOptions: BulkEditGridOptions = {
-    keyExpr: 'ownerId',
+    keyExpr: 'compositeKey',
     columns: [
       {
         dataField: 'displayableOwnerName',
@@ -49,6 +74,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 150,
         minWidth: 100,
+        sortOrder: 'asc',
+        sortIndex: 0,
       },
       {
         dataField: 'protectedComponentName',
@@ -57,17 +84,17 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 200,
         minWidth: 150,
+        sortOrder: 'asc',
+        sortIndex: 1,
       },
       {
         dataField: 'ocpd',
         caption: 'OCPD',
-        sortOrder: 'asc',
-        sortIndex: 0,
         allowEditing: false,
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.ocpd),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
       },
       {
         dataField: 'rcd',
@@ -76,7 +103,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.rcd),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null),
       },
       {
         dataField: 'afdd',
@@ -85,7 +112,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
-        calculateDisplayValue: (rowData) => this.getProtectiveDeviceDisplayValue(rowData?.afdd),
+        calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
       },
     ],
     paging: {
@@ -105,7 +132,31 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
+    onCellClick: (event) => this.onCellClick(event),
+    onContentReady: (event) => this.onContentReady(event),
   };
+
+  constructor() {
+
+    // Find alternative for getting the regulation
+    this.projectFacade.fetchedProject$.pipe(takeUntilDestroyed()).subscribe(project => {this.regulation = project?.regulation ?? DefaultRegulation});
+    this.navigationService.deviceCallerPath = `/bulkedit/${this.projectId}/pd`;
+    
+    this.isSelectionMade = this.navigationService.action === NavigationServiceAction.Select;
+    this.isCancelButtonClicked = this.navigationService.action === NavigationServiceAction.Cancel;
+
+    if(this.isSelectionMade) {
+      const targetRows = this.navigationService.bulkEditTargetRows;
+      this.bulkEditFacade.bulkChangeDevice(
+        this.projectId,
+        targetRows,
+        this.navigationService.deviceType,
+        this.navigationService.deviceDataId,
+        this.navigationService.isAutoRating,
+        this.navigationService.rating,
+      );
+    }
+  }
 
   constructor() {
     this.filterProvider.requestFilter('protectiveDevice');
@@ -120,9 +171,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
 
   ngOnInit(): void {
     const projectId = this.projectId;
-    if (projectId && !this.isWaitingForFilterSignal()) {
-      this.bulkEditFacade.getBulkProtectiveDevices(projectId);
+    if (projectId && !this.isSelectionMade && !this.isCancelButtonClicked && !this.isWaitingForFilterSignal()) {
+      this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
     }
+    this.navigationService.action = NavigationServiceAction.NoAction;
   }
 
   //#region Private Methods
@@ -134,11 +186,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
    * @param event The row updating event containing information about the changes made to the row.
    */
   private onRowUpdating(event: RowUpdatingEvent): void {
-    const ownerId = event.key as string;
-    if (!ownerId) {
+    const compositeKey = event.key as string;
+    if (!compositeKey) {
       return;
     }
 
+    const [ownerId, locationId] = compositeKey.split('|');
     const newData = event.newData ?? {};
     const localChanges = this.getProtectiveDeviceChanges(newData);
 
@@ -150,15 +203,16 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     // apply the same change to all selected rows in a single dispatch to avoid a thundering herd of store updates.
     const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
     const selectedKeys = this.selectedRowKeys();
-    const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(ownerId) && selectedKeys.length > 1;
+    const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(compositeKey) && selectedKeys.length > 1;
 
-    const ownerIds = isMultiEdit
-      ? selectedKeys.filter((key) =>
-          this.bulkProtectiveDevicesSignal().some((device) => device.ownerId.toString() === key)
-        )
-      : [ownerId];
-
-    this.bulkEditFacade.updateBulkProtectiveDeviceRow(ownerIds, localChanges);
+    const targetRows = 
+      isMultiEdit
+      ? selectedKeys.map((key) => {
+        const [selOwnerId, selLocationId] = key.split('|');
+        return { ownerId: selOwnerId, locationId: selLocationId };
+      })
+      : [{ ownerId, locationId }];
+    //this.bulkEditFacade.updateBulkProtectiveDeviceRow(targetRows, localChanges);
   }
 
   /**
@@ -236,6 +290,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   private onSelectionChanged(event: any): void {
     const keys = (event.selectedRowKeys ?? []) as string[];
     this.selectedRowKeys.set(keys);
+    console.log('Selected row keys:', keys);
   }
 
   /**
@@ -246,21 +301,100 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
     return this.bulkEditFacade.protectiveDeviceRowOptionsSignal()[ownerId]?.options ?? null;
   }
 
-  private getProtectiveDeviceDisplayValue(device: ProtectiveDevice | null | undefined): string {
-    if (!device) {
-      return '';
+  private onCellClick(event: CellClickEvent): void {
+
+    const dataField = event.column?.dataField;
+    const allData = this.gridDataSource();
+
+    if([`ocpd`, `rcd`, `afdd`].includes(dataField)) {
+
+      const device = event.data?.[dataField];
+      if (!device) {
+        return;
+      }
+
+      const selectedKeys = this.selectedRowKeys();
+
+      // Filter the selected keys to only those that have a non-null value for the clicked column, and set those as the target rows for bulk edit. 
+      // If the clicked row is not included in the selection or if it's the only selected row, just set that single row as the target for edit.
+      // E.g: It avoids the scenario where the user selects 2 rows, clicks the RCD cell for one of those rows, selects an RCD in the selector and then both rows get updated with that RCD, 
+      // even though only 1 of those rows actually had an RCD value - the correct behavior in that scenario is to only update the row that has an RCD value
+      if (selectedKeys.includes(event.data?.compositeKey ?? null) && selectedKeys.length > 1) {
+        this.navigationService.bulkEditTargetRows = selectedKeys.filter(key => {
+          const rowData = allData.find(d => d.compositeKey === key);
+          return rowData?.[dataField] != null;
+        })
+        .map(key => {
+          const [ownerId, locationId] = key.split('|');
+          return { ownerId, locationId };
+        });
+      }
+      else {
+        this.navigationService.bulkEditTargetRows = [{
+          ownerId: event.data?.ownerId?.toString() ?? null,
+          locationId: event.data?.locationId?.toString() ?? null,
+        }];
+      }
+
+      this.navigationService.deviceType = this.mapColumnToDeviceType(dataField);
+      this.navigationService.selectedDevice = device;
+
+      if(dataField === 'ocpd') {
+        this.navigationService.deviceUseCase = this.lvOcpdUseCase;
+      }
+      else if(dataField === 'rcd') {
+        this.navigationService.deviceUseCase = this.lvRcdUseCase;
+      }
+      else if(dataField === 'afdd') {
+        this.navigationService.deviceUseCase = this.lvAfddUseCase;
+      }
+
+      this.navigationService.bulkEditSelectedKeys = [...this.selectedRowKeys()];
+      
+      this.router.navigate(['/pd/selector'], {
+        queryParams: { reg: this.regulation },
+        queryParamsHandling: 'merge'
+      });
     }
-
-    const details = [device.manufacturer, device.family, device.type, device.protection]
-      .filter((value): value is string => !!value && value.trim().length > 0)
-      .join(' / ');
-
-    if (details) {
-      return details;
-    }
-
-    return device.id ?? '';
   }
 
+  private onContentReady(event : ContentReadyEvent): void {
+    if( this.isSelectionMade || this.isCancelButtonClicked) {
+      const keys = this.navigationService.bulkEditSelectedKeys;
+      if(keys.length > 0) {
+        event.component.selectRows(keys, false);
+        this.navigationService.bulkEditSelectedKeys = [];
+      }
+    }
+  }
+
+  private mapColumnToDeviceType(dataField: string) : CircuitProtectionDeviceType{
+    switch(dataField) {
+      case 'ocpd':
+        return CircuitProtectionDeviceType.Ocpd;
+      case 'rcd':
+        return CircuitProtectionDeviceType.AddOnRcd;
+      case 'afdd':
+        return CircuitProtectionDeviceType.AddOnAfdd;
+      default:
+        throw new Error(`Unknown data field ${dataField}`);
+    }
+  }
+
+  readonly lvOcpdUseCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Ocpd,
+  };
+
+  readonly lvRcdUseCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Rcd,
+  };
+
+  readonly lvAfddUseCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Afdd,
+  };
+  
   //#endregion
 }
