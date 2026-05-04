@@ -6,6 +6,7 @@ using OpenQA.Selenium.Remote;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TechTalk.SpecFlow;
 
 namespace MEP.automation.core.SauceLabs
@@ -99,7 +100,12 @@ namespace MEP.automation.core.SauceLabs
       webDriverManager.WebDriver = webDriver;
 
       // Navigate the remote browser to the application login URL
-      webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
+      string startingUrl = env.BaseUrl;
+      if (_scenarioContext != null && _scenarioContext.ScenarioInfo.Tags.Contains("LCStudio"))
+      {
+        startingUrl = env.LCStudioUrl;
+      }
+      webDriver.Navigate().GoToUrl(startingUrl + "/login?automation=true");
     }
 
     /// <summary>

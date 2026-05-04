@@ -19,7 +19,7 @@ describe(BsComboBoxComponent.name, () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
