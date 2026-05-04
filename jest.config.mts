@@ -5,7 +5,6 @@ export default {
   automock: false,
   maxWorkers: 2,
   testMatch: ['**/+(*.)+(spec).+(ts)'],
-  testPathIgnorePatterns: ['/node_modules/', '/apps/.*-e2e/'],
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
