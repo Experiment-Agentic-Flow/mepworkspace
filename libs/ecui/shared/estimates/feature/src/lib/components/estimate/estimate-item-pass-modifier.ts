@@ -15,7 +15,7 @@ import {
 export const PASS_NOT_FOUND = 'PASS_NOT_FOUND';
 export const CONVERSION_ERROR = 'CONVERSION_ERROR';
 
-export class EstimateItemPassModifier {  
+export class EstimateItemPassModifier {
   public replaceItemTakeoffQty(
     estimateItem: EstimateItem,
     resultValue: number,
@@ -51,7 +51,7 @@ export class EstimateItemPassModifier {
     let passTable = new PassTable(estimateItem.passesByNumber);
 
     const newPass = passTable.replacePass(passNumberReplaced, replacedPass.type, passRemark, replacedPass.formulaId, passValues, passResult);
-    
+
     const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
 
     if (newValue === undefined) {
@@ -109,7 +109,7 @@ export class EstimateItemPassModifier {
     const oldTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
     const takeoffUnit = estimateItem.takeoffUnit ?? '';
     const annotationsBefore = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
-    
+
     let passTable = new PassTable(estimateItem.passesByNumber);
 
     passTable.removePass(passNumberToRemove);
@@ -117,20 +117,20 @@ export class EstimateItemPassModifier {
     let newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => unitRepository.doUnitConversion(value, fromUnit, toUnit));
     if (newValue === undefined) {
       return { failureReason: CONVERSION_ERROR };
-    }     
-    
-    estimateItem.takeoffQuantity = newValue;      
+    }
+
+    estimateItem.takeoffQuantity = newValue;
     estimateItem.passesByNumber = passTable.passesByNumber;
 
     const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldTakeoffQuantity, newValue);
     trackableChangeUpdate.changeMethod = ChangeMethod.RemovePass;
 
     trackableChangeUpdate.fromValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: removedPass };
-    
+
     viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
 
     const annotationsAfter = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
-    
+
     return { failureReason: undefined, annotationsBefore, annotationsAfter };
   }
 
@@ -153,12 +153,12 @@ export class EstimateItemPassModifier {
     const oldTakeoffQuantity = estimateItem.takeoffQuantity ?? 0;
     const takeoffUnit = estimateItem.takeoffUnit ?? '';
 
-    const convertedValue = unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);      
+    const convertedValue = unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
     if (convertedValue == undefined) {
       return { failureReason: CONVERSION_ERROR };
     }
 
-    let passType = PassType.Add;      
+    let passType = PassType.Add;
     if (changeMethod === ChangeMethod.SubtractQuantity) {
       passType = PassType.Subtract;
     } else if (changeMethod === ChangeMethod.UpdateQuantity) {
@@ -173,7 +173,7 @@ export class EstimateItemPassModifier {
       resultUnit,
       resultValue
     );
-    
+
     let passTable = new PassTable(estimateItem.passesByNumber);
 
     const pass = passTable.addPass(passType, passRemark, passValues, passResult);
@@ -192,7 +192,7 @@ export class EstimateItemPassModifier {
 
     const passKey = Pass.composePassNumberFieldName(pass.passNumber);
     trackableChangeUpdate.toValues[EstimateItem.nameof('passesByNumber')] = { [passKey]: pass };
-    
+
     const annotationsAfter = EstimateItemPassModifier.getLinkedAnnotationsFromPasses(estimateItem);
     if (!estimateItem.takeoffId) {
       if (annotationsAfter.length) {
@@ -204,13 +204,13 @@ export class EstimateItemPassModifier {
 
     viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, true, uiContext);
 
-    return { failureReason: undefined, annotationsBefore, annotationsAfter };  
+    return { failureReason: undefined, annotationsBefore, annotationsAfter };
   }
 
   public static getLinkedAnnotationsFromPasses(estimateItem: EstimateItem): string[] {
     const passes = PassTable.loadPassesByNumber(estimateItem.passesByNumber);
     const annotations: { [annotation: string]: boolean } = {};
-    passes.forEach(pass => { 
+    passes.forEach(pass => {
       pass.values.forEach(pv => {
         if (pv.annotationId) {
           annotations[pv.annotationId] = true;

@@ -32,7 +32,7 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
       }
       allWbsTypeDtos.push(cloneWbsTypeDto);
     }
-  }  
+  }
 
   const allWbsItemDtos = data.wbsHierarchies.flatMap(h =>
     h.wbsTypes.flatMap(t => t.wbsItems?.map(i => i.wbsItemDto) ?? [])
@@ -82,12 +82,13 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
   // ── costTypes: only those referenced by estimate item cost rows ──
   const neededCostTypes = new Set<string>();
   estimateItems.forEach(ei => {
-    Object.keys(ei.costs ?? {}).forEach(key => { 
+    Object.keys(ei.costs ?? {}).forEach(key => {
       const c = ei.costs[key];
       const hasData = c.conversion || c.rate || c.unitCost || c.quantity;
 
-      if (hasData) 
-        neededCostTypes.add(key); 
+      if (hasData) {
+        neededCostTypes.add(key);
+      }
     });
   });
 
@@ -102,7 +103,11 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
   // ── labEqAllData: only databases actually used by estimate item costs, plus their dependants ──
   const neededLabEqDbIds = new Set<string>();
   estimateItems.forEach(ei =>
-    Object.values(ei.costs ?? {}).forEach(c => { if (c.rateTableDatabaseId) neededLabEqDbIds.add(c.rateTableDatabaseId); })
+    Object.values(ei.costs ?? {}).forEach(c => {
+      if (c.rateTableDatabaseId) {
+        neededLabEqDbIds.add(c.rateTableDatabaseId);
+      }
+    })
   );
   const labEqDatabases = (data.labEqAllData?.databases ?? []).filter(db => neededLabEqDbIds.has(db.id));
   const labEqTrades = (data.labEqAllData?.trades ?? []).filter(t => neededLabEqDbIds.has(t.databaseId));
@@ -125,7 +130,7 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
     labEqAllData: labEqAllData,
   };
 
-  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 
+  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created',
     'createdBy', 'createdById', 'customerId', 'applicationId', 'wbsItemsByCode']);
   const json = JSON.stringify(exportData, (key, value) => {
     if (keysToRemove.has(key)) {
@@ -166,7 +171,7 @@ export function importEstimateLoadData(jsonText: string): EstimateLoadData {
 }
 
 export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
-{ metadataKeys : Set<string>, 
+{ metadataKeys : Set<string>,
   circularKeys : Set<string>,
   nonCalculationKeys: Set<string>,
   transientKeys: Set<string>,
@@ -189,10 +194,10 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
   // Properties that are transient
   const transientKeys = new Set([
     EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')
-  ]);  
+  ]);
 
   const totals = estimateComponent.statusbarEntries.map(entry => {
-    return { 
+    return {
       field: entry.fieldName,
       text: estimateComponent.statusbarEntryTextGetter(entry) // this getter may have side effects of calculating totals for the entry, which we want to include in the export
     };

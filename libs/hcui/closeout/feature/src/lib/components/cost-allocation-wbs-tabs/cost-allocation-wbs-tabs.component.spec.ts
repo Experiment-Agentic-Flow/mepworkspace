@@ -577,7 +577,13 @@ describe('CostAllocationWbsTabsComponent', () => {
       component.wbsCostItems().forEach((item) => expect(item.allocatedCost).toBe(0));
     });
 
-    it('should set containsTakeoffs to false on all items', () => {
+    it('should set containsTakeoffs to false on all items when takeoffTagIds is empty', () => {
+      fixture.componentRef.setInput('takeoffTagIds', []);
+      fixture.detectChanges();
+      component.wbsCostItems().forEach((item) => expect(item.containsTakeoffs).toBe(false));
+    });
+
+    it('should set containsTakeoffs to false on all items when takeoffTagIds input is not provided', () => {
       component.wbsCostItems().forEach((item) => expect(item.containsTakeoffs).toBe(false));
     });
 
@@ -615,6 +621,84 @@ describe('CostAllocationWbsTabsComponent', () => {
       newComponent.activeTabId.set('area');
 
       expect(newComponent.wbsCostItems()).toEqual([]);
+    });
+  });
+
+  describe('takeoffTagIds input', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
+      component.activeTabId.set('area');
+    });
+
+    it('should set containsTakeoffs to true for tags present in takeoffTagIds', () => {
+      const tagIdsWithTakeoffs = ['node-1', 'node-2'];
+      fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
+      fixture.detectChanges();
+
+      const items = component.wbsCostItems();
+      const node1Item = items.find((item) => item.tagId === 'node-1');
+      const node2Item = items.find((item) => item.tagId === 'node-2');
+
+      expect(node1Item?.containsTakeoffs).toBe(true);
+      expect(node2Item?.containsTakeoffs).toBe(true);
+    });
+
+    it('should set containsTakeoffs to false for tags not in takeoffTagIds', () => {
+      const tagIdsWithTakeoffs = ['node-1'];
+      fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
+      fixture.detectChanges();
+
+      const items = component.wbsCostItems();
+      const node2Item = items.find((item) => item.tagId === 'node-2');
+
+      expect(node2Item?.containsTakeoffs).toBe(false);
+    });
+
+    it('should handle mixed tags where some have takeoffs and others do not', () => {
+      const tagIdsWithTakeoffs = ['node-1'];
+      fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
+      fixture.detectChanges();
+
+      const items = component.wbsCostItems();
+      const node1Item = items.find((item) => item.tagId === 'node-1');
+      const node2Item = items.find((item) => item.tagId === 'node-2');
+
+      expect(node1Item?.containsTakeoffs).toBe(true);
+      expect(node2Item?.containsTakeoffs).toBe(false);
+    });
+
+    it('should reactively update containsTakeoffs when takeoffTagIds input changes', () => {
+      fixture.componentRef.setInput('takeoffTagIds', ['node-1']);
+      fixture.detectChanges();
+
+      let items = component.wbsCostItems();
+      expect(items.find((i) => i.tagId === 'node-1')?.containsTakeoffs).toBe(true);
+      expect(items.find((i) => i.tagId === 'node-2')?.containsTakeoffs).toBe(false);
+
+      fixture.componentRef.setInput('takeoffTagIds', ['node-2']);
+      fixture.detectChanges();
+
+      items = component.wbsCostItems();
+      expect(items.find((i) => i.tagId === 'node-1')?.containsTakeoffs).toBe(false);
+      expect(items.find((i) => i.tagId === 'node-2')?.containsTakeoffs).toBe(true);
+    });
+
+    it('should correctly apply containsTakeoffs for all categories (tabs)', () => {
+      const tagIdsWithTakeoffs = ['node-3', 'node-4'];
+      fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
+      fixture.detectChanges();
+
+      // Check Phase tab (treeId '2')
+      component.activeTabId.set('phase');
+      fixture.detectChanges();
+      let items = component.wbsCostItems();
+      expect(items.find((i) => i.tagId === 'node-3')?.containsTakeoffs).toBe(true);
+
+      // Check System tab (treeId '3')
+      component.activeTabId.set('system');
+      fixture.detectChanges();
+      items = component.wbsCostItems();
+      expect(items.find((i) => i.tagId === 'node-4')?.containsTakeoffs).toBe(true);
     });
   });
 
@@ -2127,6 +2211,99 @@ describe('CostAllocationWbsTabsComponent', () => {
       const softDeleteItems = items.filter((i) => !activeNodeIds.includes(i.tagId));
 
       expect(softDeleteItems).toEqual([]);
+    });
+  });
+
+  describe('takeoffTagIds with soft-deleted tags', () => {
+    it('should set containsTakeoffs to true for soft-deleted tags present in takeoffTagIds', () => {
+      const softDeleteAllocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag-1',
+            categoryId: '1',
+            allocatedPercentage: 40,
+            allocatedCost: 400,
+            tagName: 'Soft Delete Tag 1',
+            containsTakeoffs: false,
+          },
+          {
+            tagId: 'soft-delete-tag-2',
+            categoryId: '1',
+            allocatedPercentage: 30,
+            allocatedCost: 300,
+            tagName: 'Soft Delete Tag 2',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+
+      const tagIdsWithTakeoffs = ['soft-delete-tag-1', 'node-1'];
+      fixture.componentRef.setInput('takeoffTagIds', tagIdsWithTakeoffs);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
+      fixture.detectChanges();
+      component.activeTabId.set('area');
+
+      const items = component.wbsCostItems();
+      const softDeleteTag1 = items.find((i) => i.tagId === 'soft-delete-tag-1');
+      const softDeleteTag2 = items.find((i) => i.tagId === 'soft-delete-tag-2');
+      const activeTag1 = items.find((i) => i.tagId === 'node-1');
+
+      expect(softDeleteTag1?.containsTakeoffs).toBe(true);
+      expect(softDeleteTag2?.containsTakeoffs).toBe(false);
+      expect(activeTag1?.containsTakeoffs).toBe(true);
+    });
+
+    it('should set containsTakeoffs to false for soft-deleted tags not in takeoffTagIds', () => {
+      const softDeleteAllocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag',
+            categoryId: '1',
+            allocatedPercentage: 50,
+            allocatedCost: 500,
+            tagName: 'Soft Delete Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+
+      fixture.componentRef.setInput('takeoffTagIds', ['node-1', 'node-2']);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
+      fixture.detectChanges();
+      component.activeTabId.set('area');
+
+      const items = component.wbsCostItems();
+      const softDeleteTag = items.find((i) => i.tagId === 'soft-delete-tag');
+
+      expect(softDeleteTag?.containsTakeoffs).toBe(false);
+    });
+
+    it('should handle empty takeoffTagIds for soft-deleted tags', () => {
+      const softDeleteAllocation: CostAllocation = {
+        id: 'ca-1',
+        wbsCostAllocations: [
+          {
+            tagId: 'soft-delete-tag',
+            categoryId: '1',
+            allocatedPercentage: 25,
+            allocatedCost: 250,
+            tagName: 'Soft Delete Tag',
+            containsTakeoffs: false,
+          },
+        ],
+      } as CostAllocation;
+
+      fixture.componentRef.setInput('takeoffTagIds', []);
+      fixture.componentRef.setInput('selectedCostAllocations', [softDeleteAllocation]);
+      fixture.detectChanges();
+      component.activeTabId.set('area');
+
+      const items = component.wbsCostItems();
+      const softDeleteTag = items.find((i) => i.tagId === 'soft-delete-tag');
+
+      expect(softDeleteTag?.containsTakeoffs).toBe(false);
     });
   });
 

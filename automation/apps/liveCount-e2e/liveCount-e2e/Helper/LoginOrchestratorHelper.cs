@@ -1,10 +1,13 @@
+using liveCount_e2e.Pages.LiveCountStudio;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using System;
 using System.Linq;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
@@ -35,20 +38,32 @@ namespace liveCount_e2e.Helper
       string scenarioRegionIndustry,
       ProjectsPage projectsPage,
       WaitHelper waitHelper,
-      Spinners spinners)
+      Spinners spinners,
+      LiveCountStudioPage liveCountStudioPage
+      )
     {
       outputHelper.WriteLine($"Logging in webdriver for: {featureContext.FeatureInfo.Title}");
 
       // Find the login credentials for the specified region/industry
       var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(
-        login => login.RegionIndustryId == scenarioRegionIndustry);
+              login => login.RegionIndustryId == scenarioRegionIndustry);
 
       // Perform the login
       var loginHelper = new LoginHelper(webDriverManager);
       loginHelper.LoginToSite(login.UserName, login.Password);
 
-      // Wait for the landing page to load
-      WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+      bool isLcStudioTest =
+          featureContext.FeatureInfo.Tags.Any(t => t.IndexOf("LCStudio", StringComparison.OrdinalIgnoreCase) >= 0) ||
+          scenarioContext.ScenarioInfo.Tags.Any(t => t.IndexOf("LCStudio", StringComparison.OrdinalIgnoreCase) >= 0);
+
+      if (isLcStudioTest)
+      {
+        waitHelper.WaitUntilUrlContains("studio");
+      }
+      else
+      {
+        WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+      }
 
       // Set the WebDriver as logged in
       webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);

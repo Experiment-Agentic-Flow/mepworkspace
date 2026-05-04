@@ -18,14 +18,14 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
       imports: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         KeysDownDirective,
-        FormsModule, RouterTestingModule, 
+        FormsModule, RouterTestingModule,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule

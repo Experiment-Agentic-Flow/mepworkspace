@@ -28,12 +28,12 @@ describe(ViewPopupComponent.name, () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ViewPopupComponent, FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [ViewPopupComponent, FormsModule, RouterTestingModule, UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         HttpClientModule

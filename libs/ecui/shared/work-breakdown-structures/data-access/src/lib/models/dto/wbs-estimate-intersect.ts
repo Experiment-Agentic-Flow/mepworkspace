@@ -6,10 +6,10 @@ export class WbsEstimateIntersectDto {
 
   //id of the wbsItem or if the wbsItem is the unassigned wbsItem, then use null (because the unassigned item does not live in the service and has transient id)
   wbsId: string;
-  
+
   /// id of the estimate
   estimateId: string;
-  
+
   quantity: number;
   unit: string;
   keyQuantityType: string;

@@ -28,12 +28,12 @@ describe('WbsSettingsLevelComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, 
+      imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule, StoreModule.forRoot({}), WbsSettingsLevelComponent,
@@ -124,12 +124,12 @@ describe('WbsSettingsLevelComponent', () => {
       component.hierarchyLevel = new HierarchyLevel();
       component.hierarchyLevel.id = '1';
       component.hierarchyLevel.nameLogic.setInitialValue('');
-      let event= null;
+      let event = null;
       component.hierarchyLevelNameChanged();
 
       const spy = jest.spyOn(component.saveHierarchy, 'emit');
-      component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
-      event= {} as FocusEvent;
+      component.textInput.input.nativeElement = { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
+      event = {} as FocusEvent;
       component.hierarchyLevelNameChanged();
       expect(spy).toHaveBeenCalled();
 
@@ -141,13 +141,13 @@ describe('WbsSettingsLevelComponent', () => {
 
       component.hierarchyLevel = new HierarchyLevel();
       component.hierarchyLevel.id = '3';
-      component.hierarchyLevel.levelNumber=1213221424654351737157812354467425831;
+      component.hierarchyLevel.levelNumber = 1213221424654351737157812354467425831;
       component.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
       let object: ChangeDetectorRef;
-      component.textInput=new TextInputComponent(object);
-      const nativeElement="new";
-      component.textInput.input=new ElementRef(nativeElement);
-      component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
+      component.textInput = new TextInputComponent(object);
+      const nativeElement = "new";
+      component.textInput.input = new ElementRef(nativeElement);
+      component.textInput.input.nativeElement = { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
       component.hierarchyLevelNameChanged();
       expect(spy).toHaveBeenCalled();
 
@@ -159,7 +159,7 @@ describe('WbsSettingsLevelComponent', () => {
       component.hierarchyLevel = new HierarchyLevel();
       component.hierarchyLevel.id = '1';
       component.hierarchyLevel.nameLogic.setInitialValue('');
-      let emitSpy= jest.spyOn(component.hasError,"emit");
+      let emitSpy = jest.spyOn(component.hasError,"emit");
       expect(component.validateHierarchyLevelKey()).toBeTruthy();
       expect(emitSpy).toHaveBeenCalled();
 
@@ -180,7 +180,7 @@ describe('WbsSettingsLevelComponent', () => {
 
   describe('onFocus', () => {
     it('should emit error when textinput is focused',()=>{
-      let emitSpy= jest.spyOn(component.hasError,"emit");
+      let emitSpy = jest.spyOn(component.hasError,"emit");
       let textInput = new TextInputComponent(null);
       textInput.textInput = new TextInputLogic();
       textInput.textInput.errorCode = "";

@@ -10,7 +10,7 @@ import { TestHelper } from '../../test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { SidePanelComponent } from './side-panel.component';
 
-describe(SidePanelComponent.name, () => {
+describe('SidePanelComponent', () => {
   let component: SidePanelComponent;
   let fixture: ComponentFixture<SidePanelComponent>;
 
@@ -18,12 +18,12 @@ describe(SidePanelComponent.name, () => {
     await TestBed.configureTestingModule({
       imports: [
         SidePanelComponent, IconButtonComponent,
-        FormsModule, HttpClientModule, 
+        FormsModule, HttpClientModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule

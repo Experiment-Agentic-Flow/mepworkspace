@@ -87,6 +87,17 @@ export class ProjectEditorComponent {
     return !!this.projectId() && !this.loading() && !this.saving();
   });
 
+  readonly hasChanges = computed(() => {
+    const original = this.project();
+    const current = this.draft();
+    if (!original) {
+      return false;
+    }
+    const originalPayload = this.buildUpdateRequest(original, { ...original });
+    const currentPayload = this.buildUpdateRequest(original, current);
+    return JSON.stringify(originalPayload) !== JSON.stringify(currentPayload);
+  });
+
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params.get('projectId');
@@ -182,6 +193,14 @@ export class ProjectEditorComponent {
 
   onValidityChange(tabId: ProjectEditorTabId, isValid: boolean): void {
     this.tabValidity.update((current) => ({ ...current, [tabId]: isValid }));
+  }
+
+  resetDraft(): void {
+    const original = this.project();
+    if (!original) {
+      return;
+    }
+    this.draft.set({ ...original, tags: original.tags ? [...original.tags] : [] });
   }
 
   saveProject(): void {

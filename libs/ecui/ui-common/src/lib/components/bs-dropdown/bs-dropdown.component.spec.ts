@@ -18,7 +18,7 @@ describe(BsDropdownComponent.name, () => {
         provideZoneChangeDetection()
       ]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -63,7 +63,7 @@ describe(BsDropdownComponent.name, () => {
 
   describe('onFocus', () => {
     it('should emit focus when onFocus is called', () => {
-      const spy= jest.spyOn(component.focus, 'emit')
+      const spy = jest.spyOn(component.focus, 'emit')
       const event = new FocusEvent('');
       component.onFocus(event);
       expect(spy).toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe(BsDropdownComponent.name, () => {
 
   describe('onBlur', () => {
     it('should emit blur when onBlur is called', () => {
-      const spy= jest.spyOn(component.blur, 'emit')
+      const spy = jest.spyOn(component.blur, 'emit')
       const event = new FocusEvent('');
       component.onBlur(event);
       expect(spy).toHaveBeenCalled();

@@ -310,9 +310,11 @@ export default class ActiveCanvas {
     ActiveCanvas.backgroundCanvas.add(image);
   }
 
-  static removeObjectsFromBackgroundCanvas() {
-    const objectsToRemove = ActiveCanvas.backgroundCanvas.getObjects();
-    ActiveCanvas.backgroundCanvas.remove(...objectsToRemove);
+  static removeImageObjectsFromBackgroundCanvas() {
+    const imagesToRemove = ActiveCanvas.backgroundCanvas
+      .getObjects()
+      .filter((obj) => obj.type === 'image') as fabric.Image[];
+    ActiveCanvas.backgroundCanvas.remove(...imagesToRemove);
   }
 
   /**
