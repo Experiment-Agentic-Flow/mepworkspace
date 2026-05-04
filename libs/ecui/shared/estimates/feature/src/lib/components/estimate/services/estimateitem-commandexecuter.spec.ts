@@ -9,9 +9,9 @@ import { CostLibrary, CostLibraryItemService, Item, ItemDto } from '@hcworkspace
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
-import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
+import { RepriceDetails } from '../../reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
@@ -36,7 +36,7 @@ describe('EstimateItemCommandExecuter', () => {
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
-  let costLibraries: CostLibrary[] = [];
+  let costLibraries: CostLibrary[] = [{ id: 'id', name: 'Cost Library', isOnline: true }];
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
