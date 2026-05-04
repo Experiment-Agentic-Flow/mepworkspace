@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { signal } from '@angular/core';
 import { SelectionChangedEvent, RowUpdatingEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
 import { BulkEditFacade, BulkEditProtectiveDeviceRowOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 
 type MockedBulkEditFacade = Pick<
   BulkEditFacade,
@@ -33,6 +34,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let paramMapGetMock: jest.Mock<string | null, [string]>;
 
   const mockProjectId = 'test-project-123';
+  const bulkEditComponentMock = {
+    translocoService: {
+      translate: jest.fn((key: string) => key),
+    },
+  } as unknown as BulkEditComponent;
 
   const createMockProtectiveDevice = (overrides: Partial<ProtectiveDevice> = {}): ProtectiveDevice => ({
     id: 'device-1',
@@ -121,6 +127,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: BulkEditComponent, useValue: bulkEditComponentMock },
       ],
     }).compileComponents();
 
@@ -131,42 +138,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   describe('Component Initialization', () => {
     it('should create the component', () => {
       expect(component).toBeTruthy();
-    });
-
-    it('should keep default captions and log an error when bulkedit scope is missing', async () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-
-      TestBed.resetTestingModule();
-      TestBed.overrideComponent(BulkEditProtectiveDeviceComponent, {
-        set: {
-          providers: [{ provide: TRANSLOCO_SCOPE, useValue: [] }],
-        },
-      });
-
-      await TestBed.configureTestingModule({
-        imports: [
-          BulkEditProtectiveDeviceComponent,
-          TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
-        ],
-        providers: [
-          { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
-          { provide: ActivatedRoute, useValue: activatedRouteMock },
-        ],
-      }).compileComponents();
-
-      const missingScopeFixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-      const missingScopeComponent = missingScopeFixture.componentInstance;
-
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Missing bulkedit Transloco scope for protective device captions.');
-      expect(missingScopeComponent.gridOptions.columns.map((col) => col.caption)).toEqual([
-        'Owner Name',
-        'Protected Component Name',
-        'OCPD',
-        'RCD',
-        'AFDD',
-      ]);
-
-      consoleErrorSpy.mockRestore();
     });
 
     it('should initialize selectedRowKeys signal as empty array', () => {
