@@ -35,6 +35,6 @@ export class ContentListManagementApiService implements ContentListManagementApi
   }
 
   public showOrderedContent(): void {
-      this.contextFacade.showOrderedContent();
+    this.contextFacade.showOrderedContent();
   }
 }

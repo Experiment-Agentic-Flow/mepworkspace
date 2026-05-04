@@ -91,10 +91,11 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected),
       filter((action) => action.assemblyCategory === AssemblyCategory.Specialized),
+      filter((action) => !!action.listId),
       switchMap((action) =>
         forkJoin({
-          listItems: this.contentListManagementApi.loadListItems(action.listId),
-          assemblies: this.assemblyLibraryApi.getSeededAssemblies(action.listId, 1, 100),
+          listItems: this.contentListManagementApi.loadListItems(action.listId!),
+          assemblies: this.assemblyLibraryApi.getSeededAssemblies(action.listId!, 1, 100),
         }).pipe(
           map(({ listItems, assemblies }) => {
             const contentListItems = listItems.map((item) => ({

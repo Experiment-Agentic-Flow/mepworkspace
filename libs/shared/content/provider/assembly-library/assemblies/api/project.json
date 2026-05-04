@@ -2,7 +2,7 @@
   "name": "shared-content-provider-assembly-library-assemblies-api",
   "$schema": "../../../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/content/provider/assembly-library/assemblies/api/src",
-   "prefix": "mep",
+  "prefix": "mep",
   "tags": ["scope:shared", "type:api"],
   "projectType": "library",
   "targets": {}

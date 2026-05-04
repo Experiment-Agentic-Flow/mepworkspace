@@ -1,7 +1,7 @@
 import { map, Observable } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
+import { AssemblyLibrarySearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { BaseAssemblySearchAdapter } from './base-assembly-search.adapter';
 import { Guid } from 'guid-typescript';
@@ -9,7 +9,7 @@ import { Guid } from 'guid-typescript';
 export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
   private readonly trimbleAssembliesCategoryId = 'Estimating:TrimbleAssemblies';
   private region: string;
-  
+
   constructor(
     assemblyLibrarySearchService: AssemblyLibrarySearchService,
     toastService: MepToastService,

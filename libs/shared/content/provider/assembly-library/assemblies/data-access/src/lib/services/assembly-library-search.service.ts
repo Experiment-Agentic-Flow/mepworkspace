@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  AssemblyLibrarySearchResponse,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
   AssemblyItemSourceType,
@@ -10,7 +11,6 @@ import { DiscoveryItemResponse } from '@hcworkspace/shared/estimating/content/to
 import { discoveryItemMapper } from '@hcworkspace/shared/estimating/content/topaz/util';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/content/assembly-library/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
