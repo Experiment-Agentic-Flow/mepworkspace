@@ -1,5 +1,7 @@
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgModel } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -663,6 +665,61 @@ describe('ProtectivedeviceSelectorComponent', () => {
         EVENT_ED_PD_SELECTOR,
         { SelectedRating: '25 A' }
       );
+    });
+  });
+
+  describe('NgModel rating two-way binding (list layout)', () => {
+    const baseDeviceData = {
+      id: {
+        manufacturer: 'm1',
+        family: 'f1',
+        type: 't1',
+        protection: 'p1'
+      } as DeviceDataId,
+      category: 'c1',
+      manufacturer: 'm1 display',
+      family: 'f1 display',
+      type: 't1 display',
+      protection: 'p1 display',
+      ratings: [6, 10, 16]
+    };
+
+    beforeEach(() => {
+      component.isInputEnabledSignal = signal(true);
+      component.isLayoutListMode = true;
+      component.currentlySelectedDevice = undefined;
+      component.totalItems = 1;
+      component.categoryFilterOpts = { options: [] };
+      component.manufacturerFilterOpts = { options: [] };
+      component.familyFilterOpts = { options: [] };
+      component.typeFilterOpts = { options: [] };
+      component.protectionFilterOpts = { options: [] };
+      component.selectionItems = [
+        { deviceData: { ...baseDeviceData }, rating: -1, ratings: [-1, 6, 10, 16] } as SelectionDevice
+      ];
+      fixture.detectChanges();
+    });
+
+    it('should reflect model change in the view when rating is updated', () => {
+      component.selectionItems![0].rating = 10;
+      fixture.detectChanges();
+
+      const ngModelDir = fixture.debugElement
+        .queryAll(By.directive(NgModel))[0]
+        .injector.get(NgModel);
+
+      expect(ngModelDir.model).toBe(10);
+    });
+
+    it('should update the model when a new rating is selected in the view', () => {
+      const ngModelDir = fixture.debugElement
+        .queryAll(By.directive(NgModel))[0]
+        .injector.get(NgModel);
+
+      ngModelDir.update.emit(16);
+      fixture.detectChanges();
+
+      expect(component.selectionItems![0].rating).toBe(16);
     });
   });
 });
