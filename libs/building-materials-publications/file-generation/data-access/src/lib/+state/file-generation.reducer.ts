@@ -100,11 +100,11 @@ const reducer = createReducer(
   on(FileGenerationActions.deleteExportSuccess, (state, { exportId }) => ({
     ...state,
     deletedExportFileName: state.exports?.find((exportItem) => exportItem.id === exportId)?.fileName ?? null,
-    exports: state.exports.filter((exportItem) => exportItem.id !== exportId),
+    exports: state.exports?.filter((exportItem) => exportItem.id !== exportId),
   })),
   on(FileGenerationActions.deleteExportFailure, (state, { error }) => ({
     ...state,
-    deletedExportId: null,
+    deletedExportFileName: null,
     error,
   })),
 
