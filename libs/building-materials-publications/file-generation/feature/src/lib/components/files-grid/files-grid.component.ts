@@ -46,16 +46,7 @@ export class FilesGridComponent {
         this.notificationsManager.showInfo(file.fileName, 'download has started. Please wait.');
         break;
       case ExportFileActions.Delete:
-        if (file.status === ExportFileStatus.InProgress) {
-          this.notificationsManager.showWarning(
-            'File is in progress.',
-            'Publication cannot be deleted while processing.'
-          );
-
-          return;
-        } else {
-          this.fileGenerationFacade.deleteExport(file.id);
-        }
+        this.fileGenerationFacade.deleteExport(file.id);
         break;
       // TODO: implement when BE will be ready
       // case ExportFileActions.Merge:
