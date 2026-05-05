@@ -98,11 +98,13 @@ describe('AutoCountReviewInGridComponent', () => {
       autocountFacade.areAllUncountedMatchesSelected$ = of(true);
       autocountFacade.isAnyUncountedMatchSelected$ = of(true);
       autocountFacade.remainingSelectionCount$ = of(4);
-      jest.spyOn(createComponent().autoDrawComponent, 'init');
+
+      createComponent();
 
       component.init('search-id', 'sub-search-id', 90);
+      fixture.detectChanges();
 
-      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('search-id', 'sub-search-id', 90);
+      expect(component.primarySearchId).toEqual('search-id');
       expect(component.subSearchId).toEqual('sub-search-id');
       expect(component.drawingRotation).toEqual(90);
     });

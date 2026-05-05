@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -58,7 +58,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
           provide: SearchResultService,
           useValue: searchResultService,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -101,11 +101,12 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.autoDrawComponent, 'init');
-
       component.init('searchId', undefined, 90);
+      fixture.detectChanges();
 
-      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', undefined, 90);
+      expect(component.primarySearchId).toEqual('searchId');
+      expect(component.subSearchId).toBeUndefined();
+      expect(component.drawingRotation).toEqual(90);
       expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
     });
@@ -116,11 +117,12 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
 
       createComponent();
 
-      jest.spyOn(component.autoDrawComponent, 'init');
-
       component.init('searchId', 'subSearchId', 90);
+      fixture.detectChanges();
 
-      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', 'subSearchId', 90);
+      expect(component.primarySearchId).toEqual('searchId');
+      expect(component.subSearchId).toEqual('subSearchId');
+      expect(component.drawingRotation).toEqual(90);
       expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
     });

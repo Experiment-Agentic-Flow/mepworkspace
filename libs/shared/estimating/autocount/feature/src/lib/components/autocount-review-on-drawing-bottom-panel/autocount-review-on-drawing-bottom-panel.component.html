@@ -37,5 +37,10 @@
     </section>
   </header>
 
-  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
+  <mep-autocount-draw
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    (close)="onClose()"
+  />
 </ng-container>
