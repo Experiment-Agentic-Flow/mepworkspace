@@ -48,20 +48,40 @@
 
       <div class="wp-list">
         @for (wp of recentWorkPackages(); track wp.id) {
-          <div class="wp-row">
-            <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
-            <div class="wp-id-group">
-              <div class="wp-package-id">{{ wp.packageId }}</div>
-              <div class="wp-name">{{ wp.name }}</div>
+          <div class="wp-block">
+            <div class="wp-row">
+              <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
+              <div class="wp-id-group">
+                <div class="wp-package-id">{{ wp.packageId }}</div>
+                <div class="wp-name">{{ wp.name }}</div>
+              </div>
+              <div class="wp-date" [class.overdue]="isOverdue(wp)">
+                <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
+                </modus-wc-icon>
+                {{ wp.needByDate | date: 'MMM d' }}
+              </div>
+              <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
+                {{ statusConfig[wp.status].label }}
+              </modus-wc-badge>
             </div>
-            <div class="wp-date" [class.overdue]="isOverdue(wp)">
-              <modus-wc-icon name="warning" decorative size="xs" [style.visibility]="isOverdue(wp) ? 'visible' : 'hidden'">
-              </modus-wc-icon>
-              {{ wp.needByDate | date: 'MMM d' }}
-            </div>
-            <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
-              {{ statusConfig[wp.status].label }}
-            </modus-wc-badge>
+            @if ((wp.groups?.length ?? 0) > 0) {
+              <div class="wp-groups-nested">
+                @for (g of wp.groups!; track g.id) {
+                  <modus-wc-collapse [bordered]="true" [expanded]="false" class="wp-group-collapse">
+                    <div slot="header" class="wp-group-header">
+                      <modus-wc-icon name="folder" decorative size="sm"></modus-wc-icon>
+                      <span class="wp-group-title">{{ g.name }}</span>
+                      <span class="wp-group-meta"
+                        >{{ g.assemblyCount }} asm · {{ g.loosePartCount }} loose</span
+                      >
+                    </div>
+                    <div slot="content" class="wp-group-body">
+                      <span class="wp-group-hint">Open the 3D work packages tab to manage group contents.</span>
+                    </div>
+                  </modus-wc-collapse>
+                }
+              </div>
+            }
           </div>
         } @empty {
           <div class="empty-state">
@@ -118,7 +138,6 @@
               <div class="model-section-header">
                 <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
               </div>
-              <p class="model-section-hint">New models &mdash; classify them to add to your Corsa project.</p>
               @for (model of newSectionModels(); track model.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
@@ -132,7 +151,6 @@
               <div class="model-section-header">
                 <span class="model-section-title">Corsa models ({{ corsaSectionModels().length }})</span>
               </div>
-              <p class="model-section-hint">Fabrication and reference overlays</p>
               @for (model of corsaSectionModels(); track model.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: true }"
@@ -146,7 +164,6 @@
               <div class="model-section-header">
                 <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
               </div>
-              <p class="model-section-hint">Preview-only until promoted to Corsa or Reference.</p>
               @for (model of otherSectionModels(); track model.id) {
                 <ng-container
                   *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"

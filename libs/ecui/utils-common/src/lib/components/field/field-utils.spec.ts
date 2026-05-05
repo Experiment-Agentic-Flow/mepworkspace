@@ -71,7 +71,7 @@ describe('FieldUtils', () => {
     });
   });
 
-    it('should handle curly', () => {
+  it('should handle curly', () => {
     FieldUtils.getCurlyKeyFieldNames('test');
 
     const ckName = FieldUtils.getFieldNameAsCurlyKey('test');

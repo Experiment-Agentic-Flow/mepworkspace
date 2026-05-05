@@ -1211,9 +1211,9 @@ describe('SchedulesEffects', () => {
       ];
 
       const assemblies = [
-        { listId: 'list-1', key: 'A1', description: 'Designation A1', scheduleCategory: 'Category1' },
-        { listId: 'list-1', key: 'A2', description: 'Designation A2', scheduleCategory: 'Category1' },
-        { listId: 'list-2', key: 'B1', description: 'Designation B1', scheduleCategory: 'Category2' },
+        { id: 'assembly-1', listId: 'list-1', key: 'A1', description: 'Designation A1', scheduleCategory: 'Category1' },
+        { id: 'assembly-2', listId: 'list-1', key: 'A2', description: 'Designation A2', scheduleCategory: 'Category1' },
+        { id: 'assembly-3', listId: 'list-2', key: 'B1', description: 'Designation B1', scheduleCategory: 'Category2' },
       ];
 
       jest.spyOn(schedulesService, 'getAiDesignationsByListIds').mockReturnValue(of(assemblies));
@@ -1238,14 +1238,14 @@ describe('SchedulesEffects', () => {
       expect(emits[0].schedules[0].drawingId).toBe('');
       expect(emits[0].schedules[0].category).toBe('Category1');
       expect(emits[0].schedules[0].designations.length).toBe(2);
-      expect(emits[0].schedules[0].designations[0]).toEqual({ id: 'A1', description: 'Designation A1' });
-      expect(emits[0].schedules[0].designations[1]).toEqual({ id: 'A2', description: 'Designation A2' });
+      expect(emits[0].schedules[0].designations[0]).toEqual({ id: 'assembly-1', key: 'A1', description: 'Designation A1' });
+      expect(emits[0].schedules[0].designations[1]).toEqual({ id: 'assembly-2', key: 'A2', description: 'Designation A2' });
 
       // Check second schedule
       expect(emits[0].schedules[1].name).toBe('Schedule 2');
       expect(emits[0].schedules[1].category).toBe('Category2');
       expect(emits[0].schedules[1].designations.length).toBe(1);
-      expect(emits[0].schedules[1].designations[0]).toEqual({ id: 'B1', description: 'Designation B1' });
+      expect(emits[0].schedules[1].designations[0]).toEqual({ id: 'assembly-3', key: 'B1', description: 'Designation B1' });
     });
 
     it('should handle lists with no matching assemblies if loading In Progress', () => {

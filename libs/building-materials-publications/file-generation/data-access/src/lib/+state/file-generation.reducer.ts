@@ -78,6 +78,7 @@ const reducer = createReducer(
   on(FileGenerationActions.createExport, (state) => ({
     ...state,
     createdExportId: null,
+    error: null,
   })),
   on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
     ...state,
@@ -113,6 +114,10 @@ const reducer = createReducer(
     };
   }),
 
+  on(FileGenerationActions.loadPublicationTypes, (state) => ({
+    ...state,
+    publicationTypes: null,
+  })),
   on(FileGenerationActions.loadPublicationTypesSuccess, (state, { publicationTypes }) => ({
     ...state,
     publicationTypes,
@@ -137,6 +142,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFormats, (state) => ({
+    ...state,
+    formats: null,
+  })),
   on(FileGenerationActions.loadFormatsSuccess, (state, { formats }) => ({
     ...state,
     formats,
@@ -147,6 +156,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFieldSets, (state) => ({
+    ...state,
+    fieldSets: null,
+  })),
   on(FileGenerationActions.loadFieldSetsSuccess, (state, { fieldSets }) => ({
     ...state,
     fieldSets,

@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -7,7 +7,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateGridComponent, EstimateLastOpenedService } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -15,11 +15,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -63,8 +61,6 @@ describe('JobsComponent', () => {
       allEstimates$: EMPTY,
       selectedProjectId$: EMPTY,
       hasProjectsFeatureOnLC$: EMPTY,
-      featureFlagData$: EMPTY,
-      loadAllEstimates: () => {},
       selectEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
@@ -112,14 +108,13 @@ describe('JobsComponent', () => {
         JobsComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(ManageJobComponent),
-        MockComponent(CopyJobComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
         { provide: EstimateLastOpenedService, useFactory: () => estimateLastOpenedService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     })
       .overrideComponent(JobsComponent, {
@@ -182,7 +177,6 @@ describe('JobsComponent', () => {
       stateService.selectedProjectId$ = of('selectedProjectId');
       stateService.allEstimates$ = of([]);
       stateService.hasProjectsFeatureOnLC$ = of(false);
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
 
       createComponent();
 
@@ -190,7 +184,6 @@ describe('JobsComponent', () => {
     });
 
     it('should filter jobs by projectId if the hasProjectsFeatureOnLC is true', () => {
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(true);
       stateService.selectedProjectId$ = of('projectId');
       stateService.allEstimates$ = of([
@@ -213,34 +206,16 @@ describe('JobsComponent', () => {
     });
 
     it('should reset selected project if the hasProjectsFeatureOnLC is false', () => {
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(false);
       stateService.selectedProjectId$ = of('projectId');
-      stateService.allEstimates$ = of([
-        { projectId: 'projectId' } as EstimateInfo,
-      ]);
+      stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
       jobsPageConfig.showAllJobs = false;
       const configurePageSpy = jest
         .spyOn(jobsPageConfig, 'configurePage')
         .mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
       createComponent();
-      expect(configurePageSpy).toHaveBeenCalledWith(false, 'projectId', [
-        { projectId: 'projectId' } as EstimateInfo,
-      ]);
+      expect(configurePageSpy).toHaveBeenCalledWith(false, 'projectId', [{ projectId: 'projectId' } as EstimateInfo]);
       expect(projectsApi.resetSelectedProject).toHaveBeenCalled();
-    });
-
-    [true, false].forEach((LC_DebugTools) => {
-      it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', () => {
-        stateService.hasProjectsFeatureOnLC$ = of(false);
-        stateService.selectedProjectId$ = of('');
-        stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
-        stateService.featureFlagData$ = of({ LC_DebugTools } as FeatureToggleData);
-        jest.spyOn(jobsPageConfig, 'configurePage').mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
-        createComponent();
-
-        expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
-      });
     });
   });
 
@@ -312,42 +287,6 @@ describe('JobsComponent', () => {
       createComponent().onCloseCreateJobPopup();
 
       expect(livecountJobsFacade.setIsOnEditJob).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onCopyEstimate', () => {
-    it('should set isCopyJobPopUpVisible to true and the selectedEstimate to the estimate that was selected to copy', () => {
-      createComponent();
-      component.isCopyJobPopUpVisible = false;
-      component.selectedEstimate = null;
-
-      const estimate = { id: '1234' } as Estimate;
-      component.onCopyEstimate(estimate);
-
-      expect(component.isCopyJobPopUpVisible).toEqual(true);
-      expect(component.selectedEstimate).toEqual(estimate);
-    });
-  });
-
-  describe('onCloseCopyJobPopup', () => {
-    it('should set isCopyJobPopUpVisible to false and reload all the estimates if the copyJobResult is not null', () => {
-      createComponent();
-      component.isCopyJobPopUpVisible = true;
-
-      component.onCloseCopyJobPopup({ id: '1234' });
-
-      expect(component.isCopyJobPopUpVisible).toBe(false);
-      expect(stateService.loadAllEstimates).toHaveBeenCalled();
-    });
-
-    it('should set isCopyJobPopUpVisible to false but not reload all the estimates if the copyJobResult is null', () => {
-      createComponent();
-      component.isCopyJobPopUpVisible = true;
-
-      component.onCloseCopyJobPopup(null);
-
-      expect(component.isCopyJobPopUpVisible).toBe(false);
-      expect(stateService.loadAllEstimates).not.toHaveBeenCalled();
     });
   });
 
@@ -433,12 +372,9 @@ describe('JobsComponent', () => {
   describe('loaded', () => {
     it('should show the grid if allEstimates are loaded and update last opened date when the user opens an estimate', () => {
       jest.spyOn(estimatesApi, 'loaded').mockReturnValue(true);
-      stateService.featureFlagData$ = of({} as FeatureToggleData);
       stateService.hasProjectsFeatureOnLC$ = of(false);
       stateService.selectedProjectId$ = of('projectId');
-      stateService.allEstimates$ = of([
-        { projectId: 'projectId' } as EstimateInfo,
-      ]);
+      stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
       jobsPageConfig.showAllJobs = false;
       createComponent();
 

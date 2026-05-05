@@ -186,6 +186,7 @@ describe('GenerateFileWizardComponent', () => {
   it('should complete wizard and stop loading when created export id is emitted', () => {
     component.generateFile();
     createdExportId$.next('export-123');
+    TestBed.tick();
 
     expect(component.loading()).toBe(false);
     expect(generateFileWizardService.completeWizard).toHaveBeenCalled();

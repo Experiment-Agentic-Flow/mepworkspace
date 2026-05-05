@@ -273,12 +273,18 @@ describe('AnnotationClipboard', () => {
     });
 
     describe('ensureObjects', () => {
-      [MiscFabricGroupType.polygonCircle, MiscFabricGroupType.polygonWorkspaceCircle].forEach((circleType) => {
-        it(`should select polygon for circle type = ${circleType}`, () => {
+      [
+        MiscFabricGroupType.polygonCircle,
+        MiscFabricGroupType.polygonWorkspaceCircle,
+        MiscFabricGroupType.avoidanceAreaCircle,
+      ].forEach((circleType) => {
+        it(`should select polygon or area for circle type = ${circleType}`, () => {
           const polygon =
             circleType === MiscFabricGroupType.polygonCircle
               ? { groupType: AnnotationGroupType.polygon }
-              : { groupType: AnnotationGroupType.polygonWorkspace };
+              : circleType === MiscFabricGroupType.avoidanceAreaCircle
+                ? { groupType: AnnotationGroupType.avoidanceArea }
+                : { groupType: AnnotationGroupType.polygonWorkspace };
 
           const circle = {
             groupType: circleType,
@@ -489,6 +495,74 @@ describe('AnnotationClipboard', () => {
         expect(clipBoardObjects[2].type).toEqual('triangle');
         expect(clipBoardObjects[2].ordinal).toEqual(3);
         expect(clipBoardObjects[2].groupId).toEqual(groupId);
+      });
+
+      it('should select entire group for pathway', () => {
+        const groupId = 'pathwayGroupId';
+
+        const pathwayGroup = [
+          {
+            type: 'circle',
+            groupType: AnnotationGroupType.pathway,
+            ordinal: 1,
+            groupId,
+            customDescription: 'Test Pathway',
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jest.fn(),
+          },
+          {
+            type: 'line',
+            groupType: AnnotationGroupType.pathway,
+            ordinal: 2,
+            groupId,
+            customDescription: 'Test Pathway',
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jest.fn(),
+          },
+          {
+            type: 'circle',
+            groupType: AnnotationGroupType.pathway,
+            ordinal: 3,
+            groupId,
+            customDescription: 'Test Pathway',
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jest.fn(),
+          },
+        ];
+        spyResult.activeObject = pathwayGroup[0];
+
+        spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+        spyResult.Selector.getObjectsByGroupId = pathwayGroup;
+
+        annotationClipboard.copy();
+
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
+
+        const clipboard = annotationClipboard.getClipboard();
+        expect(clipboard.type).toEqual('group');
+
+        const clipBoardObjects = clipboard.getObjects();
+        expect(clipBoardObjects.length).toEqual(3);
+        expect(clipBoardObjects[0].groupType).toEqual(AnnotationGroupType.pathway);
+        expect(clipBoardObjects[0].customDescription).toEqual('Test Pathway');
+        expect(clipBoardObjects[1].groupType).toEqual(AnnotationGroupType.pathway);
+        expect(clipBoardObjects[2].groupType).toEqual(AnnotationGroupType.pathway);
       });
     });
 
@@ -928,6 +1002,129 @@ describe('AnnotationClipboard', () => {
         expect(savedObjects[0].connectionIds[0].mirrorObjId).toEqual(savedObjects[2].id);
         expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
         expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
+      });
+
+      it('should set connections and workspace for pathway', () => {
+        const groupId = 'pathwayGroupId';
+
+        let startCircle = {
+          id: 'old-startCircle-id',
+          type: 'circle',
+          groupType: AnnotationGroupType.pathway,
+          ordinal: 1,
+          groupId,
+          customDescription: 'Main Pathway',
+          connectionIds: [] as ObjectConnectionIds[],
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          })),
+        };
+        let line = {
+          id: 'old-line-id',
+          type: 'line',
+          groupType: AnnotationGroupType.pathway,
+          ordinal: 2,
+          groupId,
+          customDescription: 'Main Pathway',
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          })),
+        };
+        let endCircle = {
+          id: 'old-endCircle-id',
+          type: 'circle',
+          groupType: AnnotationGroupType.pathway,
+          ordinal: 3,
+          groupId,
+          customDescription: 'Main Pathway',
+          connectionIds: [] as ObjectConnectionIds[],
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          })),
+        };
+
+        const connectionStart: ObjectConnectionIds = {
+          attach: 'start',
+          lineId: line.id,
+          mirrorObjId: endCircle.id,
+        };
+        startCircle.connectionIds.push(connectionStart);
+        const connectionEnd: ObjectConnectionIds = {
+          attach: 'end',
+          lineId: line.id,
+          mirrorObjId: startCircle.id,
+        };
+        endCircle.connectionIds.push(connectionEnd);
+
+        const pathwayAnnotations: any[] = [startCircle, line, endCircle];
+
+        spyResult.activeObject = startCircle;
+
+        spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(pathwayAnnotations);
+        spyResult.Selector.getObjectsByGroupId = cloneDeep(pathwayAnnotations);
+
+        annotationClipboard.copy();
+
+        annotationClipboard.paste();
+
+        const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+          (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+        ][0];
+        callback();
+
+        expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+
+        const clipboard = annotationClipboard.getClipboard();
+        expect(clipboard.type).toEqual('group');
+
+        const clipboardObjects = clipboard.getObjects();
+        expect(clipboardObjects.length).toEqual(3);
+
+        expect(annotationSaveProcessor.saveAnnotationObjects).toHaveBeenCalled();
+        const savedObjects = (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls[
+          (annotationSaveProcessor.saveAnnotationObjects as jest.Mock).mock.calls.length - 1
+        ][0];
+        expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+        expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+
+        expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+        expect(savedObjects[0].connectionIds[0].mirrorObjId).toEqual(savedObjects[2].id);
+        expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+        expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
+
+        savedObjects.forEach((obj) => {
+          expect(obj.customDescription).toEqual('Main Pathway');
+        });
       });
 
       [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {

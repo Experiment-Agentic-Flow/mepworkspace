@@ -27,13 +27,14 @@ describe('ImportItemsService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ImportItemsService);
       const importItemsBaseURI = TestBed.inject(IMPORT_ITEMS_BASE_URI);
+      const columnMappings = { column1: 'mapping1', column2: 'mapping2' };
 
-      subject.startImport('requestId').subscribe();
+      subject.startImport('requestId', columnMappings).subscribe();
 
       const expectedUrl = importItemsBaseURI + '/startImport';
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual({ requestId: 'requestId' });
+      expect(request.request.body).toEqual({ requestId: 'requestId', columnMappings: columnMappings });
     });
   });
 

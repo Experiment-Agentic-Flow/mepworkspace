@@ -1,3 +1,6 @@
+// Utils
+export * from './lib/utils/work-package-assignable.utils';
+
 // Models
 export * from './lib/models/work-package.model';
 export * from './lib/models/project.model';

@@ -1006,14 +1006,16 @@ describe('Active Canvas', () => {
     });
   });
 
-  describe('removeObjectsFromBackgroundCanvas', () => {
-    it('should remove all objects from the background canvas', () => {
-      const objects = [{ name: 'someObjectName' }, { name: 'anotherObjectname' }] as fabric.Object[];
-      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([...objects] as fabric.Object[]);
+  describe('removeImageObjectsFromBackgroundCanvas', () => {
+    it('should remove only image objects from the background canvas', () => {
+      const imageObject = { type: 'image', name: 'bg' } as unknown as fabric.Image;
+      const nonImageObject = { type: 'rect', name: 'highlight' } as unknown as fabric.Object;
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([imageObject, nonImageObject]);
 
-      ActiveCanvas.removeObjectsFromBackgroundCanvas();
+      ActiveCanvas.removeImageObjectsFromBackgroundCanvas();
 
-      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(...objects);
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(imageObject);
+      expect(ActiveCanvas.backgroundCanvas.remove).not.toHaveBeenCalledWith(nonImageObject);
     });
   });
 
