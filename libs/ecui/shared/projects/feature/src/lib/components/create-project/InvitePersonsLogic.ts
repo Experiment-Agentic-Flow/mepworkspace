@@ -17,8 +17,11 @@ export class ProjectRole {
 // TODO: What roles to choose if account doesn't have Viewer or Project Owner?
 export class PersonToInvite {
   constructor(value: any, isEmail: boolean, role: ProjectRole) {
-    if (!isEmail) this.person = value;
-    else this.email = value;
+    if (!isEmail) {
+      this.person = value;
+    } else {
+      this.email = value;
+    }
     this.role = role;
   }
 
@@ -33,17 +36,22 @@ export class PersonToInvite {
 
   // Shortcut
   get fullname() {
-    if (this.person)
-      //return `${this.person.firstName} ${this.person.lastName}`;
+    if (this.person) {
       return this.person.name;
-    else return this.email;
+    } else {
+      return this.email;
+    }
   }
 
   id = 0;
 
   matches(lowerEmail: string): boolean {
-    if (this.person) return FieldUtils.sameLocaleLowerCase(this.person.email, lowerEmail);
-    if (this.email) return FieldUtils.sameLocaleLowerCase(this.email, lowerEmail);
+    if (this.person) {
+      return FieldUtils.sameLocaleLowerCase(this.person.email, lowerEmail);
+    }
+    if (this.email) {
+      return FieldUtils.sameLocaleLowerCase(this.email, lowerEmail);
+    }
 
     return false;
   }
@@ -99,14 +107,18 @@ export class InvitePersonsLogic {
     let lower: string;
     if (!isEmail) {
       let lower = '';
-      if (personOrEmail.email && typeof personOrEmail.email === 'string') FieldUtils.sameLocaleLowerCase(lower, personOrEmail.email);
+      if (personOrEmail.email && typeof personOrEmail.email === 'string') {
+        FieldUtils.sameLocaleLowerCase(lower, personOrEmail.email);
+      }
 
       return this.listedPersons.find(lp => lp.matches(lower)) !== null;
     }
 
     lower = FieldUtils.toLocaleLowerCase(personOrEmail);
     for (let i = 0; i < this.listedPersons.length; i++) {
-      if (this.listedPersons[i].matches(lower)) return true;
+      if (this.listedPersons[i].matches(lower)) {
+        return true;
+      }
     }
 
     return false;
@@ -125,7 +137,9 @@ export class InvitePersonsLogic {
   }
 
   addPerson(personOrEmail: any, isEmail: boolean) {
-    if (!this.hasPerson(personOrEmail, isEmail)) this.addPersonNoDup(personOrEmail, isEmail);
+    if (!this.hasPerson(personOrEmail, isEmail)) {
+      this.addPersonNoDup(personOrEmail, isEmail);
+    }
   }
 
   removePerson(pi: PersonToInvite) {
@@ -133,7 +147,9 @@ export class InvitePersonsLogic {
   }
 
   mergePersons(): string {
-    if (this.listedPersons.length <= 1) return '';
+    if (this.listedPersons.length <= 1) {
+      return '';
+    }
 
     const temp = new Array<object>();
     for (let i = 1; i < this.listedPersons.length; i++) {

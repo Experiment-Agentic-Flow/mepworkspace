@@ -45,6 +45,17 @@
         color="tertiary"
         size="xs"
         icon-only
+        aria-label="Focus work package in 3D viewer"
+        title="Focus work package in 3D viewer"
+        (buttonClick)="onFocusInViewer($event)"
+      >
+        <modus-wc-icon name="center_focus_strong" decorative size="sm"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        variant="borderless"
+        color="tertiary"
+        size="xs"
+        icon-only
         aria-label="Edit work package"
         title="Edit work package"
         (buttonClick)="onEdit($event)"
@@ -88,12 +99,36 @@
       >
       </fabui-assembly-form>
     } @else {
+      @if (groupsInWp().length > 0) {
+        <div class="wp-groups-section">
+          @for (g of groupsInWp(); track g.id) {
+            <fabui-work-package-group-list-item
+              [group]="g"
+              [parentWorkPackage]="workPackage()"
+              [allAssemblies]="allAssemblies()"
+              [assemblySubFocusId]="assemblySubFocusId()"
+              [looseComponentsActive]="looseComponentsActive() && looseActiveGroupId() === g.id"
+              [allowFabricationCreate]="allowFabricationCreate()"
+              [showGroupActions]="showActions()"
+              (assemblyClicked)="onAssemblyClicked($event)"
+              (assemblyEditRequested)="onAssemblyEdit($event)"
+              (assemblyOpenInFocusRequested)="onAssemblyOpenInFocus($event)"
+              (looseComponentsClicked)="groupLooseComponentsClicked.emit($event)"
+              (renameRequested)="groupRenameRequested.emit($event)"
+              (deleteRequested)="groupDeleteRequested.emit($event)"
+            >
+            </fabui-work-package-group-list-item>
+          }
+        </div>
+      }
       @if (containedAssemblies().length > 0) {
         <div class="wp-assemblies-list">
           @for (assembly of containedAssemblies(); track assembly.id) {
             <fabui-assembly-list-item
               [assembly]="assembly"
-              [isActive]="!looseComponentsActive() && assemblySubFocusId() === assembly.id"
+              [isActive]="
+                !looseComponentsActive() && looseActiveGroupId() === null && assemblySubFocusId() === assembly.id
+              "
               [showDeleteAction]="false"
               [showOpenInFocusAction]="true"
               (itemClicked)="onAssemblyClicked($event)"
@@ -103,7 +138,7 @@
             </fabui-assembly-list-item>
           }
         </div>
-      } @else {
+      } @else if (groupsInWp().length === 0) {
         <div class="wp-assemblies-empty">
           <span class="empty-label">No assemblies yet</span>
         </div>
@@ -111,7 +146,7 @@
       @if (looseRowVisible()) {
         <div
           class="loose-components-card"
-          [class.active]="looseComponentsActive()"
+          [class.active]="looseComponentsActive() && looseActiveGroupId() === null"
           (click)="onLooseCardClick($event)"
         >
           <div class="color-indicator" [style.background-color]="looseComponentsColor"></div>
@@ -135,8 +170,12 @@
           }
         </div>
       }
-      @if (allowFabricationCreate()) {
+      @if (allowFabricationCreate() && showActions()) {
         <div class="wp-assemblies-footer">
+          <modus-wc-button variant="outlined" color="primary" size="sm" (buttonClick)="onCreateGroup()">
+            <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
+            Group
+          </modus-wc-button>
           <modus-wc-button
             variant="outlined"
             color="primary"

@@ -25,6 +25,10 @@ describe('DesignationColumnsFactory', () => {
   describe('Column heading translation', () => {
     const testCases = [
       {
+        dataField: 'key',
+        expectedHeading: 'key',
+      },
+      {
         dataField: 'name',
         expectedHeading: 'name',
       },
@@ -84,7 +88,7 @@ describe('DesignationColumnsFactory', () => {
         let columns: MEPColumnOptions[];
         subject.getColumns().subscribe((result) => (columns = result));
 
-       expect(columns[1].customizeText({value: testCase.assemblyType})).toEqual(testCase.expectedTranslation);
+       expect(columns[2].customizeText({value: testCase.assemblyType})).toEqual(testCase.expectedTranslation);
       });
     });
   });

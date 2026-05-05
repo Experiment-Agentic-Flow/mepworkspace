@@ -15,4 +15,8 @@ export class CalculationsService {
   getCalculations(fileId: string): Observable<FileCalculationResponse> {
     return this.httpClient.get<FileCalculationResponse>(`${this.baseUri}/Calculations`, { params: { fileId } });
   }
+
+  confirmCalculations(fileId: string): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/Calculations/Confirm`, { fileId });
+  }
 }

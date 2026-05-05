@@ -3,7 +3,7 @@ import { ViewState } from './view-state'
 import { ViewTable } from './view-table'
 
 export {
-    GroupMode, ViewColumnInfo, ViewConditionInfo, ViewInfo, ViewSortInfo,
-    ViewState,
-    ViewTable,
+  GroupMode, ViewColumnInfo, ViewConditionInfo, ViewInfo, ViewSortInfo,
+  ViewState,
+  ViewTable,
 }

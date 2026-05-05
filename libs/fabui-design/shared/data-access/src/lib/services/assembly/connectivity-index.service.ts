@@ -358,12 +358,12 @@ export class ConnectivityIndexService {
   // ============================================
 
   extractElementUniqueId(propertySets: any[]): string | null {
+    /** Revit fabrication exports sometimes put Element Unique ID outside the `Data` pset (e.g. IFC-style sets). */
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (const prop of pset.properties) {
-          if (prop.name === 'Element Unique ID' && prop.value && prop.value !== 'N/A') {
-            return prop.value;
-          }
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        if (prop.name === 'Element Unique ID' && prop.value && prop.value !== 'N/A') {
+          return prop.value;
         }
       }
     }
@@ -373,11 +373,10 @@ export class ConnectivityIndexService {
   extractConnectionIds(propertySets: any[]): string[] {
     const connectedIds: string[] = [];
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (const prop of pset.properties) {
-          if (prop.name.startsWith('Connection connected object ID-') && prop.value && prop.value !== 'N/A') {
-            connectedIds.push(prop.value);
-          }
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        if (prop.name.startsWith('Connection connected object ID-') && prop.value && prop.value !== 'N/A') {
+          connectedIds.push(prop.value);
         }
       }
     }
@@ -390,40 +389,41 @@ export class ConnectivityIndexService {
     parseConnectionDirection: (v: string) => XYZ | null
   ): ParsedConnection[] {
     const connections: ParsedConnection[] = [];
+    const seenIndices = new Set<number>();
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (let i = 1; i <= 4; i++) {
-          const pointProp = pset.properties.find((p: any) => p.name === `Connection Point-${i}`);
-          const dirProp = pset.properties.find((p: any) => p.name === `Connection Direction-${i}`);
-          const sizeProp = pset.properties.find((p: any) => p.name === `Connection Size-${i}`);
-          const connIdProp = pset.properties.find((p: any) => p.name === `Connection connected object ID-${i}`);
+      if (!Array.isArray(pset?.properties)) continue;
+      for (let i = 1; i <= 4; i++) {
+        if (seenIndices.has(i)) continue;
+        const pointProp = pset.properties.find((p: any) => p.name === `Connection Point-${i}`);
+        const dirProp = pset.properties.find((p: any) => p.name === `Connection Direction-${i}`);
+        const sizeProp = pset.properties.find((p: any) => p.name === `Connection Size-${i}`);
+        const connIdProp = pset.properties.find((p: any) => p.name === `Connection connected object ID-${i}`);
 
-          if (pointProp?.value && pointProp.value !== 'N/A') {
-            connections.push({
-              index: i,
-              point: parseConnectionPoint(pointProp?.value),
-              direction: parseConnectionDirection(dirProp?.value),
-              size: sizeProp?.value && sizeProp.value !== 'N/A' ? parseFloat(sizeProp.value) : null,
-              connectedId: connIdProp?.value && connIdProp.value !== 'N/A' ? connIdProp.value : null,
-            });
-          }
+        if (pointProp?.value && pointProp.value !== 'N/A') {
+          connections.push({
+            index: i,
+            point: parseConnectionPoint(pointProp?.value),
+            direction: parseConnectionDirection(dirProp?.value),
+            size: sizeProp?.value && sizeProp.value !== 'N/A' ? parseFloat(sizeProp.value) : null,
+            connectedId: connIdProp?.value && connIdProp.value !== 'N/A' ? connIdProp.value : null,
+          });
+          seenIndices.add(i);
         }
-        break;
       }
     }
+    connections.sort((a, b) => a.index - b.index);
     return connections;
   }
 
   extractDomain(propertySets: any[]): DomainType {
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        const domainProp = pset.properties.find((p: any) => p.name === 'Domain');
-        if (domainProp?.value) {
-          const val = domainProp.value.toLowerCase();
-          if (val === 'pipe' || val.includes('pipe')) return DomainType.Pipe;
-          if (val === 'duct' || val.includes('duct')) return DomainType.Duct;
-          if (val === 'electrical' || val.includes('electrical')) return DomainType.Electrical;
-        }
+      if (!Array.isArray(pset?.properties)) continue;
+      const domainProp = pset.properties.find((p: any) => p.name === 'Domain');
+      if (domainProp?.value) {
+        const val = domainProp.value.toLowerCase();
+        if (val === 'pipe' || val.includes('pipe')) return DomainType.Pipe;
+        if (val === 'duct' || val.includes('duct')) return DomainType.Duct;
+        if (val === 'electrical' || val.includes('electrical')) return DomainType.Electrical;
       }
     }
     return DomainType.None;
@@ -907,8 +907,17 @@ export class ConnectivityIndexService {
 
           let uniqueId = this.extractElementUniqueId(props);
           if (!uniqueId) uniqueId = `${modelId}-entity-${entityId}`;
+
+          // Store under both raw form and brace-stripped form so that connection-ID lookups
+          // succeed regardless of whether Revit GUID braces ({…}) are present or absent.
           this.uniqueIdToEntityId.set(uniqueId, entityId);
+          const uniqueIdNoBraces = uniqueId.replace(/[{}]/g, '');
+          if (uniqueIdNoBraces !== uniqueId) {
+            this.uniqueIdToEntityId.set(uniqueIdNoBraces, entityId);
+          }
+
           if (uniqueId !== `${modelId}-entity-${entityId}`) {
+            // Also store the suffix after the last '-' for partial lookups.
             const _dash = uniqueId.lastIndexOf('-');
             if (_dash >= 0) {
               this.uniqueIdToEntityId.set(uniqueId.slice(_dash + 1), entityId);

@@ -108,12 +108,12 @@ export class DistributionBoardComponent {
           this.dbId = params['dbId'] ?? '';
           console.log('Route params changed:', params);
           console.log('ProjectId:', this.projectId, 'DbId:', this.dbId);
+          this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
           return this.distributionBoardFacade.distributionBoard$;
         }
       ))
       .subscribe((db) => {
         if (!db) {
-          this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
           this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
         }
       });

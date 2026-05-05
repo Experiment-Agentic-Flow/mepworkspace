@@ -1,0 +1,28 @@
+{
+  "name": "work-packages-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/work-packages/data-access/src",
+  "prefix": "lib",
+  "tags": ["type:data-access", "domain:fabui", "scope:fabui-work-packages"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/work-packages/data-access/jest.config.ts",
+        "tsConfig": "libs/fabui/work-packages/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-work-packages-data-access"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/work-packages/data-access/**/*.ts",
+          "libs/fabui/work-packages/data-access/**/*.html"
+        ]
+      }
+    }
+  }
+}
+

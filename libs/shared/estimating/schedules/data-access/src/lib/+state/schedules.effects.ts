@@ -281,7 +281,8 @@ export class SchedulesEffects {
                 id: Guid.create().toString(),
                 drawingId: '',
                 designations: assemblies.filter(assembly => assembly.listId === list.id).map(assembly => ({
-                  id: assembly.key,
+                  id: assembly.id,
+                  key: assembly.key,
                   description: assembly.description,
                 })),
                 name: list.description,

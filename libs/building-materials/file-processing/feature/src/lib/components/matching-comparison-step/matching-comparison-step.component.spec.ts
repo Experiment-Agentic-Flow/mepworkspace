@@ -1,0 +1,578 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, Subject } from 'rxjs';
+import {
+  ComparisonProductStatus,
+  GetComparisonResultsResponse,
+} from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { MatchingComparisonStepComponent } from './matching-comparison-step.component';
+import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
+
+const singleUpdatedResponse: GetComparisonResultsResponse = {
+  fileId: 'test-file-id',
+  summary: { totalProducts: 3, newProducts: 1, updatedProducts: 1, unchangedProducts: 1 },
+  columns: ['fieldA', 'fieldB'],
+  products: {
+    items: [
+      {
+        status: ComparisonProductStatus.New,
+        changesCount: 0,
+        attributes: [
+          { name: 'fieldA', afterValue: 'a1', beforeValue: '', changed: false },
+          { name: 'fieldB', afterValue: 'b1', beforeValue: '', changed: false },
+        ],
+      },
+      {
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        attributes: [
+          { name: 'fieldA', afterValue: 'newA', beforeValue: 'oldA', changed: true },
+          { name: 'fieldB', afterValue: 'b2', beforeValue: 'b2', changed: false },
+        ],
+      },
+      {
+        status: ComparisonProductStatus.Unchanged,
+        changesCount: 0,
+        attributes: [{ name: 'fieldA', afterValue: 'a3', beforeValue: 'a3', changed: false }],
+      },
+    ],
+    totalItems: 3,
+    pageNumber: 1,
+    pageSize: 20,
+    itemCount: 3,
+    totalPages: 1,
+  },
+};
+
+const multipleUpdatedResponse: GetComparisonResultsResponse = {
+  fileId: 'test-file-id',
+  summary: { totalProducts: 3, newProducts: 0, updatedProducts: 3, unchangedProducts: 0 },
+  columns: ['fieldA'],
+  products: {
+    items: [
+      {
+        status: ComparisonProductStatus.Updated,
+        changesCount: 1,
+        attributes: [{ name: 'fieldA', afterValue: 'a', beforeValue: 'b', changed: true }],
+      },
+      {
+        status: ComparisonProductStatus.Updated,
+        changesCount: 2,
+        attributes: [{ name: 'fieldA', afterValue: 'c', beforeValue: 'd', changed: true }],
+      },
+      {
+        status: ComparisonProductStatus.Updated,
+        changesCount: 3,
+        attributes: [{ name: 'fieldA', afterValue: 'e', beforeValue: 'f', changed: true }],
+      },
+    ],
+    totalItems: 3,
+    pageNumber: 1,
+    pageSize: 20,
+    itemCount: 3,
+    totalPages: 1,
+  },
+};
+
+describe('MatchingComparisonStepComponent', () => {
+  let component: MatchingComparisonStepComponent;
+  let fixture: ComponentFixture<MatchingComparisonStepComponent>;
+  let getComparisonResultsSuccessSubject: Subject<{ results: GetComparisonResultsResponse }>;
+  let getComparisonResultsFailureSubject: Subject<{ error: string }>;
+  let mockFacade: Partial<FileProcessingFacade>;
+  let mockRepaintRows: jest.Mock;
+
+  beforeEach(async () => {
+    getComparisonResultsSuccessSubject = new Subject();
+    getComparisonResultsFailureSubject = new Subject();
+
+    mockFacade = {
+      loadComparisonResults: jest.fn(),
+      getComparisonResultsSuccess$: getComparisonResultsSuccessSubject.asObservable(),
+      getComparisonResultsFailure$: getComparisonResultsFailureSubject.asObservable(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [MatchingComparisonStepComponent],
+      providers: [
+        { provide: FileProcessingFacade, useValue: mockFacade },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              paramMap: new BehaviorSubject(convertToParamMap({ fileId: 'test-file-id' })),
+            },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MatchingComparisonStepComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    mockRepaintRows = jest.fn();
+    Object.defineProperty(component, 'dataGrid', {
+      value: () => ({ instance: { repaintRows: mockRepaintRows } }),
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('dataSource.load()', () => {
+    it('should call loadComparisonResults with fileId, page, pageSize and statusFilter', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+
+    it('should compute page number from skip and take', async () => {
+      const loadPromise = component.dataSource.load({ skip: 40, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith('test-file-id', 3, 20, expect.any(String));
+    });
+
+    it('should use default pageSize when skip and take are not provided', async () => {
+      const loadPromise = component.dataSource.load({});
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith('test-file-id', 1, 20, expect.any(String));
+    });
+
+    it('should use empty string for fileId when paramMap has no fileId', async () => {
+      const localSuccessSubject = new Subject<{ results: GetComparisonResultsResponse }>();
+      const localFacade: Partial<FileProcessingFacade> = {
+        loadComparisonResults: jest.fn(),
+        getComparisonResultsSuccess$: localSuccessSubject.asObservable(),
+        getComparisonResultsFailure$: new Subject<{ error: string }>().asObservable(),
+      };
+
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [MatchingComparisonStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: localFacade },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              parent: {
+                paramMap: new BehaviorSubject(convertToParamMap({})),
+              },
+            },
+          },
+        ],
+      }).compileComponents();
+
+      const localFixture = TestBed.createComponent(MatchingComparisonStepComponent);
+      const localComponent = localFixture.componentInstance;
+      localFixture.detectChanges();
+
+      const loadPromise = localComponent.dataSource.load({ skip: 0, take: 20 });
+      localSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(localFacade.loadComparisonResults).toHaveBeenCalledWith('', 1, 20, expect.any(String));
+    });
+
+    it('should set dynamicColumns from response columns', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(component.dynamicColumns()).toEqual([
+        { caption: 'fieldA', dataField: 'fieldA' },
+        { caption: 'fieldB', dataField: 'fieldB' },
+      ]);
+    });
+
+    it('should return data and totalCount on success', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      const result = await loadPromise;
+
+      expect((result as any).totalCount).toBe(3);
+      expect((result as any).data).toHaveLength(3);
+    });
+
+    it('should map row data including spread attribute values', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      const result = await loadPromise;
+
+      const updatedRow = (result as any).data[1];
+      expect(updatedRow.status).toBe(ComparisonProductStatus.Updated);
+      expect(updatedRow.changesCount).toBe(1);
+      expect(updatedRow.changedFields).toEqual(new Set(['fieldA']));
+      expect(updatedRow.fieldA).toBe('newA');
+    });
+
+    it('should handle null items in response (default to empty array)', async () => {
+      const responseWithNullItems: GetComparisonResultsResponse = {
+        ...singleUpdatedResponse,
+        products: {
+          ...singleUpdatedResponse.products,
+          items: null as any,
+          totalItems: 0,
+        },
+      };
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: responseWithNullItems });
+      const result = await loadPromise;
+
+      expect((result as any).data).toEqual([]);
+      expect((result as any).totalCount).toBe(0);
+    });
+
+    it('should reject with error message on failure', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsFailureSubject.next({ error: 'Server error' });
+
+      await expect(loadPromise).rejects.toThrow('Server error');
+    });
+  });
+
+  describe('effect (selectedRowIndex → repaintRows)', () => {
+    it('should not call repaintRows on initial render when selectedRowIndex is null', () => {
+      expect(mockRepaintRows).not.toHaveBeenCalled();
+    });
+
+    it('should call repaintRows with current index when selectedRowIndex changes to non-null', () => {
+      component.selectedRowIndex.set(1);
+      fixture.detectChanges();
+
+      expect(mockRepaintRows).toHaveBeenCalledWith([1]);
+    });
+
+    it('should call repaintRows with both current and previous index on second change', () => {
+      component.selectedRowIndex.set(1);
+      fixture.detectChanges();
+      mockRepaintRows.mockClear();
+
+      component.selectedRowIndex.set(2);
+      fixture.detectChanges();
+
+      expect(mockRepaintRows).toHaveBeenCalledWith([2, 1]);
+    });
+
+    it('should call repaintRows with previous index when selectedRowIndex resets to null', () => {
+      component.selectedRowIndex.set(1);
+      fixture.detectChanges();
+      mockRepaintRows.mockClear();
+
+      component.selectedRowIndex.set(null);
+      fixture.detectChanges();
+
+      expect(mockRepaintRows).toHaveBeenCalledWith([1]);
+    });
+  });
+
+  describe('onRowClick()', () => {
+    it('should return without updating signals when rowType is not data', () => {
+      component.onRowClick({ rowType: 'header', data: null } as RowClickEvent);
+
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.panelOpen()).toBe(false);
+    });
+
+    it('should return without updating signals when row status is not Updated', () => {
+      component.onRowClick({
+        rowType: 'data',
+        rowIndex: 0,
+        data: { status: ComparisonProductStatus.New },
+      } as RowClickEvent);
+
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.panelOpen()).toBe(false);
+    });
+
+    it('should return without updating signals for Unchanged row status', () => {
+      component.onRowClick({
+        rowType: 'data',
+        rowIndex: 2,
+        data: { status: ComparisonProductStatus.Unchanged },
+      } as RowClickEvent);
+
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.panelOpen()).toBe(false);
+    });
+
+    it('should set selectedRowIndex and open panel for Updated data row', () => {
+      component.onRowClick({
+        rowType: 'data',
+        rowIndex: 1,
+        data: { status: ComparisonProductStatus.Updated },
+      } as RowClickEvent);
+
+      expect(component.selectedRowIndex()).toBe(1);
+      expect(component.panelOpen()).toBe(true);
+    });
+  });
+
+  describe('onPanelClose()', () => {
+    it('should close panel and reset selectedRowIndex to null', () => {
+      component.selectedRowIndex.set(1);
+      component.panelOpen.set(true);
+
+      component.onPanelClose();
+
+      expect(component.panelOpen()).toBe(false);
+      expect(component.selectedRowIndex()).toBeNull();
+    });
+  });
+
+  describe('onRowPrepared()', () => {
+    it('should return early for non-data rows', () => {
+      const mockRowElement = { classList: { toggle: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'header',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).not.toHaveBeenCalled();
+    });
+
+    it('should toggle row-selected class on when row index matches selectedRowIndex', () => {
+      component.selectedRowIndex.set(1);
+      const mockRowElement = { classList: { toggle: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 1,
+        rowElement: mockRowElement,
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('row-selected', true);
+    });
+
+    it('should toggle row-selected class off when row index does not match selectedRowIndex', () => {
+      component.selectedRowIndex.set(1);
+      const mockRowElement = { classList: { toggle: jest.fn() } };
+      component.onRowPrepared({
+        rowType: 'data',
+        rowIndex: 0,
+        rowElement: mockRowElement,
+      } as unknown as RowPreparedEvent);
+
+      expect(mockRowElement.classList.toggle).toHaveBeenCalledWith('row-selected', false);
+    });
+  });
+
+  describe('onCellPrepared()', () => {
+    it('should return early for non-data rows', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'header',
+        column: { dataField: 'fieldA' },
+        data: null,
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should return early when column has no dataField', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'data',
+        column: { dataField: undefined },
+        data: { status: ComparisonProductStatus.Updated, changedFields: new Set(['fieldA']) },
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should add cell-changed class for Updated row with a changed non-status field', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'data',
+        column: { dataField: 'fieldA' },
+        data: { status: ComparisonProductStatus.Updated, changedFields: new Set(['fieldA']) },
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).toHaveBeenCalledWith('cell-changed');
+    });
+
+    it('should not add class when dataField is "status"', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'data',
+        column: { dataField: 'status' },
+        data: { status: ComparisonProductStatus.Updated, changedFields: new Set(['fieldA', 'status']) },
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add class when field is not in changedFields', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'data',
+        column: { dataField: 'fieldB' },
+        data: { status: ComparisonProductStatus.Updated, changedFields: new Set(['fieldA']) },
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+
+    it('should not add class for non-Updated row status', () => {
+      const mockCellElement = { classList: { add: jest.fn() } };
+      component.onCellPrepared({
+        rowType: 'data',
+        column: { dataField: 'fieldA' },
+        data: { status: ComparisonProductStatus.New, changedFields: new Set(['fieldA']) },
+        cellElement: mockCellElement,
+      } as unknown as CellPreparedEvent);
+
+      expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('with loaded rows (singleUpdatedResponse)', () => {
+    beforeEach(async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+    });
+
+    describe('changedRowIndexes', () => {
+      it('should return only indexes of Updated rows', () => {
+        expect(component.changedRowIndexes()).toEqual([1]);
+      });
+    });
+
+    describe('selectedRow', () => {
+      it('should return null when selectedRowIndex is null', () => {
+        expect(component.selectedRow()).toBeNull();
+      });
+
+      it('should return the row at selectedRowIndex', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.selectedRow()?.status).toBe(ComparisonProductStatus.Updated);
+      });
+    });
+
+    describe('panelChangeRows', () => {
+      it('should return empty array when selectedRow is null', () => {
+        expect(component.panelChangeRows()).toEqual([]);
+      });
+
+      it('should return only changed attributes for the selected row', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.panelChangeRows()).toEqual([{ column: 'fieldA', before: 'oldA', after: 'newA' }]);
+      });
+    });
+
+    describe('isPrevDisabled', () => {
+      it('should be true when selectedRowIndex is null (position -1)', () => {
+        expect(component.isPrevDisabled()).toBe(true);
+      });
+
+      it('should be true when at the first Changed row (position 0)', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.isPrevDisabled()).toBe(true);
+      });
+    });
+
+    describe('isNextDisabled', () => {
+      it('should be true when selectedRowIndex is null (position -1)', () => {
+        expect(component.isNextDisabled()).toBe(true);
+      });
+
+      it('should be true when at the last Changed row', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.isNextDisabled()).toBe(true);
+      });
+    });
+  });
+
+  describe('with loaded rows (multipleUpdatedResponse)', () => {
+    beforeEach(async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: multipleUpdatedResponse });
+      await loadPromise;
+    });
+
+    describe('changedRowIndexes', () => {
+      it('should return all Updated row indexes', () => {
+        expect(component.changedRowIndexes()).toEqual([0, 1, 2]);
+      });
+    });
+
+    describe('isPrevDisabled', () => {
+      it('should be false when not at the first Changed row', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.isPrevDisabled()).toBe(false);
+      });
+    });
+
+    describe('isNextDisabled', () => {
+      it('should be false when not at the last Changed row', () => {
+        component.selectedRowIndex.set(1);
+
+        expect(component.isNextDisabled()).toBe(false);
+      });
+    });
+
+    describe('onPanelNavigate()', () => {
+      beforeEach(() => {
+        component.selectedRowIndex.set(1);
+      });
+
+      it('should navigate to the previous Changed row', () => {
+        component.onPanelNavigate('prev');
+
+        expect(component.selectedRowIndex()).toBe(0);
+      });
+
+      it('should navigate to the next Changed row', () => {
+        component.onPanelNavigate('next');
+
+        expect(component.selectedRowIndex()).toBe(2);
+      });
+
+      it('should not change selectedRowIndex when navigating prev from the first Changed row', () => {
+        component.selectedRowIndex.set(0);
+
+        component.onPanelNavigate('prev');
+
+        expect(component.selectedRowIndex()).toBe(0);
+      });
+
+      it('should not change selectedRowIndex when navigating next from the last Changed row', () => {
+        component.selectedRowIndex.set(2);
+
+        component.onPanelNavigate('next');
+
+        expect(component.selectedRowIndex()).toBe(2);
+      });
+    });
+  });
+});

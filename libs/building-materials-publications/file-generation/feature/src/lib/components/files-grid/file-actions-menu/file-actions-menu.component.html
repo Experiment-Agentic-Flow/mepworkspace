@@ -5,6 +5,7 @@
   menu-placement="bottom-start"
   button-color="tertiary"
   button-aria-label="File actions menu"
+  [disabled]="actions().length === 0"
 >
   <div slot="button">
     <modus-wc-icon decorative name="more_vertical" size="sm"></modus-wc-icon>
@@ -17,3 +18,13 @@
     }
   </div>
 </modus-wc-dropdown-menu>
+
+<mep-confirmation-modal
+  title="Delete File"
+  message="Are you sure you want to delete a file?"
+  cancelButtonText="Cancel"
+  confirmButtonText="Delete File"
+  [(open)]="isShowConfirmationModal"
+  [stickToElement]="dropdownElement"
+  (confirmed)="confirmDeleteFile($event)"
+></mep-confirmation-modal>

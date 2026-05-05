@@ -207,6 +207,58 @@ describe('FileGeneration Selectors', () => {
       expect(result).toBeNull();
     });
 
+    it('selectIsDownloading() should return true when a download is in progress', () => {
+      const downloadingState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isDownloading: true,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsDownloading(downloadingState);
+
+      expect(result).toBe(true);
+    });
+
+    it('selectIsDownloading() should return false when no download is in progress', () => {
+      const notDownloadingState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isDownloading: false,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsDownloading(notDownloadingState);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectIsFailedToDownloadFile() should return true when download fails', () => {
+      const failedDownloadState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isFailedToDownloadFile: true,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsFailedToDownloadFile(failedDownloadState);
+
+      expect(result).toBe(true);
+    });
+
+    it('selectIsFailedToDownloadFile() should return false when download does not fail', () => {
+      const successfulDownloadState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isFailedToDownloadFile: false,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsFailedToDownloadFile(successfulDownloadState);
+
+      expect(result).toBe(false);
+    });
+
     it('selectExports() should return an empty list when none exist', () => {
       const stateWithoutExports: FileGenerationPartialState = {
         fileGeneration: {
@@ -288,6 +340,32 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectFieldSets(stateWithoutFieldSets);
 
       expect(result).toEqual([]);
+    });
+
+    it('selectDeletedExportFileName() should return the deleted export file name', () => {
+      const stateWithDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithDeletedFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectDeletedExportFileName() should return null when no file was deleted', () => {
+      const stateWithoutDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithoutDeletedFileName);
+
+      expect(result).toBeNull();
     });
   });
 });

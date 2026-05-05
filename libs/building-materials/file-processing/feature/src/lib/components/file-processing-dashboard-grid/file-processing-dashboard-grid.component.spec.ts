@@ -243,6 +243,42 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       expect(component.isOpenDisabled(file)).toBe(false);
     });
+
+    it('returns true when activeStep is Ingestion with InProgress status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Ingestion,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.InProgress }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(true);
+    });
+
+    it('returns false when activeStep is Ingestion with Completed status', () => {
+      const file = makeJob(FileJobStatus.InProgress, {
+        activeStep: FileJobStepName.Ingestion,
+        steps: [{ name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file status is Completed regardless of activeStep or step statuses', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file status is Completed and has no activeStep', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: null,
+        steps: [],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
   });
 
   describe('resolveManufacturerStatus()', () => {

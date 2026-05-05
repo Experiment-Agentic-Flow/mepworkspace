@@ -41,11 +41,21 @@ export class DataTypeUtils {
 
   static getDataTypesFromMask(mask: number): DataType[] {
     const dataTypes: DataType[] = [];
-    if (mask & DataTypeMask.String) dataTypes.push(DataType.String);
-    if (mask & DataTypeMask.Number) dataTypes.push(DataType.Number);
-    if (mask & DataTypeMask.Boolean) dataTypes.push(DataType.Boolean);
-    if (mask & DataTypeMask.Date) dataTypes.push(DataType.Date);
-    if (mask & DataTypeMask.Object) dataTypes.push(DataType.Object);
+    if (mask & DataTypeMask.String) {
+      dataTypes.push(DataType.String);
+    }
+    if (mask & DataTypeMask.Number) {
+      dataTypes.push(DataType.Number);
+    }
+    if (mask & DataTypeMask.Boolean) {
+      dataTypes.push(DataType.Boolean);
+    }
+    if (mask & DataTypeMask.Date) {
+      dataTypes.push(DataType.Date);
+    }
+    if (mask & DataTypeMask.Object) {
+      dataTypes.push(DataType.Object);
+    }
 
     return dataTypes;
   }
@@ -54,11 +64,17 @@ export class DataTypeUtils {
     let mask = 0;
 
     dataTypes.forEach((dt) => {
-      if (dt === DataType.String) mask = mask | DataTypeMask.String;
-      else if (dt === DataType.Number) mask = mask | DataTypeMask.Number;
-      else if (dt === DataType.Boolean) mask = mask | DataTypeMask.Boolean;
-      else if (dt === DataType.Date) mask = mask | DataTypeMask.Date;
-      else if (dt === DataType.Object) mask = mask | DataTypeMask.Object;
+      if (dt === DataType.String) {
+        mask = mask | DataTypeMask.String;
+      } else if (dt === DataType.Number) {
+        mask = mask | DataTypeMask.Number;
+      } else if (dt === DataType.Boolean) {
+        mask = mask | DataTypeMask.Boolean;
+      } else if (dt === DataType.Date) {
+        mask = mask | DataTypeMask.Date;
+      } else if (dt === DataType.Object) {
+        mask = mask | DataTypeMask.Object;
+      }
     });
 
     return mask;
@@ -67,11 +83,17 @@ export class DataTypeUtils {
   static dataTypeMatchesMask(dataType: DataType, dataTypeMask: DataTypeMask): boolean {
     let matches = false;
 
-    if (dataType === DataType.String) matches = (dataTypeMask & DataTypeMask.String) !== 0;
-    else if (dataType === DataType.Number) matches = (dataTypeMask & DataTypeMask.Number) !== 0;
-    else if (dataType === DataType.Boolean) matches = (dataTypeMask & DataTypeMask.Boolean) !== 0;
-    else if (dataType === DataType.Date) matches = (dataTypeMask & DataTypeMask.Date) !== 0;
-    else if (dataType === DataType.Object) matches = (dataTypeMask & DataTypeMask.Object) !== 0;
+    if (dataType === DataType.String) {
+      matches = (dataTypeMask & DataTypeMask.String) !== 0;
+    } else if (dataType === DataType.Number) {
+      matches = (dataTypeMask & DataTypeMask.Number) !== 0;
+    } else if (dataType === DataType.Boolean) {
+      matches = (dataTypeMask & DataTypeMask.Boolean) !== 0;
+    } else if (dataType === DataType.Date) {
+      matches = (dataTypeMask & DataTypeMask.Date) !== 0;
+    } else if (dataType === DataType.Object) {
+      matches = (dataTypeMask & DataTypeMask.Object) !== 0;
+    }
 
     return matches;
   }

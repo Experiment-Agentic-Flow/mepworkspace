@@ -253,12 +253,14 @@ export class AnnotationClipboard {
 
       switch (firstObject.groupType) {
         case MiscFabricGroupType.polygonCircle:
-        case MiscFabricGroupType.polygonWorkspaceCircle: {
+        case MiscFabricGroupType.polygonWorkspaceCircle:
+        case MiscFabricGroupType.avoidanceAreaCircle: {
           temp = [firstObject.polygon];
           break;
         }
         case AnnotationGroupType.arrow:
-        case AnnotationGroupType.dimension: {
+        case AnnotationGroupType.dimension:
+        case AnnotationGroupType.pathway: {
           const entireGroup = Selector.getObjectGroup(firstObject.groupId);
           const clonedObjs = this._cloneObjects(entireGroup);
           temp = clonedObjs;
@@ -291,6 +293,7 @@ export class AnnotationClipboard {
     switch (clonedObjects[0].groupType) {
       case AnnotationGroupType.arrow:
       case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.pathway:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.dimension: {
         this.connection.bindConnectedObjects(clonedObjects);

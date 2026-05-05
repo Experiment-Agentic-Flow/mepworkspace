@@ -12,14 +12,23 @@ import {
   FileJob,
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_NAME_LABEL,
+  FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
 import { FileJobStatusVariantPipe } from '../../pipes/file-job-status-variant.pipe';
+import { FileJobStatusLabelPipe } from '../../pipes/file-job-status-label.pipe';
 
 @Component({
   selector: 'mep-file-processing-dashboard-grid',
-  imports: [DxDataGridModule, DxTooltipModule, FileJobStatusIconPipe, FileJobStatusClassPipe, FileJobStatusVariantPipe],
+  imports: [
+    DxDataGridModule,
+    DxTooltipModule,
+    FileJobStatusIconPipe,
+    FileJobStatusClassPipe,
+    FileJobStatusVariantPipe,
+    FileJobStatusLabelPipe,
+  ],
   templateUrl: './file-processing-dashboard-grid.component.html',
   styleUrls: ['./file-processing-dashboard-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -80,6 +89,10 @@ export class FileProcessingDashboardGridComponent {
   }
 
   isOpenDisabled(file: FileJob): boolean {
+    if (file.status === FileJobStatus.Completed) {
+      return false;
+    }
+
     if (!file.activeStep) {
       return true;
     }
@@ -88,7 +101,8 @@ export class FileProcessingDashboardGridComponent {
     return (
       activeStepStatus === FileJobStepStatus.Processing ||
       activeStepStatus === FileJobStepStatus.NotStarted ||
-      activeStepStatus === FileJobStepStatus.Failed
+      activeStepStatus === FileJobStepStatus.Failed ||
+      (file.activeStep === FileJobStepName.Ingestion && activeStepStatus === FileJobStepStatus.InProgress)
     );
   }
 

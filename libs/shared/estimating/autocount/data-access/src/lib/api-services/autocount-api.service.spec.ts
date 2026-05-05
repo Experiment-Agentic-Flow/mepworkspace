@@ -38,19 +38,6 @@ describe('AutocountApiService', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings', () => {
-    it('should call runAIForSelectedDrawings on AutocountFacade', () => {
-      const api = TestBed.inject(AutocountApiService);
-      const estimateId = 'estimateId';
-      const drawingsUrl = ['drawingsPngPath'];
-      const categories = ['categories1'];
-
-      api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
-
-      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
-    });
-  });
-
   describe('runAIForSelectedDrawingsV2', () => {
     it('should call runAIForSelectedDrawingsV2 on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
@@ -211,6 +198,14 @@ describe('AutocountApiService', () => {
       api.patchAISymbols(aiSymbolsPatch);
 
       expect(autocountFacade.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+    });
+  });
+
+  describe('loadAISymbolCategories', () => {
+    it('should call loadAISymbolCategories on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbolCategories();
+      expect(autocountFacade.loadAISymbolCategories).toHaveBeenCalled();
     });
   });
 });

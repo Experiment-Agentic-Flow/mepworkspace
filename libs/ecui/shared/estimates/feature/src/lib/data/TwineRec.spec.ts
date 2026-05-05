@@ -1,55 +1,61 @@
-import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { Estimate } from './Estimate';
 import { EstimateDataSource } from './EstimateDataSource';
-import { EstimatingEntity, EstimatingGroupEntity, TwineRec } from './TwineRec';
+import { EstimatingEntity, EstimatingGroupEntity } from './TwineRec';
 
 describe('TwineRec', () => {
-  let subject: EstimatingGroupEntity;
-
-  it('should create', () => {
-    subject = new EstimatingGroupEntity('est-id', 'type-id', 'id');
-    expect(subject).toBeDefined();
-    expect(subject.typeDisplayName).toBeDefined();
-    expect(subject.fieldChangeAllowed(undefined, ChangeMethod.CellEdit)).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      const subject = new EstimatingGroupEntity('est-id', 'type-id', 'id');
+      expect(subject).toBeDefined();
+      expect(subject.typeDisplayName).toBeDefined();
+      expect(subject.fieldChangeAllowed(undefined, ChangeMethod.CellEdit)).toBeTruthy();
+    });
   });
 
-  it('copy Field value', () => {
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
+  describe('copyFieldValue', () => {
+    it('should copy field value when the source record has the field', () => {
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
+      const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-    subject.isUnassignedField('name');
-    subject.fieldChangeRequiresRecalc('name');
-    subject.fieldChangeRequiresRetotal('name');
+      subject.isUnassignedField('name');
+      subject.fieldChangeRequiresRecalc('name');
+      subject.fieldChangeRequiresRetotal('name');
 
-    expect(subject.orderFieldName).toBeUndefined();
-    expect(subject.hasChildItems).toBeFalsy();
-    const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
+      expect(subject.orderFieldName).toBeUndefined();
+      expect(subject.hasChildItems).toBeFalsy();
+      const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-    subject.copyFieldValue(undefined, 'code');
-    expect(subject.copyFieldValue(entity, 'estimateId').estimateId).toEqual('@test');
+      subject.copyFieldValue(undefined, 'code');
+      expect(subject.copyFieldValue(entity, 'estimateId').estimateId).toEqual('@test');
+    });
   });
 
-  it('user Changed Field', () => {
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
+  describe('userChangedField', () => {
+    it('should return false for unchanged, invalid, and undefined values', () => {
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-    expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalsy();
+      const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
+      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalsy();
 
-    subject.userChangedField('name', false);
+      subject.userChangedField('name', false);
 
-    expect(subject.userChangedField('estimateId', '1')).toBeTruthy();
+      expect(subject.userChangedField('estimateId', '1')).toBeTruthy();
 
-    expect(subject.userChangedField('estimateId', undefined)).toBeFalsy();
+      expect(subject.userChangedField('estimateId', undefined)).toBeFalsy();
+    });
   });
 
-  it('EstimatingEntity', () => {
-    const estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate);
+  describe('isPending', () => {
+    it('should return false when the id is not pending', () => {
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    const entity = new EstimatingEntity(estimate, 'type-id', 'id');
-    expect(entity.isPending).toBeFalsy();
+      const entity = new EstimatingEntity(estimate, 'type-id', 'id');
+      expect(entity.isPending).toBeFalsy();
+    });
   });
 });

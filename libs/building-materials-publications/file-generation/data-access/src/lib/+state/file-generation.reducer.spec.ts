@@ -117,6 +117,10 @@ describe('FileGeneration Reducer', () => {
         formats,
         fieldSets,
         createdExportId: 'export-123',
+        isDownloading: false,
+        isFailedToDownloadFile: false,
+        selectedFileName: null,
+        deletedExportFileName: null,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -142,6 +146,10 @@ describe('FileGeneration Reducer', () => {
         formats,
         fieldSets,
         createdExportId: 'export-123',
+        isDownloading: true,
+        isFailedToDownloadFile: true,
+        selectedFileName: 'old-file.pdf',
+        deletedExportFileName: 'ED_Export_File.pdf',
       };
       const action = FileGenerationActions.resetState();
 
@@ -152,6 +160,9 @@ describe('FileGeneration Reducer', () => {
       expect(result.ids.length).toBe(0);
       expect(result.selectedId).toBeUndefined();
       expect(result.error).toBeUndefined();
+      expect(result.isDownloading).toBe(false);
+      expect(result.isFailedToDownloadFile).toBe(false);
+      expect(result.selectedFileName).toBeNull();
     });
 
     it('loadPublicationTypesSuccess should set publication types', () => {
@@ -231,6 +242,94 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.createdExportId).toBeNull();
       expect(result.error).toBe('Unable to create export');
+    });
+
+    it('deleteExport should clear deletedExportFileName and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        deletedExportFileName: 'old-file.pdf',
+        error: 'previous error',
+      };
+      const action = FileGenerationActions.deleteExport({ exportId: 'export-1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.error).toBeNull();
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName and remove export from list', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: '1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBe('ED_Export_File.pdf');
+      expect(result.exports).toEqual([{ id: '2', publicationType: 'ES', fileName: 'ES_Export_File.pdf' }]);
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName to null when export is not found', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: 'nonexistent' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.exports).toEqual(exports);
+    });
+
+    it('deleteExportFailure should set error', () => {
+      const action = FileGenerationActions.deleteExportFailure({ error: 'Unable to delete export' });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.error).toBe('Unable to delete export');
+    });
+
+    it('downloadFile should set downloading state and selected file name', () => {
+      const action = FileGenerationActions.downloadFile({ exportId: '1', fileName: 'ED_Export_File.pdf' });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.isDownloading).toBe(true);
+      expect(result.selectedFileName).toBe('ED_Export_File.pdf');
+      expect(result.isFailedToDownloadFile).toBe(false);
+    });
+
+    it('downloadFileSuccess should reset downloading flags and keep selected file name', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        isDownloading: true,
+        isFailedToDownloadFile: true,
+        selectedFileName: 'ED_Export_File.pdf',
+      };
+      const action = FileGenerationActions.downloadFileSuccess();
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.isDownloading).toBe(false);
+      expect(result.isFailedToDownloadFile).toBe(false);
+      expect(result.selectedFileName).toBe('ED_Export_File.pdf');
+    });
+
+    it('downloadFileFailure should stop downloading, set failure flag and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        isDownloading: true,
+      };
+      const action = FileGenerationActions.downloadFileFailure({ error: 'Unable to download file' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.isDownloading).toBe(false);
+      expect(result.isFailedToDownloadFile).toBe(true);
+      expect(result.error).toBe('Unable to download file');
     });
 
     it('loadPublicationTypesFailure should clear publication types and set error', () => {

@@ -38,6 +38,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { webStorageConfig } from './module-configs/web-storage.config';
 
 import { FabuiDataAccessModule } from '@hcworkspace/fabui/shared/data-access';
 import {
@@ -51,6 +52,7 @@ import { projectsConfig } from './module-configs/projects.config';
 
 import { FabuiProjectsDataAccessModule, ProjectsDataAccessConfig } from '@hcworkspace/fabui/projects/data-access';
 import { FabuiApiMessagesDataAccessModule } from '@hcworkspace/fabui/shared/api-messages/data-access';
+import { provideWebStorage } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import {
   FabuiPickListDataAccessModule,
   PickListDataAccessConfig,
@@ -70,6 +72,9 @@ import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { API_SERVICE_BASE_URI } from './tokens';
+import {
+  WorkPackagesDataAccessConfig,
+} from '@hcworkspace/fabui/work-packages/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -157,6 +162,12 @@ import { API_SERVICE_BASE_URI } from './tokens';
       useFactory: (corsaApiUrl: string): Viewer3DDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
     },
+    {
+      provide: WorkPackagesDataAccessConfig,
+      useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
+      deps: [API_SERVICE_BASE_URI],
+    },
+    provideWebStorage(webStorageConfig),
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   bootstrap: [AppComponent],

@@ -14,8 +14,6 @@ export class SettingsFacade {
 
   readonly createWorkshopSuccess$: Observable<{ workshop: Workshop }>;
   readonly createWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
-  readonly updateWorkshopSuccess$: Observable<{ workshop: Workshop }>;
-  readonly updateWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
   readonly patchWorkshopNameSuccess$: Observable<{ workshop: Workshop }>;
   readonly patchWorkshopNameFailure$: Observable<{ error: unknown; isConflict: boolean }>;
   readonly deleteWorkshopSuccess$: Observable<{ id: string }>;
@@ -31,8 +29,6 @@ export class SettingsFacade {
 
     this.createWorkshopSuccess$ = this.actions$.pipe(ofType(SettingsActions.createWorkshopSuccess));
     this.createWorkshopFailure$ = this.actions$.pipe(ofType(SettingsActions.createWorkshopFailure));
-    this.updateWorkshopSuccess$ = this.actions$.pipe(ofType(SettingsActions.updateWorkshopSuccess));
-    this.updateWorkshopFailure$ = this.actions$.pipe(ofType(SettingsActions.updateWorkshopFailure));
     this.patchWorkshopNameSuccess$ = this.actions$.pipe(ofType(SettingsActions.patchWorkshopNameSuccess));
     this.patchWorkshopNameFailure$ = this.actions$.pipe(ofType(SettingsActions.patchWorkshopNameFailure));
     this.deleteWorkshopSuccess$ = this.actions$.pipe(ofType(SettingsActions.deleteWorkshopSuccess));
@@ -47,11 +43,6 @@ export class SettingsFacade {
   createWorkshop(workshop: { name: string }, apiMessagesContext?: string): void {
     const payload = apiMessagesContext ? { workshop, apiMessagesContext } : { workshop };
     this.store.dispatch(SettingsActions.createWorkshop(payload));
-  }
-
-  updateWorkshop(id: string, workshop: { name: string }, apiMessagesContext?: string): void {
-    const payload = apiMessagesContext ? { id, workshop, apiMessagesContext } : { id, workshop };
-    this.store.dispatch(SettingsActions.updateWorkshop(payload));
   }
 
   patchWorkshopName(id: string, name: string, apiMessagesContext?: string): void {

@@ -32,6 +32,7 @@ export type FabItemType =
   | 'assembly' // Assembly assembly
   | 'uwp' // Unassigned Work Package (transient)
   | 'wp' // Work Package
+  | 'group' // Named grouping of assemblies + loose parts under a work package
   | 'loose' // Loose Components container
   | 'lc'; // Loose Component item
 
@@ -175,6 +176,8 @@ export interface IFabItem {
 
   // Work package association
   workPackageId?: string;
+  /** When set, this assembly or loose-component row belongs to a WP group (see fabItemType "group"). */
+  workPackageGroupId?: string;
   startDate?: Date; // Fabrication start date (work packages)
   deliveryDate?: Date; // End / need-by date (work packages)
   createdBy?: string;
@@ -278,6 +281,23 @@ export interface WorkPackageUpdateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+}
+
+/**
+ * Create a named group under a work package (viewer / fabrication state).
+ * Assemblies must already belong to the work package; loose element IDs must exist on the WP's ungrouped loose list.
+ */
+export interface WorkPackageGroupCreateRequest {
+  workPackageId: string;
+  name: string;
+  assemblyIds: string[];
+  elementIds: string[];
+}
+
+export interface WorkPackageGroupUpdateRequest {
+  workPackageId: string;
+  groupId: string;
+  name: string;
 }
 
 // ============================================

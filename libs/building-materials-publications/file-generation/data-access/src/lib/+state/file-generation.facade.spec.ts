@@ -211,6 +211,25 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.createExport({ exportData }));
     });
 
+    it('should dispatch downloadFile action when downloadFile() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+      const fileName = 'ED_Export_File.pdf';
+
+      facade.downloadFile(exportId, fileName);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.downloadFile({ exportId, fileName }));
+    });
+
+    it('should dispatch deleteExport action when deleteExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+
+      facade.deleteExport(exportId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.deleteExport({ exportId }));
+    });
+
     it('should handle loadFileGenerationFailure action', async () => {
       store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
 
@@ -364,6 +383,31 @@ describe('FileGenerationFacade', () => {
 
       result = await firstValueFrom(facade.fieldSets$);
       expect(result).toEqual([]);
+    });
+
+    it('isDownloading$ should return true or false based on download state', async () => {
+      let result = await firstValueFrom(facade.isDownloading$);
+      expect(result).toBe(false);
+
+      store.dispatch(FileGenerationActions.downloadFile({ exportId: 'export-1', fileName: 'file.pdf' }));
+
+      result = await firstValueFrom(facade.isDownloading$);
+      expect(result).toBe(true);
+
+      store.dispatch(FileGenerationActions.downloadFileSuccess());
+
+      result = await firstValueFrom(facade.isDownloading$);
+      expect(result).toBe(false);
+    });
+
+    it('isFailedToDownloadFile$ should return true after download failure', async () => {
+      let result = await firstValueFrom(facade.isFailedToDownloadFile$);
+      expect(result).toBe(false);
+
+      store.dispatch(FileGenerationActions.downloadFileFailure({ error: 'Unable to download file' }));
+
+      result = await firstValueFrom(facade.isFailedToDownloadFile$);
+      expect(result).toBe(true);
     });
   });
 });

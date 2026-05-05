@@ -52,27 +52,33 @@
 			box-sizing: border-box;
 			width: 100%;
 			pointer-events: auto;
+      overflow: hidden;
+      min-width: 0;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-datagrid-action {
-			padding-right: 40px;
+			padding-right: 8px;
 		}
 
 		.dx-header-row .dx-datagrid-text-content {
-			display: flex;
-			align-items: center;
-			height: 100%;
-			margin: 0;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: normal; // Allow header text to wrap to multiple lines if necessary
-		}
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal; // Allow header text to wrap to multiple lines if necessary
+      min-width: 0;
+      flex: 1;
+      padding-right: 20px;
+    }
 
 		.dx-header-row .dx-column-indicators {
 			display: inline-flex;
 			align-items: center;
 			margin: 0;
 			padding: 0;
+      flex-shrink: 0;
 		}
 
 		.dx-header-row > td:not(.dx-command-select):not(.dx-datagrid-group-space) .dx-column-indicators {
@@ -273,6 +279,10 @@
       -webkit-box-orient: vertical; // required for -webkit-line-clamp to work
       -webkit-line-clamp: 2; // 2-line limit + ellipsis
       max-height: 2.4em; // 2 lines at 1.2em line-height
+    }
+
+    .dx-datagrid-content .dx-data-row > td.readonly-column {
+      color: #9EA2A9;
     }
 	}
 }

@@ -26,7 +26,7 @@ describe('ChooseBoxComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         StoreModule.forRoot({}),
@@ -72,107 +72,122 @@ describe('ChooseBoxComponent', () => {
     closed = true;
   }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should initialize', () => {
-    initialize();
-    // fixture.detectChanges();
+  describe('initialize', () => {
+    it('should initialize', () => {
+      initialize();
+      // fixture.detectChanges();
 
-    expect(component.comboboxes).toBeTruthy();
-    expect(component.comboboxes.length).toBe(0);
+      expect(component.comboboxes).toBeTruthy();
+      expect(component.comboboxes.length).toBe(0);
+    });
   });
 
-  it('should select', () => {
-    initialize();
-    component.choiceSelected(0, 'a');
-    // fixture.detectChanges();
+  describe('choiceSelected', () => {
+    it('should select', () => {
+      initialize();
+      component.choiceSelected(0, 'a');
+      // fixture.detectChanges();
 
-    expect(component.selections.length).toBe(1);
-    expect(component.selections[0]).toBe(0);
+      expect(component.selections.length).toBe(1);
+      expect(component.selections[0]).toBe(0);
 
-    component.selections = undefined;
-    component.chooseBoxSelection = selectionCallback;
+      component.selections = undefined;
+      component.chooseBoxSelection = selectionCallback;
 
-    component.choiceSelected(0, 'b');
-    // fixture.detectChanges();
-    expect(component.selections[0]).toBe(1);
+      component.choiceSelected(0, 'b');
+      // fixture.detectChanges();
+      expect(component.selections[0]).toBe(1);
 
-    component.choiceSelected(0, 'z');
-    // fixture.detectChanges();
-    expect(component.selections[0]).toBe(undefined);
+      component.choiceSelected(0, 'z');
+      // fixture.detectChanges();
+      expect(component.selections[0]).toBe(undefined);
+    });
   });
 
-  // TODO:
-  xit('should filter', () => {
-    initialize();
-    // fixture.detectChanges();
+  describe('editTextChanged', () => {
+    // TODO:
+    xit('should filter', () => {
+      initialize();
+      // fixture.detectChanges();
 
-    //const list = document.getElementById("combo0List");
-    component.editTextChanged(0, 'b');
-    // fixture.detectChanges();
-    expect(component.lists[0].length).toBe(1);
-    //expect(list.classList.contains('show')).toBeFalsy();
+      //const list = document.getElementById("combo0List");
+      component.editTextChanged(0, 'b');
+      // fixture.detectChanges();
+      expect(component.lists[0].length).toBe(1);
+      //expect(list.classList.contains('show')).toBeFalsy();
 
-    component.editTextChanged(0, '');
-    fixture.detectChanges();
-    expect(component.lists[0].length).toBe(3);
-    //expect(list.classList.contains('show')).toBeFalsy();
+      component.editTextChanged(0, '');
+      fixture.detectChanges();
+      expect(component.lists[0].length).toBe(3);
+      //expect(list.classList.contains('show')).toBeFalsy();
+    });
   });
 
-  it('should cancel on escape key', () => {
-    initialize();
-    // fixture.detectChanges();
-    expect(component.lists[0].length).toBe(3);
+  describe('dialogKeyUp', () => {
+    it('should cancel on escape key', () => {
+      initialize();
+      // fixture.detectChanges();
+      expect(component.lists[0].length).toBe(3);
 
-    closed = false;
-    accepted = false;
-    const sub = component.close.subscribe(onClose);
+      closed = false;
+      accepted = false;
+      const sub = component.close.subscribe(onClose);
 
-    const event = new KeyboardEvent('keyup', { key: 'Escape' });
-    component.dialogKeyUp(event);
-    // fixture.detectChanges();
+      const event = new KeyboardEvent('keyup', { key: 'Escape' });
+      component.dialogKeyUp(event);
+      // fixture.detectChanges();
 
-    expect(accepted).toBeFalsy();
-    expect(closed).toBeTruthy();
+      expect(accepted).toBeFalsy();
+      expect(closed).toBeTruthy();
 
-    sub.unsubscribe();
+      sub.unsubscribe();
+    });
   });
 
-  it('should onOk', () => {
-    component.onOk(); // else path
+  describe('onOk', () => {
+    it('should onOk', () => {
+      component.onOk(); // else path
 
-    initialize();
-    // fixture.detectChanges();
-    expect(component.lists[0].length).toBe(3);
+      initialize();
+      // fixture.detectChanges();
+      expect(component.lists[0].length).toBe(3);
 
-    component.chooseBoxAccept = acceptCallback;
-    accepted = false;
-    closed = false;
-    const sub = component.close.subscribe(onClose);
+      component.chooseBoxAccept = acceptCallback;
+      accepted = false;
+      closed = false;
+      const sub = component.close.subscribe(onClose);
 
-    component.onOk();
+      component.onOk();
 
-    expect(accepted).toBeTruthy();
-    expect(closed).toBeTruthy();
+      expect(accepted).toBeTruthy();
+      expect(closed).toBeTruthy();
 
-    sub.unsubscribe();
+      sub.unsubscribe();
+    });
   });
 
-  it('should init', () => {
-    let chooseBoxData = new ChooseBoxData();
-    chooseBoxData.listNames = [];
-    chooseBoxData.placeholders = [];
-    chooseBoxData.lists = [];
-    chooseBoxData.data = [];
-    chooseBoxData.selections = [];
-    let chooseBoxSelection = {} as ChooseBoxSelection;
-    let chooseBoxAccept = {} as ChooseBoxAccept;
+  describe('init', () => {
+    it('should init', () => {
+      let chooseBoxData = new ChooseBoxData();
+      chooseBoxData.listNames = [];
+      chooseBoxData.placeholders = [];
+      chooseBoxData.lists = [];
+      chooseBoxData.data = [];
+      chooseBoxData.selections = [];
+      let chooseBoxSelection = {} as ChooseBoxSelection;
+      let chooseBoxAccept = {} as ChooseBoxAccept;
 
-    component.init({chooseBoxData: chooseBoxData, chooseBoxSelection: chooseBoxSelection, chooseBoxAccept: chooseBoxAccept})
+      component.init({chooseBoxData: chooseBoxData, chooseBoxSelection: chooseBoxSelection, chooseBoxAccept: chooseBoxAccept})
 
-    expect(component.chooseBoxAccept).toBe(chooseBoxAccept);
-    expect(component.chooseBoxSelection).toBe(chooseBoxSelection);
+      expect(component.chooseBoxAccept).toBe(chooseBoxAccept);
+      expect(component.chooseBoxSelection).toBe(chooseBoxSelection);
+    });
   });
+
 });

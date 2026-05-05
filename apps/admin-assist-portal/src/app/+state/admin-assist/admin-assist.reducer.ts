@@ -3,6 +3,8 @@ import { CompanyDetail } from "../../models/admin-assist-service/responses/compa
 import { CompanySearchResults } from "../../models/admin-assist-service/responses/company-search-results.model";
 import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
 import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
+import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
+import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
 import * as AdminAssistActions from "./admin-assist.actions";
 
 export interface AdminAssistState {
@@ -10,13 +12,17 @@ export interface AdminAssistState {
   distributorSummary: DistributorSummary | null;
   companySearchRequest: SearchDistributorBranches | null;
   companySearchResults: CompanySearchResults<CompanySummary> | null;
+  reportResults: ReportResults | null;
+  integratedDistributorsFilters: IntegratedDistributorsFilters | null;
 }
 
 export const adminAssistInitialState: AdminAssistState = {
   companyDetail: null,
   distributorSummary: null,
   companySearchRequest: null,
-  companySearchResults: null
+  companySearchResults: null,
+  reportResults: null,
+  integratedDistributorsFilters: null
 };
 
 export function adminAssistReducer(
@@ -54,6 +60,25 @@ export function adminAssistReducer(
         distributorSummary: null
       };
 
+    case AdminAssistActions.AdminAssistActionTypes.ExtractReportSuccess:
+      return {
+        ...state,
+        reportResults: action.reportResults,
+      };
+
+    case AdminAssistActions.AdminAssistActionTypes.ExtractReport:
+    case AdminAssistActions.AdminAssistActionTypes.ExtractReportFailure:
+      return {
+        ...state,
+        reportResults: null,
+      };
+
+    case AdminAssistActions.AdminAssistActionTypes.FilterIntegratedDistributors:
+      return {
+        ...state,
+        integratedDistributorsFilters: action.integratedDistributorsFilters,
+      };
+
     case AdminAssistActions.AdminAssistActionTypes.LoadCompanyDetailSuccess:
       return {
         ...state,
@@ -85,7 +110,7 @@ export function adminAssistReducer(
         ...state,
         companySearchResults: null
       };
-      
+
     default:
       return state;
   }

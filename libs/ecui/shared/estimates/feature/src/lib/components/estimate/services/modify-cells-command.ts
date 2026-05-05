@@ -18,8 +18,8 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
-EstimateItem,
-EstimateItemParentFooter,
+  EstimateItem,
+  EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
@@ -29,7 +29,7 @@ import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostItem } from '../../../data/CostItem';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
-export class ModifyCellsCommand  {
+export class ModifyCellsCommand {
   // remember the settings during the session
   defaultOperationForNumbers = ModifyCellsOperation.Replace;
   defaultOperationForStrings = ModifyCellsOperation.Replace;
@@ -52,8 +52,8 @@ export class ModifyCellsCommand  {
     public unitRepository: UnitRepository,
     public translation: TranslocoService,
     modalAdapters: ModalAdapter[]) {
-      this.modifyCellsModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.ModifyCells);
-      this.errorMessageModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);      
+    this.modifyCellsModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.ModifyCells);
+    this.errorMessageModalAdapter = modalAdapters.find((ma) => ma.id === ModalAdapterIds.SimpleModal);
   }
 
   public queryCommand(state: CommandState, arg?: any): boolean {
@@ -64,11 +64,11 @@ export class ModifyCellsCommand  {
     let canModify = isEstimateItems;
 
     // We always allow modify if as long as we don't have row selection.
-    // If the user has selected an inappropriate set of cells, the Modify dialog 
+    // If the user has selected an inappropriate set of cells, the Modify dialog
     // will inform them.
     if (selection.isRowSelection) {
       canModify = false;
-    } 
+    }
 
     if (state) {
       state.isDisabled = !canModify;
@@ -85,14 +85,14 @@ export class ModifyCellsCommand  {
 
     const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
-    const fieldInfos = estimate.getFieldInfosByTypeId(EstimateItem.typeId);  
+    const fieldInfos = estimate.getFieldInfosByTypeId(EstimateItem.typeId);
 
     this.modifyCellsState = new ModifyCellsState();
     this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
 
     this.unitRepository.getUnits().subscribe((units) => {
       this.loadModifyCellsState(this.modifyCellsState, fieldInfos, units);
-    
+
       if (this.notAllowed) {
         this.showCantModifyModal();
       } else {
@@ -112,7 +112,7 @@ export class ModifyCellsCommand  {
     } else if (this.modifyCellsState.dataType === DataType.Number) {
       this.modifyCellsState.operation = this.defaultOperationForNumbers;
     }
-    
+
     this.modifyCellsModalAdapter.confirmClicked = (result: ModifyCellsConfirmResult) => {
       if (this.modifyCellsState.dataType === DataType.String) {
         this.defaultOperationForStrings = result.operation;
@@ -141,10 +141,10 @@ export class ModifyCellsCommand  {
     data.modalClass = 'modal-lg';
     data.width = '560px';
 
-    const messageArgs = { 
-      rowNumber: this.notAllowedRowNumber, 
-      fieldName: this.notAllowedFieldName, 
-      rowNumber2: this.notAllowedRowNumber2, 
+    const messageArgs = {
+      rowNumber: this.notAllowedRowNumber,
+      fieldName: this.notAllowedFieldName,
+      rowNumber2: this.notAllowedRowNumber2,
       fieldName2: this.notAllowedFieldName2
     };
 
@@ -160,13 +160,14 @@ export class ModifyCellsCommand  {
   getSortedCellCoordinates(): { rowIndex: number, colIndex: number }[] {
     const cellCoordinates = this.viewState.getSelectedCellIndexes();
 
-    cellCoordinates.sort((cell1, cell2) => { 
+    cellCoordinates.sort((cell1, cell2) => {
       let cmp = cell1.rowIndex - cell2.rowIndex;
-      if (cmp === 0)
+      if (cmp === 0) {
         cmp = cell1.colIndex - cell2.colIndex;
+      }
 
       return cmp;
-    });    
+    });
 
     return cellCoordinates;
   }
@@ -194,7 +195,7 @@ export class ModifyCellsCommand  {
 
     this.notAllowedError = ModifyCellsNotAllowedError.None;
 
-    modifyCellsState.selectedCells = [];      
+    modifyCellsState.selectedCells = [];
 
     // analyse the cells to make sure we will be able to operate on them
     for (let cellCoordinate of cellCoordinates) {
@@ -215,18 +216,18 @@ export class ModifyCellsCommand  {
 
       // some fields we know are trouble
       if (row.dataItem instanceof EstimateItem) {
-        if (EstimateItem.isWbsItemFieldName(columnInfo.fieldName) || 
+        if (EstimateItem.isWbsItemFieldName(columnInfo.fieldName) ||
             columnInfo.fieldName === EstimateItem.nameof("formulaName")) {
           this.notAllowedError = ModifyCellsNotAllowedError.DisallowedCell;
           break;
         }
-      }  
+      }
 
       // cannot mix text and number
       if (previousDataType !== undefined && previousDataType !== columnInfo.dataType) {
         this.notAllowedError = previousDataType === DataType.Number ? ModifyCellsNotAllowedError.MixedDataTypes1 : ModifyCellsNotAllowedError.MixedDataTypes2;
         this.notAllowedRowNumber2 = previousRowIndex + 1;
-        this.notAllowedFieldName2 = previousFieldName;                        
+        this.notAllowedFieldName2 = previousFieldName;
         // no need to inspect further!
         break;
       }
@@ -255,7 +256,7 @@ export class ModifyCellsCommand  {
       dataType = columnInfo.dataType;
       previousRowIndex = cellCoordinate.rowIndex;
       previousDataType = columnInfo.dataType;
-      previousFieldName = columnInfo.fieldDisplayName;          
+      previousFieldName = columnInfo.fieldDisplayName;
       previousFieldIsUnit = isUnit;
 
       // columns can optionally be locked in a view to prevent edits, even if the field is normally editable
@@ -278,15 +279,16 @@ export class ModifyCellsCommand  {
       // OK, we have a cell that the user can modify
       const cellData = new ModifyCellsCellData(cellCoordinate.rowIndex, cellCoordinate.colIndex, fieldInfo);
       if (fieldInfo.dataType === DataType.String) {
-        if (modifyCellsState.maxLengthInputText < cellData.maxLength)
+        if (modifyCellsState.maxLengthInputText < cellData.maxLength) {
           modifyCellsState.maxLengthInputText = cellData.maxLength;
+        }
       }
 
       cellData.value = this.viewState.getFieldValue(row.dataItem as object, cellData.fieldName);
 
       modifyCellsState.selectedCells.push(cellData);
     }
-    
+
     if (modifyCellsState.selectedCells.length == 0) {
       this.notAllowedError = ModifyCellsNotAllowedError.NoModifiableCells;
     }
@@ -304,7 +306,7 @@ export class ModifyCellsCommand  {
         unitSearchProvider.setItems(units);
         modifyCellsState.searchProvider = unitSearchProvider;
       }
-  
+
       modifyCellsState.dataType = dataType;
       if (modifyingUnits) {
         modifyCellsState.operations = [ModifyCellsOperation.Replace];
@@ -319,20 +321,20 @@ export class ModifyCellsCommand  {
   processModifyOperation(selectedCells: ModifyCellsCellData[], dataType: DataType, operation: ModifyCellsOperation, operationValue: string | number, skipEmptyCells: boolean) {
     const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
 
-    try {      
-      vrm.batchChangeBegin(ChangeType.Update,  ChangeMethod.CellModify);          
+    try {
+      vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.CellModify);
 
       if (dataType === DataType.String) {
         if (typeof operationValue !== "string") {
           operationValue = "";
         }
-    
+
         this.applyModifyStringOperation(selectedCells, operation, operationValue, skipEmptyCells);
       } else if (dataType === DataType.Number) {
         if (typeof operationValue !== "number") {
           operationValue = 0;
         }
-    
+
         this.applyModifyNumberOperation(selectedCells, operation, operationValue, skipEmptyCells);
       }
     } finally {
@@ -344,8 +346,9 @@ export class ModifyCellsCommand  {
     for (const cell of selectedCells) {
       const oldValue = typeof cell.value === "number" ? cell.value : 0;
 
-      if (skipEmptyCells && !oldValue)
+      if (skipEmptyCells && !oldValue) {
         continue;
+      }
 
       const newValue = ModifyCellsUtils.getModifiedNumberValue(operation, operationValue, oldValue);
 
@@ -362,8 +365,9 @@ export class ModifyCellsCommand  {
     for (const cell of selectedCells) {
       const oldValue = typeof cell.value === "string" ? cell.value : "";
 
-      if (skipEmptyCells && !oldValue)
+      if (skipEmptyCells && !oldValue) {
         continue;
+      }
 
       const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);
 
