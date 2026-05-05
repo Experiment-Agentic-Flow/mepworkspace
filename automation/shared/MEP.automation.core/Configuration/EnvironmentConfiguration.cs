@@ -28,5 +28,6 @@ namespace MEP.automation.core.Configuration
     public string BaseUrl { get; set; }
     public List<Login> Logins { get; set; }
     public string UserAccountType { get; set; }
+    public string LCStudioUrl { get; set; }
   }
 }

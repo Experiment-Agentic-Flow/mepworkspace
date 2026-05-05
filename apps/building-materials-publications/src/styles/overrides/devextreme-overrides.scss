@@ -244,6 +244,10 @@
       0px 1px 3px 0px rgba(0, 0, 0, 0.1);
   }
 
+  .dx-popup-normal {
+    padding-bottom: 0;
+  }
+
   &.dx-header-filter-menu {
     .dx-overlay-content {
       .dx-popup-content {
@@ -288,6 +292,10 @@
                   }
                 }
               }
+            }
+
+            &:last-child {
+              padding-bottom: 16px;
             }
           }
         }
@@ -341,24 +349,28 @@
     border-top: 1px solid $col_neutral_gray_0;
     padding: 16px;
 
-    .dx-toolbar-button {
-      .dx-button {
-        font-family: $primary-font;
-        font-size: $font-size-16;
-        font-weight: $font-weight-semi_bold;
-        border: none;
-        height: 40px;
-        border-radius: 8px;
-      }
+    .dx-toolbar-items-container {
+      height: 40px;
 
-      .dx-button[aria-label='OK'] {
-        background-color: $col_blue;
-        color: $col_neutral_white;
-        min-width: 55px;
-      }
+      .dx-toolbar-button {
+        .dx-button {
+          font-family: $primary-font;
+          font-size: $font-size-16;
+          font-weight: $font-weight-semi_bold;
+          border: none;
+          height: 40px;
+          border-radius: 8px;
+        }
 
-      .dx-button[aria-label='Cancel'] {
-        min-width: 84px;
+        .dx-button[aria-label='OK'] {
+          background-color: $col_blue;
+          color: $col_neutral_white;
+          min-width: 55px;
+        }
+
+        .dx-button[aria-label='Cancel'] {
+          min-width: 84px;
+        }
       }
     }
   }

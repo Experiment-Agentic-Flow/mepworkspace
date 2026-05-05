@@ -25,6 +25,6 @@ export class ActiveProjectsSectionComponent {
   }
 
   navigateToProject(project: DashboardProject): void {
-    this.router.navigate(['/projects', project.slug]);
+    this.router.navigate(['/projects', project.id]);
   }
 }

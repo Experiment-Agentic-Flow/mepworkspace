@@ -946,6 +946,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  onPreviousDrawingRestored(){
+    this.drawingsFacade.refreshDrawings(this.selectedEstimateId);
+  }
+
   onCloseFailuresDialog() {
     this.failuresDialogVisible = false;
   }
