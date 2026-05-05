@@ -94,6 +94,7 @@ describe('CableTemperatureUi', () => {
   afterEach(() => {
     jest.clearAllMocks();
     inputEnabledSignal.set(true);
+    opts.temperature!.available = true;
   });
 
   it('should create', () => {

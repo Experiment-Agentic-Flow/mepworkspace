@@ -162,7 +162,7 @@ export class CableTemperatureUi implements OnInit {
       IsAmbientTemperatureManual: shouldOverrideCa });
   }
 
-  isTemperatureAvailable(temperatureOpts: NumberOptions | undefined, isInputEnabled: boolean): boolean {
-    return temperatureOpts?.available && isInputEnabled;
+  isTemperatureAvailable(opts: NumberOptions, isInputEnabled: boolean): boolean {
+    return (opts?.available ?? false) && isInputEnabled;
   }
 }
