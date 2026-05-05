@@ -3,6 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, throwError } from 'rxjs';
+import { saveAs } from 'file-saver';
 
 import * as FileGenerationActions from './file-generation.actions';
 import { FileGenerationEffects } from './file-generation.effects';
@@ -17,12 +18,18 @@ import {
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
+jest.mock('file-saver', () => ({
+  saveAs: jest.fn(),
+}));
+
 describe('FileGenerationEffects', () => {
   let actions$: Observable<Action>;
   let effects: FileGenerationEffects;
   let fileGenerationService: {
     getExports: jest.Mock;
     createExport: jest.Mock;
+    deleteExport: jest.Mock;
+    getFileStream: jest.Mock;
     getPublicationTypes: jest.Mock;
     getManufacturers: jest.Mock;
     getFormats: jest.Mock;
@@ -68,6 +75,8 @@ describe('FileGenerationEffects', () => {
     fileGenerationService = {
       getExports: jest.fn(),
       createExport: jest.fn(),
+      deleteExport: jest.fn(),
+      getFileStream: jest.fn(),
       getPublicationTypes: jest.fn(),
       getManufacturers: jest.fn(),
       getFormats: jest.fn(),
@@ -300,6 +309,71 @@ describe('FileGenerationEffects', () => {
     });
   });
 
+  describe('downloadFile$', () => {
+    const exportId = 'export-123';
+    const fileName = 'test-export.pdf';
+
+    beforeEach(() => {
+      (saveAs as jest.Mock).mockClear();
+    });
+
+    it('should dispatch downloadFileSuccess and call saveAs when service call succeeds', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'application/pdf' });
+      fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).toHaveBeenCalledWith(fileBlob, fileName);
+        expect(action).toEqual(FileGenerationActions.downloadFileSuccess());
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure with service error message', (done) => {
+      fileGenerationService.getFileStream.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to download file' }))
+      );
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(saveAs).not.toHaveBeenCalled();
+        expect(action).toEqual(FileGenerationActions.downloadFileFailure({ error: 'Service failed to download file' }));
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getFileStream.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(saveAs).not.toHaveBeenCalled();
+        expect(action).toEqual(FileGenerationActions.downloadFileFailure({ error: 'Download file failed' }));
+        done();
+      });
+    });
+
+    it('should dispatch downloadFileFailure when file type is not pdf', (done) => {
+      const fileBlob = new Blob(['test content'], { type: 'text/plain' });
+      fileGenerationService.getFileStream.mockReturnValue(of(fileBlob));
+
+      actions$ = of(FileGenerationActions.downloadFile({ exportId, fileName }));
+
+      effects.downloadFile$.subscribe((action) => {
+        expect(fileGenerationService.getFileStream).toHaveBeenCalledWith(exportId);
+        expect(saveAs).not.toHaveBeenCalled();
+        expect(action).toEqual(
+          FileGenerationActions.downloadFileFailure({ error: 'Unexpected file type: text/plain' })
+        );
+        done();
+      });
+    });
+  });
+
   describe('loadFormats$', () => {
     const formats: Format[] = [
       { key: 1, name: 'ED General' },
@@ -383,6 +457,46 @@ describe('FileGenerationEffects', () => {
 
       effects.loadFieldSets$.subscribe((action) => {
         expect(action).toEqual(FileGenerationActions.loadFieldSetsFailure({ error: 'Failed to load field sets' }));
+        done();
+      });
+    });
+  });
+
+  describe('deleteExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch deleteExportSuccess when service call succeeds', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(of(undefined));
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(fileGenerationService.deleteExport).toHaveBeenCalledWith(exportId);
+        expect(action).toEqual(FileGenerationActions.deleteExportSuccess({ exportId }));
+        done();
+      });
+    });
+
+    it('should dispatch deleteExportFailure with service error message', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to delete export' }))
+      );
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Service failed to delete export' }));
+        done();
+      });
+    });
+
+    it('should dispatch deleteExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Delete failed' }));
         done();
       });
     });

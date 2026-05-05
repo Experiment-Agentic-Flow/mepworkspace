@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Observable, Subject } from 'rxjs';
@@ -11,16 +12,23 @@ describe('ShopStructureComponent', () => {
   let component: ShopStructureComponent;
   let workshopsSubject: Subject<{ id: string; name: string }[]>;
   let createWorkshopFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
-  let updateWorkshopFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
   let patchWorkshopNameFailureSubject: Subject<{ error: unknown; isConflict: boolean }>;
+  let createWorkshopSuccessSubject: Subject<{ workshop: { id: string; name: string } }>;
+  let patchWorkshopNameSuccessSubject: Subject<{ workshop: { id: string; name: string } }>;
+  let deleteWorkshopSuccessSubject: Subject<{ id: string }>;
+  let deleteWorkshopFailureSubject: Subject<void>;
+  let toastService: { success: jest.Mock; error: jest.Mock };
   let settingsFacade: {
     workshops$: Observable<{ id: string; name: string }[]>;
+    createWorkshopSuccess$: Observable<{ workshop: { id: string; name: string } }>;
     createWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
-    updateWorkshopFailure$: Observable<{ error: unknown; isConflict: boolean }>;
+    patchWorkshopNameSuccess$: Observable<{ workshop: { id: string; name: string } }>;
     patchWorkshopNameFailure$: Observable<{ error: unknown; isConflict: boolean }>;
+    deleteWorkshopSuccess$: Observable<{ id: string }>;
+    deleteWorkshopFailure$: Observable<void>;
     getWorkshops: jest.Mock;
     createWorkshop: jest.Mock;
-    updateWorkshop: jest.Mock;
+    patchWorkshopName: jest.Mock;
     deleteWorkshop: jest.Mock;
   };
 
@@ -33,17 +41,25 @@ describe('ShopStructureComponent', () => {
   beforeEach(async () => {
     workshopsSubject = new Subject<{ id: string; name: string }[]>();
     createWorkshopFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
-    updateWorkshopFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
     patchWorkshopNameFailureSubject = new Subject<{ error: unknown; isConflict: boolean }>();
+    createWorkshopSuccessSubject = new Subject<{ workshop: { id: string; name: string } }>();
+    patchWorkshopNameSuccessSubject = new Subject<{ workshop: { id: string; name: string } }>();
+    deleteWorkshopSuccessSubject = new Subject<{ id: string }>();
+    deleteWorkshopFailureSubject = new Subject<void>();
+
+    toastService = { success: jest.fn(), error: jest.fn() };
 
     settingsFacade = {
       workshops$: workshopsSubject.asObservable(),
+      createWorkshopSuccess$: createWorkshopSuccessSubject.asObservable(),
       createWorkshopFailure$: createWorkshopFailureSubject.asObservable(),
-      updateWorkshopFailure$: updateWorkshopFailureSubject.asObservable(),
+      patchWorkshopNameSuccess$: patchWorkshopNameSuccessSubject.asObservable(),
       patchWorkshopNameFailure$: patchWorkshopNameFailureSubject.asObservable(),
+      deleteWorkshopSuccess$: deleteWorkshopSuccessSubject.asObservable(),
+      deleteWorkshopFailure$: deleteWorkshopFailureSubject.asObservable(),
       getWorkshops: jest.fn(),
       createWorkshop: jest.fn(),
-      updateWorkshop: jest.fn(),
+      patchWorkshopName: jest.fn(),
       deleteWorkshop: jest.fn(),
     };
 
@@ -51,11 +67,30 @@ describe('ShopStructureComponent', () => {
       imports: [
         ShopStructureComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: {
+            en: {
+              settings: {
+                shopStructure: {
+                  toast: {
+                    created: 'Workshop created',
+                    updated: 'Workshop updated',
+                    deleted: 'Workshop deleted',
+                    createFailed: 'Failed to create workshop',
+                    updateFailed: 'Failed to update workshop',
+                    deleteFailed: 'Failed to delete workshop',
+                  },
+                  dialog: { deleteMessage: 'Are you sure you want to delete "{{name}}"?' },
+                },
+              },
+            },
+          },
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [{ provide: SettingsFacade, useValue: settingsFacade }],
+      providers: [
+        { provide: SettingsFacade, useValue: settingsFacade },
+        { provide: MepToastService, useValue: toastService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShopStructureComponent);
@@ -129,35 +164,48 @@ describe('ShopStructureComponent', () => {
     ]);
   });
 
-  it('should call updateWorkshop with trimmed name when confirming an existing workshop', () => {
+  it('should not call any mutation when confirming a non-existing workshop index', () => {
+    component.confirmWorkshop(999);
+
+    expect(settingsFacade.createWorkshop).not.toHaveBeenCalled();
+    expect(settingsFacade.patchWorkshopName).not.toHaveBeenCalled();
+  });
+
+  it('should not call any mutation when confirming a workshop with blank trimmed name', () => {
+    component.workshops.set([{ index: 2, name: 'Fabrication Bay B', draftName: '   ', isEditing: true, isNew: false }]);
+
+    component.confirmWorkshop(2);
+
+    expect(settingsFacade.createWorkshop).not.toHaveBeenCalled();
+    expect(settingsFacade.patchWorkshopName).not.toHaveBeenCalled();
+  });
+
+  it('should call patchWorkshopName with trimmed name when confirming an existing workshop edit', () => {
     component.workshops.set([
       {
-        index: 1,
-        workshopId: '1',
-        name: 'Fabrication Bay A',
-        draftName: '  Renamed Workshop  ',
+        index: 2,
+        workshopId: '2',
+        name: 'Fabrication Bay B',
+        draftName: '  Updated Name  ',
         isEditing: true,
         isNew: false,
       },
     ]);
 
-    component.confirmWorkshop(1);
+    component.confirmWorkshop(2);
 
-    expect(settingsFacade.updateWorkshop).toHaveBeenCalledWith(
-      '1',
-      { name: 'Renamed Workshop' },
-      'settings.workshop-update'
-    );
-    expect(component.workshops()).toEqual([
-      {
-        index: 1,
-        workshopId: '1',
-        name: 'Fabrication Bay A',
-        draftName: '  Renamed Workshop  ',
-        isEditing: true,
-        isNew: false,
-      },
+    expect(settingsFacade.patchWorkshopName).toHaveBeenCalledWith('2', 'Updated Name', 'settings.workshop-patch');
+    expect(component.working()).toBe(true);
+  });
+
+  it('should not patch workshop name when workshop is editing but workshopId is missing', () => {
+    component.workshops.set([
+      { index: 2, name: 'Fabrication Bay B', draftName: 'Updated Name', isEditing: true, isNew: false },
     ]);
+
+    component.confirmWorkshop(2);
+
+    expect(settingsFacade.patchWorkshopName).not.toHaveBeenCalled();
   });
 
   it('should show conflict error and refocus editor when createWorkshopFailure emits 409 conflict', () => {
@@ -172,26 +220,6 @@ describe('ShopStructureComponent', () => {
     expect(component.conflictWorkshopIndex()).toBe(4);
     expect(component.hasConflictError(4)).toBe(true);
     expect(focusSpy).toHaveBeenCalledWith(4);
-  });
-
-  it('should clear pending workshop without conflict error when updateWorkshopFailure is non-conflict', () => {
-    component.workshops.set([
-      {
-        index: 1,
-        workshopId: '1',
-        name: 'Fabrication Bay A',
-        draftName: 'Renamed Workshop',
-        isEditing: true,
-        isNew: false,
-      },
-    ]);
-
-    component.confirmWorkshop(1);
-    updateWorkshopFailureSubject.next({ error: { status: 500 }, isConflict: false });
-
-    expect(component.working()).toBe(false);
-    expect(component.conflictWorkshopIndex()).toBeNull();
-    expect(component.hasConflictError(1)).toBe(false);
   });
 
   it('should clear existing conflict error when draft value changes', () => {
@@ -211,33 +239,6 @@ describe('ShopStructureComponent', () => {
     expect(component.conflictWorkshopIndex()).toBeNull();
     expect(component.working()).toBe(false);
     expect(focusSpy).not.toHaveBeenCalled();
-  });
-
-  it('should not call create or update when workshop name is whitespace', () => {
-    component.workshops.set([{ index: 1, name: '', draftName: '   ', isEditing: true, isNew: true }]);
-
-    component.confirmWorkshop(1);
-
-    expect(settingsFacade.createWorkshop).not.toHaveBeenCalled();
-    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
-  });
-
-  it('should not call updateWorkshop when editing workshop has no workshopId', () => {
-    component.workshops.set([{ index: 1, name: 'A', draftName: 'A Updated', isEditing: true, isNew: false }]);
-
-    component.confirmWorkshop(1);
-
-    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
-  });
-
-  it('should not call updateWorkshop when workshop is not in editing mode', () => {
-    component.workshops.set([
-      { index: 1, workshopId: '1', name: 'A', draftName: 'A Updated', isEditing: false, isNew: false },
-    ]);
-
-    component.confirmWorkshop(1);
-
-    expect(settingsFacade.updateWorkshop).not.toHaveBeenCalled();
   });
 
   it('should reflect created workshop only after workshops stream emits', () => {
@@ -285,6 +286,27 @@ describe('ShopStructureComponent', () => {
     expect(component.workshops()).toEqual([
       { index: 2, name: 'Fabrication Bay B', draftName: 'Fabrication Bay B', isEditing: false, isNew: false },
     ]);
+  });
+
+  it('should clear conflict and pending workshop state when canceling matching workshop edit', () => {
+    component.workshops.set([
+      {
+        index: 2,
+        workshopId: '2',
+        name: 'Fabrication Bay B',
+        draftName: 'Updated Name',
+        isEditing: true,
+        isNew: false,
+      },
+    ]);
+    component.confirmWorkshop(2);
+    component.conflictWorkshopIndex.set(2);
+
+    component.cancelWorkshopEdit(2);
+
+    expect(component.conflictWorkshopIndex()).toBeNull();
+    patchWorkshopNameFailureSubject.next({ error: { status: 409 }, isConflict: true });
+    expect(component.hasConflictError(2)).toBe(false);
   });
 
   it('should return true when draft has non-whitespace characters', () => {
@@ -430,5 +452,74 @@ describe('ShopStructureComponent', () => {
     expect(error.getAttribute('role')).toBe('alert');
     expect(metaRow.contains(error)).toBe(true);
     expect(metaRow.contains(counter)).toBe(true);
+  });
+
+  it('should show success toast when createWorkshopSuccess emits', () => {
+    createWorkshopSuccessSubject.next({ workshop: { id: '10', name: 'New Workshop' } });
+
+    expect(toastService.success).toHaveBeenCalledWith('Workshop created', 'toastSuccess-workshopCreated');
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should show error toast when createWorkshopFailure emits non-conflict error', () => {
+    createWorkshopFailureSubject.next({ error: { status: 500 }, isConflict: false });
+
+    expect(toastService.error).toHaveBeenCalledWith('Failed to create workshop', 'toastError-workshopCreateFailed');
+    expect(toastService.success).not.toHaveBeenCalled();
+  });
+
+  it('should not show error toast when createWorkshopFailure emits conflict', () => {
+    component.workshops.set([{ index: 4, name: '', draftName: 'New Name', isEditing: true, isNew: true }]);
+    component.confirmWorkshop(4);
+
+    createWorkshopFailureSubject.next({ error: { status: 409 }, isConflict: true });
+
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should show success toast when patchWorkshopNameSuccess emits', () => {
+    patchWorkshopNameSuccessSubject.next({ workshop: { id: '2', name: 'Updated Name' } });
+
+    expect(toastService.success).toHaveBeenCalledWith('Workshop updated', 'toastSuccess-workshopUpdated');
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should show error toast when patchWorkshopNameFailure emits non-conflict error', () => {
+    patchWorkshopNameFailureSubject.next({ error: { status: 500 }, isConflict: false });
+
+    expect(toastService.error).toHaveBeenCalledWith('Failed to update workshop', 'toastError-workshopUpdateFailed');
+    expect(toastService.success).not.toHaveBeenCalled();
+  });
+
+  it('should not show error toast when patchWorkshopNameFailure emits conflict', () => {
+    component.workshops.set([
+      {
+        index: 2,
+        workshopId: '2',
+        name: 'Fabrication Bay B',
+        draftName: 'Updated Name',
+        isEditing: true,
+        isNew: false,
+      },
+    ]);
+    component.confirmWorkshop(2);
+
+    patchWorkshopNameFailureSubject.next({ error: { status: 409 }, isConflict: true });
+
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should show success toast when deleteWorkshopSuccess emits', () => {
+    deleteWorkshopSuccessSubject.next({ id: '2' });
+
+    expect(toastService.success).toHaveBeenCalledWith('Workshop deleted', 'toastSuccess-workshopDeleted');
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should show error toast when deleteWorkshopFailure emits', () => {
+    deleteWorkshopFailureSubject.next();
+
+    expect(toastService.error).toHaveBeenCalledWith('Failed to delete workshop', 'toastError-workshopDeleteFailed');
+    expect(toastService.success).not.toHaveBeenCalled();
   });
 });

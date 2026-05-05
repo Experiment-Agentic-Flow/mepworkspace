@@ -44,7 +44,7 @@
         [allowSorting]="false"
       ></dxi-column>
       <dxi-column dataField="manufacturerUCC" caption="UCC Number" alignment="left" [allowSorting]="false"></dxi-column>
-      <dxi-column dataField="manufacturerZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
+      <dxi-column dataField="tscZone" caption="TSC Zone" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="issueDate" caption="Issue Date" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="cancelDate" caption="Cancel Date" alignment="left" [allowSorting]="false"></dxi-column>
       <dxi-column dataField="createCount" caption="Creation Count" alignment="left" [allowSorting]="false"></dxi-column>
@@ -71,27 +71,16 @@
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'">
-        <span [id]="`file-status-label-${cell.data.id}`" [class]="`file-status-label ${cell.value.toLowerCase()}`">
-          {{ cell.value }}
-        </span>
-
         @if (cell.data?.statusDetails) {
-          <dx-tooltip
-            hideEvent="mouseleave"
-            showEvent="mouseenter"
-            maxWidth="266px"
-            [hideOnOutsideClick]="false"
-            [target]="`#file-status-label-${cell.data.id}`"
-            [wrapperAttr]="{ class: 'file-status-tooltip' }"
-            [position]="{ offset: { x: 0, y: -4 } }"
-          >
-            <div *dxTemplate="let data = data of 'content'">
-              <div class="tooltip-title">Status Details</div>
-              <div class="tooltip-row">
-                <span>{{ cell.data?.statusDetails }}</span>
-              </div>
-            </div>
-          </dx-tooltip>
+          <modus-wc-tooltip [content]="cell.data?.statusDetails" position="bottom">
+            <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
+              {{ cell.value }}
+            </span>
+          </modus-wc-tooltip>
+        } @else {
+          <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
+            {{ cell.value }}
+          </span>
         }
       </div>
 
@@ -104,11 +93,12 @@
             'no-changes': !cell.value,
           }"
           >{{ cell.value ? (cell.data.changesDetails | fileChangesTotal) : 'No' }} changes
+          @if (cell.value) {
+            <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
+          }
         </span>
 
         @if (cell.value) {
-          <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
-
           <dx-tooltip
             hideEvent="mouseleave"
             showEvent="mouseenter"

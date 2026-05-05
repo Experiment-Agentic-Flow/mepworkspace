@@ -30,6 +30,7 @@ import { WorkPackageMaterialsCellComponent } from './cells/work-package-material
 import { WorkPackageTagsCellComponent } from './cells/work-package-tags-cell.component';
 import { WorkPackageWorkshopsCellComponent } from './cells/work-package-workshops-cell.component';
 import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-areas-cell.component';
+import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell.component';
 
 @Component({
   selector: 'fabui-work-packages-table',
@@ -46,6 +47,7 @@ import { WorkPackageWorkAreasCellComponent } from './cells/work-package-work-are
     WorkPackageTagsCellComponent,
     WorkPackageWorkshopsCellComponent,
     WorkPackageWorkAreasCellComponent,
+    WorkPackageGroupsCellComponent,
   ],
   templateUrl: './work-packages-table.component.html',
   styleUrls: ['./work-packages-table.component.scss'],
@@ -84,6 +86,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   readonly rowClick = output<WorkPackage>();
   readonly editClick = output<WorkPackage>();
   readonly deleteClick = output<WorkPackage>();
+  readonly addGroupClick = output<WorkPackage>();
   readonly createClick = output<void>();
 
   readonly pageSizes = [25, 50, 100];
@@ -91,7 +94,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   // Bump version when column defs/layout change or saved state becomes corrupt (e.g. 0-width scroll pane).
   readonly gridStorageKey = computed(() =>
-    this.hideProjectColumn() ? 'wp-grid-project-v5' : 'wp-grid-master-v5'
+    this.hideProjectColumn() ? 'wp-grid-project-v6' : 'wp-grid-master-v6'
   );
 
   // Highlighted row for scroll-to animation
@@ -186,6 +189,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   onDeleteClick(wp: WorkPackage): void {
     this.deleteClick.emit(wp);
+  }
+
+  onAddGroupClick(wp: WorkPackage): void {
+    this.addGroupClick.emit(wp);
   }
 
   onCreateClick(): void {

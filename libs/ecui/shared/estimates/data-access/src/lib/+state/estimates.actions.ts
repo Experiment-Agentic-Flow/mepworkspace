@@ -121,15 +121,15 @@ export class OpeningCanvasTab implements Action {
   constructor(public payload: boolean) { }
 }
 
-export type EstimatesAction = 
-LoadEstimates | 
-EstimatesLoaded | 
+export type EstimatesAction =
+LoadEstimates |
+EstimatesLoaded |
 EstimatesLoadError |
 SelectEstimate |
 EstimateSelected |
 SelectEstimateError |
-CreateEstimate|
-EstimateCreated|
+CreateEstimate |
+EstimateCreated |
 CreateEstimateError |
 UpdateEstimate |
 EstimateUpdated |
@@ -162,6 +162,6 @@ export const fromEstimatesActions = {
   ClearDeletedEstimate,
   ClearEstimatesState,
   ClearUpdatedEstimate,
-  ClearCreatedEstimate, 
+  ClearCreatedEstimate,
   OpeningCanvasTab,
 };

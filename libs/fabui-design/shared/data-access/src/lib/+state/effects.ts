@@ -3,6 +3,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import * as DataAccessActions from './actions';
+import { formatApiError } from './api-error.util';
 import { DataAccessService } from './service';
 
 @Injectable()
@@ -49,7 +50,7 @@ export class DataAccessEffects {
             });
           }),
           catchError((error) => {
-            const userMsg = 'Error retrieving projects - ' + error.error?.title;
+            const userMsg = 'Error retrieving projects - ' + formatApiError('getProjects', error);
             this.mepToastService.error(userMsg, 'toastError-getProjects', 5000);
             return of(DataAccessActions.getProjectsFailure({ error }));
           })
@@ -92,7 +93,7 @@ export class DataAccessEffects {
             return DataAccessActions.createProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = 'Error creating project - ' + error.error?.title;
+            const userMsg = 'Error creating project - ' + formatApiError('createProject', error);
             this.mepToastService.error(userMsg, 'toastError-createProject', 5000);
             return of(DataAccessActions.createProjectFailure({ error }));
           })
@@ -111,7 +112,7 @@ export class DataAccessEffects {
             return DataAccessActions.updateProjectSuccess({ project });
           }),
           catchError((error) => {
-            const userMsg = 'Error updating project - ' + error.error?.title;
+            const userMsg = 'Error updating project - ' + formatApiError('updateProject', error);
             this.mepToastService.error(userMsg, 'toastError-updateProject', 5000);
             return of(DataAccessActions.updateProjectFailure({ error }));
           })
@@ -131,7 +132,7 @@ export class DataAccessEffects {
             return DataAccessActions.deleteProjectSuccess({ project: projectClone });
           }),
           catchError((error) => {
-            const userMsg = 'Error deleting project - ' + error.error?.title;
+            const userMsg = 'Error deleting project - ' + formatApiError('deleteProject', error);
             this.mepToastService.error(userMsg, 'toastError-deleteProject', 5000);
             return of(DataAccessActions.deleteProjectFailure({ error }));
           })

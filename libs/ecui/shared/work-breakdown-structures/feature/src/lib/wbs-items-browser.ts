@@ -23,10 +23,12 @@ export class WbsItemsBrowser {
 
   languageChanged() {
     let noneWbsItems = this.flatWbsItems.filter((wi) => wi.isUnassignedWbsItem);
-    noneWbsItems.forEach(wi => { wi.unassignedName = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem"); });
+    noneWbsItems.forEach(wi => {
+      wi.unassignedName = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem");
+    });
 
     this.initializeEmptyState();
-  }  
+  }
 
   setWbsHierarchy(wbsHierarchy: WbsHierarchy): BrowserListWbsItem[] {
     const allWbsItems: WbsItem[] = [];
@@ -41,13 +43,14 @@ export class WbsItemsBrowser {
     if (wbsHierarchy.id !== this.noneWbsId) {
       if (wbsHierarchy) {
         wbsHierarchy.wbsTypes.forEach(wt => {
-          if ( ! wt.wbsItems)
+          if ( ! wt.wbsItems) {
             wt.wbsItems = allWbsItems.filter(wi => wi.wbsType.id == wt.id);
+          }
         });
 
         this.browseByWbsHierarchy(wbsHierarchy);
       }
-    } 
+    }
 
     this.showingSearchResults = false;
     return this.displayedWbsItems;
@@ -62,7 +65,7 @@ export class WbsItemsBrowser {
       });
 
       selectedWbsItem.isSelected = true;
-      
+
       let parent = selectedWbsItem.parent;
       while (parent) {
         parent.isExpanded = true;
@@ -103,7 +106,7 @@ export class WbsItemsBrowser {
     let icon = EmptyStateData.noIcon;
 
     if (isLoading) {
-      key = "loadingProgressText";        
+      key = "loadingProgressText";
     } else if (this.displayedWbsItems.length == 0) {
       if (this.showingSearchResults) {
         key = "itemsOrAssembliesBrowser.noWbsItemsMatchSearch";
@@ -120,7 +123,7 @@ export class WbsItemsBrowser {
     this.emptyStateData.icon = icon;
 
     return this.emptyStateData;
-  }  
+  }
 
   public createNoneWbsHierarchy(): WbsHierarchy {
     const noneWbsHierarchy = {} as WbsHierarchy;
@@ -134,7 +137,7 @@ export class WbsItemsBrowser {
     const wbsItem = new WbsItem();
     wbsItem.id = wbsItemId;
     wbsItem.wbsType = wbsType;
-  
+
     const noneWbsItem = new BrowserListWbsItem(wbsItem);
     noneWbsItem.unassignedName = this.translation.translate("itemsOrAssembliesBrowser.noneWbsItem");
     return noneWbsItem;
@@ -143,7 +146,7 @@ export class WbsItemsBrowser {
   get isBrowseByWbsNone(): boolean {
     return this.wbsHierarchy.id === this.noneWbsId;
   }
- 
+
   buildWbsItems(wbses: BrowserListWbsItem[]): BrowserListWbsItem[] {
     const result: BrowserListWbsItem[] = [];
     wbses
@@ -174,13 +177,14 @@ export class WbsItemsBrowser {
     this.displayedWbsItems = [];
     this.flatWbsItems = [];
 
-    if (! wbsHierarchy || wbsHierarchy.id === this.noneWbsId || wbsHierarchy.wbsTypes.length === 0)
+    if (! wbsHierarchy || wbsHierarchy.id === this.noneWbsId || wbsHierarchy.wbsTypes.length === 0) {
       return this.displayedWbsItems;
+    }
 
     const leafWbsType = wbsHierarchy.wbsTypes.last();
 
     this.leafWbsHierarchyId = leafWbsType.id;
-    
+
     let noneWbsItem = this.createNoneWbsItem(leafWbsType);
 
     let parentWbsIds: string[] = [];
@@ -248,8 +252,9 @@ export class WbsItemsBrowser {
     this.searchState = searchState;
     let searchText = this.searchState.searchInputText;
 
-    if ( ! this.searchState.matchCase)
+    if ( ! this.searchState.matchCase) {
       searchText = FieldUtils.toLocaleLowerCase(searchText);
+    }
 
     this.matchWbsItems(searchText, this.searchState.matchCase, this.searchState.matchWholeWord);
 
@@ -294,8 +299,9 @@ export class WbsItemsBrowser {
         }
       });
 
-      if (matchedChildren.length) 
+      if (matchedChildren.length) {
         matchedItem.isExpanded = true;
+      }
 
       matchedItem.children = matchedChildren;
     } else {

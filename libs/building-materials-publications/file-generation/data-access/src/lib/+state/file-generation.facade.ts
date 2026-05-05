@@ -14,11 +14,14 @@ export class FileGenerationFacade {
   selectedFileGeneration$ = this.store.pipe(select(FileGenerationSelectors.selectEntity));
   getExports$ = this.store.pipe(select(FileGenerationSelectors.selectExports));
   exportError$ = this.store.pipe(select(FileGenerationSelectors.selectFileGenerationError));
+  isDownloading$ = this.store.pipe(select(FileGenerationSelectors.selectIsDownloading));
+  isFailedToDownloadFile$ = this.store.pipe(select(FileGenerationSelectors.selectIsFailedToDownloadFile));
   publicationTypes$ = this.store.pipe(select(FileGenerationSelectors.selectPublicationTypes));
   manufacturers$ = this.store.pipe(select(FileGenerationSelectors.selectManufacturers));
   formats$ = this.store.pipe(select(FileGenerationSelectors.selectFormats));
   fieldSets$ = this.store.pipe(select(FileGenerationSelectors.selectFieldSets));
   createdExportId$ = this.store.pipe(select(FileGenerationSelectors.selectCreatedExportId));
+  deletedExportFileName$ = this.store.pipe(select(FileGenerationSelectors.selectDeletedExportFileName));
 
   init() {
     this.store.dispatch(FileGenerationActions.fileGenerationInit());
@@ -30,6 +33,14 @@ export class FileGenerationFacade {
 
   createExport(exportData: ExportParameters): void {
     this.store.dispatch(FileGenerationActions.createExport({ exportData }));
+  }
+
+  deleteExport(exportId: string): void {
+    this.store.dispatch(FileGenerationActions.deleteExport({ exportId }));
+  }
+
+  downloadFile(exportId: string, fileName: string): void {
+    this.store.dispatch(FileGenerationActions.downloadFile({ exportId, fileName }));
   }
 
   getPublicationTypes(): void {

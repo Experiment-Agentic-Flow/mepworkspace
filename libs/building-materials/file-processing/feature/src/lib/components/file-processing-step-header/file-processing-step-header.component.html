@@ -9,7 +9,7 @@
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
-          class="step-dropdown status-content-dropdown"
+          [class]="'step-dropdown status-content-dropdown ' + currentStepStatusClass()"
           button-aria-label="Step selection"
           button-color="primary"
           button-size="xs"
@@ -20,7 +20,7 @@
           menu-size="md"
         >
           <div slot="button" class="dropdown-button-content">
-            <modus-wc-icon name="arrow_right_circle" size="xs"></modus-wc-icon>
+            <modus-wc-icon size="xs" [name]="fileJobStepStatusIcon[currentStepStatus()]"></modus-wc-icon>
             {{ processingStepLabels[currentStep()] }}
             <modus-wc-icon name="expand_more" size="xs"></modus-wc-icon>
           </div>
@@ -90,6 +90,17 @@
           </div>
         }
 
+        @if (showComparisonSummary()) {
+          <div class="status-buttons">
+            <span class="summary-tag total-tag">Total: {{ comparisonSummary()?.summary?.totalProducts }}</span>
+            <span class="summary-tag new-tag">New: {{ comparisonSummary()?.summary?.newProducts }}</span>
+            <span class="summary-tag updated-tag">Updated: {{ comparisonSummary()?.summary?.updatedProducts }}</span>
+            <span class="summary-tag unchanged-tag"
+              >Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts }}</span
+            >
+          </div>
+        }
+
         <div class="header-actions">
           @if (hasMappingChanged()) {
             <modus-wc-dropdown-menu
@@ -132,25 +143,64 @@
             </modus-wc-button>
           }
 
-          <modus-wc-button
-            color="primary"
-            custom-class="continue-btn"
-            size="sm"
-            [disabled]="isContinueDisabled()"
-            (buttonClick)="onContinue()"
-          >
-            @if (isSaving()) {
-              <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
-            }
-            Continue
-
-            <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>
-          </modus-wc-button>
-
+          @if (isApproveButton()) {
+            <modus-wc-dropdown-menu
+              #approveDropdown
+              button-color="primary"
+              button-size="sm"
+              custom-class="continue-btn"
+              menu-placement="bottom-start"
+              [disabled]="isContinueDisabled()"
+            >
+              <div slot="button" style="display: flex; align-items: center; gap: 8px;">
+                @if (isSaving()) {
+                  <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                } @else {
+                  <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                }
+                {{ continueButtonText() }}
+              </div>
+              <div slot="menu" class="approve-confirmation">
+                <div class="approve-confirmation-title">Approve Changes</div>
+                <div class="approve-confirmation-body">
+                  <p>All suggested changes will be uploaded to EDMS.</p>
+                  <modus-wc-alert dismissible="false" icon="alert" role="status" variant="warning">
+                    <div slot="content">
+                      <strong>Note:</strong> Only Updated items will be processed. New items will be ignored.
+                    </div>
+                  </modus-wc-alert>
+                </div>
+                <div class="approve-confirmation-actions">
+                  <modus-wc-button color="tertiary" size="sm" (buttonClick)="onCancelApproval()">
+                    Cancel
+                  </modus-wc-button>
+                  <modus-wc-button color="primary" size="sm" (buttonClick)="onConfirmApproval()">
+                    Approve
+                  </modus-wc-button>
+                </div>
+              </div>
+            </modus-wc-dropdown-menu>
+          } @else {
+            <modus-wc-button
+              color="primary"
+              custom-class="continue-btn"
+              size="sm"
+              [disabled]="isContinueDisabled()"
+              (buttonClick)="onContinue()"
+            >
+              @if (isSaving()) {
+                <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+              } @else {
+                <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+              }
+              {{ continueButtonText() }}
+            </modus-wc-button>
+          }
           <modus-wc-dropdown-menu
             button-color="tertiary"
             button-size="xs"
             button-variant="borderless"
+            custom-class="options-dropdown"
             menu-placement="bottom-start"
             menu-size="md"
           >
@@ -158,8 +208,8 @@
               <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
             </div>
             <div slot="menu">
-              <modus-wc-menu-item label="Save draft" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="oгtlined"></modus-wc-icon>
+              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
               </modus-wc-menu-item>
             </div>
           </modus-wc-dropdown-menu>

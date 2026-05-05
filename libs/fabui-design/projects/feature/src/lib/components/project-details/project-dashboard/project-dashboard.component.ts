@@ -6,6 +6,7 @@ import {
   ModusWcIconComponent,
   ModusWcLoaderComponent,
   ModusWcProgressComponent,
+  ModusWcCollapseComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import {
   ModelClassificationService,
@@ -39,6 +40,7 @@ export interface DashboardModel {
     ModusWcIconComponent,
     ModusWcLoaderComponent,
     ModusWcProgressComponent,
+    ModusWcCollapseComponent,
   ],
   templateUrl: './project-dashboard.component.html',
   styleUrls: ['./project-dashboard.component.scss'],

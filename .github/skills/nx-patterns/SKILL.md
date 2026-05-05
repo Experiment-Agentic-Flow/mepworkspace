@@ -125,9 +125,8 @@ npx nx g @nx/angular:lib estimate/feature --directory libs/livecount --prefix li
 
 | Command | Purpose |
 |---------|---------|
-| `npx nx graph` | Visualize full dependency graph |
-| `npx nx graph --focus <project>` | Focus on single project dependencies |
-| `npx nx serve <app>` | Run dev server for application |
+| `npx nx graph --file=<project-name-graph>.json` | Visualize full dependency graph |
+| `npx nx graph --focus=<project-name> --file=<focused-project-name-graph>.json` | Focus on single project dependencies |
 | `npx nx build <app>` | Production build |
 | `npx nx test <project>` | Run Jest/Karma tests |
 | `npx nx lint <project>` | Lint project |
@@ -152,7 +151,7 @@ npx nx g @nx/angular:lib estimate/feature --directory libs/livecount --prefix li
 | Goal | Command |
 |------|---------|
 | Enforce affected-only builds | `npx nx affected --target=test --parallel` |
-| Track graph evolution | `npx nx graph --file=dependencies.html` in docs pipeline |
+| Track graph evolution | `npx nx graph --file=project-graph.json` in docs pipeline |
 | Monitor bundle size | `npx nx build <app> --stats-json` + analyzer |
 
 ## Migration & Upgrades

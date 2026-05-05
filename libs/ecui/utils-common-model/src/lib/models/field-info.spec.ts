@@ -5,34 +5,37 @@ import { DataType } from '@mescius/wijmo';
 describe('FieldInfo', () => {
   beforeEach(() => {});
 
-  it('should create', () => {
-    let fieldInfo = new FieldInfo('total', 'Total', DataType.Number, 'left', 99, '');
+  describe('constructor', () => {
+    it('should initialize field properties when constructed', () => {
+      let fieldInfo = new FieldInfo('total', 'Total', DataType.Number, 'left', 99, '');
 
-    expect(fieldInfo).toBeTruthy();
+      expect(fieldInfo).toBeTruthy();
 
-    // check argument order
-    expect(fieldInfo.fieldName).toBe('total');
-    expect(fieldInfo.fieldDisplayName).toBe('Total');
-    expect(fieldInfo.dataType).toBe(DataType.Number);
-    expect(fieldInfo.align).toBe('left');
-    expect(fieldInfo.width).toBe(99);
+      // check argument order
+      expect(fieldInfo.fieldName).toBe('total');
+      expect(fieldInfo.fieldDisplayName).toBe('Total');
+      expect(fieldInfo.dataType).toBe(DataType.Number);
+      expect(fieldInfo.align).toBe('left');
+      expect(fieldInfo.width).toBe(99);
 
-    fieldInfo = new FieldInfo('total', 'Total', DataType.Number, undefined, undefined, undefined, true);
-    expect(fieldInfo.readOnly).toBeTruthy();
+      fieldInfo = new FieldInfo('total', 'Total', DataType.Number, undefined, undefined, undefined, true);
+      expect(fieldInfo.readOnly).toBeTruthy();
 
-    expect(FieldInfo.clone(fieldInfo)).toBeDefined();
+      expect(FieldInfo.clone(fieldInfo)).toBeDefined();
+    });
   });
 });
-
 
 describe('ValueToText', () => {
   beforeEach(() => {});
 
-  it('should create', () => {
-    let vtt = new ValueToText("value", "text");
+  describe('lookupValueText', () => {
+    it('should return matching text when value exists', () => {
+      let vtt = new ValueToText('value', 'text');
 
-    expect(vtt).toBeTruthy();
+      expect(vtt).toBeTruthy();
 
-    expect(ValueToText.lookupValueText([vtt], "value")).toBeTruthy();
+      expect(ValueToText.lookupValueText([vtt], 'value')).toBeTruthy();
+    });
   });
 });

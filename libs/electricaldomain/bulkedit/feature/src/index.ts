@@ -7,3 +7,4 @@ export * from './lib/components/bulkedit-protectivedevice/bulkedit-protectivedev
 export * from './lib/components/bulkedit-supply/bulkedit-supply.component';
 export * from './lib/components/bulkedit-grid/bulkedit-grid.component';
 export * from './lib/components/directives/bulkedit-filter-header-btn.directive';
+export * from './lib/utils/transloco.utils';

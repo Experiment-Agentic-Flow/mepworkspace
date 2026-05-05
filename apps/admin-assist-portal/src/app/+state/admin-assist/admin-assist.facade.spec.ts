@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { EMPTY, ReplaySubject } from "rxjs";
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AdminAssistFacade } from "./admin-assist.facade";
-import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail, ResetSearchRequestCache } from "./admin-assist.actions";
+import { LoadDistributorSummary, SearchDistributorBranches, ResetSearchResultsCache, LoadCompanyDetail, ResetSearchRequestCache, ExtractReport, FilterIntegratedDistributors } from "./admin-assist.actions";
 import { adminAssistQuery } from "./admin-assist.selector";
 import { provideMockActions } from "@ngrx/effects/testing";
 import * as AdminAssistActions from "./admin-assist.actions";
@@ -69,6 +69,28 @@ describe('AdminAssistFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new LoadDistributorSummary());
   });
 
+  it(`should dispatch 'ExtractReport' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(AdminAssistFacade);
+    component.extractReport(undefined);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ExtractReport(undefined));
+  });
+
+  it(`should dispatch 'FilterIntegratedDistributors' action`, () => {
+    const storeStub = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+    const component = TestBed.inject(AdminAssistFacade);
+    component.filterIntegratedDistributors(undefined);
+    getTestScheduler().flush();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new FilterIntegratedDistributors(undefined));
+  });
+
   it(`should dispatch 'SearchDistributorBranches' action`, () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -102,6 +124,18 @@ describe('AdminAssistFacade', () => {
 
     const component = TestBed.inject(AdminAssistFacade);
     expect(component.distributorSummary$).toBeObservable(hot('a', { a: 'distributor summary' }));
+  });
+
+  it('should provide the filtered integrated distributors object from the store session', () => {
+    const storeStub = TestBed.inject(Store);
+    jest
+      .spyOn(storeStub, 'select')
+      .mockImplementation((selector: any) =>
+        selector === adminAssistQuery.getFilteredIntegratedDistributors ? hot('a', { a: 'filtered integrated distributors' }) : hot('-')
+      );
+
+    const component = TestBed.inject(AdminAssistFacade);
+    expect(component.filteredIntegratedDistributors$).toBeObservable(hot('a', { a: 'filtered integrated distributors' }));
   });
 
   it('should provide the company search request object from the store session', () => {
@@ -156,5 +190,15 @@ describe('AdminAssistFacade', () => {
     actions$.next(new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' }));
 
     expect(emits[0]).toEqual(new AdminAssistActions.SearchDistributorBranchesFailure({ error: 'error' }));
+  });
+
+  it('should capture extract report failure action', () => {
+    const subject = TestBed.inject(AdminAssistFacade);
+    const emits = [];
+    subject.isExtractReportFailure$.subscribe((failure) => emits.push(failure));
+
+    actions$.next(new AdminAssistActions.ExtractReportFailure({ error: 'error' }));
+
+    expect(emits[0]).toEqual(new AdminAssistActions.ExtractReportFailure({ error: 'error' }));
   });
 });

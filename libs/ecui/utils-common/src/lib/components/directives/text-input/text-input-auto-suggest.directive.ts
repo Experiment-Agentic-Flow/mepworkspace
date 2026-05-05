@@ -19,7 +19,9 @@ export class TextInputAutoSuggestDirective extends TextInputBase implements OnCh
 
   ngOnChanges(changes: SimpleChanges) {
     const find = changes.findSuggestions;
-    if (find && find.firstChange) this.onInput();
+    if (find && find.firstChange) {
+      this.onInput();
+    }
   }
 
   @Input('text-input-selected-item-formatter')
@@ -27,7 +29,9 @@ export class TextInputAutoSuggestDirective extends TextInputBase implements OnCh
     this._formatter = value;
   }
   get formatter(): (value: any) => string {
-    if (this._formatter) return this._formatter;
+    if (this._formatter) {
+      return this._formatter;
+    }
 
     return this.defaultFormatter;
   }
@@ -45,7 +49,9 @@ export class TextInputAutoSuggestDirective extends TextInputBase implements OnCh
    * @param value The value to format.
    */
   private defaultFormatter(value: any): string {
-    if (value) return value.toString();
+    if (value) {
+      return value.toString();
+    }
 
     return '';
   }

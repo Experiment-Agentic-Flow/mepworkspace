@@ -53,6 +53,7 @@ export class AutocountFacade {
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
+  AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -213,10 +214,6 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
-    this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
@@ -242,5 +239,9 @@ export class AutocountFacade {
 
   patchAISymbols(aiSymbolsPatch: AISymbolsPatch) {
     this.store.dispatch(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
+  }
+
+  loadAISymbolCategories() {
+    this.store.dispatch(AutocountActions.loadAISymbolCategories());
   }
 }

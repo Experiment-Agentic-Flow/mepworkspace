@@ -28,8 +28,9 @@ import {
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { NavigationOriginService, WpCreationContextService } from '@hcworkspace/fabui-design/shared/data-access';
-import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcIconComponent, ModusWcSkeletonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import { MOBILE_BREAKPOINT, ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
+import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkPackagesFilterBarComponent } from './filter-bar/work-packages-filter-bar.component';
 import { WorkPackagesTableComponent } from './table/work-packages-table.component';
@@ -61,6 +62,8 @@ const TOOLBAR_WIDTH = 48;
     ModalComponent,
     ModusWcButtonComponent,
     ModusWcIconComponent,
+    ModusWcSkeletonComponent,
+    ModusWcTextInputComponent,
   ],
   templateUrl: './work-packages.component.html',
   styleUrls: ['./work-packages.component.scss'],
@@ -146,6 +149,11 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
   showReleaseModal = signal(false);
   releaseModalPackages = signal<WorkPackage[]>([]);
 
+  // Add group modal
+  showAddGroupModal = signal(false);
+  addGroupTarget = signal<WorkPackage | null>(null);
+  addGroupNameDraft = signal('');
+
   // Stats for bulk actions
   selectedDraftCount = computed(() => {
     const packages = this.workPackages();
@@ -178,6 +186,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     if (f.searchTerm) count += 1;
     if (f.isReleasedToShop !== undefined) count += 1;
     if (f.isAssigned !== undefined) count += 1;
+    if (f.groupNames?.length) count += f.groupNames.length;
+    if (f.hasGroups === true) count += 1;
     return count;
   });
 
@@ -565,6 +575,38 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.showCreateDropdown.set(false);
     this.editingWorkPackage.set(wp);
     this.showCreateDropdown.set(true);
+  }
+
+  onAddGroupToWorkPackage(wp: WorkPackage): void {
+    this.addGroupTarget.set(wp);
+    this.addGroupNameDraft.set('');
+    this.showAddGroupModal.set(true);
+  }
+
+  onAddGroupNameInput(event: CustomEvent<string> | Event): void {
+    this.addGroupNameDraft.set(extractModusValue(event));
+  }
+
+  onAddGroupConfirm(): void {
+    const wp = this.addGroupTarget();
+    const name = this.addGroupNameDraft().trim();
+    if (!wp || !name) return;
+
+    this.showAddGroupModal.set(false);
+    this.workPackagesService
+      .createWorkPackageGroup(wp.id, { name })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.addGroupTarget.set(null);
+        this.loadWorkPackages();
+        this.toastService.success(`Group "${name}" added to ${wp.packageId}`);
+      });
+  }
+
+  onAddGroupCancel(): void {
+    this.showAddGroupModal.set(false);
+    this.addGroupTarget.set(null);
+    this.addGroupNameDraft.set('');
   }
 
   onWorkPackageUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {

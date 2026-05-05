@@ -1,9 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { switchMap, catchError, of, map } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import * as FileGenerationActions from './file-generation.actions';
 import * as FileGenerationFeature from './file-generation.reducer';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import { saveAs } from 'file-saver';
 
 @Injectable()
 export class FileGenerationEffects {
@@ -47,6 +49,41 @@ export class FileGenerationEffects {
           map((response) => FileGenerationActions.createExportSuccess({ response })),
           catchError((error) =>
             of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  deleteExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.deleteExport),
+      switchMap(({ exportId }) =>
+        this.fileGenerationService.deleteExport(exportId).pipe(
+          map(() => FileGenerationActions.deleteExportSuccess({ exportId })),
+          catchError((error) =>
+            of(FileGenerationActions.deleteExportFailure({ error: error?.message ?? 'Delete failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  downloadFile$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.downloadFile),
+      switchMap(({ exportId, fileName }) =>
+        this.fileGenerationService.getFileStream(exportId).pipe(
+          tap((fileBlob: Blob) => {
+            if (fileBlob.type === 'application/pdf') {
+              saveAs(fileBlob, fileName);
+            } else {
+              throw new Error(`Unexpected file type: ${fileBlob.type}`);
+            }
+          }),
+          map(() => FileGenerationActions.downloadFileSuccess()),
+          catchError((error) =>
+            of(FileGenerationActions.downloadFileFailure({ error: error?.message ?? 'Download file failed' }))
           )
         )
       )

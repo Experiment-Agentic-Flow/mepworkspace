@@ -67,6 +67,7 @@ describe('ImportItemsEffects', () => {
           const store = TestBed.inject(MockStore);
 
           store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+          store.overrideSelector(ImportItemsSelectors.getColumnMappings, {});
           subject.createSignalRHubOnImportStarted$.subscribe((result) => emits.push(result));
 
           const expectedHubConnection = {
@@ -273,6 +274,7 @@ describe('ImportItemsEffects', () => {
         const store = TestBed.inject(MockStore);
         const selectedFile = createSelectedFile();
         store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+        store.overrideSelector(ImportItemsSelectors.getColumnMappings, {});
 
         const emits = [];
         subject.startImport$.subscribe((result) => emits.push(result));
@@ -281,7 +283,7 @@ describe('ImportItemsEffects', () => {
         actions$.next(testTriggerAction);
 
         // Assert
-        expect(importItemsService.startImport).toHaveBeenCalledWith(selectedFile.id);
+        expect(importItemsService.startImport).toHaveBeenCalledWith(selectedFile.id, {});
         expect(emits[0]).toEqual(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       });
 
@@ -295,6 +297,7 @@ describe('ImportItemsEffects', () => {
         const store = TestBed.inject(MockStore);
         const selectedFile = createSelectedFile();
         store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+        store.overrideSelector(ImportItemsSelectors.getColumnMappings, {});
 
         const emits = [];
         subject.startImport$.subscribe((result) => emits.push(result));
@@ -318,6 +321,7 @@ describe('ImportItemsEffects', () => {
         const store = TestBed.inject(MockStore);
         const selectedFile = createSelectedFile();
         store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+        store.overrideSelector(ImportItemsSelectors.getColumnMappings, {});
 
         const emits = [];
         subject.startImport$.subscribe((result) => emits.push(result));

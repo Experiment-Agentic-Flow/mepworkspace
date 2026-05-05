@@ -48,7 +48,7 @@ export const FormulasCalculatorState = signalStore(
       }
 
       const valuesList = variables.map((variable) => Variable.toVariableValue(variable));
-      
+
       patchState(store, {
         formulaResult: new FormulaResult(formula.id, formula.name, 0, formula.unit),
         variablesList: variables,

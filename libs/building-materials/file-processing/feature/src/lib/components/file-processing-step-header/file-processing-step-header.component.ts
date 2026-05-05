@@ -14,11 +14,15 @@ import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   FileJob,
+  FileJobStatus,
+  FileJobStepName,
+  FileJobStepStatus,
   ProcessingStep,
   PROCESSING_STEP_LABELS,
   STEP_ROUTE_MAP,
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
+  FILE_JOB_STEP_STATUS_ICON,
   ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
@@ -47,9 +51,32 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly unmappedRequiredFields = toSignal(this.fileProcessingFacade.unmappedRequiredFields$, { initialValue: [] });
   readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
   readonly isSaving = signal(false);
-  readonly isContinueDisabled = computed(
-    () => this.isSaving() || this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0
-  );
+  readonly isContinueDisabled = computed(() => {
+    const currentStep = this.currentStep();
+    const file = this.file();
+    if (this.isSaving()) {
+      return true;
+    }
+
+    if (file?.status === FileJobStatus.Completed && currentStep === ProcessingStep.MatchingComparison) {
+      return true;
+    }
+
+    if (currentStep === ProcessingStep.Mapping) {
+      return this.mappingStatusCounts().unmapped > 0 || this.unmappedRequiredCount() > 0;
+    }
+
+    if (currentStep === ProcessingStep.RawDataTransformation && file) {
+      const transformationStep = file.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
+      return (
+        transformationStep?.status !== FileJobStepStatus.InProgress &&
+        transformationStep?.status !== FileJobStepStatus.Warning &&
+        transformationStep?.status !== FileJobStepStatus.Completed
+      );
+    }
+
+    return false;
+  });
 
   readonly fileId = toSignal(this.route.params);
   readonly file = signal<FileJob | null>(null);
@@ -58,9 +85,43 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly isRequiredFieldsPopupOpen = signal(false);
   readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
   private readonly discardDropdown = viewChild<ElementRef>('discardDropdown');
+  private readonly approveDropdown = viewChild<ElementRef>('approveDropdown');
   readonly showBackButton = computed(() => this.currentStep() !== ProcessingStep.Mapping);
   readonly showStatusButtons = computed(() => this.currentStep() === ProcessingStep.Mapping);
+  readonly showComparisonSummary = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
+  readonly comparisonSummary = toSignal(this.fileProcessingFacade.comparisonResults$);
+  readonly continueButtonText = computed(() =>
+    this.currentStep() === ProcessingStep.MatchingComparison ? 'Approve' : 'Continue'
+  );
+  readonly continueButtonIcon = computed(() =>
+    this.currentStep() === ProcessingStep.MatchingComparison ? 'check_circle_outlined' : 'arrow_next'
+  );
+  readonly isApproveButton = computed(() => this.currentStep() === ProcessingStep.MatchingComparison);
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
+  readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly currentStepStatus = computed(() => {
+    const file = this.file();
+    const currentStep = this.currentStep();
+    if (!file) {
+      return null;
+    }
+
+    const stepNameMap: Record<ProcessingStep, FileJobStepName> = {
+      [ProcessingStep.Mapping]: FileJobStepName.Mapping,
+      [ProcessingStep.BusinessRules]: FileJobStepName.BusinessRulesConfiguration,
+      [ProcessingStep.RawDataTransformation]: FileJobStepName.RawDataTransformation,
+      [ProcessingStep.MatchingComparison]: FileJobStepName.MatchingAndComparison,
+    };
+
+    const stepName = stepNameMap[currentStep];
+    const step = file.steps.find((s) => s.name === stepName);
+    return step?.status;
+  });
+  readonly currentStepStatusClass = computed(() => {
+    const status = this.currentStepStatus();
+    return status ? status.toLowerCase() : '';
+  });
+  readonly isSaveDisabled = computed(() => this.currentStepStatus() === FileJobStepStatus.Completed);
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -80,8 +141,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       .subscribe((file) => {
         this.isFileLoading.set(false);
         this.file.set(file);
-        const step = file.activeStep ? STEP_ROUTE_MAP[file.activeStep] : ProcessingStep.Mapping;
-        this.navigateToStep(step);
+        if (file.activeStep) {
+          const step = STEP_ROUTE_MAP[file.activeStep];
+          this.navigateToStep(step);
+        }
       });
 
     this.fileProcessingFacade.saveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -97,9 +160,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       });
 
     this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.isSaving.set(false);
-      const currentIndex = this.workflowSteps.indexOf(this.currentStep());
-      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+      this.handleSuccessAndNavigateNext();
     });
 
     this.fileProcessingFacade.confirmSaveFileMappingFailure$
@@ -108,6 +169,33 @@ export class FileProcessingStepHeaderComponent implements OnInit {
         this.isSaving.set(false);
         this.showToast(error, ToastNotificationType.Error);
       });
+
+    this.fileProcessingFacade.confirmCalculationsSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.handleSuccessAndNavigateNext();
+    });
+
+    this.fileProcessingFacade.confirmCalculationsFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+    });
+
+    this.fileProcessingFacade.confirmTransformationSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.handleSuccessAndNavigateNext();
+    });
+
+    this.fileProcessingFacade.confirmTransformationFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+    });
+
+    this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.fileProcessingFacade.dispatchComparisonApproved();
+      this.router.navigate(['/file-processing/dashboard']);
+    });
+
+    this.fileProcessingFacade.confirmComparisonFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.showToast('Something went wrong.', ToastNotificationType.Error);
+    });
   }
 
   selectStep(step: ProcessingStep): void {
@@ -125,13 +213,42 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   onContinue(): void {
     const currentIndex = this.workflowSteps.indexOf(this.currentStep());
-    if (currentIndex < 0 || currentIndex >= this.workflowSteps.length - 1) {
-      return;
-    }
 
-    this.isSaving.set(true);
-    if (this.currentStep() === ProcessingStep.Mapping) {
-      this.fileProcessingFacade.saveAndConfirmFileMapping();
+    const fileIdParam = this.fileId()?.fileId;
+
+    if (
+      this.currentStepStatus() === FileJobStepStatus.InProgress ||
+      this.currentStepStatus() === FileJobStepStatus.Warning
+    ) {
+      switch (this.currentStep()) {
+        case ProcessingStep.Mapping:
+          this.isSaving.set(true);
+          this.fileProcessingFacade.saveAndConfirmFileMapping();
+          break;
+        case ProcessingStep.BusinessRules: {
+          if (fileIdParam) {
+            this.isSaving.set(true);
+            this.fileProcessingFacade.confirmCalculations(fileIdParam);
+          }
+          break;
+        }
+        case ProcessingStep.RawDataTransformation: {
+          if (fileIdParam) {
+            this.isSaving.set(true);
+            this.fileProcessingFacade.confirmTransformation(fileIdParam);
+          }
+          break;
+        }
+        case ProcessingStep.MatchingComparison: {
+          if (fileIdParam) {
+            this.isSaving.set(true);
+            this.fileProcessingFacade.confirmComparison(fileIdParam);
+          }
+          break;
+        }
+      }
+    } else {
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
     }
   }
 
@@ -152,6 +269,15 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.router.navigate(['/file-processing/dashboard']);
   }
 
+  onCancelApproval(): void {
+    this.closeApproveDropdown();
+  }
+
+  onConfirmApproval(): void {
+    this.closeApproveDropdown();
+    this.onContinue();
+  }
+
   private closeDiscardDropdown(): void {
     const element = this.discardDropdown()?.nativeElement;
     if (element) {
@@ -159,7 +285,17 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     }
   }
 
+  private closeApproveDropdown(): void {
+    const element = this.approveDropdown()?.nativeElement;
+    if (element) {
+      element.menuVisible = false;
+    }
+  }
+
   onSaveDraft(): void {
+    if (this.isSaveDisabled()) {
+      return;
+    }
     if (this.currentStep() === ProcessingStep.Mapping) {
       this.saveMapping();
     }
@@ -172,6 +308,21 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   private saveMapping(): void {
     this.fileProcessingFacade.saveFileMapping();
+  }
+
+  private refreshFile(): void {
+    const fileIdParam = this.fileId()?.fileId;
+    this.fileProcessingFacade.getFile(fileIdParam);
+  }
+
+  private handleSuccessAndNavigateNext(): void {
+    this.isSaving.set(false);
+    this.refreshFile();
+    const currentStep = this.currentStep();
+    if (currentStep) {
+      const currentIndex = this.workflowSteps.indexOf(currentStep);
+      this.navigateToStep(this.workflowSteps[currentIndex + 1]);
+    }
   }
 
   private showToast(message: string, toastType: ToastNotificationType): void {

@@ -1,33 +1,42 @@
 import { DrawingOcrResult } from "../../models/drawing-ocr-result";
 
+/**
+ * Controls how many drawings (from the top of the sorted list) receive simulated OCR results
+ * when "Search all drawings" is triggered. The current drawing always shows its real results
+ * regardless of this limit.
+ * TODO: remove once real per-drawing OCR API is integrated.
+ */
+export const MOCK_DRAWINGS_WITH_RESULTS_COUNT = 24;
+
 export const MOCK_DRAWING_OCR_RESULTS: DrawingOcrResult[] = [
   {
     drawingId: 'DWG-001',
     ocrFullText:
       'HVAC PANEL SCHEDULE UNIT-1 Supply Air Duct 24x12 Return Air Duct 18x10 Panel HP-1A Circuit Breaker 20A THERMOSTAT T-101 DIFFUSER 12x12 CFM 350 Fire Damper FD-1 Volume Damper VD-3 90 Degree Elbow 24x12 45 Degree Elbow 18x10 Reducer 24x12 to 18x10 Eccentric Reducer R-1 Concentric Reducer R-2',
     ocrElements: [
-      { text: 'HVAC', type: 'word', pageNumber: 1, confidence: 0.98, boundingBox: [100, 200, 160, 220] },
-      { text: 'PANEL', type: 'word', pageNumber: 1, confidence: 0.97, boundingBox: [170, 200, 240, 220] },
-      { text: 'SCHEDULE', type: 'word', pageNumber: 1, confidence: 0.96, boundingBox: [250, 200, 350, 220] },
-      { text: 'UNIT-1', type: 'word', pageNumber: 1, confidence: 0.95, boundingBox: [100, 240, 170, 260] },
-      { text: 'Supply Air Duct', type: 'line', pageNumber: 1, confidence: 0.94, boundingBox: [100, 280, 280, 300] },
-      { text: '24x12', type: 'word', pageNumber: 1, confidence: 0.93, boundingBox: [290, 280, 350, 300] },
-      { text: 'Return Air Duct', type: 'line', pageNumber: 1, confidence: 0.92, boundingBox: [100, 320, 280, 340] },
-      { text: '18x10', type: 'word', pageNumber: 1, confidence: 0.91, boundingBox: [290, 320, 350, 340] },
-      { text: 'Panel HP-1A', type: 'line', pageNumber: 1, confidence: 0.97, boundingBox: [400, 200, 530, 220] },
-      { text: 'Circuit Breaker 20A', type: 'line', pageNumber: 1, confidence: 0.95, boundingBox: [400, 240, 580, 260] },
-      { text: 'THERMOSTAT', type: 'word', pageNumber: 1, confidence: 0.96, boundingBox: [400, 280, 530, 300] },
-      { text: 'T-101', type: 'word', pageNumber: 1, confidence: 0.94, boundingBox: [540, 280, 600, 300] },
-      { text: 'DIFFUSER', type: 'word', pageNumber: 1, confidence: 0.93, boundingBox: [400, 320, 500, 340] },
-      { text: '12x12', type: 'word', pageNumber: 1, confidence: 0.92, boundingBox: [510, 320, 570, 340] },
-      { text: 'CFM 350', type: 'line', pageNumber: 1, confidence: 0.91, boundingBox: [580, 320, 660, 340] },
-      { text: 'Fire Damper FD-1', type: 'line', pageNumber: 1, confidence: 0.95, boundingBox: [100, 360, 260, 380] },
-      { text: 'Volume Damper VD-3', type: 'line', pageNumber: 1, confidence: 0.94, boundingBox: [280, 360, 450, 380] },
-      { text: '90 Degree Elbow 24x12', type: 'line', pageNumber: 1, confidence: 0.93, boundingBox: [100, 400, 310, 420] },
-      { text: '45 Degree Elbow 18x10', type: 'line', pageNumber: 1, confidence: 0.92, boundingBox: [320, 400, 530, 420] },
-      { text: 'Reducer 24x12 to 18x10', type: 'line', pageNumber: 1, confidence: 0.91, boundingBox: [100, 440, 320, 460] },
-      { text: 'Eccentric Reducer R-1', type: 'line', pageNumber: 1, confidence: 0.90, boundingBox: [330, 440, 530, 460] },
-      { text: 'Concentric Reducer R-2', type: 'line', pageNumber: 1, confidence: 0.89, boundingBox: [100, 480, 320, 500] },
+      { text: 'Panel TL-1', type: 'line', pageNumber: 1, confidence: 0.99, boundingBox: [10, 12, 110, 32] },
+      { text: 'HVAC', type: 'word', pageNumber: 1, confidence: 0.98, boundingBox: [100, 800, 160, 830] },
+      { text: 'PANEL', type: 'word', pageNumber: 1, confidence: 0.97, boundingBox: [170, 800, 240, 830] },
+      { text: 'SCHEDULE', type: 'word', pageNumber: 1, confidence: 0.96, boundingBox: [250, 800, 350, 830] },
+      { text: 'UNIT-1', type: 'word', pageNumber: 1, confidence: 0.95, boundingBox: [100, 900, 170, 930] },
+      { text: 'Supply Air Duct', type: 'line', pageNumber: 1, confidence: 0.94, boundingBox: [100, 1400, 280, 1430] },
+      { text: '24x12', type: 'word', pageNumber: 1, confidence: 0.93, boundingBox: [290, 1400, 350, 1430] },
+      { text: 'Return Air Duct', type: 'line', pageNumber: 1, confidence: 0.92, boundingBox: [100, 1800, 280, 1830] },
+      { text: '18x10', type: 'word', pageNumber: 1, confidence: 0.91, boundingBox: [290, 1800, 350, 1830] },
+      { text: 'Panel HP-1A', type: 'line', pageNumber: 1, confidence: 0.97, boundingBox: [400, 800, 530, 830] },
+      { text: 'Circuit Breaker 20A', type: 'line', pageNumber: 1, confidence: 0.95, boundingBox: [400, 900, 580, 930] },
+      { text: 'THERMOSTAT', type: 'word', pageNumber: 1, confidence: 0.96, boundingBox: [400, 1400, 530, 1430] },
+      { text: 'T-101', type: 'word', pageNumber: 1, confidence: 0.94, boundingBox: [540, 1400, 600, 1430] },
+      { text: 'DIFFUSER', type: 'word', pageNumber: 1, confidence: 0.93, boundingBox: [400, 1800, 500, 1830] },
+      { text: '12x12', type: 'word', pageNumber: 1, confidence: 0.92, boundingBox: [510, 1800, 570, 1830] },
+      { text: 'CFM 350', type: 'line', pageNumber: 1, confidence: 0.91, boundingBox: [580, 1800, 660, 1830] },
+      { text: 'Fire Damper FD-1', type: 'line', pageNumber: 1, confidence: 0.95, boundingBox: [100, 2400, 260, 2430] },
+      { text: 'Volume Damper VD-3', type: 'line', pageNumber: 1, confidence: 0.94, boundingBox: [280, 2400, 450, 2430] },
+      { text: '90 Degree Elbow 24x12', type: 'line', pageNumber: 1, confidence: 0.93, boundingBox: [100, 3000, 310, 3030] },
+      { text: '45 Degree Elbow 18x10', type: 'line', pageNumber: 1, confidence: 0.92, boundingBox: [320, 3000, 530, 3030] },
+      { text: 'Reducer 24x12 to 18x10', type: 'line', pageNumber: 1, confidence: 0.91, boundingBox: [100, 3600, 320, 3630] },
+      { text: 'Eccentric Reducer R-1', type: 'line', pageNumber: 1, confidence: 0.90, boundingBox: [330, 3600, 530, 3630] },
+      { text: 'Concentric Reducer R-2', type: 'line', pageNumber: 1, confidence: 0.89, boundingBox: [100, 4200, 320, 4230] },
     ],
     createdAt: new Date('2026-03-15T10:00:00Z'),
     updatedAt: new Date('2026-03-15T10:00:00Z'),

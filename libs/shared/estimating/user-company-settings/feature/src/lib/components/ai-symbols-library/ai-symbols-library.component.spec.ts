@@ -3,14 +3,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISymbol, AISymbolClass, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { AISymbolsLibraryComponent } from './ai-symbols-library.component';
 
 describe('AiSymbolsLibraryComponent', () => {
   let component: AISymbolsLibraryComponent;
   let fixture: ComponentFixture<AISymbolsLibraryComponent>;
   let autocountApi: AutocountApi;
+  let dialogService: MepDialogService;
+  let deleteConfirmationSubject: Subject<boolean>;
 
   beforeEach(async () => {
     autocountApi = MockService(AutocountApi, {
@@ -18,6 +22,12 @@ describe('AiSymbolsLibraryComponent', () => {
       deleteAISymbols: jest.fn(),
       patchAISymbols: jest.fn(),
       loadAISymbols: jest.fn(),
+    });
+
+    deleteConfirmationSubject = new Subject<boolean>();
+
+    dialogService = MockService(MepDialogService, {
+      deleteConfirmation: jest.fn().mockReturnValue({ afterClosed$: deleteConfirmationSubject.asObservable() }),
     });
 
     await TestBed.configureTestingModule({
@@ -31,7 +41,10 @@ describe('AiSymbolsLibraryComponent', () => {
         }),
         AISymbolsLibraryComponent,
       ],
-      providers: [{ provide: AutocountApi, useValue: autocountApi }],
+      providers: [
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: MepDialogService, useValue: dialogService },
+      ],
     }).compileComponents();
   });
 
@@ -57,9 +70,9 @@ describe('AiSymbolsLibraryComponent', () => {
     it('should sort AI symbols by category and name and then group it by category and name', () => {
       const aiSymbols: AISymbol[] = [
         { id: '1', name: 'Symbol A', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url1' },
-        { id: '2', name: 'Symbol A4', category: ScheduleCategory.SwitchesAndSensors, iconUrl: 'url2' },
+        { id: '2', name: 'Symbol A4', category: AutocountAICategory.SwitchesAndSensors, iconUrl: 'url2' },
         { id: '3', name: 'Symbol A', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url3' },
-        { id: '35', name: 'Symbol A5', category: ScheduleCategory.OutletsAndReceptacles, iconUrl: 'url35' },
+        { id: '35', name: 'Symbol A5', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'url35' },
         { id: '4', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url4' },
         { id: '43', name: 'Symbol C', category: AutocountAICategory.Communications, iconUrl: 'url43' },
         { id: '5', name: 'Symbol D', category: null, iconUrl: 'url5' },
@@ -161,18 +174,18 @@ describe('AiSymbolsLibraryComponent', () => {
           ],
         },
         {
-          category: ScheduleCategory.Uncategorized,
-          categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+          category: AutocountAICategory.Uncategorized,
+          categoryLabel: 'autoCount.aiSymbol.Uncategorized',
           classes: [
             {
-              category: ScheduleCategory.Uncategorized,
+              category: AutocountAICategory.Uncategorized,
               name: 'Symbol D',
               symbols: [
                 {
                   id: '5',
                   name: 'Symbol D',
-                  category: ScheduleCategory.Uncategorized,
-                  categoryLabel: 'autoCount.scheduleCategories.Uncategorized',
+                  category: AutocountAICategory.Uncategorized,
+                  categoryLabel: 'autoCount.aiSymbol.Uncategorized',
                   iconUrl: 'url5',
                 },
               ],
@@ -180,6 +193,46 @@ describe('AiSymbolsLibraryComponent', () => {
           ],
         },
       ]);
+    });
+
+    it('should squash ScheduleCategory.SwitchesAndSensors to AutocountAICategory.SwitchesAndSensors', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Switch A', category: ScheduleCategory.SwitchesAndSensors as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.SwitchesAndSensors);
+    });
+
+    it('should squash ScheduleCategory.OutletsAndReceptacles to AutocountAICategory.OutletsAndReceptacles', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Outlet A', category: ScheduleCategory.OutletsAndReceptacles as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+      expect(categories[0].classes[0].category).toBe(AutocountAICategory.OutletsAndReceptacles);
+    });
+
+    it('should use schedule category translation key when category is only in ScheduleCategory', () => {
+      const aiSymbols: AISymbol[] = [
+        { id: '1', name: 'Light A', category: ScheduleCategory.ScheduleLightingFixtures as any, iconUrl: 'url1' },
+      ];
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(signal(aiSymbols));
+
+      createComponent();
+
+      const categories = component.filteredAiSymbolCategories();
+      expect(categories[0].categoryLabel).toBe(
+        `autoCount.scheduleCategories.${ScheduleCategory.ScheduleLightingFixtures}`
+      );
     });
 
     it('should update editingClass reference when symbols are reloaded', () => {
@@ -495,7 +548,7 @@ describe('AiSymbolsLibraryComponent', () => {
         );
       createComponent();
 
-      jest.spyOn(component, 'hasCheckedClasses').mockReturnValue(true);
+      jest.spyOn(component, 'canMoveSelectedClasses').mockReturnValue(true);
 
       component.toggleMoveMenu();
       expect(component.isMoveMenuOpen).toBe(true);
@@ -545,7 +598,7 @@ describe('AiSymbolsLibraryComponent', () => {
       createComponent();
       component.isMoveMenuOpen = true;
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.ConduitsAndRaceways);
+      component.moveSelectedClassesToCategory(AutocountAICategory.ConduitsAndRaceways);
 
       expect(autocountApi.patchAISymbols).not.toHaveBeenCalled();
       expect(component.isMoveMenuOpen).toBe(false);
@@ -574,11 +627,11 @@ describe('AiSymbolsLibraryComponent', () => {
         },
       ]);
 
-      component.moveSelectedClassesToCategory(ScheduleCategory.Pipes);
+      component.moveSelectedClassesToCategory(AutocountAICategory.Pipes);
 
       expect(autocountApi.patchAISymbols).toHaveBeenCalledWith({
         symbolsIds: ['1', '2'],
-        category: ScheduleCategory.Pipes,
+        category: AutocountAICategory.Pipes,
       });
       expect(component.isMoveMenuOpen).toBe(false);
     });
@@ -708,6 +761,261 @@ describe('AiSymbolsLibraryComponent', () => {
       component.onDocumentClick(event);
 
       expect(component.isMoveMenuOpen).toBe(true);
+    });
+  });
+
+  describe('canDeleteSelectedClasses', () => {
+    it('should return false when no classes are selected', () => {
+      jest
+        .spyOn(autocountApi, 'AISymbols')
+        .mockImplementation(
+          signal([{ id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' }])
+        );
+      createComponent();
+
+      expect(component.canDeleteSelectedClasses()).toBe(false);
+    });
+
+    it('should return true when one or more classes are selected', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classToCheck = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((symbolClass) => symbolClass.name === 'Class A') as AISymbolClass;
+
+      component.checkClass(classToCheck);
+
+      expect(component.canDeleteSelectedClasses()).toBe(true);
+    });
+  });
+
+  describe('deleteSelectedClasses', () => {
+    it('should do nothing when no classes are selected', () => {
+      createComponent();
+
+      component.deleteSelectedClasses();
+
+      expect(dialogService.deleteConfirmation).not.toHaveBeenCalled();
+      expect(autocountApi.deleteAISymbols).not.toHaveBeenCalled();
+    });
+
+    it('should open a confirmation dialog when classes are selected', () => {
+      jest
+        .spyOn(autocountApi, 'AISymbols')
+        .mockImplementation(
+          signal([{ id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' }])
+        );
+      createComponent();
+
+      component.checkClass(component.filteredAiSymbolCategories()[0].classes[0]);
+      component.deleteSelectedClasses();
+
+      expect(dialogService.deleteConfirmation).toHaveBeenCalled();
+    });
+
+    it('should call deleteAISymbols with selected symbol ids when dialog is confirmed', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      component.checkClass(component.filteredAiSymbolCategories()[0].classes[0]);
+      component.deleteSelectedClasses();
+      deleteConfirmationSubject.next(true);
+
+      expect(autocountApi.deleteAISymbols).toHaveBeenCalledWith(['1', '2']);
+    });
+
+    it('should not call deleteAISymbols when dialog is cancelled', () => {
+      jest
+        .spyOn(autocountApi, 'AISymbols')
+        .mockImplementation(
+          signal([{ id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' }])
+        );
+      createComponent();
+
+      component.checkClass(component.filteredAiSymbolCategories()[0].classes[0]);
+      component.deleteSelectedClasses();
+      deleteConfirmationSubject.next(false);
+
+      expect(autocountApi.deleteAISymbols).not.toHaveBeenCalled();
+    });
+
+    it('should set editingClass to null when the editing class is among the deleted classes', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classA = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((sc) => sc.name === 'Class A') as AISymbolClass;
+
+      component.startEditClass(classA);
+      component.checkClass(
+        component
+          .filteredAiSymbolCategories()
+          .flatMap((category) => category.classes)
+          .find((sc) => sc.name === 'Class A') as AISymbolClass
+      );
+      component.deleteSelectedClasses();
+      deleteConfirmationSubject.next(true);
+
+      expect(component.editingClass).toBeNull();
+    });
+
+    it('should keep editingClass unchanged when the editing class is not among the deleted classes', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classA = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((sc) => sc.name === 'Class A') as AISymbolClass;
+
+      const classB = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((sc) => sc.name === 'Class B') as AISymbolClass;
+
+      component.startEditClass(classA);
+      component.checkClass(classB);
+      component.deleteSelectedClasses();
+      deleteConfirmationSubject.next(true);
+
+      expect(component.editingClass?.name).toBe('Class A');
+    });
+  });
+
+  describe('canMergeSelectedClasses', () => {
+    it('should return false when no classes are selected', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      expect(component.canMergeSelectedClasses()).toBe(false);
+    });
+
+    it('should return false when only one class is selected', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classToCheck = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((symbolClass) => symbolClass.name === 'Class A') as AISymbolClass;
+
+      component.checkClass(classToCheck);
+
+      expect(component.canMergeSelectedClasses()).toBe(false);
+    });
+
+    it('should return true when two or more classes from the same category are selected', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const allClasses = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      allClasses.forEach((symbolClass) => component.checkClass(symbolClass));
+
+      expect(component.canMergeSelectedClasses()).toBe(true);
+    });
+
+    it('should return false when classes from different categories are selected ', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.FireAlarm, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const allClasses = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      allClasses.forEach((symbolClass) => component.checkClass(symbolClass));
+
+      expect(component.canMergeSelectedClasses()).toBe(false);
+    });
+
+    it('should return false when 2 classes from same category and 1 from different category are selected', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+          { id: '3', name: 'Class C', category: AutocountAICategory.FireAlarm, iconUrl: 'url3' },
+        ])
+      );
+      createComponent();
+
+      const allClasses = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      allClasses.forEach((symbolClass) => component.checkClass(symbolClass));
+
+      expect(component.canMergeSelectedClasses()).toBe(false);
+    });
+
+    it('should dynamically update when checking/unchecking classes', () => {
+      jest.spyOn(autocountApi, 'AISymbols').mockImplementation(
+        signal([
+          { id: '1', name: 'Class A', category: AutocountAICategory.Communications, iconUrl: 'url1' },
+          { id: '2', name: 'Class B', category: AutocountAICategory.Communications, iconUrl: 'url2' },
+        ])
+      );
+      createComponent();
+
+      const classes = component.filteredAiSymbolCategories().flatMap((category) => category.classes);
+      const classA = classes.find((c) => c.name === 'Class A');
+      const classB = classes.find((c) => c.name === 'Class B');
+
+      // Initially disabled (no selection)
+      expect(component.canMergeSelectedClasses()).toBe(false);
+
+      // Check only classA - disabled (1 class)
+      component.checkClass(classA);
+      expect(component.canMergeSelectedClasses()).toBe(false);
+
+      component.checkClass(classB);
+      // Now enabled (2 classes from same category)
+      expect(component.canMergeSelectedClasses()).toBe(true);
+
+      // Uncheck classA
+      const updatedClassA = component
+        .filteredAiSymbolCategories()
+        .flatMap((category) => category.classes)
+        .find((c) => c.name === 'Class A');
+      component.checkClass(updatedClassA);
+      // Back to disabled (1 class)
+      expect(component.canMergeSelectedClasses()).toBe(false);
     });
   });
 });

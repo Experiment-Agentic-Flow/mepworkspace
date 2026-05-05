@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsFacade } from '@hcworkspace/fabui/shared/settings/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of } from 'rxjs';
 
@@ -49,12 +50,16 @@ describe('SettingsPageComponent', () => {
               { id: '2', name: 'Fabrication Bay B' },
               { id: '3', name: 'Assembly Floor' },
             ]),
+            createWorkshopSuccess$: EMPTY,
             createWorkshopFailure$: EMPTY,
-            updateWorkshopFailure$: EMPTY,
+            patchWorkshopNameSuccess$: EMPTY,
             patchWorkshopNameFailure$: EMPTY,
+            deleteWorkshopSuccess$: EMPTY,
+            deleteWorkshopFailure$: EMPTY,
             getWorkshops: jest.fn(),
           },
         },
+        { provide: MepToastService, useValue: { success: jest.fn(), error: jest.fn() } },
       ],
     }).compileComponents();
 

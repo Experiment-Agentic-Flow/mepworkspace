@@ -28,7 +28,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/ecui/utils-common-model';
 
-describe('Estimates Reducer', () => {
+describe('EstimatesReducer', () => {
   const createEstimate = (
     id: string,
     name: string = '',
@@ -88,6 +88,7 @@ describe('Estimates Reducer', () => {
     subJobs,
   });
 
+
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
@@ -96,7 +97,7 @@ describe('Estimates Reducer', () => {
     });
   });
 
-  describe('Should check each actions', () => {
+  describe('general', () => {
     it('should check load, add, update, delete, clear and all error', () => {
       //load
       const estimates = [
@@ -307,10 +308,12 @@ describe('Estimates Reducer', () => {
     });
   });
 
-  it('should set true to isCanvasTabOpening in the state', () => {
-    const openingCanvasTabAction = new OpeningCanvasTab(true);
-    const openingCanvasTabResult: EstimatesState = estimatesReducer(initialEstimatesState, openingCanvasTabAction);
+  describe('isCanvasTabOpening', () => {
+    it('should set true to isCanvasTabOpening in the state', () => { // COVERAGE_ONLY
+      const openingCanvasTabAction = new OpeningCanvasTab(true);
+      const openingCanvasTabResult: EstimatesState = estimatesReducer(initialEstimatesState, openingCanvasTabAction);
 
-    expect(openingCanvasTabResult).toBeTruthy();
+      expect(openingCanvasTabResult).toBeTruthy();
+    });
   });
 });

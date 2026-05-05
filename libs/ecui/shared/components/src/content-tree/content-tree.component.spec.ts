@@ -22,51 +22,55 @@ describe('ContentTreeComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should work with checkboxes', () => {
-    buildTree(ContentTreeState.Checkbox);
-    
-    expect(component).toBeTruthy();
-    expect(component.item.isChecked).toBeFalsy();
+  describe('checkBoxClicked', () => {
+    it('should work with checkboxes', () => {
+      buildTree(ContentTreeState.Checkbox);
 
-    const spy = spyOn(component.itemChecked, 'emit');
-    component.checkBoxClicked();
-    expect(component.item.isChecked).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
+      expect(component).toBeTruthy();
+      expect(component.item.isChecked).toBeFalsy();
 
-    let count = 0;
-    component.item.children.forEach(child => {
-      if (child.isChecked) {
-        count++;
-      } 
+      const spy = spyOn(component.itemChecked, 'emit');
+      component.checkBoxClicked();
+      expect(component.item.isChecked).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+
+      let count = 0;
+      component.item.children.forEach(child => {
+        if (child.isChecked) {
+          count++;
+        }
+      });
+      expect(count).toBe(component.item.children.length);
+
+      const affected = [];
+      component.item.children[0].checkBoxClicked(true, affected);
+      component.item.children[1].checkBoxClicked(true, affected);
+      component.item.children[0].checkBoxClicked(false, affected);
+      component.item.children[1].checkBoxClicked(false, affected);
+
+      component.item.children[1].children[0].checkBoxClicked(true, affected);
+      component.onItemChecked(affected);
     });
-    expect(count).toBe(component.item.children.length);
 
-    const affected = [];
-    component.item.children[0].checkBoxClicked(true, affected);
-    component.item.children[1].checkBoxClicked(true, affected);
-    component.item.children[0].checkBoxClicked(false, affected);
-    component.item.children[1].checkBoxClicked(false, affected);
-
-    component.item.children[1].children[0].checkBoxClicked(true, affected);
-    component.onItemChecked(affected);
+    it('should work with radio buttons', () => {
+      const affected = [];
+      buildTree(ContentTreeState.Checkbox, false);
+      component.item.children[0].checkBoxClicked(true, affected);
+      expect(component.item.isChecked).toBeUndefined();
+      component.item.children[1].checkBoxClicked(true, affected);
+      // else path
+      buildTree(ContentTreeState.Basic);
+    });
   });
 
-  it('should work with radio buttons', () => {
-    const affected = [];
-    buildTree(ContentTreeState.Checkbox, false);
-    component.item.children[0].checkBoxClicked(true, affected);
-    expect(component.item.isChecked).toBeUndefined();
-    component.item.children[1].checkBoxClicked(true, affected);
-    // else path
-    buildTree(ContentTreeState.Basic);
+  describe('checkChecked', () => {
+    it('should return undefined when child states are mixed',()=>{
+      buildTree(ContentTreeState.Basic);
+      component.item.children[0].isChecked = undefined;
+      expect(component.item.children[0].checkChecked()).toBeTruthy();
+      expect(component.item.checkChecked()).toBeUndefined();
+    });
   });
-
-  it('should check item checked',()=>{
-    buildTree(ContentTreeState.Basic);
-    component.item.children[0].isChecked = undefined;
-    expect(component.item.children[0].checkChecked()).toBeTruthy();
-    expect(component.item.checkChecked()).toBeUndefined();
-  })
 
   function buildTree(state: ContentTreeState, useCheckbox?: boolean) {
     component.item = new ContentTreeItem('1', 'A');

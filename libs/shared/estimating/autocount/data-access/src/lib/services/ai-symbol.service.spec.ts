@@ -173,4 +173,33 @@ describe('AISymbolService', () => {
       req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
     });
   });
+
+  describe('loadAISymbolCategories', () => {
+    it('should send a GET request to load AI symbol categories', () => {
+      const mockResponse: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+        AutocountAICategory.LightingFixtures,
+      ];
+
+      aiSymbolService.loadAISymbolCategories().subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/categories`);
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse);
+    });
+
+    it('should handle errors when loading AI symbol categories', () => {
+      aiSymbolService.loadAISymbolCategories().subscribe(
+        () => fail('Expected an error, but got a success response'),
+        (error) => expect(error.status).toBe(500)
+      );
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/symbolLibrary/categories`);
+      expect(req.request.method).toBe('GET');
+      req.flush('Internal Server Error', { status: 500, statusText: 'Internal Server Error' });
+    });
+  });
 });

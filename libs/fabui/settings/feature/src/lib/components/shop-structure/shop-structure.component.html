@@ -72,7 +72,8 @@
               aria-label="Edit workshop"
               (click)="editWorkshop(workshop.index)"
             >
-              <span class="shop-structure__workshop-name">{{ workshop.name }}</span>
+              <span class="shop-structure__workshop-name">{{ workshop.name.length > maxNameLength ? ((workshop.name |
+                slice:0:maxNameLength) + '…') : workshop.name }}</span>
             </button>
 
             <div class="shop-structure__row-actions">

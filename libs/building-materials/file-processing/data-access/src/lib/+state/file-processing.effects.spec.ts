@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Action } from '@ngrx/store';
+import { Router } from '@angular/router';
 import { firstValueFrom, of, Subject, take, throwError, toArray } from 'rxjs';
 
 import { FileProcessingEffects } from './file-processing.effects';
@@ -10,6 +11,8 @@ import { ManufacturersService } from '../services/manufacturers/manufacturers.se
 import { TargetFieldsService } from '../services/target-fields/target-fields.service';
 import { MapingsService } from '../services/mappings/mapings.service';
 import { CalculationsService } from '../services/calculations/calculations.service';
+import { TransformationService } from '../services/transformation/transformation.service';
+import { ComparisonResultsService } from '../services/comparison-results/comparison-results.service';
 import * as FileProcessingActions from './file-processing.actions';
 import {
   FileJob,
@@ -20,6 +23,7 @@ import {
   TargetField,
   FileCalculation,
   FileCalculationResponse,
+  GetComparisonResultsResponse,
 } from '@hcworkspace/building-materials/file-processing/model';
 
 describe('FileProcessingEffects', () => {
@@ -30,6 +34,9 @@ describe('FileProcessingEffects', () => {
   let targetFieldsService: jest.Mocked<TargetFieldsService>;
   let mapingsService: jest.Mocked<MapingsService>;
   let calculationsService: jest.Mocked<CalculationsService>;
+  let transformationService: jest.Mocked<TransformationService>;
+  let comparisonResultsService: jest.Mocked<ComparisonResultsService>;
+  let router: jest.Mocked<Router>;
 
   beforeEach(() => {
     actions$ = new Subject<Action>();
@@ -58,6 +65,21 @@ describe('FileProcessingEffects', () => {
 
     const calculationsServiceStub = {
       getCalculations: jest.fn(),
+      confirmCalculations: jest.fn(),
+    };
+
+    const transformationServiceStub = {
+      confirmTransformation: jest.fn(),
+      downloadTransformationErrorReport: jest.fn(),
+    };
+
+    const comparisonResultsServiceStub = {
+      getComparisonResults: jest.fn(),
+      confirmComparison: jest.fn(),
+    };
+
+    const routerStub = {
+      navigate: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -68,6 +90,9 @@ describe('FileProcessingEffects', () => {
         { provide: TargetFieldsService, useValue: targetFieldsServiceStub },
         { provide: MapingsService, useValue: mapingsServiceStub },
         { provide: CalculationsService, useValue: calculationsServiceStub },
+        { provide: TransformationService, useValue: transformationServiceStub },
+        { provide: ComparisonResultsService, useValue: comparisonResultsServiceStub },
+        { provide: Router, useValue: routerStub },
         provideMockActions(() => actions$),
         provideMockStore(),
       ],
@@ -79,6 +104,9 @@ describe('FileProcessingEffects', () => {
     targetFieldsService = TestBed.inject(TargetFieldsService) as jest.Mocked<TargetFieldsService>;
     mapingsService = TestBed.inject(MapingsService) as jest.Mocked<MapingsService>;
     calculationsService = TestBed.inject(CalculationsService) as jest.Mocked<CalculationsService>;
+    transformationService = TestBed.inject(TransformationService) as jest.Mocked<TransformationService>;
+    comparisonResultsService = TestBed.inject(ComparisonResultsService) as jest.Mocked<ComparisonResultsService>;
+    router = TestBed.inject(Router) as jest.Mocked<Router>;
   });
 
   afterEach(() => {
@@ -562,7 +590,7 @@ describe('FileProcessingEffects', () => {
     it('should dispatch confirmSaveFileMappingSuccess when both save and confirm succeed', async () => {
       const savedMapping = { ...fileMapping, fileId: 'file-abc' } as any;
       mapingsService.saveMapping.mockReturnValue(of(savedMapping));
-      mapingsService.confirmSaveMapping.mockReturnValue(of({}));
+      mapingsService.confirmSaveMapping.mockReturnValue(of(undefined));
 
       const resultPromise = firstValueFrom(effects.saveAndConfirmFileMapping$);
       actions$.next(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
@@ -688,6 +716,374 @@ describe('FileProcessingEffects', () => {
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getCalculationsFailure({ error: 'Failed to get calculations' }));
+    });
+  });
+
+  describe('confirmCalculations$', () => {
+    it('should dispatch confirmCalculationsSuccess when confirm succeeds', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmCalculationsSuccess());
+      expect(calculationsService.confirmCalculations).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch confirmCalculationsFailure when confirm fails', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => new Error('Confirmation failed')));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmCalculationsFailure({ error: 'Confirmation failed' }));
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch confirmCalculationsFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-123';
+      calculationsService.confirmCalculations.mockReturnValue(throwError(() => ({ code: 400 })));
+
+      const resultPromise = firstValueFrom(effects.confirmCalculations$);
+      actions$.next(FileProcessingActions.confirmCalculations({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.confirmCalculationsFailure({ error: 'Failed to confirm calculations' })
+      );
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getComparisonResults$', () => {
+    const params = { fileId: 'file-123', pageNumber: 1, pageSize: 20 };
+
+    it('should dispatch getComparisonResultsSuccess with the returned results', async () => {
+      const results = { fileId: 'file-123' } as GetComparisonResultsResponse;
+      comparisonResultsService.getComparisonResults.mockReturnValue(of(results));
+
+      const resultPromise = firstValueFrom(effects.getComparisonResults$);
+      actions$.next(FileProcessingActions.getComparisonResults(params));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getComparisonResultsSuccess({ results }));
+      expect(comparisonResultsService.getComparisonResults).toHaveBeenCalledWith(params);
+    });
+
+    it('should dispatch getComparisonResultsFailure with the error message', async () => {
+      comparisonResultsService.getComparisonResults.mockReturnValue(throwError(() => new Error('Server error')));
+
+      const resultPromise = firstValueFrom(effects.getComparisonResults$);
+      actions$.next(FileProcessingActions.getComparisonResults(params));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.getComparisonResultsFailure({ error: 'Server error' }));
+    });
+
+    it('should dispatch getComparisonResultsFailure with fallback message when error has no message', async () => {
+      comparisonResultsService.getComparisonResults.mockReturnValue(throwError(() => null));
+
+      const resultPromise = firstValueFrom(effects.getComparisonResults$);
+      actions$.next(FileProcessingActions.getComparisonResults(params));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.getComparisonResultsFailure({ error: 'Failed to get comparison results' })
+      );
+    });
+  });
+
+  describe('confirmTransformation$', () => {
+    it('should dispatch confirmTransformationSuccess when confirm succeeds', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmTransformationSuccess());
+      expect(transformationService.confirmTransformation).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch confirmTransformationFailure when confirm fails', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(
+        throwError(() => new Error('Transformation confirmation failed'))
+      );
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.confirmTransformationFailure({ error: 'Transformation confirmation failed' })
+      );
+    });
+
+    it('should dispatch confirmTransformationFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-456';
+      transformationService.confirmTransformation.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.confirmTransformation$);
+      actions$.next(FileProcessingActions.confirmTransformation({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.confirmTransformationFailure({ error: 'Failed to confirm transformation' })
+      );
+    });
+  });
+
+  describe('confirmComparison$', () => {
+    it('should dispatch confirmComparisonSuccess when confirm succeeds', async () => {
+      const fileId = 'test-file-comparison-123';
+      comparisonResultsService.confirmComparison.mockReturnValue(of(undefined));
+
+      const resultPromise = firstValueFrom(effects.confirmComparison$);
+      actions$.next(FileProcessingActions.confirmComparison({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmComparisonSuccess());
+      expect(comparisonResultsService.confirmComparison).toHaveBeenCalledWith(fileId);
+    });
+
+    it('should dispatch confirmComparisonSuccess when a 504 error is received', async () => {
+      const fileId = 'test-file-comparison-504';
+      comparisonResultsService.confirmComparison.mockReturnValue(
+        throwError(() => ({ status: 504, message: 'Gateway Timeout' }))
+      );
+
+      const resultPromise = firstValueFrom(effects.confirmComparison$);
+      actions$.next(FileProcessingActions.confirmComparison({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmComparisonSuccess());
+    });
+
+    it('should dispatch confirmComparisonFailure when a non-504 error is received', async () => {
+      const fileId = 'test-file-comparison-500';
+      comparisonResultsService.confirmComparison.mockReturnValue(
+        throwError(() => new Error('Comparison confirmation failed'))
+      );
+
+      const resultPromise = firstValueFrom(effects.confirmComparison$);
+      actions$.next(FileProcessingActions.confirmComparison({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.confirmComparisonFailure({ error: 'Comparison confirmation failed' })
+      );
+    });
+
+    it('should dispatch confirmComparisonFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-comparison-unknown';
+      comparisonResultsService.confirmComparison.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.confirmComparison$);
+      actions$.next(FileProcessingActions.confirmComparison({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(FileProcessingActions.confirmComparisonFailure({ error: 'Failed to confirm comparison' }));
+    });
+  });
+
+  describe('downloadTransformationErrorReport$', () => {
+    let createElementSpy: jest.SpyInstance;
+    let createObjectURLSpy: jest.SpyInstance;
+    let revokeObjectURLSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      createElementSpy = jest.spyOn(document, 'createElement');
+
+      // Mock window.URL methods
+      if (!window.URL.createObjectURL) {
+        window.URL.createObjectURL = jest.fn();
+      }
+      if (!window.URL.revokeObjectURL) {
+        window.URL.revokeObjectURL = jest.fn();
+      }
+
+      createObjectURLSpy = jest.spyOn(window.URL, 'createObjectURL').mockReturnValue('blob:mock-url');
+      revokeObjectURLSpy = jest.spyOn(window.URL, 'revokeObjectURL').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      createElementSpy.mockRestore();
+      createObjectURLSpy.mockRestore();
+      revokeObjectURLSpy.mockRestore();
+    });
+
+    it('should download the file and dispatch downloadTransformationErrorReportSuccess', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue("filename*=UTF-8''errors.xlsx"),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(transformationService.downloadTransformationErrorReport).toHaveBeenCalledWith(fileId);
+      expect(createObjectURLSpy).toHaveBeenCalledWith(mockBlob);
+      expect(mockLink.download).toBe('errors.xlsx');
+      expect(mockLink.click).toHaveBeenCalled();
+      expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:mock-url');
+      expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
+    });
+
+    it('should use default filename when content-disposition header is not present', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue(null),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe(`transformation-errors-${fileId}.xlsx`);
+    });
+
+    it('should decode UTF-8 encoded filename from content-disposition', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue("filename*=UTF-8''test%20file%20errors.xlsx"),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe('test file errors.xlsx');
+    });
+
+    it('should use default filename when content-disposition has non-UTF-8 format', async () => {
+      const fileId = 'test-file-789';
+      const mockBlob = new Blob(['test data']);
+      const mockResponse = {
+        body: mockBlob,
+        headers: {
+          get: jest.fn().mockReturnValue('attachment; filename="errors.xlsx"'),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      await resultPromise;
+
+      expect(mockLink.download).toBe(`transformation-errors-${fileId}.xlsx`);
+    });
+
+    it('should dispatch downloadTransformationErrorReportFailure when download fails', async () => {
+      const fileId = 'test-file-789';
+      transformationService.downloadTransformationErrorReport.mockReturnValue(
+        throwError(() => new Error('Download failed'))
+      );
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.downloadTransformationErrorReportFailure({ error: 'Download failed' })
+      );
+    });
+
+    it('should dispatch downloadTransformationErrorReportFailure with fallback message when error has no message', async () => {
+      const fileId = 'test-file-789';
+      transformationService.downloadTransformationErrorReport.mockReturnValue(throwError(() => ({ code: 500 })));
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(result).toEqual(
+        FileProcessingActions.downloadTransformationErrorReportFailure({
+          error: 'Failed to download transformation error report',
+        })
+      );
+    });
+
+    it('should not download when response body is null', async () => {
+      const fileId = 'test-file-789';
+      const mockResponse = {
+        body: null,
+        headers: {
+          get: jest.fn(),
+        },
+      };
+
+      transformationService.downloadTransformationErrorReport.mockReturnValue(of(mockResponse as any));
+
+      const mockLink = {
+        href: '',
+        download: '',
+        click: jest.fn(),
+      };
+      createElementSpy.mockReturnValue(mockLink as any);
+
+      const resultPromise = firstValueFrom(effects.downloadTransformationErrorReport$);
+      actions$.next(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
+      const result = await resultPromise;
+
+      expect(createObjectURLSpy).not.toHaveBeenCalled();
+      expect(mockLink.click).not.toHaveBeenCalled();
+      expect(result).toEqual(FileProcessingActions.downloadTransformationErrorReportSuccess());
     });
   });
 });

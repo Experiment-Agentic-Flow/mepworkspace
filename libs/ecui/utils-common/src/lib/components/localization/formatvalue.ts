@@ -2,79 +2,81 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatParse } from "./formatparse";
 
 export class FormatValue {
-    static format(dataItem: object, value: any, fieldName: string, dataTypeExpected: DataType, formatString: string): string {
-        let result = "";
-        let typeofValue = typeof value;
-        let isValueUndefined = false;
-        let dataType = dataTypeExpected;
+  static format(dataItem: object, value: any, fieldName: string, dataTypeExpected: DataType, formatString: string): string {
+    let result = "";
+    let typeofValue = typeof value;
+    let isValueUndefined = false;
+    let dataType = dataTypeExpected;
 
-        if (dataType === DataType.Object || dataType === DataType.Array)
-            return "";
-
-        // double check the datatype as specified by the grid
-        if (typeofValue === "number")
-            dataType = DataType.Number;
-        else if (typeofValue === "boolean")
-            dataType = DataType.Boolean;
-        else if (value instanceof Date)
-            dataType = DataType.Date;
-        else if (value === undefined)
-            isValueUndefined = true;
-
-        if (!isValueUndefined && dataTypeExpected !== dataType) {
-            // It logs too many lines, so keep it to your local
-            //TwineException.logException("FormatValue(): Figure out why type does not match on field:" + fieldName);
-        }
-
-        // detect undefined or null and give the record an opportunity to specify behavior
-        if (isValueUndefined) {
-
-            if (dataItem) {
-                value = this.displayUndefinedOrNullAs(fieldName, dataTypeExpected, value === null);
-
-                typeofValue = typeof value;
-
-                // if displayUndefinedOrNullAs() return undefiend or null, just display an empty string
-                if (typeofValue === "undefined" || value === null) {
-                    dataType = DataType.String;
-                    value = "";
-                } else if (typeofValue === "string") {
-                    dataType = DataType.String;
-                    result = value;
-                } else if (typeofValue === "number") {
-                    dataType = DataType.Number;
-                } else if (typeofValue === "boolean") {
-                    dataType = DataType.Boolean;
-                } else if (value instanceof Date) {
-                    dataType = DataType.Date;
-                }
-
-            }
-        }
-
-        if (dataType === DataType.String) {
-            result = value;
-        } else if (dataType === DataType.Number) {
-            result = FormatParse.getFormattedNumberText(value, formatString, dataItem);
-        } else if (dataType === DataType.Boolean) {
-            result = FormatParse.getFormattedBooleanText(value, formatString);
-        } else if (dataType === DataType.Date) { //TODO: Dates are weird....
-            result = FormatParse.getFormattedDateText(value, formatString);
-        }
-
-        return result;
+    if (dataType === DataType.Object || dataType === DataType.Array) {
+      return "";
     }
 
-    static displayUndefinedOrNullAs(fieldName: string, dataType: DataType, isNull: boolean): any {
-        let result: any = "";
+    // double check the datatype as specified by the grid
+    if (typeofValue === "number") {
+      dataType = DataType.Number;
+    } else if (typeofValue === "boolean") {
+      dataType = DataType.Boolean;
+    } else if (value instanceof Date) {
+      dataType = DataType.Date;
+    } else if (value === undefined) {
+      isValueUndefined = true;
+    }
 
-        if (dataType === DataType.Number) {
-            result = 0;
-        } else if (dataType === DataType.Boolean) {
-            result = false;
+    if (!isValueUndefined && dataTypeExpected !== dataType) {
+      // It logs too many lines, so keep it to your local
+      //TwineException.logException("FormatValue(): Figure out why type does not match on field:" + fieldName);
+    }
+
+    // detect undefined or null and give the record an opportunity to specify behavior
+    if (isValueUndefined) {
+
+      if (dataItem) {
+        value = this.displayUndefinedOrNullAs(fieldName, dataTypeExpected, value === null);
+
+        typeofValue = typeof value;
+
+        // if displayUndefinedOrNullAs() return undefiend or null, just display an empty string
+        if (typeofValue === "undefined" || value === null) {
+          dataType = DataType.String;
+          value = "";
+        } else if (typeofValue === "string") {
+          dataType = DataType.String;
+          result = value;
+        } else if (typeofValue === "number") {
+          dataType = DataType.Number;
+        } else if (typeofValue === "boolean") {
+          dataType = DataType.Boolean;
+        } else if (value instanceof Date) {
+          dataType = DataType.Date;
         }
 
-        return result;
+      }
     }
+
+    if (dataType === DataType.String) {
+      result = value;
+    } else if (dataType === DataType.Number) {
+      result = FormatParse.getFormattedNumberText(value, formatString, dataItem);
+    } else if (dataType === DataType.Boolean) {
+      result = FormatParse.getFormattedBooleanText(value, formatString);
+    } else if (dataType === DataType.Date) { //TODO: Dates are weird....
+      result = FormatParse.getFormattedDateText(value, formatString);
+    }
+
+    return result;
+  }
+
+  static displayUndefinedOrNullAs(fieldName: string, dataType: DataType, isNull: boolean): any {
+    let result: any = "";
+
+    if (dataType === DataType.Number) {
+      result = 0;
+    } else if (dataType === DataType.Boolean) {
+      result = false;
+    }
+
+    return result;
+  }
 
 }

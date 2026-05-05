@@ -4,6 +4,7 @@ import {
   AiScheduleItem,
   AISymbol,
   AISymbolsPatch,
+  AutocountAICategory,
   Count,
   CreateAISymbolsRequest,
   MatchSelection,
@@ -224,11 +225,6 @@ export const drawResults = createAction(
   (payload: { resultsToDraw: ResultsToDraw }) => payload
 );
 
-export const runAIForSelectedDrawings = createAction(
-  '[AutoCount] Run AI For Selected Drawings',
-  (payload: { estimateId: string; drawingsUrl: string[]; categories: string[] }) => payload
-);
-
 export const runAIForSelectedDrawingsV2 = createAction(
   '[AutoCount] Run AI For Selected Drawings v2',
   (payload: { estimateId: string; drawingsUrls: AiDrawing[]; categories: string[]; scheduleItems: AiScheduleItem[] }) =>
@@ -278,6 +274,16 @@ export const loadAISymbolsSuccess = createAction(
 );
 export const loadAISymbolsFailure = createAction(
   '[AutoCount] Load AI Symbols Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadAISymbolCategories = createAction('[AutoCount] Load AI Symbol Categories');
+export const loadAISymbolCategoriesSuccess = createAction(
+  '[AutoCount] Load AI Symbol Categories Success',
+  (payload: { aiSymbolCategories: AutocountAICategory[] }) => payload
+);
+export const loadAISymbolCategoriesFailure = createAction(
+  '[AutoCount] Load AI Symbol Categories Failure',
   (payload: { error: any }) => payload
 );
 

@@ -1,3 +1,7 @@
+/**
+ * Not used for browser bootstrap: `main.ts` uses `AppModule`. Keep tokens in sync with
+ * [app.module.ts](app.module.ts) providers (Corsa base URL, 3D viewer URL, `HTTP_INTERCEPTORS`).
+ */
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { appRoutes } from './app.routes';

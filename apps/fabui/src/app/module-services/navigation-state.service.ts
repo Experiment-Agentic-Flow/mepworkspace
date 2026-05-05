@@ -1,4 +1,4 @@
-import { inject, Injectable, Signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
@@ -37,7 +37,7 @@ export class NavigationStateService implements StateService {
         );
       }),
       map(([menuType, featureFlags, menuTranslations]) => {
-        return this.defaultMenu(menuTranslations as Record<string, string>);
+        return this.defaultMenu(menuTranslations as Record<string, string>, featureFlags);
       })
     );
 
@@ -47,15 +47,15 @@ export class NavigationStateService implements StateService {
 
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
-    this.userName$ = this.mepAuthenticationFacade.userName$;
+    this.userName$ = this.mepAuthenticationFacade.userName$.pipe(map((userName) => userName ?? ''));
     this.companyName$ = of(''); // Replace with proper company name source when available
     this.headerText$ = of('');
   }
 
-  private defaultMenu(menuTranslations: Record<string, string>): MenuOptions {
+  private defaultMenu(menuTranslations: Record<string, string>, featureFlags: Record<string, boolean>): MenuOptions {
     const menuBottom: Menu[] = [this.settings(menuTranslations)];
 
-    if (this.getFeatureFlagStatus('Corsa_Sandbox')) {
+    if (this.getFeatureFlagStatus(featureFlags, 'Corsa_Sandbox')) {
       menuBottom.push({
         id: 'sandbox',
         text: this.getMenuLabel(menuTranslations, 'sandbox'),
@@ -83,6 +83,14 @@ export class NavigationStateService implements StateService {
           icon: 'icon-project.svg',
           items: [],
           dataProductId: 'projects',
+        },
+        {
+          id: 'workPackages',
+          text: this.getMenuLabel(menuTranslations, 'workPackages'),
+          link: '/work-packages',
+          icon: 'package',
+          items: [],
+          dataProductId: 'workPackages',
         },
         {
           id: '3dViewer',
@@ -131,8 +139,7 @@ export class NavigationStateService implements StateService {
     return '../assets/images/corsa-icon.svg';
   }
 
-  getFeatureFlagStatus(flagName: string): boolean {
-    const test: Signal<boolean> = this.featureFlagsApi.getFlagStatus(flagName);
-    return test();
+  getFeatureFlagStatus(featureFlags: Record<string, boolean>, flagName: string): boolean {
+    return Boolean(featureFlags?.[flagName]);
   }
 }

@@ -3,8 +3,7 @@ import { Injectable, Signal, signal } from '@angular/core';
 @Injectable({
   providedIn: 'root',
 })
-export class GraphicalTakeoffCalculatorToggler
-{
+export class GraphicalTakeoffCalculatorToggler {
   static readonly ecuiTakeoffCalculatorButtonId = 'ecuiTakeoffCalculator';
 
   private isPanelActive = signal<boolean>(false);

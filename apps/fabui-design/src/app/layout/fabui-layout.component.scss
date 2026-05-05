@@ -146,6 +146,40 @@ modus-wc-side-navigation.is-mobile {
   overscroll-behavior-y: contain;
 }
 
+.route-loading-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--fab-color-surface-page);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.route-loading-stripe {
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--modus-wc-color-primary, #0063a3) 45%,
+    transparent 100%
+  );
+  animation: route-loading-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes route-loading-pulse {
+  0% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.25;
+  }
+}
+
 // ===== Navbar notifications dropdown (slot content for modus-wc-navbar) =====
 // Visual parity with toolbar side-panel placeholders — see work-packages-toolbar-panel `.coming-soon-content`.
 .navbar-notifications-panel {

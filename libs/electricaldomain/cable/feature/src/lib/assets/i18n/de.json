@@ -27,7 +27,7 @@
         "groundTemp": "Bodentemperatur",
         "ambTemp": "Umgebungstemperatur",
         "designLength": "Auslegungslänge",
-        "cableLength": "Kabellänge",
+        "cableLength": "Kabellänge (m)",
         "designAllowance": "Auslegungstoleranz",
         "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
         "setDesignAllowance": "Auslegungstoleranz festlegen",

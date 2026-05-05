@@ -12,19 +12,25 @@ export class MockCrudService extends CrudService {
   returnErrors = false;
 
   get<T>(): Observable<T> {
-    if (this.returnErrors) return throwError('get error');
+    if (this.returnErrors) {
+      return throwError('get error');
+    }
 
     return of<T>(undefined);
   }
 
   getById<T>(id: string): Observable<T> {
-    if (this.returnErrors) return throwError('getById error');
+    if (this.returnErrors) {
+      return throwError('getById error');
+    }
 
     return of<T>(undefined);
   }
 
   add<T>(value: T): Observable<T> {
-    if (this.returnErrors) return throwError('add error');
+    if (this.returnErrors) {
+      return throwError('add error');
+    }
 
     const valueBack = {} as T;
     Object.assign(valueBack, value);
@@ -35,13 +41,17 @@ export class MockCrudService extends CrudService {
   }
 
   update<T>(id: string, patch: JsonPatch): Observable<T> {
-    if (this.returnErrors) return throwError('update error');
+    if (this.returnErrors) {
+      return throwError('update error');
+    }
 
     return this.patchRequest(id, patch);
   }
 
   delete(id: string): Observable<boolean> {
-    if (this.returnErrors) return throwError('delete error');
+    if (this.returnErrors) {
+      return throwError('delete error');
+    }
 
     return this.deleteRequest<boolean>(id);
   }

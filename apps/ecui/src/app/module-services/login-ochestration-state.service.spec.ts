@@ -31,9 +31,11 @@ describe('LoginOrchestrationStateService', () => {
     });
   });
 
-  it('should be created', () => {
-    const subject = TestBed.inject(LoginOrchestrationStateService);
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const subject = TestBed.inject(LoginOrchestrationStateService);
+      expect(subject).toBeTruthy();
+    });
   });
 
   describe('customer$', () => {
