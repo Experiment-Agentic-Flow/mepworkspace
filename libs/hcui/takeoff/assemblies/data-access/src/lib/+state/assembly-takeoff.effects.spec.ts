@@ -28,16 +28,14 @@ import { WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { signal } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import { AssemblyLibraryAssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
+import { SpecializedStageService } from '../services/specialized-stage.service';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
   let mockWbsUpdateGenerator: WbsUpdateGeneratorService;
   let mockHcuiWbsApi: HcuiWbsApi;
   let mockEstimatesApi: EstimatesApi;
-  let mockContentListManagementApi: ContentListManagementApi;
-  let mockAssemblyLibraryApi: AssemblyLibraryAssembliesApi;
+  let mockSpecializedStageService: SpecializedStageService;
   let storeMock: MockStore;
   beforeEach(() => {
     actions$ = new Subject();
@@ -56,11 +54,9 @@ describe('AssemblyTakeoffEffects', () => {
     mockEstimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimate-123'),
     });
-    mockContentListManagementApi = MockService(ContentListManagementApi, {
-      loadListItems: () => of([] as any),
-    });
-    mockAssemblyLibraryApi = MockService(AssemblyLibraryAssembliesApi, {
-      getSeededAssemblies: () => of({ items: [] } as any),
+    mockSpecializedStageService = MockService(SpecializedStageService, {
+      getListItems: () => of([] as any),
+      getSeededAssemblies: () => of({ totalItems: 0, items: [] } as any),
     });
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
@@ -88,8 +84,7 @@ describe('AssemblyTakeoffEffects', () => {
         { provide: WbsUpdateGeneratorService, useFactory: () => mockWbsUpdateGenerator },
         { provide: HcuiWbsApi, useFactory: () => mockHcuiWbsApi },
         { provide: EstimatesApi, useFactory: () => mockEstimatesApi },
-        { provide: ContentListManagementApi, useFactory: () => mockContentListManagementApi },
-        { provide: AssemblyLibraryAssembliesApi, useFactory: () => mockAssemblyLibraryApi },
+        { provide: SpecializedStageService, useFactory: () => mockSpecializedStageService },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
       ],
@@ -400,10 +395,9 @@ describe('AssemblyTakeoffEffects', () => {
   describe('loadSpecializedStageItems$', () => {
     it('should load and map specialized stage items when specialized assembly with listId is selected', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const contentListApi = TestBed.inject(ContentListManagementApi);
-      const assemblyLibraryApi = TestBed.inject(AssemblyLibraryAssembliesApi);
+      const specializedStageService = TestBed.inject(SpecializedStageService);
 
-      jest.spyOn(contentListApi, 'loadListItems').mockReturnValue(
+      jest.spyOn(specializedStageService, 'getListItems').mockReturnValue(
         of([
           {
             id: 'list-item-1',
@@ -412,13 +406,14 @@ describe('AssemblyTakeoffEffects', () => {
           },
           {
             id: 'list-item-2',
-            description: 'Unknown specialized type',
-            itemProps: { specializedType: 'Other' },
+            description: 'Wiring item',
+            itemProps: { specializedType: AssemblyCategory.SpecializedWiring },
           },
         ] as any)
       );
-      jest.spyOn(assemblyLibraryApi, 'getSeededAssemblies').mockReturnValue(
+      jest.spyOn(specializedStageService, 'getSeededAssemblies').mockReturnValue(
         of({
+          totalItems: 2,
           items: [
             {
               assemblyId: 'assembly-1',
@@ -427,8 +422,8 @@ describe('AssemblyTakeoffEffects', () => {
             },
             {
               assemblyId: 'assembly-2',
-              name: 'Base specialized assembly',
-              assemblyCategory: AssemblyCategory.Specialized,
+              name: 'Accessory assembly',
+              assemblyCategory: AssemblyCategory.SpecializedAccessories,
             },
           ],
         } as any)
@@ -447,8 +442,8 @@ describe('AssemblyTakeoffEffects', () => {
         })
       );
 
-      expect(contentListApi.loadListItems).toHaveBeenCalledWith('list-123');
-      expect(assemblyLibraryApi.getSeededAssemblies).toHaveBeenCalledWith('list-123', 1, 100);
+      expect(specializedStageService.getListItems).toHaveBeenCalledWith('list-123');
+      expect(specializedStageService.getSeededAssemblies).toHaveBeenCalledWith('list-123', 1, 100);
       expect(emits[0]).toEqual(
         AssemblyAction.specializedStageItemsLoaded({
           items: [
@@ -461,14 +456,20 @@ describe('AssemblyTakeoffEffects', () => {
             {
               id: 'list-item-2',
               contentType: 'item',
-              description: 'Unknown specialized type',
-              category: AssemblyCategory.SpecializedAccessories,
+              description: 'Wiring item',
+              category: AssemblyCategory.SpecializedWiring,
             },
             {
               id: 'assembly-1',
               contentType: 'assembly',
               description: 'Wiring assembly',
               category: AssemblyCategory.SpecializedWiring,
+            },
+            {
+              id: 'assembly-2',
+              contentType: 'assembly',
+              description: 'Accessory assembly',
+              category: AssemblyCategory.SpecializedAccessories,
             },
           ],
         })
@@ -477,9 +478,9 @@ describe('AssemblyTakeoffEffects', () => {
 
     it('should dispatch failure when loading specialized stage items fails', () => {
       const effect = TestBed.inject(AssemblyTakeoffEffects);
-      const contentListApi = TestBed.inject(ContentListManagementApi);
+      const specializedStageService = TestBed.inject(SpecializedStageService);
 
-      jest.spyOn(contentListApi, 'loadListItems').mockReturnValue(throwError(() => new Error('load failed')));
+      jest.spyOn(specializedStageService, 'getListItems').mockReturnValue(throwError(() => new Error('load failed')));
 
       const emits = [];
       effect.loadSpecializedStageItems$.subscribe((action) => emits.push(action));

@@ -56,7 +56,7 @@ export class ContentSearchComponent implements OnInit {
   maxSliderWidth = '855';
   currentSliderWidth = '285';
   localStorageName = 'mep-content-search-slider-width';
-  filterId: string;
+  filterKey: string;
 
   readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FilterTopazResults
@@ -90,7 +90,7 @@ export class ContentSearchComponent implements OnInit {
     );
 
     this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntilDestroyed()).subscribe((filters) => {
-      this.filterId = filters.length > 0 ? filters[filters.length - 1].filterKey : null;
+      this.filterKey = filters.length > 0 ? filters[filters.length - 1].filterKey : null;
     });
   }
 
@@ -138,7 +138,7 @@ export class ContentSearchComponent implements OnInit {
         this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItems, {
           providerKey: selectedProvider.key,
           data: selectedResults,
-          filterId: this.filterId,
+          filterKey: this.filterKey,
         });
       });
   }

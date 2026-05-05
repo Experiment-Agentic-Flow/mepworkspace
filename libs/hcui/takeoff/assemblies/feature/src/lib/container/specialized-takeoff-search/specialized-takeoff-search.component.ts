@@ -40,7 +40,7 @@ export class SpecializedTakeoffSearchComponent {
       e.item.id,
       e.item.name,
       AssemblyCategory.Specialized,
-      e.filterId
+      e.filterKey
     );
    this.isTakeoffPanelVisible.set(true);
   }

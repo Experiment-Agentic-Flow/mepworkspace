@@ -1,7 +1,6 @@
 export * from './lib/models/accubid-data.model';
 export * from './lib/models/assembly-component.model';
 export * from './lib/models/assembly-detail.model';
-export * from './lib/models/assembly-library-search-response.model';
 export * from './lib/models/length-count-assembly-component.model';
 export * from './lib/models/length-count-assembly-detail.model';
 export * from './lib/models/search-response.model';

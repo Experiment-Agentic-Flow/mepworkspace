@@ -1,10 +1,6 @@
-import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { SpecializedCategory } from './specialized-category.model';
 
 export type SpecializedItemContentType = 'item' | 'assembly';
-
-export type SpecializedCategory =
-  | AssemblyCategory.SpecializedAccessories
-  | AssemblyCategory.SpecializedWiring;
 
 export interface SpecializedStageItem {
   id: string;
