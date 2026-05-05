@@ -10,7 +10,7 @@ import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
-import { AssemblyLibrarySearchResponse } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@jsverse/transloco';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 

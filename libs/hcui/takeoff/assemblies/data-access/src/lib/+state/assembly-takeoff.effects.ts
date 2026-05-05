@@ -26,14 +26,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
-import { AssemblyLibraryAssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
-
-const isSpecializedCategory = (value: any): value is SpecializedCategory =>
-  value === AssemblyCategory.SpecializedAccessories || value === AssemblyCategory.SpecializedWiring;
-
-const toSpecializedCategory = (value: any): SpecializedCategory =>
-  isSpecializedCategory(value) ? value : AssemblyCategory.SpecializedAccessories;
+import { SpecializedStageService } from '../services/specialized-stage.service';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -51,8 +44,7 @@ export class AssemblyTakeoffEffects {
     private toastService: MepToastService
   ) {}
 
-  private contentListManagementApi = inject(ContentListManagementApi);
-  private assemblyLibraryApi = inject(AssemblyLibraryAssembliesApi);
+  private specializedStageService = inject(SpecializedStageService);
 
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -94,15 +86,15 @@ export class AssemblyTakeoffEffects {
       filter((action) => !!action.listId),
       switchMap((action) =>
         forkJoin({
-          listItems: this.contentListManagementApi.loadListItems(action.listId!),
-          assemblies: this.assemblyLibraryApi.getSeededAssemblies(action.listId!, 1, 100),
+          listItems: this.specializedStageService.getListItems(action.listId!),
+          assemblies: this.specializedStageService.getSeededAssemblies(action.listId!, 1, 100),
         }).pipe(
           map(({ listItems, assemblies }) => {
             const contentListItems = listItems.map((item) => ({
               id: item.id,
               contentType: 'item' as const,
               description: item.description,
-              category: toSpecializedCategory(item.itemProps.specializedType),
+              category:item.itemProps.specializedType as SpecializedCategory
             }));
 
             const itemsFromAssemblies = (assemblies.items)
@@ -111,7 +103,7 @@ export class AssemblyTakeoffEffects {
                 id: assembly.assemblyId,
                 contentType: 'assembly' as const,
                 description: assembly.name,
-                category: toSpecializedCategory(assembly.assemblyCategory),
+                category: assembly.assemblyCategory as SpecializedCategory,
               }));
 
             return AssemblyAction.specializedStageItemsLoaded({

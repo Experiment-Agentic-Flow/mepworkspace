@@ -99,7 +99,7 @@ describe('TakeoffSearchComponent', () => {
           events: {
             searchItemsAdded$: of({
               providerKey: 'provider-key',
-              filterId: 'filter-9',
+              filterKey: 'filter-9',
               data: [
                 {
                   id: 'item-id',
@@ -118,7 +118,7 @@ describe('TakeoffSearchComponent', () => {
       expect(takeoffClickedSpy).toHaveBeenCalledWith({
         providerKey: 'provider-key',
         item: { id: 'item-id' },
-        filterId: 'filter-9',
+        filterKey: 'filter-9',
       });
     });
   });

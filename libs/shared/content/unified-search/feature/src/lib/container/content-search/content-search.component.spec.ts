@@ -487,7 +487,7 @@ describe('ContentSearchComponent', () => {
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
         data: [{}],
-        filterId: null,
+        filterKey: null,
       });
     });
 
@@ -513,11 +513,11 @@ describe('ContentSearchComponent', () => {
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
         data: [{}],
-        filterId: null,
+        filterKey: null,
       });
     });
 
-    it('should publish selected filter id with addSearchItems event when a category is selected', () => {
+    it('should publish selected filter key with addSearchItems event when a category is selected', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.publishEvent = jest.fn().mockName('publishEvent');
 
@@ -544,7 +544,7 @@ describe('ContentSearchComponent', () => {
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
         data: [{}],
-        filterId: 'filter-1',
+        filterKey: 'filter-1',
       });
     });
   });
@@ -591,7 +591,7 @@ describe('ContentSearchComponent', () => {
     expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
       providerKey: 'provider-key',
       data: [{}],
-      filterId: null,
+      filterKey: null,
     });
   });
 
