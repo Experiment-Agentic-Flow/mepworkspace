@@ -10,7 +10,6 @@ export interface DashboardMetrics {
 export interface DashboardProject {
   id: string;
   name: string;
-  slug: string;
   color: string;
   number?: string;
   description?: string;

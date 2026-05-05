@@ -36,28 +36,28 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
       imports: [
         EstimateCloseoutCostAllocationComponent,
         MockComponent(CostAllocationGridComponent),
-        MockComponent(CostAllocationWbsTabsComponent)
+        MockComponent(CostAllocationWbsTabsComponent),
       ],
       providers: [
         {
           provide: AuthenticateApi,
           useValue: {
-            userId: jest.fn().mockReturnValue('test-user-id')
-          }
+            userId: jest.fn().mockReturnValue('test-user-id'),
+          },
         },
         {
           provide: LocalStorageService,
           useValue: {
             get: jest.fn().mockReturnValue(null),
-            set: jest.fn()
-          }
+            set: jest.fn(),
+          },
         },
         {
           provide: CloseoutFacade,
-          useValue: mockCloseoutFacade
+          useValue: mockCloseoutFacade,
         },
-        provideZoneChangeDetection()
-      ]
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
@@ -168,22 +168,28 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('maxBottomPanelSize', () => {
-    it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', () => {
+    it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', fakeAsync(() => {
       Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
       const expectedMax = 1000 - 200;
 
       expect(component.maxBottomPanelSize).toBe(expectedMax);
-    });
+    }));
 
-    it('should update when window height changes', () => {
+    it('should update when window height changes', fakeAsync(() => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
       const expectedMax1 = 800 - 200;
       expect(component.maxBottomPanelSize).toBe(expectedMax1);
 
       Object.defineProperty(window, 'innerHeight', { value: 1200, writable: true });
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
       const expectedMax2 = 1200 - 200;
       expect(component.maxBottomPanelSize).toBe(expectedMax2);
-    });
+    }));
   });
 
   describe('onDragEnd', () => {
@@ -207,10 +213,7 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
 
       expect(component.bottomPanelSize).toBe(400);
       expect(component.gridAreaSize).toBe(400);
-      expect(localStorageService.set).toHaveBeenCalledWith(
-        expect.any(String),
-        400
-      );
+      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 400);
     });
 
     it('should trigger grid refresh after drag end', fakeAsync(() => {
@@ -234,42 +237,46 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     });
   });
 
-  describe('applyLatestSplitSize', () => {
-    it('should correctly calculate sizes', () => {
+  describe('resize behaviour (applyLatestSplitSize)', () => {
+    it('should correctly calculate sizes', fakeAsync(() => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
       component.bottomPanelSize = 300;
 
-      (component as any).applyLatestSplitSize();
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
 
       expect(component.gridAreaSize).toBe(800 - 300); // window height - bottom panel
       expect(component.bottomPanelSize).toBe(300);
-    });
+    }));
 
-    it('should limit bottom panel size when it exceeds maximum allowed', () => {
+    it('should limit bottom panel size when it exceeds maximum allowed', fakeAsync(() => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
       const maxAllowedSize = 800 - 200;
       component.bottomPanelSize = 1000; // Exceeds max allowed
 
-      (component as any).applyLatestSplitSize();
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
 
       expect(component.bottomPanelSize).toBe(maxAllowedSize);
       expect(localStorageService.set).toHaveBeenCalled();
-    });
+    }));
 
-    it('should recalculate sizes when window dimensions change', () => {
+    it('should recalculate sizes when window dimensions change', fakeAsync(() => {
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
       component.bottomPanelSize = 300;
-      (component as any).applyLatestSplitSize();
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
       const initialGridAreaSize = component.gridAreaSize;
 
       // Change window height
       Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
-      (component as any).applyLatestSplitSize();
+      window.dispatchEvent(new Event('resize'));
+      tick(150);
 
       // Grid area should increase by 200px while bottom panel remains the same
       expect(component.gridAreaSize).toBe(initialGridAreaSize + 200);
       expect(component.bottomPanelSize).toBe(300);
-    });
+    }));
   });
 
   describe('grid refresh on window resize', () => {

@@ -590,6 +590,72 @@ export class AssemblyEffects {
     )
   );
 
+  createWorkPackageGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.createWorkPackageGroup),
+      mergeMap((action) => {
+        try {
+          const groupId = `wpg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          const group: IFabItem = {
+            fabItemType: 'group',
+            id: groupId,
+            name: action.name,
+            workPackageId: action.workPackageId,
+            children: [],
+          };
+          return of(
+            AssemblyActions.createWorkPackageGroupSuccess({
+              workPackageId: action.workPackageId,
+              group,
+              assemblyIds: action.assemblyIds,
+              elementIds: action.elementIds,
+            })
+          );
+        } catch (error: any) {
+          return of(
+            AssemblyActions.createWorkPackageGroupFailure({
+              error: error.message || 'Failed to create work package group',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  updateWorkPackageGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.updateWorkPackageGroup),
+      mergeMap((action) => {
+        try {
+          return of(AssemblyActions.updateWorkPackageGroupSuccess(action));
+        } catch (error: any) {
+          return of(
+            AssemblyActions.updateWorkPackageGroupFailure({
+              error: error.message || 'Failed to update work package group',
+            })
+          );
+        }
+      })
+    )
+  );
+
+  deleteWorkPackageGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyActions.deleteWorkPackageGroup),
+      mergeMap((action) => {
+        try {
+          return of(AssemblyActions.deleteWorkPackageGroupSuccess(action));
+        } catch (error: any) {
+          return of(
+            AssemblyActions.deleteWorkPackageGroupFailure({
+              error: error.message || 'Failed to delete work package group',
+            })
+          );
+        }
+      })
+    )
+  );
+
   // ============================================
   // LOOSE PARTS
   // ============================================
@@ -656,7 +722,10 @@ export class AssemblyEffects {
           AssemblyActions.updateWorkPackageFailure,
           AssemblyActions.deleteWorkPackageFailure,
           AssemblyActions.addLoosePartsToWorkPackageFailure,
-          AssemblyActions.removeLoosePartsFromWorkPackageFailure
+          AssemblyActions.removeLoosePartsFromWorkPackageFailure,
+          AssemblyActions.createWorkPackageGroupFailure,
+          AssemblyActions.updateWorkPackageGroupFailure,
+          AssemblyActions.deleteWorkPackageGroupFailure
         ),
         tap((action) => {
           console.error('❌ Assembly operation failed:', action.error);
