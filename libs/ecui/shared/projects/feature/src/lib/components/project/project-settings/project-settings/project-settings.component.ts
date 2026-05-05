@@ -55,7 +55,7 @@ export class ProjectSettingsComponent {
   projects: ProjectDto[] = [];
   oldValue: ProjectDto; // TODO: Phase it out
   connectRole: string;
-  
+
   architectSearchProvider = new NameSearchProvider<ProjectArchitectDto>();
   clientSearchProvider = new NameSearchProvider<ProjectClientDto>();
   clientAddressSearchProvider = new NameSearchProvider<ProjectClientDto>();
@@ -243,7 +243,7 @@ export class ProjectSettingsComponent {
     }
   }
 
-  onFocusProjectNameInput(){
+  onFocusProjectNameInput() {
     const element = document.getElementById("projectName");
     if (element) {
       element.focus();
@@ -255,11 +255,11 @@ export class ProjectSettingsComponent {
       this.onFocusProjectNameInput();
     }
   }
- 
+
   beginEdit() {
     setTimeout(() => {
       if (this.projectNameInput != undefined && this.projectNameInput.input && this.projectNameInput.input.nativeElement) {
-        if(this.projectNameInput.input.nativeElement.setSelectionRange) {
+        if (this.projectNameInput.input.nativeElement.setSelectionRange) {
           const len = this.projectNameInput.input.nativeElement.value.length;
           this.projectNameInput.input.nativeElement.setSelectionRange(len, len);
           this.projectNameInput.input.nativeElement.focus();
@@ -315,7 +315,7 @@ export class ProjectSettingsComponent {
 
     if (
       this.architectLogic.hasValue &&
-      !this.architectLogic.hasError && this.oldValue && 
+      !this.architectLogic.hasError && this.oldValue &&
       this.selectedArchitectId !== this.oldValue.projectArchitectId
     ) {
       patch.replace('/projectArchitectId', this.selectedArchitectId);
@@ -335,15 +335,15 @@ export class ProjectSettingsComponent {
       }
     }
     if (this.durationLogic.integerValue <= this.durationMaxValue) {
-       this.durationLogic.errorCode = '';
+      this.durationLogic.errorCode = '';
     }
 
     if (
       this.clientNameLogic.hasValue &&
-      !this.clientNameLogic.hasError && this.oldValue && 
+      !this.clientNameLogic.hasError && this.oldValue &&
       this.oldValue.projectClientId !== this.selectedClientName &&
       this.selectedClientName
-      ) {
+    ) {
       patch.replace('/projectClientId', this.selectedClientName);
     }
 
@@ -372,8 +372,9 @@ export class ProjectSettingsComponent {
   // Architect
   onArchitectSelected(architectSelected: SuggestionSelection) {
     const element = document.getElementById('architectInput');
-    if(element)
+    if (element) {
       element.focus();
+    }
     this.architect = (architectSelected.suggestion as NameSearchType<ProjectArchitectDto>).getValue();
     this.architectLogic.value = Object.throwIfUndefined(this.architect.name);
     this.selectedArchitectId = Object.throwIfUndefined(this.architect.id);
@@ -383,8 +384,9 @@ export class ProjectSettingsComponent {
   // Client name
   onClientNameSelected(clientNameSelected: SuggestionSelection) {
     const element = document.getElementById('clientNameInput');
-    if(element)
+    if (element) {
       element.focus();
+    }
     this.client = (clientNameSelected.suggestion as NameSearchType<ProjectClientDto>).getValue();
     this.clientNameLogic.value = Object.throwIfUndefined(this.client.name);
     this.clientAddressLogic.value = this.client.address ? this.client.address : '';
@@ -396,8 +398,9 @@ export class ProjectSettingsComponent {
   // Make sure client is valid
   onClientAddress(selected: SuggestionSelection) {
     const element = document.getElementById('clientAddressInput');
-    if(element)
+    if (element) {
       element.focus();
+    }
     if (selected.sender === this.autoCompleteIds.clientAddress && this.client) {
       const address = selected.suggestion.getValue();
       this.clientAddressLogic.value = address;
@@ -422,15 +425,20 @@ export class ProjectSettingsComponent {
     if (id) {
       switch (id) {
         case this.autoCompleteIds.architect:
-          if (this.architectLogic.hasValue) this.addUpdateArchitect(this.architectLogic.value);
+          if (this.architectLogic.hasValue) {
+            this.addUpdateArchitect(this.architectLogic.value);
+          }
           break;
         case this.autoCompleteIds.clientName:
-          if (this.clientNameLogic.hasValue) this.addUpdateClient(this.clientNameLogic.value);
+          if (this.clientNameLogic.hasValue) {
+            this.addUpdateClient(this.clientNameLogic.value);
+          }
           break;
         case this.autoCompleteIds.clientAddress:
           // Make sure client is valid
-          if (this.clientAddressLogic.hasValue && this.selectedClientName)
+          if (this.clientAddressLogic.hasValue && this.selectedClientName) {
             this.updateClientAddress(this.clientAddressLogic.value);
+          }
           break;
         case this.autoCompleteIds.units:
           if (this.unitLogic.hasValue) {
@@ -473,8 +481,7 @@ export class ProjectSettingsComponent {
         error => console.log(`Error adding architect: ${name}`, error)
       );
       setTimeout(() => this.projectSettingsSaved.emit(false), 250);
-    }
-    else if (create === WizardHelper.Update) {
+    } else if (create === WizardHelper.Update) {
       // Update name of existing architect
       const patch = new JsonPatch();
       if (name) {
@@ -564,13 +571,13 @@ export class ProjectSettingsComponent {
   }
 
   validateArchitect(event: boolean) {
-    if(!event) {
+    if (!event) {
       this.validateArchitectBlur();
     }
   }
 
   validateClient(event: boolean) {
-    if(!event) {
+    if (!event) {
       this.validateClientNameBlur();
     }
   }
@@ -662,15 +669,21 @@ export class ProjectSettingsComponent {
   public getInnerTextById(id: string): string {
     let innerText = '???';
     const element = document.getElementById(id);
-    if (element) innerText = element.innerText;
+    if (element) {
+      innerText = element.innerText;
+    }
 
     return innerText;
   }
 
   tooltipArchitectCombo(noItemsMessage: string): string {
-    if (!this.architectSearchProvider.hasItems) return noItemsMessage;
-    else if (this.architectLogic.hasValue) return this.architectLogic.value;
-    else return '';
+    if (!this.architectSearchProvider.hasItems) {
+      return noItemsMessage;
+    } else if (this.architectLogic.hasValue) {
+      return this.architectLogic.value;
+    } else {
+      return '';
+    }
   }
 
   validateClientNameKey(): boolean {
@@ -686,9 +699,13 @@ export class ProjectSettingsComponent {
   }
 
   tooltipClientCombo(noItemsMessage: string): string {
-    if (!this.clientSearchProvider.hasItems) return noItemsMessage;
-    else if (this.clientNameLogic.hasValue) return this.clientNameLogic.value;
-    else return '';
+    if (!this.clientSearchProvider.hasItems) {
+      return noItemsMessage;
+    } else if (this.clientNameLogic.hasValue) {
+      return this.clientNameLogic.value;
+    } else {
+      return '';
+    }
   }
 
   get tooltipAddress() {
@@ -698,16 +715,18 @@ export class ProjectSettingsComponent {
   private projectTypes: ProjectTypeDto[];
   private projectType: string;
   private thumbnailUrl: SafeUrl;
-  get hasThumbnail(): boolean { return this.thumbnailUrl !== undefined }
+  get hasThumbnail(): boolean {
+    return this.thumbnailUrl !== undefined
+  }
 
   private getThumbnailUrl(id: string) {
     this.projectService.getThumbnail(id).subscribe(
       blob => {
-          if (blob) {
-            var ou = URL.createObjectURL(blob);
-            var su = this.sanitizer.bypassSecurityTrustUrl(ou);
-            this.thumbnailUrl = this.project.thumbnailUrl = su;
-          }
+        if (blob) {
+          var ou = URL.createObjectURL(blob);
+          var su = this.sanitizer.bypassSecurityTrustUrl(ou);
+          this.thumbnailUrl = this.project.thumbnailUrl = su;
+        }
       }
     );
   }

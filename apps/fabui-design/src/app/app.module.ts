@@ -1,10 +1,9 @@
-import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject } from '@angular/core';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { Observable } from 'rxjs';
-import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
+import { Observable, of } from 'rxjs';
+import { CorsaBearerInterceptor, FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -39,11 +38,13 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideTransloco, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI, IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
@@ -67,14 +68,22 @@ import {
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
 
-// HTTP loader that serves app-level translation assets
+// No-op Transloco loader. fabui-design does not ship translations of its own;
+// Transloco is only retained to satisfy shared libraries that use the
+// *transloco directive internally. Returning an empty translation map avoids
+// any HTTP calls or i18n asset management in this app.
 @Injectable({ providedIn: 'root' })
-class TranslocoHttpLoader implements TranslocoLoader {
-  private readonly http = inject(HttpClient);
-
-  getTranslation(lang: string): Observable<Translation> {
-    return this.http.get<Translation>(`/assets/i18n/${lang}.json`);
+class TranslocoNoopLoader implements TranslocoLoader {
+  getTranslation(_lang: string): Observable<Translation> {
+    return of({});
   }
+}
+
+/** Ensures {@link IconModeService} is constructed at bootstrap so modus-wc-icon ↔ CSS bridge runs app-wide. */
+function initIconMode(iconMode: IconModeService): () => void {
+  return () => {
+    void iconMode.getMode();
+  };
 }
 
 @NgModule({
@@ -82,6 +91,8 @@ class TranslocoHttpLoader implements TranslocoLoader {
   imports: [
     BrowserModule,
     HttpClientModule,
+    // Single Modus WC registration (APP_INITIALIZER). See docs/troubleshooting/MODUS-2.0-FIX.md
+    ModusAngularComponentsModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -96,7 +107,6 @@ class TranslocoHttpLoader implements TranslocoLoader {
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
-    FabuiProjectsDataAccessModule,
     EffectsModule.forRoot([
       MepAuthenticateEffects,
       AuthRedirectEffects,
@@ -114,8 +124,17 @@ class TranslocoHttpLoader implements TranslocoLoader {
     ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initIconMode,
+      deps: [IconModeService],
+      multi: true,
+    },
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
+    { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
+    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
+    { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
@@ -132,7 +151,7 @@ class TranslocoHttpLoader implements TranslocoLoader {
         reRenderOnLangChange: false,
         prodMode: true,
       },
-      loader: TranslocoHttpLoader,
+      loader: TranslocoNoopLoader,
     }),
     provideTranslocoLocale(),
   ],

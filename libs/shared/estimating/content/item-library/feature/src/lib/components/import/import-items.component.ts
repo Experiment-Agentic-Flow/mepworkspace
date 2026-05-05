@@ -19,6 +19,7 @@ import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/co
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ImportOption } from '@hcworkspace/shared/content/list-management/model';
+import * as Papa from 'papaparse';
 
 @Component({
   selector: 'mep-import-items',
@@ -41,9 +42,36 @@ export class ImportItemsComponent implements OnChanges {
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
-  importStatusMessage: Signal<string>;
   ImportOptions = ImportOption;
-  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  private allowedAccubidClassicImportFileTypes = ['application/x-zip-compressed', 'application/zip'];
+  private allowedCsvImportFileTypes = ['text/csv'];
+  pendingFile: File;
+  showColumnsMapping = false;
+  invalidMappingKeys = new Set<string>();
+  csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
+  readonly mepColumns: { key: string; required: boolean }[] = [
+    { key: 'catalogueNumber', required: false },
+    { key: 'itemDescription', required: true },
+    { key: 'size', required: false },
+    { key: 'material', required: false },
+    { key: 'itemType', required: false },
+    { key: 'manufacturer', required: false },
+    { key: 'price', required: false },
+    { key: 'discountMultiplier', required: false },
+    { key: 'netPrice', required: false },
+    { key: 'priceUnit', required: false },
+    { key: 'labor1', required: false },
+    { key: 'labor2', required: false },
+    { key: 'labor3', required: false },
+    { key: 'NECA 1', required: false },
+    { key: 'NECA 2', required: false },
+    { key: 'NECA 3', required: false },
+    { key: 'laborUnit', required: false },
+    { key: 'takeoffBase', required: true },
+    { key: 'priceCode', required: false },
+  ];
+
+  columnMappings: Record<string, string> = {};
 
   constructor(
     private importItemFacade: ImportItemsFacade,
@@ -105,20 +133,89 @@ export class ImportItemsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isPopupVisible'] && !this.isPopupVisible) {
       this.invalidFileFormat = false;
+      this.showColumnsMapping = false;
     }
   }
 
-  onFileUploadValueChanged(event) {
+  async onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = !this.allowedFileTypes.some((allowedType) => allowedType === event.value[0].type);
+    this.validateFileFormat(event.value[0]);
     if (this.invalidFileFormat) return;
+
+    if (this.importOptionSelected() === ImportOption.csvImport) {
+      await this.initializeColumnsMapping(event.value[0]);
+      return;
+    }
 
     this.importItemFacade.startImport(event.value[0]);
   }
 
+  private validateFileFormat(file: File) {
+    const allowedFileTypes =
+      this.importOptionSelected() === ImportOption.accubidClassicImport
+        ? this.allowedAccubidClassicImportFileTypes
+        : this.allowedCsvImportFileTypes;
+    this.invalidFileFormat = !allowedFileTypes.some((allowedType) => allowedType === file.type);
+  }
+
+  private async initializeColumnsMapping(file: File) {
+    const csvFileHeaders = await this.extractCsvFileHeaders(file);
+    this.pendingFile = file;
+    this.csvFileHeaderOptions = [
+      {
+        label: this.translocoService.translate(`${featureScopeName}.importItems.columnsMapping.doNotImportOption`),
+        value: null,
+        isDefault: true,
+        disabled: false,
+      },
+      ...csvFileHeaders.map((h) => ({ label: h, value: h, isDefault: false, disabled: false })),
+    ];
+    this.showColumnsMapping = true;
+    this.columnMappings = {};
+    this.invalidMappingKeys = new Set<string>();
+  }
+
+  onMappingChanged(column: { key: string; required: boolean }, event: { value: string }) {
+    if (event.value) {
+      this.columnMappings[column.key] = event.value;
+      this.invalidMappingKeys.delete(column.key);
+    } else {
+      delete this.columnMappings[column.key];
+      if (column.required) {
+        this.invalidMappingKeys.add(column.key);
+      }
+    }
+    this.updateDisabledColumns();
+  }
+
+  private updateDisabledColumns() {
+    const usedValues = new Set(Object.values(this.columnMappings));
+    this.csvFileHeaderOptions = this.csvFileHeaderOptions.map((option) => ({
+      ...option,
+      disabled: option.value != null && usedValues.has(option.value),
+    }));
+  }
+
+  onColumnsMappingConfirmed() {
+    this.invalidMappingKeys = new Set(
+      this.mepColumns.filter((c) => c.required && !this.columnMappings[c.key]).map((c) => c.key)
+    );
+    if (this.invalidMappingKeys.size > 0) {
+      return;
+    }
+    this.showColumnsMapping = false;
+    this.importItemFacade.startImport(this.pendingFile);
+  }
+
+  searchColumns = (term: string, item: { label: string; value: string | null; isDefault: boolean }) => {
+    if (item.isDefault) return true;
+    return item.label.toLowerCase().includes(term.toLowerCase());
+  };
+
   onCancelClicked() {
     this.invalidFileFormat = false;
+    this.showColumnsMapping = false;
     this.importItemFacade.fileImportCancelled();
     this.cancelClicked.emit();
   }
@@ -145,6 +242,16 @@ export class ImportItemsComponent implements OnChanges {
   }
 
   onDownloadCsvTemplateClicked() {
-   //TODO: Replace with actual CSV template download link when available
+    //TODO: Replace with actual CSV template download link when available
+  }
+
+  private async extractCsvFileHeaders(file: File): Promise<string[]> {
+    try {
+      const text = await file.text();
+      const results = Papa.parse(text, { header: true, preview: 1 });
+      return results.meta.fields;
+    } catch (error) {
+      return [];
+    }
   }
 }

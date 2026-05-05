@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import {
   ModusWcButtonComponent,
-  ModusWcProgressComponent,
+  ModusWcLoaderComponent,
   ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 
@@ -18,7 +18,7 @@ interface BOMPart {
 @Component({
   selector: 'fabui-bom-tab',
   standalone: true,
-  imports: [CommonModule, ModusWcButtonComponent, ModusWcProgressComponent, ModusWcIconComponent],
+  imports: [CommonModule, ModusWcButtonComponent, ModusWcLoaderComponent, ModusWcIconComponent],
   templateUrl: './bom-tab.component.html',
   styleUrls: ['../model-panel-content/model-panel-content.component.scss', './bom-tab.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

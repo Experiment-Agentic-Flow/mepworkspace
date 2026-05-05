@@ -2,13 +2,18 @@ import { TranslocoEvents, TranslocoService } from "@jsverse/transloco";
 import { TranslationLanguageChanged } from "./translation-utils";
 
 describe('TranslationLanguageChanged', () => {
-  let translation = { translate: (key) => { return key}} as TranslocoService;    
+  let translation = { translate: (key) => {
+    return key
+  }} as TranslocoService;
   let languageChanged = () => {};
-  it('should check isNonEstConScope', () => {
-    let tlc = new TranslationLanguageChanged(translation, languageChanged);
 
-    expect(tlc.isNonEstConScope('hello')).toBe(false);
-    expect(tlc.isNonEstConScope('sharedAnnotations')).toBe(true);
+  describe('isNonEstConScope', () => {
+    it('should check isNonEstConScope', () => {
+      let tlc = new TranslationLanguageChanged(translation, languageChanged);
+
+      expect(tlc.isNonEstConScope('hello')).toBe(false);
+      expect(tlc.isNonEstConScope('sharedAnnotations')).toBe(true);
+    });
   });
 
   describe('translationEvent', () => {
@@ -32,6 +37,6 @@ describe('TranslationLanguageChanged', () => {
       tlc.translationEvent(event);
 
       expect(spy1).toHaveBeenCalledTimes(1);
-    });    
+    });
   });
 });

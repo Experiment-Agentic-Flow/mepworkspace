@@ -12,7 +12,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   styleUrls: ['./insert-column.component.scss'],
   imports: [TranslocoDirective, PrimaryButtonComponent, TextInputComponent, FieldListComponent, ClickOnEnterOrSpaceDirective]
 })
-export class InsertColumnComponent implements AfterViewChecked{
+export class InsertColumnComponent implements AfterViewChecked {
 
   @ViewChild('insertColumnContainer') insertColumnContainer: ElementRef;
   @Output() close = new EventEmitter();
@@ -25,7 +25,7 @@ export class InsertColumnComponent implements AfterViewChecked{
   focusHelper: FocusHelper;
 
   get rightIcon() {
-    return this.searchTextLogic.hasValue? 'cancel' : '';
+    return this.searchTextLogic.hasValue ? 'cancel' : '';
   }
 
   // Pass it as an Input instead of argument of init() to avoid strange problem of undefined
@@ -42,11 +42,12 @@ export class InsertColumnComponent implements AfterViewChecked{
   init() {
     this.searchTextLogic.setInitialValue('');
     this.selectedIds = [];
-    }
+  }
 
   onInsertColumn() {
-    if (this.insertColumnManager && this.insertColumnManager.insertedCallback)
+    if (this.insertColumnManager && this.insertColumnManager.insertedCallback) {
       this.insertColumnManager.insertedCallback(this.selectedIds);
+    }
 
     this.onClose();
   }
@@ -81,7 +82,7 @@ export class InsertColumnComponent implements AfterViewChecked{
   }
   onSearchedCount(value: number) {
     // Set error if applicable
-    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0? 'noMatchesFound' : '';
+    this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? 'noMatchesFound' : '';
   }
 }
 

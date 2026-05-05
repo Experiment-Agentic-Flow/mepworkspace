@@ -85,7 +85,7 @@ describe('ModelsOrchestratorEffects', () => {
   };
 
   const mockModelsFacade = {
-    updateJobModelFileDownloadUrl: jest.fn(),
+    handleModelConversionSuccess: jest.fn(),
     handleModelConversionFailure: jest.fn(),
   };
 
@@ -223,7 +223,7 @@ describe('ModelsOrchestratorEffects', () => {
   });
 
   describe('listenToAddModelEvents$', () => {
-    it('should directly dispatch updateJobModelFileDownloadUrl action for model conversion success', (done) => {
+    it('should directly dispatch handleModelConversionSuccess action for model conversion success', (done) => {
       const userId = 'test-user-id';
       const transactionId = Guid.create().toString();
       
@@ -245,15 +245,14 @@ describe('ModelsOrchestratorEffects', () => {
       (effects as any).actionsHub$ = actions$;
 
       const expectedAction = {
-        type: '[Models] Update Job Model File Download URL',
+        type: '[Models] Handle Model Conversion Success',
         jobModelId: mockModelConversionResponse.jobModelId,
-        downloadUrl: mockModelConversionResponse.modelFileDownloadUrl,
       };
 
       const emittedActions: any[] = [];
       effects.listenToAddModelEvents$.subscribe((resultAction) => {
         emittedActions.push(resultAction);
-        if (resultAction.type === '[Models] Update Job Model File Download URL') {
+        if (resultAction.type === '[Models] Handle Model Conversion Success') {
           expect(resultAction).toEqual(expectedAction);
           done();
         }

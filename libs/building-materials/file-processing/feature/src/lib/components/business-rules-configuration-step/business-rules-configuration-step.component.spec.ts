@@ -1,42 +1,171 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
+import { DATA_TYPE_LABELS, FileCalculation } from '@hcworkspace/building-materials/file-processing/model';
+import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
+import { of } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 
 describe('BusinessRulesConfigurationStepComponent', () => {
   let component: BusinessRulesConfigurationStepComponent;
   let fixture: ComponentFixture<BusinessRulesConfigurationStepComponent>;
 
-  beforeEach(async () => {
+  const mockCalculations: FileCalculation[] = [
+    {
+      targetField: 'GTIN',
+      dataType: 'string',
+      sourceFields: [
+        {
+          name: '12 digits UPC',
+          sampleValues: ['690291087745', '690291087639', '690291087647'],
+        },
+      ],
+      formula: 'LPAD(COALESCE(NULLIF(TRIM("12 Digit UPC"), ""), TRIM("UPC")), 14, "0")',
+    },
+    {
+      targetField: 'VENDOR_CATALOG_NO',
+      dataType: 'string',
+      sourceFields: [
+        {
+          name: '10 Digit Part Number',
+          sampleValues: ['0161012206', '016100220143343443532424232', '016100220143343443532424232'],
+        },
+      ],
+      formula: 'LEFT(NULLIF(TRIM(TSC_CATALOG_NO), ""), 2) AS VENDOR_CATALOG_NO',
+    },
+    {
+      targetField: 'PS_GROUP',
+      dataType: 'string',
+      sourceFields: [
+        {
+          name: 'Product Service Group',
+          sampleValues: ['006', '0048', '0067'],
+        },
+      ],
+      formula: null,
+    },
+  ];
+
+  async function setupComponent(calculations: FileCalculation[] | null = mockCalculations) {
+    const mockFacade = {
+      calculations$: of(calculations),
+      getCalculations: jest.fn(),
+    } as unknown as jest.Mocked<FileProcessingFacade>;
+
+    TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [BusinessRulesConfigurationStepComponent],
+      providers: [
+        { provide: FileProcessingFacade, useValue: mockFacade },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              snapshot: {
+                paramMap: {
+                  get: jest.fn().mockReturnValue('test-file-id'),
+                },
+              },
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+    const testComponent = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    return { fixture: testFixture, component: testComponent, mockFacade };
+  }
+
+  beforeEach(async () => {
+    const setup = await setupComponent();
+    fixture = setup.fixture;
+    component = setup.component;
   });
 
   it('should create when component is initialized', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize calculations with expected mock rows when component is created', () => {
-    expect(component.calculations.length).toBe(5);
-    expect(component.calculations[0].targetField).toBe('GTIN');
-    expect(component.calculations[2].formula).toBeNull();
+  it('should expose DATA_TYPE_LABELS as dataTypeLabels property', () => {
+    expect(component.dataTypeLabels).toBe(DATA_TYPE_LABELS);
   });
 
-  it('should map gridRows from calculations when component is created', () => {
-    expect(component.gridRows.length).toBe(component.calculations.length);
+  it('should call getCalculations with fileId on ngOnInit', async () => {
+    const { mockFacade } = await setupComponent();
+    expect(mockFacade.getCalculations).toHaveBeenCalledWith('test-file-id');
+  });
 
-    expect(component.gridRows[0]).toEqual({
+  it('should map calculationRows from calculations when calculations are loaded', () => {
+    const rows = component.calculationRows();
+
+    expect(rows.length).toBe(3);
+    expect(rows[0]).toEqual({
       targetField: 'GTIN',
-      dataType: 'String (Text)',
-      sourceFieldName: '12 digits UPC',
-      sourceSampleValuesText: '690291087745, 690291087639, 690291087647',
+      dataType: 'string',
+      sourceFields: [
+        {
+          name: '12 digits UPC',
+          sampleValues: ['690291087745', '690291087639', '690291087647'],
+        },
+      ],
       formula: 'LPAD(COALESCE(NULLIF(TRIM("12 Digit UPC"), ""), TRIM("UPC")), 14, "0")',
+      sourceFieldName: '12 digits UPC',
+      sampleValues: ['690291087745', '690291087639', '690291087647'],
     });
+  });
 
-    expect(component.gridRows[2].formula).toBeNull();
+  it('should map multiple source fields with comma separator when calculation has multiple sources', async () => {
+    const multiSourceCalculation: FileCalculation[] = [
+      {
+        targetField: 'COMBINED_FIELD',
+        dataType: 'string',
+        sourceFields: [
+          { name: 'Field1', sampleValues: ['a'] },
+          { name: 'Field2', sampleValues: ['b'] },
+        ],
+        formula: 'CONCAT(Field1, Field2)',
+      },
+    ];
+
+    const { component: newComponent } = await setupComponent(multiSourceCalculation);
+
+    const rows = newComponent.calculationRows();
+    expect(rows[0].sourceFieldName).toBe('Field1, Field2');
+  });
+
+  it('should flatten sample values from multiple source fields', async () => {
+    const multiSourceCalculation: FileCalculation[] = [
+      {
+        targetField: 'COMBINED_FIELD',
+        dataType: 'string',
+        sourceFields: [
+          { name: 'Field1', sampleValues: ['a', 'b'] },
+          { name: 'Field2', sampleValues: ['c', 'd'] },
+        ],
+        formula: 'CONCAT(Field1, Field2)',
+      },
+    ];
+
+    const { component: newComponent } = await setupComponent(multiSourceCalculation);
+
+    const rows = newComponent.calculationRows();
+    expect(rows[0].sampleValues).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('should return empty array when calculations is empty array', async () => {
+    const { component: newComponent } = await setupComponent([]);
+
+    const rows = newComponent.calculationRows();
+    expect(rows).toEqual([]);
+  });
+
+  it('should return empty array when calculations is null', async () => {
+    const { component: newComponent } = await setupComponent(null);
+
+    const rows = newComponent.calculationRows();
+    expect(rows).toEqual([]);
   });
 
   it('should return early when formula is null in checkFormulaOverflow', () => {

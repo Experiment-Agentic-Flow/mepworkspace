@@ -12,11 +12,12 @@ export class BsBaseItem {
   icon: string;
   isSvgIcon: boolean = false;
   childList: BsBaseItem[];
-  
+
   constructor(text: string, key?: string) {
     this.text = text;
-    if (key != undefined)
+    if (key != undefined) {
       this.key = key;
+    }
   }
 
   static sourceToItems(
@@ -31,7 +32,6 @@ export class BsBaseItem {
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
       const type = typeof first;
-      //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
 
       if (type === 'string' || type === 'number' || first instanceof Date) {
         itemsSource.forEach(item => items.push(BsBaseItem.createItem(itemCreator, item, item)));
@@ -59,7 +59,7 @@ export class BsBaseItem {
     // let is just shorter than const:)
     const bbi = creator(text);
     bbi.key = key;
-    //console.log(`createItem: ${text}`);
+
     return bbi;
   }
 }
@@ -97,7 +97,7 @@ export class HierarchicalItem extends BsBaseItem {
       if (!textPath || !keyPath) {
         throw 'textPath and keyPath are required';
       }
-      
+
       if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
@@ -146,15 +146,15 @@ export class HierarchicalItem extends BsBaseItem {
     bbi.disabled = disabled;
     bbi.childList = hierarchy
       ? HierarchicalItem.sourceToHierachichalItems(
-          hierarchy,
-          (text: string) => new HierarchicalItem(text),
-          hierarchyTextPath,
-          hierarchyKeyPath,
-          hierarchySeparatorChar,
-          bbi.key
-        )
+        hierarchy,
+        (text: string) => new HierarchicalItem(text),
+        hierarchyTextPath,
+        hierarchyKeyPath,
+        hierarchySeparatorChar,
+        bbi.key
+      )
       : undefined;
-    //console.log(`createItem: ${text}`);
+
     return bbi;
   }
 }
@@ -232,18 +232,15 @@ export class BaseDropdown {
           dropdownElement.classList.remove('show');
         }
       }
-      // TODO: This is for pressing Esc again on button after closing menu, to focus out
-      // Close dropdown
-      //$('.show').removeClass('show');
     }
   }
 
   onInputKeyDown(event: KeyboardEvent) {
-    if(event.key === KeyboardEventKey.Escape) {
-        const dropdown = document.getElementById(this.id + "List");
-        if (dropdown && !dropdown.classList.contains('show')) {
-            event.stopPropagation();
-        }
+    if (event.key === KeyboardEventKey.Escape) {
+      const dropdown = document.getElementById(this.id + "List");
+      if (dropdown && !dropdown.classList.contains('show')) {
+        event.stopPropagation();
+      }
     }
   }
 

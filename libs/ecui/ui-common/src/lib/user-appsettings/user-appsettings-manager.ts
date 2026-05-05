@@ -5,7 +5,7 @@ import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-c
 // this is wrapper for applicationSettingsFacade.userAppData$ that allows
 // you to read and write settings in a simple way without having to know about other settings
 // and not having to create a new UserAppDataViewModel with reasonable initialization
-// getSetting("costLibraryItemsAndAssembliesPanel", "show") ---> "assemblies" 
+// getSetting("costLibraryItemsAndAssembliesPanel", "show") ---> "assemblies"
 import { StateService } from "../application-services/state.service";
 
 @Injectable({
@@ -29,10 +29,11 @@ export class UserAppSettingManager {
   public getSettingByKeys(key1: string, key2?: string, key3?: string, key4?: string): Observable<any> {
     if (this.userAppData) {
       let value: any;
-      if (!key1)
+      if (!key1) {
         value = this.userAppData.value;
-      else
+      } else {
         value = FieldPath.getValueFromPropertyPath(this.userAppData.value, FieldPath.makeObjectPath(key1, key2, key3, key4));
+      }
 
       return of(value);
     }

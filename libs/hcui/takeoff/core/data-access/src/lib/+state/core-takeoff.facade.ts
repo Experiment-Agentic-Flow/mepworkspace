@@ -1,6 +1,6 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffContext } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -11,6 +11,7 @@ import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
+import * as TakeoffContextQuery from './takeoff-context/takeoff-context.selectors';
 
 /**
  * Ngrx facade provides access to core takeoff feature state
@@ -25,8 +26,14 @@ export class CoreTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
   isMeasureLinked$: Observable<boolean>;
-  graphicalTakeoff = signal(false); // HON-35779 - Investigate avoid leaking graphical takeoff state into core takeoff
-  panelCommitted$: Observable<void>;
+  takeoffContext$: Observable<TakeoffContext> = this.store.select(TakeoffContextQuery.getTakeoffContext);
+
+  /**
+   * Emits when the takeoff requests a commit of the actively linked measure.
+   * Note: Only emits for linked measures, when not linked no external commit is necessary.
+   */
+  linkedMeasureCommitRequested$: Observable<void>;
+
   contentLoadFailed$: Observable<boolean>;
 
   // Events //
@@ -34,7 +41,7 @@ export class CoreTakeoffFacade {
    * Emits when the measure type is changed
    */
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
-  
+
   /**
    * Emits when the quantity (count or length) is cleared
    */
@@ -65,7 +72,6 @@ export class CoreTakeoffFacade {
    * Emits when a takeoff is successfully created or edited
    */
   takeoffSaved$: Observable<void>;
-  
 
   constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -95,7 +101,7 @@ export class CoreTakeoffFacade {
       ofType(CoreTakeoffAction.takeoffEditSuccess, CoreTakeoffAction.takeoffCommitSuccess)
     );
 
-    this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
+    this.linkedMeasureCommitRequested$ = this.actions$.pipe(ofType(TakeoffPanelAction.requestLinkedMeasureCommit));
     this.takeoffCreated$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
@@ -140,9 +146,5 @@ export class CoreTakeoffFacade {
 
   generateNewItemId() {
     this.store.dispatch(CoreTakeoffAction.generateNewItemId());
-  }
-
-  setGraphicalTakeoff(value: boolean) {
-    this.graphicalTakeoff.set(value);
   }
 }

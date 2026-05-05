@@ -32,6 +32,7 @@ export enum KEY_BINDING_ACTION {
   circle = 'circle',
   arrow = 'arrow',
   actualSize = 'actualSize',
+  textSearch = 'textSearch',
 }
 
 export type KeyboardShortcuts = {

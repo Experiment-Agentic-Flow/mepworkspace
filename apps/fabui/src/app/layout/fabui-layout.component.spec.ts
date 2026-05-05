@@ -3,8 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
+import { environment } from '../../environments/environment';
 import { NavigationStateService } from '../module-services/navigation-state.service';
 import { FabuiLayoutComponent } from './fabui-layout.component';
 
@@ -33,11 +35,12 @@ describe('FabuiLayoutComponent', () => {
   let routerEvents$: Subject<NavigationEnd>;
   let sideNavExpanded$: BehaviorSubject<boolean>;
   let userName$: BehaviorSubject<string | null>;
+  let sessionToken$: BehaviorSubject<any>;
   let menuOptions$: BehaviorSubject<any>;
 
   let mockRouter: jest.Mocked<Router> & { url: string; events: any };
   let mockNavigationFacade: { isSidebarExpanded$: any; setIsSidebarExpanded: jest.Mock };
-  let mockAuthFacade: { userName$: any; logout: jest.Mock };
+  let mockAuthFacade: { userName$: any; sessionToken$: any; logout: jest.Mock };
   let mockLayoutMenuFacade: { setLayoutMenuVisibility: jest.Mock };
   let mockNavigationStateService: { menuOptions$: any };
   let mockActivatedRoute: any;
@@ -56,6 +59,7 @@ describe('FabuiLayoutComponent', () => {
     routerEvents$ = new Subject<NavigationEnd>();
     sideNavExpanded$ = new BehaviorSubject<boolean>(true);
     userName$ = new BehaviorSubject<string | null>('Jane Doe');
+    sessionToken$ = new BehaviorSubject<any>({ uuid: 'session-1', idToken: 'id-token-1' });
     menuOptions$ = new BehaviorSubject({
       menuTop: [
         {
@@ -95,8 +99,8 @@ describe('FabuiLayoutComponent', () => {
     mockRouter = {
       url: '/home',
       events: routerEvents$.asObservable(),
-      navigate: jest.fn().mockResolvedValue(true),
-      navigateByUrl: jest.fn().mockResolvedValue(true),
+      navigate: jest.fn<(...args: any[]) => Promise<boolean>>().mockResolvedValue(true),
+      navigateByUrl: jest.fn<(...args: any[]) => Promise<boolean>>().mockResolvedValue(true),
     } as any;
 
     mockNavigationFacade = {
@@ -106,6 +110,7 @@ describe('FabuiLayoutComponent', () => {
 
     mockAuthFacade = {
       userName$: userName$.asObservable(),
+      sessionToken$: sessionToken$.asObservable(),
       logout: jest.fn(),
     };
 
@@ -150,6 +155,7 @@ describe('FabuiLayoutComponent', () => {
     routerEvents$.complete();
     sideNavExpanded$.complete();
     userName$.complete();
+    sessionToken$.complete();
     menuOptions$.complete();
     jest.clearAllMocks();
   });
@@ -248,17 +254,54 @@ describe('FabuiLayoutComponent', () => {
     expect(onSelectMenuSpy).toHaveBeenCalledWith(item);
   });
 
-  it('should handle logo click, profile actions and logout', () => {
+  it('should handle logo click and profile actions', () => {
     component.onLogoClick();
     expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
 
     expect(component.showProfileDropdown()).toBe(false);
     component.onProfileClick();
     expect(component.showProfileDropdown()).toBe(true);
+  });
+
+  it('should call facade logout when session token has a uuid', () => {
+    jest.useFakeTimers();
+    const setTimeoutSpy = jest.spyOn(window, 'setTimeout');
+
+    component.showProfileDropdown.set(true);
+    sessionStorage.setItem('applicationSettings', 'x');
+    sessionStorage.setItem('fabui_session_token', 'y');
+    localStorage.setItem('fabui_session_token_handoff', 'z');
+    localStorage.setItem('mepauthenticate', 'w');
+    sessionToken$.next({ uuid: 'session-2', idToken: 'id-token-2' });
 
     component.onLogout();
+
     expect(component.showProfileDropdown()).toBe(false);
     expect(mockAuthFacade.logout).toHaveBeenCalled();
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 5000);
+    expect(sessionStorage.getItem('applicationSettings')).toBeFalsy();
+    expect(sessionStorage.getItem('fabui_session_token')).toBeFalsy();
+    expect(localStorage.getItem('fabui_session_token_handoff')).toBeFalsy();
+    expect(localStorage.getItem('mepauthenticate')).toBeFalsy();
+
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
+  });
+
+  it('should build logout url with id_token_hint when id token exists', () => {
+    const logoutUrl = (component as any).buildLogoutUrl('id-token-123');
+
+    expect(logoutUrl.startsWith(`${environment.logoutUrl}?`)).toBe(true);
+    expect(decodeURIComponent(logoutUrl)).toContain(`post_logout_redirect_uri=${environment.redirectUrl}`);
+    expect(logoutUrl).toContain('id_token_hint=id-token-123');
+  });
+
+  it('should build logout url without id_token_hint when id token is missing', () => {
+    const logoutUrl = (component as any).buildLogoutUrl(undefined);
+
+    expect(logoutUrl.startsWith(`${environment.logoutUrl}?`)).toBe(true);
+    expect(decodeURIComponent(logoutUrl)).toContain(`post_logout_redirect_uri=${environment.redirectUrl}`);
+    expect(logoutUrl).not.toContain('id_token_hint=');
   });
 
   it('should close profile dropdown on settings click', () => {
@@ -267,6 +310,7 @@ describe('FabuiLayoutComponent', () => {
     component.onSettings();
 
     expect(component.showProfileDropdown()).toBe(false);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/settings']);
   });
 
   it('should navigate on select menu and collapse nav in mobile view', () => {

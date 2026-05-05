@@ -2,6 +2,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -16,10 +17,15 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   selectedId?: string | number;
   loaded: boolean;
   error?: string | null;
-  publicationTypes: PublicationType[];
-  manufacturers: Manufacturer[];
-  formats: Format[];
-  fieldSets: FieldSet[];
+  exports: Export[];
+  publicationTypes: PublicationType[] | null;
+  manufacturers: Manufacturer[] | null;
+  formats: Format[] | null;
+  fieldSets: FieldSet[] | null;
+  createdExportId: string | null;
+  isDownloading: boolean;
+  isFailedToDownloadFile: boolean;
+  selectedFileName: string | null;
 }
 
 export interface FileGenerationPartialState {
@@ -30,10 +36,15 @@ export const fileGenerationAdapter: EntityAdapter<FileGenerationEntity> = create
 
 export const initialFileGenerationState: FileGenerationState = fileGenerationAdapter.getInitialState({
   loaded: false,
+  exports: null,
   publicationTypes: null,
   manufacturers: null,
   formats: null,
   fieldSets: null,
+  createdExportId: null,
+  isDownloading: false,
+  isFailedToDownloadFile: false,
+  selectedFileName: null,
 });
 
 const reducer = createReducer(
@@ -50,6 +61,63 @@ const reducer = createReducer(
   })),
   on(FileGenerationActions.resetState, (state) => ({ ...initialFileGenerationState })),
 
+  on(FileGenerationActions.loadExports, (state) => ({
+    ...state,
+    exports: null,
+  })),
+  on(FileGenerationActions.loadExportsSuccess, (state, { exports }) => ({
+    ...state,
+    exports,
+  })),
+  on(FileGenerationActions.loadExportsFailure, (state, { error }) => ({
+    ...state,
+    exports: [],
+    error,
+  })),
+
+  on(FileGenerationActions.createExport, (state) => ({
+    ...state,
+    createdExportId: null,
+    error: null,
+  })),
+  on(FileGenerationActions.createExportSuccess, (state, { response }) => ({
+    ...state,
+    createdExportId: response.exportId,
+  })),
+  on(FileGenerationActions.createExportFailure, (state, { error }) => ({
+    ...state,
+    createdExportId: null,
+    error,
+  })),
+
+  on(FileGenerationActions.downloadFile, (state, { exportId, fileName }) => {
+    return {
+      ...state,
+      isDownloading: true,
+      selectedFileName: fileName,
+      isFailedToDownloadFile: false,
+    };
+  }),
+  on(FileGenerationActions.downloadFileFailure, (state, { error }) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: true,
+      error,
+    };
+  }),
+  on(FileGenerationActions.downloadFileSuccess, (state) => {
+    return {
+      ...state,
+      isDownloading: false,
+      isFailedToDownloadFile: false,
+    };
+  }),
+
+  on(FileGenerationActions.loadPublicationTypes, (state) => ({
+    ...state,
+    publicationTypes: null,
+  })),
   on(FileGenerationActions.loadPublicationTypesSuccess, (state, { publicationTypes }) => ({
     ...state,
     publicationTypes,
@@ -60,6 +128,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadManufacturers, (state) => ({
+    ...state,
+    manufacturers: null,
+  })),
   on(FileGenerationActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers,
@@ -70,6 +142,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFormats, (state) => ({
+    ...state,
+    formats: null,
+  })),
   on(FileGenerationActions.loadFormatsSuccess, (state, { formats }) => ({
     ...state,
     formats,
@@ -80,6 +156,10 @@ const reducer = createReducer(
     error,
   })),
 
+  on(FileGenerationActions.loadFieldSets, (state) => ({
+    ...state,
+    fieldSets: null,
+  })),
   on(FileGenerationActions.loadFieldSetsSuccess, (state, { fieldSets }) => ({
     ...state,
     fieldSets,

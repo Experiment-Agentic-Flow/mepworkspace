@@ -44,27 +44,15 @@
             </div>
           }
         </div>
-        <div class="form-row">
-          <div class="form-field">
-            <modus-wc-text-input
-              label="Start Date"
-              type="date"
-              [value]="startDate()"
-              size="md"
-              (inputChange)="onDateInputChange($event, 'start')"
-            >
-            </modus-wc-text-input>
-          </div>
-          <div class="form-field">
-            <modus-wc-text-input
-              label="Due Date"
-              type="date"
-              [value]="endDate()"
-              size="md"
-              (inputChange)="onDateInputChange($event, 'end')"
-            >
-            </modus-wc-text-input>
-          </div>
+        <div class="form-field">
+          <modus-wc-text-input
+            label="Due Date"
+            type="date"
+            [value]="endDate()"
+            size="md"
+            (inputChange)="onDateInputChange($event)"
+          >
+          </modus-wc-text-input>
         </div>
         <div class="form-field">
           <modus-wc-select
@@ -95,6 +83,13 @@
             (valueChange)="onDescriptionChange($event)"
           >
           </modus-wc-textarea>
+        </div>
+        <div class="form-field">
+          <modus-wc-input-label label-text="Colour" size="md"></modus-wc-input-label>
+          <div class="wp-color-display">
+            <span class="color-swatch" [style.background-color]="color()" aria-hidden="true"></span>
+            <span class="wp-color-hex">{{ color() }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -127,11 +122,11 @@
     </div>
     <div slot="content">
       <div class="checklist-content">
-        @if (allAssemblies().length > 5) {
+        @if (selectedAssemblyCount() > 5) {
           <div class="checklist-search">
             <modus-wc-text-input
               [value]="assemblySearch()"
-              placeholder="Search assemblies..."
+              placeholder="Search added assemblies..."
               size="md"
               include-search
               include-clear
@@ -140,23 +135,32 @@
             </modus-wc-text-input>
           </div>
         }
-        @if (filteredAssemblies().length === 0) {
+        @if (assemblyRows().length === 0) {
           <div class="checklist-empty">
             <modus-wc-icon name="bolt" decorative size="sm"></modus-wc-icon>
-            <span>No assemblies available</span>
+            <span>Click an assembly in the 3D viewer to add it to this work package.</span>
           </div>
         } @else {
-          <div class="checklist-items">
-            @for (item of filteredAssemblies(); track item.assembly.id) {
-              <div class="checklist-row" (click)="onAssemblyToggle(item.assembly)">
-                <modus-wc-checkbox [value]="item.checked"></modus-wc-checkbox>
-                <div class="item-color" [style.background-color]="item.assembly.assemblyColor || '#6a6e79'"></div>
-                <div class="item-info">
-                  <span class="item-name">{{ item.assembly.name }}</span>
-                  <span class="item-meta">{{ item.assembly.itemIds?.length || 0 }} parts</span>
+          <div class="element-list assembly-added-list">
+            <div class="element-items">
+              @for (assembly of assemblyRows(); track assembly.id) {
+                <div class="element-item">
+                  <div class="item-color" [style.background-color]="assembly.assemblyColor || '#6a6e79'"></div>
+                  <div class="element-info">
+                    <span class="element-id">{{ assembly.name }}</span>
+                    <span class="item-meta">{{ assembly.itemIds?.length || 0 }} parts</span>
+                  </div>
+                  <modus-wc-button
+                    variant="borderless"
+                    color="secondary"
+                    size="xs"
+                    (buttonClick)="onAssemblyRemove(assembly)"
+                  >
+                    <modus-wc-icon name="close" decorative size="xs"></modus-wc-icon>
+                  </modus-wc-button>
                 </div>
-              </div>
-            }
+              }
+            </div>
           </div>
         }
       </div>
@@ -338,8 +342,7 @@
         [disabled]="!isCreateValid()"
         (buttonClick)="onCreate()"
       >
-        <modus-wc-icon name="add" decorative size="md"></modus-wc-icon>
-        Create & Continue
+        Create
       </modus-wc-button>
     } @else {
       <modus-wc-button

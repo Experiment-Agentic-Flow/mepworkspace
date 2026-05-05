@@ -9,6 +9,29 @@ import { FabItemHelper } from '../../models/assembly-helpers.model';
 import { DomainType, IFabItem, AssemblyStatusType } from '../../models/assembly.model';
 import { AssemblyState, ASSEMBLY_FEATURE_KEY } from './assembly.reducer';
 
+const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
+
+function hashCode(str: string): number {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash);
+}
+
+function assignMockMaterials(assembly: IFabItem): IFabItem {
+  if (assembly.materials && assembly.materials.length > 0) return assembly;
+  if (assembly.fabItemType !== 'assembly') return assembly;
+  const h = hashCode(assembly.id);
+  const count = 1 + (h % 2);
+  const start = h % MOCK_MATERIALS.length;
+  const materials: string[] = [];
+  for (let i = 0; i < count; i++) {
+    materials.push(MOCK_MATERIALS[(start + i) % MOCK_MATERIALS.length]);
+  }
+  return { ...assembly, materials };
+}
+
 // ============================================
 // FEATURE SELECTOR
 // ============================================
@@ -75,7 +98,10 @@ export const selectError = createSelector(selectAssemblyState, (state) => state.
 export const selectActiveAssembly = createSelector(
   selectAssemblyMap,
   selectActiveAssemblyId,
-  (assemblyMap, activeId) => (activeId ? assemblyMap[activeId] || null : null)
+  (assemblyMap, activeId) => {
+    const assembly = activeId ? assemblyMap[activeId] || null : null;
+    return assembly ? assignMockMaterials(assembly) : null;
+  }
 );
 
 /**
@@ -105,7 +131,7 @@ export const selectAllAssemblies = createSelector(selectModelItems, selectAssemb
     assemblyById.set(assembly.id, assembly);
   }
 
-  return Array.from(assemblyById.values());
+  return Array.from(assemblyById.values()).map(assignMockMaterials);
 });
 
 /**
@@ -132,6 +158,60 @@ export const selectAssembliesByStatus = (status: AssemblyStatusType) =>
  */
 export const selectAssembliesByWorkPackage = (workPackageId: string) =>
   createSelector(selectAllAssemblies, (assemblies) => assemblies.filter((s) => s.workPackageId === workPackageId));
+
+/**
+ * Assemblies directly under a work package (not inside a named group).
+ */
+export const selectUngroupedAssembliesByWorkPackage = (workPackageId: string) =>
+  createSelector(selectAllAssemblies, (assemblies) =>
+    assemblies.filter((s) => s.workPackageId === workPackageId && !s.workPackageGroupId)
+  );
+
+/**
+ * Group nodes (IFabItem fabItemType "group") stored under a work package.
+ */
+export const selectGroupsByWorkPackageId = (workPackageId: string) =>
+  createSelector(selectWorkPackageMap, (wm) => {
+    const wp = wm[workPackageId];
+    if (!wp?.children) return [];
+    return wp.children.filter((c) => c.fabItemType === 'group');
+  });
+
+/**
+ * Assemblies that belong to a specific work package group.
+ */
+export const selectAssembliesByWorkPackageGroupId = (groupId: string) =>
+  createSelector(selectAllAssemblies, (assemblies) =>
+    assemblies.filter((s) => s.workPackageGroupId === groupId)
+  );
+
+/**
+ * Loose-component rows under a group's loose container.
+ */
+export const selectLoosePartsByWorkPackageGroupId = (workPackageId: string, groupId: string) =>
+  createSelector(selectWorkPackageMap, (wm) => {
+    const wp = wm[workPackageId];
+    const group = wp?.children?.find((c) => c.id === groupId && c.fabItemType === 'group');
+    const loose = group?.children?.find((c) => c.fabItemType === 'loose');
+    if (!loose?.children) return [];
+    return loose.children.filter((c) => c.fabItemType === 'lc');
+  });
+
+function forEachLooseLcUnderWorkPackage(wp: IFabItem, visit: (lc: IFabItem) => void): void {
+  if (!wp.children) return;
+  const visitContainer = (loose: IFabItem | undefined) => {
+    if (!loose?.children) return;
+    for (const lc of loose.children) {
+      if (lc.fabItemType === 'lc') visit(lc);
+    }
+  };
+  visitContainer(wp.children.find((c) => c.fabItemType === 'loose'));
+  for (const ch of wp.children) {
+    if (ch.fabItemType === 'group') {
+      visitContainer(ch.children?.find((c) => c.fabItemType === 'loose'));
+    }
+  }
+}
 
 /**
  * Get unassigned assemblies (no work package)
@@ -211,7 +291,9 @@ export const selectLoosePartsByWorkPackage = (workPackageId: string) =>
     const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
     if (!looseContainer || !looseContainer.children) return [];
 
-    return looseContainer.children.filter((c) => c.fabItemType === 'lc');
+    return looseContainer.children.filter(
+      (c) => c.fabItemType === 'lc' && !c.workPackageGroupId
+    );
   });
 
 /**
@@ -221,14 +303,9 @@ export const selectLoosePartsByWorkPackage = (workPackageId: string) =>
 export const selectAllLoosePartElementIds = createSelector(selectWorkPackageMap, (wpMap) => {
   const ids: string[] = [];
   for (const wp of Object.values(wpMap)) {
-    if (!wp.children) continue;
-    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-    if (!looseContainer?.children) continue;
-    for (const lc of looseContainer.children) {
-      if (lc.itemIds) {
-        ids.push(...lc.itemIds);
-      }
-    }
+    forEachLooseLcUnderWorkPackage(wp, (lc) => {
+      if (lc.itemIds) ids.push(...lc.itemIds);
+    });
   }
   return ids;
 });
@@ -240,16 +317,13 @@ export const selectAllLoosePartElementIds = createSelector(selectWorkPackageMap,
 export const selectLoosePartToWorkPackageMap = createSelector(selectWorkPackageMap, (wpMap): Record<string, string> => {
   const map: Record<string, string> = {};
   for (const wp of Object.values(wpMap)) {
-    if (!wp.children) continue;
-    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-    if (!looseContainer?.children) continue;
-    for (const lc of looseContainer.children) {
+    forEachLooseLcUnderWorkPackage(wp, (lc) => {
       if (lc.itemIds) {
         for (const eid of lc.itemIds) {
           map[eid] = wp.id;
         }
       }
-    }
+    });
   }
   return map;
 });
@@ -298,6 +372,10 @@ export const assemblyQuery = {
   selectLoosePartToWorkPackageMap,
   selectUsedWorkPackageColors,
   selectAssembliesByWorkPackage,
+  selectUngroupedAssembliesByWorkPackage,
+  selectGroupsByWorkPackageId,
+  selectAssembliesByWorkPackageGroupId,
+  selectLoosePartsByWorkPackageGroupId,
   selectUnassignedAssemblies,
   selectHasSelectedElements,
   selectSelectedElementCount,

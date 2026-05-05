@@ -13,22 +13,34 @@ import { of } from 'rxjs';
 import { FormulaRowComponent } from './formula-row.component';
 
 export const formulaServiceStub = <any>{
-  getFormulas() { return of([]); },
-  add(item: any) { return of(item); },
-  delete(id: string) { return of(true); }
+  getFormulas() {
+    return of([]);
+  },
+  add(item: any) {
+    return of(item);
+  },
+  delete(id: string) {
+    return of(true);
+  }
 };
 export const formulaRepositoryStub = <any>{
-  getFormulas() { return of([]); },
-  add(item: any) { return of(item); },
-  delete(id: string) { return of(true); },
-  reset() {} 
+  getFormulas() {
+    return of([]);
+  },
+  add(item: any) {
+    return of(item);
+  },
+  delete(id: string) {
+    return of(true);
+  },
+  reset() {}
 };
 
 describe('FormulaRowComponent', () => {
   let component: FormulaRowComponent;
   let fixture: ComponentFixture<FormulaRowComponent>;
   const formulaMetaDataEmpty = new FormulaMetaData();
-    
+
   beforeEach(async() => {
 
     await TestBed.configureTestingModule({
@@ -41,7 +53,7 @@ describe('FormulaRowComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -63,57 +75,62 @@ describe('FormulaRowComponent', () => {
     component = fixture.componentInstance;
 
     component.allFormulas = [{ id: '1', name: 'Area', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width', unit: 'sqft', variables: [] },
-                             { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
+      { id: '2', name: 'Volume', isDeleted: false, formulaMetaData: formulaMetaDataEmpty, formulaDefinition: 'Length * Width * Height', unit: 'cuyd', variables: [] }];
     component.formula = component.allFormulas[0];
 
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should delete formula from menu item', () => {
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem(MoreKeys.Delete, formula)
+  describe('onMoreMenuItem', () => {
+    it('should delete formula from menu item', () => { // COVERAGE_ONLY
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem(MoreKeys.Delete, formula)
 
-    //TODO: update expect after adding code that actually deletes
+      //TODO: update expect after adding code that actually deletes
 
-    expect(component).toBeTruthy();
+      expect(component).toBeTruthy();
+    });
+
+    it('should edit formula from menu item', () => { // COVERAGE_ONLY
+      //delete globalThis.twine;
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem(MoreKeys.Edit, formula)
+
+      //globalThis.twine = {};
+      component.onMoreMenuItem(MoreKeys.Edit, formula)
+
+      expect(component).toBeTruthy();
+    });
+
+    it('should not handle fake menu item', () => { // COVERAGE_ONLY
+      const formula = component.allFormulas[0];
+      component.onMoreMenuItem("fake menu item for code coverage else branch", formula)
+
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should edit formula from menu item', () => {
-    //delete globalThis.twine;
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem(MoreKeys.Edit, formula)
+  describe('onKeyUp', () => {
+    it('should navigate to edit by key', () => {
+      component.debugtest = 0;
 
-    //globalThis.twine = {};
-    component.onMoreMenuItem(MoreKeys.Edit, formula)
+      //navigate
+      let event = {key: KeyboardEventKey.Space};
+      component.onKeyUp(event as KeyboardEvent);
+      event = {key: KeyboardEventKey.Enter};
+      component.onKeyUp(event as KeyboardEvent);
 
-    expect(component).toBeTruthy();
+      //no navigate
+      let eventA = {key: 'A'};
+      component.onKeyUp(eventA as KeyboardEvent);
+
+      expect(component.debugtest).toBe(2);
+    });
   });
-
-  it('should not handle fake menu item', () => {
-    const formula = component.allFormulas[0];
-    component.onMoreMenuItem("fake menu item for code coverage else branch", formula)
-
-    expect(component).toBeTruthy();
-  });
-
-  it('should navigate to edit by key', () => {
-    component.debugtest = 0;
-
-    //navigate
-    let event = {key: KeyboardEventKey.Space};
-    component.onKeyUp(event as KeyboardEvent);
-    event = {key: KeyboardEventKey.Enter};
-    component.onKeyUp(event as KeyboardEvent);
-
-    //no navigate
-    let eventA = {key: "A"};
-    component.onKeyUp(eventA as KeyboardEvent);
-
-    expect(component.debugtest).toBe(2);
-  });
-
 });

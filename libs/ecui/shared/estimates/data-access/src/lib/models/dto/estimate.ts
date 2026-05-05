@@ -12,7 +12,7 @@ export class MEPEstimateDto extends EstimateViewModel {
   constructor(user = "") {
     super(user);
   }
-  
+
   // this is missing from EstimateViewModel/EstimateInfo even though it exists on the EstimateData service's EstimateDomain class
   modifiedDate: Date;
 
@@ -79,7 +79,7 @@ export class EstimateInfoSectionWbs {
   attributeWbsTypeIds: string[] = [];
   // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
   alternateWbsTypeIds: string[] = [];
-  alternateBaseEstimateName: string; 
+  alternateBaseEstimateName: string;
 }
 
 // this mediates between MEPEstimateDto and EstCon's Estimate native class
@@ -99,8 +99,9 @@ export class MEPEstimate {
       this.mepEstimateDto = new MEPEstimateDto();
     }
 
-    if (this.mepEstimateDto?.customPayload)
+    if (this.mepEstimateDto?.customPayload) {
       this.payload.loadFromString(this.mepEstimateDto.customPayload);
+    }
   }
 
   setFieldValue(fieldName: string, value: number | string | boolean | Date) {
@@ -115,48 +116,92 @@ export class MEPEstimate {
     } else {
       FieldPath.setValueFromPropertyPath(this, fieldName.replace("estimateInfo.", ""), value);
     }
-  } 
+  }
 
   // these properties map to MEP's estimate record
-  set id(value: string) { this.mepEstimateDto.id = value; }
-  get id(): string { return this.mepEstimateDto.id; }
-  
-  set projectId(value: string) { this.mepEstimateDto.projectId = value; }
-  get projectId(): string { return this.mepEstimateDto.projectId; }
+  set id(value: string) {
+    this.mepEstimateDto.id = value;
+  }
+  get id(): string {
+    return this.mepEstimateDto.id;
+  }
 
-  set projectName(value: string) { this.mepEstimateDto.projectName = value; }
-  get projectName(): string { return this.mepEstimateDto.projectName; }
+  set projectId(value: string) {
+    this.mepEstimateDto.projectId = value;
+  }
+  get projectId(): string {
+    return this.mepEstimateDto.projectId;
+  }
 
-  set name(value: string) { this.mepEstimateDto.name = value; }
-  get name(): string { return this.mepEstimateDto.name; }
+  set projectName(value: string) {
+    this.mepEstimateDto.projectName = value;
+  }
+  get projectName(): string {
+    return this.mepEstimateDto.projectName;
+  }
 
-  set createdOn(value: Date) { this.mepEstimateDto.createdDate = value; }
-  get createdOn(): Date { return this.mepEstimateDto.createdDate; }
+  set name(value: string) {
+    this.mepEstimateDto.name = value;
+  }
+  get name(): string {
+    return this.mepEstimateDto.name;
+  }
 
-  set lastModifiedOn(value: Date) { this.mepEstimateDto.modifiedDate = value; }
-  get lastModifiedOn(): Date { return this.mepEstimateDto.modifiedDate; }
+  set createdOn(value: Date) {
+    this.mepEstimateDto.createdDate = value;
+  }
+  get createdOn(): Date {
+    return this.mepEstimateDto.createdDate;
+  }
+
+  set lastModifiedOn(value: Date) {
+    this.mepEstimateDto.modifiedDate = value;
+  }
+  get lastModifiedOn(): Date {
+    return this.mepEstimateDto.modifiedDate;
+  }
 
   // these properties don't exist on the MEP's estimate record
-  set createdBy(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy"), value); }
-  get createdBy(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy")) as string; }
-  set createdById(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById"), value); }
-  get createdById(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById")) as string; }
-  
-  set lastModifiedBy(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy"), value); }
-  get lastModifiedBy(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy")) as string; }
-  set lastModifiedById(value: string) { this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById"), value); }
-  get lastModifiedById(): string { return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById")) as string; }
+  set createdBy(value: string) {
+    this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy"), value);
+  }
+  get createdBy(): string {
+    return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdBy")) as string;
+  }
+  set createdById(value: string) {
+    this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById"), value);
+  }
+  get createdById(): string {
+    return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("createdById")) as string;
+  }
 
-  set isDeleted(value: boolean) { this.mepEstimateDto.isDeleted = value; }
-  get isDeleted(): boolean { return this.mepEstimateDto.isDeleted; }
+  set lastModifiedBy(value: string) {
+    this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy"), value);
+  }
+  get lastModifiedBy(): string {
+    return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedBy")) as string;
+  }
+  set lastModifiedById(value: string) {
+    this.setPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById"), value);
+  }
+  get lastModifiedById(): string {
+    return this.getPayloadMiscProperty(FieldPath.nameof<MEPEstimate>("lastModifiedById")) as string;
+  }
+
+  set isDeleted(value: boolean) {
+    this.mepEstimateDto.isDeleted = value;
+  }
+  get isDeleted(): boolean {
+    return this.mepEstimateDto.isDeleted;
+  }
 
   setPayloadEstimateProperty(fieldName: string, value: any) {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("jobEstimate"), fieldName);
     this.setPayloadProperty(path, value)
     // we shadow some of these fields in the MEPEstimateDto
     if (fieldName === FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimatorName")) {
-      this.mepEstimateDto.estimatorName = value;      
-    } 
+      this.mepEstimateDto.estimatorName = value;
+    }
   }
 
   setPayloadClientProperty(fieldName: string, value: any) {
@@ -168,7 +213,7 @@ export class MEPEstimate {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("misc"), fieldName);
     this.setPayloadProperty(path, value)
   }
-  
+
   setPayloadWbsProperty(fieldName: string, value: any) {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("wbs"), fieldName);
     this.setPayloadProperty(path, value)
@@ -182,8 +227,8 @@ export class MEPEstimate {
   getPayloadWbsProperty(fieldName: string): any {
     const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("wbs"), fieldName);
     return this.getPayloadProperty(path)
-  }  
- 
+  }
+
   setPayloadProperty(fieldName: string, value: string | number | boolean | string[] | Date) {
     FieldPath.setValueFromPropertyPath(this.payload, fieldName, value);
     this.mepEstimateDto.customPayload = this.payload.toString();

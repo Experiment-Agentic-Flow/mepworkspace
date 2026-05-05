@@ -50,7 +50,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   override isCellManuallyChanged(cell: { data?: any; component?: dxDataGrid; column?: Column }) {
-    return cell.data.priceOrigin === PriceOrigin.UserDefined;
+    return cell.data.priceOrigin === PriceOrigin.EstimatePriced;
   }
 
   getCellTooltip = (cell: { data?: any; column?: Column; text?: string }) => {
@@ -74,7 +74,7 @@ export class NetPriceCellTemplateComponent extends BaseCellTemplateComponent {
       return;
     }
 
-    if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
+    if (cell.data.priceOrigin === PriceOrigin.EstimatePriced || cell.data.priceOrigin === PriceOrigin.EstimateDiscounted) {
       return this.createUserModifiedNetPriceNotification();
     }
 

@@ -56,7 +56,7 @@
 
   <hr class="generate-file-wizard-divider" />
 
-  <div class="generate-file-wizard-content">
+  <div class="generate-file-wizard-content" [mepSpinner]="loading()" mepSpinnerSize="medium">
     <dx-multi-view
       height="100%"
       [animationEnabled]="true"
@@ -78,6 +78,7 @@
         <div *dxTemplate>
           <mep-select-manufacturer
             [selectedValue]="wizardModel().manufacturer"
+            [publicationKey]="wizardModel().publicationType?.publicationKey"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>

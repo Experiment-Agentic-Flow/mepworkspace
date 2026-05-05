@@ -1,8 +1,9 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
-  @if (!selectedFile()) {
+  @if (!showColumnsMapping && !selectedFile()) {
     <div class="description-area">{{ t(importOptionSelected() + '.description') }}</div>
   }
-  @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
+
+  @if (!showColumnsMapping && (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess)) {
     <div class="upload-area">
       <div id="dropZoneContainer" #dropZoneContainer>
         @if (!invalidFileFormat) {
@@ -18,7 +19,11 @@
         @if (invalidFileFormat) {
           <div class="dropZone-upload-area-error">
             <img class="uploadIcon" src="/assets/estimation/images/cloud-upload-error.svg" />
-            <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage') }}</span>
+            <span class="upload-area-message-error">{{
+              t('uploadAreaErrorMessage', {
+                fileType: importOptionSelected() === ImportOptions.accubidClassicImport ? '.zip' : '.csv',
+              })
+            }}</span>
             <div id="dropZoneErrorMessageArea">
               <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
               <span class="upload-area-browse-message-error">{{ t('uploadAreaBrowseMessage') }}</span>
@@ -32,11 +37,71 @@
         [dialogTrigger]="dropZoneContainer"
         [dropZone]="dropZoneContainer"
         [multiple]="false"
-        accept=".zip"
+        [accept]="importOptionSelected() === ImportOptions.accubidClassicImport ? '.zip' : '.csv'"
         [visible]="false"
         uploadMode="useButtons"
         (onValueChanged)="onFileUploadValueChanged($event)"
       ></dx-file-uploader>
+    </div>
+  }
+
+  @if (showColumnsMapping) {
+    <div class="columns-mapping-area" data-test-area="columns-mapping">
+      <div class="description-area">{{ t('columnsMapping.description') }}</div>
+      <div class="mapping-rows">
+        @for (column of mepColumns; track column.key) {
+          <div class="mapping-row">
+            <label class="{{ column.required ? 'filled-label theme-input-required-asterisk' : 'filled-label' }}">
+              {{ t('columnsMapping.' + column.key) }}
+            </label>
+
+            <div
+              class="mapping-select"
+              [ngClass]="{
+                error: invalidMappingKeys.has(column.key),
+              }"
+            >
+              <ng-select
+                class="mapping"
+                [items]="csvFileHeaderOptions"
+                [searchable]="true"
+                [clearable]="false"
+                [placeholder]="t('columnsMapping.mappingInstruction')"
+                (change)="onMappingChanged(column, $event)"
+                [searchFn]="searchColumns"
+                appendTo="body"
+              >
+                <ng-template ng-option-tmp let-item="item">
+                  @if (item.isDefault) {
+                    <span class="mapping-default-option">{{ item.label }}</span>
+                  } @else {
+                    <span>{{ item.label }}</span>
+                  }
+                </ng-template>
+              </ng-select>
+              @if (invalidMappingKeys.has(column.key)) {
+                <div class="theme-input-error-message" data-test-text="mappingErrorMessage">
+                  <i class="ticons ticons-info_outline small-icon"></i>
+                  {{ t('columnsMapping.fieldRequired', { field: t('columnsMapping.' + column.key) }) }}
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <div class="buttons-area">
+        <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
+          {{ t('cancel') }}
+        </button>
+        <button
+          id="continue"
+          data-test-button="continue"
+          class="theme-button-primary btn-primary"
+          (click)="onColumnsMappingConfirmed()"
+        >
+          {{ t('continue') }}
+        </button>
+      </div>
     </div>
   }
 
@@ -130,43 +195,46 @@
       </div>
     </div>
   }
-  <div class="buttons-area">
-    @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
-      @switch (importOptionSelected()) {
-        @case (ImportOptions.csvImport) {
-          <button
-            id="downloadCsvTemplateButton"
-            data-test-button="download-csv-template-button"
-            class="theme-button-primary-outline"
-            (click)="onDownloadCsvTemplateClicked()"
-          >
-            <i class="ticons ticons-content_export download-csv-template-icon"></i>
-            {{ t('csvImport.downloadCsvTemplate') }}
-          </button>
-        }
-        @case (ImportOptions.accubidClassicImport) {
-          <button
-            id="exportToolDownload"
-            data-test-button="export-tool-download"
-            class="theme-button-primary-outline"
-            (click)="onExportToolDownloadClicked()"
-          >
-            {{ t('accubidClassicImport.exportTool') }}
-          </button>
+
+  @if (!showColumnsMapping) {
+    <div class="buttons-area">
+      @if (!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess) {
+        @switch (importOptionSelected()) {
+          @case (ImportOptions.csvImport) {
+            <button
+              id="downloadCsvTemplateButton"
+              data-test-button="download-csv-template-button"
+              class="theme-button-primary-outline"
+              (click)="onDownloadCsvTemplateClicked()"
+            >
+              <i class="ticons ticons-content_export download-csv-template-icon"></i>
+              {{ t('csvImport.downloadCsvTemplate') }}
+            </button>
+          }
+          @case (ImportOptions.accubidClassicImport) {
+            <button
+              id="exportToolDownload"
+              data-test-button="export-tool-download"
+              class="theme-button-primary-outline"
+              (click)="onExportToolDownloadClicked()"
+            >
+              {{ t('accubidClassicImport.exportTool') }}
+            </button>
+          }
         }
       }
-    }
-    <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
-      {{ t('cancel') }}
-    </button>
-    <button
-      id="import"
-      data-test-button="import"
-      class="theme-button-primary btn-primary"
-      [disabled]="!isImportEnabled()"
-      (click)="onImportButtonClicked()"
-    >
-      {{ t('import') }}
-    </button>
-  </div>
+      <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="import"
+        data-test-button="import"
+        class="theme-button-primary btn-primary"
+        [disabled]="!isImportEnabled()"
+        (click)="onImportButtonClicked()"
+      >
+        {{ t('import') }}
+      </button>
+    </div>
+  }
 </div>

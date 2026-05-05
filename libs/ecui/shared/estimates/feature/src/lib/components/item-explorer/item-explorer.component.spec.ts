@@ -45,7 +45,9 @@ describe('ItemExplorerComponent', () => {
     const costLibraryItemServiceStub = <any>{
       uploadImage(formData: FormData) {},
       downloadImage(id: string) {},
-      update(id: string, patch: JsonPatch) { return of(undefined) }
+      update(id: string, patch: JsonPatch) {
+        return of(undefined)
+      }
     };
     const unitsFacadeStub = <any>{
       get allUnitOfMeasureAndMetadata$() {
@@ -102,10 +104,10 @@ describe('ItemExplorerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-      
+
       ],
       declarations: [
         ItemExplorerComponent,
@@ -151,11 +153,11 @@ describe('ItemExplorerComponent', () => {
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
       keyQuantityTypes: keyQuantityTypes,
-      labEqDbs: [], 
-      labEqCrews: [], 
-      labEqFleets: [], 
+      labEqDbs: [],
+      labEqCrews: [],
+      labEqFleets: [],
       labEqLaborRateTables: [],
-      labEqEquipmentRateTables: [],  
+      labEqEquipmentRateTables: [],
       formulas: formulas,
       units: units
     };
@@ -182,340 +184,267 @@ describe('ItemExplorerComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    component.translateRowContainer('noCost1');
-  });
-
-  it('should not allow undefined values', () => {
-    component.setEstimateItem = undefined;
-    expect(component.setEstimateItem).toBeUndefined();
-  });
-
-  it('should filterWbsTypes', () => {
-    const wbses: WbsHierarchy[] = [];
-    let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
-    wbs.id = '1';
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.system;
-    wbses.push(wbs);
-
-    wbs = new WbsHierarchy("estid", '2', "code2", "name2");
-    wbs.id = '2';
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.estimate;
-    wbs.clientId = '3';
-    wbses.push(wbs);
-    component.wbsHierarchies = wbses;
-
-    component.estimateItem = new EstimateItem('3', '3');
-    component.filterWbsTypes();
-    expect(component.wbsTypes).toBeDefined();
-  });
-
-  it('should filterWbsTypes', () => {
-    const wbses = [];
-    const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
-    wbs.id = '2';
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.estimate;
-    wbs.clientId = '3';
-    wbses.push(wbs);
-    component.wbsHierarchies = wbses;
-
-    component.estimateItem = new EstimateItem('2', '3');
-    component.filterWbsTypes();
-    expect(wbs.clientId).not.toEqual('2');
-  });
-
-  // it('selectedHierWbsTypes', () => {
-  //   component.setupSelectedHierWbsTypes();
-  //   expect(component.estimateItem).toBeDefined();
-  // });
-
-  it('itemFieldChanged', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
-    component.estimateItem = item;
-    component.itemFieldChanged({});
-    expect(component.estimateItem).toBeTruthy();
-  });
-
-  it('onFocusOut', () => {
-    component.onFocusOut(undefined);
-
-    const recs = estimate.estimateItems.getAll();
-    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
-    component.estimateItem = item;
-    component.onFocusOut({ relatedTarget: document.createElement('itemRow') as EventTarget } as FocusEvent);
-    expect(component.estimateItem).toBeDefined();
-  });
-
-  it('grandCostItemFieldChanged', () => {
-    const costItem = new CostItem('1', '2');
-    costItem.costType = new CostType('1', '3', 'name', 'code');
-    costItem.costType.code = 'code';
-
-    spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem] as any);
-
-    component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: 'code', name: 'name' } });
-    expect(component.itemHasChanged).toBeTruthy();
-  });
-
-  /*TODO: Uncomment when needed
-  xit('check grandCostItemFieldChanged with costItemsByCode value', () => {
-    let grandCostItem: GrandCostItem;
-    const Labor = mockCostTypes;
-    component.grandCostItemFieldChanged(component.itemRow, grandCostItem, { costItemsByCode: { Labor } });
-    expect(Labor.length).toBeGreaterThan(0);
-  });*/
-
-  it('else part with grandCostItemFieldChanged', () => {
-    component.grandCostItemFieldChanged(component.itemRow, { wbses: { costItem } });
-    expect(component.itemHasChanged).toBeTruthy();
-  });
-
-  // DVR: Not sure what this does, had to change 3rd arg for costItemFieldChanged, was not sure what to do
-  //   it('else part with costItemFieldChanged', () => {
-  //     let costItem = new CostItems('1', '2');
-  //     costItem.costType = new CostTypeVM('1', '3', 'name', 'code');
-  //     costItem.costType.code = 'code';
-  //     component.costItemFieldChanged(component.itemRow, costItem, { wbses: { costItem } });
-  //     expect(component.itemRow).toBeTruthy();
-  //   });
-
-  it('should costItemFieldChanged', () => {
-    const costItem = new CostItem('1', '2');
-    costItem.costType = new CostType('1', '3', 'name', 'code');
-    costItem.costType.code = 'code';
-    costItem.conversionAdjusted = 65;
-    component.costItemFieldChanged(component.itemRow, costItem, {
-      fieldName: 'conversionAdjusted',
-      values: { conversionAdjusted: 65 }
-    });
-    expect(component.itemRow).toBeTruthy();
-    expect(component.itemHasChanged).toBeTruthy();
-    component.costItemFieldChanged(component.itemRow, costItem, {
-      fieldName: 'costItemsByCode',
-      values: { costItemsByCode: { code: 'Code'} }
-    });
-    component.costItemFieldChanged(component.itemRow, costItem, {
-      fieldName: 'flags',
-      values: {}
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+      component.translateRowContainer('noCost1');
     });
   });
 
-  it('should set estimate item', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}) as any);
-    const estItem = new EstimateItem(estimate, '1');
-    estItem.imageId = '2';
-    const check1 = estItem.getWbsItemsAsArray();//.getAll();
-    const check2 = estimate.wbsItems.getAll();
+  describe('setEstimateItem', () => {
+    it('should not allow undefined values', () => { // COVERAGE_ONLY
+      component.setEstimateItem = undefined;
+      expect(component.setEstimateItem).toBeUndefined();
+    });
 
-    component.setEstimateItem = estItem;
-    expect(component.estimateItem).toBe(estItem);
-    expect(component.imageUploaded).toBeFalsy();
-  });  
-  it('should handle downloadImage error', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
-    const estItem = new EstimateItem(estimate, '1');
-    estItem.imageId = '2';
-    component.setEstimateItem = estItem;
-    expect(component.imageUploaded).toBeFalsy();
+    it('should set estimate item', () => {
+      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(of(<any>{byteLength: 0}) as any);
+      const estItem = new EstimateItem(estimate, '1');
+      estItem.imageId = '2';
+      const check1 = estItem.getWbsItemsAsArray();//.getAll();
+      const check2 = estimate.wbsItems.getAll();
+
+      component.setEstimateItem = estItem;
+      expect(component.estimateItem).toBe(estItem);
+      expect(component.imageUploaded).toBeFalsy();
+    });
+
+    it('should handle downloadImage error', () => {
+      spyOn(TestBed.inject(CostLibraryItemService), 'downloadImage').and.returnValue(throwError('error') as any);
+      const estItem = new EstimateItem(estimate, '1');
+      estItem.imageId = '2';
+      component.setEstimateItem = estItem;
+      expect(component.imageUploaded).toBeFalsy();
+    });
   });
 
-  it('should update estimate', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
-    item.note = '';
-    item.memo = '';
-    component.estimateItem = item;
-    component.fileRemoved = false;
-    component.imageId = '2';
+  describe('filterWbsTypes', () => {
+    it('should filterWbsTypes', () => { // COVERAGE_ONLY
+      const wbses: WbsHierarchy[] = [];
+      let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
+      wbs.id = '1';
+      wbs.isOnline = true;
+      wbs.wbsTypeClient = WbsTypeClients.system;
+      wbses.push(wbs);
 
-    component.updateEstimateItem(); // else path
-    expect(component.estimateItem).toBeDefined();
-    
-    component.note = 'note';
-    component.memo = 'memo';
-    component.fileRemoved = true;
-    component.imageId = undefined;
+      wbs = new WbsHierarchy("estid", '2', "code2", "name2");
+      wbs.id = '2';
+      wbs.isOnline = true;
+      wbs.wbsTypeClient = WbsTypeClients.estimate;
+      wbs.clientId = '3';
+      wbses.push(wbs);
+      component.wbsHierarchies = wbses;
 
-    component.updateEstimateItem();
+      component.estimateItem = new EstimateItem('3', '3');
+      component.filterWbsTypes();
+      expect(component.wbsTypes).toBeDefined();
+    });
+
+    it('should filterWbsTypes', () => { // COVERAGE_ONLY
+      const wbses = [];
+      const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
+      wbs.id = '2';
+      wbs.isOnline = true;
+      wbs.wbsTypeClient = WbsTypeClients.estimate;
+      wbs.clientId = '3';
+      wbses.push(wbs);
+      component.wbsHierarchies = wbses;
+
+      component.estimateItem = new EstimateItem('2', '3');
+      component.filterWbsTypes();
+      expect(wbs.clientId).not.toEqual('2');
+    });
   });
 
-  // the wbs checkbox list has been removed
-  // it('onWbsListChange1', () => {
-  //   const wbsTypes = estimate.wbsTypes.getAll();
-
-  //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
-  //   const wbsItems: WbsItem[] = [];
-  //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
-
-  //   const ids = [];
-
-  //   repwbsitems.forEach(w => {
-  //     ids.push(w.id);
-  //   });
-
-  //   wbsItems.forEach(w => {
-  //     item.updateWbsItemByCode(w);
-  //   });
-
-  //   component.estimateItem = item;
-  //   component.estimate = estimate;
-  //   component.estimateItem.estimate = estimate;
-
-  //   const wbsHierarchy = new WbsHierarchy(estimate.id, wbsTypes[0].id, wbsTypes[0].name, 'code');
-  //   wbsTypes[0].wbsHierarchy = wbsHierarchy;
-
-  //   const wbsHierarchy1 = new WbsHierarchy(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
-  //   wbsTypes[1].wbsHierarchy = wbsHierarchy1;
-  //   component.estimateItem.wbsItemsByCode = {};//AsArray = new RepositoryById<WbsItem>(undefined, undefined);
-  //   const wbsItem = new WbsItem(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
-  //   component.estimateItem.updateWbsItemByCode(wbsItem);//wbsItemsAsArray.addByKey(wbsItem, wbsItem.id);
-  //   wbsItem.wbsType = estimate.wbsTypes.getAll()[0];
-  //   wbsItem.wbsType.wbsHierarchy = new WbsHierarchy(
-  //     estimate.id,
-  //     wbsTypes[0].id,
-  //     wbsTypes[0].name,
-  //     'code'
-  //   );
-  //   //console.log(component.estimateItem);
-  //   //console.log(component.estimateItem.wbsItems[0].wbsType);
-  //   let selectedIds = { wbsAdded: { code: wbsTypes[1].wbsHierarchy.id }, wbsRemoved: [wbsTypes[0].wbsHierarchy.id] };
-  //   component.onWbsListChange(selectedIds);
-  //   selectedIds = { wbsAdded: undefined, wbsRemoved: undefined };
-  //   component.onWbsListChange(selectedIds);
-  //   expect(component.selectedHierWbsTypes.length).toBe(0);
-  // });
-
-  // it('onWbsListChange2', () => {
-  //   const wbsTypes = estimate.wbsTypes.getAll();
-
-  //   const recs = estimate.estimateItems.getAll();
-  //   const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
-  //   const wbsItems: WbsItem[] = [];
-  //   const repwbsitems = item.getWbsItemsAsArray();//.getAll();
-
-  //   const ids = [];
-
-  //   repwbsitems.forEach(w => {
-  //     ids.push(w.id);
-  //   });
-
-  //   wbsItems.forEach(w => {
-  //     item.updateWbsItemByCode(w);//wbsItemsAsArray.add(w);
-  //   });
-
-  //   component.estimateItem = item;
-  //   component.estimate = estimate;
-  //   component.estimateItem.estimate = estimate;
-
-  //   //component.estimateItem.wbsItemsAsArray;//.getAll();
-  //   component.estimateItem.wbsItemsByCode = {};//wbsItemsAsArray = new RepositoryById<WbsItem>(undefined, undefined);
-  //   const wbsItem = new WbsItem(estimate.id, wbsTypes[1].id, wbsTypes[1].name, 'code');
-  //   component.estimateItem.updateWbsItemByCode(wbsItem);//wbsItemsAsArray.addByKey(wbsItem, wbsItem.id);
-  //   wbsItem.wbsType = estimate.wbsTypes.getAll()[0];
-  //   wbsItem.wbsType.wbsHierarchy = new WbsHierarchy(
-  //     estimate.id,
-  //     wbsTypes[0].id,
-  //     wbsTypes[0].name,
-  //     'code'
-  //   );
-  //   component.setupSelectedHierWbsTypes();
-  // });
-
-  it('onClose', () => {
-    const spy = spyOn(component.close, 'emit');
-    component.itemHasChanged = false;
-    component.onClose();
-    expect(spy).toHaveBeenCalledWith(undefined);
-    const estimateItem = new EstimateItem('3', '3');
-    component.itemHasChanged = true;
-    component.onClose(estimateItem);
-    expect(spy).toHaveBeenCalledWith(estimateItem);
+  describe('itemFieldChanged', () => {
+    it('itemFieldChanged', () => { // COVERAGE_ONLY
+      const recs = estimate.estimateItems.getAll();
+      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      component.estimateItem = item;
+      component.itemFieldChanged({});
+      expect(component.estimateItem).toBeTruthy();
+    });
   });
 
-  it('collapseWbsLists', () => {
-    const spy = spyOn(component.collapseChildWbsLists, 'next');
-    component.collapseWbsLists('');
-    expect(spy).toHaveBeenCalled();
+  describe('onFocusOut', () => {
+    it('onFocusOut', () => { // COVERAGE_ONLY
+      component.onFocusOut(undefined);
+
+      const recs = estimate.estimateItems.getAll();
+      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      component.estimateItem = item;
+      component.onFocusOut({ relatedTarget: document.createElement('itemRow') as EventTarget } as FocusEvent);
+      expect(component.estimateItem).toBeDefined();
+    });
   });
 
-  it('should browse file', () => {
-    const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopImmediatePropagation');
-    component.fileBrowse(event);
-    expect(spy).toHaveBeenCalled();
+  describe('grandCostItemFieldChanged', () => {
+    it('grandCostItemFieldChanged', () => {
+      const costItem = new CostItem('1', '2');
+      costItem.costType = new CostType('1', '3', 'name', 'code');
+      costItem.costType.code = 'code';
 
-    component.file = {};
-    component.fileBrowse(event);  // else path
-    component.onAddImageDivClick(event);
+      spyOnProperty(component.itemRow, 'costItems').and.returnValue([costItem] as any);
 
-    component.fileRemove(event);
-    expect(component.file).toBeNull();
-    expect(component.itemHasChanged).toBeTruthy();
+      component.grandCostItemFieldChanged(component.itemRow, { costItemsByCode: { code: 'code', name: 'name' } });
+      expect(component.itemHasChanged).toBeTruthy();
+    });
 
-    component.fileRemove(event);  // else path
-    component.retryUpload();
+    it('else part with grandCostItemFieldChanged', () => {
+      component.grandCostItemFieldChanged(component.itemRow, { wbses: { costItem } });
+      expect(component.itemHasChanged).toBeTruthy();
+    });
   });
 
-  it('on set File', () => {
-    component.setFile({ target: {} });
-
-    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234") as any);
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeDefined();
-    expect(component.imageId).toBe('1234');
-
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
-
-    const spy = spyOn(component.close, 'emit');
-    component.setFile({ target: { files: file1 } });
-    expect(component.file).toBe(null);
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-    expect(component.itemHasChanged).toBeTruthy();
-  });
-  it('on set File - error', () => {
-    spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeNull();
-    expect(component.errorCode).toBeDefined();
+  describe('costItemFieldChanged', () => {
+    it('should costItemFieldChanged', () => {
+      const costItem = new CostItem('1', '2');
+      costItem.costType = new CostType('1', '3', 'name', 'code');
+      costItem.costType.code = 'code';
+      costItem.conversionAdjusted = 65;
+      component.costItemFieldChanged(component.itemRow, costItem, {
+        fieldName: 'conversionAdjusted',
+        values: { conversionAdjusted: 65 }
+      });
+      expect(component.itemRow).toBeTruthy();
+      expect(component.itemHasChanged).toBeTruthy();
+      component.costItemFieldChanged(component.itemRow, costItem, {
+        fieldName: 'costItemsByCode',
+        values: { costItemsByCode: { code: 'Code'} }
+      });
+      component.costItemFieldChanged(component.itemRow, costItem, {
+        fieldName: 'flags',
+        values: {}
+      });
+    });
   });
 
-  it('set Image file', () => {
-    component.setImageFile({ target: {} });
-    expect(component.file).toBeNull();
+  describe('updateEstimateItem', () => {
+    it('should update estimate', () => { // COVERAGE_ONLY
+      const recs = estimate.estimateItems.getAll();
+      const item = recs.find(i => i.getWbsItemsAsArray().length > 0);
+      item.note = '';
+      item.memo = '';
+      component.estimateItem = item;
+      component.fileRemoved = false;
+      component.imageId = '2';
 
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
+      component.updateEstimateItem(); // else path
+      expect(component.estimateItem).toBeDefined();
 
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    component.setImageFile({ target: { files: file1 } });
-    expect(component.file).toEqual(file1[0]);
+      component.note = 'note';
+      component.memo = 'memo';
+      component.fileRemoved = true;
+      component.imageId = undefined;
+
+      component.updateEstimateItem();
+    });
   });
 
-  it('updateMemoOrNote', () => {
-    component.memo = 'a';
-    component.note = 'a';
-
-    component.updateMemoOrNote();
-    expect(component.itemHasChanged).toBeTruthy();
+  describe('onClose', () => {
+    it('onClose', () => {
+      const spy = spyOn(component.close, 'emit');
+      component.itemHasChanged = false;
+      component.onClose();
+      expect(spy).toHaveBeenCalledWith(undefined);
+      const estimateItem = new EstimateItem('3', '3');
+      component.itemHasChanged = true;
+      component.onClose(estimateItem);
+      expect(spy).toHaveBeenCalledWith(estimateItem);
+    });
   });
-  
-  it('selectWbs', () => {
-    component.selectWbs("");
-    expect(component.itemHasChanged).toBeTruthy();
+
+  describe('collapseWbsLists', () => {
+    it('collapseWbsLists', () => {
+      const spy = spyOn(component.collapseChildWbsLists, 'next');
+      component.collapseWbsLists('');
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('fileBrowse', () => {
+    it('should browse file', () => {
+      const event = { stopImmediatePropagation: () => {} } as MouseEvent;
+      const spy = spyOn(event, 'stopImmediatePropagation');
+      component.fileBrowse(event);
+      expect(spy).toHaveBeenCalled();
+
+      component.file = {};
+      component.fileBrowse(event); // else path
+      component.onAddImageDivClick(event);
+
+      component.fileRemove(event);
+      expect(component.file).toBeNull();
+      expect(component.itemHasChanged).toBeTruthy();
+
+      component.fileRemove(event); // else path
+      component.retryUpload();
+    });
+  });
+
+  describe('setFile', () => {
+    it('on set File', () => {
+      component.setFile({ target: {} });
+
+      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(of("1234") as any);
+      component.file = 'file';
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+
+      component.setFile({ target: { files: file } });
+      expect(component.file).toBeDefined();
+      expect(component.imageId).toBe('1234');
+
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
+
+      const spy = spyOn(component.close, 'emit');
+      component.setFile({ target: { files: file1 } });
+      expect(component.file).toBe(null);
+      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+      expect(component.itemHasChanged).toBeTruthy();
+    });
+
+    it('on set File - error', () => {
+      spyOn(TestBed.inject(CostLibraryItemService), 'uploadImage').and.returnValue(throwError('error') as any);
+      component.file = 'file';
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+
+      component.setFile({ target: { files: file } });
+      expect(component.file).toBeNull();
+      expect(component.errorCode).toBeDefined();
+    });
+  });
+
+  describe('setImageFile', () => {
+    it('set Image file', () => {
+      component.setImageFile({ target: {} });
+      expect(component.file).toBeNull();
+
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setImageFile({ target: { files: file } });
+      expect(component.file).toBe(file[0]);
+
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+      component.setImageFile({ target: { files: file1 } });
+      expect(component.file).toEqual(file1[0]);
+    });
+  });
+
+  describe('updateMemoOrNote', () => {
+    it('updateMemoOrNote', () => {
+      component.memo = 'a';
+      component.note = 'a';
+
+      component.updateMemoOrNote();
+      expect(component.itemHasChanged).toBeTruthy();
+    });
+  });
+
+  describe('selectWbs', () => {
+    it('selectWbs', () => {
+      component.selectWbs("");
+      expect(component.itemHasChanged).toBeTruthy();
+    });
   });
 
   afterAll(() => {

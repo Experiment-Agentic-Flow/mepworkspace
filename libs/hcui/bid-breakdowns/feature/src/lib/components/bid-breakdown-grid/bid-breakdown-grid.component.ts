@@ -72,7 +72,7 @@ export class BidBreakdownGridComponent implements OnInit {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly gridViewsApi = inject(GridViewsApi);
   private readonly router = inject(Router);
-  
+
   private readonly selectedEstimateName = computed(() => this.estimatesApi.selectedEstimate()?.name ?? '');
   private readonly bidBreakdownName = computed(
     () => this.bidBreakdownFacade.selectedBidBreakdownDefinition()?.name ?? ''
@@ -150,6 +150,7 @@ export class BidBreakdownGridComponent implements OnInit {
       estimateName: this.selectedEstimateName(),
       bidBreakdownName: this.bidBreakdownName(),
       currencySymbol: this.gridOptions.currencySymbol,
+      columns: this.gridOptions.columns,
     });
   }
 
@@ -214,7 +215,7 @@ export class BidBreakdownGridComponent implements OnInit {
       description: !item.description?.trim()
         ? this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noSystem')
         : item.description,
-      total: 0,
+      totalCost: item.totalCost,
       totalPerQty: 0,
       quantity: 0,
       totalMaterialAndLabor: 0,
@@ -227,13 +228,13 @@ export class BidBreakdownGridComponent implements OnInit {
       laborFactHrs: item.laborFactHrs,
       indLaborCost: item.indLaborCost,
       indLaborHrs: item.indLaborHrs,
-      equipment: 0,
-      genExp: 0,
-      subcontractors: 0,
-      quotes: 0,
-      adjustments: 0,
-      overhead: 0,
-      markup: 0,
+      equipmentCost: item.equipmentCost,
+      generalExpensesCost: item.generalExpensesCost,
+      subContractorsCost: item.subContractorsCost,
+      quotesCost: item.quotesCost,
+      adjustmentsCost: item.adjustmentsCost,
+      overheadCost: item.overheadCost,
+      markupCost: item.markupCost,
       materialPerQty: 0,
       totalLaborPerQty: 0,
       totalMaterialAndLaborPerQty: 0,

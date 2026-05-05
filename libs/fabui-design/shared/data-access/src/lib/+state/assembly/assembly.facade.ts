@@ -20,6 +20,7 @@ import {
   AssemblyUpdateRequest,
   WorkPackageCreateRequest,
   WorkPackageUpdateRequest,
+  WorkPackageGroupUpdateRequest,
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
@@ -81,6 +82,8 @@ export class AssemblyFacade {
 
   public readonly createAssemblySuccess$: Observable<{ result: AssemblyCreateResult }>;
   public readonly createAssemblyFailure$: Observable<{ error: string }>;
+  public readonly updateAssemblySuccess$: Observable<{ assembly: IFabItem; previousId?: string }>;
+  public readonly updateAssemblyFailure$: Observable<{ error: string }>;
   public readonly deleteAssemblySuccess$: Observable<{ assemblyId: string }>;
   public readonly createWorkPackageSuccess$: Observable<{ workPackage: IFabItem }>;
   public readonly createWorkPackageFailure$: Observable<{ error: string }>;
@@ -143,6 +146,8 @@ export class AssemblyFacade {
     // Action streams
     this.createAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblySuccess));
     this.createAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.createAssemblyFailure));
+    this.updateAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblySuccess));
+    this.updateAssemblyFailure$ = this.actions$.pipe(ofType(AssemblyActions.updateAssemblyFailure));
     this.deleteAssemblySuccess$ = this.actions$.pipe(ofType(AssemblyActions.deleteAssemblySuccess));
     this.createWorkPackageSuccess$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageSuccess));
     this.createWorkPackageFailure$ = this.actions$.pipe(ofType(AssemblyActions.createWorkPackageFailure));
@@ -346,6 +351,25 @@ export class AssemblyFacade {
 
   public removeLoosePartsFromWorkPackage(workPackageId: string, elementIds: string[]): void {
     this.store.dispatch(AssemblyActions.removeLoosePartsFromWorkPackage({ workPackageId, elementIds }));
+  }
+
+  public createWorkPackageGroup(
+    workPackageId: string,
+    name: string,
+    assemblyIds: string[],
+    elementIds: string[]
+  ): void {
+    this.store.dispatch(
+      AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds })
+    );
+  }
+
+  public updateWorkPackageGroup(request: WorkPackageGroupUpdateRequest): void {
+    this.store.dispatch(AssemblyActions.updateWorkPackageGroup(request));
+  }
+
+  public deleteWorkPackageGroup(workPackageId: string, groupId: string): void {
+    this.store.dispatch(AssemblyActions.deleteWorkPackageGroup({ workPackageId, groupId }));
   }
 
   // ============================================

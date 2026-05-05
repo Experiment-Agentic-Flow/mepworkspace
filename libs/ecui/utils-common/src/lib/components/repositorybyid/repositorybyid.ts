@@ -10,7 +10,7 @@
 // which lets you do things connect the element to other records on add and disconnect on remove
 // An array of the elements is also available via getAll(), which builds a cached array the first time it is called
 // The main purpose of this repository is for fast lookup of items by id, which is critical for
-// performance of many parts of data loading and grid behavior and at the same time maintaining a cached arry of items 
+// performance of many parts of data loading and grid behavior and at the same time maintaining a cached arry of items
 // if the user performs any array-like operations.
 // This class implement iterators to support array behavior, as well as some common methods used on arrays
 // like find(), filter(), forEach()
@@ -52,38 +52,44 @@ export class RepositoryByKey<T> {
   }
 
   public add(element: T): boolean {
-    if (!this.fieldNameOfKey) 
+    if (!this.fieldNameOfKey) {
       return false;
+    }
 
     const keyValue = element[this.fieldNameOfKey];
-    if (keyValue == undefined) 
+    if (keyValue == undefined) {
       return false;
+    }
 
     return this.addByKey(element, keyValue.toString());
   }
 
   public addByKey(element: T, keyValue: string): boolean {
-    if (keyValue == undefined) 
+    if (keyValue == undefined) {
       return false;
+    }
 
     const key = this.keyValueToKey(keyValue);
     const updating = !!this._elements[key];
     this._elements[key] = element;
 
     if (!updating) {
-      if (this._connectOnAdd) 
+      if (this._connectOnAdd) {
         this._connectOnAdd(element);
+      }
 
-      if (this._elementsArray) 
+      if (this._elementsArray) {
         this._elementsArray.push(element);
+      }
     } else {
       if (this._elementsArray) {
         if (this.fieldNameOfKey) {
           const index = this._elementsArray.findIndex(e => e[this.fieldNameOfKey] == keyValue);
-          if (index >= 0) 
+          if (index >= 0) {
             this._elementsArray[index] = element;
-          else 
+          } else {
             this._elementsArray = undefined;
+          }
         } else {
           this._elementsArray = undefined;
         }
@@ -98,15 +104,17 @@ export class RepositoryByKey<T> {
   }
 
   public getAll(): T[] {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       return this._elementsArray;
+    }
 
     const elements: T[] = [];
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element) 
+        if (element) {
           elements.push(element);
+        }
       }
     }
 
@@ -120,8 +128,9 @@ export class RepositoryByKey<T> {
       const key = this.keyValueToKey(keyValue);
       const element = this._elements[key];
       if (element) {
-        if (this._disconnectOnRemove) 
+        if (this._disconnectOnRemove) {
           this._disconnectOnRemove(element);
+        }
 
         delete this._elements[key];
         foundAndRemoved = true;
@@ -133,8 +142,9 @@ export class RepositoryByKey<T> {
             this._elementsArray = undefined;
           } else {
             const index = this._elementsArray.findIndex(find => find[this.fieldNameOfKey] == keyValue);
-            if (index >= 0) 
+            if (index >= 0) {
               this._elementsArray.splice(index, 1);
+            }
           }
         }
       }
@@ -149,20 +159,22 @@ export class RepositoryByKey<T> {
   }
 
   public resetElementsArray(): void {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       delete this._elementsArray;
+    }
   }
 
   public find(test: (element: T) => boolean): T | undefined {
     /* Commented out since _elements is always defined
-    if (this._elements == undefined) 
+    if (this._elements == undefined)
       return undefined;*/
 
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element && test(element)) 
-            return element;
+        if (element && test(element)) {
+          return element;
+        }
       }
     }
 
@@ -174,21 +186,22 @@ export class RepositoryByKey<T> {
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element) 
+        if (element) {
           enumerator(element);
+        }
       }
     }
   }
 
   public last(): T {
     const all = this.getAll();
-    return all.length ? all[all.length-1] : undefined;
+    return all.length ? all[all.length - 1] : undefined;
   }
 
   public filter(test: (element: T) => boolean): T[] {
     return this.getAll().filter(test);
   }
-  
+
   public some(test: (element: T) => boolean): boolean {
     return this.getAll().some(test);
   }
@@ -198,8 +211,9 @@ export class RepositoryByKey<T> {
   }
 
   get length(): number {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       return this._elementsArray.length;
+    }
 
     let count = 0;
     this.forEach(() => ++count);
@@ -207,8 +221,9 @@ export class RepositoryByKey<T> {
   }
 
   public load(elems: T[]) {
-      if (Array.isArray(elems))
-          elems.forEach(elem => this.add(elem));
+    if (Array.isArray(elems)) {
+      elems.forEach(elem => this.add(elem));
+    }
   }
 }
 
@@ -299,12 +314,13 @@ export class RepositoryByKeys<T extends object> {
   static makeCompoundKeyValue(values: (string | number | boolean)[]) {
     let keyValue = "";
     values.forEach((value, index) => {
-      if (index)
+      if (index) {
         keyValue += "\t";
-        
-       keyValue += value ? value.toString() : "";
+      }
+
+      keyValue += value ? value.toString() : "";
     });
-    
+
     return keyValue;
   }
 
@@ -314,25 +330,28 @@ export class RepositoryByKeys<T extends object> {
     fieldNamesOfKeys.forEach((fieldNameOfKey, index) => {
       const keyValueN = element[fieldNameOfKey];
 
-      if (index)
+      if (index) {
         keyValue += "\t";
-        
-      if (keyValueN == undefined) 
+      }
+
+      if (keyValueN == undefined) {
         isUndefined = true;
-      else
+      } else {
         keyValue += keyValueN.toString();
+      }
     });
-    
+
     return isUndefined ? undefined : keyValue;
   }
 
   public add(element: T): boolean {
     if (this.fieldNamesOfKeys.length > 0) {
       let keyValue = this.makeCompoundKeyValue(element, this.fieldNamesOfKeys);
-      
-      if (keyValue == undefined) 
+
+      if (keyValue == undefined) {
         return false;
-      
+      }
+
       return this.addByKey(element, keyValue);
     }
   }
@@ -340,37 +359,42 @@ export class RepositoryByKeys<T extends object> {
   public addByKeys(element: T, keyValues: string[]): boolean {
     if (this.fieldNamesOfKeys.length > 0) {
       let keyValue = RepositoryByKeys.makeCompoundKeyValue(keyValues);
-      
-      if (keyValue == undefined) 
+
+      if (keyValue == undefined) {
         return false;
-      
+      }
+
       return this.addByKey(element, keyValue);
     }
   }
 
   private addByKey(element: T, keyValue: string): boolean {
-    if (keyValue == undefined) 
+    if (keyValue == undefined) {
       return false;
+    }
 
     const key = this.keyValueToKey(keyValue);
     const updating = !!this._elements[key];
     this._elements[key] = element;
 
     if (!updating) {
-      if (this._connectOnAdd) 
+      if (this._connectOnAdd) {
         this._connectOnAdd(element);
+      }
 
-      if (this._elementsArray) 
+      if (this._elementsArray) {
         this._elementsArray.push(element);
+      }
     } else {
       if (this._elementsArray) {
         const index = this._elementsArray.findIndex(e => this.makeCompoundKeyValue(e, this.fieldNamesOfKeys) == keyValue);
-        if (index >= 0) 
+        if (index >= 0) {
           this._elementsArray[index] = element;
-        else 
-          this._elementsArray = undefined;
         } else {
           this._elementsArray = undefined;
+        }
+      } else {
+        this._elementsArray = undefined;
       }
     }
     return true;
@@ -383,15 +407,17 @@ export class RepositoryByKeys<T extends object> {
   }
 
   public getAll(): T[] {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       return this._elementsArray;
+    }
 
     const elements: T[] = [];
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element) 
+        if (element) {
           elements.push(element);
+        }
       }
     }
 
@@ -411,8 +437,9 @@ export class RepositoryByKeys<T extends object> {
       const key = this.keyValueToKey(keyValue);
       const element = this._elements[key];
       if (element) {
-        if (this._disconnectOnRemove) 
+        if (this._disconnectOnRemove) {
           this._disconnectOnRemove(element);
+        }
 
         delete this._elements[key];
         foundAndRemoved = true;
@@ -420,8 +447,9 @@ export class RepositoryByKeys<T extends object> {
         if (this._elementsArray) {
           if (this.fieldNamesOfKeys) {
             const index = this._elementsArray.findIndex(find => this.makeCompoundKeyValue(find, this.fieldNamesOfKeys) === keyValue);
-            if (index >= 0) 
+            if (index >= 0) {
               this._elementsArray.splice(index, 1);
+            }
           } else {
             // if the keys are not actually a field in the records, we can only delete the array - will be created on demand if needed
             delete this._elementsArray;
@@ -440,20 +468,22 @@ export class RepositoryByKeys<T extends object> {
   }
 
   public resetElementsArray(): void {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       delete this._elementsArray;
+    }
   }
 
   public find(test: (element: T) => boolean): T | undefined {
     /* Commented out since _elements is always defined
-    if (this._elements == undefined) 
+    if (this._elements == undefined)
       return undefined;*/
 
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element && test(element)) 
-            return element;
+        if (element && test(element)) {
+          return element;
+        }
       }
     }
 
@@ -465,21 +495,22 @@ export class RepositoryByKeys<T extends object> {
     for (const prop in this._elements) {
       if (prop) {
         const element = this._elements[prop] as T;
-        if (element) 
+        if (element) {
           enumerator(element);
+        }
       }
     }
   }
 
   public last(): T {
     const all = this.getAll();
-    return all.length ? all[all.length-1] : undefined;
+    return all.length ? all[all.length - 1] : undefined;
   }
 
   public filter(test: (element: T) => boolean): T[] {
     return this.getAll().filter(test);
   }
-  
+
   public some(test: (element: T) => boolean): boolean {
     return this.getAll().some(test);
   }
@@ -489,8 +520,9 @@ export class RepositoryByKeys<T extends object> {
   }
 
   get length(): number {
-    if (this._elementsArray) 
+    if (this._elementsArray) {
       return this._elementsArray.length;
+    }
 
     let count = 0;
     this.forEach(() => ++count);
@@ -498,7 +530,8 @@ export class RepositoryByKeys<T extends object> {
   }
 
   public load(elems: T[]) {//} | Observable<T[]>) {
-      if (Array.isArray(elems))
-          elems.forEach(elem => this.add(elem));
+    if (Array.isArray(elems)) {
+      elems.forEach(elem => this.add(elem));
+    }
   }
 }

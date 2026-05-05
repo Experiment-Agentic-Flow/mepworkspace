@@ -54,13 +54,13 @@ describe('Assemblies Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         createdAssembly: createAssembly('5', 'EEE', '12', '1', 'EES', '', '', '', '', '', '', '','',''),
-        createAssemblyError: "error",
-        updatedAssemblyError: "error",
-        deletedAssemblyError: "error",
-        uploadImageError: "error",
-        deleteImageError: "error",
-        loadAssembliesError:"error",
-        downloadImageError: "error",
+        createAssemblyError: 'error',
+        updatedAssemblyError: 'error',
+        deletedAssemblyError: 'error',
+        uploadImageError: 'error',
+        deleteImageError: 'error',
+        loadAssembliesError: 'error',
+        downloadImageError: 'error',
         updatedAssembly: createAssembly('1', 'AAA1', '12', '1', 'AAS', '', '', '', '', '', '', '','',''),
         deletedAssemblyId: '2',
         assembliesByLibraryId: [
@@ -72,20 +72,24 @@ describe('Assemblies Selectors', () => {
     };
   });
 
-  describe('Assemblies Selectors', () => {
-    it("getAssembliesLoaded() should return the current 'loaded' status", () => {
+  describe('getAssembliesLoaded', () => {
+    it("should return the current 'loaded' status", () => {
       const result = AssembliesSelectors.getAssembliesLoaded(state);
 
       expect(result).toBe(true);
     });
+  });
 
-    it("getAssembliesError() should return the current 'error' state", () => {
+  describe('getAssembliesError', () => {
+    it("should return the current 'error' state", () => {
       const result = AssembliesSelectors.getAssembliesError(state);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
-    it("getAssembliesByLibraryId() should return the list of assemblies by library id", () => {
+  describe('getAssembliesByLibraryId', () => {
+    it('should return the list of assemblies by library id', () => {
       state = {
         assemblies: {
           ...state.assemblies,
@@ -97,86 +101,116 @@ describe('Assemblies Selectors', () => {
       const result = AssembliesSelectors.getAssembliesByLibraryId(state);
       expect(result.length).toBe(3);
     });
+  });
 
-    it("getSelectedId() should return the 'selectedId' value", () => {
+  describe('getSelectedId', () => {
+    it("should return the 'selectedId' value", () => {
       const result = AssembliesSelectors.getSelectedId(state);
 
       expect(result).toBe('1');
     });
+  });
 
+  describe('createdAssembly', () => {
     // TODO: Revisit
-    xit("createdAssembly() should return the 'createdAssembly' object", () => {
+    xit("should return the 'createdAssembly' object", () => {
       const result = AssembliesSelectors.createdAssembly(state);
 
       expect(result.id).toBe('5');
     });
+  });
 
-    it("createAssemblyError() should return the 'createAssemblyError' object", () => {
+  describe('createAssemblyError', () => {
+    it("should return the 'createAssemblyError' object", () => {
       const result = AssembliesSelectors.createAssemblyError(state);
 
       expect(result).toBe('error');
     });
+  });
 
-    it("updateAssemblyError() should return the 'updateAssemblyError' object", () => {
+  describe('updateAssemblyError', () => {
+    it("should return the 'updateAssemblyError' object", () => {
       const result = AssembliesSelectors.updateAssemblyError(state);
 
       expect(result).toBe('error');
     });
+  });
 
-    it("deleteAssemblyError() should return the 'deleteAssemblyError' object", () => {
+  describe('deleteAssemblyError', () => {
+    it("should return the 'deleteAssemblyError' object", () => {
       const result = AssembliesSelectors.deleteAssemblyError(state);
 
       expect(result).toBe('error');
     });
+  });
 
-    it("getLoadAssembliesError() should return the 'loadAssembliesError' object", () => {
+  describe('getLoadAssembliesError', () => {
+    it("should return the 'loadAssembliesError' object", () => {
       const result = AssembliesSelectors.getLoadAssembliesError(state);
 
       expect(result).toBe('error');
     });
+  });
 
-    it("uploadedImageError() should return the 'uploadedImageError' object", () => {
+  describe('uploadedImageError', () => {
+    it("should return the 'uploadedImageError' object", () => {
       const result = AssembliesSelectors.uploadedImageError(state);
 
       expect(result).toBe('error');
     });
-    it("deletedImageError() should return the 'deletedImageError' object", () => {
+  });
+
+  describe('deletedImageError', () => {
+    it("should return the 'deletedImageError' object", () => {
       const result = AssembliesSelectors.deletedImageError(state);
 
       expect(result).toBe('error');
     });
-    it("downloadImageError() should return the 'downloadImageError' object", () => {
+  });
+
+  describe('downloadedImageError', () => {
+    it("should return the 'downloadImageError' object", () => {
       const result = AssembliesSelectors.downloadedImageError(state);
 
       expect(result).toBe('error');
     });
+  });
 
+  describe('updatedAssembly', () => {
     // TODO: Revisit
-    xit("updatedAssembly() should return the 'updatedAssembly' object", () => {
+    xit("should return the 'updatedAssembly' object", () => {
       const result = AssembliesSelectors.updatedAssembly(state);
 
       expect(result.id).toBe('1');
     });
+  });
 
-    it("getDeletedAssemblyId () should return the 'deletedAssemblyId' state", () => {
+  describe('getDeletedAssemblyId', () => {
+    it("should return the 'deletedAssemblyId' state", () => {
       const result = AssembliesSelectors.getDeletedAssemblyId(state);
 
       expect(result).toBe('2');
     });
+  });
 
-    it("uploadedImage () should return the 'deletedAssemblyId' state", () => {
+  describe('uploadedImage', () => {
+    it('should return undefined when image upload state is not set', () => { // COVERAGE_ONLY
       const result = AssembliesSelectors.uploadedImage(state);
 
       expect(result).toBeUndefined();
     });
+  });
 
-    it("downloadedImage () should return the 'deletedAssemblyId' state", () => {
+  describe('downloadedImage', () => {
+    it('should return undefined when image download state is not set', () => { // COVERAGE_ONLY
       const result = AssembliesSelectors.downloadedImage(state);
 
       expect(result).toBeUndefined();
     });
+  });
 
-    it("deletedImage () should return the 'deletedAssemblyId' state", () => {
+  describe('deletedImage', () => {
+    it('should return undefined when image delete state is not set', () => { // COVERAGE_ONLY
       const result = AssembliesSelectors.deletedImage(state);
 
       expect(result).toBeUndefined();

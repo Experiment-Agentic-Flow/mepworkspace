@@ -187,6 +187,9 @@
     "previousResult": "Previous result",
     "nextResult": "Next result",
     "searchAllDrawings": "Search all drawings",
+    "resultsOnAllDrawings": "Results on all drawings",
+    "filterDrawings": "Filter drawings",
+    "of": "of",
     "toast": {
       "warning": {
         "mustBeSameType": "Merge cannot be completed. Select same annotation type to complete the merge.",
@@ -203,9 +206,13 @@
     "removeAndClear": "Remove selection area and clear associated results"
   },
   "endPoint": {
-    "endPointName": "Endpoint name",
+    "dialogTitle": "Endpoint",
+    "endpointNameLabel": "Endpoint name",
     "namePlaceholder": "Enter endpoint name",
     "nameRequired": "Endpoint name is required",
+    "includeAdder": "Include adder",
+    "includeAdderTooltip": "Adds a default adder to all lengths connected to this endpoint.",
+    "addAdder": "Add adder",
     "cancelButton": "Cancel",
     "confirmButton": "Confirm"
   },

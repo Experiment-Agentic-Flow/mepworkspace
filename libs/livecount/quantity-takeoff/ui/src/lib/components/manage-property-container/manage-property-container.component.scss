@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .manage-property-container {
   display: flex;
   flex-direction: column;
@@ -53,6 +55,30 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+
+        .description-action-container {
+          display: flex;
+          align-items: center;
+          padding-bottom: 8px;
+
+          .activeSectionDescription{
+            flex: 1;
+            margin-bottom: 0;
+          }
+        }
+
+        #addCustomPropertyButton {
+          padding: 4px 12px;
+          height: 28px;
+          box-sizing: border-box;
+          border: 1px solid $col_trimble_brand_blue;
+          border-radius: 4px;
+          color: $col_trimble_brand_blue;
+          &:focus, &:active {
+            outline: none;
+            box-shadow: none; 
+          }
+        }
 
         .draggable-active-columns-list {
           flex: 1;

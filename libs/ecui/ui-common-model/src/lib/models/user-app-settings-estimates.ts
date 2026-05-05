@@ -5,5 +5,5 @@ export interface UserAppSettingsEstimates {
 }
 
 export interface UserAppSettingsEstimatesList {
-    search: UserAppSettingsSearch;
+  search: UserAppSettingsSearch;
 }

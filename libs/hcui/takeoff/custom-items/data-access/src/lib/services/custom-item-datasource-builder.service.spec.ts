@@ -1,274 +1,117 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { provideMockStore } from '@ngrx/store/testing';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import CustomStore from 'devextreme/data/custom_store';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
+import { provideHttpClient } from '@angular/common/http';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { RequestOptions } from '@hcworkspace/takeoff/estimate/data-access';
-
-jest.mock('devextreme-aspnet-data-nojquery', () => {
-  return {
-    __esModule: true,
-    ...jest.requireActual('devextreme-aspnet-data-nojquery'),
-  };
-});
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MockService } from 'ng-mocks';
+import DataSource from 'devextreme/data/data_source';
+import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 
 describe('CustomItemDataSourceBuilderService', () => {
-  const accessTokenValue = 'accessToken';
-  let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
+  const baseUrlMock = 'http://mock-api.com';
+  let httpController: HttpTestingController;
+  let estimatesApiMock: EstimatesApi;
 
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      accessToken$: of(accessTokenValue),
-      selectedEstimateId$: of('testEstimateId'),
-    });
-
-    const mepToastServiceStub = MockService(MepToastService);
-    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
-    spyOnAllFunctions(estimateItemUpdateNotificationsService);
+    jest.resetAllMocks();
+    estimatesApiMock = MockService(EstimatesApi, { selectedEstimateId: signal('') });
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         CustomItemDataSourceBuilderService,
-        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        {
-          provide: EstimateItemUpdateNotificationsService,
-          useValue: estimateItemUpdateNotificationsService,
-        },
-        provideMockStore(),
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: baseUrlMock },
+        { provide: EstimatesApi, useValue: estimatesApiMock },
       ],
     });
+    httpController = TestBed.inject(HttpTestingController);
   });
 
-  it('should be created', () => {
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    expect(service).toBeTruthy();
+  afterEach(() => {
+    httpController.verify();
   });
 
-  it('should validate that an estimate id has been specified', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of(undefined);
+  describe('getDataSource()', () => {
+    it('should return a DataSource instance', () => {
+      const subject = TestBed.inject(CustomItemDataSourceBuilderService);
 
-    const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const getStore = (options: any) => new CustomStore(options);
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `summaryURI`,
-      errorHandler: (error) => {},
+      const result = subject.getDataSource();
+
+      expect(result).toBeInstanceOf(DataSource);
+    });
+
+    it('should apply a ContentCatalog.Custom filter', () => {
+      const subject = TestBed.inject(CustomItemDataSourceBuilderService);
+
+      const result = subject.getDataSource();
+
+      expect(result.filter()).toEqual(['catalog', '=', ContentCatalog.Custom]);
+    });
+  });
+
+  describe('load', () => {
+    it('should GET components for the selected estimate with DX query params', () => {
+      estimatesApiMock.selectedEstimateId = signal('estimate-123');
+
+      const subject = TestBed.inject(CustomItemDataSourceBuilderService);
+      const dataSource = subject.getDataSource();
+
+      // Act
+      dataSource.load();
+
+      const req = httpController.expectOne((r) => r.url === `${baseUrlMock}/v1/estimate-123/components`);
+      expect(req.request.method).toBe('GET');
+      req.flush({ data: [], totalCount: 0 });
+    });
+  });
+
+  describe('update', () => {
+    const setupSubject = (estimateId: string) => {
+      estimatesApiMock.selectedEstimateId = signal(estimateId);
+      const subject = TestBed.inject(CustomItemDataSourceBuilderService);
+      return subject;
     };
 
-    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
+    it.each([
+      ['unitPrice', 10.5],
+      ['priceQuantity', 5],
+    ])('should PUT to the pricing endpoint when field is %s', (field, value) => {
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
+      store.update({ itemId: 'item-1' }, { [field]: value });
 
-    expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
-  });
-
-  describe('switch statement property handling', () => {
-    const testProperties = [
-      'catalogNumber',
-      'itemDescription',
-      'itemType',
-      'manufacturer',
-      'material',
-      'sizes',
-    ];
-
-    testProperties.forEach((propertyName) => {
-      it(`should append itemId when updating ${propertyName} property`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimateId$ = of('123');
-
-        const mockItem = {
-          id: [123, 456],
-          itemName: 'widget',
-          itemId: 'item-123',
-          [propertyName]: 'initial-value',
-        };
-
-        const getStore = (options: any) => {
-          const store = new CustomStore(options);
-          store.load = (): any => {
-            return Promise.resolve([mockItem]);
-          };
-          return store;
-        };
-
-        const options: AspNetData.Options = {
-          key: 'id',
-          onBeforeSend: (method: any, options: any) => {},
-          loadUrl: `estimateLineItemUri`,
-          errorHandler: (error) => {},
-        };
-
-        const service = TestBed.inject(CustomItemDataSourceBuilderService);
-
-        const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-
-        const dataSource = service.getDataSourceConfiguration(null);
-
-        // Mock the dataSource.items() to return the mockItem
-        jest.spyOn(dataSource, 'items').mockReturnValue([mockItem]);
-
-        const beforeSendOptions = {
-          headers: <any>{},
-          data: {
-            key: JSON.stringify([123, 456]),
-            values: JSON.stringify({ [propertyName]: 'updated-value' }),
-          } as any,
-        };
-
-        createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
-
-        expect(beforeSendOptions.data.itemId).toEqual('item-123');
-        expect(beforeSendOptions.data.key).toEqual(JSON.stringify([]));
-      });
-    });
-  });
-
-  it('should append token on header before making request', () => {
-    const getStore = (options: any) => new CustomStore(options);
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `estimateLineItemUri`,
-      errorHandler: (error) => {},
-    };
-
-    const estimateLineItemService = TestBed.inject(CustomItemDataSourceBuilderService);
-
-    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('123');
-
-    estimateLineItemService.getDataSourceConfiguration(null);
-    const beforeSendOptions = { headers: <any>{} };
-    createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
-
-    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
-  });
-
-  it('getDataSourceConfiguration should set the filter with estimateId and catalog', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('123');
-
-    const expectedFilterOptions = [
-      ['estimateId', '=', '123'],
-      ['catalog', '=', Catalog.Custom],
-    ];
-
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-    expect(result.filter()).toEqual(expectedFilterOptions);
-  });
-
-  it('getDataSourceConfiguration should set DataSource', () => {
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null);
-
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-  });
-
-  it('should notify with an update failed message for update request failure', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    const toastService = TestBed.inject(MepToastService);
-
-    jest.spyOn(toastService, 'error');
-    jest.spyOn(toastService, 'error');
-    translocoService.translate = jest.fn().mockReturnValue('translate').mockReturnValue('changeNotSavedMessage');
-
-    const getMockStore = (options: any) => {
-      const store = new CustomStore(options);
-      return store;
-    };
-
-    let configuredOptions: AspNetData.Options;
-    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
-      configuredOptions = options;
-      return getMockStore(options);
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/pricing`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ itemId: 'item-1', [field]: value });
+      req.flush({});
     });
 
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    service.getDataSourceConfiguration(null);
+    it.each([
+      ['labor', 0.5],
+      ['laborQuantity', 1],
+    ])('should PUT to the labor endpoint when field is %s', (field, value) => {
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
+      store.update({ itemId: 'item-1' }, { [field]: value });
 
-    // Act
-    configuredOptions.onBeforeSend('update', {});
-    configuredOptions.errorHandler(<any>{ message: 'error' });
-
-    expect(toastService.error).toHaveBeenCalledWith('changeNotSavedMessage');
-  });
-
-  it('should notify with a failed message for non-update request failures', () => {
-    const toastService = TestBed.inject(MepToastService);
-    jest.spyOn(toastService, 'error');
-
-    const getMockStore = (options: any) => {
-      const store = new CustomStore(options);
-      return store;
-    };
-
-    let configuredOptions: AspNetData.Options;
-    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
-      configuredOptions = options;
-      return getMockStore(options);
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/labor`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ itemId: 'item-1', [field]: value });
+      req.flush({});
     });
 
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    service.getDataSourceConfiguration(null);
+    it('should PUT to the properties endpoint for any other field', () => {
+      const subject = setupSubject('estimate-123');
+      const store = subject.getDataSource().store() as any;
+      store.update({ itemId: 'item-1' }, { itemDescription: 'Updated' });
 
-    // Act
-    configuredOptions.onBeforeSend('load', {});
-    configuredOptions.errorHandler(<any>{ message: 'load error' });
-
-    expect(toastService.error).toHaveBeenCalledWith('load error');
-  });
-
-  it('should notify estimate item update when item is updated', () => {
-    // Arrange
-    const createStoreMock = jest.spyOn(AspNetData, 'createStore');
-    let configuredOptions: AspNetData.Options;
-    const store = new CustomStore({
-      load: () => Promise.resolve([]),
+      const req = httpController.expectOne(`${baseUrlMock}/v1/estimate-123/components/properties`);
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ itemId: 'item-1', itemDescription: 'Updated' });
+      req.flush({});
     });
-    createStoreMock.mockImplementation((options) => {
-      configuredOptions = options;
-      return store;
-    });
-
-    const service = TestBed.inject(CustomItemDataSourceBuilderService);
-
-    // Act
-    service.getDataSourceConfiguration(null);
-    const itemId = 'test-item-id';
-    const values = { name: 'Updated Item' };
-
-    // Simulate successful item update
-    configuredOptions.onUpdated(itemId, values);
-
-    // Assert
-    expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
   });
 });

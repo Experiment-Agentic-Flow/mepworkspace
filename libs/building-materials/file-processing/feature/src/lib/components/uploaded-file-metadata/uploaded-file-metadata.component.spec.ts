@@ -70,36 +70,6 @@ describe('UploadedFileMetadataComponent', () => {
     });
   });
 
-  describe('onManufacturerSearch()', () => {
-    it('should not emit when search value length is less than 2', () => {
-      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
-      const event = new CustomEvent('search', { detail: { target: { value: 'a' } } });
-
-      component.onManufacturerSearch(event as any);
-
-      expect(emitSpy).not.toHaveBeenCalled();
-    });
-
-    it('should emit and set loading when search value length is 2 or more', () => {
-      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
-      const event = new CustomEvent('search', { detail: { target: { value: 'ac' } } });
-
-      component.onManufacturerSearch(event as any);
-
-      expect(emitSpy).toHaveBeenCalledWith('ac');
-      expect(component.manufacturersLoading()).toBe(true);
-    });
-
-    it('should handle missing detail gracefully', () => {
-      const emitSpy = jest.spyOn(component.manufacturerSearch, 'emit');
-      const event = new CustomEvent('search', { detail: null });
-
-      component.onManufacturerSearch(event as any);
-
-      expect(emitSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('onManufacturerClear()', () => {
     it('should reset manufacturerId control to null and mark it dirty', () => {
       component.uploadFileMetadataForm.controls.manufacturerId.setValue('some-id');

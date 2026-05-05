@@ -567,6 +567,24 @@ export class AutocountEffects {
     )
   );
 
+  loadAISymbolCategories$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbolCategories),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbolCategories().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolCategoriesSuccess({
+              aiSymbolCategories: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolCategoriesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   deleteAISymbols$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deleteAISymbols),
@@ -577,6 +595,22 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.deleteAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  patchAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.patchAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.patchAISymbols(action.aiSymbolsPatch).pipe(
+          map((result) => {
+            return AutocountActions.patchAISymbolsSuccess({ updatedAISymbols: result });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.patchAISymbolsFailure({ error }));
           })
         );
       })

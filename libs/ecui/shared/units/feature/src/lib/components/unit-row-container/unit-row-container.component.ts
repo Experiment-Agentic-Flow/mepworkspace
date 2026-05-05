@@ -138,7 +138,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
 
   constructor(
     private unitsFacade: UnitsFacade,
-    //public unitService: UnitService,    
+    //public unitService: UnitService,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) {}
@@ -224,8 +224,9 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   aliasCodesChanged() {
     const codes = UnitVM.parseAliasCodes(this.unitRow.aliasesLogic.value.trim());
     const backToString = UnitVM.stringifyAliasCodes(codes);
-    if (backToString !== this.unitRow.unit.aliasCodes)
+    if (backToString !== this.unitRow.unit.aliasCodes) {
       this.saveChanges();
+    }
   }
 
   saveChanges() {
@@ -246,7 +247,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
                 this.translation.translate('units.addSuccess'),
                 SnackbarEntryMessageType.Success,
                 SnackbarEntryActionType.None
-              );            
+              );
             }
           },
           error => {
@@ -256,11 +257,11 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
                 SnackbarEntryMessageType.Error,
                 SnackbarEntryActionType.None
               );
-    
+
             }
-              
-          });   
-      */     
+
+          });
+      */
       } else {
         this.applyChanges(this.unitRow);
       }
@@ -391,16 +392,16 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    // oddly enough, we do want to allow the aliaseCodes to contain the primary code.  This is so the user can 
+    // oddly enough, we do want to allow the aliaseCodes to contain the primary code.  This is so the user can
     // effectively swap an alias and primary without breaking other references.  The would add the primary code to the aliases, and then
     // change the primary code to one of the original aliases, and then delete that original alias
     //if (EditingUnitRow.splitAlias(this.unitRow.aliasCodes).indexOf(this.unitRow.unitCode) > -1) {
     //  this.unitRow.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
     //  return false;
     //} else {
-      if (this.unitRow.aliasesLogic.errorCode === 'unitAliasAlreadyExists') {
-        this.unitRow.aliasesLogic.errorCode = '';
-      }
+    if (this.unitRow.aliasesLogic.errorCode === 'unitAliasAlreadyExists') {
+      this.unitRow.aliasesLogic.errorCode = '';
+    }
     //}
 
     const units = this.allUnitRows.find(
@@ -626,7 +627,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       result => {
         if (result) {
           this.unitRow.pendingDelete = false;
-          this.unitRow.unit.isDeleted = true;  
+          this.unitRow.unit.isDeleted = true;
             this.showSnackbar(
               this.translation.translate('units.deleteSuccess'),
               SnackbarEntryMessageType.Success,
@@ -669,7 +670,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
       this._snackbarService.show('units', messageType, message, actionType);
     }
   }
-    
+
   loadLocalUnitSystems() {
     if (
       this.unitRow &&
@@ -709,18 +710,18 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
           au => !au.unit.isDeleted && au.unit.id !== this.unitRow.unit.id && au.unit.unitType?.id == this.unitRow.unitType?.id)
         .map(u => u.unit);
 
-        if (this.unitRow.unit.dimensionLength > 1) {
-          this.allUnitRows.forEach(unitRow => {
-            if (unitRow.unit.dimensionLength === 1 /*&& unitRow.unit.isBaseUnit*/) {
-              let unitPower = new UnitVM();
-              Object.assign(unitPower, unitRow.unit);
-              unitPower.dimensionLength = this.unitRow.unit.dimensionLength;
-              unitPower.code += "^" + unitPower.dimensionLength;
-              unitPower.id += "_^" + unitPower.dimensionLength; 
-              this.targetUnits.push(unitPower);
-            }
-          });
-        }
+      if (this.unitRow.unit.dimensionLength > 1) {
+        this.allUnitRows.forEach(unitRow => {
+          if (unitRow.unit.dimensionLength === 1 /*&& unitRow.unit.isBaseUnit*/) {
+            let unitPower = new UnitVM();
+            Object.assign(unitPower, unitRow.unit);
+            unitPower.dimensionLength = this.unitRow.unit.dimensionLength;
+            unitPower.code += "^" + unitPower.dimensionLength;
+            unitPower.id += "_^" + unitPower.dimensionLength;
+            this.targetUnits.push(unitPower);
+          }
+        });
+      }
     }
   }
 
@@ -805,7 +806,7 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     const utf = new UnitOfMeasureToFrom();
     utf.fromFactor = unit.sourceValueLogic.floatingPointValue;
     utf.toFactor = unit.targetValueLogic.floatingPointValue;
-    
+
     const found = this.targetUnits.find(u => u.id === unit.targetUnitID);
     utf.toCode = found ? found.code : "";
 

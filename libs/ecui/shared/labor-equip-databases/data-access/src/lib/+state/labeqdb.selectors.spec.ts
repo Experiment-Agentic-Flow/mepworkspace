@@ -8,7 +8,7 @@ import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-describe('LabEqDbs Selectors', () => {
+describe('LabEqDbsQuery', () => {
   const ERROR_MSG = 'No Error Available';
   const getLabEqDbsId = it => it['id'];
   const getTradesId = it => it['id'];
@@ -35,13 +35,13 @@ describe('LabEqDbs Selectors', () => {
       lastModified
     });
     const createLabEqTrade = (
-      id: string, 
+      id: string,
       databaseId: string,
       code: string = '',
       name: string = '',
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqTradeDto => ({
+    ): LabEqTradeDto => ({
       id,
       databaseId: databaseId,
       code,
@@ -57,14 +57,14 @@ describe('LabEqDbs Selectors', () => {
       crewMembers: CrewMember[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqCrewDto => ({
-        id,
-        databaseId,
-        code,
-        name,
-        crewMembers,
-        isDeleted,
-        lastModified
+    ): LabEqCrewDto => ({
+      id,
+      databaseId,
+      code,
+      name,
+      crewMembers,
+      isDeleted,
+      lastModified
     });
     const createBlendedRateTable = (
       id: string,
@@ -74,13 +74,13 @@ describe('LabEqDbs Selectors', () => {
       rateTableBlends: RateTableBlend[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqBlendedRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        rateTableBlends,
-        isDeleted,
-        lastModified
+    ): LabEqBlendedRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      rateTableBlends,
+      isDeleted,
+      lastModified
     });
     const labeqRateTable = (
       id: string,
@@ -93,17 +93,17 @@ describe('LabEqDbs Selectors', () => {
       userRateColumns: UserRateColumn[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqRateTableDto => ({
-        id,
-        databaseId,
-        name,
-        currency,
-        multiplier,
-        notes,
-        baseRateColumns,
-        userRateColumns,
-        isDeleted,
-        lastModified
+    ): LabEqRateTableDto => ({
+      id,
+      databaseId,
+      name,
+      currency,
+      multiplier,
+      notes,
+      baseRateColumns,
+      userRateColumns,
+      isDeleted,
+      lastModified
     });
     const labeqRateTableMember = (
       id: string,
@@ -115,16 +115,16 @@ describe('LabEqDbs Selectors', () => {
       userRates: MemberUserRate[] = [],
       isDeleted: boolean = false,
       lastModified: Date = new Date()
-      ): LabEqRateTableMemberDto => ({
-        id,
-        databaseId,
-        rateTableId,
-        tradeId,
-        hidden,
-        memberBaseRates: baseRates,
-        memberUserRates: userRates,
-        isDeleted,
-        lastModified
+    ): LabEqRateTableMemberDto => ({
+      id,
+      databaseId,
+      rateTableId,
+      tradeId,
+      hidden,
+      memberBaseRates: baseRates,
+      memberUserRates: userRates,
+      isDeleted,
+      lastModified
     });
 
     storeState = {
@@ -143,7 +143,7 @@ describe('LabEqDbs Selectors', () => {
             'PRODUCT-CCC1'
           )
         ],
-        selectedDbId: 'PRODUCT-BBB',        
+        selectedDbId: 'PRODUCT-BBB',
         databaseError: ERROR_MSG,
         loadedLaborDatabases: true,
         createdDb: undefined,
@@ -213,94 +213,112 @@ describe('LabEqDbs Selectors', () => {
         updatedRateTableMemberError: undefined,
         deletedRateTableMemberId: undefined
       }
-    };    
-  });
-
-  it('getAllLabEqDbs() should return the list of LabEqDbs', () => {
-    const results = LabEqDbsQuery.getAllLabEqDbs(storeState);
-    const selId = getLabEqDbsId(results[1]);
-
-    expect(results.length).toBe(3);
-    expect(selId).toBe('PRODUCT-BBB');
-  });
-
-  it("getLoaded() should return the current 'loaded' status", () => {
-    const result = LabEqDbsQuery.getLaborDatabasesLoaded(storeState);
-
-    expect(result).toBe(true);
-  });
-
-  it("getError() should return the current 'error' storeState", () => {
-    const result = LabEqDbsQuery.getLaborDatabasesError(storeState);
-
-    expect(result).toBe(ERROR_MSG);
-  });
-
-  it("getUpdatedError() should return the current 'updatederror' storeState", () => {
-    let result = LabEqDbsQuery.getUpdateDbError(storeState);
-    expect(result).toBeUndefined();
-    const LabEqDb = new LabEqDbDto();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        updatedError: { LabEqDb: LabEqDb, error: 'error' }
-      }
     };
-
-    result = LabEqDbsQuery.getUpdateDbError(storeState);
-    expect(result.error).toBe('error');
-    expect(result.LabEqDb).toBe(LabEqDb);
   });
 
-  it("getCreated() should return the current 'created' item", () => {
-    let result = LabEqDbsQuery.getCreatedDb(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        createdDb: storeState.labeqdb.laborDatabases[0],
-        createdDbId: storeState.labeqdb.laborDatabases[0].id,
-      }
-    };
-    result = LabEqDbsQuery.getCreatedDb(storeState);
-    expect(result.id).toBe('PRODUCT-AAA');    
+  describe('getAllLabEqDbs', () => {
+    it('getAllLabEqDbs() should return the list of LabEqDbs', () => {
+      const results = LabEqDbsQuery.getAllLabEqDbs(storeState);
+      const selId = getLabEqDbsId(results[1]);
+
+      expect(results.length).toBe(3);
+      expect(selId).toBe('PRODUCT-BBB');
+    });
   });
 
-  it("getCreatedDbId() should return the current 'created' item id", () => {
-    let result = LabEqDbsQuery.getCreatedDbId(storeState);
-    expect(result).toBeUndefined();
-    storeState = {
-      labeqdb: {
-        ...storeState.labeqdb,
-        createdDb: storeState.labeqdb.laborDatabases[0],
-        createdDbId: storeState.labeqdb.laborDatabases[0].id,
-      }
-    };
-    result = LabEqDbsQuery.getCreatedDbId(storeState);
-    expect(result).toBe('PRODUCT-AAA');    
+  describe('getLaborDatabasesLoaded', () => {
+    it("getLoaded() should return the current 'loaded' status", () => {
+      const result = LabEqDbsQuery.getLaborDatabasesLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
   });
 
-  describe("Trades",()=>{
+  describe('getLaborDatabasesError', () => {
+    it("getError() should return the current 'error' storeState", () => {
+      const result = LabEqDbsQuery.getLaborDatabasesError(storeState);
+
+      expect(result).toBe(ERROR_MSG);
+    });
+  });
+
+  describe('getUpdateDbError', () => {
+    it("getUpdatedError() should return the current 'updatederror' storeState", () => {
+      let result = LabEqDbsQuery.getUpdateDbError(storeState);
+      expect(result).toBeUndefined();
+      const LabEqDb = new LabEqDbDto();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          updatedError: { LabEqDb: LabEqDb, error: 'error' }
+        }
+      };
+
+      result = LabEqDbsQuery.getUpdateDbError(storeState);
+      expect(result.error).toBe('error');
+      expect(result.LabEqDb).toBe(LabEqDb);
+    });
+  });
+
+  describe('getCreatedDb', () => {
+    it("getCreated() should return the current 'created' item", () => {
+      let result = LabEqDbsQuery.getCreatedDb(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdDb: storeState.labeqdb.laborDatabases[0],
+          createdDbId: storeState.labeqdb.laborDatabases[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedDb(storeState);
+      expect(result.id).toBe('PRODUCT-AAA');
+    });
+  });
+
+  describe('getCreatedDbId', () => {
+    it("getCreatedDbId() should return the current 'created' item id", () => {
+      let result = LabEqDbsQuery.getCreatedDbId(storeState);
+      expect(result).toBeUndefined();
+      storeState = {
+        labeqdb: {
+          ...storeState.labeqdb,
+          createdDb: storeState.labeqdb.laborDatabases[0],
+          createdDbId: storeState.labeqdb.laborDatabases[0].id,
+        }
+      };
+      result = LabEqDbsQuery.getCreatedDbId(storeState);
+      expect(result).toBe('PRODUCT-AAA');
+    });
+  });
+
+  describe('getAllTrades', () => {
     it('getAllTrades() should return the list of trades', () => {
       const results = LabEqDbsQuery.getAllTrades(storeState);
       const tradeId = getTradesId(results[1]);
-  
+
       expect(results.length).toBe(3);
       expect(tradeId).toBe('TRADEID2');
     });
+  });
 
+  describe('getTradesLoaded', () => {
     it("getTradesLoaded() should return the current ' trades loaded' status", () => {
       const result = LabEqDbsQuery.getTradesLoaded(storeState);
-  
+
       expect(result).toBe(true);
     });
+  });
 
+  describe('getTradesError', () => {
     it("getTradesError() should return the current 'error' storeState", () => {
       const result = LabEqDbsQuery.getTradesError(storeState);
-  
+
       expect(result).toBe(ERROR_MSG);
     });
-  
+  });
+
+  describe('getUpdateTradeError', () => {
     it("getUpdateTradeError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdateTradeError(storeState);
       expect(result).toBeUndefined();
@@ -311,12 +329,14 @@ describe('LabEqDbs Selectors', () => {
           updatedTradeError: { LabEqTrade: LabEqTrade, error: 'error' }
         }
       };
-  
+
       result = LabEqDbsQuery.getUpdateTradeError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqTrade).toBe(LabEqTrade);
     });
-  
+  });
+
+  describe('getCreatedTrade', () => {
     it("getCreatedTrade() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedTrade(storeState);
       expect(result).toBeUndefined();
@@ -328,9 +348,11 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getCreatedTrade(storeState);
-      expect(result.id).toBe('TRADEID1');    
+      expect(result.id).toBe('TRADEID1');
     });
-  
+  });
+
+  describe('getCreatedTradeId', () => {
     it("getCreatedTradeId() should return the current 'created' TRADE id", () => {
       let result = LabEqDbsQuery.getCreatedTradeId(storeState);
       expect(result).toBeUndefined();
@@ -342,8 +364,11 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getCreatedTradeId(storeState);
-      expect(result).toBe('TRADEID1');    
+      expect(result).toBe('TRADEID1');
     });
+  });
+
+  describe('getUpdatedTrade', () => {
     it("getUpdatedTrade() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedTrade(storeState);
       expect(result).toBeUndefined();
@@ -354,8 +379,11 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getUpdatedTrade(storeState);
-      expect(result.id).toBe('TRADEID1');    
+      expect(result.id).toBe('TRADEID1');
     });
+  });
+
+  describe('getDeletedTrade', () => {
     it("getDeletedTrade() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedTrade(storeState);
       expect(result).toBeUndefined();
@@ -366,11 +394,11 @@ describe('LabEqDbs Selectors', () => {
         }
       };
       result = LabEqDbsQuery.getDeletedTrade(storeState);
-      expect(result).toBe('TRADEID1');    
+      expect(result).toBe('TRADEID1');
     });
-  })
+  });
 
-  describe("Crews", () => {
+  describe('getAllCrews', () => {
     it('getAllCrews should return the list of crews', () => {
       const results = LabEqDbsQuery.getAllCrews(storeState);
       const tradeId = getCrewsId(results[1]);
@@ -378,19 +406,25 @@ describe('LabEqDbs Selectors', () => {
       expect(results.length).toBe(3);
       expect(tradeId).toBe('CREWID2');
     });
+  });
 
+  describe('getCrewLoaded', () => {
     it("getCrewsLoaded() should return the current ' LabEqCrew Loaded' status", () => {
       const result = LabEqDbsQuery.getCrewLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
+  describe('getCrewError', () => {
     it("getCrewsError() should return the current 'LabEqCrew Load Error' storeState", () => {
       const result = LabEqDbsQuery.getCrewError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getUpdatedCrewError', () => {
     it("getUpdateCrewError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdatedCrewError(storeState);
       expect(result).toBeUndefined();
@@ -406,7 +440,9 @@ describe('LabEqDbs Selectors', () => {
       expect(result.error).toBe('error');
       expect(result.LabEqCrew).toBe(LabEqCrew);
     });
+  });
 
+  describe('getCreatedCrew', () => {
     it("getCreatedCrew() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedCrew(storeState);
       expect(result).toBeUndefined();
@@ -420,7 +456,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getCreatedCrew(storeState);
       expect(result.id).toBe('CREWID1');
     });
+  });
 
+  describe('getCrewCreatedId', () => {
     it("getCreatedCrewId() should return the current 'created' CREW id", () => {
       let result = LabEqDbsQuery.getCrewCreatedId(storeState);
       expect(result).toBeUndefined();
@@ -434,6 +472,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getCrewCreatedId(storeState);
       expect(result).toBe('CREWID1');
     });
+  });
+
+  describe('getUpdatedCrew', () => {
     it("getUpdatedCrew() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedCrew(storeState);
       expect(result).toBeUndefined();
@@ -446,6 +487,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getUpdatedCrew(storeState);
       expect(result.id).toBe('CREWID1');
     });
+  });
+
+  describe('getDeletedCrew', () => {
     it("getDeletedCrew() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedCrew(storeState);
       expect(result).toBeUndefined();
@@ -458,10 +502,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getDeletedCrew(storeState);
       expect(result).toBe('CREWID1');
     });
-  })
+  });
 
-  //BlendedRateTable
-  describe("BlendedRateTable", () => {
+  describe('getAllBlendedRateTables', () => {
     it('getAllBlendedRateTables should return the list of BlendedRateTable', () => {
       const results = LabEqDbsQuery.getAllBlendedRateTables(storeState);
       const blendedRateTableId = getBlendedRateTableId(results[1]);
@@ -469,19 +512,25 @@ describe('LabEqDbs Selectors', () => {
       expect(results.length).toBe(3);
       expect(blendedRateTableId).toBe('BlendedRateTableId 2');
     });
+  });
 
+  describe('getBlendedRateTablesLoaded', () => {
     it("getBlendedRateTablesLoaded() should return the current 'BlendedRateTable Loaded' status", () => {
       const result = LabEqDbsQuery.getBlendedRateTablesLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
+  describe('getBlendedRateTableError', () => {
     it("getBlendedRateTableError() should return the current 'BlendedRateTable Load Error' storeState", () => {
       const result = LabEqDbsQuery.getBlendedRateTableError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getUpdatedBlendedRateTableError', () => {
     it("getUpdateBlendedRateTableError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdatedBlendedRateTableError(storeState);
       expect(result).toBeUndefined();
@@ -497,7 +546,9 @@ describe('LabEqDbs Selectors', () => {
       expect(result.error).toBe('error');
       expect(result.LabEqBlendedRateTable).toBe(blendedRateTable);
     });
+  });
 
+  describe('getCreatedBlendedRateTable', () => {
     it("getCreatedBlendedRateTable() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedBlendedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -511,7 +562,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getCreatedBlendedRateTable(storeState);
       expect(result.id).toBe('BlendedRateTableId 1');
     });
+  });
 
+  describe('getBlendedRateTableCreatedId', () => {
     it("getCreatedBlendedRateTableId() should return the current 'created' BlendedRateTable id", () => {
       let result = LabEqDbsQuery.getBlendedRateTableCreatedId(storeState);
       expect(result).toBeUndefined();
@@ -525,7 +578,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getBlendedRateTableCreatedId(storeState);
       expect(result).toBe('BlendedRateTableId 1');
     });
+  });
 
+  describe('getUpdatedBlendedRateTable', () => {
     it("getBlendedRateTableCrew() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedBlendedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -538,7 +593,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getUpdatedBlendedRateTable(storeState);
       expect(result.id).toBe('BlendedRateTableId 1');
     });
+  });
 
+  describe('getDeletedBlendedRateTable', () => {
     it("getDeletedBlendedRateTable() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedBlendedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -551,10 +608,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getDeletedBlendedRateTable(storeState);
       expect(result).toBe('BlendedRateTableId 1');
     });
-  })
+  });
 
-  //RateTables
-  describe("RateTables", () => {
+  describe('getAllRateTables', () => {
     it('getAllRateTables should return the list of rateTables', () => {
       const results = LabEqDbsQuery.getAllRateTables(storeState);
       const rateTableId = getRateTableId(results[1]);
@@ -562,19 +618,25 @@ describe('LabEqDbs Selectors', () => {
       expect(results.length).toBe(3);
       expect(rateTableId).toBe('RATETABLEID2');
     });
+  });
 
+  describe('getRateTablesLoaded', () => {
     it("getRateTablesLoaded() should return the current ' LabEqDbs Loaded' status", () => {
       const result = LabEqDbsQuery.getRateTablesLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
+  describe('getRateTableError', () => {
     it("getRateTableError() should return the current 'LabEqDbs Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRateTableError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getUpdatedRateTableError', () => {
     it("getUpdatedRateTableError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdatedRateTableError(storeState);
       expect(result).toBeUndefined();
@@ -590,7 +652,9 @@ describe('LabEqDbs Selectors', () => {
       expect(result.error).toBe('error');
       expect(result.LabEqRateTable).toEqual(LabEqRateTable);
     });
+  });
 
+  describe('getCreatedRateTable', () => {
     it("getCreatedRateTable() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -604,7 +668,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getCreatedRateTable(storeState);
       expect(result.id).toBe('RATETABLEID1');
     });
+  });
 
+  describe('getRateTableCreatedId', () => {
     it("getCreatedRateTableId() should return the current 'created' RateTable id", () => {
       let result = LabEqDbsQuery.getRateTableCreatedId(storeState);
       expect(result).toBeUndefined();
@@ -618,6 +684,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getRateTableCreatedId(storeState);
       expect(result).toBe('RATETABLEID1');
     });
+  });
+
+  describe('getUpdatedRateTable', () => {
     it("getUpdatedRateTable() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -630,6 +699,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getUpdatedRateTable(storeState);
       expect(result.id).toBe('RATETABLEID1');
     });
+  });
+
+  describe('getDeletedRateTable', () => {
     it("getDeletedRateTable() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedRateTable(storeState);
       expect(result).toBeUndefined();
@@ -642,10 +714,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getDeletedRateTable(storeState);
       expect(result).toBe('RATETABLEID1');
     });
-  })
+  });
 
-  //RateTableMembers
-  describe("RateTableMembers", () => {
+  describe('getAllRateTableMembers', () => {
     it('getAllRateTableMembers should return the list of rateTablemembers', () => {
       const results = LabEqDbsQuery.getAllRateTableMembers(storeState);
       const rateTableMemberId = getRateTableMemberId(results[1]);
@@ -653,19 +724,25 @@ describe('LabEqDbs Selectors', () => {
       expect(results.length).toBe(3);
       expect(rateTableMemberId).toBe('RATETABLEMEMBERID2');
     });
+  });
 
+  describe('getRateTableMembersLoaded', () => {
     it("getRateTableMembersLoaded() should return the current ' rateTablemembers Loaded' status", () => {
       const result = LabEqDbsQuery.getRateTableMembersLoaded(storeState);
 
       expect(result).toBe(true);
     });
+  });
 
+  describe('getRateTableMemberError', () => {
     it("getRateTableMemberError() should return the current 'rateTablemembers Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRateTableMemberError(storeState);
 
       expect(result).toBe(ERROR_MSG);
     });
+  });
 
+  describe('getUpdatedRateTableMemberError', () => {
     it("getUpdatedRateTableMemberError() should return the current 'updatederror' storeState", () => {
       let result = LabEqDbsQuery.getUpdatedRateTableMemberError(storeState);
       expect(result).toBeUndefined();
@@ -697,7 +774,9 @@ describe('LabEqDbs Selectors', () => {
       expect(result.error).toBe('error');
       expect(result.LabEqRateTableMember).toBe(LabEqRateTable);
     });
+  });
 
+  describe('getCreatedRateTableMember', () => {
     it("getCreatedRateTableMember() should return the current 'created' item", () => {
       let result = LabEqDbsQuery.getCreatedRateTableMember(storeState);
       expect(result).toBeUndefined();
@@ -711,7 +790,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getCreatedRateTableMember(storeState);
       expect(result.id).toBe('RATETABLEMEMBERID1');
     });
+  });
 
+  describe('getRateTableMemberCreatedId', () => {
     it("getRateTableMemberCreatedId() should return the current 'created' RateTableMember id", () => {
       let result = LabEqDbsQuery.getRateTableMemberCreatedId(storeState);
       expect(result).toBeUndefined();
@@ -725,6 +806,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getRateTableMemberCreatedId(storeState);
       expect(result).toBe('RATETABLEMEMBERID1');
     });
+  });
+
+  describe('getUpdatedRateTableMember', () => {
     it("getUpdatedRateTableMember() should return the current 'updated' item", () => {
       let result = LabEqDbsQuery.getUpdatedRateTableMember(storeState);
       expect(result).toBeUndefined();
@@ -737,6 +821,9 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getUpdatedRateTableMember(storeState);
       expect(result.id).toBe('RATETABLEMEMBERID1');
     });
+  });
+
+  describe('getDeletedRateTableMembers', () => {
     it("getDeletedRateTableMember() should return the current 'deleted' item", () => {
       let result = LabEqDbsQuery.getDeletedRateTableMembers(storeState);
       expect(result).toBeUndefined();
@@ -749,5 +836,6 @@ describe('LabEqDbs Selectors', () => {
       result = LabEqDbsQuery.getDeletedRateTableMembers(storeState);
       expect(result).toBe('RATETABLEMEMBERID1');
     });
-  })
+  });
+
 });
