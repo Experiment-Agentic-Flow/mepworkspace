@@ -210,33 +210,6 @@ export class AutomateSearchCategoryComponent {
   }
 
   runAIForSelectedDrawings() {
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
-      this.runAIForSelectedDrawingsV2();
-      return;
-    }
-
-    let selectedDrawings: Drawing[] = [];
-
-    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-      selectedDrawings = drawings.filter((x) => this.selectedDrawingIds.includes(x.id));
-    });
-
-    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
-
-    const selectedCategories = this.categories()
-      .filter((x) => x.checked)
-      .map((x) => x.id);
-
-    if (selectedDrawingsUrl.length === 0 || selectedCategories.length === 0) {
-      this.onClose.emit();
-      return;
-    }
-
-    this.autocountApi.runAIForSelectedDrawings(selectedDrawings[0].estimateId, selectedDrawingsUrl, selectedCategories);
-    this.onClose.emit();
-  }
-
-  runAIForSelectedDrawingsV2() {
     let selectedDrawings: Drawing[] = [];
 
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
