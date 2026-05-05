@@ -8,6 +8,8 @@
 }
 
 .search-text-popup-dropdown {
+  position: relative;
+  z-index: 52;
   padding: 4px;
   border: 1px solid $col_neutral_gray_2;
   background: $col_neutral_white;
