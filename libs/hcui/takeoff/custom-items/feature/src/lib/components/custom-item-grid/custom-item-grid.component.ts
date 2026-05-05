@@ -2,6 +2,7 @@ import {
   Component,
   EventEmitter,
   HostListener,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -10,7 +11,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemGridFacade,
@@ -29,6 +30,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-custom-item-takeoff-grid',
@@ -55,6 +57,9 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
+  private readonly toastService = inject(MepToastService);
+  private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
 
   constructor(
@@ -64,7 +69,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemGridFacade: CustomItemGridFacade,
-    private viewContainerRef: ViewContainerRef,
+    private viewContainerRef: ViewContainerRef
   ) {
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
@@ -81,6 +86,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.dataSource = this.customItemDataSourceBuilderService.getDataSource();
+    this.dataSource.on('loadError', this.loadErrorHandler);
+
+    this.gridOptions.onRowUpdated = (e) => {
+      if (e.error) {
+        this.toastService.error(this.translocoService.translate('takeoffCustomItemsFeature.changeNotSavedMessage'));
+      } else {
+        this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
+      }
+    };
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
@@ -193,6 +207,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.dataSource.off('loadError', this.loadErrorHandler);
     this.unsubscribe$.next();
   }
 
@@ -203,6 +218,10 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
   }
+
+  private loadErrorHandler = (e) => {
+    this.toastService.error(e.message);
+  };
 
   private refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();

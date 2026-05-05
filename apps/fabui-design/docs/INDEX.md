@@ -89,6 +89,9 @@ This directory contains technical documentation, troubleshooting guides, and imp
 - **[modus-overrides-decision-table.md](./architecture/modus-overrides-decision-table.md)**
   Decision table for each Modus override: keep/simplify/remove.
 
+- **[PROJECT_VIEW_MODEL_LEGACY.md](./architecture/PROJECT_VIEW_MODEL_LEGACY.md)**
+  How `ProjectViewModel` relates to Corsa `Project` and legacy flat fields.
+
 ### Reference
 
 - **[DOMAIN_GLOSSARY.md](./reference/DOMAIN_GLOSSARY.md)**
@@ -112,6 +115,7 @@ This directory contains technical documentation, troubleshooting guides, and imp
 
 - **[GHERKIN_SYNTAX_GUIDE.md](./guides/GHERKIN_SYNTAX_GUIDE.md)** - Gherkin syntax reference
 - **[WORKFLOW_EXTRACTION_PROCESS.md](./guides/WORKFLOW_EXTRACTION_PROCESS.md)** - Extraction process
+- **[CORSA_DEV_ROUND_TRIP.md](./guides/CORSA_DEV_ROUND_TRIP.md)** - Pre-flight and Gate 3 checklist for database mode vs dev Corsa
 
 ### Templates
 

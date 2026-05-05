@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const initBulkEdit = createAction('[BulkEdit Page] Init');
 
@@ -69,12 +70,32 @@ export const batchApplyCablesFailure = createAction(
 
 //#region Bulk protective devices actions
 
-export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string }>());
+export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string, filter: DeviceOwnershipFilter[] | null }>());
 export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk Protective Devices Success', props<{ devices: DisplayableDeviceCombination[] }>());
 export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
 export const updateBulkProtectiveDeviceRow = createAction(
   '[BulkEdit] Update Bulk Protective Device Row',
-  props<{ ownerIds: string[]; changes: Partial<DisplayableDeviceCombination> }>()
+  props<{ targetRows: {ownerId: string, locationId: string}[], changes: Partial<DisplayableDeviceCombination> }>()
+);
+
+export const bulkChangeDevice = createAction(
+  '[BulkEdit] Bulk Change Device',
+  props<{
+    projectId: string;
+    targetRows: { ownerId: string; locationId: string }[];
+    deviceType: CircuitProtectionDeviceType;
+    deviceDataId: DeviceDataId;
+    isAutoRating: boolean;
+    rating: number;
+  }>()
+);
+export const bulkChangeDeviceRowSuccess = createAction(
+  '[BulkEdit] Bulk Change Device Row Success',
+  props<{ ownerId: string; locationId: string; deviceCombinationEntity: DeviceCombinationEntity }>()
+);
+export const bulkChangeDeviceRowFailure = createAction(
+  '[BulkEdit] Bulk Change Device Row Failure',
+  props<{ ownerId: string; locationId: string; error: any }>()
 );
 
 //#endregion

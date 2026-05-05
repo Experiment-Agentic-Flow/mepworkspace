@@ -6,11 +6,10 @@ import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/es
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { CopyJobRequest } from '../models/copy-job-request';
+import { PendingJobOperation } from '../models/pending-job-operation';
 import { LivecountJobsActions } from './jobs.actions';
 import { LivecountJobsPartialState } from './jobs.reducer';
 import * as JobsSelectors from './jobs.selectors';
-import { PendingJobOperation } from '../models/pending-job-operation';
 
 export type JobPatch = {
   name?: Estimate['name'];
@@ -30,10 +29,6 @@ export class LivecountJobsFacade {
    * A pending patch is applied to a `pendingJobToSelect` after it is selected.
    */
   private readonly pendingPatchesByJobId = new Map<string, JobPatch>();
-
-  copyJobResult$ = this.store.select(JobsSelectors.getCopyJobResult);
-
-  copyJobError$ = this.store.select(JobsSelectors.getCopyJobError);
 
   pendingJobToSave$ = this.store.select(JobsSelectors.getPendingJobToSave);
   pendingJobOperation$ = this.store.select(JobsSelectors.getPendingJobOperation);
@@ -147,16 +142,16 @@ export class LivecountJobsFacade {
     return { patchResult, anyChanges };
   }
 
-  copyJob(copyJobRequest: CopyJobRequest) {
-    this.store.dispatch(LivecountJobsActions.copyJob({ payload: copyJobRequest }));
-  }
-
   manageJobWithNewProject(pendingJobToSave: Estimate) {
-    this.store.dispatch(LivecountJobsActions.manageJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Create }));
+    this.store.dispatch(
+      LivecountJobsActions.manageJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Create })
+    );
   }
 
   updateJobWithNewProject(pendingJobToSave: Estimate) {
-    this.store.dispatch(LivecountJobsActions.updateJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Update }));
+    this.store.dispatch(
+      LivecountJobsActions.updateJobWithNewProject({ pendingJobToSave, operation: PendingJobOperation.Update })
+    );
   }
 
   setIsOnEditJob(isOnEditJob: boolean) {
