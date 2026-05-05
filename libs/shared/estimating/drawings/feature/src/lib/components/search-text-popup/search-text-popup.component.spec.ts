@@ -233,6 +233,27 @@ describe('SearchTextPopupComponent', () => {
       expect(component.currentResultIndex()).toBe(1);
       expect(component.searchResultMatches().length).toBe(0);
     });
+
+    it('should reset all-drawings search state when the popup closes so the badge is cleared', () => {
+      jest.useFakeTimers();
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      isSearchTextVisibleSignal.set(true);
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(true);
+
+      component.closeSearchTextContainer();
+      isSearchTextVisibleSignal.set(false);
+      fixture.detectChanges();
+
+      expect(component.hasAllDrawingsSearchBeenPerformed()).toBe(false);
+      expect(component.allDrawingsResults().length).toBe(0);
+      expect(component.allDrawingsTotalCount()).toBeNull();
+      jest.useRealTimers();
+    });
   });
 
   it('should focus the input only when the input is available', () => {
