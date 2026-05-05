@@ -51,7 +51,10 @@ describe('SettingsService', () => {
 
     const request = httpTestingController.expectOne('http://api.test/workshop/search');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({});
+    expect(request.request.body).toEqual({
+      pagination: { pageIndex: 0, pageSize: 500, totalItems: 0 },
+      sort: [{ field: 'name', order: 'asc' }],
+    });
     request.flush(response);
   });
 

@@ -26,8 +26,8 @@ export class ImportItemsFacade {
     this.store.dispatch(ImportItemsActions.retryImport());
   }
 
-  startImport(file: File) {
-    this.store.dispatch(ImportItemsActions.startImport({ file }));
+  startImport(file: File, columnMappings?: Record<string, string>) {
+    this.store.dispatch(ImportItemsActions.startImport({ file, columnMappings }));
   }
 
   confirmImport() {
