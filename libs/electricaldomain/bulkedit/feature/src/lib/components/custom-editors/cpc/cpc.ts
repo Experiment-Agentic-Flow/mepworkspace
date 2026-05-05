@@ -11,11 +11,12 @@ import {
   CpcOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { isEqual } from 'lodash';
 
 defineCustomElements();
 
@@ -35,6 +36,7 @@ defineCustomElements();
     OverrideButtonsComponent,
     MatSelectModule,
     NumberWithUnitsPipe,
+    DxLoadIndicatorModule
   ],
 
   templateUrl: './cpc.html',
@@ -64,10 +66,11 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.showPopup = true;
-    this.value = this.cpcIp ? JSON.stringify(this.cpcIp()) : '';
-    this.cpc = structuredClone(this.cpcIp());
+    this.value = this.cellInfoIp().displayValue;
+    this.cpc = structuredClone(this.cpcIp()); // Create a local deep copy of the input CPC to work with in the editor
   }
 
+  // Wait for the cpcOptsEffect to populate the cpcOpts before allowing the user to interact with the editor, as the options are needed for validation and display logic
   private readonly cpcOptsEffect = effect(() => {
     let cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
@@ -79,9 +82,24 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
 
   onSave(): void {
     this.showPopup = false;
-    this.cellInfoIp().setValue(this.cpc); // This causes the RowUpdating event to fire in the grid.
+    //this.value = resolveCpcDisplayText({ cpc: this.cpc, cpcDisplayName: this.cpcDisplayName });
+    this.cellInfoIp().setValue(this.patchCpc()); // This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
+
+  // Get the differences between the original CPC and the edited CPC to create a patch object that will be applied to the grid's data source. This ensures that only the changed properties are updated, which can help prevent unintended side effects and improve performance.
+  private patchCpc(): Partial<Cpc> {
+  const original = this.cpcIp();
+  const patch: Partial<Cpc> = {};
+
+  (Object.keys(this.cpc) as Array<keyof Cpc>).forEach((key) => {
+    if (!isEqual(this.cpc[key], original[key])) {
+      (patch as any)[key] = this.cpc[key];
+    } 
+  });
+
+  return patch;
+}
 
   onCancel(): void {
     this.showPopup = false;
@@ -100,12 +118,6 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
 
     this.cpcOpts = options?.options.cpc;
     console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
-  }
-
-  onPopupHiding(event: any): void {
-    event.cancel = true; // Cancel the default hiding behavior
-    this.showPopup = true; // Manually control the visibility of the popup
-    console.log('Popup hiding, event: ', event);
   }
 
   //#region Common
@@ -141,11 +153,7 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
     this.cpc.separateConductor.isAuto = !isAuto;
   }
 
-  // onUpdateSizeId(event: MatSelectChange) {
-  //   this.cpc.separateConductor.sizeId = event.value;
-  // }
-
-  onUpdateSizeId(event: any) {
+  onUpdateSizeId(event: number) {
     this.cpc.separateConductor.sizeId = event;
   }
 
