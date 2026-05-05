@@ -46,7 +46,13 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
-  database: LabEqDbDto;
+  private _database: LabEqDbDto | undefined;
+  set database (db: LabEqDbDto | undefined) {
+    this._database = db ? {...db} : undefined;
+  }
+  get database () : LabEqDbDto | undefined {
+    return this._database;
+  }
   isEquipment = false;
   tableLoading = false;
 
@@ -80,6 +86,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       if (currentDb && idAndType.databaseId == currentDb.id) {
         this.setDatabase(currentDb);
       } else {
+        // This doesn't work when refreshing the page because the databases have not been loaded yet.
+        // We might need to move this logic to the resolver or add additional logic to wait for databases to be loaded before setting selected database based on url.
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
             let database = databases.find(db => db.id === idAndType.databaseId);
@@ -118,7 +126,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   setDatabase(database: LabEqDbDto) {
-    this.database = cloneDeep(database);
+    this.database = database;
     if (this.database) {
       this.isEquipment = this.database.type === LabEqType.Equipment;
       this.databaseNameLogic.value = this.database.name;
@@ -387,7 +395,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   updateLastModifiedDate() {
     if (this.database) {
-      this.database = { ...this.database };
       this.database.lastModified = new Date();
       this.labEqDbsFacade.updateLabEqDb(this.database);
     }

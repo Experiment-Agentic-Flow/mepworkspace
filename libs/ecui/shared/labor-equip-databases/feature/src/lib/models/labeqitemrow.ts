@@ -44,17 +44,15 @@ export class LabEqItemRow {
   ) {
     this.isNewItem = isNewItem;
     this.hasCodeField = hasCodeField;
-    labeqItem = { ...labeqItem };
+    this.labEqItem = { ...labeqItem };
 
     if (this.isNewItem && !labeqItem.id) {
-      labeqItem.id = FieldUtils.createGuidString();
+      this.labEqItem.id = FieldUtils.createGuidString();
     } // we allow multiple new items, so we don't rely on blank id to find the newly created item
 
-    if (labeqItem.name == undefined) {
-      labeqItem.name = '';
+    if (this.labEqItem.name == undefined) {
+      this.labEqItem.name = '';
     }
-
-    this.labEqItem = labeqItem;
 
     if (tableType === TableType.trades) {
       this.maxLengthCode = LabEqTradeDto.constraints.code.maxLength;

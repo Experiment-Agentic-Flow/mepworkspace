@@ -84,7 +84,7 @@ export class LabEqRateTable {
   }
 
   constructor(labEqRateTableDto: LabEqRateTableDto, public databaseName: string, public labEqType: LabEqType) {
-    this.labEqRateTableDto = labEqRateTableDto;
+    this.labEqRateTableDto = {...labEqRateTableDto};
     this.memberRows = [];
   }
 

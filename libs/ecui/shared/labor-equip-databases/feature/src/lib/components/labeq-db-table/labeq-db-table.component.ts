@@ -103,8 +103,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
       items.forEach(labEqDbDto => {
         if (!labEqDbDto.isDeleted) {
-          let dbdto = {...labEqDbDto};
-          let newLabEqItem = new LabEqItemRow(this.tableType, dbdto, false, this.table.hasCodeField);
+          let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
           this.table.items.push(newLabEqItem);
         }
       });
@@ -289,9 +288,8 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
       this.onTextEditChanged({ row: newLabEqItemRow, fieldName: "name", newValue: this.generateDefaultValue(this.laborDbLabel, 'name') });
     }
     
-    //if (tableTitle !== this.rateTablesName) { 
-      table.items = [...table.items, newLabEqItemRow]; 
-    //}
+    table.items = [...table.items, newLabEqItemRow]; 
+
     const current = table.selectedRow;
     let codeElementId: string;
     if (current && current.isNewItem) {
