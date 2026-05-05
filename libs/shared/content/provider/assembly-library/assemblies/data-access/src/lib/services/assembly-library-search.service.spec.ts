@@ -59,7 +59,7 @@ describe('AssemblyLibrarySearchService', () => {
             description: 'assembly 1',
             listId: 'listid',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: '5678',
@@ -79,7 +79,7 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: '1234',
             name: 'assembly 1',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: '5678',
@@ -428,7 +428,7 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'description-1',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: 'id-2',
@@ -454,7 +454,7 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'description-1',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: 'id-2',
@@ -550,7 +550,7 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'description-1',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: 'id-2',
@@ -576,7 +576,7 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'description-1',
             assemblyType: 'C',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: 'id-2',

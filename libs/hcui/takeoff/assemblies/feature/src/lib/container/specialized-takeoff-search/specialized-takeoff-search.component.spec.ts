@@ -83,7 +83,7 @@ describe('SpecializedTakeoffSearchComponent', () => {
         mockTakeoffItem.providerKey,
         mockTakeoffItem.item.id,
         mockTakeoffItem.item.name,
-        AssemblyCategory.Specialized,
+        AssemblyCategory.SpecializedBase,
         mockTakeoffItem.filterKey
       );
     });

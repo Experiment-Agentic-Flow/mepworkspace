@@ -169,7 +169,7 @@ describe('AssemblyTakeoffEffects', () => {
         catalog: 'test-catalog',
         itemId: 'item-id-1',
         assemblyName: 'assembly-name',
-        assemblyCategory: AssemblyCategory.Specialized,
+        assemblyCategory: AssemblyCategory.SpecializedBase,
       };
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -203,7 +203,7 @@ describe('AssemblyTakeoffEffects', () => {
           catalog: 'specialized-provider',
           itemId: 'item-id-1',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
         })
       );
 
@@ -437,7 +437,7 @@ describe('AssemblyTakeoffEffects', () => {
           catalog: 'catalog',
           itemId: 'item-id',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
           listId: 'list-123',
         })
       );
@@ -490,7 +490,7 @@ describe('AssemblyTakeoffEffects', () => {
           catalog: 'catalog',
           itemId: 'item-id',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
           listId: 'list-123',
         })
       );
@@ -526,7 +526,7 @@ describe('AssemblyTakeoffEffects', () => {
           catalog: 'catalog',
           itemId: 'item-id',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
           listId: undefined,
         })
       );
@@ -544,7 +544,7 @@ describe('AssemblyTakeoffEffects', () => {
           catalog: 'catalog',
           itemId: 'item-id',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
           listId: null as any,
         })
       );

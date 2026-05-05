@@ -76,7 +76,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
         );
 
       const emits = [];
@@ -96,7 +96,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
         );
 
       const emits = [];
@@ -116,7 +116,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
       jest
         .spyOn(assemblySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
         );
 
       const emits = [];
@@ -139,7 +139,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
           of({
             totalItems: 30,
             items: [
-              { assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized },
+              { assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase },
               { assemblyId: 'non-specialized-id', name: 'filtered-out', assemblyCategory: AssemblyCategory.Assembly },
             ],
           } as any)
@@ -157,7 +157,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
             id: 'test-id',
             assemblyId: 'test-id',
             name: 'test-name',
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
             hasDetails: true,
           },
         ],
@@ -167,7 +167,7 @@ describe('SpecializedAssembliesSearchAdapter', () => {
         {
           assemblyId: 'test-id',
           name: 'test-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
         },
       ]);
     });
@@ -313,7 +313,7 @@ describe('SpecializedAssembliesSearchAdapter with OrderBy', () => {
       jest
         .spyOn(assemblyLibrarySearchService, 'getSeededAssemblies')
         .mockReturnValue(
-          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.Specialized }] } as any)
+          of({ items: [{ assemblyId: 'test-id', name: 'test-name', assemblyCategory: AssemblyCategory.SpecializedBase }] } as any)
         );
 
       const subject = TestBed.inject(SpecializedAssembliesSearchAdapter);

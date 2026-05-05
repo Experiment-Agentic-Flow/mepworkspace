@@ -53,7 +53,7 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.contentLoading({
           catalog: action.catalog,
           itemId: action.itemId,
-          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.Specialized,
+          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.SpecializedBase,
         })
       )
     )
@@ -82,7 +82,7 @@ export class AssemblyTakeoffEffects {
   loadSpecializedStageItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected),
-      filter((action) => action.assemblyCategory === AssemblyCategory.Specialized),
+      filter((action) => action.assemblyCategory === AssemblyCategory.SpecializedBase),
       filter((action) => !!action.listId),
       switchMap((action) =>
         forkJoin({
@@ -98,7 +98,7 @@ export class AssemblyTakeoffEffects {
             }));
 
             const itemsFromAssemblies = (assemblies.items)
-              .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.Specialized)
+              .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.SpecializedBase)
               .map((assembly) => ({
                 id: assembly.assemblyId,
                 contentType: 'assembly' as const,

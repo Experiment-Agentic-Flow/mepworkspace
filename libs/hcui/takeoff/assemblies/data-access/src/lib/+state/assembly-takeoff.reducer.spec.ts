@@ -168,7 +168,7 @@ describe('AssemblyTakeoffReducer ', () => {
           assembly: {
             assemblyType: AssemblyType.LengthAndCount,
             items: <any>[],
-            assemblyCategory: AssemblyCategory.Specialized,
+            assemblyCategory: AssemblyCategory.SpecializedBase,
             description: 'Specialized description',
           } as Assembly,
         })

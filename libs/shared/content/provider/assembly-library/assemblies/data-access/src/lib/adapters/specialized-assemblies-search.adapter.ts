@@ -50,7 +50,7 @@ export class SpecializedAssembliesSearchAdapter implements ContentSearchAdapter 
 
     return result.pipe(
       map((response) =>
-        response.items.filter((assembly) => assembly.assemblyCategory === AssemblyCategory.Specialized)
+        response.items.filter((assembly) => assembly.assemblyCategory === AssemblyCategory.SpecializedBase)
       ),
       tap((specializedAssemblies) => {
         this.cachedLengthCountSearchResults = [...specializedAssemblies];

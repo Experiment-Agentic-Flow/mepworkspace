@@ -87,14 +87,14 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.Specialized, 'list-1');
+      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.SpecializedBase, 'list-1');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyAction.assemblySelected({
           catalog: 'catalog',
           itemId: 'item-id',
           assemblyName: 'assembly-name',
-          assemblyCategory: AssemblyCategory.Specialized,
+          assemblyCategory: AssemblyCategory.SpecializedBase,
           listId: 'list-1',
         })
       );
