@@ -55,6 +55,20 @@ export class FileGenerationEffects {
     )
   );
 
+  deleteExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.deleteExport),
+      switchMap(({ exportId }) =>
+        this.fileGenerationService.deleteExport(exportId).pipe(
+          map(() => FileGenerationActions.deleteExportSuccess({ exportId })),
+          catchError((error) =>
+            of(FileGenerationActions.deleteExportFailure({ error: error?.message ?? 'Delete failed' }))
+          )
+        )
+      )
+    )
+  );
+
   downloadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.downloadFile),
