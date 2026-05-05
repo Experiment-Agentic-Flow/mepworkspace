@@ -108,7 +108,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyParallelRuns: action.assembly.parallelRuns ?? 1,
     assemblyType: action.assembly.assemblyType,
     specializedAssemblyDescription:
-      action.assembly.assemblyCategory === AssemblyCategory.Specialized ? action.assembly.description : undefined,
+      action.assembly.assemblyCategory === AssemblyCategory.SpecializedBase ? action.assembly.description : undefined,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
     key: action.assembly.key,

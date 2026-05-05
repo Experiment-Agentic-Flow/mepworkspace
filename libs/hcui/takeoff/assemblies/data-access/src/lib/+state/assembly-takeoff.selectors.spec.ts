@@ -374,11 +374,11 @@ describe('Assembly Takeoff Selectors', () => {
 
   describe('getAssemblyCategory', () => {
     it('should return the assembly category', () => {
-      featureState.assemblyCategory = AssemblyCategory.Specialized;
+      featureState.assemblyCategory = AssemblyCategory.SpecializedBase;
 
       const result = AssemblyTakeoffSelectors.getAssemblyCategory(storeState);
 
-      expect(result).toEqual(AssemblyCategory.Specialized);
+      expect(result).toEqual(AssemblyCategory.SpecializedBase);
     });
   });
 });

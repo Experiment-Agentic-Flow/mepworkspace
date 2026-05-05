@@ -24,7 +24,7 @@ import { distinctUntilChanged, filter } from 'rxjs';
 export class BaseAssemblyComponent {
   assemblyFacade = inject(AssemblyFacade);
   takeoffForm = input<FormGroup>();
-  readonly specializedAssemblyCategory = AssemblyCategory.Specialized;
+  readonly specializedAssemblyCategory = AssemblyCategory.SpecializedBase;
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() == AssemblyType.Length);
   readonly parallelRunsControl = new FormControl<number>(1);
