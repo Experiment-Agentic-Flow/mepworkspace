@@ -30,10 +30,10 @@
     </div>
   </div>
   <div class="inline-form-actions">
-    <button type="button" class="cancel-btn" (click)="onCancel()">{{ t('cancel') }}</button>
+    <button type="button" class="inline-action-btn cancel-btn" (click)="onCancel()">{{ t('cancel') }}</button>
     <button
       type="button"
-      class="theme-button-outline confirm-btn"
+      class="theme-button-outline inline-action-btn confirm-btn"
       [disabled]="propertyNameControl.invalid || !propertyNameControl.value?.trim()"
       (click)="onConfirm()"
     >

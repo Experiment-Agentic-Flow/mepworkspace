@@ -45,7 +45,7 @@
   margin-top: 8px;
 }
 
-.property-name-input.theme-input {
+.property-name-input {
   border: 1px solid $col_neutral_gray_6 !important;
 
   &:focus,
@@ -55,7 +55,7 @@
   }
 }
 
-%inline-action-btn {
+.inline-action-btn {
   color: $col_trimble_brand_blue;
   font-size: 12px;
   font-weight: 600;
@@ -68,20 +68,26 @@
 }
 
 .cancel-btn {
-  @extend %inline-action-btn;
   background: transparent;
   border: none;
 }
 
 .confirm-btn {
-  @extend %inline-action-btn;
   box-sizing: border-box;
   border: 1px solid $col_trimble_brand_blue;
   border-radius: 4px;
 
-  &:disabled {
-    color: $col_neutral_gray_3;
-    border-color: $col_neutral_gray_3;
+  &:hover:not(:disabled) {
+    color: $col_trimble_brand_blue !important;
+    background: transparent !important;
+    border-color: $col_trimble_brand_blue !important;
+  }
+
+  &:disabled,
+  &:disabled:hover {
+    color: $col_neutral_gray_3 !important;
+    border-color: $col_neutral_gray_3 !important;
+    background: transparent !important;
   }
 }
 
