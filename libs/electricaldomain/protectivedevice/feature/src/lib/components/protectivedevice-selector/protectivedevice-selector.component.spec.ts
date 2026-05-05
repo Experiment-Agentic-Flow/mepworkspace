@@ -27,6 +27,21 @@ jest.mock('@hcworkspace/shared/platform/gainsight/util', () => ({
 }));
 
 describe('ProtectivedeviceSelectorComponent', () => {
+  const baseDeviceData = {
+    id: {
+      manufacturer: "m1",
+      family: "f1",
+      type: "t1",
+      protection: "p1"
+    } as DeviceDataId,
+    category: "c1",
+    manufacturer: "m1 display",
+    family: "f1 display",
+    type: "t1 display",
+    protection: "p1 display",
+    ratings: [6, 10, 15, 42]
+  };
+
   let component: ProtectivedeviceSelectorComponent;
   let fixture: ComponentFixture<ProtectivedeviceSelectorComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
@@ -332,20 +347,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
   });
 
  describe('select', () => {
-    const baseDeviceData = {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-    };
 
     beforeEach(() => {
       navigationService.action = NavigationServiceAction.Cancel;
@@ -519,22 +520,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.getRatingDisplayValue(42)).toBe("pd.general.auto");
 
     component.currentlySelectedDevice = {
-      deviceData: {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-      },
+      deviceData: { ...baseDeviceData },
       rating: 42,
-      ratings: [6, 10, 15, 42]
+      ratings: [...baseDeviceData.ratings]
     } as SelectionDevice;
 
     expect(component.getRatingDisplayValue(6)).toBe("6");
@@ -555,22 +543,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.isSelectedItemVisible()).toBe(false);
 
     component.currentlySelectedDevice = {
-      deviceData: {
-        id: {
-          manufacturer: "m1",
-          family: "f1",
-          type: "t1",
-          protection: "p1"
-        } as DeviceDataId,
-        category: "c1",
-        manufacturer: "m1 display",
-        family: "f1 display",
-        type: "t1 display",
-        protection: "p1 display",
-        ratings: [6, 10, 15, 42]
-      },
+      deviceData: { ...baseDeviceData },
       rating: 42,
-      ratings: [6, 10, 15, 42]
+      ratings: [...baseDeviceData.ratings]
     } as SelectionDevice;
 
     expect(component.isSelectedItemVisible()).toBe(true);
@@ -669,21 +644,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
   });
 
   describe('NgModel rating two-way binding (list layout)', () => {
-    const baseDeviceData = {
-      id: {
-        manufacturer: 'm1',
-        family: 'f1',
-        type: 't1',
-        protection: 'p1'
-      } as DeviceDataId,
-      category: 'c1',
-      manufacturer: 'm1 display',
-      family: 'f1 display',
-      type: 't1 display',
-      protection: 'p1 display',
-      ratings: [6, 10, 16]
-    };
-
+    
     beforeEach(() => {
       component.isInputEnabledSignal = signal(true);
       component.isLayoutListMode = true;
