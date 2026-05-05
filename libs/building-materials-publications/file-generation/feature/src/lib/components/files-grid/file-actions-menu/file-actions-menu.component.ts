@@ -48,7 +48,7 @@ export class FileActionsMenuComponent {
       this.actionsConfig[ExportFileActions.ReRun],
       this.actionsConfig[ExportFileActions.Delete],
     ],
-    [ExportFileStatus.InProgress]: [this.actionsConfig[ExportFileActions.Delete]],
+    [ExportFileStatus.InProgress]: [],
   };
 
   readonly fileStatus = input<FileStatus>();

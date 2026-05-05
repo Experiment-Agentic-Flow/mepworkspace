@@ -62,7 +62,7 @@ describe('FileActionsMenuComponent', () => {
     fixture.componentRef.setInput('fileStatus', ExportFileStatus.InProgress);
     fixture.detectChanges();
 
-    expect(component.actions().map((action) => action.value)).toEqual([ExportFileActions.Delete]);
+    expect(component.actions().map((action) => action.value)).toEqual([]);
   });
 
   it('should show confirmation modal when delete action is selected', () => {

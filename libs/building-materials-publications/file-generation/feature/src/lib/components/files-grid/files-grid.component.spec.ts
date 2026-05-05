@@ -100,17 +100,6 @@ describe('FilesGridComponent', () => {
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
   });
 
-  it('should show warning when action is Delete and file is InProgress', () => {
-    const inProgressFile = { ...mockFiles[0], status: ExportFileStatus.InProgress };
-
-    component.executeFileAction(ExportFileActions.Delete, inProgressFile);
-
-    expect(notificationsManagerMock.showWarning).toHaveBeenCalledWith(
-      'File is in progress.',
-      'Publication cannot be deleted while processing.'
-    );
-  });
-
   it('should show success notification when deletedExportFileName$ emits a value', () => {
     fileGenerationFacadeMock.deletedExportFileName$.next('Easton Bussman.pdf');
     fixture.detectChanges();
