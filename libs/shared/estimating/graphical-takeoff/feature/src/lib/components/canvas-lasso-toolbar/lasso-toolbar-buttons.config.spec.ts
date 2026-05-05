@@ -6,7 +6,7 @@ import { LeftCanvasPanelType, MiscFabricGroupType, MODES } from '@hcworkspace/sh
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of, SchedulerAction } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
 
@@ -224,7 +224,7 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
     });
     describe('tooltipText$', () => {
-      it('should set the tooltip to lasso not active if a drawing is selected and a selection rectangle has been drawn but tool is not in use', async () => {
+      it('should set the tooltip to lasso not active if a drawing is selected but the selection tool is not active and no rectangle is in progress', async () => {
         schedulesApi.aiSelectedDrawing$ = of({id: '1'} as Drawing);
         sharedGraphicalTakeoffFacade.selectionRectangleInProgress$ = of(null);
         sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
