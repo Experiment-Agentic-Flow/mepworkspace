@@ -4,6 +4,7 @@ import { AddCustomPropertyComponent } from './add-custom-property.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('AddCustomPropertyComponent', () => {
   let component: AddCustomPropertyComponent;
@@ -43,18 +44,19 @@ describe('AddCustomPropertyComponent', () => {
       expect(component.propertyNameControl.value).toBe('');
     });
 
-    it('should have dropdown closed', () => {
-      expect(component.dropdownOpen).toBe(false);
-    });
-
-    it('should have descriptive as default selected option', () => {
-      expect(component.selectedOption).toBe(component.typeOptions[0]);
-      expect(component.selectedOption.key).toBe('descriptive');
+    it('should have descriptive as default selected type', () => {
+      expect(component.selectedType).toBe(PropertyType.StringValue);
     });
 
     it('should have five type options', () => {
       expect(component.typeOptions.length).toBe(5);
-      expect(component.typeOptions.map((o) => o.key)).toEqual(['descriptive', 'area', 'count', 'length', 'volume']);
+      expect(component.typeOptions.map((o) => o.key)).toEqual([
+        PropertyType.StringValue,
+        PropertyType.AreaMeasure,
+        PropertyType.Number,
+        PropertyType.LengthMeasure,
+        PropertyType.VolumeMeasure,
+      ]);
     });
   });
 
@@ -75,45 +77,52 @@ describe('AddCustomPropertyComponent', () => {
     });
   });
 
-  describe('toggleDropdown', () => {
-    it('should open dropdown when closed', () => {
-      component.dropdownOpen = false;
-      component.toggleDropdown();
-      expect(component.dropdownOpen).toBe(true);
+  describe('onTypeChanged', () => {
+    it('should update selectedType to AreaMeasure', () => {
+      component.onTypeChanged({ value: PropertyType.AreaMeasure });
+      expect(component.selectedType).toBe(PropertyType.AreaMeasure);
     });
 
-    it('should close dropdown when open', () => {
-      component.dropdownOpen = true;
-      component.toggleDropdown();
-      expect(component.dropdownOpen).toBe(false);
-    });
-  });
-
-  describe('closeDropdown', () => {
-    it('should close the dropdown', () => {
-      component.dropdownOpen = true;
-      component.closeDropdown();
-      expect(component.dropdownOpen).toBe(false);
+    it('should update selectedType to LengthMeasure', () => {
+      component.onTypeChanged({ value: PropertyType.LengthMeasure });
+      expect(component.selectedType).toBe(PropertyType.LengthMeasure);
     });
 
-    it('should remain closed when already closed', () => {
-      component.dropdownOpen = false;
-      component.closeDropdown();
-      expect(component.dropdownOpen).toBe(false);
-    });
-  });
-
-  describe('selectType', () => {
-    it('should set selected option', () => {
-      const areaOption = component.typeOptions[1];
-      component.selectType(areaOption);
-      expect(component.selectedOption).toBe(areaOption);
+    it('should update selectedType to VolumeMeasure', () => {
+      component.onTypeChanged({ value: PropertyType.VolumeMeasure });
+      expect(component.selectedType).toBe(PropertyType.VolumeMeasure);
     });
 
-    it('should close dropdown after selection', () => {
-      component.dropdownOpen = true;
-      component.selectType(component.typeOptions[2]);
-      expect(component.dropdownOpen).toBe(false);
+    it('should update selectedType to Number', () => {
+      component.onTypeChanged({ value: PropertyType.Number });
+      expect(component.selectedType).toBe(PropertyType.Number);
+    });
+
+    it('should update selectedType back to StringValue', () => {
+      component.onTypeChanged({ value: PropertyType.AreaMeasure });
+      component.onTypeChanged({ value: PropertyType.StringValue });
+      expect(component.selectedType).toBe(PropertyType.StringValue);
+    });
+
+    it('should emit the updated type in the form payload on confirm', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.propertyNameControl.setValue('Floor Area');
+
+      component.onTypeChanged({ value: PropertyType.AreaMeasure });
+      component.onConfirm();
+
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Floor Area', type: PropertyType.AreaMeasure });
+    });
+
+    it('should reflect last selected type when changed multiple times before confirm', () => {
+      const confirmSpy = jest.spyOn(component.confirmed, 'emit');
+      component.propertyNameControl.setValue('Pipe Length');
+
+      component.onTypeChanged({ value: PropertyType.AreaMeasure });
+      component.onTypeChanged({ value: PropertyType.LengthMeasure });
+      component.onConfirm();
+
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Pipe Length', type: PropertyType.LengthMeasure });
     });
   });
 
@@ -126,41 +135,41 @@ describe('AddCustomPropertyComponent', () => {
   });
 
   describe('onConfirm', () => {
-    it('should emit confirmed event with name and type when property name is valid', () => {
+    it('should emit confirmed event with name and type index', () => {
       const confirmSpy = jest.spyOn(component.confirmed, 'emit');
       component.propertyNameControl.setValue('Wall Height');
-      component.selectedOption = component.typeOptions[1]; // area
+      component.selectedType = PropertyType.AreaMeasure;
 
       component.onConfirm();
 
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Wall Height', type: 1 });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Wall Height', type: PropertyType.AreaMeasure });
     });
 
     it('should trim the property name on confirm', () => {
       const confirmSpy = jest.spyOn(component.confirmed, 'emit');
       component.propertyNameControl.setValue('  Wall Height  ');
-      component.selectedOption = component.typeOptions[0];
+      component.selectedType = PropertyType.StringValue;
 
       component.onConfirm();
 
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Wall Height', type: 0 });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Wall Height', type: PropertyType.StringValue });
     });
 
-    it('should emit correct type index for each option', () => {
+    it('should emit correct type for each option', () => {
       const confirmSpy = jest.spyOn(component.confirmed, 'emit');
       component.propertyNameControl.setValue('Test');
 
-      component.selectedOption = component.typeOptions[0];
+      component.selectedType = PropertyType.StringValue;
       component.onConfirm();
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: 0 });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.StringValue });
 
-      component.selectedOption = component.typeOptions[2];
+      component.selectedType = PropertyType.Number;
       component.onConfirm();
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: 2 });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.Number });
 
-      component.selectedOption = component.typeOptions[4];
+      component.selectedType = PropertyType.VolumeMeasure;
       component.onConfirm();
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: 4 });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.VolumeMeasure });
     });
   });
 
@@ -188,79 +197,9 @@ describe('AddCustomPropertyComponent', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
 
-    it('should toggle dropdown when trigger button is clicked', () => {
-      const triggerBtn = fixture.debugElement.query(By.css('.type-dropdown-trigger'));
-      triggerBtn.nativeElement.click();
-      fixture.detectChanges();
-      expect(component.dropdownOpen).toBe(true);
-
-      triggerBtn.nativeElement.click();
-      fixture.detectChanges();
-      expect(component.dropdownOpen).toBe(false);
-    });
-
-    it('should show dropdown panel when dropdown is open', () => {
-      component.dropdownOpen = true;
-      fixture.detectChanges();
-
-      const panel = fixture.debugElement.query(By.css('.type-dropdown-panel'));
-      expect(panel).toBeTruthy();
-    });
-
-    it('should not show dropdown panel when dropdown is closed', () => {
-      component.dropdownOpen = false;
-      fixture.detectChanges();
-
-      const panel = fixture.debugElement.query(By.css('.type-dropdown-panel'));
-      expect(panel).toBeFalsy();
-    });
-
-    it('should render all type options in dropdown panel', () => {
-      component.dropdownOpen = true;
-      fixture.detectChanges();
-
-      const items = fixture.debugElement.queryAll(By.css('.type-dropdown-item'));
-      expect(items.length).toBe(5);
-    });
-
-    it('should mark selected option with selected class', () => {
-      component.dropdownOpen = true;
-      component.selectedOption = component.typeOptions[2];
-      fixture.detectChanges();
-
-      const items = fixture.debugElement.queryAll(By.css('.type-dropdown-item'));
-      expect(items[2].classes['selected']).toBe(true);
-      expect(items[0].classes['selected']).toBeFalsy();
-    });
-
-    it('should show summation icon for non-descriptive options', () => {
-      component.dropdownOpen = true;
-      fixture.detectChanges();
-
-      const items = fixture.debugElement.queryAll(By.css('.type-dropdown-item'));
-      const firstItemIcon = items[0].query(By.css('.summation-icon'));
-      const secondItemIcon = items[1].query(By.css('.summation-icon'));
-
-      expect(firstItemIcon).toBeFalsy();
-      expect(secondItemIcon).toBeTruthy();
-    });
-
-    it('should close dropdown when clicking on component container', () => {
-      component.dropdownOpen = true;
-      fixture.detectChanges();
-
-      const container = fixture.debugElement.query(By.css('.add-custom-property-inline'));
-      container.nativeElement.click();
-      expect(component.dropdownOpen).toBe(false);
-    });
-
-    it('should not close dropdown when clicking inside dropdown wrapper', () => {
-      component.dropdownOpen = true;
-      fixture.detectChanges();
-
-      const wrapper = fixture.debugElement.query(By.css('.type-dropdown-wrapper'));
-      wrapper.nativeElement.click();
-      expect(component.dropdownOpen).toBe(true);
+    it('should render dx-select-box', () => {
+      const selectBox = fixture.debugElement.query(By.css('dx-select-box'));
+      expect(selectBox).toBeTruthy();
     });
   });
 });

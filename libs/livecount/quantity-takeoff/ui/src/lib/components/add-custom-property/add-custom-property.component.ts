@@ -10,13 +10,14 @@ import {
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl, Validators } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
+import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-custom-property',
   templateUrl: './add-custom-property.component.html',
   styleUrls: ['./add-custom-property.component.scss'],
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, DxSelectBoxModule, DxTemplateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddCustomPropertyComponent implements AfterViewInit {
@@ -24,33 +25,26 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   @Output() cancelled = new EventEmitter<void>();
   @Output() confirmed = new EventEmitter<{ name: string; type: number }>();
 
-  dropdownOpen = false;
+  readonly PropertyType = PropertyType;
+
   propertyNameControl = new FormControl('', [Validators.required]);
 
-  // We don't restrict user to add ',' as new approach of saving custom property. as of now commenting out below code, if we want to restrict in future 
-  // preventComma(e: KeyboardEvent): void {
-  //   if (e.key === ',') e.preventDefault();
-  // }
+  typeOptions = [
+    { key: PropertyType.StringValue, labelKey: 'descriptive' },
+    { key: PropertyType.AreaMeasure, labelKey: 'area' },
+    { key: PropertyType.Number, labelKey: 'count' },
+    { key: PropertyType.LengthMeasure, labelKey: 'length' },
+    { key: PropertyType.VolumeMeasure, labelKey: 'volume' },
+  ];
+
+  selectedType: PropertyType = PropertyType.StringValue;
 
   ngAfterViewInit(): void {
     this.nameInput.nativeElement.focus();
   }
 
-  toggleDropdown(): void {
-    this.dropdownOpen = !this.dropdownOpen;
-  }
-
-  typeOptions = [{ key: 'descriptive' }, { key: 'area' }, { key: 'count' }, { key: 'length' }, { key: 'volume' }];
-
-  selectedOption = this.typeOptions[0];
-
-  closeDropdown(): void {
-    this.dropdownOpen = false;
-  }
-
-  selectType(option: { key: string }): void {
-    this.selectedOption = option;
-    this.dropdownOpen = false;
+  onTypeChanged(e: { value: PropertyType }): void {
+    this.selectedType = e.value;
   }
 
   onCancel(): void {
@@ -60,7 +54,7 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   onConfirm(): void {
     this.confirmed.emit({
       name: this.propertyNameControl.value!.trim(),
-      type: this.typeOptions.indexOf(this.selectedOption),
+      type: this.selectedType,
     });
   }
 }
