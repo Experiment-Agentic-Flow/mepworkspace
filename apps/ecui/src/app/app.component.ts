@@ -372,7 +372,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.titleBarService.allTitleBarItems$.pipe(takeUntil(this.unsubscribe)).subscribe((allTitleBarItems) => {
-      this.allTitleBarItems = allTitleBarItems;
+      this.allTitleBarItems = allTitleBarItems.map((item) => { return { ...item }});
     });
 
     this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {

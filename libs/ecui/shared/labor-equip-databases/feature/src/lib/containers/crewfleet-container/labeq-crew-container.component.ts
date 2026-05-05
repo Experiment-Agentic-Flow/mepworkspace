@@ -145,11 +145,13 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   onUpdateCrewCode(code: string) {
+    this.crew = {...this.crew};
     this.crew.code = code;
     this.onUpdateCrew(this.crew);
   }
 
   onUpdateCrewName(name: string) {
+    this.crew = {...this.crew};
     this.crew.name = name;
     this.onUpdateCrew(this.crew);
   }
