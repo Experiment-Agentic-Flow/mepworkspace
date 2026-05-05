@@ -109,13 +109,28 @@
       ></div>
       <div class="search-all-drawings-panel" (click)="$event.stopPropagation()">
         <div class="search-all-drawings-filter-wrapper">
-          <input
-            type="text"
-            class="search-all-drawings-filter-input"
-            [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
-            [ngModel]="allDrawingsFilter()"
-            (ngModelChange)="allDrawingsFilter.set($event)"
-          />
+          <div class="search-all-drawings-filter-input-wrapper">
+            <svg-icon
+              src="/assets/estimation/images/filter.svg"
+              class="search-all-drawings-filter-icon"
+              aria-hidden="true"
+            ></svg-icon>
+            <input
+              #filterInput
+              type="text"
+              class="search-all-drawings-filter-input"
+              [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
+              [ngModel]="allDrawingsFilter()"
+              (ngModelChange)="allDrawingsFilter.set($event)"
+            />
+            @if (allDrawingsFilter()) {
+              <button
+                type="button"
+                class="search-all-drawings-filter-clear ticons ticons-clear"
+                (click)="allDrawingsFilter.set(''); $event.stopPropagation()"
+              ></button>
+            }
+          </div>
         </div>
         <div class="search-all-drawings-header">
           {{ 'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco }}
@@ -128,6 +143,10 @@
             >
               <span class="search-all-drawings-item-name">{{ result.drawing.name }}</span>
               <span class="search-all-drawings-item-count">{{ result.count }}</span>
+            </li>
+          } @empty {
+            <li class="search-all-drawings-no-results">
+              {{ 'sharedGraphicalTakeoffFeature.canvas.noDrawingsFound' | transloco }}
             </li>
           }
         </ul>

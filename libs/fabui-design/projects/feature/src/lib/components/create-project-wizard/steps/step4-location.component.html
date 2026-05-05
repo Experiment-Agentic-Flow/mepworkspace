@@ -6,11 +6,37 @@
     <!-- Left Column -->
     <div class="form-column form-column-left">
       <div class="form-section">
+        <!-- Country (searchable list) -->
+        <div class="tags-input-container">
+          <div class="tag-input-wrapper">
+            <modus-wc-text-input
+              label="Country"
+              placeholder="Type to search countries"
+              [value]="countryQuery()"
+              [includeSearch]="true"
+              (inputChange)="onCountryInput($event)"
+              (focus)="onCountryFocus()"
+              (blur)="onCountryBlur()"
+            >
+            </modus-wc-text-input>
+            @if (countryDropdownOpen() && filteredCountries().length > 0) {
+              <div class="tag-suggestions-dropdown country-dropdown" role="listbox">
+                @for (c of filteredCountries(); track c.value) {
+                  <div class="suggestion-item" role="option" (mousedown)="selectCountry(c); $event.preventDefault()">
+                    <span>{{ c.label }}</span>
+                    <span class="country-code">{{ c.value }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
         <!-- Address Line 1 -->
         <div class="form-field">
           <modus-wc-text-input
             label="Address Line 1"
-            placeholder="Street address"
+            placeholder="e.g. 123 Main Street"
             [value]="form.get('addressLine1')?.value || ''"
             (valueChange)="onFieldChange('addressLine1', $event)"
           >
@@ -21,7 +47,7 @@
         <div class="form-field">
           <modus-wc-text-input
             label="Address Line 2"
-            placeholder="Apartment, suite, unit, building, floor, etc."
+            placeholder="e.g. Suite 400, Floor 3"
             [value]="form.get('addressLine2')?.value || ''"
             (valueChange)="onFieldChange('addressLine2', $event)"
           >
@@ -37,7 +63,7 @@
         <div class="form-field">
           <modus-wc-text-input
             label="City"
-            placeholder="City"
+            placeholder="e.g. Austin"
             [value]="form.get('city')?.value || ''"
             (valueChange)="onFieldChange('city', $event)"
           >
@@ -48,7 +74,7 @@
         <div class="form-field">
           <modus-wc-text-input
             label="State / Province"
-            placeholder="State or Province"
+            placeholder="e.g. Texas"
             [value]="form.get('state')?.value || ''"
             (valueChange)="onFieldChange('state', $event)"
           >
@@ -59,7 +85,7 @@
         <div class="form-field">
           <modus-wc-text-input
             label="ZIP / Postal Code"
-            placeholder="ZIP or Postal Code"
+            placeholder="e.g. 78701"
             [value]="form.get('postalCode')?.value || ''"
             (valueChange)="onFieldChange('postalCode', $event)"
           >

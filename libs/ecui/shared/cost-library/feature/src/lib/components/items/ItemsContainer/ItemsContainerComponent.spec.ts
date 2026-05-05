@@ -160,7 +160,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should create', () => { 
+    it('should create', () => {
       expect(comp).toBeTruthy();
     });
   });

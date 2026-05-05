@@ -5,24 +5,17 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jest-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
-import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
-import { LivecountJobsActions } from './jobs.actions';
+import { Observable } from 'rxjs';
 import { LivecountJobsEffects } from './jobs.effects';
 
 describe('JobsEffects', () => {
   let actions$: Observable<any>;
-  let copyJobOrchestratorService: CopyJobOrchestratorService;
   let mepToastService: MepToastService;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
-    copyJobOrchestratorService = MockService(CopyJobOrchestratorService, {
-      copyJob: jest.fn().mockResolvedValue(EMPTY),
-    });
-
     mepToastService = MockService(MepToastService);
     jest.spyOn(mepToastService, 'success').mockImplementation();
 
@@ -34,65 +27,9 @@ describe('JobsEffects', () => {
         LivecountJobsEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: CopyJobOrchestratorService, useValue: copyJobOrchestratorService },
         { provide: MepToastService, useValue: mepToastService },
         { provide: TranslocoService, useValue: translocoService },
       ],
-    });
-  });
-
-  describe('copyJob$', () => {
-    it('should copy a job', () => {
-      jest
-        .spyOn(copyJobOrchestratorService, 'copyJob')
-        .mockClear()
-        .mockReturnValue(of({ job: { id: '1234' } }));
-
-      actions$ = hot('-a-|', {
-        a: LivecountJobsActions.copyJob({
-          payload: { oldJobId: '', newJobName: '', copyDrawings: true, copyAnnotations: true },
-        }),
-      });
-      const expected = hot('-a-|', {
-        a: LivecountJobsActions.copyJobSuccess({ payload: <any>{ job: { id: '1234' } } }),
-      });
-
-      const effects = TestBed.inject(LivecountJobsEffects);
-
-      expect(effects.copyJob$).toBeObservable(expected);
-      expect(effects.copyJob$).toSatisfyOnFlush(() => {
-        expect(copyJobOrchestratorService.copyJob).toHaveBeenCalledWith({
-          oldJobId: '',
-          newJobName: '',
-          copyDrawings: true,
-          copyAnnotations: true,
-        });
-      });
-    });
-
-    it('should emit an appropriate action error', () => {
-      const response = cold('#', null, 'Expected error');
-      (copyJobOrchestratorService.copyJob as jest.Mock).mockReturnValue(response);
-
-      actions$ = hot('-a-|', {
-        a: LivecountJobsActions.copyJob({
-          payload: { oldJobId: '', newJobName: '', copyDrawings: true, copyAnnotations: true },
-        }),
-      });
-
-      const expected = hot('-a-|', { a: LivecountJobsActions.copyJobFailure({ error: 'Expected error' }) });
-
-      const effects = TestBed.inject(LivecountJobsEffects);
-
-      expect(effects.copyJob$).toBeObservable(expected);
-      expect(effects.copyJob$).toSatisfyOnFlush(() => {
-        expect(copyJobOrchestratorService.copyJob).toHaveBeenCalledWith({
-          oldJobId: '',
-          newJobName: '',
-          copyDrawings: true,
-          copyAnnotations: true,
-        });
-      });
     });
   });
 

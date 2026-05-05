@@ -13,9 +13,9 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, Project as ProjectModel } from '@hcworkspace/fabui-design/shared/data-access';
+import { DataAccessFacade, Project as ProjectModel, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
+import { ModusWcButtonComponent, ModusWcTextInputComponent } from '@hcworkspace/fabui-design/ui-components';
 import {
   TagStandardsService,
   TagType,
@@ -51,6 +51,7 @@ type SettingsSection =
   | 'general'
   | 'location'
   | 'more-details'
+  | 'danger-zone'
   | 'key-contacts'
   | 'integrations'
   | 'notifications'
@@ -237,6 +238,7 @@ interface Project {
   imports: [
     CommonModule,
     ModusWcButtonComponent,
+    ModusWcTextInputComponent,
     MiniSidenavComponent,
     ProjectSettingsHeaderComponent,
     GeneralSectionComponent,
@@ -306,8 +308,8 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   // Check if this is being used as a standalone page (not embedded)
   isStandalonePage = computed(() => {
-    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-    return !!slug && !this.projectInput();
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
+    return !!id && !this.projectInput();
   });
 
   // Project color options - shared palette
@@ -334,6 +336,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       children: [
         { id: 'more-details', label: 'More Details', icon: '' },
         { id: 'notifications', label: 'Notifications', icon: '' },
+        { id: 'danger-zone', label: 'Danger Zone', icon: '' },
       ],
     },
   ];
@@ -385,11 +388,11 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
       // Only load from facade if we don't have a projectInput
       if (!this.projectInput() && projects && projects.length > 0) {
-        const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-        if (slug) {
-          const matchedProject = projects.find((p) => p.name.toLowerCase().replace(/\s+/g, '-') === slug);
+        const id = this.activatedRoute.snapshot.paramMap.get('id');
+        if (id) {
+          const matchedProject = projects.find((p) => p.id === id);
           if (matchedProject) {
-            const projectData = { ...matchedProject } as unknown as Partial<Project>;
+            const projectData = this.toSettingsFormShape(matchedProject);
             this._projectState.set(projectData);
             this._originalProjectState.set({ ...projectData }); // Store original state
             this.loading.set(false);
@@ -405,12 +408,28 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     effect(() => {
       const inputProject = this.projectInput();
       if (inputProject) {
-        // Use unknown intermediate cast due to Date/string type mismatch
-        const projectData = { ...inputProject } as unknown as Partial<Project>;
+        const projectData = this.toSettingsFormShape(inputProject);
         this._projectState.set(projectData);
         this._originalProjectState.set({ ...projectData }); // Store original state
       }
     });
+  }
+
+  /**
+   * Adapt a canonical (nested) project from the facade into the flat shape used by the settings
+   * form and its child sections. The settings UI still models Trimble Connect as separate flat
+   * `trimbleConnectProjectId` / `trimbleConnectProjectName` fields, so we project the nested
+   * `trimbleConnect.projectId` onto those keys on load.
+   */
+  private toSettingsFormShape(source: ProjectModel): Partial<Project> {
+    const tcId = source.trimbleConnect?.projectId ?? undefined;
+    const flat: Partial<Project> = {
+      ...(source as unknown as Partial<Project>),
+      trimbleConnectLinked: !!tcId,
+      trimbleConnectProjectId: tcId,
+      trimbleConnectProjectName: source.trimbleConnect?.projectId ? source.name ?? undefined : undefined,
+    };
+    return flat;
   }
 
   // Mobile viewport detection (for full-width buttons on mobile)
@@ -423,9 +442,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     // Load saved contacts for autocomplete
     this.loadSavedContacts();
 
-    // Check if this is being used as a standalone page (has slug in route)
-    const slug = this.activatedRoute.snapshot.paramMap.get('slug');
-    if (slug && !this.projectInput()) {
+    // Check if this is being used as a standalone page (has id in route)
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
+    if (id && !this.projectInput()) {
       // Standalone mode - load project from data access
       this.loading.set(true);
       this.dataAccessFacade.getProjects(); // Trigger loading of projects
@@ -453,6 +472,16 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
 
   // Validation errors
   validationErrors = signal<Record<string, string>>({});
+  hasUnsavedChanges = computed(() => JSON.stringify(this._projectState()) !== JSON.stringify(this._originalProjectState()));
+
+  // Delete project confirmation state
+  showDeleteConfirmation = signal(false);
+  deleteConfirmationInput = signal('');
+  expectedDeleteConfirmation = computed(() => {
+    const projectName = this.project().name?.trim();
+    return projectName ? `DELETE ${projectName}` : 'DELETE PROJECT';
+  });
+  canConfirmDelete = computed(() => this.deleteConfirmationInput().trim() === this.expectedDeleteConfirmation());
 
   // Role Mapping Configuration (Corsa role → equivalent roles in external systems)
   roleMappings: RoleMapping[] = [
@@ -1017,10 +1046,9 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
   ];
 
   statusOptions: SelectOption[] = [
-    { value: 'planning', label: 'Planning' },
-    { value: 'active', label: 'Active' },
-    { value: 'on-hold', label: 'On Hold' },
-    { value: 'completed', label: 'Completed' },
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
   ];
 
   priorityOptions: SelectOption[] = [
@@ -1524,6 +1552,37 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
     this.projectSightPortfolio.set('');
   }
 
+  openDeleteConfirmation(): void {
+    this.deleteConfirmationInput.set('');
+    this.showDeleteConfirmation.set(true);
+  }
+
+  cancelDeleteConfirmation(): void {
+    this.deleteConfirmationInput.set('');
+    this.showDeleteConfirmation.set(false);
+  }
+
+  onDeleteConfirmationInputChange(event: CustomEvent<string> | Event): void {
+    this.deleteConfirmationInput.set(extractModusValue(event));
+  }
+
+  confirmDeleteProject(): void {
+    if (!this.canConfirmDelete() || this.hasUnsavedChanges()) {
+      return;
+    }
+
+    const id = this.project().id;
+    if (!id) {
+      this.toastService.error('Unable to delete project. Missing project id.');
+      return;
+    }
+
+    const projectToDelete = (this.projectInput() ?? ({ id } as ProjectModel)) as ProjectModel;
+    this.dataAccessFacade.deleteProject(projectToDelete);
+    this.cancelDeleteConfirmation();
+    this.router.navigate(['/projects']);
+  }
+
   validateForm(): boolean {
     const proj = this.project();
     const errors: Record<string, string> = {};
@@ -1536,16 +1595,8 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       errors['sequence'] = 'Sequence is required';
     }
 
-    if (!proj.startDate) {
-      errors['startDate'] = 'Start date is required';
-    }
-
-    if (!proj.estimatedCompletion) {
-      errors['estimatedCompletion'] = 'End date is required';
-    }
-
-    if (!proj.projectType) {
-      errors['projectType'] = 'Project type is required';
+    if (!proj.status || String(proj.status).trim().length === 0) {
+      errors['status'] = 'Status is required';
     }
 
     if (!proj.locationRegion) {
@@ -1583,6 +1634,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       startDate: string;
       estimatedCompletion: string;
       projectType: string;
+      status: string;
       generalContractor: string;
       description: string;
       projectPhoto?: string;
@@ -1608,6 +1660,7 @@ export class ProjectSettingsComponent implements OnInit, OnDestroy {
       city: string;
       state: string;
       postalCode: string;
+      country?: string;
     }>
   ): void {
     this._projectState.update((proj) => ({ ...proj, ...data }));
