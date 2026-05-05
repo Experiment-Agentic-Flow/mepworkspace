@@ -12,13 +12,13 @@ import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 export class LassoToolbarButtonsConfig {
 
   constructor(
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-    private schedulesApi: SchedulesApi
+    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private readonly stateService: StateService,
+    private readonly translocoService: TranslocoService,
+    private readonly schedulesApi: SchedulesApi
   ) {}
- 
-   readonly showHidePreviewPanel: ToolbarButtonData = {
+
+  readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
       this.schedulesApi.onShowHideAISChedulesPreviewPanelClicked();
     },
