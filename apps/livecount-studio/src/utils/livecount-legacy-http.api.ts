@@ -13,6 +13,21 @@ export class LiveCountLegacyHttpApi {
     });
   }
 
+  copyJob(sourceJobId: string, newName: string, includeDrawings = true, includeAnnotations = true): Promise<Response> {
+    return fetch(`${lcLegacyApiUrl()}/takeoff/job/${sourceJobId}/copy`, {
+      method: 'POST',
+      body: JSON.stringify({
+        name: newName,
+        includeDrawings,
+        includeTakeoffs: includeAnnotations,
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${tidAccessToken()}`,
+      },
+    });
+  }
+
   getDrawingsByJobId(jobId: string) {
     return fetch(`${lcLegacyApiUrl()}/takeoff/drawing/job/${jobId}`, {
       headers: {

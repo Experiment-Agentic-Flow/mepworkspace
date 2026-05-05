@@ -16,6 +16,7 @@
   border-radius: 2px;
   font-size: 0.6875rem;
   font-weight: 500;
+  line-height: 1;
   background-color: var(--modus-wc-color-base-200, #f1f1f6);
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
   white-space: nowrap;
@@ -23,10 +24,6 @@
   &.primary {
     background-color: rgba(0, 99, 163, 0.1);
     color: var(--modus-wc-color-primary, #0063a3);
-  }
-
-  modus-wc-icon {
-    font-size: 0.625rem;
   }
 }
 
@@ -37,6 +34,7 @@
   border-radius: 2px;
   font-size: 0.6875rem;
   font-weight: 500;
+  line-height: 1;
   background-color: var(--modus-wc-color-base-300, #e0e1e9);
   color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }

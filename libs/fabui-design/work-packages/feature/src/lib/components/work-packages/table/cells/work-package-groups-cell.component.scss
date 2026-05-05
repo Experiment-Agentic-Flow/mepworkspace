@@ -1,0 +1,21 @@
+.groups-cell {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.muted {
+  opacity: 0.55;
+  font-size: 13px;
+}
+
+.group-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: rgba(0, 99, 163, 0.12);
+  color: var(--modus-primary, #0063a3);
+}

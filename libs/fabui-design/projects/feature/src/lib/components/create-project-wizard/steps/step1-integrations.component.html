@@ -29,35 +29,37 @@
             label="Create new Trimble Connect project"
             name="trimbleConnectMode"
             [disabled]="disabled()"
-            [value]="form.get('trimbleConnectMode')?.value === 'create'"
-            (radioClick)="onTrimbleConnectModeChange({ target: { value: 'create' } })"
+            [value]="trimbleConnectMode() === 'create'"
+            (inputChange)="setTrimbleConnectMode('create')"
           >
           </modus-wc-radio>
           <modus-wc-radio
             label="Link to existing Trimble Connect project"
             name="trimbleConnectMode"
             [disabled]="disabled()"
-            [value]="form.get('trimbleConnectMode')?.value === 'link'"
-            (radioClick)="onTrimbleConnectModeChange({ target: { value: 'link' } })"
+            [value]="trimbleConnectMode() === 'link'"
+            (inputChange)="setTrimbleConnectMode('link')"
           >
           </modus-wc-radio>
         </div>
 
-        @if (form.get('trimbleConnectMode')?.value === 'link') {
-          <div class="form-field">
-            <modus-wc-select
-              label="Trimble Connect Project"
-              placeholder="Select a Trimble Connect project"
-              [options]="tcProjectOptions"
-              [value]="form.get('trimbleConnectProjectId')?.value || ''"
-              [disabled]="disabled()"
-              size="md"
-              helper-text="Select the project to link and prefill data from"
-              (inputChange)="onTcProjectSelected($event)"
-            >
-            </modus-wc-select>
-          </div>
-        }
+        <div
+          class="form-field"
+          [style.opacity]="disabled() || trimbleConnectMode() === 'create' ? '0.5' : null"
+          [style.pointer-events]="disabled() || trimbleConnectMode() === 'create' ? 'none' : null"
+          [style.cursor]="disabled() || trimbleConnectMode() === 'create' ? 'not-allowed' : null"
+        >
+          <modus-wc-select
+            label="Trimble Connect Project"
+            placeholder="Select a Trimble Connect project"
+            [options]="tcProjectOptions"
+            [value]="form.get('trimbleConnectProjectId')?.value || ''"
+            size="md"
+            helper-text="Select the project to link and prefill data from"
+            (inputChange)="onTcProjectSelected($event)"
+          >
+          </modus-wc-select>
+        </div>
 
         <!-- Auto-sync checkbox -->
         <div class="form-field field-mt-md">
@@ -98,7 +100,7 @@
               name="projectSightMode"
               [disabled]="disabled() || isProjectSightDisabled()"
               [value]="form.get('projectSightMode')?.value === 'create'"
-              (radioClick)="onProjectSightModeChange({ target: { value: 'create' } })"
+              (inputChange)="setProjectSightMode('create')"
             >
             </modus-wc-radio>
             <modus-wc-radio
@@ -106,7 +108,7 @@
               name="projectSightMode"
               [disabled]="disabled() || isProjectSightDisabled()"
               [value]="form.get('projectSightMode')?.value === 'link'"
-              (radioClick)="onProjectSightModeChange({ target: { value: 'link' } })"
+              (inputChange)="setProjectSightMode('link')"
             >
             </modus-wc-radio>
           </div>

@@ -20,6 +20,7 @@ import {
   AssemblyUpdateRequest,
   WorkPackageCreateRequest,
   WorkPackageUpdateRequest,
+  WorkPackageGroupUpdateRequest,
 } from '../../models/assembly.model';
 import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
@@ -350,6 +351,25 @@ export class AssemblyFacade {
 
   public removeLoosePartsFromWorkPackage(workPackageId: string, elementIds: string[]): void {
     this.store.dispatch(AssemblyActions.removeLoosePartsFromWorkPackage({ workPackageId, elementIds }));
+  }
+
+  public createWorkPackageGroup(
+    workPackageId: string,
+    name: string,
+    assemblyIds: string[],
+    elementIds: string[]
+  ): void {
+    this.store.dispatch(
+      AssemblyActions.createWorkPackageGroup({ workPackageId, name, assemblyIds, elementIds })
+    );
+  }
+
+  public updateWorkPackageGroup(request: WorkPackageGroupUpdateRequest): void {
+    this.store.dispatch(AssemblyActions.updateWorkPackageGroup(request));
+  }
+
+  public deleteWorkPackageGroup(workPackageId: string, groupId: string): void {
+    this.store.dispatch(AssemblyActions.deleteWorkPackageGroup({ workPackageId, groupId }));
   }
 
   // ============================================

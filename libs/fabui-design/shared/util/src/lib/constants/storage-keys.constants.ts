@@ -5,4 +5,5 @@ export const STORAGE_KEYS = {
   savedContacts: 'fabui_saved_contacts',
   bomPanelLayout: 'bom-panel-layout',
   bomToolbarCollapsed: 'bom-toolbar-collapsed',
+  iconSetMode: 'fabui-icon-set-mode',
 } as const;
