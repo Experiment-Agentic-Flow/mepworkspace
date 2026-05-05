@@ -86,5 +86,10 @@
     </button>
   </div>
 
-  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
+  <mep-autocount-draw
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    (close)="onClose()"
+  />
 </div>

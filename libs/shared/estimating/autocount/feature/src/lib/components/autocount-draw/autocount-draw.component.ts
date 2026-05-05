@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, untracked } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -6,7 +6,6 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContextType,
-  MatchExtended,
   MatchSelection,
   ResultsToDraw,
   SearchPatch,
@@ -17,8 +16,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
@@ -27,23 +25,42 @@ import { SearchResultService } from '../../application-services/search-result.se
   styleUrls: ['./autocount-draw.component.scss'],
   standalone: false,
 })
-export class AutocountDrawComponent implements OnDestroy {
-  @Output() close = new EventEmitter();
-  matches: MatchExtended[] = [];
-  remainingSelectionCount = 0;
-  searchResult: SearchResult;
-  selectedAutoCountStyleId: string;
-  selectedAutoCountLayerId: string;
-  subSearchId: string;
-  searchId: string;
-  currentSearchConfidence = 1;
+export class AutocountDrawComponent {
+  readonly primarySearchId = input.required<string>();
+  readonly subSearchId = input.required<string>();
+  readonly drawingRotation = input.required<number>();
+
+  readonly close = output();
+
+  private readonly primarySearch = computed(() => {
+    return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
+  });
+
+  readonly searchResult = computed(() => {
+    const primarySearch = this.primarySearch();
+    if (!primarySearch) {
+      return undefined;
+    }
+
+    const subSearchId = this.subSearchId();
+    if (subSearchId) {
+      return primarySearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
+    } else {
+      return primarySearch;
+    }
+  });
+
+  readonly selectedAutoCountStyleId = linkedSignal(
+    () => this.searchResult()?.styleId || this.stylesFacade.activeStyleId()
+  );
+
+  readonly selectedAutoCountLayerId = linkedSignal(
+    () => this.searchResult()?.layerId || this.layersFacade.activeLayerId()
+  );
+
+  readonly currentSearchConfidence = computed(() => Math.trunc((this.searchResult()?.confidence || 0) * 100));
   currentConfidence = 1;
-  drawingRotation = 0;
-  allResultsSelected = false;
-  isAnyMatchSelected = false;
   readonly aiSymbolLibrary = this.sharedGraphicalTakeoffFeatures.aiSymbolLibrary;
-  private readonly unsubscribe$ = new Subject<void>();
-  private primarySearchName: string;
   addToAILibrary = true;
 
   constructor(
@@ -54,74 +71,32 @@ export class AutocountDrawComponent implements OnDestroy {
     private searchResultService: SearchResultService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
-  ) {}
+  ) {
+    effect(() => {
+      // TODO: this effect is retrofitting the old "init" logic.
+      // There's likely a better way to reason about this with signals.
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
+      // when selecting a different search...
+      this.primarySearchId();
+      this.subSearchId();
+      this.currentConfidence = this.currentSearchConfidence();
 
-  init(searchId: string, subSearchId: string, rotation: number) {
-    this.drawingRotation = rotation;
-    this.searchId = undefined;
-    this.subSearchId = undefined;
-    this.searchResult = undefined;
-
-    this.autocountFacade.activeDrawingSearches$
-      .pipe(
-        map((items) => items.find((item) => item.searchId === searchId)),
-        distinctUntilChanged(),
-        filter((result) => Boolean(result)),
-        take(1)
-      )
-      .subscribe((activeDrawingSearchResult) => {
-        this.searchId = activeDrawingSearchResult.searchId;
-        this.subSearchId = subSearchId;
-        this.primarySearchName = activeDrawingSearchResult.name;
-
-        if (subSearchId) {
-          this.searchResult = activeDrawingSearchResult.subSearches.find(
-            (subSearch) => subSearch.searchId === subSearchId
-          );
-        } else {
-          this.searchResult = activeDrawingSearchResult;
-        }
-
-        if (this.searchResult.styleId) {
-          this.selectedAutoCountStyleId = this.searchResult.styleId;
-        } else {
-          this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((value) => {
-            this.selectedAutoCountStyleId = value;
-          });
-        }
-
-        if (this.searchResult.layerId) {
-          this.selectedAutoCountLayerId = this.searchResult.layerId;
-        } else {
-          this.layersFacade.activeLayerId$.pipe(take(1)).subscribe((layerId) => {
-            this.selectedAutoCountLayerId = layerId;
-          });
-        }
-
-        this.initializeSelectedMatches();
+      // ...reset selected matches
+      untracked(() => {
+        this.selectAll(true);
       });
-
-    this.selectAll(true);
-  }
-
-  private initializeSelectedMatches() {
-    this.currentSearchConfidence = this.currentConfidence = Math.trunc(this.searchResult.confidence * 100);
-    this.updateSelectedMatches(this.currentConfidence);
+    });
   }
 
   onSelectedAutoCountStyleChanged(styleId: string) {
-    this.selectedAutoCountStyleId = styleId;
+    this.selectedAutoCountStyleId.set(styleId);
   }
 
   onSelectedAutoCountLayerChanged(layer: LayerNode) {
-    this.selectedAutoCountLayerId = layer.id;
+    this.selectedAutoCountLayerId.set(layer.id);
 
     if (layer.metadata?.styleReferenceId) {
-      this.selectedAutoCountStyleId = layer.metadata.styleReferenceId;
+      this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
     }
   }
 
@@ -137,53 +112,51 @@ export class AutocountDrawComponent implements OnDestroy {
         return;
       }
 
-      this.getActiveStyle(this.selectedAutoCountStyleId)
-        .pipe(take(1))
-        .subscribe((style) => {
-          const resultsToDraw: ResultsToDraw = {
-            searchId: this.searchResult.searchId,
-            matches: selectedMatches,
-            style: style,
-            layerId: this.selectedAutoCountLayerId,
-            sourceName: this.searchResult.name,
-            addingMissedSymbols: false,
-            annotationDescription: this.primarySearchName,
-          };
-          this.autocountFacade.drawResults(resultsToDraw);
+      const style = this.getJobStyle(this.selectedAutoCountStyleId());
 
-          if (this.aiSymbolLibrary() && this.addToAILibrary) {
-            const createAISymbolsRequest = {
-              className: this.searchResult.name,
-              category: this.searchResult.autoDetectionCategory
-                ? this.searchResult.autoDetectionCategory
-                : ScheduleCategory.Uncategorized,
-              drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
-              bBoxes: resultsToDraw.matches.map((match) => ({
-                centerX: match.centerX,
-                centerY: match.centerY,
-                width: match.width,
-                height: match.height,
-              })),
-            };
-            this.autocountFacade.createAISymbols(createAISymbolsRequest);
-          }
+      const resultsToDraw: ResultsToDraw = {
+        searchId: this.searchResult().searchId,
+        matches: selectedMatches,
+        style: style,
+        layerId: this.selectedAutoCountLayerId(),
+        sourceName: this.searchResult().name,
+        addingMissedSymbols: false,
+        annotationDescription: this.primarySearch().name,
+      };
+      this.autocountFacade.drawResults(resultsToDraw);
 
-          this.logger.track('AutoCountDrawResults', {
-            type: this.searchResult.isAutomated
-              ? this.searchResult.isAutoScheduleDetection
-                ? 'Schedule search (AI)'
-                : 'Generic symbol recognition (AI)'
-              : 'Manual',
-            category: this.searchResult.autoDetectionCategory || ScheduleCategory.Uncategorized,
-            searchName: this.searchResult.name,
-            numberOfDrawResults: selectedMatches.length,
-          });
+      if (this.aiSymbolLibrary() && this.addToAILibrary) {
+        const createAISymbolsRequest = {
+          className: this.searchResult().name,
+          category: this.searchResult().autoDetectionCategory
+            ? this.searchResult().autoDetectionCategory
+            : ScheduleCategory.Uncategorized,
+          drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
+          bBoxes: resultsToDraw.matches.map((match) => ({
+            centerX: match.centerX,
+            centerY: match.centerY,
+            width: match.width,
+            height: match.height,
+          })),
+        };
+        this.autocountFacade.createAISymbols(createAISymbolsRequest);
+      }
 
-          this.updateSearchStyleAndLayer(style.id);
+      this.logger.track('AutoCountDrawResults', {
+        type: this.searchResult().isAutomated
+          ? this.searchResult().isAutoScheduleDetection
+            ? 'Schedule search (AI)'
+            : 'Generic symbol recognition (AI)'
+          : 'Manual',
+        category: this.searchResult().autoDetectionCategory || ScheduleCategory.Uncategorized,
+        searchName: this.searchResult().name,
+        numberOfDrawResults: selectedMatches.length,
+      });
 
-          // we make sure that the results are deselected after drawing
-          this.selectAll(false);
-        });
+      this.updateSearchStyleAndLayer(style.id);
+
+      // we make sure that the results are deselected after drawing
+      this.selectAll(false);
     });
   }
 
@@ -200,16 +173,16 @@ export class AutocountDrawComponent implements OnDestroy {
     this.close.emit();
   }
 
-  private getActiveStyle(activeStyleId: string): Observable<Style> {
-    return this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
+  private getJobStyle(activeStyleId: string): Style {
+    return this.stylesFacade.jobStyles().find((style) => style.id === activeStyleId);
   }
 
   private updateSearchStyleAndLayer(styleId: string) {
     const patch: SearchPatch | SubSearchPatch = {};
-    if (this.selectedAutoCountLayerId !== this.searchResult.layerId) {
-      patch.layerId = this.selectedAutoCountLayerId;
+    if (this.selectedAutoCountLayerId() !== this.searchResult().layerId) {
+      patch.layerId = this.selectedAutoCountLayerId();
     }
-    if (styleId !== this.searchResult.styleId) {
+    if (styleId !== this.searchResult().styleId) {
       patch.styleId = styleId;
     }
 
@@ -217,10 +190,10 @@ export class AutocountDrawComponent implements OnDestroy {
       return;
     }
 
-    if (this.subSearchId) {
-      this.autocountFacade.patchSubSearch(this.searchId, this.subSearchId, patch);
+    if (this.subSearchId()) {
+      this.autocountFacade.patchSubSearch(this.primarySearchId(), this.subSearchId(), patch);
     } else {
-      this.autocountFacade.patchSearch(this.searchResult.searchId, patch);
+      this.autocountFacade.patchSearch(this.searchResult().searchId, patch);
     }
   }
 
@@ -256,7 +229,7 @@ export class AutocountDrawComponent implements OnDestroy {
       uncountedMatches.forEach((match) => {
         const matchConfidence = match.confidence * 100;
         matchSelections.push({
-          searchId: this.searchResult.searchId,
+          searchId: this.searchResult().searchId,
           className: match.className,
           selected: matchConfidence >= confidence,
         });
