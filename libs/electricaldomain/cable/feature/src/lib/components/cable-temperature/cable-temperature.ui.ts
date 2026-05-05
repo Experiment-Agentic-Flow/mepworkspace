@@ -161,4 +161,8 @@ export class CableTemperatureUi implements OnInit {
       ComponentId: this.cableFacade.cableIdSignal(),
       IsAmbientTemperatureManual: shouldOverrideCa });
   }
+
+  isTemperatureAvailable(temperatureOpts: NumberOptions | undefined, isInputEnabled: boolean): boolean {
+    return temperatureOpts?.available && isInputEnabled;
+  }
 }
