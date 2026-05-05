@@ -7,6 +7,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
 import { VersionCellTemplateComponent } from '../template/version-cell-template/version-cell-template.component';
+import { ShowHidePreviousVersionsCellTemplateComponent } from '../template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -97,8 +98,22 @@ export class ModelGridColumnDefinition implements OnDestroy {
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '8%',
       allowSorting: true,
+    });
+  }
+
+  get showHidePreviousVersions(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'previousVersions',
+      caption: '',
+      cssClass: 'read-only-cell',
+      width: '30%',
+      allowResizing: false,
+      customCellTemplate: {
+        templateName: 'showHidePreviousVersionsCelltemplate',
+        component: ShowHidePreviousVersionsCellTemplateComponent,
+      },
     });
   }
 

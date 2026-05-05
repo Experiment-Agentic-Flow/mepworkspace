@@ -9,6 +9,8 @@
     "addNewVersionTooltip": "Nieuwe versie toevoegen",
     "newVersionAvailableTooltip": "Nieuwe versie beschikbaar",
     "status": "Status",
+    "showPreviousVersions": "[Vorige versies weergeven]",
+    "hidePreviousVersions": "[Vorige versies verbergen]",
     "selectNewVersion": {
       "title": "Nieuwe versie selecteren",
       "description": "Selecteer een nieuwe versie voor model",

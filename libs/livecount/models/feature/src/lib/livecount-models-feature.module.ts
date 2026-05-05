@@ -8,6 +8,8 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
 import { VersionCellTemplateComponent } from './components/model-grid/template/version-cell-template/version-cell-template.component';
+import { ShowHidePreviousVersionsCellTemplateComponent } from './components/model-grid/template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
+import { PreviousModelsComponent } from './components/previous-models/previous-models.component';
 import {
   DxFileUploaderModule,
   DxListModule,
@@ -55,6 +57,8 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     ModelsContainerComponent,
     ModelGridComponent,
     ThumbnailCellTemplateComponent,
+    ShowHidePreviousVersionsCellTemplateComponent,
+    PreviousModelsComponent,
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
