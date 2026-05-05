@@ -1,44 +1,31 @@
-<div
-  class="add-custom-property-inline"
-  (click)="closeDropdown()"
-  *transloco="let t; read: 'quantityTakeoffUi.inlineCustomProperty'"
->
+<div class="add-custom-property-inline" *transloco="let t; read: 'quantityTakeoffUi.inlineCustomProperty'">
   <div class="inline-form-row">
     <div class="form-fields">
       <div class="name-field">
-        <label class="field-label">{{ t('propertyName') }} <span class="required-asterisk">*</span></label>
-        <input
-          #nameInput
-          type="text"
-          class="property-name-input"
-          [class.invalid]="propertyNameControl.invalid && propertyNameControl.touched"
-          [formControl]="propertyNameControl"
-        />
+        <label class="field-label theme-input-required-asterisk">{{ t('propertyName') }}</label>
+        <input #nameInput type="text" class="theme-input property-name-input" [formControl]="propertyNameControl" />
       </div>
       <div class="type-field">
         <label class="field-label">{{ t('type') }}</label>
-        <div class="type-dropdown-wrapper" [class.open]="dropdownOpen" (click)="$event.stopPropagation()">
-          <button type="button" class="type-dropdown-trigger" (click)="toggleDropdown()">
-            <span class="trigger-text">{{ t(selectedOption.key) }}</span>
-            <span class="trigger-arrow">&#9660;</span>
-          </button>
-          @if (dropdownOpen) {
-            <ul class="type-dropdown-panel">
-              @for (option of typeOptions; track option.key) {
-                <li
-                  class="type-dropdown-item"
-                  [class.selected]="option === selectedOption"
-                  (click)="selectType(option)"
-                >
-                  <span>{{ t(option.key) }}</span>
-                  @if (option.key !== 'descriptive') {
-                    <img class="summation-icon" src="assets/images/summation.svg" alt="Σ" />
-                  }
-                </li>
-              }
-            </ul>
-          }
-        </div>
+        <dx-select-box
+          [dataSource]="typeOptions"
+          valueExpr="key"
+          [value]="selectedType"
+          (onValueChanged)="onTypeChanged($event)"
+          [dropDownOptions]="{ maxHeight: 170, wrapperAttr: { class: 'type-select-dropdown' } }"
+          itemTemplate="typeItem"
+          fieldTemplate="selectedField"
+        >
+          <div *dxTemplate="let item of 'selectedField'" class="type-selected-field">
+            <div class="dx-texteditor-input">{{ t(item.labelKey) }}</div>
+          </div>
+          <div *dxTemplate="let item of 'typeItem'" class="type-dropdown-item">
+            <span>{{ t(item.labelKey) }}</span>
+            @if (item.key !== PropertyType.StringValue) {
+              <img class="summation-icon" src="assets/images/summation.svg" alt="summationImg" />
+            }
+          </div>
+        </dx-select-box>
       </div>
     </div>
   </div>
@@ -46,7 +33,7 @@
     <button type="button" class="cancel-btn" (click)="onCancel()">{{ t('cancel') }}</button>
     <button
       type="button"
-      class="confirm-btn"
+      class="theme-button-outline confirm-btn"
       [disabled]="propertyNameControl.invalid || !propertyNameControl.value?.trim()"
       (click)="onConfirm()"
     >

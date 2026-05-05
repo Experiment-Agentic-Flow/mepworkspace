@@ -59,10 +59,10 @@
         .description-action-container {
           display: flex;
           align-items: center;
-          padding-bottom: 5px; 
+          padding-bottom: 5px;
           margin-top: -6px;
 
-          .activeSectionDescription{
+          .activeSectionDescription {
             flex: 1;
             margin-bottom: 0;
           }
@@ -76,13 +76,14 @@
           border: 1px solid $col_trimble_brand_blue;
           border-radius: 4px;
           color: $col_trimble_brand_blue;
-          &:focus, &:active {
+          &:focus,
+          &:active {
             outline: none;
-            box-shadow: none; 
+            box-shadow: none;
           }
           &:disabled {
-            color: #A9C7DD;
-            border-color: #A9C7DD;           
+            color: #a9c7dd;
+            border-color: #a9c7dd;
           }
         }
 
@@ -115,11 +116,10 @@
   }
 
   .dx-list-reorder-handle-container {
-    border-left: 4px solid rgb(1, 154, 235);
-    border-radius: 4px 0 0 4px;
+    border-left: 4px solid $col_light_blue_structural_2;
   }
 }
 
 :host ::ng-deep .fixed-active-columns-list .dx-list-item .manage-property-template {
-  border-left: 4px solid rgb(1, 154, 235);
+  border-left: 4px solid $col_light_blue_structural_2;
 }
