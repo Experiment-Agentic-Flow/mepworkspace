@@ -6,6 +6,18 @@ import { map, Observable } from 'rxjs';
 import { SettingsDataAccessConfig } from '../config/settings.config';
 import { createReplaceJsonPatchOperation, JSON_PATCH_CONTENT_TYPE } from '../utils/json-patch.util';
 
+interface GetWorkshopsRequest {
+  pagination: {
+    pageIndex: number;
+    pageSize: number;
+    totalItems: number;
+  };
+  sort: {
+    field: string;
+    order: 'asc' | 'desc';
+  }[];
+}
+
 interface GetWorkshopsResponse {
   data: Workshop[];
 }
@@ -19,8 +31,21 @@ export class SettingsService {
 
   getWorkshops(apiMessagesContext?: string): Observable<Workshop[]> {
     const options = this.buildContextOptions(apiMessagesContext);
+    const requestBody: GetWorkshopsRequest = {
+      pagination: {
+        pageIndex: 0,
+        pageSize: 500,
+        totalItems: 0,
+      },
+      sort: [
+        {
+          field: 'name',
+          order: 'asc',
+        },
+      ],
+    };
     return this.httpClient
-      .post<GetWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, {}, options)
+      .post<GetWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, requestBody, options)
       .pipe(map((result) => result.data ?? []));
   }
 
