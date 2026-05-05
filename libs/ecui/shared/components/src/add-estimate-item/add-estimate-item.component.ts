@@ -700,34 +700,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   selectedCostLibraryChanged() {
     const costLibrary = this.costLibraries.find((cl) => cl.id === this.selectedCostLibraryId);
-    let wbsHierarchy: WbsHierarchy;
 
+    const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary!.workBreakdownTypeIds!.indexOf(wh.id) >= 0);
+    this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsHierarchy()];
+    
+    this.browseByWbsHierarchyId = this.noneWbsHierarchyId;
 
-    if (costLibrary) {
-      // Different cost libraries have references different sets of wbses, and which ones are stored as the lowest 
-      // level wbsTypeId or the wbsHierarchyId.  It would be better if we just used wbsHierarchyId.  But the name of 
-      // the property "workBreakdownTypeIds" says its wbsType ids.  Maybe fix this?
-      const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
-      this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsHierarchy()];
-      if (this.browseByWbsHierarchyId) {
-        wbsHierarchy = this.wbsHierarchiesAndNone.find(wh => wh.id === this.browseByWbsHierarchyId);
-      }
+    this.costLibraryItems = [];
+    this.costLibraryAssemblies = [];
+    this.loadedItems = false;
+    this.loadedAssemblies = false;
 
-      if ( ! wbsHierarchy) {
-        wbsHierarchy = this.wbsHierarchiesAndNone[0]; // if user's pref setting is invalid, pick the first entry
-      }
-      
-      this.organizeByWbsChanged(wbsHierarchy.id, true);
-
-      this.costLibraryItems = [];
-      this.costLibraryAssemblies = [];
-      this.loadedItems = false;
-      this.loadedAssemblies = false;
-
-      if (this.browsingForItems)
-        this.loadCostLibraryItemsFromService(() => this.applyChangeCostLibrary());
-      else
-        this.loadCostLibraryAssembliesFromService(() => this.applyChangeCostLibrary());
+    if (this.browsingForItems){
+      this.loadCostLibraryItemsFromService(() => this.applyChangeCostLibrary());
+    } else {
+      this.loadCostLibraryAssembliesFromService(() => this.applyChangeCostLibrary());        
     }
   }
 
@@ -755,27 +742,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.costLibraryService
       .getCostLibraryAssemblies(this.selectedCostLibraryId)
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(
-        (allCostLibraryAssemblies) => {
+      .subscribe({
+        next: (allCostLibraryAssemblies) => {
           this.loadCostLibraryAssemblies(allCostLibraryAssemblies);
           this.loadedAssemblies = true;
           if (afterLoad)
             afterLoad();
         },
-        (error) => {
+        error: (error) => {
           this.loadCostLibraryAssembliesFromServiceFailed(error);
-        }
-      );
+        },
+      });
   }
 
-  loadCostLibraryAssembliesFromServiceFailed(error) {
+  loadCostLibraryAssembliesFromServiceFailed(error: Error) {
     this.loadingAssemblies = false;
     this.initializeEmptyState();
 
-    // handle errors - show snackbar
-    if (error) {
-      this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
-    }
+    this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
   }
 
   loadCostLibraryAssemblies(allCostLibraryAssemblies: AssemblyDto[]) {
@@ -799,14 +783,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.loadingAssemblies = false;
 
-      if (this.wbsHierarchiesAndNone.length === 0) {
-        this.displayedItemsOrAssemblies = this.costLibraryAssemblies;
-        this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
-      } else {
-        if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
-          this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
-        }
+      if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
+        this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
       }
+
       this.costTypeIconsInUse = [];
     }
 
@@ -819,27 +799,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.initializeEmptyState();
     this.costLibraryItemService.getItemsByLibraryId(this.selectedCostLibraryId)
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(
-        (allCostLibraryItems) => {
+      .subscribe({
+        next: (allCostLibraryItems) => {
           this.loadCostLibraryItems(allCostLibraryItems);
           this.loadedItems = true;
           if (afterLoad)
             afterLoad();
         },
-        (error) => {
+        error: (error) => {
           this.loadCostLibraryItemsFromServiceFailed(error);
         }
-      );
+      });
   }
 
-  loadCostLibraryItemsFromServiceFailed(error) {
+  loadCostLibraryItemsFromServiceFailed(error: Error) {
     this.loadingItems = false;
     this.initializeEmptyState();
 
-    // handle errors - show snackbar
-    if (error) {
-      this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
-    }
+    this.showSnackbar(this.translate('errorMessageForServiceFailures.loadingData'), SnackbarEntryMessageType.Error);
   }
 
   loadCostLibraryItems(allCostLibraryItems: ItemDto[]) {
@@ -859,6 +836,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.allCostLibraryItems = allCostLibraryItems.filter((item) => !item.isDeleted);
       // allow deleted library items
       this.allCostLibraryItemsWithDeleted = allCostLibraryItems;
+
       if (this.allCostLibraryItems?.length > 0) {
         this.allCostLibraryItems.forEach((itemDto, idx, items) => {
           this.costLibraryItems.push(BrowserListItem.createFromItemDto(itemDto, this.selectedCostCenterId));
@@ -871,14 +849,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
 
       if (this.browsingForItems) {
-        if (this.wbsHierarchiesAndNone.length === 0) {
-          this.displayedItemsOrAssemblies = this.costLibraryItems;
-          //this.getCostTypeInUseForSelectedWBS();
-          this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
-        } else {
-          if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
-            this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
-          }
+        if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
+          this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
         }
         this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
       }
@@ -902,6 +874,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   organizeByWbsChanged(wbsHierarchyId: string, refresh: boolean = false) {
     //clear the search dropdown while changing the CL/WBS from the CL/WBS dropdown
     this.searchTextClear();
+
     if (this.browseByWbsHierarchyId === wbsHierarchyId && !refresh) {
       return;
     }
