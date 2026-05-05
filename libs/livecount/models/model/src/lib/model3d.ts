@@ -1,4 +1,5 @@
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFileVersion } from './connect-file-version';
 
 /**
  * Version history entry (lightweight, no thumbnail/download URL).
@@ -37,6 +38,7 @@ export interface Model3D {
   selectedItemTypes: string[];
   activeVersion: ActiveModelVersion;
   versions: ModelVersionConfig[];
+  newestAvailableVersion: ConnectFileVersion | null;
 }
 
 export enum StatusType {

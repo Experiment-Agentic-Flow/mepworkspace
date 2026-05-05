@@ -13,6 +13,6 @@ export class CompanySetupFacade {
   readonly selectShowSpinner$: Observable<boolean> = this.store.pipe(
     select(CompanySetupSelectors.selectShowSpinner)
   );
-  
+
   constructor(private store: Store<CompanySetupState>) {}
 }

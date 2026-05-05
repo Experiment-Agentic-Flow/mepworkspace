@@ -1,26 +1,5 @@
 <div class="tab-content">
-  @if (showAssemblyForm()) {
-    <!-- Inline assembly creation/edit within WP focus -->
-    <div class="creation-mode-header">
-      <span class="creation-mode-title">
-        {{ editingAssemblyInWp() ? 'Editing Assembly' : 'Creating Assembly' }}
-      </span>
-    </div>
-
-    <fabui-assembly-form
-      [selectedCount]="selectedElementIds().length"
-      [selectedElementIds]="selectedElementIds()"
-      [loosePartToWpMap]="loosePartToWpMap()"
-      [workPackages]="workPackages()"
-      [allAssemblies]="allAssemblies()"
-      [nextColor]="nextAssemblyColor()"
-      [loading]="loading()"
-      [editingAssembly]="editingAssemblyInWp()"
-      (formSubmitted)="onAssemblyFormSubmitted($event)"
-      (cancelRequested)="onCancelAssemblyForm()"
-    >
-    </fabui-assembly-form>
-  } @else if (showForm()) {
+  @if (showForm()) {
     <!-- Create / Edit WP header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">
@@ -31,6 +10,13 @@
     @if (showSuccessToast() && lastCreatedName()) {
       <div class="inline-success">
         <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+        </modus-wc-alert>
+      </div>
+    }
+
+    @if (showSavedToast() && lastSavedName()) {
+      <div class="inline-success">
+        <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
         </modus-wc-alert>
       </div>
     }
@@ -55,6 +41,22 @@
       (selectionSyncRequested)="onSelectionSync($event)"
     >
     </fabui-work-package-form>
+  } @else if (showGroupForm() && expandedWpId()) {
+    <div class="creation-mode-header">
+      <span class="creation-mode-title">Creating Group</span>
+    </div>
+    <fabui-work-package-group-form
+      [workPackageId]="expandedWpId()!"
+      [allAssemblies]="allAssemblies()"
+      [availableLooseElementIds]="ungroupedLooseIdsForGroupForm()"
+      [selectedElementIds]="selectedElementIds()"
+      [loading]="loading()"
+      (formSubmitted)="onGroupFormSubmitted($event)"
+      (cancelRequested)="onCancelGroupForm()"
+      (clearSelectionRequested)="onClearViewerSelectionForGroupForm()"
+      (selectionToggleRequested)="onGroupSelectionToggle($event)"
+    >
+    </fabui-work-package-group-form>
   } @else {
     <!-- Create button -->
     <div class="create-button-section">
@@ -62,18 +64,21 @@
         variant="filled"
         color="primary"
         size="md"
-        [fullWidth]="true"
+        [disabled]="!allowFabricationCreate()"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         Work Package
       </modus-wc-button>
+      @if (!allowFabricationCreate()) {
+        <span class="no-model-hint">Classify a Corsa fabrication model to create work packages</span>
+      }
     </div>
   }
 
-  @if (loading()) {
+  @if (hasLoadedModels() && workPackages().length === 0 && loading() && !error()) {
     <div class="loading-state">
-      <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+      <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work packages"></modus-wc-loader>
       <p>Loading work packages...</p>
     </div>
   } @else if (error()) {
@@ -87,16 +92,40 @@
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
-    [highlightedWpId]="lastCreatedWpId()"
-    [disabled]="showForm() || showAssemblyForm()"
+    [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
+    [expandedWpId]="expandedWpId()"
+    [assemblySubFocusId]="viewerAssemblySubFocusId()"
+    [looseComponentsActive]="looseComponentsPanelActive()"
+    [showInlineAssemblyForm]="showAssemblyForm()"
+    [assemblyFormExpandedWpId]="expandedWpId()"
+    [assemblyFormSelectedCount]="selectedElementIds().length"
+    [assemblyFormSelectedElementIds]="selectedElementIds()"
+    [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
+    [assemblyFormWorkPackages]="workPackages()"
+    [assemblyFormLoading]="loading()"
+    [assemblyFormEditingAssembly]="editingAssemblyInWp()"
+    [disabled]="showForm() || showGroupForm()"
+    [assemblyFormLocksSiblingRows]="showAssemblyForm() || showGroupForm()"
+    [looseActiveGroupId]="looseActiveGroupId()"
+    [allowFabricationCreate]="allowFabricationCreate()"
     (workPackageClicked)="onWorkPackageClick($event)"
+    (focusInViewerRequested)="onWorkPackageFocusInViewer($event)"
     (openInFocusRequested)="openInFocusRequested.emit($event)"
     (editRequested)="onEditWorkPackage($event)"
     (deleteRequested)="onDeleteWorkPackage($event)"
     (assemblySelected)="onAssemblySelectedInWp($event)"
+    (assemblyOpenInFocusRequested)="openInFocusRequested.emit($event)"
     (assemblyEditRequested)="onAssemblyEditInWp($event)"
     (assemblyDeleteRequested)="onAssemblyDeleteInWp($event)"
     (createAssemblyInWpRequested)="onCreateAssemblyInWp($event)"
+    (looseComponentsClicked)="onLooseComponentsClicked($event)"
+    (createAssemblyFromLooseRequested)="onCreateAssemblyFromLoose($event)"
+    (assemblyFormSubmitted)="onAssemblyFormSubmitted($event)"
+    (assemblyFormCancelRequested)="onCancelAssemblyForm()"
+    (startCreateGroupRequested)="onStartCreateGroup($event)"
+    (groupRenameRequested)="onGroupRename($event)"
+    (groupDeleteRequested)="onGroupDelete($event)"
+    (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
 </div>

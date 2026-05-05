@@ -35,7 +35,7 @@ export const PICKLIST_SECTION_CONFIG: Array<{
     picklistKey: 'priorityPicklist',
     labelPrefix: 'projects.picklists.priority',
     selectedKey: 'selectedPriority',
-    mode: 'single',
+    mode: 'multi',
   },
   {
     id: 'projectType',
@@ -44,7 +44,7 @@ export const PICKLIST_SECTION_CONFIG: Array<{
     picklistKey: 'projectTypePicklist',
     labelPrefix: 'projects.picklists.projectType',
     selectedKey: 'selectedProjectType',
-    mode: 'single',
+    mode: 'multi',
   },
 ];
 
@@ -60,13 +60,13 @@ export const UNIQUE_SECTION_CONFIG: Array<{
     titleKey: 'projects.filter.assignedShop',
     accessorKey: 'assignedShop',
     selectedKey: 'selectedAssignedShop',
-    mode: 'single',
+    mode: 'multi',
   },
   {
     id: 'company',
     titleKey: 'projects.filter.company',
     accessorKey: 'company',
     selectedKey: 'selectedCompany',
-    mode: 'single',
+    mode: 'multi',
   },
 ];

@@ -176,6 +176,12 @@
     "hidePointText": "Punkttext ausblenden",
     "searchText": "[Text search]",
     "close": "[Close]",
+    "previousResult": "[Previous result]",
+    "nextResult": "[Next result]",
+    "searchAllDrawings": "[Search all drawings]",
+    "resultsOnAllDrawings": "[Results on all drawings]",
+    "filterDrawings": "[Filter drawings]",
+    "of": "[of]",
     "toast": {
       "warning": {
         "mustBeSameType": "Die Zusammenführung kann nicht abgeschlossen werden. Wählen Sie denselben Anmerkungstyp, um die Zusammenführung abzuschliessen.",

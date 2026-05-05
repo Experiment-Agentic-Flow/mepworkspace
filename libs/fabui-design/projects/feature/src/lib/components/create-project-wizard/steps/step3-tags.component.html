@@ -8,10 +8,12 @@
         <div class="tag-input-row">
           <modus-wc-text-input
             label="Add Tag"
-            placeholder="Type a tag and press Enter"
+            [placeholder]="tagInputPlaceholder()"
             [value]="currentTagInput()"
             [includeSearch]="true"
-            [includeClear]="!!currentTagInput()"
+            [includeClear]="!!currentTagInput() && !isAtMaxTags()"
+            [maxLength]="MAX_TAG_LENGTH"
+            [disabled]="isAtMaxTags()"
             (inputChange)="onTagInputChange($event)"
             (inputFocus)="onTagInputFocus()"
             (keydown.enter)="onTagInputEnter($event)"
@@ -19,9 +21,14 @@
           >
           </modus-wc-text-input>
         </div>
+        @if (showCharCounter()) {
+          <p class="char-counter" aria-live="polite">
+            {{ currentTagInput().length }} / {{ MAX_TAG_LENGTH }}
+          </p>
+        }
 
         <!-- Suggestions Dropdown -->
-        @if (showTagDropdown() && currentTagInput().trim()) {
+        @if (!isAtMaxTags() && showTagDropdown() && currentTagInput().trim()) {
           <div class="tag-suggestions-dropdown">
             @if (filteredTagSuggestions().length > 0) {
               <div class="suggestions-section">
@@ -61,7 +68,14 @@
     <div class="tags-display">
       @if (projectTags().length > 0) {
         @for (tag of projectTags(); track tag) {
-          <modus-wc-chip [label]="tag" [showRemove]="true" size="md" (chipRemove)="removeTag(tag)"> </modus-wc-chip>
+          <modus-wc-chip
+            [label]="tag"
+            [showRemove]="true"
+            size="md"
+            data-fabui-project-tag=""
+            (chipRemove)="removeTag(tag)"
+          >
+          </modus-wc-chip>
         }
       } @else {
         <p class="tags-empty-state">
@@ -70,5 +84,12 @@
         </p>
       }
     </div>
+    <p
+      class="tag-counter"
+      [class.at-limit]="isAtMaxTags()"
+      aria-live="polite"
+    >
+      {{ tagCount() }} of {{ MAX_TAGS }} tags
+    </p>
   </div>
 </div>

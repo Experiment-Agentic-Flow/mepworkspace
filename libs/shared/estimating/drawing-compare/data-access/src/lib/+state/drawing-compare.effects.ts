@@ -17,7 +17,7 @@ export class DrawingCompareEffects {
           map((matrix: []) => DrawingCompareActions.manuallyAlignDrawingsSuccess({matrix})),
           catchError((_) => {
             this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
+              this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed')
             );
             return of(DrawingCompareActions.manuallyAlignDrawingsError());
           })
@@ -43,7 +43,7 @@ export class DrawingCompareEffects {
             map((matrix: []) => DrawingCompareActions.automaticallyAlignDrawingsSuccess({matrix})),
             catchError((_) => {
               this.toastService.error(
-                this.translocoService.translate('sharedAnnotationsDataAccess.drawingCompare.drawingCompareFailed')
+                this.translocoService.translate('sharedDrawingCompareDataAccess.drawingCompareFailed')
               );
               return of(DrawingCompareActions.automaticallyAlignDrawingsError());
             })

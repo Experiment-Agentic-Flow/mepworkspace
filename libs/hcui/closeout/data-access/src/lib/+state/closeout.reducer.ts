@@ -923,7 +923,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       break;
     }
 
-    case CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
+    case CloseoutActions.CloseoutActionTypes.LoadLaborBreakdownSuccess: {
       state = {
         ...state,
         lineItemBreakdowns: {

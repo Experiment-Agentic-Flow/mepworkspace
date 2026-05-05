@@ -1,5 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+.search-text-popup-wrapper {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
 .search-text-popup-dropdown {
   padding: 4px;
   border: 1px solid $col_neutral_gray_2;
@@ -15,6 +22,11 @@
 .search-text-section {
   display: inline-flex;
   align-items: center;
+
+  &:first-child {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .search-text-navigation-section {
@@ -22,15 +34,26 @@
   margin-right: 8px;
 }
 
+.search-result-count {
+  font-size: 13px;
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_8;
+  min-width: 56px;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
 .search-input-wrapper {
   position: relative;
   display: inline-flex;
   align-items: center;
   margin-left: 8px;
+  width: 100%;
 }
 
 .search-text-input {
-  width: 344px;
+  width: 100%;
   height: 32px;
   padding: 4px 32px 4px 32px;
   border: 1px solid $col_neutral_gray_2;
@@ -57,6 +80,10 @@
 }
 
 #btnClear.ticons-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 16px;
   height: 16px;
   min-width: 16px;
@@ -106,6 +133,8 @@
 }
 
 .search-all-drawings-btn {
+  position: relative;
+
   .search-all-drawings-icon {
     display: flex;
     align-items: center;
@@ -114,6 +143,48 @@
     height: 20px;
     margin-left: 8px;
     margin-right: 8px;
+  }
+
+  &--active {
+    background: $col_blue_pale;
+
+    &:hover:not(:disabled) {
+      background: $col_blue_pale;
+    }
+  }
+}
+
+.search-all-drawings-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: $col_blue_light;
+  color: $col_neutral_white;
+  font-size: 10px;
+  font-weight: $font-weight-bold;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.search-all-drawings-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 7px;
+  border: 2px solid $col_neutral_gray_2;
+  border-top-color: $col_blue_light;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -141,4 +212,105 @@
   &:hover {
     background: $col_neutral_gray_0;
   }
+}
+
+.search-all-drawings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: transparent;
+}
+
+.search-all-drawings-panel {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 28px;
+  width: 500px;
+  max-height: min(586px, calc(100vh - 160px));
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 8px;
+  background: $col_neutral_white;
+  box-shadow: $box-shadow;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.search-all-drawings-filter-wrapper {
+  padding: 8px 12px;
+  border-bottom: 1px solid $col_neutral_gray_1;
+}
+
+.search-all-drawings-filter-input {
+  width: 100%;
+  height: 32px;
+  padding: 4px 12px;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 4px;
+  outline: none;
+  font-size: 14px;
+  color: $col_neutral_gray_8;
+  background: $col_neutral_white;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: $col_neutral_gray_4;
+  }
+
+  &:focus {
+    border: 2px solid $col_blue_light;
+  }
+}
+
+.search-all-drawings-header {
+  padding: 10px 12px 6px;
+  font-size: 12px;
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.search-all-drawings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.search-all-drawings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  cursor: pointer;
+  gap: 8px;
+
+  &:hover {
+    background: $col_neutral_gray_0;
+  }
+
+  &--current {
+    background: $col_blue_pale;
+
+    &:hover {
+      background: $col_blue_pale;
+    }
+  }
+}
+
+.search-all-drawings-item-name {
+  font-size: 14px;
+  color: $col_neutral_gray_8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-all-drawings-item-count {
+  font-size: 13px;
+  font-weight: $font-weight-bold;
+  color: $col_neutral_gray_6;
+  flex-shrink: 0;
 }

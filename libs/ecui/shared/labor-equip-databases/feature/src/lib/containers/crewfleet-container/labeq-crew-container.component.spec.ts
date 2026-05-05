@@ -19,114 +19,143 @@ import { Router } from "@angular/router";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe(LabEqCrewContainerComponent.name, () => {
-    let component: LabEqCrewContainerComponent;
-    let fixture: ComponentFixture<LabEqCrewContainerComponent>;
+  let component: LabEqCrewContainerComponent;
+  let fixture: ComponentFixture<LabEqCrewContainerComponent>;
 
-    const selectedDb = new LabEqDbDto();
-    selectedDb.id = '123',
-    selectedDb.name = 'DB',
-    selectedDb.isDeleted = false
-    
-    const LabEqDbFacadeStub = <any>{
-        get allTrades$() {
-          return of([]);
-        },        
-        get allCrews$() {
-            return of([]);
-        },
-        get allRateTables$() {
-            return of([]);
-        },
-        get allRateTableMembers$() {
-            return of([]);
-        },
-        get selectedDb$() {
-            return of(selectedDb);
-        },
-        get databases$() {
-            return of([]);
-        },
-        updateCrew: () => { },
-        loadAllRateTableMembers: () => { }
-    };
+  const selectedDb = new LabEqDbDto();
+  selectedDb.id = '123',
+  selectedDb.name = 'DB',
+  selectedDb.isDeleted = false
 
-    const snackBarServiceStub = <any>{
-        show() { },
-        clearEntry() { }
-    };
+  const LabEqDbFacadeStub = <any>{
+    get allTrades$() {
+      return of([]);
+    },
+    get allCrews$() {
+      return of([]);
+    },
+    get allRateTables$() {
+      return of([]);
+    },
+    get allRateTableMembers$() {
+      return of([]);
+    },
+    get selectedDb$() {
+      return of(selectedDb);
+    },
+    get databases$() {
+      return of([]);
+    },
+    updateCrew: () => { },
+    loadAllRateTableMembers: () => { }
+  };
 
-    const featureFlagsApiStub = {
-        get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
-        get flagsLoaded$() { return of(true) }
-    };
+  const snackBarServiceStub = <any>{
+    show() { },
+    clearEntry() { }
+  };
 
-    beforeEach(async () => {
-        TestBed.configureTestingModule({
-            imports: [
-                UtilsCommonModule,
-                UiCommonModule,
-                FormsModule,
-                HttpClientModule,
-                TranslocoTestingModule.forRoot({
-                    langs: { en: {} },
-                    translocoConfig: {
-                        availableLangs: ['en'],
-                        defaultLang: 'en',
-                    }
-                }),
-                TranslocoLocaleModule,
-                RouterTestingModule.withRoutes([{ path: "labor/tables/test-1", component: LabEqCrewContainerComponent }]),
-                StoreModule.forRoot({}),
-                LabEqCrewContainerComponent,
-                MockComponent(LabEqCrewContainerComponent)
-            ],
-            providers: [
-                { provide: Store },
-                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
-                { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-                { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
-                { provide: SnackbarService, useFactory: () => snackBarServiceStub },
+  const featureFlagsApiStub = {
+    get featureFlagData$() {
+      return of({ Twine_LaborRateTables: true })
+    },
+    get flagsLoaded$() {
+      return of(true)
+    }
+  };
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [
+        UtilsCommonModule,
+        UiCommonModule,
+        FormsModule,
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        RouterTestingModule.withRoutes([{ path: "labor/tables/test-1", component: LabEqCrewContainerComponent }]),
+        StoreModule.forRoot({}),
+        LabEqCrewContainerComponent,
+        MockComponent(LabEqCrewContainerComponent)
+      ],
+      providers: [
+        { provide: Store },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         provideZoneChangeDetection()
       ]
-        }).compileComponents();
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(LabEqCrewContainerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should load breadcrumb', () => {
+      component.crew = undefined;
+
+      let crew = new LabEqCrewDto();
+      crew.id = "1";
+      crew.code = "code";
+      crew.name = "test";
+      crew.databaseId = "123";
+
+      component.crew = crew;
+
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade)
+      const spy = jest.spyOn(labEqDbsFacade, 'selectedDb$', 'get').mockReturnValue(of(selectedDb));
+      component.database = selectedDb;
+
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onUpdateCrew', () => {
+    it('should call updateCrew when onUpdateCrew', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.onUpdateCrew(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(LabEqCrewContainerComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+    it('should call updateCrew when onUpdateCrew', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.onUpdateCrew(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
+  });
 
-    it("should create the component", () => {
-        expect(component).toBeTruthy();
-    });
-
-    it("should call updateCrew when onUpdateCrew", () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.onUpdateCrew(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
-    });
-
-    it("should call updateCrew when onUpdateCrew", () => {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.onUpdateCrew(item);
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
-    });
-
-
-    it("should filterTrades", () => {
+  describe('filterTrades', () => {
+    it('should filterTrades', () => {
       component.allTrades = undefined;
       component.crew = undefined;
       component.trades = undefined;
@@ -147,9 +176,10 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.filterTrades();
       expect(component.trades.length).toBe(1);
     });
+  });
 
-
-    it("should crewsLoaded", () => {
+  describe('crewsLoaded', () => {
+    it('should crewsLoaded', () => {
       component.crew = undefined;
 
       let rateTableMember = new LabEqRateTableMemberDto();
@@ -181,60 +211,48 @@ describe(LabEqCrewContainerComponent.name, () => {
       component.allRateTable = [rateTable];
       component.crewsLoaded("123", [crew]);
       expect(component.crew).toBe(crew);
-      expect(component.rateTables).toEqual([rateTable]);         
+      expect(component.rateTables).toEqual([rateTable]);
       expect(spy).toHaveBeenCalled();
-      expect(component.selectedRateTableMembers.length).toBe(2);      
+      expect(component.selectedRateTableMembers.length).toBe(2);
     });
+  });
 
-    it('should load breadcrumb', () => {
-        component.crew = undefined;
-
-        let crew = new LabEqCrewDto();
-        crew.id = "1";
-        crew.code = "code";
-        crew.name = "test";
-        crew.databaseId = "123";
-
-        component.crew = crew;
-
-        const labEqDbsFacade = TestBed.inject(LabEqDbsFacade)
-        const spy = jest.spyOn(labEqDbsFacade, 'selectedDb$', 'get').mockReturnValue(of(selectedDb));
-        component.database = selectedDb;       
-
-        component.ngOnInit();
-        expect(spy).toHaveBeenCalled();
-    });
-
+  describe('onUpdateCrewCode', () => {
     it('should update crew code', ()=> {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.crew = item;
-        component.onUpdateCrewCode('test');       
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.crew = item;
+      component.onUpdateCrewCode('test');
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
+  });
 
+  describe('onUpdateCrewName', () => {
     it('should update crew name', ()=> {
-        const facadeStub = TestBed.inject(LabEqDbsFacade);
-        const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
-        const item = <LabEqCrewDto>{
-            id: "test-1",
-            name: "test-item-name",
-            code: "item-code"
-        }
-        component.crew = item;
-        component.onUpdateCrewName('test');
-        expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, "updateCrew");
+      const item = <LabEqCrewDto>{
+        id: "test-1",
+        name: "test-item-name",
+        code: "item-code"
+      }
+      component.crew = item;
+      component.onUpdateCrewName('test');
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqCrewDto>item);
     });
+  });
 
+  describe('rateTableSelected', () => {
     it('on chosen the rate table', () => {
-        const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
-        const spy = jest.spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
-        component.rateTableSelected('rateTable_1');
-        expect(spy).toHaveBeenCalled();
+      const labEqDbsFacade = TestBed.inject(LabEqDbsFacade);
+      const spy = jest.spyOn(labEqDbsFacade, 'loadAllRateTableMembers');
+      component.rateTableSelected('rateTable_1');
+      expect(spy).toHaveBeenCalled();
     });
+  });
 });

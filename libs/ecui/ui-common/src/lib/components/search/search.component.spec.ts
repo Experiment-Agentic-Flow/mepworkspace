@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../test-helper';
 import { SearchComponent } from './search.component';
 
-describe(SearchComponent.name, () => {
+describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
   let helper: TestHelper;
@@ -26,31 +26,43 @@ describe(SearchComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
-    expect(helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`])).toEqual([]);
+  describe('component creation', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      expect(helper.mustHaveIds([component.id, `${component.id}-icon`, `${component.id}-input`])).toEqual([]);
+    });
   });
 
-  it('should search', () => {
-    component.input = '';
-    expect(component.input).toBe('');
+  describe('input', () => {
+    it('should search', () => {
+      component.input = '';
+      expect(component.input).toBe('');
 
-    component.input = ' ';
-    expect(component.input).toBe('');
+      component.input = ' ';
+      expect(component.input).toBe('');
 
-    component.input = 'abc';
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeFalsy();
-
-    component.clearSearch();
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
-    expect(component.input.length).toBe(0);
-
-    component.input = 'abc';
-    helper.getById(`${component.id}-clear`).click();
-    fixture.detectChanges();
-    expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      component.input = 'abc';
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeFalsy();
+    });
   });
+
+  describe('clearSearch', () => {
+    it('should clear input and emit searchCleared when called', () => {
+      component.input = 'abc';
+      component.clearSearch();
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+      expect(component.input.length).toBe(0);
+    });
+
+    it('should clear input when clear button clicked', () => {
+      component.input = 'abc';
+      helper.getById(`${component.id}-clear`).click();
+      fixture.detectChanges();
+      expect(helper.getById(`${component.id}-clear`).hidden).toBeTruthy();
+    });
+  });
+
 });

@@ -114,7 +114,7 @@
       <div *dxTemplate="let cell of 'tagsTemplate'" class="transparent-cell-wrapper">
         <div class="table-tags">
           @for (tag of cell.data.tags; track tag) {
-            <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+            <span class="custom-tag-badge fabui-project-tag-chip">{{ tag }}</span>
           }
         </div>
       </div>
@@ -175,7 +175,7 @@
             }
             <!-- Card Number Badge -->
             @if (card.number) {
-              <span class="card-number-badge" [style.background-color]="card.color">
+              <span class="card-number-badge" [style.background-color]="card.color" [style.color]="getTextColor(card.color)">
                 {{ card.number }}
               </span>
             }
@@ -223,18 +223,12 @@
                   <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
                     {{ card.statusText }}
                   </modus-wc-badge>
-                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
-                    {{ card.priorityText }}
-                  </modus-wc-badge>
                 </div>
               } @else {
                 <!-- Badges in header for grid view -->
                 <div class="card-badges">
                   <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
                     {{ card.statusText }}
-                  </modus-wc-badge>
-                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
-                    {{ card.priorityText }}
                   </modus-wc-badge>
                 </div>
               }
@@ -271,7 +265,7 @@
               @if (card.tags && card.tags.length > 0) {
                 <div class="card-tags">
                   @for (tag of card.tags; track tag) {
-                    <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+                    <span class="custom-tag-badge fabui-project-tag-chip">{{ tag }}</span>
                   }
                 </div>
               }

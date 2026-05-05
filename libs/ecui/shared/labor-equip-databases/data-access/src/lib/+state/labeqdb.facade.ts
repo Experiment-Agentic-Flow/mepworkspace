@@ -36,7 +36,7 @@ export class LabEqDbsFacade {
   createdTradeId$ = this.store.pipe(select(LabEqDbsQuery.getCreatedTradeId));
   getUpdatedTrade$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedTrade));
   updateTradeError$ = this.store.pipe(select(LabEqDbsQuery.getUpdateTradeError));
-  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));  
+  deletedTrade$ = this.store.pipe(select(LabEqDbsQuery.getDeletedTrade));
   //Crews
   crewsLoaded$ = this.store.pipe(select(LabEqDbsQuery.getCrewLoaded));
   allCrews$ = this.store.pipe(select(LabEqDbsQuery.getAllCrews));
@@ -101,10 +101,10 @@ export class LabEqDbsFacade {
   }
 
   //Trades
-  loadAllTrades(databaseId: string){
+  loadAllTrades(databaseId: string) {
     this.store.dispatch(LabEqActions.LoadTrades({payload: databaseId}));
   }
-  createTrade(Trade: LabEqTradeDto){
+  createTrade(Trade: LabEqTradeDto) {
     this.store.dispatch(LabEqActions.CreateTrade({payload:Trade}));
   }
 
@@ -210,7 +210,7 @@ export class LabEqDbsFacade {
     this.store.dispatch(LabEqActions.RateTableDelete({ id }));
   }
 
-  
+
   //RateTableMembers
   loadAllRateTableMembers(rateTableId: string) {
     this.store.dispatch(LabEqActions.LoadRateTableMembers({payload: rateTableId}));

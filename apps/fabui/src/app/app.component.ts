@@ -5,6 +5,7 @@ import {
   MepAuthenticateFacade,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, ofType } from '@ngrx/effects';
@@ -25,6 +26,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   title = 'fabui';
   private initialized = false;
+  private hasRequestedFeatureFlags = false;
   showLayout$: Observable<boolean>;
 
   private readonly navigationFacade = inject(NavigationFacade);
@@ -76,9 +78,18 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Track authentication state changes to detect logouts
     this.mepAuthenticateFacade.isAuthenticated$.pipe(takeUntil(this.unsubscribe$)).subscribe((isAuthenticated) => {
+      if (isAuthenticated && !this.hasRequestedFeatureFlags) {
+        this.store.dispatch(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: [] }));
+        this.hasRequestedFeatureFlags = true;
+      }
+
       if (!isAuthenticated && this.initialized) {
         // We'll show an info message for logout events
         this.toastService.info(this.translocoService.translate('auth.logoutStateChange'), 'logoutStateChange', 5000);
+      }
+
+      if (!isAuthenticated) {
+        this.hasRequestedFeatureFlags = false;
       }
     });
 

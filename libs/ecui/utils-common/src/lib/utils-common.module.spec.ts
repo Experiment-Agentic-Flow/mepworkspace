@@ -8,8 +8,10 @@ describe('UtilsCommonModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(UtilsCommonModule).toBeDefined();
-    UtilsCommonModule.forRoot();
+  describe('forRoot', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(UtilsCommonModule).toBeDefined();
+      UtilsCommonModule.forRoot();
+    });
   });
 });

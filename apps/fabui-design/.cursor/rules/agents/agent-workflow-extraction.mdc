@@ -1,0 +1,42 @@
+---
+description: "Extract workflows from fabui-design codebase into Gherkin scenarios. Use when asked to /workflow, extract workflows, create Gherkin scenarios, or document UI interactions from code."
+globs: ""
+alwaysApply: false
+---
+
+# Workflow Extraction Agent
+
+Extract granular Gherkin-style scenarios from an existing fabui-design feature implementation.
+
+## Input
+
+A component or feature path in `libs/fabui-design/<domain>/feature/src/lib/components/`
+
+## Process
+
+Follow the full 8-step process in `@workflow-extraction`:
+
+1. **Check for component metadata:** Look for a `.meta.ts` file alongside the component. If found, use `states` and `analytics` to ensure scenario coverage across all documented states.
+2. **Identify components:** Read `.component.ts`, `.component.html`, related services and models
+3. **Analyze interactions:** Map inputs, outputs, click handlers, form events, state changes
+4. **Group into categories:** View, Search, Filter, Select, Export, Create, etc.
+5. **Clean up code:** Verify UI matches code — remove dead code before documenting
+6. **Verify in running app:** Only document features visible and functional in the browser (`nx serve fabui-design`)
+7. **Write Gherkin scenarios:** One action per scenario, GIVEN/WHEN/THEN format, numbered X.Y. Use approved domain terms from `@domain-glossary`.
+7b. **Generate flow diagrams:** Mermaid flowchart per category + cross-category summary diagram
+8. **Document data models:** Extract interfaces, enums, field types
+8b. **Generate scenario coverage metrics:** Evaluate 11 standard state categories (happy path, loading, empty, error, validation, permissions, offline, mobile, dark mode, accessibility, edge cases)
+9. **Generate summary table:** Category counts and totals
+
+## Output
+
+Generate `[FEATURE]_WORKFLOW_EXTRACTION.md` in `docs/workflow-extractions/` using the template at `@WORKFLOW_EXTRACTION_TEMPLATE.md`
+
+## Example
+
+User: `/workflow libs/fabui-design/viewer-3d/feature/src/lib/components/bom-panel/`
+Output: `docs/workflow-extractions/BOM_PANEL_WORKFLOW_EXTRACTION.md`
+
+**Next step:** Use `/story` to generate user stories from these scenarios.
+
+<!-- v1.0 | 2026-03-25 -->

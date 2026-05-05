@@ -1,0 +1,23 @@
+<div class="assembly-editor-shell-container" *transloco="let t; prefix: 'assembliesTakeoffFeature'">
+  <!-- header details (projected)-->
+  <div>
+    <ng-content select="[assembly-header]"> </ng-content>
+  </div>
+
+  <!-- assembly items -->
+  <div>
+    <label class="theme-input-label">{{ t('assemblyItems.header') }}</label>
+    <div>
+      <mep-assembly-items (addItemClicked)="onAddAssemblyItemClicked()"></mep-assembly-items>
+    </div>
+  </div>
+
+  @if (isAssemblyItemSearchVisible()) {
+    <mep-assembly-item-search (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"></mep-assembly-item-search>
+  }
+
+  <!-- price and labor-->
+  <div class="price-labor-wrapper">
+    <mep-assembly-total-pricing-and-labor></mep-assembly-total-pricing-and-labor>
+  </div>
+</div>

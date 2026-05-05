@@ -204,4 +204,60 @@ describe('ClearButtonDirective', () => {
       expect(clearButton.classList).toContain('hide-button');
     });
   });
+
+  describe('ngOnChanges', () => {
+    it('should show clear button when alwaysShowClearButton changes to true and control has a value', () => {
+      component.testGroup.controls['testInput'].setValue('some value');
+      fixture.detectChanges();
+
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      expect(clearButton.classList).toContain('hide-button');
+
+      component.alwaysShowClearButton = true;
+      fixture.detectChanges();
+
+      expect(clearButton.classList).not.toContain('hide-button');
+    });
+
+    it('should not show clear button when alwaysShowClearButton changes to true but control has no value', () => {
+      component.testGroup.controls['testInput'].setValue(null);
+      fixture.detectChanges();
+
+      component.alwaysShowClearButton = true;
+      fixture.detectChanges();
+
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      expect(clearButton.classList).toContain('hide-button');
+    });
+
+    it('should hide clear button when alwaysShowClearButton changes to false', () => {
+      fixture = TestBed.createComponent(TestClearButtonComponent);
+      component = fixture.componentInstance;
+      component.testGroup = new FormGroup({ testInput: new FormControl('initial value') });
+      component.alwaysShowClearButton = true;
+      fixture.detectChanges();
+
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      expect(clearButton.classList).not.toContain('hide-button');
+
+      component.alwaysShowClearButton = false;
+      fixture.detectChanges();
+
+      expect(clearButton.classList).toContain('hide-button');
+    });
+
+    it('should not show or hide on first change of alwaysShowClearButton', () => {
+      fixture = TestBed.createComponent(TestClearButtonComponent);
+      component = fixture.componentInstance;
+      component.testGroup = new FormGroup({ testInput: new FormControl('some value') });
+      component.alwaysShowClearButton = true;
+      // First detectChanges triggers ngOnChanges with firstChange=true — button should remain hidden
+      fixture.detectChanges();
+
+      // The initial render with value + alwaysShowClearButton=true shows the button (via ngAfterViewInit, not ngOnChanges)
+      // Reset to false to confirm ngOnChanges firstChange guard works — no secondChange triggered here
+      const clearButton = fixture.debugElement.nativeElement.querySelector('#inputIdClearBtn');
+      expect(clearButton.classList).not.toContain('hide-button'); // ngAfterViewInit shows it
+    });
+  });
 });

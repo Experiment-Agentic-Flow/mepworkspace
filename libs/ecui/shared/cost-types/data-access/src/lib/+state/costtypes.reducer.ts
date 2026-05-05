@@ -72,7 +72,7 @@ export function costtypesReducer(
       };
       break;
     }
-    
+
     case CosttypesActionTypes.CosttypesLoadError: {
       state = {
         ...state,
@@ -247,7 +247,7 @@ export function costtypesReducer(
       }
       break;
     }
-    
+
     case CosttypesActionTypes.ClearUpdatedCostType: {
       state = {
         ...state,

@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { getNumberOfCircuitsPerSupport, SelectionOptions } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 
 defineCustomElements()
@@ -38,6 +38,6 @@ export class CableSupportUi {
   }
 
   getNumberOfCircuitsPerSupport(noOfSupports: number, noInGroup: number): string {
-    return noOfSupports > 0 ? Math.ceil(noInGroup / noOfSupports).toString() : this.tlService.translate("cable.grouping.notApplicable");
+    return getNumberOfCircuitsPerSupport(noOfSupports, noInGroup, this.tlService.translate("cable.grouping.notApplicable"));
   }
 }

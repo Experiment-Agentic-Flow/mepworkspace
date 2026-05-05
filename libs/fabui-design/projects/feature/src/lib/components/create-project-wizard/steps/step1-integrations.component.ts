@@ -4,6 +4,7 @@ import {
   Component,
   input,
   output,
+  signal,
   OnInit,
   inject,
   DestroyRef,
@@ -18,6 +19,7 @@ import {
   ModusWcRadioComponent,
   ModusWcInputLabelComponent,
   ModusWcSelectComponent,
+  ModusWcIconComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { extractModusBooleanValue, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 
@@ -58,6 +60,7 @@ export interface IntegrationsFormData {
     ModusWcRadioComponent,
     ModusWcInputLabelComponent,
     ModusWcSelectComponent,
+    ModusWcIconComponent,
   ],
   templateUrl: './step1-integrations.component.html',
   styleUrl: '../create-project-wizard.component.scss',
@@ -72,6 +75,7 @@ export class Step1IntegrationsComponent implements OnInit {
   readonly initialData = input<Partial<IntegrationsFormData> | null>(null);
   readonly projectSightActive = input<boolean>(false);
   readonly isProjectSightDisabled = input<boolean>(false);
+  readonly disabled = input<boolean>(false);
 
   // Outputs
   readonly valueChange = output<IntegrationsFormData>();
@@ -79,6 +83,9 @@ export class Step1IntegrationsComponent implements OnInit {
 
   // TC project options for select dropdown
   readonly tcProjectOptions = MOCK_TC_PROJECTS.map((p) => ({ label: p.name, value: p.id }));
+
+  // Signal-tracked mode so OnPush templates re-evaluate on radio change
+  readonly trimbleConnectMode = signal<'create' | 'link'>('create');
 
   // Reactive Form
   readonly form = this.fb.group({
@@ -93,18 +100,25 @@ export class Step1IntegrationsComponent implements OnInit {
   ngOnInit(): void {
     // Initialize with data if provided
     if (this.initialData()) {
+      const initialMode = this.initialData()?.trimbleConnectMode || 'create';
       this.form.patchValue({
-        trimbleConnectMode: this.initialData()?.trimbleConnectMode || 'create',
+        trimbleConnectMode: initialMode,
         trimbleConnectProjectId: this.initialData()?.trimbleConnectProjectId || '',
         autoSyncAccess: this.initialData()?.autoSyncAccess ?? true,
         projectSightActive: this.initialData()?.projectSightActive ?? false,
         projectSightMode: this.initialData()?.projectSightMode || 'create',
         projectSightPortfolio: this.initialData()?.projectSightPortfolio || '',
       });
+      this.trimbleConnectMode.set(initialMode);
     }
 
     // Sync projectSightActive input with form
     this.form.patchValue({ projectSightActive: this.projectSightActive() });
+
+    // Disable entire form when disabled input is true (post-creation)
+    if (this.disabled()) {
+      this.form.disable();
+    }
 
     // Emit value changes to parent
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((values) => {
@@ -128,14 +142,26 @@ export class Step1IntegrationsComponent implements OnInit {
   }
 
   // Methods
+  setTrimbleConnectMode(mode: 'create' | 'link'): void {
+    this.trimbleConnectMode.set(mode);
+    this.form.patchValue({
+      trimbleConnectMode: mode,
+      ...(mode === 'create' ? { trimbleConnectProjectId: '' } : {}),
+    });
+  }
+
   onTrimbleConnectModeChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.form.patchValue({ trimbleConnectMode: target.value as 'create' | 'link' });
+    this.setTrimbleConnectMode(target.value as 'create' | 'link');
+  }
+
+  setProjectSightMode(mode: 'create' | 'link'): void {
+    this.form.patchValue({ projectSightMode: mode });
   }
 
   onProjectSightModeChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.form.patchValue({ projectSightMode: target.value as 'create' | 'link' });
+    this.setProjectSightMode(target.value as 'create' | 'link');
   }
 
   onTcProjectSelected(event: CustomEvent<string> | Event): void {

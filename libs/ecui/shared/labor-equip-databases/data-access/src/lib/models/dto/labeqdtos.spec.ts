@@ -4,14 +4,14 @@ import { MockLabEqRateTableDto } from './labeqratetabledto';
 import { MockLabEqRateTableMemberDto } from './labeqratetablememberdto';
 import { MockLabEqTradeDto } from './labeqtradedto';
 
-  describe("LabEqDtos", () => {
+describe("LabEqDtos", () => {
 
-    it("coverage", () => {
+  it("coverage", () => { // COVERAGE_ONLY
 
-      expect(MockLabEqDbDto.getMockDbs().length).toBeGreaterThan(0); 
-      expect(MockLabEqTradeDto.getMockTrades().length).toBeGreaterThan(0); 
-      expect(MockLabEqCrewDto.getMockCrews().length).toBeGreaterThan(0); 
-      expect(MockLabEqRateTableDto.getMockRateTables().length).toBeGreaterThan(0); 
-      expect(MockLabEqRateTableMemberDto.getMockRateTableMembers().length).toBeGreaterThan(0); 
-    });
+    expect(MockLabEqDbDto.getMockDbs().length).toBeGreaterThan(0);
+    expect(MockLabEqTradeDto.getMockTrades().length).toBeGreaterThan(0);
+    expect(MockLabEqCrewDto.getMockCrews().length).toBeGreaterThan(0);
+    expect(MockLabEqRateTableDto.getMockRateTables().length).toBeGreaterThan(0);
+    expect(MockLabEqRateTableMemberDto.getMockRateTableMembers().length).toBeGreaterThan(0);
   });
+});
