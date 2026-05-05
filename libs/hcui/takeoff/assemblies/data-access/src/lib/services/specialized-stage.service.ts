@@ -8,11 +8,6 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
-export interface SpecializedStageData {
-  listItems: ContentListItem[];
-  assemblies: { totalItems: number; items: LengthCountAssemblyDetail[] };
-}
-
 @Injectable({
   providedIn: 'root',
 })
