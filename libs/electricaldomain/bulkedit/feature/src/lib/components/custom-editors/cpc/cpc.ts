@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
-import { BulkEditFacade } from 'libs/electricaldomain/bulkedit/data-access/src/lib/+state/bulkedit.facade';
+import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
@@ -34,7 +34,6 @@ defineCustomElements();
     MatTooltipModule,
     MatSelectModule,
     OverrideButtonsComponent,
-    MatSelectModule,
     NumberWithUnitsPipe,
     DxLoadIndicatorModule
   ],
@@ -43,14 +42,14 @@ defineCustomElements();
   styleUrls: ['./cpc.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class CustomCpcEditorComponent implements OnInit, OnDestroy {
+export class CustomCpcEditorComponent implements OnInit {
   //Input properties from parent component
   cellInfoIp = input.required<any>();
   selectedCableId = input.required<string>();
   cpcIp = input.required<Cpc>();
 
-  cpc: Cpc | undefined | null;
-  cpcOpts: CpcOptions | null | undefined;
+  cpc: Cpc = {};
+  cpcOpts: CpcOptions = {};
 
   private bulkEditFacade = inject(BulkEditFacade);
   private cableFacade = inject(CableFacade);
@@ -60,9 +59,7 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
   isSepAndIntChecked = signal(false);
   areNoneCheckedVar = signal(false);
 
-  isSaveDisabledSignal = computed(() => this.isSepAndIntChecked() || this.areNoneCheckedVar());
-
-  constructor() {}
+  readonly isSaveDisabledSignal = computed(() => this.isSepAndIntChecked() || this.areNoneCheckedVar());
 
   ngOnInit(): void {
     this.showPopup = true;
@@ -77,8 +74,6 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
     this.cpcOpts = options?.options?.cpc;
 
   });
-
-  ngOnDestroy(): void {}
 
   onSave(): void {
     this.showPopup = false;
@@ -138,13 +133,10 @@ export class CustomCpcEditorComponent implements OnInit, OnDestroy {
     this.areNoneCheckedError();
   }
 
-  isSaveDisabled(): boolean {
-    return this.isSaveDisabledSignal();
-  }
   //#endregion
 
   //#region Separate CPC specific methods
-  onUpdateIsChecked(checked: boolean) {
+  onUpdateIsChecked(checked: boolean) {    
     this.cpc.separateConductor.isUsed = checked;
     this.validateCpc();
   }
