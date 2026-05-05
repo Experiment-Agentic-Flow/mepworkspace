@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature'
 
@@ -49,14 +49,25 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     allowSorting: false,  
     allowEditing: true,
     validationRules: [
-      createRequiredRule({
-        message: this.translocoService.translate(`closeoutFeature.quotesGrid.validation.costRequired`),
-      }),
-      createRangeRule({
-        min: 0.0,
-        message: this.translocoService.translate(
-          'closeoutFeature.quotesGrid.validation.costInvalid'
-        ),
+      // Custom validation to avoid validation looping
+      createCustomRule({
+        validationCallback: (options) => {
+          const { value } = options;
+
+          // Required Rule
+          if (value === null || value === undefined) {
+            options.rule.message = this.translocoService.translate('closeoutFeature.quotesGrid.validation.costRequired');
+            return false;
+          }
+
+          // Negative Range Rule
+          if (typeof value === 'number' && value < 0) {
+            options.rule.message = this.translocoService.translate('closeoutFeature.quotesGrid.validation.costInvalid');
+            return false;
+          }
+
+          return true;
+        },
       }),
     ],
   });

@@ -4,8 +4,11 @@
 
 import { defineConfig, devices } from '@playwright/test';
 import { config } from 'dotenv';
+import { resolve } from 'path';
 
-config(); // load .env from the project root (apps/hcui-e2e/.env)
+// Use __dirname so dotenv always finds .env relative to this config file,
+// regardless of the working directory VS Code's Playwright extension uses.
+config({ path: resolve(__dirname, '.env') });
 
 /**
  * Playwright configuration for hcui-e2e.
@@ -71,7 +74,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
     },
   ],
 
