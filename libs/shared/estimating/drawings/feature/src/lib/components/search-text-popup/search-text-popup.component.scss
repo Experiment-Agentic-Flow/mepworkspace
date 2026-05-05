@@ -242,10 +242,25 @@
   border-bottom: 1px solid $col_neutral_gray_1;
 }
 
+.search-all-drawings-filter-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-all-drawings-filter-icon {
+  position: absolute;
+  left: 5px;
+  bottom: 12px;
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+}
+
 .search-all-drawings-filter-input {
   width: 100%;
   height: 32px;
-  padding: 4px 12px;
+  padding: 4px 32px 4px 28px;
   border: 1px solid $col_neutral_gray_2;
   border-radius: 4px;
   outline: none;
@@ -261,6 +276,41 @@
   &:focus {
     border: 2px solid $col_blue_light;
   }
+}
+
+.search-all-drawings-filter-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  color: $col_neutral_gray_6;
+
+  &::before {
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  &:hover {
+    color: $col_neutral_gray_8;
+  }
+}
+
+.search-all-drawings-no-results {
+  padding: 16px 12px;
+  font-size: 13px;
+  color: $col_neutral_gray_6;
+  text-align: center;
+  list-style: none;
 }
 
 .search-all-drawings-header {
