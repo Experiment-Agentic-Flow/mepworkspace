@@ -214,6 +214,7 @@ describe('AddEstimateItemComponent', () => {
     component.attributes.push(new WbsAttribute(wbsHierarchy));
   }
 
+
   describe('component creation', () => {
     it('should create', () => { // COVERAGE_ONLY
       expect(component).toBeTruthy();
@@ -428,23 +429,31 @@ describe('AddEstimateItemComponent', () => {
         if (wbsParent) {
           wbs.parentWbsItem = wbsParent;
         }
+
         wt.wbsItems = [wbs];
         wbsParent = wbs;
       });
 
       component.browseByWbsHierarchyId = wbsHierarchy.id;
+
       component.wbsHierarchies = [wbsHierarchy];
+
       const costLibraries = [];
+
       const costLibrary = {
         id: '1',
         isOnline: true,
         name: 'CL 2',
         workBreakdownTypeIds: [wbsHierarchy.id],
       } as CostLibraryDto;
+
       costLibraries.push(costLibrary);
+      
       component.selectedCostLibraryId = '1';
+
       component.initializeFromDtos(costLibraries, [], undefined);
       expect(component.flatWbsItems.length).toBe(3);
+
       component.ngOnInit();
       expect(component.costTypeIconsInUse.length).toBe(0);
 
@@ -455,6 +464,7 @@ describe('AddEstimateItemComponent', () => {
       assemblyDto.members = [new AssemblyMember()];
       component.allAssemblies = [assemblyDto, new AssemblyDto()];
     });
+    
   });
 
   describe('wbsLoadSaveSetup', () => {
