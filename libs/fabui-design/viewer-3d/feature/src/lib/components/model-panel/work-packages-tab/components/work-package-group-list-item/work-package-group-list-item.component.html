@@ -1,0 +1,120 @@
+<modus-wc-collapse
+  [attr.collapse-id]="'wp-group-' + group().id"
+  [bordered]="true"
+  [expanded]="expanded()"
+  class="group-collapse"
+>
+  <div slot="header" class="group-header">
+    <div class="color-indicator" [style.background-color]="wpTintColor()"></div>
+    <div class="group-header-text">
+      <span class="group-name">{{ group().name }}</span>
+      <span class="group-meta">
+        {{ assembliesInGroup().length }} assemblies
+        @if (loosePartCount() > 0) {
+          · {{ loosePartCount() }} loose
+        }
+      </span>
+    </div>
+    @if (showGroupActions()) {
+      <div class="group-actions" (click)="$event.stopPropagation()">
+        <modus-wc-button
+          variant="borderless"
+          color="tertiary"
+          size="xs"
+          icon-only
+          aria-label="Rename group"
+          title="Rename group"
+          (buttonClick)="openRenameModal($event)"
+        >
+          <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+        <modus-wc-button
+          variant="borderless"
+          color="danger"
+          size="xs"
+          icon-only
+          aria-label="Delete group"
+          title="Delete group"
+          (buttonClick)="openDeleteModal($event)"
+        >
+          <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+    }
+  </div>
+  <div slot="content" class="group-body">
+    @if (assembliesInGroup().length > 0) {
+      <div class="group-assemblies">
+        @for (assembly of assembliesInGroup(); track assembly.id) {
+          <fabui-assembly-list-item
+            [assembly]="assembly"
+            [isActive]="assemblySubFocusId() === assembly.id"
+            [showDeleteAction]="false"
+            [showOpenInFocusAction]="true"
+            (itemClicked)="onAssemblyRowClick($event)"
+            (openInFocusRequested)="assemblyOpenInFocusRequested.emit($event)"
+            (editRequested)="assemblyEditRequested.emit($event)"
+          >
+          </fabui-assembly-list-item>
+        }
+      </div>
+    }
+    @if (loosePartCount() > 0) {
+      <div
+        class="loose-components-card"
+        [class.active]="looseComponentsActive()"
+        (click)="onLooseCardClick($event)"
+      >
+        <div class="color-indicator" [style.background-color]="looseComponentsColor"></div>
+        <div class="loose-info">
+          <div class="loose-name">Loose Components</div>
+          <div class="loose-meta">
+            <modus-wc-icon name="layer" decorative size="sm"></modus-wc-icon>
+            {{ loosePartCount() }} parts
+          </div>
+        </div>
+      </div>
+    }
+    @if (assembliesInGroup().length === 0 && loosePartCount() === 0) {
+      <div class="group-empty">This group is empty.</div>
+    }
+  </div>
+</modus-wc-collapse>
+
+<modus-wc-modal #renameModal [attr.modal-id]="renameModalId()" (close)="onRenameCancel()">
+  <span slot="header">Rename group</span>
+  <div slot="content">
+    <modus-wc-text-input
+      label="Name"
+      [value]="renameDraft()"
+      size="md"
+      (inputChange)="onRenameInput($event)"
+    ></modus-wc-text-input>
+  </div>
+  <div slot="footer" class="modal-footer">
+    <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onRenameCancel()">
+      Cancel
+    </modus-wc-button>
+    <modus-wc-button color="primary" variant="filled" size="md" (buttonClick)="onRenameConfirm()">
+      Save
+    </modus-wc-button>
+  </div>
+</modus-wc-modal>
+
+<modus-wc-modal #deleteModal [attr.modal-id]="deleteModalId()" (close)="onDeleteCancel()">
+  <span slot="header">Delete group</span>
+  <div slot="content">
+    <p>
+      Remove group <strong>{{ group().name }}</strong
+      >? Assemblies and loose components will stay in the work package as ungrouped.
+    </p>
+  </div>
+  <div slot="footer" class="modal-footer">
+    <modus-wc-button color="secondary" variant="outlined" size="md" (buttonClick)="onDeleteCancel()">
+      Cancel
+    </modus-wc-button>
+    <modus-wc-button color="danger" variant="filled" size="md" (buttonClick)="onDeleteConfirm()">
+      Delete
+    </modus-wc-button>
+  </div>
+</modus-wc-modal>

@@ -553,7 +553,7 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update the breakdowns information with the specified values', () => {
-      const action = new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
+      const action = new CloseoutActions.LoadLaborBreakdownSuccess({
         drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
         wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
       });

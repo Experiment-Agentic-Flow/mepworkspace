@@ -10,6 +10,7 @@ export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
 export interface ImportItemsState {
   selectedFile: UploadFile;
+  columnMappings?: Record<string, string>;
 }
 
 export interface ImportItemsPartialState {
@@ -18,6 +19,7 @@ export interface ImportItemsPartialState {
 
 export const initialImportItemsState: ImportItemsState = {
   selectedFile: undefined,
+  columnMappings: undefined,
 };
 
 const reducer = createReducer(
@@ -38,7 +40,7 @@ const reducer = createReducer(
       hasError: false,
     },
   })),
-  on(ImportItemsActions.startImport, (state, { file }) => ({
+  on(ImportItemsActions.startImport, (state, { file, columnMappings }) => ({
     ...state,
     selectedFile: {
       file,
@@ -49,6 +51,7 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.awaitingFileUpload,
       hasError: false,
     },
+    columnMappings: columnMappings,
   })),
   on(ImportItemsActions.startImportFailed, (state) => ({
     ...state,

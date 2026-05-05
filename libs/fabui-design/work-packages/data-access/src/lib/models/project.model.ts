@@ -5,9 +5,6 @@ export interface Project {
   /** Unique identifier */
   id: string;
 
-  /** URL-friendly slug for filtering */
-  slug: string;
-
   /** Display name */
   name: string;
 

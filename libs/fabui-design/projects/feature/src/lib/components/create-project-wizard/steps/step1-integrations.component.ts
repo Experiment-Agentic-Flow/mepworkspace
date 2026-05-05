@@ -4,6 +4,7 @@ import {
   Component,
   input,
   output,
+  signal,
   OnInit,
   inject,
   DestroyRef,
@@ -83,6 +84,9 @@ export class Step1IntegrationsComponent implements OnInit {
   // TC project options for select dropdown
   readonly tcProjectOptions = MOCK_TC_PROJECTS.map((p) => ({ label: p.name, value: p.id }));
 
+  // Signal-tracked mode so OnPush templates re-evaluate on radio change
+  readonly trimbleConnectMode = signal<'create' | 'link'>('create');
+
   // Reactive Form
   readonly form = this.fb.group({
     trimbleConnectMode: ['create' as 'create' | 'link'],
@@ -96,14 +100,16 @@ export class Step1IntegrationsComponent implements OnInit {
   ngOnInit(): void {
     // Initialize with data if provided
     if (this.initialData()) {
+      const initialMode = this.initialData()?.trimbleConnectMode || 'create';
       this.form.patchValue({
-        trimbleConnectMode: this.initialData()?.trimbleConnectMode || 'create',
+        trimbleConnectMode: initialMode,
         trimbleConnectProjectId: this.initialData()?.trimbleConnectProjectId || '',
         autoSyncAccess: this.initialData()?.autoSyncAccess ?? true,
         projectSightActive: this.initialData()?.projectSightActive ?? false,
         projectSightMode: this.initialData()?.projectSightMode || 'create',
         projectSightPortfolio: this.initialData()?.projectSightPortfolio || '',
       });
+      this.trimbleConnectMode.set(initialMode);
     }
 
     // Sync projectSightActive input with form
@@ -136,14 +142,26 @@ export class Step1IntegrationsComponent implements OnInit {
   }
 
   // Methods
+  setTrimbleConnectMode(mode: 'create' | 'link'): void {
+    this.trimbleConnectMode.set(mode);
+    this.form.patchValue({
+      trimbleConnectMode: mode,
+      ...(mode === 'create' ? { trimbleConnectProjectId: '' } : {}),
+    });
+  }
+
   onTrimbleConnectModeChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.form.patchValue({ trimbleConnectMode: target.value as 'create' | 'link' });
+    this.setTrimbleConnectMode(target.value as 'create' | 'link');
+  }
+
+  setProjectSightMode(mode: 'create' | 'link'): void {
+    this.form.patchValue({ projectSightMode: mode });
   }
 
   onProjectSightModeChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.form.patchValue({ projectSightMode: target.value as 'create' | 'link' });
+    this.setProjectSightMode(target.value as 'create' | 'link');
   }
 
   onTcProjectSelected(event: CustomEvent<string> | Event): void {
