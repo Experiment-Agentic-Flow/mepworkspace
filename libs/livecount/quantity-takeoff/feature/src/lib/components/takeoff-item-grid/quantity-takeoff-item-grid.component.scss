@@ -93,6 +93,10 @@
     border: none;
     width: inherit !important;
   }
+
+  .dx-datagrid tr.dx-freespace-row > td {
+    border: none;
+  }
 }
 
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
