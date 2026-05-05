@@ -77,6 +77,11 @@
     <!-- Main content area - click to collapse sidenav (replaces collapseOnClickOutside) -->
     <main class="main-content" (click)="onMainContentClick()">
       <router-outlet></router-outlet>
+      @if (routeLoading()) {
+        <div class="route-loading-overlay" aria-hidden="true">
+          <div class="route-loading-stripe"></div>
+        </div>
+      }
     </main>
   </div>
 </div>

@@ -279,10 +279,8 @@ export class EstimateLineItemService {
       params = params.append('AnnotationGroupIds', id);
     });
 
-    params = params.append('EstimateId', estimateId);
-
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/annotated-lines`,
       { params }
     );
   }

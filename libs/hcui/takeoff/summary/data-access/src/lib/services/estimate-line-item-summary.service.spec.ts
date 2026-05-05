@@ -295,7 +295,7 @@ describe('Estimate Line Item Summary Service', () => {
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/view/missing-price-labor`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

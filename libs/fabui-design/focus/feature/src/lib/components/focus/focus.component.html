@@ -109,10 +109,12 @@
                   [allAssemblies]="storeAssemblies()"
                   [assemblySubFocusId]="viewerSelectedAssemblyId()"
                   [looseComponentsActive]="looseComponentsPanelActive()"
+                  [looseActiveGroupId]="looseActiveGroupId()"
                   (assemblyClicked)="onAssemblySelected($event)"
                   (assemblySelected)="onAssemblySelected($event)"
                   (assemblyOpenInFocusRequested)="onAssemblyDrillDown($event)"
                   (looseComponentsClicked)="onLooseComponentsClicked($event)"
+                  (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
                   (createAssemblyRequested)="onCreateAssemblyInWp($event)"
                 >
                 </fabui-work-package-list-item>
@@ -134,6 +136,10 @@
                 class="drill-breadcrumb-lead-icon"
               ></modus-wc-icon>
               <button type="button" class="breadcrumb-link" (click)="backToWpLevel()">{{ wpName() }}</button>
+              @if (drilledAssemblyGroupName(); as gname) {
+                <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                <span class="breadcrumb-group">{{ gname }}</span>
+              }
               @if (focusedAssembly(); as asm) {
                 <span class="breadcrumb-sep" aria-hidden="true">/</span>
                 <span class="breadcrumb-current">{{ asm.name }}</span>

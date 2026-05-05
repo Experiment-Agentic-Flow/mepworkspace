@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal, AfterViewInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
@@ -50,11 +50,12 @@ export interface ProjectsFilterState {
   styleUrl: './projects-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProjectsFilterComponent implements AfterViewInit {
+export class ProjectsFilterComponent {
   // Inputs from parent
   readonly projects = input.required<Project[]>();
   readonly totalProjects = input.required<number>();
   readonly filteredCount = input.required<number>();
+  readonly loading = input<boolean>(false);
   readonly viewMode = input.required<'grid' | 'list' | 'table'>();
   readonly showViewToggle = input<boolean>(true);
   readonly filterPanelOpenInput = input<boolean>(false); // Input for filter panel open state from parent
@@ -64,15 +65,6 @@ export class ProjectsFilterComponent implements AfterViewInit {
   readonly filterChange = output<ProjectsFilterState>();
   readonly viewModeChange = output<'grid' | 'list' | 'table'>();
   readonly sortChange = output<string>();
-
-  // View transitions
-  transitionsEnabled = signal(false);
-
-  ngAfterViewInit(): void {
-    // Enable transitions after initial render to prevent flicker
-    // Slightly longer delay to ensure web components are fully initialized
-    setTimeout(() => this.transitionsEnabled.set(true), 150);
-  }
 
   // Filter state signals
   searchTerm = signal<string>('');
