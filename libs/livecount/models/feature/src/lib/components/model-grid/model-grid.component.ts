@@ -25,7 +25,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectAll = false;
-  models: Model3D[];
+  models: GridRowModel[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
   private readonly activeVersionPropertyName = 'activeVersion';
@@ -37,6 +37,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   isHubConnected: boolean;
   isManageModalVisible = false;
+  expandedRows: string[] = [];
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -76,11 +77,15 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Handle models data with proper memory management
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
-      // Create a new array reference with immutable copies of each model
+      // Create a new array reference with immutable copies of each model and add previousVersions tracking
       this.models =
         models?.map((model) => ({
           ...model,
           activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
+          previousVersions: {
+            expanded: this.expandedRows.includes(model.id),
+            hasPreviousVersions: model.versions && model.versions.length > 0,
+          },
         })) ?? [];
 
       // Update grid data source
@@ -127,6 +132,10 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.masterDetail = {
+      enabled: false,
+      template: 'previousVersionsTemplate',
+    };
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: '', //to add the respective img
       title: this.translocoService.translate(`${featureScopeName}.noModelList.title`),
@@ -163,6 +172,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   onAddNewModel(): void {
@@ -302,6 +312,25 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       const model: Model3D = e.data;
       this.modelsFacade.selectedModel(model.activeVersion.connectFileId);
       this.router.navigate(['/quantity-takeoff']);
+    } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
+      if (e.row.data.previousVersions.expanded) {
+        e.row.data.previousVersions.expanded = false;
+        this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
+        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+      } else if (e.row.data.previousVersions.hasPreviousVersions) {
+        e.row.data.previousVersions.expanded = true;
+        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+        this.expandedRows.push(e.row.data.id);
+        selectedRow.classList.add('row-expanded');
+      }
+    }
+  }
+
+  onCellPrepared(e: any) {
+    if (!!e.row && e.row.data?.previousVersions?.expanded === true) {
+      const selectedRow = e.component.getRowElement(e.row.rowIndex)?.[0];
+      selectedRow?.classList.add('row-expanded');
     }
   }
 
@@ -343,4 +372,11 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
   }
+}
+
+export interface GridRowModel extends Model3D {
+  previousVersions: {
+    hasPreviousVersions: boolean;
+    expanded: boolean;
+  };
 }

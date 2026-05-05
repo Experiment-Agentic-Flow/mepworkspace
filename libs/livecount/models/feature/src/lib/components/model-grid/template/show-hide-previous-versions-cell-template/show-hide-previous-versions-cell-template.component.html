@@ -1,0 +1,18 @@
+<div
+  class="show-hide-container"
+  *dxTemplate="let cell of 'showHidePreviousVersionsCelltemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  @if (cell.value.hasPreviousVersions) {
+    <div class="show-hide" *transloco="let t; read: 'modelsFeature.newModelList'">
+      @if (!cell.value.expanded) {
+        <div id="showPreviousVersions" class="show-hide-text">{{ t('showPreviousVersions') }}</div>
+        <i class="ticons ticons-chevron_down"> </i>
+      } @else {
+        <div id="hidePreviousVersions" class="show-hide-text">{{ t('hidePreviousVersions') }}</div>
+        <i class="ticons ticons-chevron_up"> </i>
+      }
+    </div>
+  }
+</div>

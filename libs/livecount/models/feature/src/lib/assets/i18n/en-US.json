@@ -9,6 +9,8 @@
     "addNewVersionTooltip": "Add new version",
     "newVersionAvailableTooltip": "New version available",
     "status": "Status",
+    "showPreviousVersions": "Show Previous Versions",
+    "hidePreviousVersions": "Hide Previous Versions",
     "selectNewVersion": {
       "title": "Select new version",
       "description": "Select a new version for the model",

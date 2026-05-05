@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'modelsFeature.newModelList'">
+  @for (version of previousVersions(); track version.versionNumber) {
+    <div class="row">
+      <section>
+        <input
+          #modelNameInput
+          type="text"
+          name="modelName"
+          max="250"
+          [value]="version.name"
+          (change)="setModelName(version, modelNameInput.value)"
+        />
+        <input
+          #versionTextInput
+          type="text"
+          name="versionText"
+          [value]="version.versionText || 'v' + version.versionNumber"
+          (change)="setModelVersionText(version, versionTextInput.value)"
+        />
+      </section>
+
+      <section>
+        <span class="uploadedDate">{{ version.uploadedAt | date: 'shortDate' }}</span>
+      </section>
+    </div>
+  }
+</ng-container>
+
