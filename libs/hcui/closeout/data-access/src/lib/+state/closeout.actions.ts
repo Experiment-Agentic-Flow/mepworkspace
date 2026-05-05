@@ -92,8 +92,8 @@ export enum CloseoutActionTypes {
   LoadTotalLabor = '[Closeout] LoadTotalLabor',
   TotalLaborLoaded = '[Closeout] TotalLaborLoaded',
   LoadTotalLaborUsingLineItemData = '[Closeout] LoadTotalLabor Using Line Item Data',
-  LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
-  LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
+  LoadLaborBreakdown = '[Closeout] Load Labor Breakdown',
+  LoadLaborBreakdownSuccess = '[Closeout] Load Labor Breakdown Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
   LoadCostAllocation = '[Closeout] Load Cost Allocation',
   CostAllocationLoaded = '[Closeout] Cost Allocation Loaded',
@@ -439,13 +439,13 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 //END BREAKDOWN
 
 //BEGIN CLOSEOUT USING LINE ITEM DATA
-export class LoadLaborDetailFromLineItem implements Action {
-  readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItem;
+export class LoadLaborBreakdown implements Action {
+  readonly type = CloseoutActionTypes.LoadLaborBreakdown;
   constructor(public selectedEstimateId: string) {}
 }
-
-export class LoadLaborDetailFromLineItemSuccess implements Action {
-  readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess;
+  
+export class LoadLaborBreakdownSuccess implements Action {
+  readonly type = CloseoutActionTypes.LoadLaborBreakdownSuccess;
   constructor(public breakdowns: { drawingBreakdowns: LaborHoursBreakdown[]; wbsBreakdowns: LaborHoursBreakdown[] }) {}
 }
 
@@ -794,8 +794,8 @@ export type CloseoutAction =
   | FinalPricingTotalsUpdated
   | UpdateLaborPricingModel
   | UpdateTotals
-  | LoadLaborDetailFromLineItem
-  | LoadLaborDetailFromLineItemSuccess
+  | LoadLaborBreakdown
+  | LoadLaborBreakdownSuccess
   | LoadLineItemError;
 
 export const fromCloseoutActions = {
@@ -873,7 +873,7 @@ export const fromCloseoutActions = {
   FinalPricingTotalsUpdated,
   CaptureQuotationSnapshot,
   DiscardQuotationSnapshot,
-  LoadLaborDetailFromLineItem,
-  LoadLaborDetailFromLineItemSuccess,
+  LoadLaborBreakdown,
+  LoadLaborBreakdownSuccess,
   LoadLineItemError,
 };

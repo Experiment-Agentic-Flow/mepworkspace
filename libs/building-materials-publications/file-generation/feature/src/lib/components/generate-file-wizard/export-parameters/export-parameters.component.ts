@@ -1,11 +1,11 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, OnInit, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
   FieldSet,
-  WIZARD_STEPS_TITLE,
   Format,
+  WIZARD_STEPS_TITLE,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ISelectOption } from '@trimble-oss/moduswebcomponents';
@@ -27,17 +27,17 @@ export class ExportParametersComponent implements OnInit {
 
   readonly formats = toSignal<Format[]>(this.fileGenerationFacade.formats$, { initialValue: null });
   readonly fieldSets = toSignal<FieldSet[]>(this.fileGenerationFacade.fieldSets$, { initialValue: null });
-  readonly formatsOptions = computed<ISelectOption[]>(() =>
-    this.formats()?.map((format) => ({ label: format.name, value: `${format.key}` }))
+  readonly formatsOptions = computed<ISelectOption[]>(
+    () => this.formats()?.map((format) => ({ label: format.name, value: `${format.key}` })) ?? []
   );
-  readonly fieldSetsOptions = computed<ISelectOption[]>(() =>
-    this.fieldSets()?.map((fieldSet) => ({ label: fieldSet.name, value: `${fieldSet.key}` }))
+  readonly fieldSetsOptions = computed<ISelectOption[]>(
+    () => this.fieldSets()?.map((fieldSet) => ({ label: fieldSet.name, value: `${fieldSet.key}` })) ?? []
   );
   readonly publicationTypeOptions = computed<ISelectOption[]>(() => {
     const publicationType = this.value()?.publicationType;
     return publicationType ? [{ label: publicationType, value: publicationType }] : [];
   });
-  readonly loading = computed(() => !this.formats() && !this.fieldSets());
+  readonly loading = computed(() => !this.formats() || !this.fieldSets());
 
   ngOnInit(): void {
     this.fileGenerationFacade.getFormats();

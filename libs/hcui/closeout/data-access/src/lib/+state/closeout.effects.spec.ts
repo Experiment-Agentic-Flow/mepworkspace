@@ -188,17 +188,17 @@ describe('CloseoutEffects', () => {
     });
   });
 
-  describe('loadLaborDetailFromLineItem$', () => {
-    it('should call getLaborDetailFromLineItem() method and dispatch loadLaborDetailFromLineItemSuccess() action when service result is valid', () => {
+  describe('loadLaborBreakdown$', () => {
+    it('should call getLaborBreakdown() method and dispatch loadLaborBreakdownSuccess() action when service result is valid', () => {
       const serviceSpy = jest
-        .spyOn(closeoutService, 'getLaborDetailFromLineItem')
-        .mockReturnValue(of({ item1: [], item2: [] }));
+        .spyOn(closeoutService, 'getLaborBreakdown')
+        .mockReturnValue(of({ drawingBreakdown: [{ summaryLaborHours: 3, name: "lbs" }], wbsBreakdown: [{ summaryLaborHours: 2, name: "kg" }] }));
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadLaborDetailFromLineItem('test') });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadLaborBreakdown('test') });
 
-      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(
+      expect(effects.loadLaborBreakdown$).toBeObservable(
         hot('-a-|', {
-          a: new CloseoutActions.LoadLaborDetailFromLineItemSuccess({ drawingBreakdowns: [], wbsBreakdowns: [] }),
+          a: new CloseoutActions.LoadLaborBreakdownSuccess({ drawingBreakdowns: [ { summaryLaborHours: 3, name: "lbs" } ], wbsBreakdowns: [ { summaryLaborHours: 2, name: "kg" } ] }),
         })
       );
       setTimeout(() => {
@@ -206,13 +206,13 @@ describe('CloseoutEffects', () => {
       });
     });
 
-    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getLaborDetailFromEstimateLineItem()', () => {
+    it('should dispatch loadLineItemError action when there is an error thrown by closeoutService.getLaborBreakdown()', () => {
       const error = new Error('error');
-      closeoutService.getLaborDetailFromLineItem = () => throwError(() => error);
+      closeoutService.getLaborBreakdown = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadLaborDetailFromLineItem('test') });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadLaborBreakdown('test') });
 
-      expect(effects.loadLaborDetailFromLineItem$).toBeObservable(
+      expect(effects.loadLaborBreakdown$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.LoadLineItemError(error) })
       );
     });

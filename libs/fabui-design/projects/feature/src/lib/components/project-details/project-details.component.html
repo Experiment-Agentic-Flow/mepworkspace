@@ -505,7 +505,7 @@
       @if (activeTab() === 'work-packages') {
         <fabui-work-packages
           [projectId]="proj.id"
-          [trimbleConnectProjectId]="proj.trimbleConnectProjectId"
+          [trimbleConnectProjectId]="proj.trimbleConnect?.projectId"
           [embedded]="true"
         />
       }

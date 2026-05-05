@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -10,6 +10,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 })
 export class PreviousDrawingsComponent {
   private readonly drawingsFacade = inject(DrawingsFacade);
+
+  readonly previousDrawingRestored = output<void>();
 
   readonly activeVersionId = input.required<string>();
   readonly currentDrawing = computed(() => {
@@ -54,5 +56,14 @@ export class PreviousDrawingsComponent {
 
   restoreDrawing(drawing: Drawing) {
     this.drawingToRestore.set(drawing);
+  }
+
+  onRestoreDrawingComplete() {
+    this.drawingToRestore.set(undefined);
+    this.previousDrawingRestored.emit();
+  }
+
+  onCancelRestoreDrawing(){
+    this.drawingToRestore.set(undefined);
   }
 }

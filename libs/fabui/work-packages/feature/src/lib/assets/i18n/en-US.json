@@ -1,0 +1,84 @@
+{
+  "columns": {
+    "packageId": "Package ID",
+    "description": "Description",
+    "status": "Status",
+    "workshop": "Workshop",
+    "dueDate": "Due Date",
+    "vdcDueDate": "VDC Due Date",
+    "fabricationStart": "Fabrication Start",
+    "tags": "Tags",
+    "workArea": "Work Area",
+    "progress": "Progress",
+    "materials": "Materials",
+    "quantity": "Quantity",
+    "project": "Project",
+    "actions": "Actions"
+  },
+  "form": {
+    "sections": {
+      "overview": "Overview",
+      "schedule": "Schedule",
+      "classification": "Classification",
+      "details": "Details"
+    },
+    "labels": {
+      "project": "Project",
+      "prefix": "Prefix",
+      "number": "Number",
+      "description": "Description",
+      "status": "Status",
+      "workshop": "Workshop",
+      "dueDate": "Due Date",
+      "vdcDueDate": "VDC Due Date",
+      "fabricationStart": "Fabrication Start",
+      "tags": "Tags",
+      "workArea": "Work Area",
+      "progress": "Progress",
+      "materials": "Materials",
+      "quantity": "Quantity"
+    },
+    "placeholders": {
+      "project": "Select project",
+      "prefix": "Enter prefix",
+      "number": "Auto-generated",
+      "description": "Enter description",
+      "status": "Select status",
+      "workshop": "Select workshop",
+      "dueDate": "Select due date",
+      "vdcDueDate": "Select VDC due date",
+      "fabricationStart": "Select fabrication start",
+      "tags": "Add tags",
+      "workArea": "Enter work area",
+      "progress": "Enter progress",
+      "materials": "Enter materials",
+      "quantity": "Enter quantity"
+    }
+  },
+  "validation": {
+    "prefixRequired": "Prefix is required",
+    "numberRequired": "Number is required",
+    "prefixNumberNotUnique": "Prefix and number combination must be unique",
+    "statusReadyRequiresDueDate": "Due date is required when status is Ready",
+    "statusReadyRequiresWorkshop": "Workshop is required when status is Ready",
+    "tagMaxLength": "Each tag can be up to {{max}} characters",
+    "tagMaxCount": "You can add up to {{max}} tags"
+  },
+  "toast": {
+    "created": "Work package created",
+    "updated": "Work package updated",
+    "deleted": "Work package deleted",
+    "createFailed": "Failed to create work package",
+    "updateFailed": "Failed to update work package",
+    "deleteFailed": "Failed to delete work package"
+  },
+  "emptyState": {
+    "title": "No work packages yet",
+    "subtitle": "Create a work package to get started"
+  },
+  "page": {
+    "titleProject": "Work Packages by Project {{projectId}}",
+    "titleMain": "Work Packages",
+    "newButton": "New Work Package"
+  }
+}
