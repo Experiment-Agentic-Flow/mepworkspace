@@ -12,6 +12,7 @@ import { EVENT_ED_COMPONENT_CHANGE_CABLE } from 'libs/electricaldomain/common/da
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
   let fixture: ComponentFixture<CableTemperatureUi>;
+  const inputEnabledSignal = signal(true);
   let thermalSettings : CableThermalProperties = {
     temperature: 15,
     overrideCa: 35,
@@ -56,7 +57,7 @@ describe('CableTemperatureUi', () => {
     fetchedCableThermalSettingsOptions$ : of(opts),
     fetchedDefaultTemperature$:of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
-    inputEnabledSignal: signal(true),
+    inputEnabledSignal,
     updateDetailsValidationErrors: jest.fn(),
     updateShouldOverrideCa: jest.fn(),
     temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
@@ -92,24 +93,43 @@ describe('CableTemperatureUi', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    inputEnabledSignal.set(true);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should disable ambient temperature input when temperature option is unavailable', () => {
+  it('should not display ambient temperature container when temperature option is unavailable', () => {
     opts.temperature!.available = false;
     fixture.detectChanges();
 
-    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.modus-text-input.cable-temp-label-inputtext-container');
+    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
 
-    expect(ambientTemperatureContainer.classList.contains('disabled')).toBe(true);
+    expect(ambientTemperatureContainer).toBeNull();
 
     opts.temperature!.available = true;
     fixture.detectChanges();
 
-    expect(ambientTemperatureContainer.classList.contains('disabled')).toBe(false);
+    const visibleAmbientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(visibleAmbientTemperatureContainer).not.toBeNull();
+  });
+
+  it('should not display ambient temperature container when input signal is disabled', () => {
+    inputEnabledSignal.set(false);
+    fixture.detectChanges();
+
+    const ambientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(ambientTemperatureContainer).toBeNull();
+
+    inputEnabledSignal.set(true);
+    fixture.detectChanges();
+
+    const visibleAmbientTemperatureContainer = fixture.nativeElement.querySelector('.cable-temp-container');
+
+    expect(visibleAmbientTemperatureContainer).not.toBeNull();
   });
 
   describe('onUpdateShouldOverrideCa', () => {
