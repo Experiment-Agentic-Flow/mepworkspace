@@ -55,6 +55,7 @@
   <mep-restore-drawing 
     [currentDrawing]="currentDrawing()" 
     [previousDrawing]="_drawingToRestore"
-    (done)="drawingToRestore.set(undefined)" 
+    (cancel)="onCancelRestoreDrawing()" 
+    (complete)="onRestoreDrawingComplete()" 
   />
 }

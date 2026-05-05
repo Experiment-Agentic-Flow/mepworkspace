@@ -14,7 +14,8 @@ export const meta: ComponentMeta = {
     'Assembly checklist needs checkbox group semantics',
     'Loose element list needs keyboard-removable items',
     'Date picker must be keyboard-operable',
-    'Tag input must announce selected tags'
+    'Tag input must announce selected tags',
+    'Colour opens a Modus dropdown; palette swatches use aria-pressed; trigger has buttonAriaLabel'
   ],
   analytics: [
     'wp_form_opened',

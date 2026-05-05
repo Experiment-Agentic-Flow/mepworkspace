@@ -1,7 +1,13 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Observable, of, delay, map } from 'rxjs';
 import { SearchResponse } from '@hcworkspace/fabui-design/shared/util';
-import { WorkPackage, WorkPackageStatus, Material, WorkshopAssignment } from '../models/work-package.model';
+import {
+  WorkPackage,
+  WorkPackageStatus,
+  Material,
+  WorkshopAssignment,
+  WorkPackageGroupSummary,
+} from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
 import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
@@ -54,6 +60,10 @@ export interface WorkPackageFilter {
   projectManagers?: string[];
   foremen?: string[];
   superintendents?: string[];
+  /** Filter by group name (partial match per term) */
+  groupNames?: string[];
+  /** Only work packages that have at least one group */
+  hasGroups?: boolean;
 }
 
 /**
@@ -336,6 +346,8 @@ export class WorkPackagesService {
       createdAt: now,
       updatedAt: now,
       isReleasedToShop: false,
+      groupCount: 0,
+      groups: [],
     };
 
     this.workPackagesSignal.set([newWp, ...packages]);
@@ -612,6 +624,71 @@ export class WorkPackagesService {
     }
 
     this.workPackagesSignal.set(packages.filter((p) => p.id !== id));
+    return this.simulateDelay(true, 300);
+  }
+
+  /**
+   * Add a group to a work package (mock page store). Viewer/fabrication uses NgRx separately.
+   */
+  createWorkPackageGroup(
+    workPackageId: string,
+    payload: { name: string; assemblyCount?: number; loosePartCount?: number }
+  ): Observable<WorkPackageGroupSummary> {
+    const now = new Date();
+    const id = `wpg-page-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const summary: WorkPackageGroupSummary = {
+      id,
+      workPackageId,
+      name: payload.name.trim(),
+      assemblyCount: payload.assemblyCount ?? 0,
+      loosePartCount: payload.loosePartCount ?? 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = [...(wp.groups ?? []), summary];
+        return { ...wp, groups, groupCount: groups.length, updatedAt: now };
+      })
+    );
+
+    return this.simulateDelay(summary, 400);
+  }
+
+  updateWorkPackageGroupName(
+    workPackageId: string,
+    groupId: string,
+    name: string
+  ): Observable<WorkPackageGroupSummary | undefined> {
+    const now = new Date();
+    let updatedSummary: WorkPackageGroupSummary | undefined;
+
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = (wp.groups ?? []).map((g) => {
+          if (g.id !== groupId) return g;
+          updatedSummary = { ...g, name: name.trim(), updatedAt: now };
+          return updatedSummary;
+        });
+        return { ...wp, groups, updatedAt: now };
+      })
+    );
+
+    return this.simulateDelay(updatedSummary, 300);
+  }
+
+  deleteWorkPackageGroup(workPackageId: string, groupId: string): Observable<boolean> {
+    const now = new Date();
+    this.workPackagesSignal.update((list) =>
+      list.map((wp) => {
+        if (wp.id !== workPackageId) return wp;
+        const groups = (wp.groups ?? []).filter((g) => g.id !== groupId);
+        return { ...wp, groups, groupCount: groups.length, updatedAt: now };
+      })
+    );
     return this.simulateDelay(true, 300);
   }
 
@@ -1198,6 +1275,17 @@ export class WorkPackagesService {
 
     if (filter.tags && filter.tags.length > 0) {
       result = result.filter((wp) => wp.tags.some((t) => filter.tags!.includes(t)));
+    }
+
+    if (filter.hasGroups === true) {
+      result = result.filter((wp) => (wp.groupCount ?? 0) > 0);
+    }
+
+    if (filter.groupNames && filter.groupNames.length > 0) {
+      const terms = filter.groupNames.map((t) => t.toLowerCase());
+      result = result.filter((wp) =>
+        wp.groups?.some((g) => terms.some((term) => g.name.toLowerCase().includes(term))) ?? false
+      );
     }
 
     if (filter.searchTerm) {

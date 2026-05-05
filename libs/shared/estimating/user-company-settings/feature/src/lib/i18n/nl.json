@@ -152,12 +152,20 @@
     "enterDescription": "Beschrijving invoeren",
     "mergeClassesEnabledTooltip": "Klassen samenvoegen",
     "mergeClassesDisabledTooltip": "Selecteer twee of meer klassen uit dezelfde categorie die u wilt samenvoegen",
+    "deleteClassesEnabledTooltip": "Klassen verwijderen",
+    "deleteClassesDisabledTooltip": "Selecteer een of meer klassen die verwijderd moeten worden",
     "mergeClasses": {
       "title": "Klassen samenvoegen",
       "description": "Het samenvoegen van klassen combineert alle bijbehorende symbolen. Dit kan niet ongedaan worden gemaakt.",
       "mergedClassName": "Gecombineerde klassenaam",
       "other": "Ander",
       "merge": "Samenvoegen",
+      "cancel": "Annuleren"
+    },
+    "deleteClasses": {
+      "title": "Klassen verwijderen",
+      "description": "Wanneer u een klasse verwijdert, kunt u deze niet langer gebruiken tijdens het automatisch tellen.<br/><br/>Deze actie kan niet ongedaan worden gemaakt. Weet u zeker dat u wilt doorgaan?",
+      "delete": "Verwijderen",
       "cancel": "Annuleren"
     }
   }

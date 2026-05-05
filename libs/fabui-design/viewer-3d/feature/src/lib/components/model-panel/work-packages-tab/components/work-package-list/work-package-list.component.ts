@@ -38,6 +38,8 @@ export class WorkPackageListComponent {
   readonly assemblySubFocusId = input<string | null>(null);
   /** Loose Components card active for the expanded WP */
   readonly looseComponentsActive = input<boolean>(false);
+  /** Highlights a group's loose row when non-null */
+  readonly looseActiveGroupId = input<string | null>(null);
   /** Inline assembly form in expanded card */
   readonly showInlineAssemblyForm = input<boolean>(false);
   readonly assemblyFormExpandedWpId = input<string | null>(null);
@@ -52,6 +54,7 @@ export class WorkPackageListComponent {
 
   // Outputs
   readonly workPackageClicked = output<IFabItem>();
+  readonly focusInViewerRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
@@ -64,6 +67,14 @@ export class WorkPackageListComponent {
   readonly createAssemblyFromLooseRequested = output<string>();
   readonly assemblyFormSubmitted = output<AssemblyFormData>();
   readonly assemblyFormCancelRequested = output<void>();
+  readonly startCreateGroupRequested = output<IFabItem>();
+  readonly groupRenameRequested = output<{ workPackageId: string; groupId: string; name: string }>();
+  readonly groupDeleteRequested = output<{ workPackageId: string; groupId: string }>();
+  readonly groupLooseComponentsClicked = output<{
+    workPackageId: string;
+    groupId: string;
+    elementIds: string[];
+  }>();
 
   // Local state
   readonly searchTerm = signal<string>('');

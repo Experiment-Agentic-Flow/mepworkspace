@@ -560,3 +560,16 @@ export function getDeviceUITypeName(deviceType: number): string {
         return 'Unknown';
     }
 }
+
+/**
+ * Calculates the number of circuits per support.
+ * @param noOfSupports Number of supports.
+ * @param noInGroup Number of grouped circuits.
+ * @param notApplicableLabel The label to use when the number of supports is 0.
+ * @returns The number of circuits per support as a string, or the "not applicable" label if supports is 0.
+ */
+export const getNumberOfCircuitsPerSupport = (noOfSupports: number | null, noInGroup: number | null, notApplicableLabel: string): string => {
+  return noInGroup == null || noOfSupports == null || noOfSupports <= 0
+    ? notApplicableLabel
+    : Math.ceil(noInGroup / noOfSupports).toString();
+};

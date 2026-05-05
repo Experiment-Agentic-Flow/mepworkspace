@@ -23,6 +23,7 @@ import {
   STATUS_CONFIG,
   MATERIAL_COLORS,
   getAllTags,
+  getAllWorkPackageGroupNames,
   MOCK_PROJECTS,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 
@@ -101,6 +102,7 @@ export class WorkPackagesFilterPanelContentComponent {
           initialState['workshop'] = filter.workshopSlugs || [];
           initialState['workArea'] = filter.workAreaSlugs || [];
           initialState['tags'] = filter.tags || [];
+          initialState['group'] = filter.groupNames || [];
           initialState['projectType'] = filter.projectTypes || [];
           initialState['generalContractor'] = filter.generalContractors || [];
           initialState['projectManager'] = filter.projectManagers || [];
@@ -256,6 +258,18 @@ export class WorkPackagesFilterPanelContentComponent {
       });
     }
 
+    const allGroupNames = getAllWorkPackageGroupNames();
+    if (allGroupNames.length > 0) {
+      sections.push({
+        id: 'group',
+        title: 'Group',
+        options: allGroupNames.map((n) => ({ value: n, label: n })),
+        selectedValues: state['group'] || [],
+        expanded: false,
+        showSearch: allGroupNames.length > 8,
+      });
+    }
+
     // Project Metadata Filters (master list context)
     const uniqueProjectTypes = [...new Set(MOCK_PROJECTS.map((p) => p.projectType).filter(Boolean))] as string[];
     if (uniqueProjectTypes.length > 0) {
@@ -325,6 +339,7 @@ export class WorkPackagesFilterPanelContentComponent {
         workArea: 'tertiary',
         material: 'tertiary',
         tags: 'tertiary',
+        group: 'tertiary',
         needByDate: 'tertiary',
         packageId: 'primary',
       },
@@ -557,6 +572,11 @@ export class WorkPackagesFilterPanelContentComponent {
   // Computed: Tags section (respects search filter)
   readonly tagsSection = computed(() => {
     const section = this.visibleSections().find((s) => s.id === 'tags');
+    return section?.visible !== false ? section : null;
+  });
+
+  readonly groupSection = computed(() => {
+    const section = this.visibleSections().find((s) => s.id === 'group');
     return section?.visible !== false ? section : null;
   });
 
@@ -813,6 +833,7 @@ export class WorkPackagesFilterPanelContentComponent {
       workAreaSlugs: state['workArea']?.length ? state['workArea'] : undefined,
       materials: state['material']?.length ? (state['material'] as Material[]) : undefined,
       tags: state['tags']?.length ? state['tags'] : undefined,
+      groupNames: state['group']?.length ? state['group'] : undefined,
       packageIdSearch: this.packageIdSearch() || undefined,
       dueDateRange: this.dueDateRangeFilter(),
       needByDateFrom: this.needByDateFrom(),

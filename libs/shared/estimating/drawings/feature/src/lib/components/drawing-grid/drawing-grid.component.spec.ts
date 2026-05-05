@@ -2812,4 +2812,17 @@ describe('DrawingGridComponent', () => {
       expect(component.isBusy()).toBe(true);
     });
   });
+
+  describe('onPreviousDrawingRestored', () => {
+    it('should call refreshDrawings with the selectedEstimateId', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const refreshDrawingsSpy = jest.spyOn(drawingsFacade, 'refreshDrawings');
+      createComponent();
+      component.selectedEstimateId = 'estimate-id';
+
+      component.onPreviousDrawingRestored();
+
+      expect(refreshDrawingsSpy).toHaveBeenCalledWith('estimate-id');
+    });
+  });
 });
