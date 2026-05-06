@@ -70,6 +70,17 @@
               "with": "apps/electricaldomain/src/environments/environment.dev.ts"
             }
           ]
+        },
+        "local": {
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true,
+          "fileReplacements": [
+           
+          ]
         }
       }
     },
@@ -87,6 +98,9 @@
         },
         "dev": {
           "buildTarget": "electricaldomain:build:dev"
+        },
+        "local": {
+          "buildTarget": "electricaldomain:build:local"
         }
       },
       "continuous": true
