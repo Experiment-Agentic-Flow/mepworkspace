@@ -136,6 +136,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       CreateSecondaryAutoCount(_rotation.originalRotation);
       CreateLayerStyleForAutoCountDraw();
       DrawSelectedSecondaryResultsReviewOnDrawing();
+      _graphicalTakeoffAutoCountPage.WaitForDrawCountToUpdate("4 uncounted search results");
       Assert.Equal(_expectedUncountedSearchResults.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountModalReviewOnDrawing();
     }
