@@ -41,6 +41,13 @@ export interface Model3D {
   newestAvailableVersion: ConnectFileVersion | null;
 }
 
+export interface GridRowModel extends Model3D {
+  previousVersions: {
+    hasPreviousVersions: boolean;
+    expanded: boolean;
+  };
+}
+
 export enum StatusType {
   None,
   InProgress,

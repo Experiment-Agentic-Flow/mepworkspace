@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest, GridRowModel } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -372,11 +372,4 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
   }
-}
-
-export interface GridRowModel extends Model3D {
-  previousVersions: {
-    hasPreviousVersions: boolean;
-    expanded: boolean;
-  };
 }

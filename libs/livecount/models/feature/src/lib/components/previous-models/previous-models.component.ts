@@ -32,14 +32,4 @@ export class PreviousModelsComponent {
       }))
       .sort((a, b) => b.versionNumber - a.versionNumber);
   });
-
-  setModelName(version: any, newModelName: string) {
-    // TODO: Implement model name update for previous versions
-    console.log('Update model name', version, newModelName);
-  }
-
-  setModelVersionText(version: any, newVersionText: string) {
-    // TODO: Implement version text update for previous versions
-    console.log('Update version text', version, newVersionText);
-  }
 }
