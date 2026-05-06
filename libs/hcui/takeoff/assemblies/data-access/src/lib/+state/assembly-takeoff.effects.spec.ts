@@ -1,6 +1,6 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Assembly, AssemblyItem, AssemblyPriceLabor, SpecializedItemContentType } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -402,12 +402,12 @@ describe('AssemblyTakeoffEffects', () => {
           {
             id: 'list-item-1',
             description: 'Accessory item',
-            itemProps: { specializedType: AssemblyCategory.SpecializedAccessories },
+            itemProps: { itemCategory: AssemblyCategory.SpecializedAccessories },
           },
           {
             id: 'list-item-2',
             description: 'Wiring item',
-            itemProps: { specializedType: AssemblyCategory.SpecializedWiring },
+            itemProps: { itemCategory: AssemblyCategory.SpecializedWiring },
           },
         ] as any)
       );
@@ -449,25 +449,25 @@ describe('AssemblyTakeoffEffects', () => {
           items: [
             {
               id: 'list-item-1',
-              contentType: 'item',
+              contentType: SpecializedItemContentType.Item,
               description: 'Accessory item',
               category: AssemblyCategory.SpecializedAccessories,
             },
             {
               id: 'list-item-2',
-              contentType: 'item',
+              contentType: SpecializedItemContentType.Item,
               description: 'Wiring item',
               category: AssemblyCategory.SpecializedWiring,
             },
             {
               id: 'assembly-1',
-              contentType: 'assembly',
+              contentType: SpecializedItemContentType.Assembly,
               description: 'Wiring assembly',
               category: AssemblyCategory.SpecializedWiring,
             },
             {
               id: 'assembly-2',
-              contentType: 'assembly',
+              contentType: SpecializedItemContentType.Assembly,
               description: 'Accessory assembly',
               category: AssemblyCategory.SpecializedAccessories,
             },

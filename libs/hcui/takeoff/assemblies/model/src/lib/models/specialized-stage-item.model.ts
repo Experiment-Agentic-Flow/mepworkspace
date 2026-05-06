@@ -1,6 +1,9 @@
 import { SpecializedCategory } from './specialized-category.model';
 
-export type SpecializedItemContentType = 'item' | 'assembly';
+export enum SpecializedItemContentType {
+  Item = 'Item',
+  Assembly = 'Assembly'
+}
 
 export interface SpecializedStageItem {
   id: string;
