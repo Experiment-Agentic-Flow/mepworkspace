@@ -314,7 +314,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             }
           });
 
-          repriceEstimateItem.applyRepricing(event.repriceDetails, this.getRepricedEstItemsSubject, estimate, this.costLibraries);
+          repriceEstimateItem.applyRepricing(event.repriceDetails, this.getRepricedEstItemsSubject, this.costLibraries);
 
           modalAdapter.hide();
         };
