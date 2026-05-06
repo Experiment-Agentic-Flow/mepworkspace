@@ -25,7 +25,7 @@ describe('WbsItems Reducer', () => {
       libraryId,
       name,
       unit,
-      keyQuantityType,      
+      keyQuantityType,
       parentWorkBreakDownId,
       workBreakDownTypeId,
       lastModified,
@@ -34,7 +34,7 @@ describe('WbsItems Reducer', () => {
     });
   });
 
-  describe('valid WbsItems actions ', () => {
+  describe('WbsItemsLoaded', () => {
     it('should return set the list of known WbsItems', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA'), createWbsItems('PRODUCT-zzz')];
       const action = new WbsItemsLoaded(wbsItems);
@@ -45,8 +45,9 @@ describe('WbsItems Reducer', () => {
       expect(result.wbsItemList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+  });
 
-
+  describe('WbsItemCreated', () => {
     it('should check wbs item created', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA')];
       const action = new WbsItemsLoaded(wbsItems);
@@ -59,7 +60,9 @@ describe('WbsItems Reducer', () => {
       expect(result.created).toBe(selWbsItem);
       expect(result.createdId).toBe(selWbsItem.id);
     });
+  });
 
+  describe('WbsItemEdited', () => {
     it('should check wbs item edited', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA', 'unit 1'), createWbsItems('PRODUCT-zzz', 'unit 2')];
       const action = new WbsItemsLoaded(wbsItems);
@@ -72,7 +75,9 @@ describe('WbsItems Reducer', () => {
       expect(result.wbsItemList.length).toBe(2);
       //expect(result.wbsItemList[1].unit).toBe(selWbsItem.unit);
     });
+  });
 
+  describe('WbsItemDeleted', () => {
     it('should check wbs item deleted', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA'), createWbsItems('PRODUCT-zzz')];
       const action = new WbsItemsLoaded(wbsItems);
@@ -94,7 +99,9 @@ describe('WbsItems Reducer', () => {
       const result: WbsItemsState = wbsItemsReducer(loadResult, deletedAction);
       expect(result.wbsItemList[1]).toBeTruthy();
     });
+  });
 
+  describe('ClearCreatedWbsItem', () => {
     it('should check clear created wbs items', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA')];
       const wbsItemsLoadedAction = new WbsItemsLoaded(wbsItems);
@@ -109,7 +116,9 @@ describe('WbsItems Reducer', () => {
       expect(result.created).toBeNull();
       expect(result.createdId).toBeNull();
     });
+  });
 
+  describe('ClearUpdatedWbsItem', () => {
     it('should clear the updated wbs item', () => {
       const wbsItems = [createWbsItems('PRODUCT-AAA'), createWbsItems('PRODUCT-zzz')];
       const action = new ClearUpdatedWbsItem();
@@ -117,6 +126,9 @@ describe('WbsItems Reducer', () => {
 
       expect(result.updated).toBe(null);
     });
+  });
+
+  describe('ClearWbsItemsState', () => {
     it('should clear the state', () => {
       const action = new ClearWbsItemsState();
       const result: WbsItemsState = wbsItemsReducer(initialStateWbsItems, action);
@@ -132,4 +144,3 @@ describe('WbsItems Reducer', () => {
     });
   });
 });
-

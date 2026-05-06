@@ -26,7 +26,7 @@ import { NgClass } from '@angular/common';
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
   styleUrls: ['./cost-type-row.component.scss'],
-  imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent, 
+  imports: [TranslocoDirective, NgClass, TextInputComponent, MoreMenuComponent,
     BsSimpleModalComponent, FormatDatePipe]
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {
@@ -169,8 +169,9 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   saveOrUpdate() {
-    if (! this.costType.name || this.costType.costTypeHasError)
+    if (! this.costType.name || this.costType.costTypeHasError) {
       return;
+    }
 
     if (this.costType.isNewCostType) {
       if (!this.costType.isCreateSave) {
@@ -200,8 +201,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
               return;
             }
           }
-        );
-    
+          );
+
       }
     } else {
       if (this.costType.name !== this.costType.costType.name) {

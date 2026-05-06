@@ -1,14 +1,47 @@
 {
   "importItems": {
-    "title": "Import Items",
-    "description": "Import external items to the item library. Only one file is allowed.",
+    "csvImport": {
+      "title": "Import file",
+      "description": "Import external items to the item library.",
+      "downloadCsvTemplate": "Download CSV template"
+    },
+    "accubidClassicImport": {
+      "title": "Import file",
+      "description": "Import external items to the item library. Upload a .zip file",
+      "exportTool": "Accubid Classic file export tool"
+    },
+    "columnsMapping": {
+      "description": "Map your file headers to the corresponding fields in Estimation MEP to ensure your data imports accurately.",
+      "mappingInstruction": "< map to your column >",
+      "doNotImportOption": "<Don't import this column>",
+      "catalogueNumber": "Catalogue number",
+      "itemDescription": "Item description",
+      "size": "Size",
+      "material": "Material",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "price": "Price ($)",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price ($)",
+      "priceUnit": "Price Unit",
+      "labor1": "Labor 1",
+      "labor2": "Labor 2",
+      "labor3": "Labor 3",
+      "NECA 1": "NECA 1",
+      "NECA 2": "NECA 2",
+      "NECA 3": "NECA 3",
+      "laborUnit": "Labor Unit",
+      "takeoffBase": "Takeoff Base",
+      "priceCode": "Price Code",
+      "fieldRequired": "{{field}} ist erforderlich."
+    },
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
-    "uploadAreaUploadMessage": " to upload",
-    "uploadAreaErrorMessage": "Only .zip files are supported",
+    "uploadAreaUploadMessage": " to upload .",
+    "uploadAreaErrorMessage": "Only {{fileType}} files are supported",
+    "continue": "Continue",
     "cancel": "Cancel",
     "import": "Import",
-    "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
       "messageUploading": "Step 1 of 3, Uploading the file",

@@ -39,12 +39,12 @@ export class UnitRepository {
   }
 
   public getBaseLengthUnit(): string {
-    //TODO: figure out the base unit, should be feet or meters 
+    //TODO: figure out the base unit, should be feet or meters
     return "ft";
   }
 
-  public getBaseAreaUnit(): string  {
-    //TODO: figure out the base unit, should be square feet or square meters 
+  public getBaseAreaUnit(): string {
+    //TODO: figure out the base unit, should be square feet or square meters
     return "sqft"
   }
 
@@ -92,8 +92,10 @@ export class UnitRepository {
     }
   }
 
-  getRepositoryByKey(): RepositoryByKey<UnitWithCode> { return this._repositoryByKey; } 
-  
+  getRepositoryByKey(): RepositoryByKey<UnitWithCode> {
+    return this._repositoryByKey;
+  }
+
   get repositoryCount(): number {
     return this._repositoryByKey ? this._repositoryByKey.length : 0;
   }
@@ -104,7 +106,7 @@ export class UnitRepository {
     this._repositoryByKey = undefined;
     return existed;
   }
-  
+
   public getUnits(): Observable<UnitWithCode[]> {
     if (this._repositoryByKey) {
       return of(this._repositoryByKey.getAll());
@@ -131,11 +133,13 @@ export class UnitRepository {
       }
     }
 
-    if (!this._unitService) 
-        return of(undefined);
+    if (!this._unitService) {
+      return of(undefined);
+    }
 
-    if (this._getFormulaSubject) 
-        return this._getFormulaSubject.asObservable();
+    if (this._getFormulaSubject) {
+      return this._getFormulaSubject.asObservable();
+    }
 
     this._getFormulaSubject = new Subject<UnitWithCode>();
 
@@ -150,7 +154,7 @@ export class UnitRepository {
 
   public static createUnitRepositoryByKey(unitDtos: UnitDto[], unitTypes?: UnitTypeDto[], unitTypeDisplayNameNumber = "Number"): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
-    
+
     unitDtos.forEach(unitDto => {
       UnitRepository.addUnitDto(repositoryByKey, unitDto, unitTypes);
     });
@@ -158,7 +162,7 @@ export class UnitRepository {
     const unitWithCodeBlank = UnitRepository.createBlankCodeUnit(unitTypeDisplayNameNumber);
     repositoryByKey.addByKey(unitWithCodeBlank, "");
 
-    return repositoryByKey;    
+    return repositoryByKey;
   }
 
   public doUnitConversion(value: number, fromUnit: string, toUnit: string): number {

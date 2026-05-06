@@ -40,7 +40,7 @@
               background: $col_neutral_gray_light;
               color: $col_neutral_gray_10;
               font-size: $font-size-14;
-              font-weight: 700;
+              font-weight: $font-weight-semi-bold;
               margin-top: 0;
               height: 100%;
             }
@@ -90,6 +90,18 @@
                   }
                 }
               }
+
+              &.dx-row-focused {
+                td {
+                  background-color: $col_blue_pale;
+                  border-bottom: 1px solid $dev_extreme_gray;
+                  border-top: none;
+
+                  .dx-template-wrapper {
+                    background-color: $col_blue_pale;
+                  }
+                }
+              }
             }
 
             &.dx-freespace-row {
@@ -100,6 +112,10 @@
               }
             }
           }
+        }
+
+        .dx-datagrid-focus-overlay {
+          border: none;
         }
       }
     }

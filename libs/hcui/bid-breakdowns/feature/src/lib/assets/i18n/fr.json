@@ -73,6 +73,9 @@
     },
     "noSystem": "< Aucun système >"
   },
+  "views": {
+    "allActiveProperties": "Toutes les propriétés actives"
+  },
   "export": {
     "downloadTooltip": "Télécharger la répartition des offres",
     "failed": "Échec du téléchargement de la répartition des offres",

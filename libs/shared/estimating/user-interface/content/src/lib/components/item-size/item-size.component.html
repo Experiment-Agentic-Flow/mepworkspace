@@ -40,12 +40,12 @@
           @if (true) {
             <div class="row pl-3 mb-3 form-group">
               <div class="size-container">
-                <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
+                <label class="theme-input-label" for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
                 <div class="search-container">
                   <input
                     id="txtSizeOne"
                     data-test-input-sizes="sizeOne"
-                    class="form-control size-box"
+                    class="theme-input form-control size-box"
                     [ngClass]="{ invalid: validationResult?.sizeFormatError }"
                     name="sizeOne"
                     formControlName="sizeOne"
@@ -65,12 +65,12 @@
                 <span>X</span>
               </div>
               <div class="size-container">
-                <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
+                <label class="theme-input-label" for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
                 <div class="search-container">
                   <input
                     id="txtSizeTwo"
                     data-test-input-sizes="sizeTwo"
-                    class="form-control size-box"
+                    class="theme-input form-control size-box"
                     [ngClass]="{ invalid: validationResult?.sizeFormatError }"
                     name="sizeTwo"
                     formControlName="sizeTwo"
@@ -90,12 +90,12 @@
                 <span>X</span>
               </div>
               <div class="size-container">
-                <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
+                <label class="theme-input-label" for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
                 <div class="search-container">
                   <input
                     id="txtSizeThree"
                     data-test-input-sizes="sizeThree"
-                    class="form-control size-box"
+                    class="theme-input form-control size-box"
                     [ngClass]="{ invalid: validationResult?.sizeFormatError }"
                     name="sizeThree"
                     formControlName="sizeThree"

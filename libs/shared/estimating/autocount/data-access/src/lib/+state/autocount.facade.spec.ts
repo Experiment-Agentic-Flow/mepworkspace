@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AISymbolsPatch,
   AutocountAICategory,
   Count,
   CreateAISymbolsRequest,
@@ -362,24 +363,6 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings', () => {
-    it('should dispatch run AI for selected drawings action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-      autocountFacade.runAIForSelectedDrawings(
-        'estimateId',
-        ['drawingUrl1', 'drawingUrl2'],
-        ['category1', 'category2']
-      );
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
-          categories: ['category1', 'category2'],
-        })
-      );
-    });
-  });
-
   describe('runAIForSelectedDrawingsV2', () => {
     it('should dispatch run AI for selected drawings v2 action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
@@ -547,6 +530,28 @@ describe('AutocountFacade', () => {
       const symbolIds = ['symbolId1', 'symbolId2'];
       autocountFacade.deleteAISymbols(symbolIds);
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deleteAISymbols({ symbolIds }));
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should dispatch patchAISymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['symbolId1', 'symbolId2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      autocountFacade.patchAISymbols(aiSymbolsPatch);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
+    });
+  });
+
+  describe('loadAISymbolCategories', () => {
+    it('should dispatch loadAISymbolCategories action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.loadAISymbolCategories();
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadAISymbolCategories());
     });
   });
 });

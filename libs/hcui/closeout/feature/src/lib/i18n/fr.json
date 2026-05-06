@@ -68,7 +68,6 @@
       "subContractors": "Sous-traitants"
     },
     "filters": {
-      "all": "Tout",
       "allocated": "Alloué",
       "partlyAllocated": "Partiellement alloué",
       "notAllocated": "Non alloué"

@@ -15,7 +15,9 @@
     <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
 
     <div class="panel-bottom-spacing"></div>
-    <mep-takeoff-pricing-and-labor [currency]="currency$ | async"></mep-takeoff-pricing-and-labor>
+    <div class="price-labor-wrapper">
+      <mep-takeoff-pricing-and-labor [currency]="currency$ | async"></mep-takeoff-pricing-and-labor>
+    </div>
     <div class="panel-bottom-spacing"></div>
   </div>
 </mep-takeoff-panel>

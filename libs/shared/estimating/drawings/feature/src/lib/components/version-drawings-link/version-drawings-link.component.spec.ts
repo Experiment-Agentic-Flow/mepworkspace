@@ -146,6 +146,38 @@ describe('VersionDrawingsLinkComponent', () => {
         { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1, showLinkButton: false },
       ]);
     });
+
+    it('should call autoLinkDrawings after setting availableNewDrawings', () => {
+      createComponent();
+      jest.spyOn(component, 'autoLinkDrawings');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      component.selectedDrawings = [<any>{ id: '1' }];
+      drawingsFacade.currentActiveDrawings$ = of(<any>[
+        { id: '2', isDigitalDrawing: true, hasAnnotations: false },
+      ]);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.autoLinkDrawings).toHaveBeenCalled();
+    });
+
+    it('should auto-link matching drawings when currentActiveDrawings$ emits', () => {
+      createComponent();
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01', isDigitalDrawing: true, hasAnnotations: false };
+      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', isDigitalDrawing: true, hasAnnotations: false };
+      component.selectedDrawings = [currentDrawing];
+      drawingsFacade.currentActiveDrawings$ = of(<any>[newDrawing]);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.selectedLinkedDrawings.length).toBe(1);
+      expect(component.selectedLinkedDrawings[0].currentDrawing).toEqual(currentDrawing);
+      expect(component.selectedLinkedDrawings[0].newDrawing).toMatchObject({ id: '2' });
+      expect(component.selectedLinkedDrawings[0].isAutoLinked).toBe(true);
+    });
   });
 
   describe('cancelClicked', () => {
@@ -330,12 +362,38 @@ describe('VersionDrawingsLinkComponent', () => {
           newDrawing: <any>{ id: '5678', name: '5678', showLinkButton: false },
           drawingNamesTooltip: selectedCurrentDrawing.name + '  ' + arrowRight + '  ' + newDrawingSelected.name,
           showUnlinkButton: false,
+          isAutoLinked: false,
         },
       ]);
       expect(component.availableCurrentDrawings).toEqual([]);
       expect(component.availableNewDrawings).toEqual([]);
       expect(component.selectedCurrentDrawing).toBeNull();
       expect(component.drawingsSelectedQuantity).toEqual('1');
+    });
+
+    it('should set isAutoLinked to true on the linked item when called with isAutoLinked true', () => {
+      createComponent();
+      const arrowRight = '\u2B9E';
+      const selectedCurrentDrawing = <any>{ id: '1234', name: '1234' };
+      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
+      component.allCurrentDrawings = [selectedCurrentDrawing];
+      component.availableCurrentDrawings = [...component.allCurrentDrawings];
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = selectedCurrentDrawing;
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = '0';
+
+      component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected, true);
+
+      expect(component.selectedLinkedDrawings).toEqual([
+        {
+          currentDrawing: <any>{ id: '1234', name: '1234' },
+          newDrawing: <any>{ id: '5678', name: '5678', showLinkButton: false },
+          drawingNamesTooltip: selectedCurrentDrawing.name + '  ' + arrowRight + '  ' + newDrawingSelected.name,
+          showUnlinkButton: false,
+          isAutoLinked: true,
+        },
+      ]);
     });
 
     it('should getDrawingByIndex', () => {
@@ -393,6 +451,130 @@ describe('VersionDrawingsLinkComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('autoLinkDrawings', () => {
+    function setup() {
+      createComponent();
+      jest.spyOn(component, 'addLinkedDrawingItem');
+    }
+
+    it('should auto-link a current drawing to a new drawing with the same number text and a more recent createdDate', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledWith(currentDrawing, newDrawing, true);
+    });
+
+    it('should not auto-link when the new drawing createdDate is older than the current drawing', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-06-01' };
+      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-01-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+
+    it('should not auto-link when the number text does not match', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '2', numberText: 'E2.2', name: 'Roof Plan', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+
+    it('should not auto-link when the current drawing has a blank number text', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: '', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '2', numberText: '', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+
+    it('should not auto-link when the new drawing has a blank number text', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '2', numberText: '', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+
+    it('should auto-link the most recent new drawing when multiple candidates share the same number text', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const olderNewDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-03-01', showLinkButton: false };
+      const newerNewDrawing = <any>{ id: '3', numberText: 'E1.1', name: 'Floor Plan v3', createdDate: '2024-09-01', showLinkButton: false };
+      const middleNewDrawing = <any>{ id: '4', numberText: 'E1.1', name: 'Floor Plan v4', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [olderNewDrawing, newerNewDrawing, middleNewDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledTimes(1);
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledWith(currentDrawing, newerNewDrawing, true);
+    });
+
+    it('should not auto-link when the new drawing createdDate equals the current drawing createdDate', () => {
+      setup();
+      const currentDrawing = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-01-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing];
+      component.availableCurrentDrawings = [currentDrawing];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+
+    it('should not link the same new drawing to multiple current drawings sharing the same number text', () => {
+      setup();
+      const currentDrawing1 = <any>{ id: '1', numberText: 'E1.1', name: 'Floor Plan A', createdDate: '2024-01-01' };
+      const currentDrawing2 = <any>{ id: '2', numberText: 'E1.1', name: 'Floor Plan B', createdDate: '2024-01-01' };
+      const newDrawing = <any>{ id: '3', numberText: 'E1.1', name: 'Floor Plan v2', createdDate: '2024-06-01', showLinkButton: false };
+      component.allCurrentDrawings = [currentDrawing1, currentDrawing2];
+      component.availableCurrentDrawings = [currentDrawing1, currentDrawing2];
+      component.availableNewDrawings = [newDrawing];
+      component.selectedLinkedDrawings = [];
+
+      component.autoLinkDrawings();
+
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledTimes(1);
+      expect(component.addLinkedDrawingItem).toHaveBeenCalledWith(currentDrawing1, newDrawing, true);
     });
   });
 });

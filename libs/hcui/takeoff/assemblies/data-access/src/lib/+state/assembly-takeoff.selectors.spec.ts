@@ -6,7 +6,7 @@ import {
 } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffSelectors from './assembly-takeoff.selectors';
 import { cloneDeep } from 'lodash';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assembly Takeoff Selectors', () => {
   let storeState: AssemblyTakeoffPartialState;
@@ -323,6 +323,62 @@ describe('Assembly Takeoff Selectors', () => {
       const result = AssemblyTakeoffSelectors.getSpecializedAssemblyDescription(storeState);
 
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('specialized stage item selectors', () => {
+    it('should return specialized items', () => {
+      const items = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+      featureState.specializedItems = items;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedItems(storeState);
+
+      expect(result).toEqual(items);
+    });
+
+    it('should return only accessories items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedAccessoriesItems(storeState);
+
+      expect(result).toEqual([{ id: 'acc-1', category: AssemblyCategory.SpecializedAccessories }]);
+    });
+
+    it('should return only wiring items', () => {
+      featureState.specializedItems = [
+        { id: 'acc-1', category: AssemblyCategory.SpecializedAccessories },
+        { id: 'wire-1', category: AssemblyCategory.SpecializedWiring },
+      ] as any;
+
+      const result = AssemblyTakeoffSelectors.getSpecializedWiringItems(storeState);
+
+      expect(result).toEqual([{ id: 'wire-1', category: AssemblyCategory.SpecializedWiring }]);
+    });
+  });
+
+  describe('getAssemblyKey', () => {
+    it('should return the assembly key', () => {
+      featureState.key = 'My assembly key';
+
+      const result = AssemblyTakeoffSelectors.getAssemblyKey(storeState);
+
+      expect(result).toEqual('My assembly key');
+    });
+  });
+
+  describe('getAssemblyCategory', () => {
+    it('should return the assembly category', () => {
+      featureState.assemblyCategory = AssemblyCategory.SpecializedBase;
+
+      const result = AssemblyTakeoffSelectors.getAssemblyCategory(storeState);
+
+      expect(result).toEqual(AssemblyCategory.SpecializedBase);
     });
   });
 });

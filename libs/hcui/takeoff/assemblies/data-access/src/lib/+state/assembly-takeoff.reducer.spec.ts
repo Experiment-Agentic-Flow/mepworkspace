@@ -47,6 +47,53 @@ describe('AssemblyTakeoffReducer ', () => {
 
         expect(result.contentCatalog).toEqual(contentCatalog);
       });
+
+      it('should reset specialized items when content is selected', () => {
+        const populatedState = {
+          ...state,
+          specializedItems: [{ id: 'stale-item' } as any],
+        };
+
+        const result = assemblyTakeoffReducer(
+          populatedState,
+          testCaseAction({
+            catalog: 'catalog',
+            itemId: '',
+            assemblyName: '',
+            assemblyCategory: AssemblyCategory.Assembly,
+          })
+        );
+
+        expect(result.specializedItems).toEqual([]);
+      });
+    });
+  });
+
+  describe('specializedStageItems', () => {
+    it('should set specialized items when specializedStageItemsLoaded is dispatched', () => {
+      const items = [
+        {
+          id: 'acc-1',
+          contentType: 'item',
+          description: 'Accessory 1',
+          category: AssemblyCategory.SpecializedAccessories,
+        },
+      ] as any;
+
+      const result = assemblyTakeoffReducer(state, AssemblyAction.specializedStageItemsLoaded({ items }));
+
+      expect(result.specializedItems).toEqual(items);
+    });
+
+    it('should clear specialized items when specializedStageItemsLoadFailure is dispatched', () => {
+      const populatedState = {
+        ...state,
+        specializedItems: [{ id: 'existing-item' } as any],
+      };
+
+      const result = assemblyTakeoffReducer(populatedState, AssemblyAction.specializedStageItemsLoadFailure());
+
+      expect(result.specializedItems).toEqual([]);
     });
   });
 
@@ -112,6 +159,36 @@ describe('AssemblyTakeoffReducer ', () => {
         );
         expect(result.assemblyCategory).toEqual(assemblyCategory);
       });
+    });
+
+    it('should set specializedAssemblyDescription when assembly category is Specialized', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+            assemblyCategory: AssemblyCategory.SpecializedBase,
+            description: 'Specialized description',
+          } as Assembly,
+        })
+      );
+      expect(result.specializedAssemblyDescription).toBe('Specialized description');
+    });
+
+    it('should set specializedAssemblyDescription to undefined when assembly category is not Specialized', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyAction.assemblyLoaded({
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
+            items: <any>[],
+            assemblyCategory: AssemblyCategory.Assembly,
+            description: 'Some description',
+          } as Assembly,
+        })
+      );
+      expect(result.specializedAssemblyDescription).toBeUndefined();
     });
 
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {
@@ -1721,7 +1798,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             frequency: 1,
             catalog: '',
             catalogNumber: '',
@@ -1734,7 +1811,7 @@ describe('AssemblyTakeoffReducer ', () => {
             calculationBase: CalculationBaseType.Count,
             quantity: 1,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1778,7 +1855,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             catalog: '',
             catalogNumber: '',
             laborHours: 0,
@@ -1789,7 +1866,7 @@ describe('AssemblyTakeoffReducer ', () => {
             measureType: ItemMeasureType.Length,
             quantity: 8,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -1873,7 +1950,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -1885,7 +1962,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -1946,7 +2023,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -1958,7 +2035,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -2016,7 +2093,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const result = assemblyTakeoffReducer(
           testState,
           AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-            item: <any>{
+            item: <any>[{
               frequency: 1,
               catalog: '',
               catalogNumber: '',
@@ -2028,7 +2105,7 @@ describe('AssemblyTakeoffReducer ', () => {
               calculationBase: test.calculationBase,
               quantity: 1,
               itemId: '161718',
-            },
+            }],
           })
         );
         expect(result.assemblyItems).toEqual([
@@ -2071,7 +2148,7 @@ describe('AssemblyTakeoffReducer ', () => {
       const result = assemblyTakeoffReducer(
         testState,
         AssemblyItemsAction.addedAssemblyItemDetailsLoaded({
-          item: <any>{
+          item: <any>[{
             frequency: 1,
             catalog: '',
             catalogNumber: '',
@@ -2083,7 +2160,7 @@ describe('AssemblyTakeoffReducer ', () => {
             calculationBase: CalculationBaseType.Count,
             quantity: null,
             itemId: '161718',
-          },
+          }],
         })
       );
       expect(result.assemblyItems).toEqual([
@@ -2104,6 +2181,239 @@ describe('AssemblyTakeoffReducer ', () => {
         <any>{ calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
         <any>{ calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
       ]);
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+    });
+
+    it('should add multiple assembly items from array and track all in newComponents', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 10,
+        assemblyCount: 5,
+        assemblyItems: [
+          <any>{ calculationBase: CalculationBaseType.Length, quantity: 1, itemId: '1234' },
+        ],
+        assemblyType: AssemblyType.Length,
+        isExistingAssembly: false,
+        assemblyChanges: {
+          headerUpdates: {},
+          newComponents: {},
+          componentUpdates: {},
+          deletedComponentIds: [],
+        },
+      };
+
+      const newItems = [
+        <any>{
+          assemblyItemId: 'item-1',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: 1,
+          unitPrice: 0,
+          priceQuantity: 1,
+          totalQuantity: 0,
+          measureType: ItemMeasureType.Count,
+          calculationBase: CalculationBaseType.Count,
+          quantity: 2,
+          itemId: '161718',
+          frequency: 1,
+        },
+        <any>{
+          assemblyItemId: 'item-2',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: 2,
+          unitPrice: 0,
+          priceQuantity: 1,
+          totalQuantity: 0,
+          measureType: ItemMeasureType.Count,
+          calculationBase: CalculationBaseType.Count,
+          quantity: 3,
+          itemId: '161719',
+          frequency: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems }));
+
+      expect(result.assemblyItems).toHaveLength(3);
+      expect(result.assemblyItems[0].assemblyItemId).toBe('item-2');
+      expect(result.assemblyItems[0].totalQuantity).toBe(15);
+      expect(result.assemblyItems[1].assemblyItemId).toBe('item-1');
+      expect(result.assemblyItems[1].totalQuantity).toBe(10);
+      expect(result.assemblyItems[2].itemId).toBe('1234');
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+      expect(result.assemblyChanges.newComponents['item-1']).toBeDefined();
+      expect(result.assemblyChanges.newComponents['item-2']).toBeDefined();
+    });
+
+    it('should add multiple assembly items with mixed calculation bases and update assemblyType accordingly', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 8,
+        assemblyCount: 4,
+        assemblyItems: [],
+        assemblyType: undefined,
+        isExistingAssembly: false,
+      };
+
+      const newItems = [
+        <any>{
+          assemblyItemId: 'mixed-item-1',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: 1,
+          unitPrice: 0,
+          priceQuantity: 1,
+          totalQuantity: 0,
+          measureType: ItemMeasureType.Length,
+          calculationBase: CalculationBaseType.Length,
+          quantity: 2,
+          itemId: '200001',
+          frequency: 1,
+        },
+        <any>{
+          assemblyItemId: 'mixed-item-2',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: 1,
+          unitPrice: 0,
+          priceQuantity: 1,
+          totalQuantity: 0,
+          measureType: ItemMeasureType.Count,
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          itemId: '200002',
+          frequency: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems }));
+
+      expect(result.assemblyItems).toHaveLength(2);
+      expect(result.assemblyItems[0].assemblyItemId).toBe('mixed-item-2');
+      expect(result.assemblyItems[0].totalQuantity).toBe(4);
+      expect(result.assemblyItems[1].assemblyItemId).toBe('mixed-item-1');
+      expect(result.assemblyItems[1].totalQuantity).toBe(16);
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.isAllAbsoluteAssembly).toEqual(false);
+    });
+
+    it('should add multiple items and set default values for null/undefined priceQuantity and laborQuantity across all items', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 5,
+        assemblyCount: 2,
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        isExistingAssembly: false,
+      };
+
+      const newItems = [
+        <any>{
+          assemblyItemId: 'defaults-item-1',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: null,
+          unitPrice: 0,
+          priceQuantity: null,
+          totalQuantity: 0,
+          calculationBase: CalculationBaseType.Count,
+          quantity: null,
+          itemId: '300001',
+          frequency: 1,
+        },
+        <any>{
+          assemblyItemId: 'defaults-item-2',
+          catalog: '',
+          catalogNumber: '',
+          laborHours: 0,
+          laborQuantity: undefined,
+          unitPrice: 0,
+          priceQuantity: undefined,
+          totalQuantity: 0,
+          calculationBase: CalculationBaseType.Count,
+          quantity: undefined,
+          itemId: '300002',
+          frequency: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems }));
+
+      expect(result.assemblyItems).toHaveLength(2);
+      expect(result.assemblyItems[0]).toEqual(
+        expect.objectContaining({
+          assemblyItemId: 'defaults-item-2',
+          quantity: 1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+          totalQuantity: 2,
+          frequency: 1,
+        })
+      );
+      expect(result.assemblyItems[1]).toEqual(
+        expect.objectContaining({
+          assemblyItemId: 'defaults-item-1',
+          quantity: 1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+          totalQuantity: 2,
+          frequency: 1,
+        })
+      );
+    });
+
+    it('should preserve existing assemblyItems and prepend new items from array in correct order', () => {
+      const existingItems = [
+        <any>{ assemblyItemId: 'existing-1', calculationBase: CalculationBaseType.Count, quantity: 1, itemId: 'old-1' },
+        <any>{ assemblyItemId: 'existing-2', calculationBase: CalculationBaseType.Length, quantity: 2, itemId: 'old-2' },
+      ];
+
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 10,
+        assemblyCount: 5,
+        assemblyItems: existingItems,
+        assemblyType: AssemblyType.LengthAndCount,
+        isExistingAssembly: false,
+      };
+
+      const newItems = [
+        <any>{
+          assemblyItemId: 'new-1',
+          catalog: '',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          itemId: 'new-item-1',
+          frequency: 1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+        },
+        <any>{
+          assemblyItemId: 'new-2',
+          catalog: '',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          itemId: 'new-item-2',
+          frequency: 1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems }));
+
+      expect(result.assemblyItems).toHaveLength(4);
+      expect(result.assemblyItems[0].assemblyItemId).toBe('new-2');
+      expect(result.assemblyItems[1].assemblyItemId).toBe('new-1');
+      expect(result.assemblyItems[2].assemblyItemId).toBe('existing-1');
+      expect(result.assemblyItems[3].assemblyItemId).toBe('existing-2');
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
   });
@@ -2354,7 +2664,7 @@ describe('AssemblyTakeoffReducer ', () => {
           totalQuantity: 0,
         } as any;
 
-        const action = AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItem });
+        const action = AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: [newItem] });
         const result = assemblyTakeoffReducer(state, action);
 
         expect(result.assemblyChanges.newComponents['loaded-item-1']).toBeDefined();

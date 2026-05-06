@@ -4,10 +4,11 @@ import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common'
 export class TakeoffVariable {
   static valueBelowMinWarnCode = "valueBelowMinWarn";
   static valueAboveMaxWarnCode = "valueAboveMaxWarn";
+  static valueNotANumberCode = "valueNotANumber";
   static autoLinkIcon = "link_add";
   static linkedIcon = "link";
   static linkBrokenIcon = "link_off";
-  
+
   variable: Variable;
   textInputLogic: TextInputLogic;
   isLinkable: boolean = false;
@@ -47,7 +48,9 @@ export class TakeoffVariable {
   validateValue() {
     this.textInputLogic.clearError();
 
-    if (
+    if (isNaN(this.textInputLogic.floatingPointValue)) {
+      this.textInputLogic.errorCode = TakeoffVariable.valueNotANumberCode;
+    } else if (
       Variable.hasMinimum(this.variable) &&
       this.textInputLogic.floatingPointValue < this.variable.minimum
     ) {

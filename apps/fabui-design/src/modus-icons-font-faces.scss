@@ -1,0 +1,32 @@
+// Modus icon fonts copied to /assets/modus-icons/{outlined,solid} via project.json assets.
+// Avoids CDN latency + avoids bundling two different files named modus-icons.woff2 into one output path.
+
+@font-face {
+  font-family: 'modus-icons';
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src:
+    url('/assets/modus-icons/outlined/modus-icons.woff2') format('woff2'),
+    url('/assets/modus-icons/outlined/modus-icons.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'modus-icons-outlined';
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src:
+    url('/assets/modus-icons/outlined/modus-icons.woff2') format('woff2'),
+    url('/assets/modus-icons/outlined/modus-icons.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'modus-icons-solid';
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+  src:
+    url('/assets/modus-icons/solid/modus-icons.woff2') format('woff2'),
+    url('/assets/modus-icons/solid/modus-icons.woff') format('woff');
+}

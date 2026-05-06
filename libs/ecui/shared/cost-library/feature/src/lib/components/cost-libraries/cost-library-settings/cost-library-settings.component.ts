@@ -116,7 +116,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     private readonly service: CostLibraryService,
     private costCenterService: CostCenterService,
     private translation: TranslocoService,
-    private titleBarService: TitleBarService,      
+    private titleBarService: TitleBarService,
     private readonly _snackbarService: SnackbarService,
     private router: Router,
   ) {
@@ -169,7 +169,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     // this.focusHelper.requestFocusOnId('name-');
     setTimeout(() => {
       if (this.libraryName != undefined && this.libraryName.input && this.libraryName.input.nativeElement) {
-        if(this.libraryName.input.nativeElement.setSelectionRange) {
+        if (this.libraryName.input.nativeElement.setSelectionRange) {
           const len = this.libraryName.input.nativeElement.value.length;
           this.libraryName.input.nativeElement.setSelectionRange(len, len);
           this.libraryName.input.nativeElement.focus();
@@ -222,7 +222,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
   }
 
   changeName() {
-    if (!this.name.hasError  && (this.name.hasChanges || this.name.value !== this.nameBackUp)) {
+    if (!this.name.hasError && (this.name.hasChanges || this.name.value !== this.nameBackUp)) {
       const patch = new JsonPatch();
       patch.replace('/name', this.name.value.trim());
 
@@ -233,8 +233,9 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           self.libraryUpdated.emit({ library: data, fieldName: 'name' });
           this.nameBackUp = data.name;
 
-          if (this.titleBarService.titleBarMode === TitleBarMode.CostLibrary)
-            this.titleBarService.updateTitleBarItemName(data.id, data.name);    
+          if (this.titleBarService.titleBarMode === TitleBarMode.CostLibrary) {
+            this.titleBarService.updateTitleBarItemName(data.id, data.name);
+          }
         },
         (error) => {
           if (error.status === 409) {
@@ -267,7 +268,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOnline'),
             SnackbarEntryMessageType.Success,
-            SnackbarEntryActionType.None,            
+            SnackbarEntryActionType.None,
             undefined
           );
         }
@@ -275,7 +276,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOffline'),
             SnackbarEntryMessageType.Success,
-            SnackbarEntryActionType.None,            
+            SnackbarEntryActionType.None,
             undefined
           );
         }
@@ -286,7 +287,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
           this.showSnackbar(
             this.translation.translate('errorMessageForServiceFailures.updatingOnline'),
             SnackbarEntryMessageType.Error,
-            SnackbarEntryActionType.None,            
+            SnackbarEntryActionType.None,
             undefined
           );
         }

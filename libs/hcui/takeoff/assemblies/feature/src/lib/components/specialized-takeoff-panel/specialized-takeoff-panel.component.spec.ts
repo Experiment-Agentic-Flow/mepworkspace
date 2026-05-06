@@ -9,53 +9,54 @@ import {
   MEPFormTemplateDirective,
   TakeoffPanelComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoModule, TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
-import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { MockComponent, MockModule, MockPipe, ngMocks } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
-import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
-import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
-import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
+import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
+import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
+import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/stage-items.component';
 import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
 
-  const assemblyFacadeMock = {
+  const assemblyFacadeMock = MockService(AssemblyFacade, {
     takeoffCommitted: jest.fn(),
     assemblyItemsAddedToPreview: jest.fn(),
-    specializedAssemblyDescription: null,
     specializedAssemblyDescriptionChanged: jest.fn(),
-  };
-  const estimatesApiMock = {
-    currency: null,
-  };
-  const coreTakeoffFacadeMock = {
-    activeTakeoff$: null,
-  };
-  const navigationApiMock = {
-    sidebarWidth: null,
-  };
+  });
+  const estimatesApiMock = MockService(EstimatesApi);
+  const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
+  const navigationApiMock = MockService(NavigationApi);
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    // Initialize signals and observables on mocks. Specifying minimal default values to satisfy the component's dependencies and creation.
+    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
     // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    assemblyFacadeMock.specializedAssemblyDescription = signal(null);
-    estimatesApiMock.currency = signal(null);
-    coreTakeoffFacadeMock.activeTakeoff$ = new BehaviorSubject<any>({});
+    assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
+    estimatesApiMock.currency = signal('');
+    coreTakeoffFacadeMock.activeTakeoff = signal({} as any);
     navigationApiMock.sidebarWidth = signal('');
 
     await TestBed.configureTestingModule({
-      imports: [SpecializedTakeoffPanelComponent],
+      imports: [
+        SpecializedTakeoffPanelComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [
         { provide: NavigationApi, useValue: navigationApiMock },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
@@ -69,13 +70,11 @@ describe('SpecializedTakeoffPanelComponent', () => {
             HcuiTakeoffCoreFeatureModule,
             AngularSplitModule,
             DxAccordionModule,
-            AssemblyItemSearchComponent,
-            AssemblyItemsGridComponent,
-            AssemblyTakeoffDetailComponent,
+            BaseAssemblyComponent,
+            StageItemsComponent,
             ItemDescriptionComponent,
             ItemPreviewGridComponent,
             WbsSelectComponent,
-            TranslocoModule,
           ],
         },
         add: {
@@ -83,13 +82,11 @@ describe('SpecializedTakeoffPanelComponent', () => {
             MockModule(HcuiTakeoffCoreFeatureModule),
             MockModule(AngularSplitModule),
             MockModule(DxAccordionModule),
-            MockComponent(AssemblyItemSearchComponent),
-            MockComponent(AssemblyItemsGridComponent),
-            MockComponent(AssemblyTakeoffDetailComponent),
+            MockComponent(BaseAssemblyComponent),
+            MockComponent(StageItemsComponent),
             MockComponent(ItemDescriptionComponent),
             MockComponent(ItemPreviewGridComponent),
             MockComponent(WbsSelectComponent),
-            MockPipe(TranslocoPipe, (value: string) => value),
           ],
         },
       })
@@ -116,7 +113,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       const corePanel = fixture.debugElement.query(By.directive(TakeoffPanelComponent))
         .componentInstance as TakeoffPanelComponent;
 
-      expect(corePanel.title).toBe('assembliesTakeoffFeature.takeoffPanel.takeoffSpecialized');
+      expect(corePanel.title).toBe('assembliesTakeoffFeature.specializedTakeoffPanel.panelTitle');
       expect(corePanel.showCloseBtn).toBe(false);
       expect(corePanel.confirmCancelEnabled).toBe(true);
       expect(corePanel.panelWidth).toBe('calc(100% - 300px)');
@@ -135,22 +132,15 @@ describe('SpecializedTakeoffPanelComponent', () => {
   });
 
   describe('Currency', () => {
-    it('should expose the estimate currency signal', () => {
-      estimatesApiMock.currency.set('USD');
-      createComponent();
-
-      expect(component.currency()).toBe('USD');
-    });
-
     it('should compute currency symbol from estimate currency code', () => {
-      estimatesApiMock.currency.set('USD');
+      estimatesApiMock.currency = signal('USD');
       createComponent();
 
       expect(component.currencySymbol()).toBe('$');
     });
 
     it('should NOT compute currency symbol from estimate currency code when it is null/undefined', () => {
-      estimatesApiMock.currency.set(null);
+      estimatesApiMock.currency = signal(null as any);
       createComponent();
 
       expect(component.currencySymbol()).toBe(undefined);
@@ -160,24 +150,26 @@ describe('SpecializedTakeoffPanelComponent', () => {
   describe('Base assembly', () => {
     describe('Accordian', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
+        coreTakeoffFacadeMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
 
-        coreTakeoffFacadeMock.activeTakeoff$.next({ id: 'takeoff-1', description: 'Assembly A' });
-        fixture.detectChanges();
-
-        expect(component.accordionItems[0].title).toBe('Assembly A');
+        expect(component.takeoffStages()[0].title).toBe('Assembly A');
       });
 
       it('should use transloco key for accessories accordion title', () => {
         createComponent();
 
-        expect(component.accordionItems[1].title).toBe('assembliesTakeoffFeature.takeoffPanel.accessoriesTitle');
+        expect(component.takeoffStages()[1].title).toBe(
+          'assembliesTakeoffFeature.specializedTakeoffPanel.accessoriesTitle'
+        );
       });
 
       it('should use transloco key for wbs accordion title', () => {
         createComponent();
 
-        expect(component.wbsAccordionItems[0].title).toBe('assembliesTakeoffFeature.takeoffPanel.workBreakdownTitle');
+        expect(component.wbsAccordionItems[0].title).toBe(
+          'assembliesTakeoffFeature.specializedTakeoffPanel.workBreakdownTitle'
+        );
       });
     });
 
@@ -188,7 +180,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
         fixture.detectChanges();
 
         const itemTemplate = ngMocks.findInstances(DxTemplateDirective).find((t) => t.dxTemplateOf === 'item');
-        ngMocks.render(itemTemplate, itemTemplate, component.accordionItems[0]);
+        ngMocks.render(itemTemplate, itemTemplate, component.takeoffStages()[0]);
         fixture.detectChanges();
       };
 
@@ -219,33 +211,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(button.nativeElement.disabled).toBe(false);
       });
 
-      it('should add items to preview and expand accessories accordion when clicked', () => {
+      it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
         createComponent();
 
         component.onAddBaseAssemblyClicked();
 
         expect(assemblyFacadeMock.assemblyItemsAddedToPreview).toHaveBeenCalledTimes(1);
-        expect(component.accordionSelectedItems).toEqual([component.accordionItems[1]]);
-      });
-    });
-
-    describe('Adding items to assembly', () => {
-      it('should show AssemblyItemSearch when AddAssemblyItem clicked', () => {
-        createComponent();
-        component.isAssemblyItemSearchVisible = false;
-
-        component.onAddAssemblyItemClicked();
-
-        expect(component.isAssemblyItemSearchVisible).toEqual(true);
-      });
-
-      it('should hide AssemblyItemSearch when search close event fires', () => {
-        createComponent();
-        component.isAssemblyItemSearchVisible = true;
-
-        component.onAssemblyItemSearchClosed();
-
-        expect(component.isAssemblyItemSearchVisible).toEqual(false);
+        expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
+        expect(component.selectedWbsAccordionIndex).toEqual(-1);
       });
     });
   });
@@ -256,10 +229,10 @@ describe('SpecializedTakeoffPanelComponent', () => {
         createComponent();
         const form = new FormGroup({});
 
-        const control = component.getSpecializedAssemblyDescriptionControl(form);
+        const control = component.getAssemblyDescriptionControl(form);
 
         expect(control).toBeTruthy();
-        expect(form.get(component.specializedAssemblyDescriptionControlName)).toBe(control);
+        expect(form.get(component.descriptionControlName)).toBe(control);
       });
 
       it('should NOT add the description control to the takeoff form when already added', () => {
@@ -267,42 +240,58 @@ describe('SpecializedTakeoffPanelComponent', () => {
         var addControlSpy = jest.spyOn(form, 'addControl');
         createComponent();
 
-        component.getSpecializedAssemblyDescriptionControl(form);
-        component.getSpecializedAssemblyDescriptionControl(form); // Simulating multiple calls to get control, should only be added once
+        component.getAssemblyDescriptionControl(form);
+        component.getAssemblyDescriptionControl(form); // Simulating multiple calls to get control, should only be added once
 
         expect(addControlSpy).toHaveBeenCalledTimes(1);
       });
 
-      it('should initiaze the control with stored description', () => {
-        assemblyFacadeMock.specializedAssemblyDescription.set('Stored description');
+      it('should initialize the control with stored description', () => {
+        assemblyFacadeMock.specializedAssemblyDescription = signal('Stored description');
         createComponent();
         const form = new FormGroup({});
 
-        const control = component.getSpecializedAssemblyDescriptionControl(form);
+        const control = component.getAssemblyDescriptionControl(form);
 
         expect(control.value).toBe('Stored description');
       });
 
-      it('should initialize the control with empty when no stored description', () => {
-        assemblyFacadeMock.specializedAssemblyDescription.set(undefined);
-        createComponent();
-        const form = new FormGroup({});
-
-        const control = component.getSpecializedAssemblyDescriptionControl(form);
-
-        expect(control.value).toBe('');
-      });
-
       it('should emit description changes', () => {
         const form = new FormGroup({});
-        assemblyFacadeMock.specializedAssemblyDescription.set('');
+        assemblyFacadeMock.specializedAssemblyDescription = signal('');
         createComponent();
 
-        const control = component.getSpecializedAssemblyDescriptionControl(form);
+        const control = component.getAssemblyDescriptionControl(form);
         control.setValue('Updated description');
 
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledTimes(1);
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledWith('Updated description');
+      });
+
+      it('should sync control value when store description changes after init', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+
+        const control = component.assemblyDescriptionControl;
+        expect(control.value).toBe('Initial');
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(control.value).toBe('Updated from store');
+      });
+
+      it('should not dispatch back to store when syncing from store', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+        jest.clearAllMocks();
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).not.toHaveBeenCalled();
       });
     });
   });

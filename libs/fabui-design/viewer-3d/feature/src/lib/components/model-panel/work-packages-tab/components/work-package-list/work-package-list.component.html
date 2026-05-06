@@ -19,7 +19,7 @@
     @if (filteredWorkPackages().length === 0) {
       @if (workPackages().length === 0) {
         <div class="empty-state">
-          <modus-wc-icon name="work" decorative size="lg"></modus-wc-icon>
+          <modus-wc-icon name="package" decorative size="lg"></modus-wc-icon>
           <p>No work packages created</p>
           <span class="hint">Create a work package to group assemblies and loose parts for delivery</span>
         </div>
@@ -36,15 +36,41 @@
           [workPackage]="wp"
           [isActive]="activeWorkPackageId() === wp.id"
           [isHighlighted]="highlightedWpId() === wp.id"
+          [isFocused]="expandedWpId() === wp.id"
           [assemblyCount]="getAssemblyCount(wp.id)"
-          [disabled]="disabled()"
+          [allAssemblies]="allAssemblies()"
+          [assemblySubFocusId]="assemblySubFocusId()"
+          [looseComponentsActive]="looseComponentsActive() && expandedWpId() === wp.id"
+          [looseActiveGroupId]="expandedWpId() === wp.id ? looseActiveGroupId() : null"
+          [showInlineAssemblyForm]="showInlineAssemblyForm() && assemblyFormExpandedWpId() === wp.id"
+          [assemblyFormSelectedCount]="assemblyFormSelectedCount()"
+          [assemblyFormSelectedElementIds]="assemblyFormSelectedElementIds()"
+          [assemblyFormLoosePartToWpMap]="assemblyFormLoosePartToWpMap()"
+          [assemblyFormWorkPackages]="assemblyFormWorkPackages()"
+          [assemblyFormLoading]="assemblyFormLoading()"
+          [assemblyFormEditingAssembly]="assemblyFormEditingAssembly()"
+          [disabled]="
+            disabled() || (assemblyFormLocksSiblingRows() && expandedWpId() !== wp.id)
+          "
+          [allowFabricationCreate]="allowFabricationCreate()"
           (itemClicked)="workPackageClicked.emit($event)"
+          (focusInViewerRequested)="focusInViewerRequested.emit($event)"
           (openInFocusRequested)="openInFocusRequested.emit($event)"
           (editRequested)="editRequested.emit($event)"
           (deleteRequested)="deleteRequested.emit($event)"
           (assemblySelected)="assemblySelected.emit($event)"
+          (assemblyOpenInFocusRequested)="assemblyOpenInFocusRequested.emit($event)"
           (assemblyEditRequested)="assemblyEditRequested.emit($event)"
           (assemblyDeleteRequested)="assemblyDeleteRequested.emit($event)"
+          (createAssemblyRequested)="createAssemblyInWpRequested.emit($event)"
+          (looseComponentsClicked)="looseComponentsClicked.emit($event)"
+          (createAssemblyFromLooseRequested)="createAssemblyFromLooseRequested.emit($event)"
+          (assemblyFormSubmitted)="assemblyFormSubmitted.emit($event)"
+          (assemblyFormCancelRequested)="assemblyFormCancelRequested.emit()"
+          (startCreateGroupRequested)="startCreateGroupRequested.emit($event)"
+          (groupRenameRequested)="groupRenameRequested.emit($event)"
+          (groupDeleteRequested)="groupDeleteRequested.emit($event)"
+          (groupLooseComponentsClicked)="groupLooseComponentsClicked.emit($event)"
         >
         </fabui-work-package-list-item>
       }

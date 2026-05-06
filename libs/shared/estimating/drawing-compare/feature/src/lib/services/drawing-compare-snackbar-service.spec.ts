@@ -40,7 +40,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignStepOne(true);
 
       expect(service.manualAlignStepOneConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.firstManualAlignToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.firstManualAlignToastMsg');
     });
 
     it(`should set the manual align step one config to null if argument is false`, () => {
@@ -71,7 +71,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignStepTwo(true);
 
       expect(service.manualAlignStepTwoConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.secondManualAlignToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.secondManualAlignToastMsg');
     });
 
     it(`should set the manual align step two config to null if argument is false`, () => {
@@ -102,7 +102,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleAutoAlignSuccess(true);
 
       expect(service.autoAlignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.autoAlignSuccessToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.autoAlignSuccessToastMsg');
     });
 
     it(`should set the auto alignment success config to null if argument is false`, () => {
@@ -133,7 +133,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleManualAlignSuccess(true);
 
       expect(service.manualAlignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.manualAlignSuccessToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.manualAlignSuccessToastMsg');
     });
 
     it(`should set the manual alignment success config to null if argument is false`, () => {
@@ -164,7 +164,7 @@ describe('DrawingCompareSnackbarService', () => {
       service.toggleRealignSuccess(true);
 
       expect(service.realignSuccessConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.drawingCompare.realignSuccessToastMsg');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedDrawingCompareFeature.alignment.realignSuccessToastMsg');
     });
 
     it(`should set the realign alignment success config to null if argument is false`, () => {

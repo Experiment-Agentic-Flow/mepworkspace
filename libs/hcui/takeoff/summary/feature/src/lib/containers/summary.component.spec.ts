@@ -3,9 +3,8 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
   BomTransferService,
-  ManufacturerPriceUpdateFacade,
-  ManufacturerPriceUpdateService,
-  ManufacturerPriceUpdateStatus,
+  PricingUpdateFacade,
+  PricingUpdateStatus,
   ProcurementService,
   StateService,
   SummaryFacade,
@@ -17,7 +16,7 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { DxFileUploaderComponent, DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
+import { DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
@@ -49,10 +48,10 @@ describe('SummaryComponent', () => {
       loadSummaryNotifications() {},
     });
 
-    const manufacturerPriceUpdateFacadeStub = MockService(ManufacturerPriceUpdateFacade, {
+    const pricingUpdateFacadeStub = MockService(PricingUpdateFacade, {
       pricingUpdateStatus$: of({ progress: 0, progressText: '' }),
       signalRConnected: signal(true),
-      manufacturerPricingUpdate() {},
+      applyPricingUpdates() {},
     });
 
     const dialogServiceStub: MepDialogService = <any>{
@@ -84,7 +83,7 @@ describe('SummaryComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
-        { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
+        { provide: PricingUpdateFacade, useFactory: () => pricingUpdateFacadeStub },
         { provide: ESTIMATE_BOM_TRANSFER_BASE_URI, useFactory: () => bomTransferUri },
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
@@ -261,8 +260,8 @@ describe('SummaryComponent', () => {
     [true, false].forEach((signalRConnected) => {
       it(`should set isDisabled on ${!signalRConnected} when signalRConnected set on ${signalRConnected}`, () => {
         {
-          const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-          manufacturerPriceUpdateFacade.signalRConnected = signal(signalRConnected);
+          const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
+          pricingUpdateFacade.signalRConnected = signal(signalRConnected);
 
           const fixture = TestBed.createComponent(SummaryComponent);
           fixture.detectChanges();
@@ -329,10 +328,10 @@ describe('SummaryComponent', () => {
     });
 
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
       const applyManufacturerPriceUpdatesSpy = jest.spyOn(
-        manufacturerPriceUpdateFacade,
-        'applyManufacturerPriceUpdates'
+        pricingUpdateFacade,
+        'applyPricingUpdates'
       );
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -359,10 +358,10 @@ describe('SummaryComponent', () => {
     });
 
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = of({
+      const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
+      pricingUpdateFacade.pricingUpdateStatus$ = of({
         progress: 100,
-        progressText: ManufacturerPriceUpdateStatus.PricingUpdateCompleted,
+        progressText: PricingUpdateStatus.PricingUpdateCompleted,
       });
 
       const toastService = TestBed.inject(MepToastService);
@@ -374,15 +373,15 @@ describe('SummaryComponent', () => {
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
       expect(toastService.success).toHaveBeenCalledWith(
-        `summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`
+        `summaryFeature.${PricingUpdateStatus.PricingUpdateCompleted}`
       );
     });
 
     it('should close progress dialog when pricing updated failed and display an error toast message', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = of({
+      const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
+      pricingUpdateFacade.pricingUpdateStatus$ = of({
         progress: 70,
-        progressText: ManufacturerPriceUpdateStatus.PricingUpdateFailed,
+        progressText: PricingUpdateStatus.PricingUpdateFailed,
       });
 
       const toastService = TestBed.inject(MepToastService);
@@ -394,7 +393,7 @@ describe('SummaryComponent', () => {
 
       expect(fixture.componentInstance.progressDialogRef.close).toHaveBeenCalledTimes(1);
       expect(toastService.error).toHaveBeenCalledWith(
-        `summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`
+        `summaryFeature.${PricingUpdateStatus.PricingUpdateFailed}`
       );
     });
   });
@@ -509,33 +508,33 @@ describe('SummaryComponent', () => {
     });
   });
 
-  describe('Create Manufacturer Price Update Connection', () => {
+  describe('Create Pricing Update Connection', () => {
     it('should create manufacturer price update connection when page is loading', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      jest.spyOn(manufacturerPriceUpdateFacade, 'createManufacturerPriceUpdateConnection');
-      Guid.create = jest.fn().mockReturnValue('manufacturerPriceUpdateId');
+      const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
+      jest.spyOn(pricingUpdateFacade, 'createPricingUpdateConnection');
+      Guid.create = jest.fn().mockReturnValue('pricingUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
-      expect(manufacturerPriceUpdateFacade.createManufacturerPriceUpdateConnection).toHaveBeenCalledWith(
-        'manufacturerPriceUpdateId'
+      expect(pricingUpdateFacade.createPricingUpdateConnection).toHaveBeenCalledWith(
+        'pricingUpdateId'
       );
     });
   });
 
-  describe('Disconnect Manufacturer Price Update', () => {
+  describe('Disconnect Pricing Update', () => {
     it('should disconnect manufacturer price update when page is destroyed', () => {
-      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      jest.spyOn(manufacturerPriceUpdateFacade, 'disconnectManufacturerPriceUpdate');
-      Guid.create = jest.fn().mockReturnValue('manufacturerPriceUpdateId');
+      const pricingUpdateFacade = TestBed.inject(PricingUpdateFacade);
+      jest.spyOn(pricingUpdateFacade, 'disconnectPricingUpdate');
+      Guid.create = jest.fn().mockReturnValue('pricingUpdateId');
 
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
       fixture.destroy();
 
-      expect(manufacturerPriceUpdateFacade.disconnectManufacturerPriceUpdate).toHaveBeenCalledWith(
-        'manufacturerPriceUpdateId'
+      expect(pricingUpdateFacade.disconnectPricingUpdate).toHaveBeenCalledWith(
+        'pricingUpdateId'
       );
     });
   });

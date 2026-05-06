@@ -1,4 +1,7 @@
 import {
+  CreateExportResponse,
+  Export,
+  ExportParameters,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -25,6 +28,49 @@ export const loadFileGenerationFailure = createAction(
   props<{ error: string }>()
 );
 
+export const loadExports = createAction('[FileGeneration Page] Load Exports');
+export const loadExportsSuccess = createAction(
+  '[FileGeneration Page] Load Exports Success',
+  props<{ exports: Export[] }>()
+);
+export const loadExportsFailure = createAction(
+  '[FileGeneration Page] Load Exports Failure',
+  props<{ error: string }>()
+);
+
+export const createExport = createAction(
+  '[FileGeneration Page] Create Export',
+  props<{ exportData: ExportParameters }>()
+);
+export const createExportSuccess = createAction(
+  '[FileGeneration Page] Create Export Success',
+  props<{ response: CreateExportResponse }>()
+);
+export const createExportFailure = createAction(
+  '[FileGeneration Page] Create Export Failure',
+  props<{ error: string }>()
+);
+
+export const deleteExport = createAction('[FileGeneration Page] Delete Export', props<{ exportId: string }>());
+export const deleteExportSuccess = createAction(
+  '[FileGeneration Page] Delete Export Success',
+  props<{ exportId: string }>()
+);
+export const deleteExportFailure = createAction(
+  '[FileGeneration Page] Delete Export Failure',
+  props<{ error: string }>()
+);
+
+export const downloadFile = createAction(
+  '[FileGeneration Page] Download File',
+  props<{ exportId: string; fileName: string }>()
+);
+export const downloadFileSuccess = createAction('[FileGeneration Page] Download File Success');
+export const downloadFileFailure = createAction(
+  '[FileGeneration Page] Download File Failure',
+  props<{ error: string }>()
+);
+
 export const loadPublicationTypes = createAction('[FileGeneration Page] Load Publication Types');
 export const loadPublicationTypesSuccess = createAction(
   '[FileGeneration Page] Load Publication Types Success',
@@ -35,7 +81,10 @@ export const loadPublicationTypesFailure = createAction(
   props<{ error: string }>()
 );
 
-export const loadManufacturers = createAction('[FileGeneration Page] Load Manufacturers');
+export const loadManufacturers = createAction(
+  '[FileGeneration Page] Load Manufacturers',
+  props<{ publicationKey: number }>()
+);
 export const loadManufacturersSuccess = createAction(
   '[FileGeneration Page] Load Manufacturers Success',
   props<{ manufacturers: Manufacturer[] }>()

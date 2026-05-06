@@ -2,7 +2,14 @@
   <h3 class="section-title">Connect Your Tools</h3>
   <p class="section-description">Choose which platforms to integrate with your project (optional)</p>
 
-  <div class="form-section">
+  @if (disabled()) {
+    <div class="info-banner" role="status">
+      <modus-wc-icon name="info_outlined" decorative size="sm"></modus-wc-icon>
+      <span>Integrations cannot be changed after the project has been created. To modify integrations, use the project settings.</span>
+    </div>
+  }
+
+  <div class="form-section" [class.disabled-section]="disabled()">
     <!-- Trimble Connect Integration (Always On, Disabled) -->
     <div class="integration-group">
       <div class="integration-header">
@@ -21,38 +28,44 @@
           <modus-wc-radio
             label="Create new Trimble Connect project"
             name="trimbleConnectMode"
-            [value]="form.get('trimbleConnectMode')?.value === 'create'"
-            (radioClick)="onTrimbleConnectModeChange({ target: { value: 'create' } })"
+            [disabled]="disabled()"
+            [value]="trimbleConnectMode() === 'create'"
+            (inputChange)="setTrimbleConnectMode('create')"
           >
           </modus-wc-radio>
           <modus-wc-radio
             label="Link to existing Trimble Connect project"
             name="trimbleConnectMode"
-            [value]="form.get('trimbleConnectMode')?.value === 'link'"
-            (radioClick)="onTrimbleConnectModeChange({ target: { value: 'link' } })"
+            [disabled]="disabled()"
+            [value]="trimbleConnectMode() === 'link'"
+            (inputChange)="setTrimbleConnectMode('link')"
           >
           </modus-wc-radio>
         </div>
 
-        @if (form.get('trimbleConnectMode')?.value === 'link') {
-          <div class="form-field">
-            <modus-wc-select
-              label="Trimble Connect Project"
-              placeholder="Select a Trimble Connect project"
-              [options]="tcProjectOptions"
-              [value]="form.get('trimbleConnectProjectId')?.value || ''"
-              size="md"
-              helper-text="Select the project to link and prefill data from"
-              (inputChange)="onTcProjectSelected($event)"
-            >
-            </modus-wc-select>
-          </div>
-        }
+        <div
+          class="form-field"
+          [style.opacity]="disabled() || trimbleConnectMode() === 'create' ? '0.5' : null"
+          [style.pointer-events]="disabled() || trimbleConnectMode() === 'create' ? 'none' : null"
+          [style.cursor]="disabled() || trimbleConnectMode() === 'create' ? 'not-allowed' : null"
+        >
+          <modus-wc-select
+            label="Trimble Connect Project"
+            placeholder="Select a Trimble Connect project"
+            [options]="tcProjectOptions"
+            [value]="form.get('trimbleConnectProjectId')?.value || ''"
+            size="md"
+            helper-text="Select the project to link and prefill data from"
+            (inputChange)="onTcProjectSelected($event)"
+          >
+          </modus-wc-select>
+        </div>
 
         <!-- Auto-sync checkbox -->
         <div class="form-field field-mt-md">
           <modus-wc-checkbox
             label="Auto-sync access permissions from Trimble Connect"
+            [disabled]="disabled()"
             [attr.checked]="form.get('autoSyncAccess')?.value ? 'checked' : null"
             (checkboxClick)="onAutoSyncChange()"
           >
@@ -71,7 +84,7 @@
         <div class="integration-toggle">
           <modus-wc-switch
             [value]="form.get('projectSightActive')?.value ?? false"
-            [disabled]="isProjectSightDisabled()"
+            [disabled]="disabled() || isProjectSightDisabled()"
             (switchClick)="onProjectSightToggle($event)"
             aria-label="ProjectSight integration"
           >
@@ -85,17 +98,17 @@
             <modus-wc-radio
               label="Create new ProjectSight project"
               name="projectSightMode"
-              [disabled]="isProjectSightDisabled()"
+              [disabled]="disabled() || isProjectSightDisabled()"
               [value]="form.get('projectSightMode')?.value === 'create'"
-              (radioClick)="onProjectSightModeChange({ target: { value: 'create' } })"
+              (inputChange)="setProjectSightMode('create')"
             >
             </modus-wc-radio>
             <modus-wc-radio
               label="Link to existing ProjectSight project"
               name="projectSightMode"
-              [disabled]="isProjectSightDisabled()"
+              [disabled]="disabled() || isProjectSightDisabled()"
               [value]="form.get('projectSightMode')?.value === 'link'"
-              (radioClick)="onProjectSightModeChange({ target: { value: 'link' } })"
+              (inputChange)="setProjectSightMode('link')"
             >
             </modus-wc-radio>
           </div>
@@ -107,6 +120,7 @@
                 placeholder="Select or enter portfolio name"
                 [value]="form.get('projectSightPortfolio')?.value || ''"
                 [required]="true"
+                [disabled]="disabled()"
                 helper-text="Projects will be grouped in this portfolio for administration"
                 (valueChange)="onPortfolioChange($event)"
               >

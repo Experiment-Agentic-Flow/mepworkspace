@@ -1,14 +1,47 @@
 {
   "importItems": {
-    "title": "Importer des articles",
-    "description": "Importer des éléments externes dans la bibliothèque d'éléments. Un seul fichier est autorisé.",
+    "csvImport": {
+      "title": "Fichier d'importation",
+      "description": "Importer des éléments externes dans la bibliothèque d'éléments.",
+      "downloadCsvTemplate": "Télécharger le modèle CSV"
+    },
+    "accubidClassicImport": {
+      "title": "Fichier d'importation",
+      "description": "Importer des éléments externes dans la bibliothèque d'éléments. Télécharger un fichier .zip",
+      "exportTool": "Outil d'exportation de fichiers Accubid Classic"
+    },
+    "columnsMapping": {
+      "description": "Mappez les en-têtes de votre fichier avec les champs correspondants dans Estimation MEP afin de garantir l'exactitude de l'importation de vos données.",
+      "mappingInstruction": "< mapper sur votre colonne >",
+      "doNotImportOption": "<Ne pas importer cette colonne>",
+      "catalogueNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "material": "Matériel",
+      "itemType": "Type d'article",
+      "manufacturer": "Fabricant",
+      "price": "Prix ($)",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net ($)",
+      "priceUnit": "Unité de prix",
+      "labor1": "Travail 1",
+      "labor2": "Travail 2",
+      "labor3": "Travail 3",
+      "NECA 1": "NECA 1",
+      "NECA 2": "NECA 2",
+      "NECA 3": "NECA 3",
+      "laborUnit": "Unité de travail",
+      "takeoffBase": "Takeoff Base",
+      "priceCode": "Code de prix",
+      "fieldRequired": "{{field}} est requis."
+    },
     "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
     "uploadAreaBrowseMessage": "parcourez-le",
-    "uploadAreaUploadMessage": " pour le télécharger",
-    "uploadAreaErrorMessage": "Seuls les fichiers .zip sont pris en charge",
+    "uploadAreaUploadMessage": " pour le télécharger .",
+    "uploadAreaErrorMessage": "Seuls les fichiers {{fileType}} sont pris en charge",
+    "continue": "Continuer",
     "cancel": "Annuler",
     "import": "Importation",
-    "exportTool": "Obtenir l'outil d'exportation de fichiers",
     "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 3, Téléchargement du fichier",

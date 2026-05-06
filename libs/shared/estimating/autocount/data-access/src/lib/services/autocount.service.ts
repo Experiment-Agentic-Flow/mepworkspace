@@ -131,18 +131,6 @@ export class AutocountService {
     return this.httpClient.patch<SearchResult>(`${this.patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`, patch);
   }
 
-  runAIForSelectedDrawings(
-    estimateId: string,
-    drawings: { drawingUrl: string; categories: string[] }[]
-  ): Observable<{ data: boolean }> {
-    const body = {
-      estimateId,
-      drawings,
-    };
-
-    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
    drawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[]

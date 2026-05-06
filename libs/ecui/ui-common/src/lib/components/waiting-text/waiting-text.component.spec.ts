@@ -6,7 +6,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { WaitingTextLogic } from '@hcworkspace/ecui/utils-common';
 import { WaitingTextComponent } from "./waiting-text.component";
 
-describe(WaitingTextComponent.name, () => {
+describe('WaitingTextComponent', () => {
   let component: WaitingTextComponent;
   let fixture: ComponentFixture<WaitingTextComponent>;
 
@@ -26,30 +26,37 @@ describe(WaitingTextComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('getBackgroundColor', () => {
-    component.backgroundColor = undefined;
-    component.getBackgroundColor;
-    expect(component.getBackgroundColor).toBe('white')
-    fixture.detectChanges();
+  describe('getBackgroundColor', () => {
+    it('should return white when backgroundColor is not set', () => {
+      component.backgroundColor = undefined;
+      component.getBackgroundColor;
+      expect(component.getBackgroundColor).toBe('white')
+      fixture.detectChanges();
 
-    component.backgroundColor = "grey"
-    component.getBackgroundColor;
-    expect(component.getBackgroundColor).toBe('grey');
+      component.backgroundColor = "grey"
+      component.getBackgroundColor;
+      expect(component.getBackgroundColor).toBe('grey');
+    });
   });
 
-  it('verify start and stop waiting logic', () => {
-    component.waitingTextLogic._dotDotDot = "abc";
-    component.waitingTextLogic.start(3);
-    fixture.detectChanges();
+  describe('waitingTextLogic', () => {
+    it('should start and stop waiting when waitingTextLogic is updated', () => {
+      component.waitingTextLogic._dotDotDot = "abc";
+      component.waitingTextLogic.start(3);
+      fixture.detectChanges();
 
-    component.waitingTextLogic.start(undefined);
-    fixture.detectChanges();
+      component.waitingTextLogic.start(undefined);
+      fixture.detectChanges();
 
-    component.waitingTextLogic.stop()
-    expect(component.waitingTextLogic.waiting).toBeFalsy();
-  })
+      component.waitingTextLogic.stop()
+      expect(component.waitingTextLogic.waiting).toBeFalsy();
+    });
+  });
+
 });

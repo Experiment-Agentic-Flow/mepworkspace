@@ -3,6 +3,7 @@
     "managePropertiesHeader": "Manage properties and columns",
     "description": "Activate and deactivate properties, or reorder and hide columns. Active properties are represented by columns in your takeoff manager.",
     "activeSectionHeader": "Active",
+    "addCustomPropertyButton": "Add custom property",
     "inactiveSectionHeader": "Inactive",
     "activeSectionDescription": "Rearrange property columns and hide any column from view.",
     "cancel": "Cancel",
@@ -13,6 +14,17 @@
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
     "noItemsToDisplay": "There are no items to display. Clear the filters."
+  },
+  "inlineCustomProperty": {
+    "propertyName": "Property name",
+    "type": "Type",
+    "descriptive": "Descriptive",
+    "count": "Count",
+    "length": "Length",
+    "area": "Area",
+    "volume": "Volume",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "filterDropdown": {
     "selectAll": "Select All",

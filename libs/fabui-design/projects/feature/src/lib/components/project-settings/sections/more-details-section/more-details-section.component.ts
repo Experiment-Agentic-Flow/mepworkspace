@@ -32,7 +32,6 @@ interface SelectOption {
 
 interface MoreDetailsFormData {
   description: string;
-  status: string;
   priority: string;
   buildingType: string;
   primaryMaterial: string;
@@ -88,7 +87,6 @@ export class MoreDetailsSectionComponent implements OnInit {
 
   // Inputs from parent
   readonly initialData = input<Partial<MoreDetailsFormData> | null>(null);
-  readonly statusOptions = input.required<SelectOption[]>();
   readonly priorityOptions = input.required<SelectOption[]>();
   readonly buildingTypeOptions = input.required<SelectOption[]>();
   readonly primaryMaterialOptions = input.required<SelectOption[]>();
@@ -102,7 +100,6 @@ export class MoreDetailsSectionComponent implements OnInit {
   // Reactive Form
   readonly form = this.fb.group({
     description: [''],
-    status: [''],
     priority: [''],
     buildingType: [''],
     primaryMaterial: [''],
@@ -132,7 +129,6 @@ export class MoreDetailsSectionComponent implements OnInit {
       if (data) {
         this.form.patchValue({
           description: data.description || '',
-          status: data.status || '',
           priority: data.priority || '',
           buildingType: data.buildingType || '',
           primaryMaterial: data.primaryMaterial || '',
@@ -173,7 +169,6 @@ export class MoreDetailsSectionComponent implements OnInit {
     if (data) {
       this.form.patchValue({
         description: data.description || '',
-        status: data.status || '',
         priority: data.priority || '',
         buildingType: data.buildingType || '',
         primaryMaterial: data.primaryMaterial || '',
@@ -206,11 +201,6 @@ export class MoreDetailsSectionComponent implements OnInit {
   onDescriptionChange(event: CustomEvent<string> | Event): void {
     const value = this.getEventValue(event);
     this.form.get('description')?.setValue(value);
-  }
-
-  onStatusChange(event: CustomEvent<string> | Event): void {
-    const value = this.getEventValue(event);
-    this.form.get('status')?.setValue(value);
   }
 
   onPriorityChange(event: CustomEvent<string> | Event): void {

@@ -363,67 +363,6 @@ export class AutocountEffects {
       });
   }
 
-  runAIForSelectedDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AutocountActions.runAIForSelectedDrawings),
-      withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
-      concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const filteredDrawings: { drawingUrl: string; categories: string[] }[] = [];
-
-        action.drawingsUrl.forEach((drawingUrl) => {
-          const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl);
-          const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl);
-
-          if (!existPendingAIDetection && !existDoneAIDetection) {
-            filteredDrawings.push({ drawingUrl, categories: action.categories });
-          } else {
-            let added = false;
-
-            if (existPendingAIDetection) {
-              const differentCategories = action.categories.filter(
-                (category) => !existPendingAIDetection.categories.includes(category)
-              );
-
-              if (differentCategories.length > 0) {
-                filteredDrawings.push({ drawingUrl, categories: differentCategories });
-                added = true;
-              }
-            }
-
-            if (!added && existDoneAIDetection) {
-              const differentCategories = action.categories.filter(
-                (category) => !existDoneAIDetection.categories.includes(category)
-              );
-
-              if (differentCategories.length > 0) {
-                filteredDrawings.push({ drawingUrl, categories: differentCategories });
-              }
-            }
-          }
-        });
-
-        if (filteredDrawings.length === 0) {
-          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
-        }
-
-        return this.autocountService.runAIForSelectedDrawings(action.estimateId, filteredDrawings).pipe(
-          map((result) => {
-            if (result.data) {
-              return AutocountActions.runAIForSelectedDrawingsSuccess({
-                drawings: filteredDrawings,
-              });
-            } else {
-              return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });
-            }
-          }),
-          catchError((error) => {
-            return of(AutocountActions.runAIForSelectedDrawingsFailure(error));
-          })
-        );
-      })
-    )
-  );
-
   runAIForSelectedDrawingsV2$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
@@ -567,6 +506,24 @@ export class AutocountEffects {
     )
   );
 
+  loadAISymbolCategories$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadAISymbolCategories),
+      concatMap(() => {
+        return this.AISymbolService.loadAISymbolCategories().pipe(
+          map((result) => {
+            return AutocountActions.loadAISymbolCategoriesSuccess({
+              aiSymbolCategories: result,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadAISymbolCategoriesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   deleteAISymbols$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutocountActions.deleteAISymbols),
@@ -577,6 +534,22 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.deleteAISymbolsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  patchAISymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.patchAISymbols),
+      concatMap((action) => {
+        return this.AISymbolService.patchAISymbols(action.aiSymbolsPatch).pipe(
+          map((result) => {
+            return AutocountActions.patchAISymbolsSuccess({ updatedAISymbols: result });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.patchAISymbolsFailure({ error }));
           })
         );
       })

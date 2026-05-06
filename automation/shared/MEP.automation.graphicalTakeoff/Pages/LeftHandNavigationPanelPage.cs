@@ -42,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void IsTakeoffLinkVisible() => ActionsHelper.IsElementVisible(_byTakeoffLink);
 
+    public void IsClickableDocumentManagerLink() => WaitHelper.WaitUntilElementIsClickable(_byDocumentManagerLink);
     #endregion Methods
   }
 }

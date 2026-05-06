@@ -62,14 +62,14 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('loadCosttypes$', () => {
-    it('should work', () => {
+    it('should emit loaded actions when cost types load succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       jest.spyOn(serviceStub, 'getAllCostTypes').mockReturnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadCosttypes() });
       expect(effects.loadCosttypes$).toBeObservable(hot('-a-|', { a: new CosttypesLoaded([]) }));
     });
 
-    it('should emit an error action when there has been error retrieving cost types', () => {
+    it('should emit load error actions when retrieving cost types fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
 
       const response = cold('#', null, 'Expected error');
@@ -81,7 +81,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('createCostType$', () => {
-    it('should work', () => {
+    it('should emit created actions when cost type creation succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       jest.spyOn(serviceStub, 'add').mockReturnValue(of(costtype) as any);
@@ -90,7 +90,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.createCostType$).toBeObservable(hot('-a-|', { a: new CostTypeCreated(costtype) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit load error actions when cost type creation fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error');
@@ -102,7 +102,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('editCostType$', () => {
-    it('should work', () => {
+    it('should emit edited actions when cost type update succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
@@ -112,7 +112,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.editCostType$).toBeObservable(hot('-a-|', { a: new CostTypeEdited(costtype) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit edit error actions when cost type update fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const patch = new JsonPatch();
@@ -127,7 +127,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('deleteCostType$', () => {
-    it('should work', () => {
+    it('should emit deleted actions when cost type delete succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       jest.spyOn(serviceStub, 'delete').mockReturnValue(of(true) as any);
@@ -136,7 +136,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.deleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDeleted(id) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit delete error actions when cost type delete fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
@@ -148,7 +148,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('hardDeleteCostType$', () => {
-    it('should work', () => {
+    it('should emit hard deleted actions when hard delete succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
@@ -159,7 +159,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.hardDeleteCostType$).toBeObservable(hot('-a-|', { a: new CostTypeHardDeleted(id) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit hard delete error actions when hard delete fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
@@ -171,7 +171,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('restoreCostType$', () => {
-    it('should work', () => {
+    it('should emit restored actions when cost type restore succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const costtype = new CostTypeDto();
@@ -181,7 +181,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.restoreCostType$).toBeObservable(hot('-a-|', { a: new CostTypeRestored(costtype) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit restore error actions when cost type restore fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const id = 'Product-AAA';
       const response = cold('#', null, 'Error');
@@ -193,7 +193,7 @@ describe(CosttypesEffects.name, () => {
   });
 
   describe('duplicateCostType$', () => {
-    it('should work', () => {
+    it('should emit duplicated actions when cost type duplicate succeeds', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       jest.spyOn(serviceStub, 'duplicateCostType').mockReturnValue(of(costtype) as any);
@@ -202,7 +202,7 @@ describe(CosttypesEffects.name, () => {
       expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicated(costtype) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should emit duplicate error actions when cost type duplicate fails', () => {
       const serviceStub = TestBed.inject(CosttypeService);
       const costtype = new CostTypeDto();
       const response = cold('#', null, 'Error');

@@ -1,0 +1,24 @@
+{
+  "name": "fabui-shared-filter-panel-ui",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fabui/shared/filter-panel/ui/src",
+  "prefix": "fabui",
+  "tags": ["domain:fabui", "type:ui", "scope:fabui-shared-filter-panel"],
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/fabui/shared/filter-panel/ui/**/*.ts", "libs/fabui/shared/filter-panel/ui/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/shared/filter-panel/ui/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-shared-filter-panel-ui"]
+    }
+  }
+}

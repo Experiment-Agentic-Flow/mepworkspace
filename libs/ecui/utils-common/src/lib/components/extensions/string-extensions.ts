@@ -45,8 +45,8 @@ String.undefinedOrEmpty = function(value: string): boolean {
 };
 
 String.prototype.isInt = function(): boolean {
-  const me = <string>this;
-   const valAsNumber = parseInt(me); // TODO: FormatParse.parseIntegerFromFormat(me, 'N');
+  const me = <string> this;
+  const valAsNumber = parseInt(me); // TODO: FormatParse.parseIntegerFromFormat(me, 'N');
   return !isNaN(valAsNumber) && me == valAsNumber.toString(); // TODO: FormatParse.getFormattedNumberText(valAsNumber, '')
 };
 
@@ -57,7 +57,7 @@ String.prototype.isInt = function(): boolean {
  * @returns {}
  */
 String.prototype.isGuid = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   const regex = new RegExp(
     '^({){0,1}[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(}){0,1}$',
     'i'
@@ -66,57 +66,57 @@ String.prototype.isGuid = function(): boolean {
 };
 
 String.prototype.isAlphaNumeric = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[a-zA-ZÀ-ÖØ-öø-ÿ0-9]+$/) !== null;
 };
 
 String.prototype.isAlphaNumericSpecials = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[-a-zA-ZÀ-ÖØ-öø-ÿ0-9'. _+!@#$%&"*^]+$/) !== null;
 };
 
 String.prototype.startsWithNumber = function(): boolean {
-  const me = <string>this;
-  return (me.length > 0 && me[0].match(/[0-9]/i)!== null) ;
+  const me = <string> this;
+  return (me.length > 0 && me[0].match(/[0-9]/i) !== null) ;
 };
 
 String.prototype.isAlphaNumericSpecials1 = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[-a-zA-ZÀ-ÖØ-öø-ÿ0-9'. _+!@#$%&"*;:,?=~()\[\]]+$/) !== null;
 };
 
 String.prototype.isAlphaNumericSpecialsUnits = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[-a-zA-ZÀ-ÖØ-öø-ÿ0-9+-/^*,;<>(){}[]+$/) !== null;
 };
 
 String.prototype.isAlphaNumericSpecials2 = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[-a-zA-ZÀ-ÖØ-öø-ÿ0-9_ ~:#@().,]+$/) !== null;
 };
 
 String.prototype.isAlphaNumericSpecials3 = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[-a-zA-ZÀ-ÖØ-öø-ÿ0-9[\] _]+$/) !== null;
 };
 
 String.prototype.isAlphaNumericWithSpace = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[a-zA-ZÀ-ÖØ-öø-ÿ0-9 ]*$/) !== null;
 };
 
-String.prototype.isAlphaNumericWithSpace1= function(): boolean {
-    const me = <string>this;
-    return me.match(/[+\-/^*,;<>(){}\[\]]+/i) !== null;
-  };
+String.prototype.isAlphaNumericWithSpace1 = function(): boolean {
+  const me = <string> this;
+  return me.match(/[+\-/^*,;<>(){}\[\]]+/i) !== null;
+};
 
 String.prototype.isControlCharacterFree = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[^\x7F\x00-\x1F]*$/) !== null;
 };
 
 String.prototype.isEmail = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   // Copied from http://emailregex.com/, Javascript one
   const emailAddressPattern = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-ZÀ-ÖØ-öø-ÿ\-0-9]+\.)+[a-zA-ZÀ-ÖØ-öø-ÿ]{2,}))$/;
   return me.match(emailAddressPattern) !== null;
@@ -124,15 +124,18 @@ String.prototype.isEmail = function(): boolean {
 
 // NOTE: format uses "string[]" rather than "any[]" because we don't want you to rely on implied toString() which does not reliably localize
 String.prototype.format = function(...args: string[]): string {
-  const me = <string>this;
+  const me = <string> this;
   const count = args.length;
   let result = me;
 
   for (let ix = 0; ix < count; ++ix) {
     //let arg = args[ix];
     let arg = args[ix];
-    if (arg === undefined) arg = 'undefined';
-    else if (arg === null) arg = 'null';
+    if (arg === undefined) {
+      arg = 'undefined';
+    } else if (arg === null) {
+      arg = 'null';
+    }
 
     result = result.replace(new RegExp('\\{' + ix + '\\}', 'gm'), arg);
   }
@@ -150,7 +153,7 @@ String.prototype.format = function(...args: string[]): string {
 // faster in code.  Might look into that for places where we need number taken
 // into consideration.
 String.prototype.compareAlphaNumeric = function(compareWith) {
-  const me = <string>this;
+  const me = <string> this;
   // magical mode for comparing codeAndName fields, which are tab separated
   if (me.indexOf('\t') >= 0 && compareWith.indexOf('\t') >= 0) {
     const parts1 = me.split('\t');
@@ -194,7 +197,7 @@ String.prototype.compareAlphaNumeric = function(compareWith) {
 
 // this method should be allowing without provide the value in the input textbox
 String.prototype.isAlphaNumericEmpty = function(): boolean {
-  const me = <string>this;
+  const me = <string> this;
   return me.match(/^[a-z0-9]+$/i) !== null || me.length === 0;
 };
 
@@ -211,8 +214,8 @@ String.prototype.trimLeft = function() {
 };
 
 String.prototype.trimRight = function() {
-  // return this.replace(/\s+$/, ''); 
-  // SonarQube flags /\s+$/ as unsafe, see this explanation: 
+  // return this.replace(/\s+$/, '');
+  // SonarQube flags /\s+$/ as unsafe, see this explanation:
   // https://plainenglish.io/blog/preventing-regular-expression-backtracking-in-javascript
   // The preferred solution is actually /\s*$/
   return this.replace(/\s*$/, '');
@@ -226,7 +229,9 @@ String.prototype.toIdentifier = function() {
   let identifier = this.trim().removeDiacritics();
   if (identifier.length > 0) {
     const firstChar = identifier.charAt(0);
-    if (firstChar >= '0' && firstChar <= '9') identifier = '_' + identifier;
+    if (firstChar >= '0' && firstChar <= '9') {
+      identifier = '_' + identifier;
+    }
 
     identifier = identifier.replace(/[^a-zA-Z0-9_]+/g, '_');
   }
@@ -234,14 +239,15 @@ String.prototype.toIdentifier = function() {
   return identifier;
 };
 
-String.prototype.replaceAll = function(fromStr, toStr){
+String.prototype.replaceAll = function(fromStr, toStr) {
   // If a regex pattern
   if (Object.prototype.toString.call(fromStr).toLowerCase() === '[object regexp]') {
     return this.replace(fromStr, toStr);
   }
 
-  if (!(typeof fromStr === "string" && typeof toStr === "string")) 
+  if (!(typeof fromStr === "string" && typeof toStr === "string")) {
     return this;
+  }
 
   let replaceResult = this as string;
   let appendTo = "";
@@ -259,16 +265,16 @@ String.prototype.replaceAll = function(fromStr, toStr){
 };
 
 String.prototype.toTitleCase = function() {
-    const me = <string>this;
-    const parts = me.split(" ");
-    let result = "";
-    parts.forEach(part => {
-        if (part.length) {
-            const first = part.substr(0, 1);
-            const rest = part.substr(1);
-            result += first.toUpperCase() + result + " ";
-        }
-    });
+  const me = <string> this;
+  const parts = me.split(" ");
+  let result = "";
+  parts.forEach(part => {
+    if (part.length) {
+      const first = part.substr(0, 1);
+      const rest = part.substr(1);
+      result += first.toUpperCase() + result + " ";
+    }
+  });
 
 
   return result.trim();
