@@ -503,8 +503,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.applyUserAppData();
     }
 
-    this.selectedCostLibraryChanged();
-
+    // Pass false to preserve the user's saved browseByWbsHierarchyId (loaded from app settings) instead of resetting it to noneWbsHierarchyId
+    this.selectedCostLibraryChanged(false);
     this.refreshAttributesList();
 
     // Apply selected
@@ -706,13 +706,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectedCostLibraryChanged() {
+  selectedCostLibraryChanged(resetBrowseByWbsHierarchyId = true) {
     const costLibrary = this.costLibraries.find((cl) => cl.id === this.selectedCostLibraryId);
 
     const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary!.workBreakdownTypeIds!.indexOf(wh.id) >= 0);
     this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.wbsItemsBrowser.createNoneWbsHierarchy()];
-    
-    this.browseByWbsHierarchyId = this.noneWbsHierarchyId;
+
+    if (resetBrowseByWbsHierarchyId) {
+      this.browseByWbsHierarchyId = this.noneWbsHierarchyId;
+    }
 
     this.costLibraryItems = [];
     this.costLibraryAssemblies = [];
@@ -741,6 +743,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.displayedItemsOrAssemblies = [];
         this.filterCostLibraryItemsOrAssemblies();
       }
+
+      this.refreshWbsItemsForCurrentOrganizeBy();
     }
   }
 
@@ -792,9 +796,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
       this.loadingAssemblies = false;
 
-      if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
-        this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
-      }
+      this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
 
       this.costTypeIconsInUse = [];
     }
@@ -860,9 +862,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
 
       if (this.browsingForItems) {
-        if (this.browseByWbsHierarchyId === this.noneWbsHierarchyId) {
-          this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
-        }
+        this.organizeByWbsChanged(this.browseByWbsHierarchyId, true);
         this.costTypeIconsInUse = this.getIconInUseForSelectedItems();
       }
     } else {
@@ -919,8 +919,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.initializeEmptyState();
     this.formatItemOrAssemblyListLabels();
-
-    this.refreshWbsItemsForCurrentOrganizeBy();
   }
 
   //Don't delete it useful for responsive design
