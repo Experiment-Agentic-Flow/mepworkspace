@@ -11,19 +11,15 @@ import { MockComponent, MockModule, MockRender, MockService, ngMocks } from 'ng-
 import { AssemblyItemSearchComponent } from '../assembly-item-search/assembly-item-search.component';
 import { AssemblyItemsGridComponent } from '../assembly-items-grid/assembly-items-grid.component';
 import { AssemblyEditorShellComponent } from './assembly-editor-shell.component';
+import { AssemblyTotalPricingAndLaborComponent } from '../assembly-total-pricing-and-labor/assembly-total-pricing-and-labor.component';
 
 describe('AssemblyEditorShellComponent', () => {
   let component: AssemblyEditorShellComponent;
   let fixture: ComponentFixture<AssemblyEditorShellComponent>;
 
-  const estimatesApiMock = MockService(EstimatesApi);
 
   beforeEach(async () => {
     jest.clearAllMocks();
-
-    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
-    // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    estimatesApiMock.currency = signal('');
 
     await TestBed.configureTestingModule({
       imports: [
@@ -36,17 +32,17 @@ describe('AssemblyEditorShellComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: EstimatesApi, useValue: estimatesApiMock }],
     })
       .overrideComponent(AssemblyEditorShellComponent, {
         remove: {
-          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent],
+          imports: [HcuiTakeoffCoreFeatureModule, AssemblyItemSearchComponent, AssemblyItemsGridComponent, AssemblyTotalPricingAndLaborComponent],
         },
         add: {
           imports: [
             MockModule(HcuiTakeoffCoreFeatureModule),
             MockComponent(AssemblyItemSearchComponent),
             MockComponent(AssemblyItemsGridComponent),
+            MockComponent(AssemblyTotalPricingAndLaborComponent),
           ],
         },
       })
@@ -74,9 +70,6 @@ describe('AssemblyEditorShellComponent', () => {
           </mep-assembly-editor-shell>
         `,
         {},
-        {
-          providers: [{ provide: EstimatesApi, useValue: estimatesApiMock }],
-        }
       );
 
       const projectedHeader = ngMocks.find('[data-testid="projected-header"]');
@@ -137,29 +130,10 @@ describe('AssemblyEditorShellComponent', () => {
   });
 
   describe('Pricing and labor', () => {
-    it('should render pricing and labor component', () => {
+    it('should render total pricing and labor component', () => {
       createComponent();
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
+      const pricingComponent = fixture.debugElement.query(By.directive(AssemblyTotalPricingAndLaborComponent));
       expect(pricingComponent).toBeTruthy();
-    });
-
-    it('should pass the estimate currency to the pricing and labor component', () => {
-      const expectedCurrency = 'USD';
-      estimatesApiMock.currency = signal(expectedCurrency);
-
-      createComponent();
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
-
-      expect(pricingComponent.componentInstance.currency).toBe(expectedCurrency);
-    });
-
-    it('should configure pricing component to hide price and labor quantity', () => {
-      createComponent();
-
-      const pricingComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
-
-      expect(pricingComponent.componentInstance.showPriceQuantity).toBe(false);
-      expect(pricingComponent.componentInstance.showLaborQuantity).toBe(false);
     });
   });
 });

@@ -24,46 +24,50 @@ describe('EstimateFieldInfoTemplates', () => {
     }).compileComponents();
   });
 
-  it('translateDisplayNames', () => {
-    const trans = TestBed.inject(TranslocoService);
-    expect(trans).toBeDefined();
-    // Translate wbsItemsByCode.{{code}}.total to '[[wbsTypeName]] Total'
-    spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
-    // Further to '{{name}} Total'
-    expect(EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total')).toBe('{{name}} Total');
+  describe('translateDisplayNames', () => {
+    it('translateDisplayNames', () => {
+      const trans = TestBed.inject(TranslocoService);
+      expect(trans).toBeDefined();
+      // Translate wbsItemsByCode.{{code}}.total to '[[wbsTypeName]] Total'
+      spyOn(trans, 'translate').and.returnValue('[[wbsTypeName]] Total' as any);
+      // Further to '{{name}} Total'
+      expect(EstimateFieldInfoTemplates.translateDisplayNames(TypeId.EstimateItem, trans, 'wbsItemsByCode.{{code}}.total')).toBe('{{name}} Total');
 
-    // else path
-    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, trans, 'calculatedTotalsByCostTypeCode.{{code}}.quantity');
-    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
-    EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, undefined, 'any');
+      // else path
+      EstimateFieldInfoTemplates.translateDisplayNames(TypeId.TotalsPageRowItem, trans, 'calculatedTotalsByCostTypeCode.{{code}}.quantity');
+      EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, trans, 'any');
+      EstimateFieldInfoTemplates.translateDisplayNames(TypeId.WbsItem, undefined, 'any');
+    });
   });
 
-  it('getTemplateFieldsEstimateItems excludes LabEq fields when disabled', () => {
-    const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-    const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
+  describe('getTemplateFieldsEstimateItems', () => {
+    it('getTemplateFieldsEstimateItems excludes LabEq fields when disabled', () => {
+      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(false, true);
 
-    const fieldSuffixes = [
-      CostItem.nameof('nameFromCode'),
-      CostItem.nameof('rateTableDatabaseName'),
-      CostItem.nameof('rateTableName'),
-      CostItem.nameof('rateTableColumnName')
-    ];
+      const fieldSuffixes = [
+        CostItem.nameof('nameFromCode'),
+        CostItem.nameof('rateTableDatabaseName'),
+        CostItem.nameof('rateTableName'),
+        CostItem.nameof('rateTableColumnName')
+      ];
 
-    const baseLabEqCount = baseTemplates.filter(template =>
-      fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
-    ).length;
+      const baseLabEqCount = baseTemplates.filter(template =>
+        fieldSuffixes.some(suffix => template.fieldInfo.fieldName.endsWith(`.${suffix}`))
+      ).length;
 
-    expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
+      expect(disabledTemplates.length).toBe(baseTemplates.length - baseLabEqCount);
 
-    const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
-    const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
-    expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+      const codeFieldPath = `${EstimateItem.nameof('costItemsByCode')}.{{code}}.${CostItem.nameof('code')}`;
+      const codeField = disabledTemplates.find(template => template.fieldInfo.fieldName === codeFieldPath);
+      expect(codeField?.fieldInfo.dataEntryMode).toBe(DataEntryMode.TextInput);
+    });
+
+    it('getTemplateFieldsEstimateItems excludes isActive field when Alternates are disabled', () => {
+      const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
+      const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
+
+      expect(disabledTemplates.length).toBe(baseTemplates.length - 1); // isActive field removed
+    });
   });
-
-  it('getTemplateFieldsEstimateItems excludes isActive field when Alternates are disabled', () => {
-    const baseTemplates = EstimateFieldInfoTemplates.templateFieldsEstimateItems;
-    const disabledTemplates = EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(true, false);
-
-    expect(disabledTemplates.length).toBe(baseTemplates.length - 1); // isActive field removed
-  });
-})
+});

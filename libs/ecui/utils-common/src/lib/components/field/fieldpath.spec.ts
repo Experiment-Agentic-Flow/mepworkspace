@@ -39,7 +39,7 @@ describe('FieldPath', () => {
       expect(value5.record).toBe(subrec);
     });
 
-    it('should check else part with resolveRecordAndPropertyPath', () => {
+    it('should check else part with resolveRecordAndPropertyPath', () => { // COVERAGE_ONLY
       const value = FieldPath.resolveRecordAndPropertyPath(undefined, "test.subTest");
       expect(value).toBe(undefined);
 

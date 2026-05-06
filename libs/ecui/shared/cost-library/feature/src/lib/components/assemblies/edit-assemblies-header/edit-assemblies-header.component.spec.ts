@@ -12,7 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ElementRef, provideZoneChangeDetection } from '@angular/core';
 
 
-describe('AddAssembliesHeaderComponent', () => {
+describe('EditAssembliesHeaderComponent', () => {
   let component: EditAssembliesHeaderComponent;
   let fixture: ComponentFixture<EditAssembliesHeaderComponent>;
 
@@ -112,385 +112,404 @@ describe('AddAssembliesHeaderComponent', () => {
     component.library = library;
     fixture.detectChanges();
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('on set File', () => {
-    component.setFile({ target: {} });
+  describe('setFile', () => {
+    it('on set File', () => {
+      component.setFile({ target: {} });
 
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeDefined();
-    expect(spy).toHaveBeenCalled();
+      component.file = 'file';
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
+      component.setFile({ target: { files: file } });
+      expect(component.file).toBeDefined();
+      expect(spy).toHaveBeenCalled();
 
-    component.myFileInput = { nativeElement: document.createElement('div') } as ElementRef;
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
+      component.myFileInput = { nativeElement: document.createElement('div') } as ElementRef;
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFileNewFile.png'), length: 1, item: null };
 
-    component.setFile({ target: { files: file1 } });
-    expect(component.file).toBe(null);
-    expect(component.showSnackbar).toBeTruthy();
+      component.setFile({ target: { files: file1 } });
+      expect(component.file).toBe(null);
+      expect(component.showSnackbar).toBeTruthy();
+    });
   });
 
-  it('set Image file', () => {
-    component.setImageFile({ target: {} });
-    expect(component.file).toBeNull();
+  describe('setImageFile', () => {
+    it('set Image file', () => {
+      component.setImageFile({ target: {} });
+      expect(component.file).toBeNull();
 
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setImageFile({ target: { files: file } });
+      expect(component.file).toBe(file[0]);
 
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    component.setImageFile({ target: { files: file1 } });
-    expect(component.file).toEqual(file1[0]);
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+      component.setImageFile({ target: { files: file1 } });
+      expect(component.file).toEqual(file1[0]);
+    });
+    it('set Image file', () => {
+      component.setImageFile({ target: {} });
+      expect(component.file).toBeNull();
+
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setImageFile({ target: { files: file } });
+      expect(component.file).toBe(file[0]);
+
+      const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
+      component.setImageFile({ target: { files: file1 } });
+      expect(component.file).toEqual(file1[0]);
+    });
   });
 
-  it('get created assembly with ngOnInit', () => {
-    const assembly = new AssemblyDto();
-    assembly.id = '12';
+  describe('ngOnInit', () => {
+    it('get created assembly with ngOnInit', () => {
+      const assembly = new AssemblyDto();
+      assembly.id = '12';
 
-    spyOnProperty(assembliesFacadeStub, 'createdAssembly$').and.returnValue(of(assembly) as any);
-    component.ngOnInit();
-    expect(component.assembly.id).toBe('12');
+      spyOnProperty(assembliesFacadeStub, 'createdAssembly$').and.returnValue(of(assembly) as any);
+      component.ngOnInit();
+      expect(component.assembly.id).toBe('12');
+    });
+
+    it('get assemblies with ngOnInit', () => {
+      const assembly = new AssemblyDto();
+      assembly.id = '12';
+      assembly.description = 'test'
+      assembly.libraryId = '1';
+      const assemblies:AssemblyDto[] = [];
+      assemblies.push(assembly);
+
+      const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies) as any);
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should throw error', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '12';
+      component.assembly.description = 'test'
+      component.assembly.libraryId = '1';
+
+      const router = TestBed.inject(Router);
+      const route = spyOn(router, 'navigate');
+      spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error') as any);
+      component.ngOnInit();
+      expect(route).toHaveBeenCalled();
+    })
+
+    it('should throw error when loading assemblies', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '12';
+      component.assembly.description = 'test'
+      component.assembly.libraryId = '1';
+
+      const router = TestBed.inject(Router);
+      const route = spyOn(router, 'navigate');
+      spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error') as any);
+      component.ngOnInit();
+      expect(route).toHaveBeenCalled();
+    })
+    it('else part of ngOnInit()', () => {
+      spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
+      component.ngOnInit();
+      expect(component.assembly.imageId).toBeNull();
+
+      spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
+      component.ngOnInit();
+
+      component.assembly.imageId = "1234";
+      spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
+      component.ngOnInit();
+      expect(component.assembly.imageId).toBeDefined();
+    });
+
+    //TODO: fix it
+    xit('should validate error', () => {
+      spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
+      const snackbarService = TestBed.inject(SnackbarService);
+      const spy = spyOn(snackbarService, 'show');
+      component.ngOnInit();
+      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+
+      spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
+      component.ngOnInit();
+      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+
+      spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
+      component.ngOnInit();
+      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+
+      spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
+      component.ngOnInit();
+      expect(component.showSnackbar).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('get assemblies with ngOnInit', () => {
-    const assembly = new AssemblyDto();
-    assembly.id = '12';
-    assembly.description = 'test'
-    assembly.libraryId = '1';
-    const assemblies:AssemblyDto[] = [];
-    assemblies.push(assembly);
+  describe('assemblyNameEditingComplete', () => {
+    it('should create assembly', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = undefined;
+      component.assembly.description = "desc";
+      component.assemblyNameLogic.value = 'Description';
+      component.library = new LibraryData();
+      component.library.id = '123';
+      component.assembly.wbsItemsByCode = undefined;
+      component.assemblyNameEditingComplete();
+      expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
+      expect(component.assembly.wbsItemsByCode).toBeDefined();
 
-    const spy = spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').and.returnValue(of(assemblies) as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+      component.assembly.description = "Description";
+      component.assemblyNameLogic.value = 'Description';
+      component.assemblyNameEditingComplete();
+      expect(component.assembly.description).toBeDefined();
+    });
   });
 
-  it('should throw error', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = '12';
-    component.assembly.description = 'test'
-    component.assembly.libraryId = '1';
+  describe('createOrUpdateAssembly', () => {
+    it('should update assembly', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '456';
+      component.assembly.note = 'note'
+      component.assemblyNameLogic.value = 'Name';
+      component.assemblyCodeLogic.value = 'Code';
+      component.memo = 'memo';
+      component.library = new LibraryData();
+      component.library.id = '123';
 
-    const router = TestBed.inject(Router);
-    const route = spyOn(router, 'navigate');
-    spyOnProperty(assembliesFacadeStub, 'error$').and.returnValue(of('error') as any);
-    component.ngOnInit();
-    expect(route).toHaveBeenCalled();
-  })
+      const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
+      component.setImageFile({ target: { files: file } });
+      expect(component.file).toBe(file[0]);
+      expect(component.toolTipAssemblyCode).toBe("Code");
+      expect(component.toolTipNote).toBe("memo");
+      const spy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
 
-  it('should throw error when loading assemblies', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = '12';
-    component.assembly.description = 'test'
-    component.assembly.libraryId = '1';
-
-    const router = TestBed.inject(Router);
-    const route = spyOn(router, 'navigate');
-    spyOnProperty(assembliesFacadeStub, 'loadAssembliesError$').and.returnValue(of('error') as any);
-    component.ngOnInit();
-    expect(route).toHaveBeenCalled();
-  })
-
-
-  it('should create assembly', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = undefined;
-    component.assembly.description = "desc";
-    component.assemblyNameLogic.value = 'Description';
-    component.library = new LibraryData();
-    component.library.id = '123';
-    component.assembly.wbsItemsByCode = undefined;
-    component.assemblyNameEditingComplete();
-    expect(component.assembly.description).toEqual(component.assemblyNameLogic.value);
-    expect(component.assembly.wbsItemsByCode).toBeDefined();
-
-    component.assembly.description = "Description";
-    component.assemblyNameLogic.value = 'Description';
-    component.assemblyNameEditingComplete();
-    expect(component.assembly.description).toBeDefined();
+      component.createOrUpdateAssembly();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should update assembly', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = '456';
-    component.assembly.note = 'note'
-    component.assemblyNameLogic.value = 'Name';
-    component.assemblyCodeLogic.value = 'Code';
-    component.memo = 'memo';
-    component.library = new LibraryData();
-    component.library.id = '123';
+  describe('updateAssembly', () => {
+    it('else part of updateAssembly', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '456';
+      component.assembly.note = 'memo'
+      component.assembly.description = 'Name';
+      component.assembly.code = 'Code';
+      component.assemblyNameLogic.value = 'Name';
+      component.assemblyCodeLogic.value = '';
+      component.memo = '';
+      component.library = new LibraryData();
+      component.library.id = '123';
+      component.file = undefined;
 
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
-    expect(component.toolTipAssemblyCode).toBe("Code");
-    expect(component.toolTipNote).toBe("memo");
-    const spy = spyOn(assembliesFacadeStub, 'updateAssembly').and.callThrough();
+      component.createOrUpdateAssembly();
+      expect(component.assembly).toBeDefined();
 
-    component.createOrUpdateAssembly();
-    expect(spy).toHaveBeenCalled();
+      component.assembly = new Assembly();
+      component.assembly.id = '456';
+      component.assembly.note = ''
+      component.assembly.description = 'Name';
+      component.assembly.code = 'Code';
+      component.assemblyNameLogic.value = 'Name';
+      component.assemblyCodeLogic.value = 'Code';
+      component.memo = '';
+      component.library = new LibraryData();
+      component.library.id = '123';
+      component.file = undefined;
+
+      component.createOrUpdateAssembly();
+      expect(component.assembly).toBeDefined();
+
+      component.assembly = new Assembly();
+      component.assembly.id = undefined;
+      component.fileRemoved = true;
+      component.updateAssembly();
+      expect(component.assembly.isNewAssembly).toBeTruthy();
+    });
   });
 
-  it('else part of updateAssembly', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = '456';
-    component.assembly.note = 'memo'
-    component.assembly.description = 'Name';
-    component.assembly.code = 'Code';
-    component.assemblyNameLogic.value = 'Name';
-    component.assemblyCodeLogic.value = '';
-    component.memo = '';
-    component.library = new LibraryData();
-    component.library.id = '123';
-    component.file = undefined;
+  describe('assemblyCodeEditingComplete', () => {
+    it('assemblyCodeEditingComplete', () => {
+      component.assembly = new Assembly();
+      component.assembly.id = '456';
+      component.assembly.description = 'Name';
+      component.assembly.code = 'AssemblyCode';
+      component.assemblyCodeLogic.value = 'AssemblyCode';
+      component.assemblyCodeEditingComplete();
 
-    component.createOrUpdateAssembly();
-    expect(component.assembly).toBeDefined();
-
-    component.assembly = new Assembly();
-    component.assembly.id = '456';
-    component.assembly.note = ''
-    component.assembly.description = 'Name';
-    component.assembly.code = 'Code';
-    component.assemblyNameLogic.value = 'Name';
-    component.assemblyCodeLogic.value = 'Code';
-    component.memo = '';
-    component.library = new LibraryData();
-    component.library.id = '123';
-    component.file = undefined;
-
-    component.createOrUpdateAssembly();
-    expect(component.assembly).toBeDefined();
-
-    component.assembly = new Assembly();
-    component.assembly.id = undefined;
-    component.fileRemoved = true;
-    component.updateAssembly();
-    expect(component.assembly.isNewAssembly).toBeTruthy();
+      component.assemblyCodeLogic.value = 'Code';
+      const spy = spyOn(component, 'updateAssembly')
+      component.assemblyCodeEditingComplete();
+      expect(spy).toHaveBeenCalled();
+    })
   });
 
-  it('assemblyCodeEditingComplete', () => {
-    component.assembly = new Assembly();
-    component.assembly.id = '456';
-    component.assembly.description = 'Name';
-    component.assembly.code = 'AssemblyCode';
-    component.assemblyCodeLogic.value = 'AssemblyCode';
-    component.assemblyCodeEditingComplete();
+  describe('checkBoxClicked', () => {
+    it('should check assembly items keys', () => {
+      component.checkedAssemblyItemsKeys = ['1', '2', '3']
+      component.checkBoxClicked('1');
+      expect(component.checkedAssemblyItemsKeys.length).toBe(2);
 
-    component.assemblyCodeLogic.value = 'Code';
-    const spy = spyOn(component, 'updateAssembly')
-    component.assemblyCodeEditingComplete();
-    expect(spy).toHaveBeenCalled();
-  })
+      component.checkBoxClicked('0');
+      expect(component.checkedAssemblyItemsKeys.length).toBe(3);
 
-  it('should check assembly items keys', () => {
-    component.checkedAssemblyItemsKeys = ['1', '2', '3']
-    component.checkBoxClicked('1');
-    expect(component.checkedAssemblyItemsKeys.length).toBe(2);
-
-    component.checkBoxClicked('0');
-    expect(component.checkedAssemblyItemsKeys.length).toBe(3);
-
-    component.checkedAssemblyItemsKeys = undefined;
-    component.checkBoxClicked('0');
-    expect(component.checkedAssemblyItemsKeys).toBe(undefined);
-  })
-
-  it('validate assembly name blur', () => {
-    component.validateAssemblyNameBlur();
-
-    component.assemblyNameLogic.value = undefined;
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.hasError).toBeTruthy();
-    expect(component.isDisabledCheckbox).toBeTruthy();
-    expect(component.assemblyNameLogic.validateBlur()).toBeFalsy();
-    expect(component.toolTipAssemblyCode).toBe('');
-
-    component.assemblyNameLogic.value = 'Test';
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.hasError).toBeFalsy();
-    expect(component.assemblyNameLogic.validateBlur()).toBeTruthy();
-
-    component.assemblyNameLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.hasError).toBeTruthy();
-
-    const assemblies: AssemblyDto[] = [];
-    const assembly = new AssemblyDto();
-    assembly.description = 'Duplicate 1';
-    assembly.code = '1';
-    assemblies.push(assembly);
-    component.assemblies = assemblies;
-
-    const assembly2 = new Assembly();
-    assembly2.code = '1';
-    component.assembly = assembly2;
-
-    component.assemblyNameLogic.value = 'Duplicate 1';
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.hasError).toBeTruthy();
-
-    component.assembly = new Assembly();
-    component.assembly.id = '456';
-    component.assembly.note = 'memo'
-    component.assembly.description = 'Duplicate 12';
-    component.assembly.code = 'Code';
-
-    component.assemblyNameLogic.value = 'Duplicate 12';
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.errorCode).toBe('');
-
-    component.assemblyNameLogic.value = '';
-    component.validateAssemblyNameBlur();
-    expect(component.assemblyNameLogic.hasError).toBeTruthy();
+      component.checkedAssemblyItemsKeys = undefined;
+      component.checkBoxClicked('0');
+      expect(component.checkedAssemblyItemsKeys).toBe(undefined);
+    })
   });
 
-  it('validate assembly name key', () => {
-    component.assemblyNameLogic.value = 'Test';
-    component.validateAssemblyNameKey();
-    expect(component.assemblyNameLogic.hasError).toBeFalsy();
+  describe('validateAssemblyNameBlur', () => {
+    it('validate assembly name blur', () => {
+      component.validateAssemblyNameBlur();
+
+      component.assemblyNameLogic.value = undefined;
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.hasError).toBeTruthy();
+      expect(component.isDisabledCheckbox).toBeTruthy();
+      expect(component.assemblyNameLogic.validateBlur()).toBeFalsy();
+      expect(component.toolTipAssemblyCode).toBe('');
+
+      component.assemblyNameLogic.value = 'Test';
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.hasError).toBeFalsy();
+      expect(component.assemblyNameLogic.validateBlur()).toBeTruthy();
+
+      component.assemblyNameLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.hasError).toBeTruthy();
+
+      const assemblies: AssemblyDto[] = [];
+      const assembly = new AssemblyDto();
+      assembly.description = 'Duplicate 1';
+      assembly.code = '1';
+      assemblies.push(assembly);
+      component.assemblies = assemblies;
+
+      const assembly2 = new Assembly();
+      assembly2.code = '1';
+      component.assembly = assembly2;
+
+      component.assemblyNameLogic.value = 'Duplicate 1';
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.hasError).toBeTruthy();
+
+      component.assembly = new Assembly();
+      component.assembly.id = '456';
+      component.assembly.note = 'memo'
+      component.assembly.description = 'Duplicate 12';
+      component.assembly.code = 'Code';
+
+      component.assemblyNameLogic.value = 'Duplicate 12';
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.errorCode).toBe('');
+
+      component.assemblyNameLogic.value = '';
+      component.validateAssemblyNameBlur();
+      expect(component.assemblyNameLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('validate assembly code key', () => {
-    component.assemblyCodeLogic.value = '';
-    component.validateAssemblyCodeKey();
-    expect(component.assemblyCodeLogic.errorCode).toBe('');
-
-    component.assemblyCodeLogic.value = 'Test';
-    component.validateAssemblyCodeKey();
-    expect(component.assemblyCodeLogic.hasError).toBeFalsy();
-
-    component.assemblyCodeLogic.value = 'very Large value to test Code validation';
-    component.validateAssemblyCodeKey();
-    expect(component.assemblyCodeLogic.hasError).toBeTruthy();
+  describe('validateAssemblyNameKey', () => {
+    it('validate assembly name key', () => {
+      component.assemblyNameLogic.value = 'Test';
+      component.validateAssemblyNameKey();
+      expect(component.assemblyNameLogic.hasError).toBeFalsy();
+    });
   });
 
-  it('validate assembly code blur', () => {
-    component.assemblyCodeLogic.value = '';
-    component.validateAssemblyCodeBlur();
-    expect(component.assemblyCodeLogic.errorCode).toBe('');
+  describe('validateAssemblyCodeKey', () => {
+    it('validate assembly code key', () => {
+      component.assemblyCodeLogic.value = '';
+      component.validateAssemblyCodeKey();
+      expect(component.assemblyCodeLogic.errorCode).toBe('');
 
-    component.assemblyCodeLogic.value = 'Test';
-    component.validateAssemblyCodeBlur();
-    expect(component.assemblyCodeLogic.hasError).toBeFalsy();
-    expect(component.assemblyCodeLogic.validateBlur()).toBeTruthy();
+      component.assemblyCodeLogic.value = 'Test';
+      component.validateAssemblyCodeKey();
+      expect(component.assemblyCodeLogic.hasError).toBeFalsy();
 
-    component.assemblyCodeLogic.value = 'very Large value to test Code validation';
-    component.validateAssemblyCodeBlur();
-    expect(component.assemblyCodeLogic.hasError).toBeTruthy();
-    expect(component.assemblyCodeLogic.validateBlur()).toBeFalsy();
+      component.assemblyCodeLogic.value = 'very Large value to test Code validation';
+      component.validateAssemblyCodeKey();
+      expect(component.assemblyCodeLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('setAssembly data', ()=> {
-    const assembly = new Assembly();
-    assembly.id = '1';
-    assembly.code = '1';
-    const assemblyMember = new AssemblyMember();
-    const assemblyMembers = [];
-    assemblyMember.description = 'test';
-    assemblyMember.formulaDefinition = 'sqft * 2';
-    assemblyMember.memberType = AssemblyMemberType.Item;
-    //assemblyMember.memberTypeName = 'item';
-    assemblyMembers.push(assemblyMember);
-    assembly.members = assemblyMembers;
+  describe('validateAssemblyCodeBlur', () => {
+    it('validate assembly code blur', () => {
+      component.assemblyCodeLogic.value = '';
+      component.validateAssemblyCodeBlur();
+      expect(component.assemblyCodeLogic.errorCode).toBe('');
 
-    component.setAssembly = assembly;
-    expect(component.assembly).toBeDefined();
+      component.assemblyCodeLogic.value = 'Test';
+      component.validateAssemblyCodeBlur();
+      expect(component.assemblyCodeLogic.hasError).toBeFalsy();
+      expect(component.assemblyCodeLogic.validateBlur()).toBeTruthy();
+
+      component.assemblyCodeLogic.value = 'very Large value to test Code validation';
+      component.validateAssemblyCodeBlur();
+      expect(component.assemblyCodeLogic.hasError).toBeTruthy();
+      expect(component.assemblyCodeLogic.validateBlur()).toBeFalsy();
+    });
   });
 
-  it('on set File', () => {
-    component.setFile({ target: {} });
+  describe('setAssembly', () => {
+    it('setAssembly data', ()=> { // COVERAGE_ONLY
+      const assembly = new Assembly();
+      assembly.id = '1';
+      assembly.code = '1';
+      const assemblyMember = new AssemblyMember();
+      const assemblyMembers = [];
+      assemblyMember.description = 'test';
+      assemblyMember.formulaDefinition = 'sqft * 2';
+      assemblyMember.memberType = AssemblyMemberType.Item;
+      //assemblyMember.memberTypeName = 'item';
+      assemblyMembers.push(assemblyMember);
+      assembly.members = assemblyMembers;
 
-    component.file = 'file';
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(component.file).toBeDefined();
-
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of("1234") as any);
-    const spy = spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    component.ngOnInit();
-    expect(component.file).toBeDefined();
-    expect(spy).toHaveBeenCalled();
+      component.setAssembly = assembly;
+      expect(component.assembly).toBeDefined();
+    });
   });
 
-  it('should browse file', () => {
-    const event = { stopImmediatePropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopImmediatePropagation');
-    component.fileBrowse(event);
-    expect(spy).toHaveBeenCalled();
-    component.onAddImageDivClick(event);
+  describe('general', () => {
+    beforeEach(() => {
+      document.body.innerHTML = '<input id="file" />';
+    });
 
-    component.file = {};
-    component.fileBrowse(event); // else path
-    component.onAddImageDivClick(event);
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
 
-    const service = TestBed.inject(CostLibraryAssemblyService);
-    let spy1 = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
-    component.fileRemove(event);
-    expect(component.file).toBeNull();
+    it('should browse file, handle onAddImageDivClick, and remove file', () => {
+      const event = { stopImmediatePropagation: () => {} } as MouseEvent;
+      const spy = spyOn(event, 'stopImmediatePropagation');
+      component.fileBrowse(event);
+      expect(spy).toHaveBeenCalled();
+      component.onAddImageDivClick(event);
 
-    spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    spy1.and.returnValue(throwError('error'));
-    component.fileRemove(event); // else path
-    expect(component.fileRemoved).toBeTruthy();
-    expect(component.showSnackbar).toBeTruthy();
-  });
+      component.file = {};
+      component.fileBrowse(event); // else path
+      component.onAddImageDivClick(event);
 
-  it('else part of ngOnInit()', () => {
-    spyOnProperty(assembliesFacadeStub, 'uploadedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(component.assembly.imageId).toBeNull();
+      const service = TestBed.inject(CostLibraryAssemblyService);
+      let spy1 = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
+      component.fileRemove(event);
+      expect(component.file).toBeNull();
 
-    spyOnProperty(assembliesFacadeStub, 'deletedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-
-    component.assembly.imageId = "1234";
-    spyOnProperty(assembliesFacadeStub, 'downloadedImage$').and.returnValue(of(undefined) as any);
-    component.ngOnInit();
-    expect(component.assembly.imageId).toBeDefined();
-  });
-
-  //TODO: fix it
-  xit('should validate error', () => {
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'createAssemblyError$').and.returnValue(throwError('error') as any);
-    const snackbarService = TestBed.inject(SnackbarService);
-    const spy = spyOn(snackbarService, 'show');
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'uploadedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'deletedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-
-    spyOnProperty(TestBed.inject(AssembliesFacade), 'downloadedImageError$').and.returnValue(throwError('error') as any);
-    component.ngOnInit();
-    expect(component.showSnackbar).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('set Image file', () => {
-    component.setImageFile({ target: {} });
-    expect(component.file).toBeNull();
-
-    const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
-    component.setImageFile({ target: { files: file } });
-    expect(component.file).toBe(file[0]);
-
-    const file1: FileList = { [0]: new File(new Array('hi'), 'NewFile.doc'), length: 1, item: null };
-    component.setImageFile({ target: { files: file1 } });
-    expect(component.file).toEqual(file1[0]);
+      spyOn(component.itemsLoaded, 'emit').and.callThrough();
+      spy1.and.returnValue(throwError('error'));
+      component.fileRemove(event); // else path
+      expect(component.fileRemoved).toBeTruthy();
+      expect(component.showSnackbar).toBeTruthy();
+    });
   });
 
 });

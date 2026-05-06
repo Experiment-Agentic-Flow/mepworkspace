@@ -13,6 +13,7 @@ describe('DatabaseResolver', () => {
   let subject: DatabaseResolver;
   let actions$: Observable<any> = <any>{};
   let mepToastService: MepToastService;
+
   beforeEach(() => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
       loadAllLabEqDbs() { },
@@ -67,35 +68,37 @@ describe('DatabaseResolver', () => {
     subject = TestBed.inject(DatabaseResolver);
   });
 
-  it('should be created', () => {
-    expect(subject).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(subject).toBeTruthy();
+    });
   });
 
-  it('should call loadAllLabEqDbs on resolve', fakeAsync(() => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const loadAllSpy = jest.spyOn(facadeStub, 'loadAllLabEqDbs');
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
-    jest.spyOn(facadeStub, 'databasesLoaded$', 'get').mockReturnValue(of(true));
+  describe('resolve', () => {
+    it('should call loadAllLabEqDbs on resolve', fakeAsync(() => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const loadAllSpy = jest.spyOn(facadeStub, 'loadAllLabEqDbs');
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'getCurrentNavigation').mockReturnValue(<any>{});
+      jest.spyOn(facadeStub, 'databasesLoaded$', 'get').mockReturnValue(of(true));
 
-    const route: ActivatedRouteSnapshot = <any>{};
-    flush();
-    subject.resolve(route, <any>{});
-    expect(loadAllSpy).toHaveBeenCalled();
-  }));
+      const route: ActivatedRouteSnapshot = <any>{};
+      flush();
+      subject.resolve(route, <any>{});
+      expect(loadAllSpy).toHaveBeenCalled();
+    }));
 
-  it('should NOT perform any redirects when there is an error loading databaes ', () => {
-    const loadError = LabEqDbsLoadError({ error: Error('error') });
-    actions$ = hot('a', { a: loadError });
+    it('should NOT perform any redirects when there is an error loading databaes ', () => {
+      const loadError = LabEqDbsLoadError({ error: Error('error') });
+      actions$ = hot('a', { a: loadError });
 
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    jest.spyOn(facadeStub, 'loadAllLabEqDbs');
-    jest.spyOn(facadeStub, 'databaseError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      jest.spyOn(facadeStub, 'loadAllLabEqDbs');
+      jest.spyOn(facadeStub, 'databaseError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
 
-    const route: ActivatedRouteSnapshot = <any>{};
-    const expected$ = hot('#', null, loadError);
-    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+      const route: ActivatedRouteSnapshot = <any>{};
+      const expected$ = hot('#', null, loadError);
+      expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    });
   });
-
 });
-

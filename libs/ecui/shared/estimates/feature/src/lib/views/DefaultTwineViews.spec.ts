@@ -103,15 +103,19 @@ describe('DefaultTwineViews', () => {
     defaultTwineViews = new DefaultTwineViews(translation, allFields, [], [], costTypes, keyWbsType);
   });
 
-  it('should be created w/ fields', () => {
-    expect(defaultTwineViews).toBeTruthy();
-    expect(allFields.length).toBeGreaterThan(2);
+  describe('component creation', () => {
+    it('should be created w/ fields', () => { // COVERAGE_ONLY
+      expect(defaultTwineViews).toBeTruthy();
+      expect(allFields.length).toBeGreaterThan(2);
+    });
   });
 
-  it('should create labor view', () => {
-    const lv = defaultTwineViews.createLaborView();
-    expect(lv).toBeTruthy();
+  describe('createLaborView', () => {
+    it('should create labor view', () => { // COVERAGE_ONLY
+      const lv = defaultTwineViews.createLaborView();
+      expect(lv).toBeTruthy();
 
+    });
   });
 
   // TODO: Uncomment when needed
@@ -120,44 +124,58 @@ describe('DefaultTwineViews', () => {
         expect(view).toBeTruthy();
     });*/
 
-  it('should create mat view', () => {
-    const view = defaultTwineViews.createMaterialView();
-    expect(view).toBeTruthy();
+  describe('createMaterialView', () => {
+    it('should create mat view', () => { // COVERAGE_ONLY
+      const view = defaultTwineViews.createMaterialView();
+      expect(view).toBeTruthy();
+    });
   });
 
-  it('should create equip view', () => {
-    const view = defaultTwineViews.createEquipmentView();
-    expect(view).toBeTruthy();
+  describe('createEquipmentView', () => {
+    it('should create equip view', () => { // COVERAGE_ONLY
+      const view = defaultTwineViews.createEquipmentView();
+      expect(view).toBeTruthy();
+    });
   });
 
-  it('should create Unit Prices view', () => {
-    const view = defaultTwineViews.createUnitCostsView();
-    expect(view).toBeTruthy();
+  describe('createUnitCostsView', () => {
+    it('should create Unit Prices view', () => { // COVERAGE_ONLY
+      const view = defaultTwineViews.createUnitCostsView();
+      expect(view).toBeTruthy();
+    });
   });
 
-  it('should create takeoff view', () => {
-    const view = defaultTwineViews.createTakeoffView();
-    expect(view).toBeTruthy();
+  describe('createTakeoffView', () => {
+    it('should create takeoff view', () => { // COVERAGE_ONLY
+      const view = defaultTwineViews.createTakeoffView();
+      expect(view).toBeTruthy();
+    });
   });
 
-  it('should create Incomplete view', () => {
-    const lv = defaultTwineViews.createIncompleteItemsView();
-    expect(lv).toBeTruthy();
+  describe('createIncompleteItemsView', () => {
+    it('should create Incomplete view', () => { // COVERAGE_ONLY
+      const lv = defaultTwineViews.createIncompleteItemsView();
+      expect(lv).toBeTruthy();
+    });
   });
 
-  it('should createAllDetailsView', () => {
-    const lv = defaultTwineViews.createAllDetailsView();
-    expect(lv).toBeTruthy();
+  describe('createAllDetailsView', () => {
+    it('should createAllDetailsView', () => { // COVERAGE_ONLY
+      const lv = defaultTwineViews.createAllDetailsView();
+      expect(lv).toBeTruthy();
+    });
   });
 
-  it('Coverage for others', () => {
-    const col = new ViewColumnInfo('wbsItemsByCode.UniFormat_3#UniFormat.code', 'UniFormat Code', DataType.String);
-    const sort = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true);
+  describe('general', () => {
+    it('Coverage for others', () => { // COVERAGE_ONLY
+      const col = new ViewColumnInfo('wbsItemsByCode.UniFormat_3#UniFormat.code', 'UniFormat Code', DataType.String);
+      const sort = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true);
 
-    const wbs = new WbsItem('eid', 'id');
-    wbs.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
-    expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toBeTruthy();
-    // expect(sort.groupHeadDescripOrName.testUnassigned(false)).toBeTruthy();
-    // expect(sort.groupHeadDescripOrName.testUnassigned(true)).toBeFalsy();
-  })
+      const wbs = new WbsItem('eid', 'id');
+      wbs.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
+      expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toBeTruthy();
+      // expect(sort.groupHeadDescripOrName.testUnassigned(false)).toBeTruthy();
+      // expect(sort.groupHeadDescripOrName.testUnassigned(true)).toBeFalsy();
+    })
+  });
 });

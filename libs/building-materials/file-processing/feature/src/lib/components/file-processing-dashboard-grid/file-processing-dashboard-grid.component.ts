@@ -89,6 +89,10 @@ export class FileProcessingDashboardGridComponent {
   }
 
   isOpenDisabled(file: FileJob): boolean {
+    if (file.status === FileJobStatus.Completed) {
+      return false;
+    }
+
     if (!file.activeStep) {
       return true;
     }

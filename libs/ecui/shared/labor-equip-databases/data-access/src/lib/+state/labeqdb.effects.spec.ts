@@ -289,7 +289,7 @@ describe(LabEqDbsEffects.name, () => {
 
   });
 
-  describe('loadCrews$', () => {
+  describe('loadLabEqCrew$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(CrewService);
       jest.spyOn(serviceStub, 'getDbCrews').mockReturnValue(of([]) as any);
@@ -457,7 +457,7 @@ describe(LabEqDbsEffects.name, () => {
   });
 
   //RateTables
-  describe('loadRateTables$', () => {
+  describe('loadLabEqRateTable$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(RateTableService);
       jest.spyOn(serviceStub, 'getDbRateTables').mockReturnValue(of([]) as any);
@@ -493,7 +493,7 @@ describe(LabEqDbsEffects.name, () => {
     });
   });
 
-  describe('updateRateTable', () => {
+  describe('updateRateTable$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(RateTableService);
       const LabEqRateTable = new LabEqRateTableDto();
@@ -577,7 +577,7 @@ describe(LabEqDbsEffects.name, () => {
     });
   });
 
-  describe('updateRateTableMember', () => {
+  describe('updateRateTableMember$', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(RateTableService);
       const LabEqRateTableMember = new LabEqRateTableMemberDto();
@@ -596,7 +596,7 @@ describe(LabEqDbsEffects.name, () => {
     });
   });
 
-  describe('deleteRateTableMember$', () => {
+  describe('deleteRateTableMembers$', () => {
     it('should work', () => {
       actions = hot('a', { a: LabEqActions.RateTableMembersDelete({ ids: ['RateTableMemberId'] }) });
       const serviceStub = TestBed.inject(RateTableService);

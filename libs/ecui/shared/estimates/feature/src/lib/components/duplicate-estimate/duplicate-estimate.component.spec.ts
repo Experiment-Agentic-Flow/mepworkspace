@@ -46,8 +46,8 @@ describe('DuplicateEstimateComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('should work', () => {
+  describe('init', () => {
+    it('should initialize data, toggle checkboxes and validate name', () => {
       expect(component.toolTipName).toBe('');
 
       const data = new DuplicateEstimateData();

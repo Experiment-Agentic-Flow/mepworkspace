@@ -261,6 +261,24 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       expect(component.isOpenDisabled(file)).toBe(false);
     });
+
+    it('returns false when file status is Completed regardless of activeStep or step statuses', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.Processing }],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
+
+    it('returns false when file status is Completed and has no activeStep', () => {
+      const file = makeJob(FileJobStatus.Completed, {
+        activeStep: null,
+        steps: [],
+      });
+
+      expect(component.isOpenDisabled(file)).toBe(false);
+    });
   });
 
   describe('resolveManufacturerStatus()', () => {

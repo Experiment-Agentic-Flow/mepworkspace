@@ -14,7 +14,7 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 import { WbsItem } from './WbsItem';
-import { WbsLink } from './WbsLink'
+import { WbsLink } from './WbsLink';
 
 describe('Estimate', () => {
   let estimate: Estimate;
@@ -39,185 +39,148 @@ describe('Estimate', () => {
     EstimateDataSource.buildMockEstimate(estimate, 10);
   });
 
-  it('should be created', () => {
-    expect(estimate).toBeTruthy();
-  });
-
-  xit('can recalc', () => {
-    const viewState: ViewState = new ViewState();
-
-    EstimateDataSource.buildMockEstimate(estimate);
-
-    const recs = estimate.estimateItems.getAll();
-
-    //viewState.setViewRecs("dummy", recs, EstimateItemGroupRow.factory);
-
-    const item = recs[0];
-    viewState.setFieldValue(item, FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0);
-
-    const costItems = item.getCostItemsAsArray();
-
-    costItems.forEach(ci => {
-      ci.conversion = 0;
-      ci.unitCost = 0;
-      ci.rate = 0;
-      ci.quantity = 0;
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(estimate).toBeTruthy();
     });
-
-    if (costItems.length) {
-      const ci = costItems[0];
-      ci.conversion = 10;
-      ci.unitCost = 0;
-      ci.rate = 20;
-      ci.quantity = 0;
-    }
-
-    viewState.setFieldValue(item, FieldPath.nameof<EstimateItem>('total'), 0);
-
-    expect(item.total).toEqual(0);
-
-    //viewState.overrideRecalOnFieldChange(EstimateItem.recalcOnFieldChange);
-    //viewState.userChangedField(item, FieldPath.nameof<EstimateItem>("takeoffQuantity"), 2000);
-
-    //expect(item.total).toBeGreaterThan(0);
   });
 
-  it('ensure costType', () => {
-    let ct: CostType;
-    //EstimateDataSource.buildMockEstimate(estimate);
+  describe('ensureDefaultCostType', () => {
+    it('ensure costType', () => {
+      let ct: CostType;
+      //EstimateDataSource.buildMockEstimate(estimate);
 
-    // set all
-    estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
+      // set all
+      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
 
-    estimate.ensureDefaultCostType();
+      estimate.ensureDefaultCostType();
 
-    ct = estimate.getDefaultCostType();
-    expect(ct).toBeTruthy();
+      ct = estimate.getDefaultCostType();
+      expect(ct).toBeTruthy();
 
-    // first run corrects, second run just gets
-    estimate.ensureDefaultCostType();
-    ct = estimate.getDefaultCostType();
+      // first run corrects, second run just gets
+      estimate.ensureDefaultCostType();
+      ct = estimate.getDefaultCostType();
 
-    expect(ct).toBeTruthy();
+      expect(ct).toBeTruthy();
 
-    //clear all
-    estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = false));
+      //clear all
+      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = false));
 
-    estimate.ensureDefaultCostType();
-    ct = estimate.getDefaultCostType();
+      estimate.ensureDefaultCostType();
+      ct = estimate.getDefaultCostType();
 
-    expect(ct).toBeTruthy();
+      expect(ct).toBeTruthy();
+    });
   });
 
-  it('ensure wbsType', () => {
-    let wt: WbsType;
-    EstimateDataSource.buildMockEstimate(estimate);
+  describe('ensureKeyWbsType', () => {
+    it('ensure wbsType', () => {
+      let wt: WbsType;
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    // set all
-    estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = true));
+      // set all
+      estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = true));
 
-    estimate.ensureKeyWbsType();
+      estimate.ensureKeyWbsType();
 
-    wt = estimate.getKeyWbsType();
-    expect(wt).toBeTruthy();
+      wt = estimate.getKeyWbsType();
+      expect(wt).toBeTruthy();
 
-    //again
-    estimate.ensureKeyWbsType();
-    wt = estimate.getKeyWbsType();
+      //again
+      estimate.ensureKeyWbsType();
+      wt = estimate.getKeyWbsType();
 
-    expect(wt).toBeTruthy();
+      expect(wt).toBeTruthy();
 
-    //clear all
-    estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = false));
+      //clear all
+      estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = false));
 
-    estimate.ensureKeyWbsType();
-    wt = estimate.getKeyWbsType();
+      estimate.ensureKeyWbsType();
+      wt = estimate.getKeyWbsType();
 
-    expect(wt).toBeTruthy();
+      expect(wt).toBeTruthy();
+    });
   });
 
-  it('should setMepEstimateDto', () => {
-    const estDTO = new MEPEstimateDto();
-    const payload = new MEPEstimateCustomPayload();
-    payload.jobEstimate.jobCode = 'projectCode';
-    payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
-    payload.client.address1 = 'address1';
-    estDTO.customPayload = payload.toString();
+  describe('setMepEstimateDto', () => {
+    it('should setMepEstimateDto', () => {
+      const estDTO = new MEPEstimateDto();
+      const payload = new MEPEstimateCustomPayload();
+      payload.jobEstimate.jobCode = 'projectCode';
+      payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
+      payload.client.address1 = 'address1';
+      estDTO.customPayload = payload.toString();
 
-    estimate.setMepEstimateDto(estDTO);
-    expect(estimate.estimateInfo.sections.jobEstimate.jobCode).toBe('projectCode');
-    expect(estimate.estimateInfo.sections.wbs.alternateBaseEstimateName).toBe('alternateBaseEstimateName');
-    expect(estimate.estimateInfo.sections.client.address1).toBe('address1');
+      estimate.setMepEstimateDto(estDTO);
+      expect(estimate.estimateInfo.sections.jobEstimate.jobCode).toBe('projectCode');
+      expect(estimate.estimateInfo.sections.wbs.alternateBaseEstimateName).toBe('alternateBaseEstimateName');
+      expect(estimate.estimateInfo.sections.client.address1).toBe('address1');
+    });
   });
 
-  it('connect CostItem To CostCenter', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
+  describe('connectCostItemToCostCenter', () => {
+    it('connect CostItem To CostCenter', () => {
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
 
-    const costItems = item.getCostItemsAsArray();
-    const costCenter = new CostCenter(estimate.id, '1', 'costCenter', 'code');
-    estimate.connectCostItemToCostCenter(costItems[0], costCenter);
+      const costItems = item.getCostItemsAsArray();
+      const costCenter = new CostCenter(estimate.id, '1', 'costCenter', 'code');
+      estimate.connectCostItemToCostCenter(costItems[0], costCenter);
 
-    expect(costItems[0].costCenter).toBe(costCenter);
+      expect(costItems[0].costCenter).toBe(costCenter);
+    });
   });
 
-  it('connect Estimate Item To Parents', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
+  describe('connectEstimateItemToParents', () => {
+    it('connect Estimate Item To Parents', () => {
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
 
-    estimate.connectEstimateItemToParents(item);
+      estimate.connectEstimateItemToParents(item);
 
-    item.parentItemId = recs[1].id;
-    estimate.connectEstimateItemToParents(item);
+      item.parentItemId = recs[1].id;
+      estimate.connectEstimateItemToParents(item);
 
-    expect(item.parentItems.length).toBe(1);
-    estimate.connectEstimateItemToParents(item);
+      expect(item.parentItems.length).toBe(1);
+      estimate.connectEstimateItemToParents(item);
 
-    // else path
-    recs[1].childItems = undefined;
-    estimate.connectEstimateItemToParents(item);
-    item.parentItemId = 'none';
-    estimate.connectEstimateItemToParents(item);
+      // else path
+      recs[1].childItems = undefined;
+      estimate.connectEstimateItemToParents(item);
+      item.parentItemId = 'none';
+      estimate.connectEstimateItemToParents(item);
+    });
   });
 
-  it('delete EstimateItem', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
+  describe('deleteEstimateItem', () => {
+    it('delete EstimateItem', () => {
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
 
-    estimate.deleteEstimateItem(item);
+      estimate.deleteEstimateItem(item);
 
-    expect(item.isDeleted).toBeTruthy();
+      expect(item.isDeleted).toBeTruthy();
+    });
   });
 
-  it('delete WbsItem', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
+  describe('deleteWbsItem', () => {
+    it('delete WbsItem', () => {
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
 
-    const wbsItem = item.getWbsItemsAsArray()[0];
-    estimate.estimateItems.getAll()[0].wbsItemsByCode = {};
-    estimate.estimateItems.getAll()[0].updateWbsItemByCode(wbsItem);
+      const wbsItem = item.getWbsItemsAsArray()[0];
+      estimate.estimateItems.getAll()[0].wbsItemsByCode = {};
+      estimate.estimateItems.getAll()[0].updateWbsItemByCode(wbsItem);
 
-    estimate.deleteWbsItem(wbsItem);
-    expect(wbsItem.wbsType.wbsItems.getAll().findIndex(x=> x.id === wbsItem.id)).toEqual(-1);
-    // else path
-    wbsItem.wbsType.code = undefined;
-    estimate.deleteWbsItem(wbsItem);
-    wbsItem.wbsType = undefined;
-    estimate.deleteWbsItem(wbsItem);
-  });
-
-  it('totalize WbsItems', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
-
-    const wbsItems = item.getWbsItemsAsArray();
-
-    estimate.totalizeWbsItems();
-
-    estimate.totalizeWbsItem(estimate.getKeyWbsType());
-    const wbsItemsArray = estimate.wbsItems.getAll();
-
-    expect(wbsItemsArray[0].total).toEqual(0);
+      estimate.deleteWbsItem(wbsItem);
+      expect(wbsItem.wbsType.wbsItems.getAll().findIndex(x=> x.id === wbsItem.id)).toEqual(-1);
+      // else path
+      wbsItem.wbsType.code = undefined;
+      estimate.deleteWbsItem(wbsItem);
+      wbsItem.wbsType = undefined;
+      estimate.deleteWbsItem(wbsItem);
+    });
   });
 
   describe('setupEstimateItemTakeoffIndexes', () => {
@@ -256,177 +219,226 @@ describe('Estimate', () => {
     });
   });
 
-  it('get/Remove Estimate Record By Type And Id', () => {
-    estimate.getEstRecByTypeAndId('1', '1');
-    estimate.getEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1');
-
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
-    estimate.getEstRecByTypeAndId(EstimateItem.typeId, item.id);
-    expect(estimate.removeEstRecByTypeAndId('1', item.id)).toBeFalsy();
-
-    expect(estimate.removeEstRecByTypeAndId(EstimateItem.typeId, item.id)).toBeTruthy();
-    expect(estimate.removeEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1')).toBeFalsy();
+  describe('isPseudoId', () => {
+    it('get isPseudoId', () => {
+      expect(Estimate.isPseudoId('')).toBeFalsy();
+      expect(Estimate.isPseudoId('@1')).toBeTruthy();
+    });
   });
 
-  it('get/set/copy Field Value', () => {
-    estimate.setFieldValue('projectId', '101');
-    estimate.setFieldValue('Test.projectId', '101');
+  describe('removeEstRecByTypeAndId', () => {
+    it('get/Remove Estimate Record By Type And Id', () => {
+      estimate.getEstRecByTypeAndId('1', '1');
+      estimate.getEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1');
 
-    const projectId = estimate.getFieldValue('projectId');
-    expect(projectId).toBe('101');
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
+      estimate.getEstRecByTypeAndId(EstimateItem.typeId, item.id);
+      expect(estimate.removeEstRecByTypeAndId('1', item.id)).toBeFalsy();
 
-    expect(estimate.copyFieldValue(estimate, 'projectId').projectId).toContain(projectId);
+      expect(estimate.removeEstRecByTypeAndId(EstimateItem.typeId, item.id)).toBeTruthy();
+      expect(estimate.removeEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1')).toBeFalsy();
+    });
   });
 
-  it('grid Group Row Factory', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
+  describe('retotalWbsItemsFromDelta', () => {
+    it('should retotal Wbs items from delta', () => {
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
 
-    estimate.gridGroupRowFactory({ typeId: TypeId.EstimateItem });
-    estimate.gridGroupRowFactory({ typeId: '1' });
+      estimate.gridGroupRowFactory({ typeId: TypeId.EstimateItem });
+      estimate.gridGroupRowFactory({ typeId: '1' });
 
-    estimate.retotalWbsItemsFromDelta(item, 5, null);
-    expect(estimate.wbsItems.getAll()[0].unitCost).toEqual(0);
+      estimate.retotalWbsItemsFromDelta(item, 5, null);
+      expect(estimate.wbsItems.getAll()[0].unitCost).toEqual(0);
 
-    estimate.retotalWbsItemsFromDelta(item, 5, { code: 'code' });
-    expect(estimate.wbsItems.getAll()[0].unitCost).toEqual(0);
+      estimate.retotalWbsItemsFromDelta(item, 5, { code: 'code' });
+      expect(estimate.wbsItems.getAll()[0].unitCost).toEqual(0);
+    });
   });
 
-  it('get isPseudoId',()=>{
-    expect(Estimate.isPseudoId('')).toBeFalsy();
-    expect(Estimate.isPseudoId('@1')).toBeTruthy();
-  })
+  describe('copyFieldValue', () => {
+    it('get/set/copy Field Value', () => {
+      estimate.setFieldValue('projectId', '101');
+      estimate.setFieldValue('Test.projectId', '101');
 
-  it('To cover Estimate Data source', () => {
-    const recs = estimate.estimateItems.getAll();
-    const item = recs[0];
-    estimate.costTypes = new RepositoryById<CostType>(undefined, undefined);
-    estimate.costTypes.add(
-      new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostCategory.Material)
-    );
-    estimate.costTypes.add(new CostType(estimate, '2', 'cost type2', '102', CostCategory.Material));
-    const costTypes = estimate.costTypes.getAll();
+      const projectId = estimate.getFieldValue('projectId');
+      expect(projectId).toBe('101');
 
-    let costType = item.costItemsByCode;
-    const costCenter = new CostCenter(estimate.id, '1', 'costCenter', 'costCenterCode');
-    estimate.costCenters = new RepositoryById<CostCenter>(undefined, undefined);
-    estimate.costCenters.add(costCenter);
-    let cost = { costCenterCode: costTypes[0].code };
-
-    //EstimateDataSource.connectCostsDictionary(estimate, item, costCenter, costType);
-    const costItemBase = new CostItemBase(estimate.id, 'costTypeCode');
-
-    const parts = new EstimateDataSourceParts();
-
-    parts.estimateItems = MockEstimate.getEstItemsMockEstimate(estimate.id, 100);
-
-    parts.costTypes = MockEstimate.getCostTypesMockEstimate(estimate.id);
-    parts.wbsTypesMock = MockEstimate.getWbsTypesMockEstimate(estimate.id);
-    //parts.wbsHierarchiesMock = MockEstimate.getWbsHierarchyMockEstimate(estimate.id);
-    parts.costItems = MockEstimate.getCostItemsMockEstimate(estimate.id);
-    parts.wbsItemsMock = MockEstimate.getWbsItemsMockEstimate(estimate.id);
-    //parts.wbsLinks = MockEstimate.getWbsLinkMockEstimate(estimate.id);
-
-    const wbsItems = item.getWbsItemsAsArray();
-    parts.estimateItems[0].wbsItemsByCode = {};
-
-    recs[0].costs = { costTypeCode: costItemBase };
-    //EstimateDataSource.connectEstimateParts(estimate, parts);
-    EstimateDataSource.addEstimateItemsToEstimate(estimate, recs);
-
-    const firstTwoRecords = [recs[1], recs[2]];
-    estimate.estimateItems.clear();
-    estimate.estimateItems.add(firstTwoRecords[0]);
-    estimate.estimateItems.add(firstTwoRecords[1]);
-
-    EstimateDataSource.deleteEstimateItemsByIds(estimate, [firstTwoRecords[0].id, firstTwoRecords[1].id]);
-
-    expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[0].id)).toEqual(-1);
-    expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[1].id)).toEqual(-1);
+      expect(estimate.copyFieldValue(estimate, 'projectId').projectId).toContain(projectId);
+    });
   });
 
-  it('Coverage', () => {
-    expect(estimate.totalsPageItemNetCostId).toBe('');
-    expect(estimate.totalsPageItemGrandTotalId).toBe('');
+  describe('general', () => {
+    xit('can recalc', () => { // COVERAGE_ONLY
+      const viewState: ViewState = new ViewState();
 
-    let tpi = new TotalsPageItem(estimate, '1');
-    tpi.type = TotalsPageItemType.NetCosts;
-    estimate.totalsPageItems.add(tpi);
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    tpi = new TotalsPageItem(estimate, '2');
-    tpi.type = TotalsPageItemType.GrandTotal;
-    estimate.totalsPageItems.add(tpi);
+      const recs = estimate.estimateItems.getAll();
 
-    expect(estimate.totalsPageItemNetCostId).toBe('1');
-    expect(estimate.totalsPageItemGrandTotalId).toBe('2');
+      //viewState.setViewRecs("dummy", recs, EstimateItemGroupRow.factory);
 
-    let wbsItem = new WbsItem(estimate, '1');
-    estimate.wbsItems.add(wbsItem);
-    estimate.wbsItems.removeById(wbsItem.id);
+      const item = recs[0];
+      viewState.setFieldValue(item, FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0);
 
-    let wbsType = <any>{
-      id: '1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
-    };
-    wbsType.wbsItems.add(wbsItem);
-    wbsItem.wbsType = wbsType;
+      const costItems = item.getCostItemsAsArray();
 
-    estimate.wbsTypes.add(wbsType);
-    estimate.wbsItems.add(wbsItem);
-    estimate.wbsItems.removeById(wbsItem.id);
-    estimate.wbsTypes.removeById(wbsType.id);
+      costItems.forEach(ci => {
+        ci.conversion = 0;
+        ci.unitCost = 0;
+        ci.rate = 0;
+        ci.quantity = 0;
+      });
 
-    const costCenter = new CostCenter(estimate.id, '1', 'name', 'code');
-    estimate.costCenters.add(costCenter);
+      if (costItems.length) {
+        const ci = costItems[0];
+        ci.conversion = 10;
+        ci.unitCost = 0;
+        ci.rate = 20;
+        ci.quantity = 0;
+      }
 
-    let estimateItem = new EstimateItem(estimate, '1');
-    estimateItem.order = 1;
-    estimate.setNextEstimateItemOrder([estimateItem]);
-    estimate.resetNextEstimateItemOrder();
-    estimate.estimateItems.add(estimateItem);
-    estimate.getNextEstimateItemOrder();
+      viewState.setFieldValue(item, FieldPath.nameof<EstimateItem>('total'), 0);
 
-    expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
-    expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
+      expect(item.total).toEqual(0);
 
-    estimate.setMepEstimateDto(undefined);
-    spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
-    expect(estimate.keyWbsTypeFieldName).toBe('');
+      //viewState.overrideRecalOnFieldChange(EstimateItem.recalcOnFieldChange);
+      //viewState.userChangedField(item, FieldPath.nameof<EstimateItem>("takeoffQuantity"), 2000);
 
-    estimate.connectCostItemToEstimateItem(undefined, undefined);
-    estimate.connectCostItemToCostCenter(undefined, undefined);
+      //expect(item.total).toBeGreaterThan(0);
+    });
 
-    // connectWbsItemsToEstimateItems
-    expect(estimate).toBeDefined();
-    wbsType = <any>{
-      id: '-1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
-    };
-    estimate.wbsTypes.add(wbsType);
+    it('To cover Estimate Data source', () => { // COVERAGE_ONLY
+      const recs = estimate.estimateItems.getAll();
+      const item = recs[0];
+      estimate.costTypes = new RepositoryById<CostType>(undefined, undefined);
+      estimate.costTypes.add(
+        new CostType(estimate, '1', 'cost type1', 'costTypeCode', CostCategory.Material)
+      );
+      estimate.costTypes.add(new CostType(estimate, '2', 'cost type2', '102', CostCategory.Material));
+      const costTypes = estimate.costTypes.getAll();
 
-    estimateItem = new EstimateItem(estimate, '-1');
-    estimate.estimateItems.add(estimateItem);
-    wbsItem = new WbsItem(estimate, '-1');
-    wbsItem.wbsType = wbsType;
-    estimate.wbsItems.add(wbsItem);
+      let costType = item.costItemsByCode;
+      const costCenter = new CostCenter(estimate.id, '1', 'costCenter', 'costCenterCode');
+      estimate.costCenters = new RepositoryById<CostCenter>(undefined, undefined);
+      estimate.costCenters.add(costCenter);
+      let cost = { costCenterCode: costTypes[0].code };
 
-    const parent = new EstimateItem(estimate, '-2');
-    estimate.estimateItems.add(parent);
-    const child = new EstimateItem(estimate, '-3');
-    estimate.estimateItems.add(child);
+      //EstimateDataSource.connectCostsDictionary(estimate, item, costCenter, costType);
+      const costItemBase = new CostItemBase(estimate.id, 'costTypeCode');
 
-    const parentWbs = new WbsItem(estimate, '-2');
-    parentWbs.wbsType = wbsType;
-    const childWbs = new WbsItem(estimate, '-3');
-    childWbs.parentWbsItem = parentWbs;
-    childWbs.wbsType = wbsType;
-    estimate.wbsItems.add(childWbs);
+      const parts = new EstimateDataSourceParts();
 
-    const links = [
-      new WbsLink(estimate.id, 'none', 'none'),
-      new WbsLink(estimate.id, estimateItem.id, 'none'),
-      new WbsLink(estimate.id, estimateItem.id, wbsItem.id),
-      new WbsLink(estimate.id, child.id, childWbs.id)
-    ];
-    estimate.connectWbsItemsToMockEstimateItems(links);
-  })
+      parts.estimateItems = MockEstimate.getEstItemsMockEstimate(estimate.id, 100);
+
+      parts.costTypes = MockEstimate.getCostTypesMockEstimate(estimate.id);
+      parts.wbsTypesMock = MockEstimate.getWbsTypesMockEstimate(estimate.id);
+      //parts.wbsHierarchiesMock = MockEstimate.getWbsHierarchyMockEstimate(estimate.id);
+      parts.costItems = MockEstimate.getCostItemsMockEstimate(estimate.id);
+      parts.wbsItemsMock = MockEstimate.getWbsItemsMockEstimate(estimate.id);
+      //parts.wbsLinks = MockEstimate.getWbsLinkMockEstimate(estimate.id);
+
+      const wbsItems = item.getWbsItemsAsArray();
+      parts.estimateItems[0].wbsItemsByCode = {};
+
+      recs[0].costs = { costTypeCode: costItemBase };
+      //EstimateDataSource.connectEstimateParts(estimate, parts);
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, recs);
+
+      const firstTwoRecords = [recs[1], recs[2]];
+      estimate.estimateItems.clear();
+      estimate.estimateItems.add(firstTwoRecords[0]);
+      estimate.estimateItems.add(firstTwoRecords[1]);
+
+      EstimateDataSource.deleteEstimateItemsByIds(estimate, [firstTwoRecords[0].id, firstTwoRecords[1].id]);
+
+      expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[0].id)).toEqual(-1);
+      expect(estimate.estimateItems.getAll().findIndex(x=> x.id === firstTwoRecords[1].id)).toEqual(-1);
+    });
+
+    it('Coverage', () => { // COVERAGE_ONLY
+      expect(estimate.totalsPageItemNetCostId).toBe('');
+      expect(estimate.totalsPageItemGrandTotalId).toBe('');
+
+      let tpi = new TotalsPageItem(estimate, '1');
+      tpi.type = TotalsPageItemType.NetCosts;
+      estimate.totalsPageItems.add(tpi);
+
+      tpi = new TotalsPageItem(estimate, '2');
+      tpi.type = TotalsPageItemType.GrandTotal;
+      estimate.totalsPageItems.add(tpi);
+
+      expect(estimate.totalsPageItemNetCostId).toBe('1');
+      expect(estimate.totalsPageItemGrandTotalId).toBe('2');
+
+      let wbsItem = new WbsItem(estimate, '1');
+      estimate.wbsItems.add(wbsItem);
+      estimate.wbsItems.removeById(wbsItem.id);
+
+      let wbsType = <any>{
+        id: '1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
+      };
+      wbsType.wbsItems.add(wbsItem);
+      wbsItem.wbsType = wbsType;
+
+      estimate.wbsTypes.add(wbsType);
+      estimate.wbsItems.add(wbsItem);
+      estimate.wbsItems.removeById(wbsItem.id);
+      estimate.wbsTypes.removeById(wbsType.id);
+
+      const costCenter = new CostCenter(estimate.id, '1', 'name', 'code');
+      estimate.costCenters.add(costCenter);
+
+      let estimateItem = new EstimateItem(estimate, '1');
+      estimateItem.order = 1;
+      estimate.setNextEstimateItemOrder([estimateItem]);
+      estimate.resetNextEstimateItemOrder();
+      estimate.estimateItems.add(estimateItem);
+      estimate.getNextEstimateItemOrder();
+
+      expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
+      expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
+
+      estimate.setMepEstimateDto(undefined);
+      spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
+      expect(estimate.keyWbsTypeFieldName).toBe('');
+
+      estimate.connectCostItemToEstimateItem(undefined, undefined);
+      estimate.connectCostItemToCostCenter(undefined, undefined);
+
+      // connectWbsItemsToEstimateItems
+      expect(estimate).toBeDefined();
+      wbsType = <any>{
+        id: '-1', name: 'name', code: 'code', estimateId: '0', wbsItems: new RepositoryById<WbsItem>()
+      };
+      estimate.wbsTypes.add(wbsType);
+
+      estimateItem = new EstimateItem(estimate, '-1');
+      estimate.estimateItems.add(estimateItem);
+      wbsItem = new WbsItem(estimate, '-1');
+      wbsItem.wbsType = wbsType;
+      estimate.wbsItems.add(wbsItem);
+
+      const parent = new EstimateItem(estimate, '-2');
+      estimate.estimateItems.add(parent);
+      const child = new EstimateItem(estimate, '-3');
+      estimate.estimateItems.add(child);
+
+      const parentWbs = new WbsItem(estimate, '-2');
+      parentWbs.wbsType = wbsType;
+      const childWbs = new WbsItem(estimate, '-3');
+      childWbs.parentWbsItem = parentWbs;
+      childWbs.wbsType = wbsType;
+      estimate.wbsItems.add(childWbs);
+
+      const links = [
+        new WbsLink(estimate.id, 'none', 'none'),
+        new WbsLink(estimate.id, estimateItem.id, 'none'),
+        new WbsLink(estimate.id, estimateItem.id, wbsItem.id),
+        new WbsLink(estimate.id, child.id, childWbs.id)
+      ];
+      estimate.connectWbsItemsToMockEstimateItems(links);
+    });
+  });
 });

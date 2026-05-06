@@ -37,6 +37,7 @@
               startDate: project().startDate,
               estimatedCompletion: project().estimatedCompletion,
               projectType: project().projectType,
+              status: project().status,
               generalContractor: project().generalContractor,
               description: project().description,
               projectPhoto: project().projectPhoto,
@@ -44,6 +45,7 @@
             }"
             [projectColors]="projectColors"
             [projectTypeOptions]="projectTypeSelectOptions"
+            [statusOptions]="statusOptions"
             [savedContacts]="savedContacts()"
             [validationErrors]="validationErrors()"
             [showGCDropdown]="showGCDropdown()"
@@ -96,6 +98,7 @@
               city: project().city,
               state: project().state,
               postalCode: project().postalCode,
+              country: project().country,
             }"
             (valueChange)="onLocationSectionChange($event)"
             (validityChange)="onLocationSectionValidityChange($event)"
@@ -323,7 +326,6 @@
           <fabui-more-details-section
             [initialData]="{
               description: project().description,
-              status: project().status,
               priority: project().priority,
               buildingType: project().buildingType,
               primaryMaterial: project().primaryMaterial,
@@ -345,7 +347,6 @@
               shippingSpecialInstructions: project().shippingSpecialInstructions,
               notes: project().notes,
             }"
-            [statusOptions]="statusOptions"
             [priorityOptions]="priorityOptions"
             [buildingTypeOptions]="buildingTypeOptions"
             [primaryMaterialOptions]="primaryMaterialOptions"
@@ -376,6 +377,74 @@
               Save Changes
             </modus-wc-button>
           </div>
+        </div>
+      }
+
+      <!-- Danger Zone Section -->
+      @if (activeSection() === 'danger-zone') {
+        <div class="content-section danger-zone-section">
+          <h2 class="section-main-title">Danger Zone</h2>
+          <p class="section-main-description">Manage irreversible project actions</p>
+
+          <section class="danger-zone-card" aria-labelledby="danger-zone-title">
+            <div class="danger-zone-header">
+              <div class="danger-zone-text">
+                <h3 id="danger-zone-title" class="danger-zone-title">Delete project</h3>
+                <p class="danger-zone-body">
+                  Permanently delete this project and remove all associated data. This action cannot be undone.
+                </p>
+              </div>
+
+              <modus-wc-button
+                variant="outlined"
+                color="danger"
+                size="md"
+                [disabled]="showDeleteConfirmation() || hasUnsavedChanges()"
+                (buttonClick)="openDeleteConfirmation()"
+              >
+                Delete Project
+              </modus-wc-button>
+            </div>
+
+            @if (hasUnsavedChanges()) {
+              <p class="danger-zone-warning">
+                Save or revert pending changes before deleting this project.
+              </p>
+            }
+
+            @if (showDeleteConfirmation()) {
+              <div class="danger-zone-confirmation">
+                <p class="danger-zone-confirmation-instruction">
+                  Type <strong>{{ expectedDeleteConfirmation() }}</strong> to confirm deletion.
+                </p>
+
+                <modus-wc-text-input
+                  label="Confirmation"
+                  [value]="deleteConfirmationInput()"
+                  placeholder="Type confirmation text"
+                  [bordered]="true"
+                  size="md"
+                  (inputChange)="onDeleteConfirmationInputChange($event)"
+                >
+                </modus-wc-text-input>
+
+                <div class="danger-zone-actions">
+                  <modus-wc-button variant="outlined" color="secondary" size="md" (buttonClick)="cancelDeleteConfirmation()">
+                    Cancel
+                  </modus-wc-button>
+                  <modus-wc-button
+                    variant="fill"
+                    color="danger"
+                    size="md"
+                    [disabled]="!canConfirmDelete()"
+                    (buttonClick)="confirmDeleteProject()"
+                  >
+                    Confirm Delete
+                  </modus-wc-button>
+                </div>
+              </div>
+            }
+          </section>
         </div>
       }
     </main>

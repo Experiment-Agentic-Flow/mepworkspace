@@ -102,327 +102,375 @@ describe('ManageTotalsPageItemComponent', () => {
     grandTotal.totalsPageItem.order = 5; // that is a 5
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-    // Coverage
-    component.estimateName = 'Estimate';
-    component.isVisible = false;
-    component.isVisible = true;
-    component.costTypes = undefined;
-    component.costTypes = [];
-    component.totalsPageItems = [];
-    component.selectedId = '';
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+      // Coverage
+      component.estimateName = 'Estimate';
+      component.isVisible = false;
+      component.isVisible = true;
+      component.costTypes = undefined;
+      component.costTypes = [];
+      component.totalsPageItems = [];
+      component.selectedId = '';
 
-    component.undoRedoStack = new UndoRedoStack();
-    component.commandRouter = new CommandRouter();
+      component.undoRedoStack = new UndoRedoStack();
+      component.commandRouter = new CommandRouter();
 
-    expect(netCost.nameColumnDisplay).toBeDefined();
-    expect(netCost.typeColumnDisplay).toBeDefined();
-    expect(netCost.costTypeColumnDisplay).toBeDefined();
-    expect(netCost.valueColumnDisplay).toBe(0);
+      expect(netCost.nameColumnDisplay).toBeDefined();
+      expect(netCost.typeColumnDisplay).toBeDefined();
+      expect(netCost.costTypeColumnDisplay).toBeDefined();
+      expect(netCost.valueColumnDisplay).toBe(0);
+    });
   });
 
-  it('on Subtotal Changing', () => {
-    const subtotal = new TotalsPageEditItem();
-    subtotal.totalsPageItem.id = 'Id1';
-    subtotal.totalsPageItem.name = 'Old Name';
-    subtotal.totalsPageItem.applyToMarkupsAndTotals = ['subtotal'];
-    subtotal.totalsPageItem.compoundingSubtotal = true;
-    component.totalsPageItemList = [subtotal];
-    component.totalsPageItem = subtotal;
-    const event = { id: 'Id1', fieldName: 'applyToMarkupsAndTotals', oldValue: ['subtotal'], newValue: ['subtotal1'] };
-    component.onChangeTotalsPageItem(event);
-    expect(component.totalsPageItem.totalsPageItem.applyToMarkupsAndTotals[0]).toEqual('subtotal1');
+  describe('onChangeTotalsPageItem', () => {
+    it('on Subtotal Changing', () => {
+      const subtotal = new TotalsPageEditItem();
+      subtotal.totalsPageItem.id = 'Id1';
+      subtotal.totalsPageItem.name = 'Old Name';
+      subtotal.totalsPageItem.applyToMarkupsAndTotals = ['subtotal'];
+      subtotal.totalsPageItem.compoundingSubtotal = true;
+      component.totalsPageItemList = [subtotal];
+      component.totalsPageItem = subtotal;
+      const event = { id: 'Id1', fieldName: 'applyToMarkupsAndTotals', oldValue: ['subtotal'], newValue: ['subtotal1'] };
+      component.onChangeTotalsPageItem(event);
+      expect(component.totalsPageItem.totalsPageItem.applyToMarkupsAndTotals[0]).toEqual('subtotal1');
 
-    const event1 = { id: 'Id1', fieldName: 'compoundingSubtotal', oldValue: 'true', newValue: 'false' };
-    component.onChangeTotalsPageItem(event);
-    expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toEqual(true);
+      const event1 = { id: 'Id1', fieldName: 'compoundingSubtotal', oldValue: 'true', newValue: 'false' };
+      component.onChangeTotalsPageItem(event);
+      expect(component.totalsPageItem.totalsPageItem.compoundingSubtotal).toEqual(true);
+    });
   });
 
-  it('create new one', ()=> {
-    const length = component.totalsPageItemList.length
-    const subtotal = 'subtotal';
-    component.createTotalsPageItem(subtotal);
-    expect(component.totalsPageItemList.length).toBe(length + 1);
-    const markup = 'markup';
-    component.createTotalsPageItem(markup);
-    expect(component.totalsPageItemList.length).toBe(length + 2);
-    const spacer = 'spacer';
-    component.createTotalsPageItem(spacer);
-    expect(component.totalsPageItemList.length).toBe(length + 3);
+  describe('createTotalsPageItem', () => {
+    it('create new one', ()=> {
+      const length = component.totalsPageItemList.length;
+      const subtotal = 'subtotal';
+      component.createTotalsPageItem(subtotal);
+      expect(component.totalsPageItemList.length).toBe(length + 1);
+      const markup = 'markup';
+      component.createTotalsPageItem(markup);
+      expect(component.totalsPageItemList.length).toBe(length + 2);
+      const spacer = 'spacer';
+      component.createTotalsPageItem(spacer);
+      expect(component.totalsPageItemList.length).toBe(length + 3);
+    });
   });
 
-  it('check totalsPageItemGetRowToggleInfo', ()=> {
-    let item = new TotalsPageEditItem();
+  describe('totalsPageItemGetRowToggleInfo', () => {
+    it('check totalsPageItemGetRowToggleInfo', ()=> {
+      let item = new TotalsPageEditItem();
 
-    item.totalsPageItem.active = false;
+      item.totalsPageItem.active = false;
 
-    let result = component.totalsPageItemGetRowToggleInfo(item);
+      let result = component.totalsPageItemGetRowToggleInfo(item);
 
-    expect(result.toggleIsOn).toBeFalsy();
+      expect(result.toggleIsOn).toBeFalsy();
 
-    item.totalsPageItem.active = true;
-    result = component.totalsPageItemGetRowToggleInfo(item);
+      item.totalsPageItem.active = true;
+      result = component.totalsPageItemGetRowToggleInfo(item);
 
-    expect(result.toggleIsOn).toBeTruthy();
+      expect(result.toggleIsOn).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-    result = component.totalsPageItemGetRowToggleInfo(item);
-    expect(result.hideToggle).toBeTruthy();
+      item.totalsPageItem.type = TotalsPageItemType.NetCosts;
+      result = component.totalsPageItemGetRowToggleInfo(item);
+      expect(result.hideToggle).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
-    result = component.totalsPageItemGetRowToggleInfo(item);
-    expect(result.hideToggle).toBeTruthy();
+      item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
+      result = component.totalsPageItemGetRowToggleInfo(item);
+      expect(result.hideToggle).toBeTruthy();
+    });
   });
 
-  it('check getRowDragDropInfo', ()=> {
-    let item = new TotalsPageEditItem();
+  describe('getRowDragDropInfo', () => {
+    it('check getRowDragDropInfo', ()=> {
+      let item = new TotalsPageEditItem();
 
-    item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-    let result = component.getRowDragDropInfo(item);
-    expect(result.isRowToDrag).toBeFalse();
+      item.totalsPageItem.type = TotalsPageItemType.NetCosts;
+      let result = component.getRowDragDropInfo(item);
+      expect(result.isRowToDrag).toBeFalse();
 
-    item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
-    result = component.getRowDragDropInfo(item);
-    expect(result.isRowToDrag).toBeFalse();
+      item.totalsPageItem.type = TotalsPageItemType.GrandTotal;
+      result = component.getRowDragDropInfo(item);
+      expect(result.isRowToDrag).toBeFalse();
 
-    item.totalsPageItem.type = TotalsPageItemType.Markup;
-    result = component.getRowDragDropInfo(item);
-    expect(result.isRowToDrag).toBeTrue();
+      item.totalsPageItem.type = TotalsPageItemType.Markup;
+      result = component.getRowDragDropInfo(item);
+      expect(result.isRowToDrag).toBeTrue();
+    });
   });
 
-  it('check getRowDisplayInfo', ()=> {
-    let item = new TotalsPageEditItem();
+  describe('getRowDisplayInfo', () => {
+    it('check getRowDisplayInfo', ()=> {
+      let item = new TotalsPageEditItem();
 
-    item.totalsPageItem.type = TotalsPageItemType.Markup;
-    let result = component.getRowDisplayInfo(item);
-    expect(result.bkgdColor).toBeFalsy();
+      item.totalsPageItem.type = TotalsPageItemType.Markup;
+      let result = component.getRowDisplayInfo(item);
+      expect(result.bkgdColor).toBeFalsy();
 
-    item.totalsPageItem.type = TotalsPageItemType.Subtotal;
-    result = component.getRowDisplayInfo(item);
-    expect(result.bkgdColor).toBeTruthy();
+      item.totalsPageItem.type = TotalsPageItemType.Subtotal;
+      result = component.getRowDisplayInfo(item);
+      expect(result.bkgdColor).toBeTruthy();
+    });
   });
 
-  it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
-    let item = new TotalsPageItem("", "");
-    item.type = TotalsPageItemType.Subtotal;
-    component.totalsPageItems = [item];
-    component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-    component.breadcrumbClicked({ action: BreadcrumbAction.None});
-    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
-    component.panelVisible = undefined;
-    component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
-    expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+  describe('breadcrumbClicked', () => {
+    it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
+      let item = new TotalsPageItem("", "");
+      item.type = TotalsPageItemType.Subtotal;
+      component.totalsPageItems = [item];
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      component.breadcrumbClicked({ action: BreadcrumbAction.None});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      component.panelVisible = undefined;
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
 
+    });
+
+    it('check breadcrumbClicked and loadFromTotalsPageItems', ()=> {
+      let item = new TotalsPageItem("", "");
+      item.type = TotalsPageItemType.Subtotal;
+      component.totalsPageItems = [item];
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      component.breadcrumbClicked({ action: BreadcrumbAction.None});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+      component.panelVisible = undefined;
+      component.breadcrumbClicked({ action: BreadcrumbAction.ToEstimate});
+      expect(component.totalsPageItemList.length).toBeGreaterThan(0);
+
+    });
   });
 
-  it('create duplicate', ()=> {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Duplicate}
-    component.invokeCommandOnRow(event);
-    expect(component.totalsPageItemList.length).toBe(5);
+  describe('invokeCommandOnRow', () => {
+    it('create duplicate', ()=> {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Duplicate};
+      component.invokeCommandOnRow(event);
+      expect(component.totalsPageItemList.length).toBe(5);
+    });
+
+    it('delete totalsPage Item ',()=> {
+      component.totalsPageConfirmModal = new BsConfirmModalComponent();
+
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete};
+      component.invokeCommandOnRow(event);
+      expect(component.totalsPageItemList.length).toBe(3);
+
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const row: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.Delete};
+      component.invokeCommandOnRow(row);
+      expect(component.totalsPageItemList.length).toBe(3);
+    });
+
+    it('delete the totalpage item which is linked to other deactivated item',()=> {
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      item2.totalsPageItem.active = false;
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete};
+      component.invokeCommandOnRow(event);
+      expect(component.totalsPageItemList.length).toBe(3);
+    });
+
+    it('deactivate totalsPage Item ',()=> {
+      component.totalsPageConfirmModal = new BsConfirmModalComponent();
+      item2 = new TotalsPageEditItem(new TotalsPageItem("", "1", "item1", TotalsPageItemType.Markup, MarkupCalcType.Percent));
+      item2.totalsPageItem.active = true;
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.TurnOff};
+      component.invokeCommandOnRow(event);
+      expect(component.deleteOrDeactivate).toBe(PopupActionTypes.Deactivate);
+    });
+
+    it('deactivated markup which is being referenced in one of the deactive markup',()=> {
+      component.totalsPageConfirmModal = new BsConfirmModalComponent();
+
+      item1.totalsPageItem.active = false;
+      item2.totalsPageItem.active = false;
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const event: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.TurnOn};
+      component.invokeCommandOnRow(event);
+      expect(component.deleteOrDeactivate).toBe(PopupActionTypes.Default);
+      expect(component.totalsPageItemToActiveOrDeactive).toBe(item2);
+    });
   });
 
-  it('should select the row', () => {
-    const item = new TotalsPageEditItem();
-    item.totalsPageItem.type = TotalsPageItemType.Subtotal;
-    component.onRowClick({row: item});
-    expect(component.showEditSubtotalPanel).toBeTruthy();
+  describe('onRowClick', () => {
+    it('should select the row', () => {
+      const item = new TotalsPageEditItem();
+      item.totalsPageItem.type = TotalsPageItemType.Subtotal;
+      component.onRowClick({row: item});
+      expect(component.showEditSubtotalPanel).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.Markup;
-    component.onRowClick({row: item});
-    expect(component.showEditMarkupPanel).toBeTruthy();
+      item.totalsPageItem.type = TotalsPageItemType.Markup;
+      component.onRowClick({row: item});
+      expect(component.showEditMarkupPanel).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.Spacer;
-    component.onRowClick({row: item});
-    expect(component.showEditSpacerPanel).toBeTruthy();
+      item.totalsPageItem.type = TotalsPageItemType.Spacer;
+      component.onRowClick({row: item});
+      expect(component.showEditSpacerPanel).toBeTruthy();
 
-    item.totalsPageItem.type = TotalsPageItemType.NetCosts;
-    component.onRowClick({row: item});
+      item.totalsPageItem.type = TotalsPageItemType.NetCosts;
+      component.onRowClick({row: item});
+    });
   });
 
-  it('should rowOrderChange', () => {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+  describe('rowOrderChange', () => {
+    it('should rowOrderChange', () => {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
-    expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
+      expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
+    });
+
+    it('should rowOrderChange', () => {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+
+      expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
+      expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
+    });
   });
 
-  it('should rowOrderChange', () => {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+  describe('calculateInsertedOrder', () => {
+    it('should calculateInsertedOrder', () => {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      expect(component.calculateInsertedOrder(1)).toBe(1.5);
+      expect(component.calculateInsertedOrder(3)).toBe(4);
 
-    expect(component.rowOrderChange({previousIndex: 0, currentIndex: 1, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 3, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 0, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 4, updatedTableRows: component.totalsPageItemList})).toBe(false);
-    expect(component.rowOrderChange({previousIndex: 1, currentIndex: 2, updatedTableRows: component.totalsPageItemList})).toBe(true);
+      component.totalsPageItemList = [];
+      expect(component.calculateInsertedOrder(1)).toBe(0);
+
+      component.totalsPageItemList = [netCost];
+      expect(component.calculateInsertedOrder(0)).toBe(1);
+
+      component.totalsPageItemList = [netCost, grandTotal];
+      expect(component.calculateInsertedOrder(0)).toBe(2);
+      expect(component.calculateInsertedOrder(1)).toBe(2);
+    });
   });
 
-  it('should calculateInsertedOrder', () => {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    expect(component.calculateInsertedOrder(1)).toBe(1.5);
-    expect(component.calculateInsertedOrder(3)).toBe(4);
+  describe('createTotalsPageEditItem', () => {
+    it('should createTotalsPageEditItem', () => {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
 
-    component.totalsPageItemList = [];
-    expect(component.calculateInsertedOrder(1)).toBe(0);
-
-    component.totalsPageItemList = [netCost];
-    expect(component.calculateInsertedOrder(0)).toBe(1);
-
-    component.totalsPageItemList = [netCost, grandTotal];
-    expect(component.calculateInsertedOrder(0)).toBe(2);
-    expect(component.calculateInsertedOrder(1)).toBe(2);
+      let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
+      expect(tpei.totalsPageItem.isSubtotal).toBe(true);
+      tpei = component.createTotalsPageEditItem(TotalsPageItemType.Markup, 1);
+      expect(tpei.totalsPageItem.isMarkup).toBe(true);
+      tpei = component.createTotalsPageEditItem(TotalsPageItemType.Spacer, 1);
+      expect(tpei.totalsPageItem.isSpacer).toBe(true);
+      tpei = component.createTotalsPageEditItem(TotalsPageItemType.NetCosts, 1);
+    });
   });
 
-  it('should createTotalsPageEditItem', () => {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+  describe('addTotalsPageEditItem', () => {
+    it('should addTotalsPageEditItem', () => {
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      const initialArrayLength = component.totalsPageItemList.length;
 
-    let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
-    expect(tpei.totalsPageItem.isSubtotal).toBe(true);
-    tpei = component.createTotalsPageEditItem(TotalsPageItemType.Markup, 1);
-    expect(tpei.totalsPageItem.isMarkup).toBe(true);
-    tpei = component.createTotalsPageEditItem(TotalsPageItemType.Spacer, 1);
-    expect(tpei.totalsPageItem.isSpacer).toBe(true);
-    tpei = component.createTotalsPageEditItem(TotalsPageItemType.NetCosts, 1);
+      component.addTotalsPageEditItem(undefined);
+      expect(component.totalsPageItemList.length).toBe(initialArrayLength);
+
+      let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
+      component.addTotalsPageEditItem(tpei);
+      expect(component.totalsPageItemList.length).toBe(initialArrayLength + 1);
+    });
   });
 
-  it('should addTotalsPageEditItem', () => {
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const initialArrayLength = component.totalsPageItemList.length;
+  describe('getTypeDisplayKey', () => {
+    it('should getTypeDisplayKey', () => {
+      expect(component.getTypeDisplayKey(netCost.totalsPageItem)).toBe("typeLabels.netCosts");
+      expect(component.getTypeDisplayKey(grandTotal.totalsPageItem)).toBe("typeLabels.grandTotal");
+      expect(component.getTypeDisplayKey(item2.totalsPageItem)).toBe("typeLabels.spacer");
+      expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.percent");
+      item1.totalsPageItem.calcType = MarkupCalcType.PerHour;
+      expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.perHour");
 
-    component.addTotalsPageEditItem(undefined);
-    expect(component.totalsPageItemList.length).toBe(initialArrayLength);
+      item1.totalsPageItem.calcType = MarkupCalcType.MarginPercent;
+      expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.margin");
 
-    let tpei = component.createTotalsPageEditItem(TotalsPageItemType.Subtotal, 1);
-    component.addTotalsPageEditItem(tpei);
-    expect(component.totalsPageItemList.length).toBe(initialArrayLength + 1);
+      item1.totalsPageItem.calcType = MarkupCalcType.LumpSum;
+      expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.lumpSum");
+    });
   });
 
-  it('should getTypeDisplayKey', () => {
-    expect(component.getTypeDisplayKey(netCost.totalsPageItem)).toBe("typeLabels.netCosts");
-    expect(component.getTypeDisplayKey(grandTotal.totalsPageItem)).toBe("typeLabels.grandTotal");
-    expect(component.getTypeDisplayKey(item2.totalsPageItem)).toBe("typeLabels.spacer");
-    expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.percent");
-    item1.totalsPageItem.calcType = MarkupCalcType.PerHour;
-    expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.perHour");
+  describe('totalsPageConfirmOk', () => {
+    it('totalsPage Delete Confirmation ok',()=>{
+      component.totalsPageConfirmOk();
 
-    item1.totalsPageItem.calcType = MarkupCalcType.MarginPercent;
-    expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.margin");
+      component.deleteOrDeactivate = PopupActionTypes.Delete;
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      component.totalsPageItemToDelete = item1;
+      component.totalsPageConfirmOk();
+      expect(component.totalsPageItemList.length).toBe(3);
+    });
 
-    item1.totalsPageItem.calcType = MarkupCalcType.LumpSum;
-    expect(component.getTypeDisplayKey(item1.totalsPageItem)).toBe("typeLabels.lumpSum");
+    it('totalsPage Deactivate Confirmation ok',()=>{
+      component.deleteOrDeactivate = PopupActionTypes.Deactivate;
+      item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      component.totalsPageItemToActiveOrDeactive = item1;
+      component.totalsPageConfirmOk();
+
+      component.totalsPageConfirmOk();
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
+
+    it('set the Apply To  to Default while re-enable',()=>{
+      component.deleteOrDeactivate = PopupActionTypes.Default;
+      item1.totalsPageItem.applyToMarkupsAndTotals = ["1"];
+      component.totalsPageItemList = [netCost, item1, item2, grandTotal];
+      component.totalsPageItemToActiveOrDeactive = item1;
+      component.totalsPageConfirmOk();
+      expect(item1.totalsPageItem.applyToMarkupsAndTotals).toEqual(['']);
+
+      component.totalsPageConfirmOk();
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
   });
 
-  it('delete totalsPage Item ',()=> {
-    component.totalsPageConfirmModal = new BsConfirmModalComponent();
+  describe('totalsPageConfirmCancel', () => {
+    it('totalsPage delete Confirmation Cancel',() =>{
+      component.totalsPageConfirmCancel();
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
 
-    item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete}
-    component.invokeCommandOnRow(event);
-    expect(component.totalsPageItemList.length).toBe(3);
+    it('totalsPage deactivate Confirmation Cancel',() =>{
+      component.deleteOrDeactivate = PopupActionTypes.Deactivate;
+      component.totalsPageItemToActiveOrDeactive = item1;
+      component.totalsPageConfirmCancel();
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
 
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const row: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.Delete};
-    component.invokeCommandOnRow(row);
-    expect(component.totalsPageItemList.length).toBe(3);
+    it('set the Apply To  to Default while re-enable - Confirmation Cancel',() =>{
+      component.deleteOrDeactivate = PopupActionTypes.Default;
+      component.totalsPageItemToActiveOrDeactive = item1;
+      component.totalsPageConfirmCancel();
+      expect(component.totalsPageItemToDelete).toBeUndefined();
+    });
   });
 
-  it('totalsPage Delete Confirmation ok',()=>{
-    component.totalsPageConfirmOk();
+  describe('onUndoDelete', () => {
+    it('on undo Delete',()=>{
+      component.onUndoDelete(undefined);
 
-    component.deleteOrDeactivate = PopupActionTypes.Delete;
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    component.totalsPageItemToDelete = item1;
-    component.totalsPageConfirmOk();
-    expect(component.totalsPageItemList.length).toBe(3);
-  });
-
-  it('delete the totalpage item which is linked to other deactivated item',()=>{
-    item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-    item2.totalsPageItem.active = false;
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.Delete}
-    component.invokeCommandOnRow(event);
-    expect(component.totalsPageItemList.length).toBe(3);
-  });
-
-  it('on undo Delete',()=>{
-    component.onUndoDelete(undefined);
-
-    item1.totalsPageItem.isDeleted = true;
-    const spy = spyOn(component.restoreItem, 'emit');
-    component.onUndoDelete(item1);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('totalsPage delete Confirmation Cancel',() =>{
-    component.totalsPageConfirmCancel();
-    expect(component.totalsPageItemToDelete).toBeUndefined();
-  });
-
-  it('deactivate totalsPage Item ',()=> {
-    component.totalsPageConfirmModal = new BsConfirmModalComponent();
-    item2 = new TotalsPageEditItem(new TotalsPageItem("", "1", "item1", TotalsPageItemType.Markup, MarkupCalcType.Percent));
-    item2.totalsPageItem.active = true;
-    item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const event: { row: TotalsPageEditItem, menuItem: string } = {row:item1,menuItem:MoreKeys.TurnOff};
-    component.invokeCommandOnRow(event);
-    expect(component.deleteOrDeactivate).toBe(PopupActionTypes.Deactivate);
-  });
-
-  it('totalsPage Deactivate Confirmation ok',()=>{
-    component.deleteOrDeactivate = PopupActionTypes.Deactivate;
-    item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    component.totalsPageItemToActiveOrDeactive = item1;
-    component.totalsPageConfirmOk();
-
-    component.totalsPageConfirmOk();
-    expect(component.totalsPageItemToDelete).toBeUndefined();
-  });
-
-  it('totalsPage deactivate Confirmation Cancel',() =>{
-    component.deleteOrDeactivate = PopupActionTypes.Deactivate;
-    component.totalsPageItemToActiveOrDeactive = item1;
-    component.totalsPageConfirmCancel();
-    expect(component.totalsPageItemToDelete).toBeUndefined();
-  });
-
-  it('deactivated markup which is being referenced in one of the deactive markup',()=> {
-    component.totalsPageConfirmModal = new BsConfirmModalComponent();
-
-    item1.totalsPageItem.active = false;
-    item2.totalsPageItem.active = false;
-    item2.totalsPageItem.applyToMarkupsAndTotals = ["1"];
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    const event: { row: TotalsPageEditItem, menuItem: string } = {row:item2,menuItem:MoreKeys.TurnOn};
-    component.invokeCommandOnRow(event);
-    expect(component.deleteOrDeactivate).toBe(PopupActionTypes.Default);
-    expect(component.totalsPageItemToActiveOrDeactive).toBe(item2);
-  });
-
-  it('set the Apply To  to Default while re-enable',()=>{
-    component.deleteOrDeactivate = PopupActionTypes.Default;
-    item1.totalsPageItem.applyToMarkupsAndTotals = ["1"]
-    component.totalsPageItemList = [netCost, item1, item2, grandTotal];
-    component.totalsPageItemToActiveOrDeactive = item1;
-    component.totalsPageConfirmOk();
-    expect(item1.totalsPageItem.applyToMarkupsAndTotals).toEqual(['']);
-
-    component.totalsPageConfirmOk();
-    expect(component.totalsPageItemToDelete).toBeUndefined();
-  });
-
-  it('set the Apply To  to Default while re-enable - Confirmation Cancel',() =>{
-    component.deleteOrDeactivate = PopupActionTypes.Default;
-    component.totalsPageItemToActiveOrDeactive = item1;
-    component.totalsPageConfirmCancel();
-    expect(component.totalsPageItemToDelete).toBeUndefined();
+      item1.totalsPageItem.isDeleted = true;
+      const spy = spyOn(component.restoreItem, 'emit');
+      component.onUndoDelete(item1);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });

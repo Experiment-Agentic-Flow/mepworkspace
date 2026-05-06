@@ -104,31 +104,39 @@ describe('SystemlevelTablesComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('ngAfterViewInit', () => {
-    const spy = spyOn(component, "scrollToSystemTables");
-    component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalled();
+  describe('ngAfterViewInit', () => {
+    it('ngAfterViewInit', () => {
+      const spy = spyOn(component, "scrollToSystemTables");
+      component.ngAfterViewInit();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('clickSystemTable', () => {
-    const spy = spyOn(component.router, "navigate");
-    component.clickSystemTable( { route: "home"});
-    expect(spy).toHaveBeenCalled();
+  describe('clickSystemTable', () => {
+    it('clickSystemTable', () => {
+      const spy = spyOn(component.router, "navigate");
+      component.clickSystemTable( { route: "home"});
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('onKeyUpSystemTable', () => {
-    let event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
-    const spy = spyOn(component.router, 'navigate');
-    component.onKeyUpSystemTable(event, { route: "home"});
-    expect(spy).not.toHaveBeenCalled();
+  describe('onKeyUpSystemTable', () => {
+    it('onKeyUpSystemTable', () => {
+      let event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
+      const spy = spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: "home"});
+      expect(spy).not.toHaveBeenCalled();
 
-    event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-    component.onKeyUpSystemTable(event, { route: "home"});
-    expect(spy).toHaveBeenCalled();
+      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
+      component.onKeyUpSystemTable(event, { route: "home"});
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
 });

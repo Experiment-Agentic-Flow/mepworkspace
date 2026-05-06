@@ -85,59 +85,68 @@ describe('LabEqDatabasesContainer', () => {
     fixture.detectChanges();
   });
 
-  it('should create the component', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should call createLabEqDb when OnCreateItem', () => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const facadeStubSpy = jest.spyOn(facadeStub, 'createLabEqDb');
-    const item = <LabEqItem>{
-      id: 'test-1',
-      name: 'test-item-name',
-      code: 'item-code'
-    }
-    const spy = jest.spyOn(component, 'onEditItem');
-    component.onCreateItem(item);
-    expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
-    expect(spy).toHaveBeenCalledWith(item);
+  describe('onCreateItem', () => {
+    it('should call createLabEqDb when OnCreateItem', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'createLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      const spy = jest.spyOn(component, 'onEditItem');
+      component.onCreateItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+      expect(spy).toHaveBeenCalledWith(item);
+    });
   });
 
-
-  it('should call updateLabEqDb when OnUpdateItem', () => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const facadeStubSpy = jest.spyOn(facadeStub, 'updateLabEqDb');
-    const item = <LabEqItem>{
-      id: 'test-1',
-      name: 'test-item-name',
-      code: 'item-code'
-    }
-    component.onUpdateItem(item);
-    expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+  describe('onUpdateItem', () => {
+    it('should call updateLabEqDb when OnUpdateItem', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'updateLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onUpdateItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+    });
   });
 
-  it('should call updateLabEqDb when OnDeleteItem', () => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const facadeStubSpy = jest.spyOn(facadeStub, 'deleteLabEqDb');
-    const item = <LabEqItem>{
-      id: 'test-1',
-      name: 'test-item-name',
-      code: 'item-code'
-    }
-    component.onDeleteItem(item.id);
-    expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+  describe('onDeleteItem', () => {
+    it('should call updateLabEqDb when OnDeleteItem', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'deleteLabEqDb');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onDeleteItem(item.id);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+    });
   });
 
-  it('should call setSelectedDbId when onEditItem', () => {
-    const facadeStub = TestBed.inject(LabEqDbsFacade);
-    const facadeStubSpy = jest.spyOn(facadeStub, 'setSelectedDbId');
-    const item = <LabEqItem>{
-      id: 'test-1',
-      name: 'test-item-name',
-      code: 'item-code'
-    }
-    component.onEditItem(item);
-    expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+  describe('onEditItem', () => {
+    it('should call setSelectedDbId when onEditItem', () => {
+      const facadeStub = TestBed.inject(LabEqDbsFacade);
+      const facadeStubSpy = jest.spyOn(facadeStub, 'setSelectedDbId');
+      const item = <LabEqItem>{
+        id: 'test-1',
+        name: 'test-item-name',
+        code: 'item-code'
+      }
+      component.onEditItem(item);
+      expect(facadeStubSpy).toHaveBeenCalledWith(item.id);
+    });
   });
 
 });

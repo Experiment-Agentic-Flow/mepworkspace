@@ -6,7 +6,7 @@ import { EstimateItem } from './EstimateItem';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 
-describe('EstimateDataSource Coverage', () => {
+describe('EstimateDataSource', () => {
   const eid = 'eid';
   /*
     it('connectCostsDictionary', () => {
@@ -33,111 +33,117 @@ describe('EstimateDataSource Coverage', () => {
         estimate.costTypes.add(new CostType(eid, '1', 'Labor', 'Labor'));
         EstimateDataSource.connectCostsDictionary(estimate, undefined, undefined, dict);
     })
-*/
-  it('should add correct estimateItem with addEstimateItemsToEstimate', () => {
-    let estimate = new Estimate(eid);
-    let costType = new CostType(estimate, '1', 'Labor', 'Labor', CostCategory.Labor);
+  */
+  describe('addEstimateItemsToEstimate', () => {
+    it('should add correct estimateItem with addEstimateItemsToEstimate', () => {
+      let estimate = new Estimate(eid);
+      let costType = new CostType(estimate, '1', 'Labor', 'Labor', CostCategory.Labor);
 
-    estimate.costTypes.add(costType);
-    let estimateItem = new EstimateItem(estimate, '1');
-    let costItemBase = new CostItemBase(estimate, '1');
-    costItemBase.conversion = 1;
-    costItemBase.rate = 2;
-    costItemBase.quantity = 3;
-    costItemBase.unitCost = costItemBase.rate;
-    costItemBase.costTypeId = costType.id;
+      estimate.costTypes.add(costType);
+      let estimateItem = new EstimateItem(estimate, '1');
+      let costItemBase = new CostItemBase(estimate, '1');
+      costItemBase.conversion = 1;
+      costItemBase.rate = 2;
+      costItemBase.quantity = 3;
+      costItemBase.unitCost = costItemBase.rate;
+      costItemBase.costTypeId = costType.id;
 
-    estimateItem.costs = {};
-    estimateItem.costs[costType.code] = costItemBase;
+      estimateItem.costs = {};
+      estimateItem.costs[costType.code] = costItemBase;
 
-    EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem, new EstimateItem(eid, undefined)]);
-    expect(estimateItem.id).toBeDefined();
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem, new EstimateItem(eid, undefined)]);
+      expect(estimateItem.id).toBeDefined();
 
-    let costItem = estimateItem.costItemsByCode[costType.code];
+      let costItem = estimateItem.costItemsByCode[costType.code];
 
-    expect(costItem.estimateItem).toBe(estimateItem);
-    Object.keys(CostItem.defaultRecord()).forEach((key) => {
-      if (costItemBase[key] != undefined && key !== "id") {
-        expect(costItem[key]).toBe(costItemBase[key]);
-      }
-    });
+      expect(costItem.estimateItem).toBe(estimateItem);
+      Object.keys(CostItem.defaultRecord()).forEach((key) => {
+        if (costItemBase[key] != undefined && key !== "id") {
+          expect(costItem[key]).toBe(costItemBase[key]);
+        }
+      });
 
-    estimateItem.costItemsByCode = undefined;
-    EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
-  });
-
-  it('should create correct costItem via copyAttachCostItem', () => {
-    let estimate = new Estimate(eid);
-    let costType = new CostType(estimate, '1', 'Labor', 'Labor');
-    costType.costCategory = CostCategory.Labor;
-
-    estimate.costTypes.add(costType);
-    let estimateItem = new EstimateItem(estimate, '1');
-    let costItemBase = new CostItemBase(estimate, '1');
-    costItemBase.conversion = 1;
-    costItemBase.rate = 2;
-    costItemBase.quantity = 3;
-    costItemBase.unitCost = costItemBase.rate;
-    costItemBase.costTypeId = costType.id;
-
-    let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType);
-
-    expect(costItem.costType).toBe(costType);
-    expect(costItem.estimateItem).toBe(estimateItem);
-    Object.keys(CostItem.defaultRecord()).forEach((key) => {
-      if (costItemBase[key] != undefined && key !== "id") {
-        expect(costItem[key]).toBe(costItemBase[key]);
-      }
+      estimateItem.costItemsByCode = undefined;
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
     });
   });
 
-  it('it should connectWbsParts', () => {
-    let estimate = new Estimate(eid);
-    let parts = new EstimateDataSourceParts();
+  describe('copyAttachCostItem', () => {
+    it('should create correct costItem via copyAttachCostItem', () => {
+      let estimate = new Estimate(eid);
+      let costType = new CostType(estimate, '1', 'Labor', 'Labor');
+      costType.costCategory = CostCategory.Labor;
 
-    const hier = WbsHierarchy.createSimpleHierarchy("1", 2);
+      estimate.costTypes.add(costType);
+      let estimateItem = new EstimateItem(estimate, '1');
+      let costItemBase = new CostItemBase(estimate, '1');
+      costItemBase.conversion = 1;
+      costItemBase.rate = 2;
+      costItemBase.quantity = 3;
+      costItemBase.unitCost = costItemBase.rate;
+      costItemBase.costTypeId = costType.id;
 
-    // const hier = <any>{
-    //     id: '1',
-    //     name: 'name1',
-    //     code: 'code1',
-    //     wbsTypeClient: 0,
-    //     parentWbsTypeId: undefined,
-    //     isOnline: false,
-    //     wbsItems: new RepositoryById<WbsItem>()
-    // };
-    // const type1 = <any>{
-    //     id: '2',
-    //     name: 'name2',
-    //     code: 'code2',
-    //     wbsTypeClient: 1,
-    //     wbsHierarchyId: hier.id,
-    //     parentWbsTypeId: hier.id,
-    //     isOnline: true,
-    //     wbsItems: new RepositoryById<WbsItem>()
-    // };
-    // const type2 = <any>{
-    //     id: '3',
-    //     name: 'name3',
-    //     code: 'code3',
-    //     wbsTypeClient: 1,
-    //     wbsHierarchyId: hier.id,
-    //     parentWbsTypeId: hier.id,
-    //     isOnline: false,
-    //     wbsItems: new RepositoryById<WbsItem>()
-    // };
-    // hier.wbsTypes.push(type1, type2);
+      let costItem = EstimateDataSource.copyAttachCostItem(estimate, estimateItem, costItemBase, costType);
 
-    hier.isOnline = false;
-    parts.wbsHierarchies.push(hier);
+      expect(costItem.costType).toBe(costType);
+      expect(costItem.estimateItem).toBe(estimateItem);
+      Object.keys(CostItem.defaultRecord()).forEach((key) => {
+        if (costItemBase[key] != undefined && key !== "id") {
+          expect(costItem[key]).toBe(costItemBase[key]);
+        }
+      });
+    });
+  });
 
-    EstimateDataSource.connectWbsParts(estimate, parts);
-    expect(hier.isOnline).toBeFalsy();
+  describe('connectWbsParts', () => {
+    it('should keep hierarchy offline when connecting WBS parts', () => { // COVERAGE_ONLY
+      let estimate = new Estimate(eid);
+      let parts = new EstimateDataSourceParts();
 
-    // catch ex
-    // estimate.estimateItems = undefined;
-    // EstimateDataSource.buildMockEstimate(estimate);
-    // parts.estimateItems = undefined;
-    // EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
-  })
+      const hier = WbsHierarchy.createSimpleHierarchy("1", 2);
+
+      // const hier = <any>{
+      //     id: '1',
+      //     name: 'name1',
+      //     code: 'code1',
+      //     wbsTypeClient: 0,
+      //     parentWbsTypeId: undefined,
+      //     isOnline: false,
+      //     wbsItems: new RepositoryById<WbsItem>()
+      // };
+      // const type1 = <any>{
+      //     id: '2',
+      //     name: 'name2',
+      //     code: 'code2',
+      //     wbsTypeClient: 1,
+      //     wbsHierarchyId: hier.id,
+      //     parentWbsTypeId: hier.id,
+      //     isOnline: true,
+      //     wbsItems: new RepositoryById<WbsItem>()
+      // };
+      // const type2 = <any>{
+      //     id: '3',
+      //     name: 'name3',
+      //     code: 'code3',
+      //     wbsTypeClient: 1,
+      //     wbsHierarchyId: hier.id,
+      //     parentWbsTypeId: hier.id,
+      //     isOnline: false,
+      //     wbsItems: new RepositoryById<WbsItem>()
+      // };
+      // hier.wbsTypes.push(type1, type2);
+
+      hier.isOnline = false;
+      parts.wbsHierarchies.push(hier);
+
+      EstimateDataSource.connectWbsParts(estimate, parts);
+      expect(hier.isOnline).toBeFalsy();
+
+      // catch ex
+      // estimate.estimateItems = undefined;
+      // EstimateDataSource.buildMockEstimate(estimate);
+      // parts.estimateItems = undefined;
+      // EstimateDataSource.connectEstimatePartsMongo(estimate, parts);
+    });
+  });
 })

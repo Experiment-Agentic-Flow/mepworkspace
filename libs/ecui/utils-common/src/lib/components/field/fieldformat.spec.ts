@@ -8,6 +8,21 @@ describe('FieldFormat', () => {
       const fieldFormat: FieldFormat = new FieldFormat('', DataType.Number);
       expect(fieldFormat).toBeTruthy();
     });
+
+    it('check for boolean format', () => {
+      let fieldFormat = new FieldFormat('', DataType.Boolean);
+      expect(fieldFormat.fieldFormatMode).toBe(FieldFormatMode.BooleanText);
+
+      fieldFormat = new FieldFormat('', DataType.Date);
+      expect(fieldFormat.fieldFormatMode).toBe(FieldFormatMode.DateTime);
+
+      // fieldFormat.fieldFormatMode = FieldFormatMode.Date;
+      // expect(fieldFormat.toFormatString()).toEqual('N0');
+
+      // fieldFormat.currencyCodeOverride = 'c';
+      // fieldFormat.transformOperator = 't';
+      // expect(fieldFormat.toFormatString()).toEqual('N0');
+    });
   });
 
   describe('fromFormatString', () => {
@@ -64,21 +79,6 @@ describe('FieldFormat', () => {
 
       expect(fieldFormat.fieldFormatMode).toBe(FieldFormatMode.BooleanText);
       expect(fieldFormat.booleanTextMode).toBe(FieldFormatBooleanMode.NoOrYesText);
-    });
-
-    it('check for boolean format', () => {
-      let fieldFormat = new FieldFormat('', DataType.Boolean);
-      expect(fieldFormat.fieldFormatMode).toBe(FieldFormatMode.BooleanText);
-
-      fieldFormat = new FieldFormat('', DataType.Date);
-      expect(fieldFormat.fieldFormatMode).toBe(FieldFormatMode.DateTime);
-
-      // fieldFormat.fieldFormatMode = FieldFormatMode.Date;
-      // expect(fieldFormat.toFormatString()).toEqual('N0');
-
-      // fieldFormat.currencyCodeOverride = 'c';
-      // fieldFormat.transformOperator = 't';
-      // expect(fieldFormat.toFormatString()).toEqual('N0');
     });
   });
 

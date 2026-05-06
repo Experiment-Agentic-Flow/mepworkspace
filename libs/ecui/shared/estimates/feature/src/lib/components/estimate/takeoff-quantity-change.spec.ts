@@ -174,281 +174,298 @@ describe('TakeoffQuantityChange', () => {
     subject.takeoffCalculatorEstimateItem = estimateItem;
   });
 
-  it("should create", () => {
-    expect(subject).toBeDefined();
+  describe('component creation', () => {
+    it("should create", () => { // COVERAGE_ONLY
+      expect(subject).toBeDefined();
+    });
   });
 
+  describe('onAddToQuantity', () => {
+    it('should call updateItemTakeoffQty and store when click on Add button ', () => {
+      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
 
-  it('should call updateItemTakeoffQty and store when click on Add button ', () => {
-    let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      let takeoffCalculatorResult = createResult();
 
-    let takeoffCalculatorResult = createResult();
+      subject.takeoffCalculatorEstimateItem = undefined;
+      subject.onAddToQuantity(takeoffCalculatorResult);
+      expect(storeSpy).not.toHaveBeenCalled();
 
-    subject.takeoffCalculatorEstimateItem = undefined;
-    subject.onAddToQuantity(takeoffCalculatorResult);
-    expect(storeSpy).not.toHaveBeenCalled();
+      subject.takeoffCalculatorEstimateItem = estimateItem;
+      takeoffCalculatorResult.formulaResults = [];
+      subject.onAddToQuantity(takeoffCalculatorResult);
+      expect(storeSpy).not.toHaveBeenCalled();
 
-    subject.takeoffCalculatorEstimateItem = estimateItem;
-    takeoffCalculatorResult.formulaResults = [];
-    subject.onAddToQuantity(takeoffCalculatorResult);
-    expect(storeSpy).not.toHaveBeenCalled();
+      takeoffCalculatorResult = createResult();
+      subject.onAddToQuantity(takeoffCalculatorResult);
+      expect(storeSpy).toHaveBeenCalled();
 
-    takeoffCalculatorResult = createResult();
-    subject.onAddToQuantity(takeoffCalculatorResult);
-    expect(storeSpy).toHaveBeenCalled();
+      expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 + 30);
 
-    expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 + 30);
+      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
+      subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+      takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
-    subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
-    subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
-    takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
-
-    let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onAddToQuantity(takeoffCalculatorResult);
-    expect(updateSpy).toHaveBeenCalledTimes(2);
+      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      subject.onAddToQuantity(takeoffCalculatorResult);
+      expect(updateSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
-  it('should call updateItemTakeoffQty and store when click on Subtract button ', () => {
-    let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
-    const takeoffCalculatorResult = createResult();
+  describe('onSubtractFromQuantity', () => {
+    it('should call updateItemTakeoffQty and store when click on Subtract button ', () => {
+      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const takeoffCalculatorResult = createResult();
 
-    let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onSubtractFromQuantity(takeoffCalculatorResult);
-    expect(updateSpy).toHaveBeenCalled();
+      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      subject.onSubtractFromQuantity(takeoffCalculatorResult);
+      expect(updateSpy).toHaveBeenCalled();
 
-    expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 - 30);
+      expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(70 - 30);
 
-    expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should call updateItemTakeoffQty and store when click on onReplacePass button ', () => {
-    let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
-    const takeoffCalculatorResult = createResult();
+  describe('onReplacePass', () => {
+    it('should call updateItemTakeoffQty and store when click on onReplacePass button ', () => {
+      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const takeoffCalculatorResult = createResult();
 
-    subject.onReplacePass(takeoffCalculatorResult);
+      subject.onReplacePass(takeoffCalculatorResult);
 
-    takeoffCalculatorResult.passNumber = 1;
+      takeoffCalculatorResult.passNumber = 1;
 
-    let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onReplacePass(takeoffCalculatorResult);
-    expect(updateSpy).toHaveBeenCalled();
+      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      subject.onReplacePass(takeoffCalculatorResult);
+      expect(updateSpy).toHaveBeenCalled();
 
-    expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
+      expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
 
-    expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should call updateItemTakeoffQty and store when click on onUpdateQuantity button ', () => {
-    let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
-    const takeoffCalculatorResult = createResult();
+  describe('onUpdateQuantity', () => {
+    it('should call updateItemTakeoffQty and store when click on onUpdateQuantity button ', () => {
+      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const takeoffCalculatorResult = createResult();
 
-    let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onUpdateQuantity(takeoffCalculatorResult);
-    expect(updateSpy).toHaveBeenCalled();
+      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      subject.onUpdateQuantity(takeoffCalculatorResult);
+      expect(updateSpy).toHaveBeenCalled();
 
-    expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
+      expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(30);
 
-    expect(storeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should call updateItemTakeoffQty and store when click on onRemovePass button ', () => {
-    let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
-    const takeoffCalculatorResult = createResult();
+  describe('onRemovePass', () => {
+    it('should call updateItemTakeoffQty and store when click on onRemovePass button ', () => {
+      let storeSpy = spyOn(subject.takeoffCalculatorService, 'store');
+      const takeoffCalculatorResult = createResult();
 
-    subject.takeoffCalculatorEstimateItem = undefined;
-    subject.onAddToQuantity(takeoffCalculatorResult);
-    expect(storeSpy).not.toHaveBeenCalled();
+      subject.takeoffCalculatorEstimateItem = undefined;
+      subject.onAddToQuantity(takeoffCalculatorResult);
+      expect(storeSpy).not.toHaveBeenCalled();
 
-    subject.takeoffCalculatorEstimateItem = estimateItem;
+      subject.takeoffCalculatorEstimateItem = estimateItem;
 
-    subject.onRemovePass(undefined);
-    expect(storeSpy).not.toHaveBeenCalled();
+      subject.onRemovePass(undefined);
+      expect(storeSpy).not.toHaveBeenCalled();
 
-    takeoffCalculatorResult.passNumber = 1;
+      takeoffCalculatorResult.passNumber = 1;
 
-    subject.onRemovePass(takeoffCalculatorResult);
-    expect(storeSpy).toHaveBeenCalled();
+      subject.onRemovePass(takeoffCalculatorResult);
+      expect(storeSpy).toHaveBeenCalled();
 
-    expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
+      expect(subject.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(0);
 
-    subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
-    subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
-    takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
+      subject.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(estimate, "2")];
+      subject.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+      takeoffCalculatorResult.formulaResults.push(takeoffCalculatorResult.formulaResults[0]);
 
-    takeoffCalculatorResult.passNumber = 1;
+      takeoffCalculatorResult.passNumber = 1;
 
-    let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
-    subject.onRemovePass(takeoffCalculatorResult);
-    expect(updateSpy).toHaveBeenCalled();
+      let updateSpy = spyOn(subject, "updateItemTakeoffQty").and.callThrough();
+      subject.onRemovePass(takeoffCalculatorResult);
+      expect(updateSpy).toHaveBeenCalled();
 
+    });
   });
 
-  it('should call onAddToQuantity when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onAddToQuantity');
-    const takeoffCalculatorResult = createResult();
+  describe('processTakeoffCalculatorServiceChanges', () => {
+    it('should call onAddToQuantity when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onAddToQuantity');
+      const takeoffCalculatorResult = createResult();
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
 
-    expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, JSON.stringify(takeoffCalculatorResult));
-    expect(spy).toHaveBeenCalledTimes(2);
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, JSON.stringify(takeoffCalculatorResult));
+      expect(spy).toHaveBeenCalledTimes(2);
 
+    });
+
+    it('should call onSubtractFromQuantity when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onSubtractFromQuantity');
+      const takeoffCalculatorResult = createResult();
+
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Subtract , takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onUpdatePass when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onUpdateQuantity');
+      const takeoffCalculatorResult = createResult();
+
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update , takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+
+    it('should call onReplacePass when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onReplacePass');
+      const takeoffCalculatorResult = createResult();
+
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.ReplacePass, takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onRemovePass');
+      const takeoffCalculatorResult = createResult();
+
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+
+    it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
+      let spy = spyOn(subject, 'onRemovePass');
+      const takeoffCalculatorResult = createResult();
+
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should call onSubtractFromQuantity when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onSubtractFromQuantity');
-    const takeoffCalculatorResult = createResult();
+  describe('showSnackbar', () => {
+    it('should call snackbar ', () => {
+      let spy = spyOn(subject, 'showSnackbar').and.callThrough();
+      const takeoffCalculatorResult = createResult();
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Subtract , takeoffCalculatorResult);
+      let pass = new Pass(PassType.Add, 2);
+      pass.values = [ new PassValue("name", "sqyd", 3)];
+      estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
 
-    expect(spy).toHaveBeenCalled();
+      subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should call onUpdatePass when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onUpdateQuantity');
-    const takeoffCalculatorResult = createResult();
+  describe('updateEstimateItemsFromAnnotationChange', () => {
+    it('should do lots of things when updateEstimateItemsFromAnnotationChange', () => {
+      const annotationId = "123";
+      const selectedItem = createEstimateItemWithPass('i1', annotationId);
+      const secondItem = createEstimateItemWithPass('i2');
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Update , takeoffCalculatorResult);
+      const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+      const spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
+      const spyStartBlock = spyOn(undoRedoStack, "startBlock");
+      const spyEndBlock = spyOn(undoRedoStack, "endBlock");
+      const spySnackbar = spyOn(snackbarService, "show");
+      const spyTakeoffCalculatorService = spyOn(takeoffCalculatorService, "store");
+      const spyRefreshGrid = spyOn(viewState, "refreshGrid");
+      const spyBatchBegin = spyOn(estimateDataAccess, "batchUpdateBegin");
+      const spyBatchEnd = spyOn(estimateDataAccess, "batchUpdateEnd").and.callFake((cb: Function) => cb(1));
+      const spyPassModifier = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
+      const spinnerController = new EstimateCommandSpinnerController();
 
-    expect(spy).toHaveBeenCalled();
-  });
+      viewState.getActiveViewRec = () => {
+        return selectedItem;
+      }
 
+      subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
 
-  it('should call onReplacePass when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onReplacePass');
-    const takeoffCalculatorResult = createResult();
+      expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
+      const arg = spy.calls.mostRecent().args[0];
+      expect(arg instanceof Map).toBeTrue();
+      expect(arg.has('i1')).toBeTrue();
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.ReplacePass, takeoffCalculatorResult);
+      const resultPayload = {
+        itemsWithOutOfSyncMeasurements: [
+          {
+            estimateItem: selectedItem,
+            passes: new Map<string, any>([
+              ['1', {
+                failureReason: null,
+                updatedPassResult: { value: 42, unit: 'ft' },
+                updatedPassValues: [{ name: 'L1', value: 42 }],
+                originalPass: { remark: 'r1', passNumber: 1 }
+              }],
+              ['2', {
+                failureReason: 'Could not retrieve fomrula',
+                updatedPassResult: null,
+                updatedPassValues: null,
+                originalPass: { remark: 'r2', passNumber: 2 }
+              }],
+              ['3', {
+                failureReason: null,
+                updatedPassResult: { value: 82, unit: 'ft' },
+                updatedPassValues: [{ name: 'L1', value: 82 }],
+                originalPass: { remark: 'r3', passNumber: 3 }
+              }]
+            ])
+          },
+          {
+            estimateItem: secondItem,
+            passes: new Map<string, any>([
+              ['1', {
+                failureReason: null,
+                updatedPassResult: { value: 7, unit: 'ft' },
+                updatedPassValues: [{ name: 'L', value: 7 }],
+                originalPass: { remark: 'r', passNumber: 1 }
+              }]
+            ])
+          }
+        ]
+      };
 
-    expect(spy).toHaveBeenCalled();
-  });
+      itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
+      itemsWithOutOfSyncMeasurementsSubject.complete();
 
-  it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onRemovePass');
-    const takeoffCalculatorResult = createResult();
+      expect(spyTakeoffCalculatorService).toHaveBeenCalled();
+      expect(spyRefreshGrid).toHaveBeenCalled();
+      expect(spySnackbar).not.toHaveBeenCalled();
+      expect(spyStartBlock).toHaveBeenCalled();
+      expect(spyEndBlock).toHaveBeenCalled();
+      expect(spyBatchBegin).toHaveBeenCalled();
+      expect(spyBatchEnd).toHaveBeenCalled();
+      expect(spyPassModifier).toHaveBeenCalledTimes(3);
+    });
 
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
+    it('should show snackbar on updateEstimateItemsFromAnnotationChange fail', () => {
+      const annotationId = "123";
+      const selectedItem = createEstimateItemWithPass('i1', annotationId);
 
-    expect(spy).toHaveBeenCalled();
-  });
+      const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
+      let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
+      let spySnackbar = spyOn(snackbarService, "show");
+      const spinnerController = new EstimateCommandSpinnerController();
 
+      subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, false, spinnerController);
+      itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
 
-  it('should call onRemovePass when processTakeoffCalculatorServiceChanges ', () => {
-    let spy = spyOn(subject, 'onRemovePass');
-    const takeoffCalculatorResult = createResult();
-
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.RemovePass, takeoffCalculatorResult);
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should call snackbar ', () => {
-    let spy = spyOn(subject, 'showSnackbar').and.callThrough();
-    const takeoffCalculatorResult = createResult();
-
-    let pass = new Pass(PassType.Add, 2);
-    pass.values = [ new PassValue("name", "sqyd", 3)];
-    estimateItem.passesByNumber[Pass.composePassNumberFieldName(pass.passNumber)] = pass;
-
-    subject.processTakeoffCalculatorServiceChanges(TakeoffCalculatorMessageKey.Add, takeoffCalculatorResult);
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should do lots of things when updateEstimateItemsFromAnnotationChange', () => {
-    const annotationId = "123";
-    const selectedItem = createEstimateItemWithPass('i1', annotationId);
-    const secondItem = createEstimateItemWithPass('i2');
-
-    const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-    const spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable());
-    const spyStartBlock = spyOn(undoRedoStack, "startBlock");
-    const spyEndBlock = spyOn(undoRedoStack, "endBlock");
-    const spySnackbar = spyOn(snackbarService, "show");
-    const spyTakeoffCalculatorService = spyOn(takeoffCalculatorService, "store");
-    const spyRefreshGrid = spyOn(viewState, "refreshGrid");
-    const spyBatchBegin = spyOn(estimateDataAccess, "batchUpdateBegin");
-    const spyBatchEnd = spyOn(estimateDataAccess, "batchUpdateEnd").and.callFake((cb: Function) => cb(1));
-    const spyPassModifier = spyOn(subject.estimateItemPassModifier, 'replaceItemTakeoffQty').and.returnValue({ failureReason: undefined });
-    const spinnerController = new EstimateCommandSpinnerController();
-
-    viewState.getActiveViewRec = () => {
-      return selectedItem;
-    }
-
-    subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, true, spinnerController);
-
-    expect(linkedMeasurementsService.getUpdatedValuesFromOneChangedMeasurement).toHaveBeenCalledTimes(1);
-    const arg = spy.calls.mostRecent().args[0];
-    expect(arg instanceof Map).toBeTrue();
-    expect(arg.has('i1')).toBeTrue();
-
-    const resultPayload = {
-      itemsWithOutOfSyncMeasurements: [
-        {
-          estimateItem: selectedItem,
-          passes: new Map<string, any>([
-            ['1', {
-              failureReason: null,
-              updatedPassResult: { value: 42, unit: 'ft' },
-              updatedPassValues: [{ name: 'L1', value: 42 }],
-              originalPass: { remark: 'r1', passNumber: 1 }
-            }],
-            ['2', {
-              failureReason: 'Could not retrieve fomrula',
-              updatedPassResult: null,
-              updatedPassValues: null,
-              originalPass: { remark: 'r2', passNumber: 2 }
-            }],
-            ['3', {
-              failureReason: null,
-              updatedPassResult: { value: 82, unit: 'ft' },
-              updatedPassValues: [{ name: 'L1', value: 82 }],
-              originalPass: { remark: 'r3', passNumber: 3 }
-            }]
-          ])
-        },
-        {
-          estimateItem: secondItem,
-          passes: new Map<string, any>([
-            ['1', {
-              failureReason: null,
-              updatedPassResult: { value: 7, unit: 'ft' },
-              updatedPassValues: [{ name: 'L', value: 7 }],
-              originalPass: { remark: 'r', passNumber: 1 }
-            }]
-          ])
-        }
-      ]
-    };
-
-    itemsWithOutOfSyncMeasurementsSubject.next(resultPayload);
-    itemsWithOutOfSyncMeasurementsSubject.complete();
-
-    expect(spyTakeoffCalculatorService).toHaveBeenCalled();
-    expect(spyRefreshGrid).toHaveBeenCalled();
-    expect(spySnackbar).not.toHaveBeenCalled();
-    expect(spyStartBlock).toHaveBeenCalled();
-    expect(spyEndBlock).toHaveBeenCalled();
-    expect(spyBatchBegin).toHaveBeenCalled();
-    expect(spyBatchEnd).toHaveBeenCalled();
-    expect(spyPassModifier).toHaveBeenCalledTimes(3);
-  });
-
-  it('should show snackbar on updateEstimateItemsFromAnnotationChange fail', () => {
-    const annotationId = "123";
-    const selectedItem = createEstimateItemWithPass('i1', annotationId);
-
-    const itemsWithOutOfSyncMeasurementsSubject = new Subject<any>();
-    let spy = spyOn(linkedMeasurementsService, "getUpdatedValuesFromOneChangedMeasurement").and.returnValue(itemsWithOutOfSyncMeasurementsSubject.asObservable())
-    let spySnackbar = spyOn(snackbarService, "show");
-    const spinnerController = new EstimateCommandSpinnerController();
-
-    subject.updateEstimateItemsFromAnnotationChange([selectedItem], annotationId, vuCount, vuLength, vuArea, false, spinnerController);
-    itemsWithOutOfSyncMeasurementsSubject.error(new Error("oops"));
-
-    expect(spySnackbar).toHaveBeenCalled();
+      expect(spySnackbar).toHaveBeenCalled();
+    });
   });
 
   describe('applyTakeoffCalculatorResult', () => {

@@ -15,151 +15,162 @@ describe('WbsType', () => {
     EstimateDataSource.buildMockEstimate(estimate);
   });
 
-  it('should be created', () => {
-    expect(WbsType.defaultRecord()).toBeDefined();
-    WbsType.resetDefaults();
-    expect(WbsType.defaultObject()).toBeDefined();
-    WbsType.resetDefaults();
+  describe('component creation', () => {
+    it('should be created', () => {
+      expect(WbsType.defaultRecord()).toBeDefined();
+      WbsType.resetDefaults();
+      expect(WbsType.defaultObject()).toBeDefined();
+      WbsType.resetDefaults();
 
-    wbsType = new WbsType(estimate.id, "1", "MasterFormat 2", "MasterFormat_2");
-    expect(wbsType).toBeTruthy();
-    expect(wbsType.defaultObjectKeys().length).toBeTruthy();
+      wbsType = new WbsType(estimate.id, "1", "MasterFormat 2", "MasterFormat_2");
+      expect(wbsType).toBeTruthy();
+      expect(wbsType.defaultObjectKeys().length).toBeTruthy();
 
-    wbsType.wbsItems = estimate.wbsItems;
-    // TODO: Fix it: TypeError: Cannot read property 'length' of undefined
-    //expect(wbsType.wbses.length).toEqual(estimate.wbsItems.length);
-    expect(wbsType.isJobCostCategory).toBeFalsy();
-    expect(wbsType.isHierarchyHeadPlaceholderType).toBeFalsy();
-    expect(wbsType.title).toBeDefined();
-    expect(wbsType.wbses).toBeDefined();
+      wbsType.wbsItems = estimate.wbsItems;
+      // TODO: Fix it: TypeError: Cannot read property 'length' of undefined
+      //expect(wbsType.wbses.length).toEqual(estimate.wbsItems.length);
+      expect(wbsType.isJobCostCategory).toBeFalsy();
+      expect(wbsType.isHierarchyHeadPlaceholderType).toBeFalsy();
+      expect(wbsType.title).toBeDefined();
+      expect(wbsType.wbses).toBeDefined();
 
-    const child = new WbsType(estimate.id, "2", "MasterFormat 3", "MasterFormat_3", 1, wbsType);
-    expect(child).toBeDefined();
+      const child = new WbsType(estimate.id, "2", "MasterFormat 3", "MasterFormat_3", 1, wbsType);
+      expect(child).toBeDefined();
+    });
   });
 
-  it('to dto', () => {
-    const recs = estimate.wbsTypes.getAll();
+  describe('toDto', () => {
+    it('to dto', () => {
+      const recs = estimate.wbsTypes.getAll();
 
-    const subject = recs[0];
-    const dto = subject.toDto();
+      const subject = recs[0];
+      const dto = subject.toDto();
 
-    const dtoExpected: string = dto[FieldPath.nameof<WbsType>("name")];
-    expect(subject.name).toEqual(dtoExpected);
+      const dtoExpected: string = dto[FieldPath.nameof<WbsType>("name")];
+      expect(subject.name).toEqual(dtoExpected);
+    });
+
+    it('to dto sparse', () => { // COVERAGE_ONLY
+      const recs = estimate.wbsTypes.getAll();
+
+      const subject = recs[0];
+      subject.name = undefined;
+      const dto = subject.toDto(true);
+
+      const dtoExpected = undefined;
+      expect(subject.name).toEqual(dtoExpected);
+    });
+
+    it('should include default values when not sparse', () => {
+      const recs = estimate.wbsTypes.getAll();
+
+      const subject = recs[0];
+      const dto = subject.toDto();
+
+      const dtoExpected: string = dto[FieldPath.nameof<WbsType>("name")];
+      expect(subject.name).toEqual(dtoExpected);
+    });
   });
 
-  it('to dto sparse', () => {
-    const recs = estimate.wbsTypes.getAll();
+  describe('fromDto', () => {
+    it('from dto replace', () => {
+      const recs = estimate.wbsTypes.getAll();
 
-    const subject = recs[0];
-    subject.name = undefined;
-    const dto = subject.toDto(true);
+      const subject = recs[0];
+      const dto = subject.toDto();
 
-    const dtoExpected = undefined;
-    expect(subject.name).toEqual(dtoExpected);
+      subject.name = "goodbye";
+      dto[FieldPath.nameof<WbsType>("name")] = "hello";
+
+      subject.fromDto(dto, false);
+      expect(subject.name).toEqual("hello");
+    });
+
+    it('from dto undefined', () => {
+      const recs = estimate.wbsTypes.getAll();
+
+      const subject = recs[0];
+      const dto = subject.toDto();
+
+      subject.name = "goodbye";
+      dto[FieldPath.nameof<WbsType>("name")] = undefined;
+      subject.fromDto(dto, false);
+      expect(subject.name).toEqual("");
+    });
+
+    it('from dto undefined sparse', () => {
+      const recs = estimate.wbsTypes.getAll();
+
+      const subject = recs[0];
+      const dto = subject.toDto();
+
+      subject.name = "goodbye";
+      dto[FieldPath.nameof<WbsType>("name")] = undefined;
+      subject.fromDto(dto, true);
+      expect(subject.name).toEqual("goodbye");
+    });
   });
 
+  describe('getFieldValue', () => {
+    it('getFieldValue',() => {
+      const wbsType = new WbsType(estimate,'1','wbstype','101');
+      const wbsitem = estimate.wbsItems.getAll()[0];
 
-  it('to dto sparse', () => {
-    const recs = estimate.wbsTypes.getAll();
-
-    const subject = recs[0];
-    const dto = subject.toDto();
-
-    const dtoExpected: string = dto[FieldPath.nameof<WbsType>("name")];
-    expect(subject.name).toEqual(dtoExpected);
+      const ei = estimate.estimateItems.getAll()[0];
+      wbsType.connectWbsItemToEstimateItem(ei, wbsitem);
+      expect(wbsType.getFieldValue('code')).toEqual('101');
+      // else path
+      ei.wbsItemsByCode = undefined;
+      wbsType.connectWbsItemToEstimateItem(ei, wbsitem);
+    });
   });
 
-  it('from dto replace', () => {
-    const recs = estimate.wbsTypes.getAll();
-
-    const subject = recs[0];
-    const dto = subject.toDto();
-
-    subject.name = "goodbye";
-    dto[FieldPath.nameof<WbsType>("name")] = "hello";
-
-    subject.fromDto(dto, false);
-    expect(subject.name).toEqual("hello");
+  describe('recalcOnFieldChange', () => {
+    it('recalcOnFieldChange',()=>{ // COVERAGE_ONLY
+      const wbsType = new WbsType(estimate,'1','wbstype','101');
+      expect(wbsType.recalcOnFieldChange('code', "", "")).toBeDefined();
+    });
   });
 
-  it('from dto undefined', () => {
-    const recs = estimate.wbsTypes.getAll();
+  describe('general', () => {
+    it('getters/setters', () => {
+      const recs = estimate.wbsTypes.getAll();
+      const wbsType = recs[0];
 
-    const subject = recs[0];
-    const dto = subject.toDto();
+      wbsType.wbsItemsHaveCodes = true;
+      expect(wbsType.wbsItemsHaveCodes).toBeTruthy();
 
-    subject.name = "goodbye";
-    dto[FieldPath.nameof<WbsType>("name")] = undefined;
-    subject.fromDto(dto, false);
-    expect(subject.name).toEqual("");
-  });
+      wbsType.wbsItemsHaveCodes = false;
+      expect(wbsType.wbsItemsHaveCodes).toBeFalsy();
 
-  it('from dto undefined sparse', () => {
-    const recs = estimate.wbsTypes.getAll();
+      wbsType.codeIsKey = true;
+      expect(wbsType.codeIsKey).toBeTruthy();
 
-    const subject = recs[0];
-    const dto = subject.toDto();
+      wbsType.codeIsKey = false;
+      expect(wbsType.codeIsKey).toBeFalsy();
 
-    subject.name = "goodbye";
-    dto[FieldPath.nameof<WbsType>("name")] = undefined;
-    subject.fromDto(dto, true);
-    expect(subject.name).toEqual("goodbye");
-  });
+      wbsType.nameIsKey = true;
+      expect(wbsType.nameIsKey).toBeTruthy();
 
-  it('getters/setters', () => {
-    const recs = estimate.wbsTypes.getAll();
-    const wbsType = recs[0];
+      wbsType.nameIsKey = false;
+      expect(wbsType.nameIsKey).toBeFalsy();
 
-    wbsType.wbsItemsHaveCodes = true;
-    expect(wbsType.wbsItemsHaveCodes).toBeTruthy();
+      wbsType.isKeyType = true;
+      expect(wbsType.isKeyType).toBeTruthy();
 
-    wbsType.wbsItemsHaveCodes = false;
-    expect(wbsType.wbsItemsHaveCodes).toBeFalsy();
+      wbsType.isKeyType = false;
+      expect(wbsType.isKeyType).toBeFalsy();
+    });
 
-    wbsType.codeIsKey = true;
-    expect(wbsType.codeIsKey).toBeTruthy();
+    it('should expose simple properties when populated', () => { // COVERAGE_ONLY
+      const recs = estimate.wbsTypes.getAll();
+      const wbsType = recs[0];
 
-    wbsType.codeIsKey = false;
-    expect(wbsType.codeIsKey).toBeFalsy();
+      expect(wbsType.code).toBeTruthy();
 
-    wbsType.nameIsKey = true;
-    expect(wbsType.nameIsKey).toBeTruthy();
-
-    wbsType.nameIsKey = false;
-    expect(wbsType.nameIsKey).toBeFalsy();
-
-    wbsType.isKeyType = true;
-    expect(wbsType.isKeyType).toBeTruthy();
-
-    wbsType.isKeyType = false;
-    expect(wbsType.isKeyType).toBeFalsy();
-  });
-
-  it('one liners', () => {
-    const recs = estimate.wbsTypes.getAll();
-    const wbsType = recs[0];
-
-    expect(wbsType.code).toBeTruthy();
-
-    expect(wbsType.wbsItemsHaveCodes).toBeTruthy();
-    expect(wbsType.typeDisplayName).toBeTruthy();
-    expect(wbsType.getAllChildren(TypeId.WbsItem)).toBeTruthy();
-  });
-
-  it('getFieldValue',() => {
-    const wbsType = new WbsType(estimate,'1','wbstype','101');
-    const wbsitem = estimate.wbsItems.getAll()[0];
-
-    const ei = estimate.estimateItems.getAll()[0];
-    wbsType.connectWbsItemToEstimateItem(ei, wbsitem);
-    expect(wbsType.getFieldValue('code')).toEqual('101');
-    // else path
-    ei.wbsItemsByCode = undefined;
-    wbsType.connectWbsItemToEstimateItem(ei, wbsitem);
-  });
-
-  it('recalcOnFieldChange',()=>{
-    const wbsType = new WbsType(estimate,'1','wbstype','101');
-    expect(wbsType.recalcOnFieldChange('code', "", "")).toBeDefined();
+      expect(wbsType.wbsItemsHaveCodes).toBeTruthy();
+      expect(wbsType.typeDisplayName).toBeTruthy();
+      expect(wbsType.getAllChildren(TypeId.WbsItem)).toBeTruthy();
+    });
   });
 });
