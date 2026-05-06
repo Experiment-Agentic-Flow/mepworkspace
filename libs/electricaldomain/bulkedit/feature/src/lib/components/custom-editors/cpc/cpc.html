@@ -3,7 +3,9 @@
   <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="500" [width]="500" style="padding: 0px"
     (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
     [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }" [showTitle]="true"
-    titleTemplate="titleTemplate" [resizeEnabled]="false">
+    titleTemplate="titleTemplate" [resizeEnabled]="false"
+    [animation]="{ show: { type: 'fade', duration: 1000 }, hide: { type: 'fade', duration: 1000 } }"
+    >
     <div *dxTemplate="let data of 'titleTemplate'">
       <div style="width: 100%; flex-shrink: 0; padding: 0px">
         <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
