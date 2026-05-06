@@ -168,5 +168,6 @@ modus-wc-utility-panel {
   &.after-tag {
     color: $col_green_dark;
     background-color: rgba($col_green_pale, 0.8);
+    max-width: 150px;
   }
 }
