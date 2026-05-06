@@ -8,9 +8,11 @@ class MyComponent {
 }
 
 describe('EstimateCanDeactivateGuard', () => {
-  it('canDeactivate', () => {
-    const comp = new MyComponent();
-    const subject = new EstimateCanDeactivateGuard();
-    expect(subject.canDeactivate(comp as EstimateComponent, undefined, undefined)).toBeTruthy();
+  describe('canDeactivate', () => {
+    it('should return the component canDeactivate result when invoked', () => {
+      const comp = new MyComponent();
+      const subject = new EstimateCanDeactivateGuard();
+      expect(subject.canDeactivate(comp as EstimateComponent, undefined, undefined)).toBeTruthy();
+    });
   });
 });

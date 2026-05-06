@@ -1,7 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { ProjectsEffects } from './+state/projects.effects';
@@ -15,8 +13,6 @@ import { projectsWebStorageScopeProviders } from './web-storage.scope';
     CommonModule,
     StoreModule.forFeature(fromProjects.PROJECTS_FEATURE_KEY, fromProjects.projectsReducer),
     EffectsModule.forFeature([ProjectsEffects]),
-    BrowserModule,
-    HttpClientModule,
   ],
   providers: [ProjectsFacade, ...projectsWebStorageScopeProviders],
 })

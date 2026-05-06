@@ -65,8 +65,6 @@ export abstract class AutocountApi {
 
   abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
 
-  abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
-
   abstract runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],

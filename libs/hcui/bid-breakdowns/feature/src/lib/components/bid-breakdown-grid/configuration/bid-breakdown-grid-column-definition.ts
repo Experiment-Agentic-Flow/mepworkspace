@@ -273,7 +273,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getAdjustmentsColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'adjustementsCost',
+      dataField: 'adjustmentsCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.adjustments'),
       dataType: 'number',
       allowSorting: true,

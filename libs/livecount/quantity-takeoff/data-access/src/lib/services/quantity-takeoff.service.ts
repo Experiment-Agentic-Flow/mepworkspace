@@ -89,9 +89,10 @@ export class QuantityTakeoffService {
 
     // Add each connectFileId and versionId as paired query parameters
     // Backend receives: connectFileIds=abc&versionIds=v1&connectFileIds=def&versionIds=v2
+    // Legacy models without a versionId send an empty string placeholder to maintain positional alignment
     connectFileVersions.forEach(({ connectFileId, versionId }) => {
       params = params.append('connectFileIds', connectFileId);
-      params = params.append('versionIds', versionId);
+      params = params.append('versionIds', versionId ?? '');
     });
 
     return this.httpClient.get<ConnectFilePsetDefinition[]>(

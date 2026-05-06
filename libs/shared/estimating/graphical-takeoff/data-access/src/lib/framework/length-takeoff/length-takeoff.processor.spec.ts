@@ -112,14 +112,14 @@ describe('LengthTakeoffProcessor', () => {
       });
 
       it('should create circles and lines from points', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(objectFactory.buildCircle).toHaveBeenCalledTimes(3);
         expect(objectFactory.buildLine).toHaveBeenCalledTimes(2);
       });
 
       it('should build circles at correct coordinates', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(objectFactory.buildCircle).toHaveBeenCalledWith({}, 0, 0);
         expect(objectFactory.buildCircle).toHaveBeenCalledWith({}, 100, 0);
@@ -127,21 +127,21 @@ describe('LengthTakeoffProcessor', () => {
       });
 
       it('should build lines with correct point coordinates', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(objectFactory.buildLine).toHaveBeenCalledWith({}, [0, 0, 100, 0]);
         expect(objectFactory.buildLine).toHaveBeenCalledWith({}, [100, 0, 100, 100]);
       });
 
       it('should assign group properties to circles', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         const circlesAndLines = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock
           .calls[0][0] as FabricLengthTakeoffAnnotation[];
         const lastCircle = circlesAndLines[circlesAndLines.length - 1] as FabricLengthTakeoffCircleAnnotation;
         expect(lastCircle.groupId).toBe('test-guid-123');
         expect(lastCircle.groupType).toBe(AnnotationGroupType.lengthTakeoff);
-        expect(lastCircle.counted).toBe(false);
+        expect(lastCircle.counted).toBe(true);
       });
 
       it('should assign correct ordinals to circles', () => {
@@ -153,7 +153,7 @@ describe('LengthTakeoffProcessor', () => {
           return circle;
         });
 
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(circles[0].ordinal).toBe(0);
         expect(circles[1].ordinal).toBe(2);
@@ -161,7 +161,7 @@ describe('LengthTakeoffProcessor', () => {
       });
 
       it('should assign group properties to lines', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         const circlesAndLines = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock
           .calls[0][0] as FabricLengthTakeoffAnnotation[];
@@ -178,14 +178,14 @@ describe('LengthTakeoffProcessor', () => {
           return line;
         });
 
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(lines[0].ordinal).toBe(1);
         expect(lines[1].ordinal).toBe(3);
       });
 
       it('should calculate scaled line lengths', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(calculate.getScaledLineLengths).toHaveBeenCalledTimes(2);
 
@@ -197,25 +197,25 @@ describe('LengthTakeoffProcessor', () => {
       });
 
       it('should set special style for all objects', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(5); // 3 circles + 2 lines
       });
 
       it('should set selection behavior for all objects', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledTimes(5); // 3 circles + 2 lines
       });
 
       it('should connect circles to lines with correct attachment points', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(connection.connect).toHaveBeenCalledTimes(4);
       });
 
       it('should convert fabric annotations to annotation groups', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(fabricAnnotationConverter.toAnnotationGroups).toHaveBeenCalledTimes(1);
         const callArg = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock.calls[0][0];
@@ -223,13 +223,13 @@ describe('LengthTakeoffProcessor', () => {
       });
 
       it('should set pending annotation groups', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith([{ id: 'test-group-id' }]);
       });
 
       it('should discard previous pending groups when saving', () => {
-        processor.createGroup([points]);
+        processor.createGroup([points], { lastPointAdder: undefined });
 
         expect(annotationsApi.discardPendingAnnotationGroups).toHaveBeenCalled();
       });
@@ -237,7 +237,7 @@ describe('LengthTakeoffProcessor', () => {
       it('should handle single point', () => {
         const singlePoint = [{ x: 50, y: 50 }];
 
-        processor.createGroup([singlePoint]);
+        processor.createGroup([singlePoint], { lastPointAdder: undefined });
 
         expect(objectFactory.buildCircle).toHaveBeenCalledTimes(1);
         expect(objectFactory.buildLine).not.toHaveBeenCalled();
@@ -250,7 +250,7 @@ describe('LengthTakeoffProcessor', () => {
           { x: 100, y: 100 },
         ];
 
-        processor.createGroup([twoPoints]);
+        processor.createGroup([twoPoints], { lastPointAdder: undefined });
 
         expect(objectFactory.buildCircle).toHaveBeenCalledTimes(2);
         expect(objectFactory.buildLine).toHaveBeenCalledTimes(1);
@@ -275,11 +275,43 @@ describe('LengthTakeoffProcessor', () => {
             return circle;
           });
 
-        processor.createGroup([[{ x: 0, y: 0 }]]);
-        processor.createGroup([[{ x: 10, y: 10 }]]);
+        processor.createGroup([[{ x: 0, y: 0 }]], { lastPointAdder: undefined });
+        processor.createGroup([[{ x: 10, y: 10 }]], { lastPointAdder: undefined });
 
         expect(circles1[0].groupId).toBe('guid-1');
         expect(circles2[0].groupId).toBe('guid-2');
+      });
+
+      it('should mark only the last circle in each sub-array as counted', () => {
+        const circles: FabricLengthTakeoffCircleAnnotation[] = [];
+
+        (objectFactory.buildCircle as jest.Mock).mockImplementation(() => {
+          const circle = { ...mockCircle };
+          circles.push(circle as FabricLengthTakeoffCircleAnnotation);
+          return circle;
+        });
+
+        processor.createGroup([points], { lastPointAdder: undefined });
+
+        expect(circles[0].counted).toBe(false);
+        expect(circles[1].counted).toBe(false);
+        expect(circles[2].counted).toBe(true);
+      });
+
+      it('should set adder on the last circle when lastPointAdder is provided', () => {
+        const circles: FabricLengthTakeoffCircleAnnotation[] = [];
+
+        (objectFactory.buildCircle as jest.Mock).mockImplementation(() => {
+          const circle = { ...mockCircle };
+          circles.push(circle as FabricLengthTakeoffCircleAnnotation);
+          return circle;
+        });
+
+        processor.createGroup([points], { lastPointAdder: 42 });
+
+        expect(circles[0].adder).toBeUndefined();
+        expect(circles[1].adder).toBeUndefined();
+        expect(circles[2].adder).toBe(42);
       });
     });
 
@@ -304,7 +336,7 @@ describe('LengthTakeoffProcessor', () => {
         ];
 
         // ACT
-        processor.createGroup(pointsArr);
+        processor.createGroup(pointsArr, { lastPointAdder: undefined });
 
         // ASSERT
         const circlesAndLines = (fabricAnnotationConverter.toAnnotationGroups as jest.Mock).mock
@@ -317,17 +349,17 @@ describe('LengthTakeoffProcessor', () => {
           true,
           false,
           true,
-          false,
+          true,
+          /**/ false,
+          /**/ false,
+          true,
+          true,
           /**/ false,
           /**/ false,
           true,
           false,
-          /**/ false,
-          /**/ false,
           true,
-          false,
           true,
-          false,
         ]);
         expect(circlesAndLines.map((obj) => obj.type)).toEqual([
           AnnotationType.circle,
@@ -372,7 +404,7 @@ describe('LengthTakeoffProcessor', () => {
 
     it('should commit the pending annotation group', () => {
       // createGroup always replaces pending, so only the last one is tracked
-      processor.createGroup([[{ x: 0, y: 0 }]]);
+      processor.createGroup([[{ x: 0, y: 0 }]], { lastPointAdder: undefined });
 
       processor.saveAnyPendingGroups();
 

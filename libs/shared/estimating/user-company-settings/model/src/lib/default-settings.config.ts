@@ -99,4 +99,5 @@ export const defaultKeyboardShortcuts = {
   [KEY_BINDING_ACTION.circle]: { key: 'alt+c', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.arrow]: { key: 'alt+a', triggerOption: KeyboardShortcutTriggerOption.press },
   [KEY_BINDING_ACTION.actualSize]: { key: 'ctrl+0', triggerOption: KeyboardShortcutTriggerOption.press },
+  [KEY_BINDING_ACTION.textSearch]: { key: 'ctrl+f', triggerOption: KeyboardShortcutTriggerOption.press },
 };

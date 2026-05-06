@@ -10,7 +10,7 @@ import { TestHelper } from '../../test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { SidePanelComponent } from './side-panel.component';
 
-describe(SidePanelComponent.name, () => {
+describe('SidePanelComponent', () => {
   let component: SidePanelComponent;
   let fixture: ComponentFixture<SidePanelComponent>;
 

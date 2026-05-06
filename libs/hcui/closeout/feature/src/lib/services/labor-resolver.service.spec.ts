@@ -24,7 +24,7 @@ describe('LaborResolverService', () => {
 
     closeoutFacade = MockService(CloseoutFacade, {
       loadTotalLaborAndTotalPriceFromLineItem: jest.fn().mockName('loadTotalLaborAndTotalPriceFromLineItem'),
-      loadLaborDetailFromLineItem: jest.fn().mockName('loadLaborDetailFromLineItem'),
+      loadLaborBreakdown: jest.fn().mockName('loadLaborBreakdown'),
       loadTotalLaborUsingLineItemData: jest.fn().mockName('loadTotalLaborUsingLineItemData'),
       loadFinalPricingUsingLineItemData: jest.fn().mockName('loadFinalPricingUsingLineItemData'),
       loadBreakdownUsingLineItemData: jest.fn().mockName('loadBreakdownUsingLineItemData'),
@@ -74,7 +74,7 @@ describe('LaborResolverService', () => {
 
     // Emit required success actions in order
     actions$.next({ type: loadTotalLaborAndTotalPriceFromLineItemSuccess.type });
-    actions$.next({ type: CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess });
+    actions$.next({ type: CloseoutActionTypes.LoadLaborBreakdownSuccess });
     actions$.next({ type: loadBreakdownUsingLineItemSuccess.type });
     actions$.next({ type: CloseoutActionTypes.TotalLaborLoaded });
     actions$.next({ type: CloseoutActionTypes.FinalPricingLoaded });
@@ -82,7 +82,7 @@ describe('LaborResolverService', () => {
     await expect(resolverPromise).resolves.toBe(true);
 
     expect(closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem).toHaveBeenCalledWith(mockEstimateId);
-    expect(closeoutFacade.loadLaborDetailFromLineItem).toHaveBeenCalledWith(mockEstimateId);
+    expect(closeoutFacade.loadLaborBreakdown).toHaveBeenCalledWith(mockEstimateId);
     expect(closeoutFacade.loadTotalLaborUsingLineItemData).toHaveBeenCalled();
     expect(closeoutFacade.loadFinalPricingUsingLineItemData).toHaveBeenCalled();
     expect(closeoutFacade.loadBreakdownUsingLineItemData).toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe('LaborResolverService', () => {
     actions$.next(loadError);
 
     expect(closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem).toHaveBeenCalledWith(mockEstimateId);
-    expect(closeoutFacade.loadLaborDetailFromLineItem).toHaveBeenCalledWith(mockEstimateId);
+    expect(closeoutFacade.loadLaborBreakdown).toHaveBeenCalledWith(mockEstimateId);
     await expect(resolverPromise).rejects.toEqual(loadError);
     expect(console.error).toHaveBeenCalledWith('LaborResolverService: Labor failed to load', loadError);
   });

@@ -174,7 +174,7 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/:slug',
+    path: 'projects/:id',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectDetailsComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
@@ -190,7 +190,7 @@ export const appRoutes: Route[] = [
     },
   },
   {
-    path: 'projects/:slug/settings',
+    path: 'projects/:id/settings',
     loadComponent: () => import('@hcworkspace/fabui-design/projects/feature').then((m) => m.ProjectSettingsComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {

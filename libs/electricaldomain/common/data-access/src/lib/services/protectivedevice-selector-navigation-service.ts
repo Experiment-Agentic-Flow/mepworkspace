@@ -22,6 +22,10 @@ export class ProtectivedeviceSelectorNavigationService {
   locationId: string | null | undefined;
   isConnectedUpstream: boolean | undefined;
 
+  bulkEditTargetRows: { ownerId: string, locationId: string }[];
+  // Store the selected keys in the navigation service to persist selection across reloads(e.g: BULK EDIT UI PD -> PD SELECTOR -> BULK EDIT UI PD)
+  bulkEditSelectedKeys: string[];
+
   constructor() {
     this.deviceCallerPath = "";
     this.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -34,6 +38,8 @@ export class ProtectivedeviceSelectorNavigationService {
     this.getBulkCombinationOptionsHasBeenCalled = false;
 
     this.deviceUseCase = null;
+    this.bulkEditTargetRows = [];
+    this.bulkEditSelectedKeys = [];
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {

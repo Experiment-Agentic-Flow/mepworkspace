@@ -137,7 +137,7 @@ describe(PlusMinusTextInputComponent.name, () => {
   });
 
   describe('numericOnlyPaste', () => {
-    it('should allow only numeric clipboard values when pasting', () => {
+    it('should allow only numeric clipboard values when pasting', () => { // COVERAGE_ONLY
       const event = { key: "a" } as KeyboardEvent;
       component.numericOnlyKeyPress(event);
 

@@ -37,7 +37,6 @@ interface TestSchema {
   costtypes: CosttypesState;
 }
 
-//TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('CosttypesFacade', () => {
   let facade: CosttypesFacade;
   let store: Store<TestSchema>;
@@ -113,36 +112,50 @@ describe('CosttypesFacade', () => {
     });
   });
 
-  //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('costtypes', costtypesReducer, { initialState: initialCostTypeState }),
-          EffectsModule.forFeature([CosttypesEffects]),
-        ],
-        providers: [
-          CosttypesFacade,
-          Store,
-          CosttypeService,
-          { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-        ],
-      })
-      class CustomFeatureModule {}
+  beforeEach(() => {
+    @NgModule({
+      imports: [
+        StoreModule.forFeature('costtypes', costtypesReducer, { initialState: initialCostTypeState }),
+        EffectsModule.forFeature([CosttypesEffects]),
+      ],
+      providers: [
+        CosttypesFacade,
+        Store,
+        CosttypeService,
+        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
+      ],
+    })
+    class CustomFeatureModule {}
 
-      @NgModule({
-        imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
+    @NgModule({
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+    })
+    class RootModule {}
+    TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
 
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(CosttypesFacade);
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(CosttypesFacade);
+  });
+
+  describe('allCosttypes$', () => {
+    it('allCosttypes$ should return the loaded list; and loaded flag == true', async () => {
+      let list = await firstValueFrom(facade.allCosttypes$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(0);
+      expect(isLoaded).toBe(false);
+
+      store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
+
+      list = await firstValueFrom(facade.allCosttypes$);
+      isLoaded = await firstValueFrom(facade.loaded$);
+
+      expect(list.length).toBe(2);
+      expect(isLoaded).toBe(true);
     });
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
+  describe('loaded$', () => {
     it('loadAll() should return empty list with loaded == true', async () => {
       let list = await firstValueFrom(facade.allCosttypes$);
       let isLoaded = await firstValueFrom(facade.loaded$);
@@ -160,26 +173,9 @@ describe('CosttypesFacade', () => {
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
     });
+  });
 
-    /**
-     * Use `CosttypesLoaded` to manually submit list for state management
-     */
-    it('allCosttypes$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await firstValueFrom(facade.allCosttypes$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
-
-      list = await firstValueFrom(facade.allCosttypes$);
-      isLoaded = await firstValueFrom(facade.loaded$);
-
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
-
+  describe('loadAllCostTypes', () => {
     it('loadAllCosttype should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -187,7 +183,9 @@ describe('CosttypesFacade', () => {
       facade.loadAllCostTypes();
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadCosttypes());
     });
+  });
 
+  describe('createCostType', () => {
     it('createCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -196,7 +194,9 @@ describe('CosttypesFacade', () => {
       facade.createCostType(costtype);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostType(costtype));
     });
+  });
 
+  describe('editCostType', () => {
     it('editCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -206,7 +206,9 @@ describe('CosttypesFacade', () => {
       facade.editCostType(unit, patch);
       expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeEdit(unit, patch));
     });
+  });
 
+  describe('duplicateCostType', () => {
     it('duplicateCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -215,7 +217,9 @@ describe('CosttypesFacade', () => {
       facade.duplicateCostType(unit);
       expect(dispatchSpy).toHaveBeenCalledWith(new DuplicateCostType(unit));
     });
+  });
 
+  describe('deleteCostType', () => {
     it('deleteCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -223,7 +227,9 @@ describe('CosttypesFacade', () => {
       facade.deleteCostType('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeDelete('2'));
     });
+  });
 
+  describe('hardDeleteCostType', () => {
     it('harddeleteCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -231,7 +237,9 @@ describe('CosttypesFacade', () => {
       facade.hardDeleteCostType('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeHardDelete('2'));
     });
+  });
 
+  describe('restoreCostType', () => {
     it('restoreCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -239,7 +247,9 @@ describe('CosttypesFacade', () => {
       facade.restoreCostType('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new RestoreCostType('2'));
     });
+  });
 
+  describe('clearCostType', () => {
     it('clearCostTypes should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -247,7 +257,9 @@ describe('CosttypesFacade', () => {
       facade.clearCostType();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostType());
     });
+  });
 
+  describe('clearCreatedCostType', () => {
     it('clearCreatedCostTypes should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -255,7 +267,9 @@ describe('CosttypesFacade', () => {
       facade.clearCreatedCostType();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedCostType());
     });
+  });
 
+  describe('clearDuplicatedCostType', () => {
     it('clearDuplicatedCostTypes should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -263,7 +277,9 @@ describe('CosttypesFacade', () => {
       facade.clearDuplicatedCostType();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearDuplicatedCostType());
     });
+  });
 
+  describe('clearCostTypeEditError', () => {
     it('clearCostTypesError should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -271,7 +287,9 @@ describe('CosttypesFacade', () => {
       facade.clearCostTypeEditError();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostTypeEditError());
     });
+  });
 
+  describe('clearDeletedCostType', () => {
     it('clearDeletedCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
@@ -279,7 +297,9 @@ describe('CosttypesFacade', () => {
       facade.clearDeletedCostType();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedCostType());
     });
+  });
 
+  describe('clearRestoredCostType', () => {
     it('clearRestoredCostType should dispatch appropriate action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');

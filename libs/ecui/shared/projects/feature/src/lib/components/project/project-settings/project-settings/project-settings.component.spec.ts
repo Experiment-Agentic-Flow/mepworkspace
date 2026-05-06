@@ -140,458 +140,491 @@ xdescribe('ProjectSettingsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-
-  it('Should Validate Client Name Blur', () => {
-    component.clientNameLogic.value = 'Te';
-    expect(component.clientNameLogic.validateBlur()).toBeFalsy();
-
-    component.clientNameLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
-    expect(component.clientNameLogic.validateBlur()).toBeFalsy();
-
-    component.clientNameLogic.value = 'Te';
-    component.validateClient(false);
-    expect(component.clientNameLogic.validateBlur()).toBeFalsy();
+  describe('ngOnInit', () => {
+    it('ngOninit', () => {
+      // const units = new UnitOfMeasureAndMetadata();
+      // const unit = new UnitDto();
+      // unit.code =  'sqft';
+      // const allUnitOfMeasureAndMetadata = [new UnitDto(), unit];
+      // units.uom = allUnitOfMeasureAndMetadata;
+      // const unitsFacadeStub = TestBed.inject(UnitsFacade);
+      // spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
+      component.ngOnInit();
+      //component.onSuggestionEntered('units');
+      expect(component.unitLogic.errorCode).toBe('');
+    });
   });
 
-  it('Should Validate Architect Name Blur', () => {
-    component.architectLogic.value = 'Te';
-    expect(component.architectLogic.validateBlur()).toBeFalsy();
+  describe('loadProjectSettingsData', () => {
+    it('Should be able to set Project Settings Data', () => {
+      const data = new ProjectDto();
 
-    component.architectLogic.value =
-      'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
-    expect(component.architectLogic.validateBlur()).toBeFalsy();
+      data.name = 'Test project';
+      data.code = '123';
+      data.id = '1';
+      data.lastModified = new Date();
+      data.lastModifiedBy = 'User 1';
+      data.created = new Date();
+      data.createdBy = 'User 1';
+      data.owner = 'User 1';
 
-    component.architectLogic.value = 'Te';
-    component.validateArchitect(false);
-    expect(component.architectLogic.validateBlur()).toBeFalsy();
+      data.location = 'Test location';
+      data.projectArchitectId = '12';
+      data.projectClientId = '13';
+      data.startDate = new Date();
+      data.duration = 20;
+      data.size = 10;
+      data.unit = 'sqft';
+
+      const projectId = '1';
+
+      const architectData: ProjectArchitectDto[] = [];
+      const architect = new ProjectArchitectDto();
+      architect.id = '12';
+      architect.name = 'Architect 1';
+      architectData.push(architect);
+
+      const clientData: ProjectClientDto[] = [];
+      const client = new ProjectClientDto();
+      client.name = 'Client 1';
+      client.address = 'Test location';
+      client.id = '13';
+      clientData.push(client);
+
+      component.architectData = architectData;
+      component.clientData = clientData;
+      component.loadProjectSettingsData(data, projectId);
+      expect(component.projectId).toBe(projectId);
+      expect(component.project).toBe(data);
+      expect(component.architectLogic.value).toBe('Architect 1');
+      expect(component.clientNameLogic.value).toBe('Client 1');
+      expect(component.locationLogic.value).toBe('Test location');
+    });
+
+    it('Should be able to set Project Settings Data - else part', () => {
+      const projectId = '1';
+      const projectData = new ProjectDto();
+
+      component.loadProjectSettingsData(projectData, projectId);
+      expect(component.architectLogic.value).toBe('');
+      expect(component.clientNameLogic.value).toBe('');
+      expect(component.clientAddressLogic.value).toBe('');
+      expect(component.architectLogic.errorCode).toBe('');
+      expect(component.clientNameLogic.errorCode).toBe('');
+      expect(component.clientAddressLogic.errorCode).toBe('');
+
+      component.loadProjectSettingsData(null, undefined);
+
+      const data1 = new ProjectDto();
+
+      data1.name = 'Test project';
+      data1.code = '123';
+      data1.id = '1';
+      data1.lastModified = new Date();
+      data1.lastModifiedBy = 'User 1';
+      data1.created = new Date();
+      data1.createdBy = 'User 1';
+      data1.owner = 'User 1';
+
+      data1.location = 'Test location';
+      data1.projectArchitectId = '12';
+      data1.projectClientId = '13';
+      data1.startDate = new Date();
+      data1.duration = 20;
+      data1.size = 10;
+      data1.unit = 'sqft';
+
+      component.architectData = [];
+      component.clientData = [];
+      component.loadProjectSettingsData(data1, projectId);
+      expect(component.projectId).toBe(projectId);
+      expect(component.project).toBe(data1);
+    });
   });
 
-  it('Should be able to set Project Settings Data', () => {
-    const data = new ProjectDto();
+  describe('saveSettings', () => {
+    it('should check save settings', () => {
+      const data = new ProjectDto();
 
-    data.name = 'Test project';
-    data.code = '123';
-    data.id = '1';
-    data.lastModified = new Date();
-    data.lastModifiedBy = 'User 1';
-    data.created = new Date();
-    data.createdBy = 'User 1';
-    data.owner = 'User 1';
+      data.name = 'Test project';
+      data.code = '123';
+      data.id = '1';
+      data.lastModified = new Date();
+      data.lastModifiedBy = 'User 1';
+      data.created = new Date();
+      data.createdBy = 'User 1';
+      data.owner = 'User 1';
 
-    data.location = 'Test location';
-    data.projectArchitectId = '12';
-    data.projectClientId = '13';
-    data.startDate = new Date();
-    data.duration = 20;
-    data.size = 10;
-    data.unit = 'sqft';
+      data.location = 'Test location';
+      data.projectArchitectId = '12';
+      data.projectClientId = '13';
+      data.startDate = new Date();
+      data.duration = 20;
+      data.size = 10;
+      data.unit = 'sqft';
 
-    const projectId = '1';
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      const spy = spyOn(projectsFacadeStub, 'updateProject');
+      component.oldValue = data;
 
-    const architectData: ProjectArchitectDto[] = [];
-    const architect = new ProjectArchitectDto();
-    architect.id = '12';
-    architect.name = 'Architect 1';
-    architectData.push(architect);
+      component.projectName.setValueDirect('Test project 2');
+      component.locationLogic.setValueDirect('Test location 2');
+      component.architectLogic.setValueDirect('architect');
+      component.selectedArchitectId = '1';
+      component.startDate = new Date();
 
-    const clientData: ProjectClientDto[] = [];
-    const client = new ProjectClientDto();
-    client.name = 'Client 1';
-    client.address = 'Test location';
-    client.id = '13';
-    clientData.push(client);
+      component.durationLogic.setValueDirect('22');
+      component.clientNameLogic.setValueDirect('client');
+      component.selectedClientName = '2';
+      component.sizeLogic.setValueDirect('11');
+      component.unitLogic.setValueDirect('acre');
+      component.saveSettings();
 
-    component.architectData = architectData;
-    component.clientData = clientData;
-    component.loadProjectSettingsData(data, projectId);
-    expect(component.projectId).toBe(projectId);
-    expect(component.project).toBe(data);
-    expect(component.architectLogic.value).toBe('Architect 1');
-    expect(component.clientNameLogic.value).toBe('Client 1');
-    expect(component.locationLogic.value).toBe('Test location');
+      const patch = new JsonPatch();
+      patch.replace('name', component.projectName.value);
+      patch.replace('location', component.locationLogic.value);
+      patch.replace('projectArchitectId', component.selectedArchitectId);
+      patch.replace('startDate', component.startDate);
+      patch.replace('duration', component.durationLogic.value);
+      patch.replace('projectClientId', component.selectedClientName);
+      patch.replace('size', component.sizeLogic.value);
+      patch.replace('unit', component.unitLogic.value);
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should check save settings - else part', () => { // COVERAGE_ONLY
+      const data = new ProjectDto();
+      component.oldValue = data;
+      //const spy = spyOn(component, 'saveSettings');
+      component.saveSettings();
+
+      //expect(spy).toHaveBeenCalled();
+      expect(component).toBeDefined();
+    });
+
+    it('should validate project duration on minus click', () => {
+      component.durationLogic.errorCode = "fieldMustBeNumericInRange";
+      component.saveSettings();
+      expect(component.durationLogic.errorCode).toBe('');
+      expect(component.durationLogic.validatorKey()).toBeFalsy();
+    });
   });
 
-  it('Should be able to set Project Settings Data - else part', () => {
-    const projectId = '1';
-    const projectData = new ProjectDto();
+  describe('onSuggestionEntered', () => {
+    it('onSuggestionEntered', () => {
+      component.architectLogic.value = 'Architect 1';
+      //const addUpdateArchitectSpy = spyOn(component, 'addUpdateArchitect');
 
-    component.loadProjectSettingsData(projectData, projectId);
-    expect(component.architectLogic.value).toBe('');
-    expect(component.clientNameLogic.value).toBe('');
-    expect(component.clientAddressLogic.value).toBe('');
-    expect(component.architectLogic.errorCode).toBe('');
-    expect(component.clientNameLogic.errorCode).toBe('');
-    expect(component.clientAddressLogic.errorCode).toBe('');
+      component.onSuggestionEntered('architect');
+      expect(component.architectLogic.errorCode).toBe('');
+      //expect(addUpdateArchitectSpy).toHaveBeenCalled();
 
-    component.loadProjectSettingsData(null, undefined);
+      component.architectLogic.value = '';
+      component.onSuggestionEntered('architect');
+      expect(component.architectLogic.hasValue).toBeFalsy();
 
-    const data1 = new ProjectDto();
+      component.clientNameLogic.value = 'Client 1';
+      //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
 
-    data1.name = 'Test project';
-    data1.code = '123';
-    data1.id = '1';
-    data1.lastModified = new Date();
-    data1.lastModifiedBy = 'User 1';
-    data1.created = new Date();
-    data1.createdBy = 'User 1';
-    data1.owner = 'User 1';
+      component.onSuggestionEntered('clientName');
+      expect(component.clientNameLogic.errorCode).toBe('');
+      //expect(addUpdateClientSpy).toHaveBeenCalled();
 
-    data1.location = 'Test location';
-    data1.projectArchitectId = '12';
-    data1.projectClientId = '13';
-    data1.startDate = new Date();
-    data1.duration = 20;
-    data1.size = 10;
-    data1.unit = 'sqft';
+      component.clientNameLogic.value = '';
+      component.onSuggestionEntered('clientName');
+      expect(component.clientNameLogic.value).toBeFalsy();
 
-    component.architectData = [];
-    component.clientData = [];
-    component.loadProjectSettingsData(data1, projectId);
-    expect(component.projectId).toBe(projectId);
-    expect(component.project).toBe(data1);
+      component.clientAddressLogic.value = 'Address 1';
+      component.selectedClientName = 'Client 1';
+      //const updateClientAddressSpy = spyOn(component, 'updateClientAddress');
+
+      component.onSuggestionEntered('clientAddress');
+      expect(component.clientAddressLogic.errorCode).toBe('');
+      //expect(updateClientAddressSpy).toHaveBeenCalled();
+
+      component.clientAddressLogic.value = '';
+      component.onSuggestionEntered('clientAddress');
+      expect(component.clientAddressLogic.value).toBeFalsy();
+
+      const u1 = new UnitDto();
+      u1.code = 'sqft';
+      const u2 = new UnitDto();
+      u2.code = 'm2';
+      component.unitSearchProvider.setItems([u1, u2]);
+
+      component.unitLogic.value = 'sqft';
+      component.onSuggestionEntered('units');
+      expect(component.unitLogic.errorCode).toBe('');
+
+      component.unitLogic.value = 'aaa';
+      component.onSuggestionEntered('units');
+      expect(component.unitLogic.hasError).toBeTruthy();
+    });
   });
 
-  it('onSuggestionEntered', () => {
-    component.architectLogic.value = 'Architect 1';
-    //const addUpdateArchitectSpy = spyOn(component, 'addUpdateArchitect');
+  describe('onSuggestionSelected', () => {
+    it('on unit selected', () => {
+      component.oldValue = new ProjectDto();
 
-    component.onSuggestionEntered('architect');
-    expect(component.architectLogic.errorCode).toBe('');
-    //expect(addUpdateArchitectSpy).toHaveBeenCalled();
+      component.unitLogic.value = null;
+      const selected = new SuggestionSelection();
+      const v = new UnitDto();
+      v.code = 'sqft';
+      selected.suggestion = new UnitSearchType(v, v.code);
 
-    component.architectLogic.value = '';
-    component.onSuggestionEntered('architect');
-    expect(component.architectLogic.hasValue).toBeFalsy();
+      //const spy = spyOn(component, 'saveSettings');
+      component.onSuggestionSelected(selected);
 
-    component.clientNameLogic.value = 'Client 1';
-    //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
+      //expect(spy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(component.unitLogic.value).toBe('sqft');
 
-    component.onSuggestionEntered('clientName');
-    expect(component.clientNameLogic.errorCode).toBe('');
-    //expect(addUpdateClientSpy).toHaveBeenCalled();
+      component.unitLogic.value = 'sqftt';
+      component.onSuggestionEntered('units');
+      fixture.detectChanges();
+      expect(component.unitLogic.hasError).toBeTruthy();
 
-    component.clientNameLogic.value = '';
-    component.onSuggestionEntered('clientName');
-    expect(component.clientNameLogic.value).toBeFalsy();
-
-    component.clientAddressLogic.value = 'Address 1';
-    component.selectedClientName = 'Client 1';
-    //const updateClientAddressSpy = spyOn(component, 'updateClientAddress');
-
-    component.onSuggestionEntered('clientAddress');
-    expect(component.clientAddressLogic.errorCode).toBe('');
-    //expect(updateClientAddressSpy).toHaveBeenCalled();
-
-    component.clientAddressLogic.value = '';
-    component.onSuggestionEntered('clientAddress');
-    expect(component.clientAddressLogic.value).toBeFalsy();
-
-    const u1 = new UnitDto();
-    u1.code = 'sqft';
-    const u2 = new UnitDto();
-    u2.code = 'm2';
-    component.unitSearchProvider.setItems([u1, u2]);
-
-    component.unitLogic.value = 'sqft';
-    component.onSuggestionEntered('units');
-    expect(component.unitLogic.errorCode).toBe('');
-
-    component.unitLogic.value = 'aaa';
-    component.onSuggestionEntered('units');
-    expect(component.unitLogic.hasError).toBeTruthy();
+      component.onSuggestionEntered('');
+    });
   });
 
-  it('on unit selected', () => {
-    component.oldValue = new ProjectDto();
+  describe('onArchitectSelected', () => {
+    it('on architect selected', () => {
+      component.oldValue = new ProjectDto();
 
-    component.unitLogic.value = null;
-    const selected = new SuggestionSelection();
-    const v = new UnitDto();
-    v.code = 'sqft';
-    selected.suggestion = new UnitSearchType(v, v.code);
+      component.architectLogic.value = null;
+      const selected = new SuggestionSelection();
+      const arch = new ProjectArchitectDto();
+      arch.id = '1';
+      arch.name = 'Architect 1';
 
-    //const spy = spyOn(component, 'saveSettings');
-    component.onSuggestionSelected(selected);
+      selected.suggestion = new NameSearchType(arch);
 
-    //expect(spy).toHaveBeenCalled();
-    fixture.detectChanges();
-    expect(component.unitLogic.value).toBe('sqft');
+      //const spy = spyOn(component, 'saveSettings');
+      component.onArchitectSelected(selected);
 
-    component.unitLogic.value = 'sqftt';
-    component.onSuggestionEntered('units');
-    fixture.detectChanges();
-    expect(component.unitLogic.hasError).toBeTruthy();
-
-    component.onSuggestionEntered('');
+      //expect(spy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(component.architectLogic.value).toBe('Architect 1');
+    });
   });
 
-  it('on architect selected', () => {
-    component.oldValue = new ProjectDto();
+  describe('onClientNameSelected', () => {
+    it('on client name selected', () => {
+      component.oldValue = new ProjectDto();
 
-    component.architectLogic.value = null;
-    const selected = new SuggestionSelection();
-    const arch = new ProjectArchitectDto();
-    arch.id = '1';
-    arch.name = 'Architect 1';
+      component.clientNameLogic.value = null;
+      const selected = new SuggestionSelection();
+      const client = new ProjectClientDto();
+      client.name = 'Client 1';
+      client.address = 'Address 1';
+      client.id = '1';
 
-    selected.suggestion = new NameSearchType(arch);
+      selected.suggestion = new NameSearchType(client);
 
-    //const spy = spyOn(component, 'saveSettings');
-    component.onArchitectSelected(selected);
+      //const spy = spyOn(component, 'saveSettings');
+      component.onClientNameSelected(selected);
 
-    //expect(spy).toHaveBeenCalled();
-    fixture.detectChanges();
-    expect(component.architectLogic.value).toBe('Architect 1');
+      //expect(spy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(component.clientNameLogic.value).toBe('Client 1');
+      expect(component.clientAddressLogic.value).toBe('Address 1');
+      expect(component.selectedClientAddress).toBe('Address 1');
+      expect(component.selectedClientName).toBe('1');
+    });
   });
 
-  it('on client name selected', () => {
-    component.oldValue = new ProjectDto();
+  describe('onClientAddress', () => {
+    it('on address selected', () => {
+      component.oldValue = new ProjectDto();
 
-    component.clientNameLogic.value = null;
-    const selected = new SuggestionSelection();
-    const client = new ProjectClientDto();
-    client.name = 'Client 1';
-    client.address = 'Address 1';
-    client.id = '1';
+      const selection = new SuggestionSelection();
+      const name = 'addr1';
+      selection.suggestion = new NameSearchType(name);
+      selection.sender = component.autoCompleteIds.clientAddress;
+      component.onClientAddress(selection);
 
-    selected.suggestion = new NameSearchType(client);
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      //const saveSettingsSpy = spyOn(component, 'saveSettings');
+      component.onClientAddress(selection);
+      expect(component.clientAddressLogic.value).toBe('addr1');
 
-    //const spy = spyOn(component, 'saveSettings');
-    component.onClientNameSelected(selected);
-
-    //expect(spy).toHaveBeenCalled();
-    fixture.detectChanges();
-    expect(component.clientNameLogic.value).toBe('Client 1');
-    expect(component.clientAddressLogic.value).toBe('Address 1');
-    expect(component.selectedClientAddress).toBe('Address 1');
-    expect(component.selectedClientName).toBe('1');
+      //expect(saveSettingsSpy).toHaveBeenCalled();
+    });
   });
 
-  it('on address selected', () => {
-    component.oldValue = new ProjectDto();
+  describe('tooltipClientCombo', () => {
+    it('tooltipClientCombo', () => {
+      expect(component.tooltipClientCombo('noItems')).toBe('noItems');
 
-    const selection = new SuggestionSelection();
-    const name = 'addr1';
-    selection.suggestion = new NameSearchType(name);
-    selection.sender = component.autoCompleteIds.clientAddress;
-    component.onClientAddress(selection);
+      component.clientSearchProvider.addItem(new ProjectClientDto());
+      expect(component.tooltipClientCombo('noItems')).toBe('');
 
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    //const saveSettingsSpy = spyOn(component, 'saveSettings');
-    component.onClientAddress(selection);
-    expect(component.clientAddressLogic.value).toBe('addr1');
-
-    //expect(saveSettingsSpy).toHaveBeenCalled();
+      component.clientSearchProvider.addItem(new ProjectClientDto());
+      component.clientNameLogic.value = 'client';
+      expect(component.tooltipClientCombo('noItems')).toBe('client');
+    });
   });
 
-  it('ngOninit', () => {
-    // const units = new UnitOfMeasureAndMetadata();
-    // const unit = new UnitDto();
-    // unit.code =  'sqft';
-    // const allUnitOfMeasureAndMetadata = [new UnitDto(), unit];
-    // units.uom = allUnitOfMeasureAndMetadata;
-    // const unitsFacadeStub = TestBed.inject(UnitsFacade);
-    // spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
-    component.ngOnInit();
-    //component.onSuggestionEntered('units');
-    expect(component.unitLogic.errorCode).toBe('');
+  describe('tooltipArchitectCombo', () => {
+    it('tooltipArchitectCombo', () => {
+      expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
+
+      component.architectSearchProvider.addItem(new ProjectArchitectDto());
+      expect(component.tooltipArchitectCombo('noItems')).toBe('');
+
+      component.architectSearchProvider.addItem(new ProjectArchitectDto());
+      component.architectLogic.value = 'architect';
+      expect(component.tooltipArchitectCombo('noItems')).toBe('architect');
+    });
   });
 
-  it('should check save settings', () => {
-    const data = new ProjectDto();
+  describe('addUpdateArchitect', () => {
+    it('on addUpdateArchitect', () => { // COVERAGE_ONLY
+      const architect = new ProjectArchitectDto();
+      architect.id = '1';
+      const projectArchitectServiceStub = TestBed.inject(ProjectArchitectService);
+      const architectspy = spyOn(projectArchitectServiceStub, 'add');
+      architectspy.and.returnValue(of(architect) as any);
+      const architectUpdate = spyOn(projectArchitectServiceStub, 'update');
+      architectUpdate.and.returnValue(of(architect) as any);
 
-    data.name = 'Test project';
-    data.code = '123';
-    data.id = '1';
-    data.lastModified = new Date();
-    data.lastModifiedBy = 'User 1';
-    data.created = new Date();
-    data.createdBy = 'User 1';
-    data.owner = 'User 1';
+      const architectData = new ProjectArchitectDto();
+      architectData.id = '1';
+      architectData.name = 'architect1';
 
-    data.location = 'Test location';
-    data.projectArchitectId = '12';
-    data.projectClientId = '13';
-    data.startDate = new Date();
-    data.duration = 20;
-    data.size = 10;
-    data.unit = 'sqft';
+      component.architect = new ProjectArchitectDto();
+      component.architect.id = '1';
+      component.architect.name = 'name';
+      component.architectSearchProvider.addItem(architectData);
+      // architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
 
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    const spy = spyOn(projectsFacadeStub, 'updateProject');
-    component.oldValue = data;
-
-    component.projectName.setValueDirect('Test project 2');
-    component.locationLogic.setValueDirect('Test location 2');
-    component.architectLogic.setValueDirect('architect');
-    component.selectedArchitectId = '1';
-    component.startDate = new Date();
-
-    component.durationLogic.setValueDirect('22');
-    component.clientNameLogic.setValueDirect('client');
-    component.selectedClientName = '2';
-    component.sizeLogic.setValueDirect('11');
-    component.unitLogic.setValueDirect('acre');
-    component.saveSettings();
-
-    const patch = new JsonPatch();
-    patch.replace('name', component.projectName.value);
-    patch.replace('location', component.locationLogic.value);
-    patch.replace('projectArchitectId', component.selectedArchitectId);
-    patch.replace('startDate', component.startDate);
-    patch.replace('duration', component.durationLogic.value);
-    patch.replace('projectClientId', component.selectedClientName);
-    patch.replace('size', component.sizeLogic.value);
-    patch.replace('unit', component.unitLogic.value);
-
-    expect(spy).toHaveBeenCalled();
+      component.architectLogic.value = 'architect1';
+      component.architectSearchProvider.addItem(architectData);
+      // architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+      //const addUpdateArchitectSpy = spyOn(component, 'addUpdateArchitect');
+      component.onSuggestionEntered(component.autoCompleteIds.architect);
+      //expect(addUpdateArchitectSpy).toHaveBeenCalled();
+      expect(component).toBeDefined();
+    });
   });
 
-  it('should check save settings - else part', () => {
-    const data = new ProjectDto();
-    component.oldValue = data;
-    //const spy = spyOn(component, 'saveSettings');
-    component.saveSettings();
+  describe('addUpdateClient', () => {
+    it('on addUpdateClient', () => { // COVERAGE_ONLY
+      //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
+      const client = new ProjectClientDto();
+      client.id = '1';
+      const projectClientServiceStub = TestBed.inject(ProjectClientService);
+      const clientadd = spyOn(projectClientServiceStub, 'add');
+      clientadd.and.returnValue(of(client) as any);
+      const clientUpdate = spyOn(projectClientServiceStub, 'update');
+      clientUpdate.and.returnValue(of(client) as any);
 
-    //expect(spy).toHaveBeenCalled();
-    expect(component).toBeDefined();
+      const clientData = new ProjectClientDto();
+      clientData.id = '1';
+      clientData.name = 'client1';
+
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.client.name = 'clientname1';
+      // clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+      component.clientNameLogic.value = 'client1';
+      component.clientSearchProvider.addItem(clientData);
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+
+      component.clientNameLogic.value = 'client';
+      // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+      component.clientSearchProvider.addItem(clientData);
+      component.onSuggestionEntered(component.autoCompleteIds.clientName);
+
+      component.clientAddressLogic.value = 'clientName';
+      component.client = new ProjectClientDto();
+      component.client.id = '1';
+      component.client.name = 'clientname1';
+      component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
+      //expect(addUpdateClientSpy).toHaveBeenCalled();
+      expect(component).toBeDefined();
+    });
   });
 
-  it('tooltipClientCombo', () => {
-    expect(component.tooltipClientCombo('noItems')).toBe('noItems');
+  describe('updateClientAddress', () => {
+    it('on updateClientAddress', () => { // COVERAGE_ONLY
+      component.clientAddressLogic.value = 'test address';
+      component.selectedClientAddress = 'Test';
+      component.selectedClientName = '1';
+      const address = 'Address';
+      //const spy = spyOn(component, 'updateClientAddress');
+      component.updateClientAddress(address);
+      const patch = new JsonPatch();
+      patch.replace('address', address);
+      const client = new ProjectClientDto();
+      client.id = '1';
+      const projectClientServiceStub = TestBed.inject(ProjectClientService);
+      const clientUpdate = spyOn(projectClientServiceStub, 'update');
+      clientUpdate.and.returnValue(of(client) as any);
 
-    component.clientSearchProvider.addItem(new ProjectClientDto());
-    expect(component.tooltipClientCombo('noItems')).toBe('');
+      component.clientAddressLogic.value = 'address';
+      // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
 
-    component.clientSearchProvider.addItem(new ProjectClientDto());
-    component.clientNameLogic.value = 'client';
-    expect(component.tooltipClientCombo('noItems')).toBe('client');
+      //expect(spy).toHaveBeenCalled();
+      expect(component).toBeDefined();
+    });
   });
 
-  it('tooltipArchitectCombo', () => {
-    expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
+  describe('validateClient', () => {
+    it('Should Validate Client Name Blur', () => {
+      component.clientNameLogic.value = 'Te';
+      expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
-    component.architectSearchProvider.addItem(new ProjectArchitectDto());
-    expect(component.tooltipArchitectCombo('noItems')).toBe('');
+      component.clientNameLogic.value =
+        'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
-    component.architectSearchProvider.addItem(new ProjectArchitectDto());
-    component.architectLogic.value = 'architect';
-    expect(component.tooltipArchitectCombo('noItems')).toBe('architect');
+      component.clientNameLogic.value = 'Te';
+      component.validateClient(false);
+      expect(component.clientNameLogic.validateBlur()).toBeFalsy();
+    });
   });
 
-  it('on addUpdateArchitect', () => {
-    const architect = new ProjectArchitectDto();
-    architect.id = '1';
-    const projectArchitectServiceStub = TestBed.inject(ProjectArchitectService);
-    const architectspy = spyOn(projectArchitectServiceStub, 'add');
-    architectspy.and.returnValue(of(architect) as any);
-    const architectUpdate = spyOn(projectArchitectServiceStub, 'update');
-    architectUpdate.and.returnValue(of(architect) as any);
+  describe('validateArchitect', () => {
+    it('Should Validate Architect Name Blur', () => {
+      component.architectLogic.value = 'Te';
+      expect(component.architectLogic.validateBlur()).toBeFalsy();
 
-    const architectData = new ProjectArchitectDto();
-    architectData.id = '1';
-    architectData.name = 'architect1';
+      component.architectLogic.value =
+        'Largest name value to test Maximum length validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdef';
+      expect(component.architectLogic.validateBlur()).toBeFalsy();
 
-    component.architect = new ProjectArchitectDto();
-    component.architect.id = '1';
-    component.architect.name = 'name';
-    component.architectSearchProvider.addItem(architectData);
-    // architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-
-    component.architectLogic.value = 'architect1';
-    component.architectSearchProvider.addItem(architectData);
-    // architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-    //const addUpdateArchitectSpy = spyOn(component, 'addUpdateArchitect');
-    component.onSuggestionEntered(component.autoCompleteIds.architect);
-    //expect(addUpdateArchitectSpy).toHaveBeenCalled();
-    expect(component).toBeDefined();
+      component.architectLogic.value = 'Te';
+      component.validateArchitect(false);
+      expect(component.architectLogic.validateBlur()).toBeFalsy();
+    });
   });
 
-  it('on addUpdateClient', () => {
-    //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
-    const client = new ProjectClientDto();
-    client.id = '1';
-    const projectClientServiceStub = TestBed.inject(ProjectClientService);
-    const clientadd = spyOn(projectClientServiceStub, 'add');
-    clientadd.and.returnValue(of(client) as any);
-    const clientUpdate = spyOn(projectClientServiceStub, 'update');
-    clientUpdate.and.returnValue(of(client) as any);
+  describe('onTabPencilIcon', () => {
+    it('should focus on project name field', () => {
+      //const spy = spyOn(component, 'onFocusProjectNameInput');
+      component.onTabPencilIcon({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      //expect(spy).toHaveBeenCalled();
 
-    const clientData = new ProjectClientDto();
-    clientData.id = '1';
-    clientData.name = 'client1';
+      const eve = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const spy1 = spyOn(eve, 'preventDefault');
+      component.onTabPencilIcon({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+      expect(spy1).not.toHaveBeenCalled();
 
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.client.name = 'clientname1';
-    // clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-    component.clientNameLogic.value = 'client1';
-    component.clientSearchProvider.addItem(clientData);
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-
-    component.clientNameLogic.value = 'client';
-    // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-    component.clientSearchProvider.addItem(clientData);
-    component.onSuggestionEntered(component.autoCompleteIds.clientName);
-
-    component.clientAddressLogic.value = 'clientName';
-    component.client = new ProjectClientDto();
-    component.client.id = '1';
-    component.client.name = 'clientname1';
-    component.onSuggestionEntered(component.autoCompleteIds.clientAddress);
-    //expect(addUpdateClientSpy).toHaveBeenCalled();
-    expect(component).toBeDefined();
-  });
-
-  it('on updateClientAddress', () => {
-    component.clientAddressLogic.value = 'test address';
-    component.selectedClientAddress = 'Test';
-    component.selectedClientName = '1';
-    const address = 'Address';
-    //const spy = spyOn(component, 'updateClientAddress');
-    component.updateClientAddress(address);
-    const patch = new JsonPatch();
-    patch.replace('address', address);
-    const client = new ProjectClientDto();
-    client.id = '1';
-    const projectClientServiceStub = TestBed.inject(ProjectClientService);
-    const clientUpdate = spyOn(projectClientServiceStub, 'update');
-    clientUpdate.and.returnValue(of(client) as any);
-
-    component.clientAddressLogic.value = 'address';
-    // clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-
-    //expect(spy).toHaveBeenCalled();
-    expect(component).toBeDefined();
-  });
-
-  it('should focus on project name field', () => {
-    //const spy = spyOn(component, 'onFocusProjectNameInput');
-    component.onTabPencilIcon({ key: KeyboardEventKey.Space } as KeyboardEvent);
-    component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    //expect(spy).toHaveBeenCalled();
-
-    const eve = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy1 = spyOn(eve, 'preventDefault');
-    component.onTabPencilIcon({ key: KeyboardEventKey.Tab } as KeyboardEvent);
-    expect(spy1).not.toHaveBeenCalled();
-
-    const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy2 = spyOn(event, 'preventDefault');
-    component.onKeyPressPencilIcon(event);
-    expect(spy2).toHaveBeenCalled();
-  })
-
-  it('should validate project duration on minus click', () => {
-    component.durationLogic.errorCode = "fieldMustBeNumericInRange";
-    component.saveSettings();
-    expect(component.durationLogic.errorCode).toBe('');
-    expect(component.durationLogic.validatorKey()).toBeFalsy();
+      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+      const spy2 = spyOn(event, 'preventDefault');
+      component.onKeyPressPencilIcon(event);
+      expect(spy2).toHaveBeenCalled();
+    });
   });
 });

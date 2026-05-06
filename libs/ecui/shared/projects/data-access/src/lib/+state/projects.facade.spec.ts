@@ -66,100 +66,118 @@ describe('ProjectsFacade', () => {
       facade = TestBed.inject(ProjectsFacade);
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list', async () => {
-      let list = await firstValueFrom(facade.allProjects$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
+    describe('loadAll', () => {
+      /**
+       * The initially generated facade::loadAll() returns empty array
+       */
+      it('loadAll() should return empty list', async () => {
+        let list = await firstValueFrom(facade.allProjects$);
+        let isLoaded = await firstValueFrom(facade.loaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
 
-      facade.loadAll();
+        facade.loadAll();
 
-      list = await firstValueFrom(facade.allProjects$);
-      isLoaded = await firstValueFrom(facade.loaded$);
+        list = await firstValueFrom(facade.allProjects$);
+        isLoaded = await firstValueFrom(facade.loaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
+      });
     });
 
-    /**
-     * Use `ProjectsLoaded` to manually submit list for state management
-     */
-    it('allProjects$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await firstValueFrom(facade.allProjects$);
-      let isLoaded = await firstValueFrom(facade.loaded$);
+    describe('allProjects$', () => {
+      /**
+       * Use `ProjectsLoaded` to manually submit list for state management
+       */
+      it('allProjects$ should return the loaded list; and loaded flag == true', async () => {
+        let list = await firstValueFrom(facade.allProjects$);
+        let isLoaded = await firstValueFrom(facade.loaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
+        expect(list.length).toBe(0);
+        expect(isLoaded).toBe(false);
 
-      store.dispatch(new ProjectsLoaded([createProjects('AAA'), createProjects('BBB')]));
+        store.dispatch(new ProjectsLoaded([createProjects('AAA'), createProjects('BBB')]));
 
-      list = await firstValueFrom(facade.allProjects$);
-      isLoaded = await firstValueFrom(facade.loaded$);
+        list = await firstValueFrom(facade.allProjects$);
+        isLoaded = await firstValueFrom(facade.loaded$);
 
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
+        expect(list.length).toBe(2);
+        expect(isLoaded).toBe(true);
+      });
     });
 
-    it('loadAllProjectTypes should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    describe('loadAllProjectTypes', () => {
+      it('loadAllProjectTypes should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.loadAllProjectTypes();
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
+        facade.loadAllProjectTypes();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
+      });
     });
 
-    it('loadConnectLicenses should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    describe('loadConnectLicenses', () => {
+      it('loadConnectLicenses should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.loadConnectLicenses();
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
+        facade.loadConnectLicenses();
+        expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
+      });
     });
 
-    it('createProject should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const form = new FormData();
+    describe('createProject', () => {
+      it('createProject should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+        const form = new FormData();
 
-      facade.createProject(form);
-      expect(dispatchSpy).toHaveBeenCalledWith(new CreateProject(form));
+        facade.createProject(form);
+        expect(dispatchSpy).toHaveBeenCalledWith(new CreateProject(form));
+      });
     });
 
-    it('clearProject should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    describe('clearProject', () => {
+      it('clearProject should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.clearProject();
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
+        facade.clearProject();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
+      });
     });
 
-    it('updateProject should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const json = new JsonPatch();
+    describe('updateProject', () => {
+      it('updateProject should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+        const json = new JsonPatch();
 
-      facade.updateProject('1', json);
-      expect(dispatchSpy).toHaveBeenCalledWith(new UpdateProject('1', json));
+        facade.updateProject('1', json);
+        expect(dispatchSpy).toHaveBeenCalledWith(new UpdateProject('1', json));
+      });
     });
 
-    it('selectProject should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    describe('selectProject', () => {
+      it('selectProject should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.selectProject('1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
+        facade.selectProject('1');
+        expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
+      });
     });
 
-    it('projectDetails should dispatch appropriate action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+    describe('projectDetails', () => {
+      it('projectDetails should dispatch appropriate action', () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-      facade.projectDetails('1');
-      expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
+        facade.projectDetails('1');
+        expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
+      });
     });
   });
 });

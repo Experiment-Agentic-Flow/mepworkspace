@@ -1,6 +1,6 @@
 import { SearchPersonLogic, EmailInputState } from "./SearchPersonLogic"
 
-describe(SearchPersonLogic.name, () => {
+describe('SearchPersonLogic', () => {
   let subject: SearchPersonLogic;
   const found = new Array<any>();
 
@@ -9,37 +9,41 @@ describe(SearchPersonLogic.name, () => {
     setUsers(subject);
   });
 
-  it("should find d", () => {
-    subject.search("d", found);
-    expect(found.length).toBe(2);
+  describe('search', () => {
+    it("should find d", () => {
+      subject.search("d", found);
+      expect(found.length).toBe(2);
+    });
+
+    it("should find ' E '", () => {
+      subject.search(" E ", found);
+      expect(found.length).toBe(3);
+    });
+
+    it("should find no x", () => {
+      subject.search("x", found);
+      expect(found.length).toBe(0);
+    });
+
+    it("should skip space", () => {
+      subject.search(" ", found);
+      expect(found.length).toBe(0);
+    });
   });
 
-  it("should find ' E '", () => {
-    subject.search(" E ", found);
-    expect(found.length).toBe(3);
-  });
+  describe('getEmailState', () => {
+    // Email input state
+    it("should properly handle email input state", () => {
+      let str = "a.b@c.d";
+      expect(subject.getEmailState(str)).toBe(EmailInputState.likely);
 
-  it("should find no x", () => {
-    subject.search("x", found);
-    expect(found.length).toBe(0);
-  });
+      str = "a.b@";
+      expect(subject.getEmailState(str)).toBe(EmailInputState.possible);
 
-  it("should skip space", () => {
-    subject.search(" ", found);
-    expect(found.length).toBe(0);
-  });
-
-  // Email input state
-  it("should properly handle email input state", () => {
-    let str = "a.b@c.d";
-    expect(subject.getEmailState(str)).toBe(EmailInputState.likely);
-
-    str = "a.b@";
-    expect(subject.getEmailState(str)).toBe(EmailInputState.possible);
-
-    str = "abc";
-    expect(subject.getEmailState(str)).toBe(EmailInputState.none);
-    //expect(subject.errorCode).toBe("");
+      str = "abc";
+      expect(subject.getEmailState(str)).toBe(EmailInputState.none);
+      //expect(subject.errorCode).toBe("");
+    });
   });
 });
 

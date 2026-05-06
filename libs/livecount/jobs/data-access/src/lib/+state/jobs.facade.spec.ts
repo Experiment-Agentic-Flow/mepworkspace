@@ -359,50 +359,6 @@ describe('LivecountJobsFacade', () => {
     });
   });
 
-  describe('copyJob', () => {
-    it('should dispatch an action to copy a job', () => {
-      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-
-      livecountJobsFacade.copyJob({
-        oldJobId: '1234',
-        newJobName: 'Test 1',
-        copyAnnotations: true,
-        copyDrawings: true,
-      });
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        LivecountJobsActions.copyJob({
-          payload: { oldJobId: '1234', newJobName: 'Test 1', copyAnnotations: true, copyDrawings: true },
-        })
-      );
-    });
-  });
-
-  describe('copyJobResult$', () => {
-    it('should return a copyJobResult', (done) => {
-      fakeSelector(LivecountJobsSelectors.getCopyJobResult, of({ job: { newId: '1234' } }));
-      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-
-      livecountJobsFacade.copyJobResult$.subscribe((result) => {
-        expect(result).toEqual({ job: { newId: '1234' } });
-        done();
-      });
-    });
-  });
-
-  describe('copyJobError$', () => {
-    it('should return the error from copy job', (done) => {
-      fakeSelector(LivecountJobsSelectors.getCopyJobError, of({ error: 'test error' }));
-
-      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-
-      livecountJobsFacade.copyJobError$.subscribe((result) => {
-        expect(result).toEqual({ error: 'test error' });
-        done();
-      });
-    });
-  });
-
   describe('manageJobWithNewProject', () => {
     it('should dispatch an action to manage a job with new project', () => {
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);

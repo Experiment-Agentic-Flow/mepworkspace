@@ -96,87 +96,93 @@ describe('ProjectComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('projectNameChanged', () => {
-    setup();
-    component.ngOnInit();
+  describe('general', () => {
+    it('should exercise openSettings, projectNameChanged, projectSettingsSaved, onCloseSettings, and showSettingsPanel', () => {
+      setup();
+      component.ngOnInit();
 
-    component.openSettings();
+      component.openSettings();
 
-    component.projectNameChanged('project_1');
-    expect(component.breadcrumbItems.length).toBe(2);
+      component.projectNameChanged('project_1');
+      expect(component.breadcrumbItems.length).toBe(2);
 
-    component.projectSettingsSaved(false);
-    expect(component.projectSettingsDataSaved).toBe(false);
+      component.projectSettingsSaved(false);
+      expect(component.projectSettingsDataSaved).toBe(false);
 
-    component.onCloseSettings();
-    expect(component.projectSettingsDataSaved).toBe(false);
-    expect(component.showSettings).toBe(false);
+      component.onCloseSettings();
+      expect(component.projectSettingsDataSaved).toBe(false);
+      expect(component.showSettings).toBe(false);
 
-    component.projectSettingsSaved(true);
-    expect(component.projectSettingsDataSaved).toBe(true);
+      component.projectSettingsSaved(true);
+      expect(component.projectSettingsDataSaved).toBe(true);
 
-    component.onCloseSettings();
-    expect(component.projectSettingsDataSaved).toBe(true);
+      component.onCloseSettings();
+      expect(component.projectSettingsDataSaved).toBe(true);
 
-    component.showSettingsPanel();
+      component.showSettingsPanel();
+    });
   });
 
-  it('ngOnInit', () => {
-    setup();
-    component.ngOnInit();
+  describe('ngOnInit', () => {
+    it('ngOnInit', () => {
+      setup();
+      component.ngOnInit();
 
-    expect(component.projectDetails).toBeDefined();
-    expect(component.project).toBeDefined();
-    expect(component.breadcrumbItems.length).toBeGreaterThan(1);
+      expect(component.projectDetails).toBeDefined();
+      expect(component.project).toBeDefined();
+      expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
 
-    localStorage.setItem('environment_env', 'prod');
-    component.ngOnInit();
-    expect(component.breadcrumbItems.length).toBeGreaterThan(1);
+      localStorage.setItem('environment_env', 'prod');
+      component.ngOnInit();
+      expect(component.breadcrumbItems.length).toBeGreaterThan(1);
 
-    component.showSettings = true;
-    const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
+      component.showSettings = true;
+      const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
 
-    component.ngOnInit();
-    expect(showSettingsPanelSpy).toHaveBeenCalled();
+      component.ngOnInit();
+      expect(showSettingsPanelSpy).toHaveBeenCalled();
+    });
+
+    it('getProjectDetails error', fakeAsync(() => {
+      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$', 'get').and.returnValue(of({ message: 'error' }) as any);
+      spyOnProperty(projectsFacadeStub, 'getProjectDetails$', 'get').and.returnValue(of(undefined));
+
+      const routerStub = TestBed.inject(Router);
+      const navigateSpy = spyOn(routerStub, 'navigate');
+
+      fixture = TestBed.createComponent(ProjectComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      tick(1200);
+      expect(component.showSnackbar).toBeTruthy();
+      expect(navigateSpy).toHaveBeenCalledWith(['/projects']);
+    }));
   });
 
-  it('getProjectDetails error', fakeAsync(() => {
-    const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$', 'get').and.returnValue(of({ message: 'error' }) as any);
-    spyOnProperty(projectsFacadeStub, 'getProjectDetails$', 'get').and.returnValue(of(undefined));
+  describe('messageController', () => {
+    it('messageController', () => {
+      setup();
+      component.ngOnInit();
 
-    const routerStub = TestBed.inject(Router);
-    const navigateSpy = spyOn(routerStub, 'navigate');
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
+      const navigateSpy = spyOn(router, 'navigate');
 
-    fixture = TestBed.createComponent(ProjectComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
+      component.messageController(<any>event);
 
-    tick(1200);
-    expect(component.showSnackbar).toBeTruthy();
-    expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
-  }));
+      expect(navigateSpy).toHaveBeenCalledWith(['/projects/1/estimates']);
 
-  it('messageController', () => {
-    setup();
-    component.ngOnInit();
+      const event1 = { action: 'folder.selected', data: [ {id: projectDetails.items[1].id}] };
+      component.messageController(<any>event1);
 
-    const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
-    const navigateSpy = spyOn(router, 'navigate');
-
-    const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
-    component.messageController(<any>event);
-
-    expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
-
-    const event1 = { action: 'folder.selected', data: [ {id: projectDetails.items[1].id}] };
-    component.messageController(<any>event1);
-
-    expect(navigateSpy).toHaveBeenCalledWith([`/projects/1/estimates`]);
+      expect(navigateSpy).toHaveBeenCalledWith(['/projects/1/estimates']);
+    });
   });
 
   function setup() {

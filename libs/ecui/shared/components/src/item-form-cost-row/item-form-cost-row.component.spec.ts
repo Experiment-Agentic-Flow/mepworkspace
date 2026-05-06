@@ -162,655 +162,731 @@ describe(ItemFormCostRowComponent.name, () => {
     elem.className = "show";
     spyOn(document, 'getElementById').and.returnValue(elem);
   });
+  describe('component creation', () => {
 
-  it('should create', () => {
 
-    fixture.detectChanges();
-    expect(component).toBeTruthy();
-    expect(component.dataEntryLogics.length).toBeGreaterThan(0);
-  });
+    it('should create', () => {
 
-  it('should display required UI items', () => {
-    fixture.detectChanges();
-    const helper = new TestHelper(fixture.debugElement);
-    // Must have elements for data entry logic
-    component.dataEntryLogics.forEach(logic => {
-      const elem = helper.getById(logic.id);
-      expect(elem).toBeDefined();
+      fixture.detectChanges();
+      expect(component).toBeTruthy();
+      expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+    });
+
+
+
+    it('should display required UI items', () => {
+      fixture.detectChanges();
+      const helper = new TestHelper(fixture.debugElement);
+      // Must have elements for data entry logic
+      component.dataEntryLogics.forEach(logic => {
+        const elem = helper.getById(logic.id);
+        expect(elem).toBeDefined();
+      });
+    });
+
+
+
+    it('should have element with earlier loaded value', () => {
+      const helper = new TestHelper(fixture.debugElement);
+      const id = component.generateElementId(FieldPath.nameof<CostItem>('rate'));
+      const input = helper.getById<HTMLInputElement>(id);
+      expect(input).toBeDefined();
+
+      fixture.detectChanges();
+
+      if (input) {
+        const text = input.attributes['ng-reflect-model'].value;
+        expect(text).toBeDefined();
+
+        const rate = FormatParse.parseIntegerFromFormat(text, 'V12');;
+
+        expect(rate).toBe(testRate);
+      }
     });
   });
 
-  it('should have element with earlier loaded value', () => {
-    const helper = new TestHelper(fixture.debugElement);
-    const id = component.generateElementId(FieldPath.nameof<CostItem>('rate'));
-    const input = helper.getById<HTMLInputElement>(id);
-    expect(input).toBeDefined();
+  describe('initFromInputs', () => {
 
-    fixture.detectChanges();
 
-    if (input) {
-      const text = input.attributes['ng-reflect-model'].value;
-      expect(text).toBeDefined();
+    it('should handle no costcenter in label', () => {
+      component.costItem.costCenter = undefined;
+      component.costItem.unit = undefined;
+      component.initFromInputs();
+      const foundCC = component.label.indexOf(costCenterName) >= 0;
+      expect(foundCC).toBeFalsy();
 
-      const rate = FormatParse.parseIntegerFromFormat(text, 'V12');;
+      component.costItem = undefined;
+      component.initFromInputs();
 
-      expect(rate).toBe(testRate);
-    }
+    });
+
+
+
+    it('should handle Material, which will add takeoff unit, and jcc', () => {
+      const costItem = new CostItem();
+      const jobCostCategoryWbsItems: WbsItem[] = [];
+      const item = new Item();
+      item.id = '1';
+      item.costs = {};
+      item.wbsItemsByCode = {};
+
+      // use material because it has a unit, and that will exercise some code
+      const costType = CostTypeTemplates.getMockCostTypes()[2];
+
+      const costCenter = new CostCenter();
+
+      costCenter.id = '1';
+      costCenter.name = costCenterName;
+
+      costItem.costCenter = costCenter;
+
+      costItem.costType = costType;
+
+      costItem.rate = testRate;
+      costItem.conversion = testProd;
+      costItem.unitCost = testUnitCost;
+      costItem.unit = 'cm';
+
+      const key = CostType.composeCostKey(costType, costCenter);
+      item.costs[key] = costItem;
+
+      component.item = item;
+      component.costItem = costItem;
+
+      // this will execise some code with JobCostCodes
+      const jcc = new WbsItem();
+      jcc.name = 'dummy';
+      jcc.code = 'dummy';
+      component.jobCostCategoryWbsItems = [jcc];
+
+      const collections: ItemRowCollections = {
+        labEqDbs: [],
+        wbsTypes: [],
+        costCenters: [],
+        systemCostTypes: [costType],
+        keyQuantityTypes: [],
+        formulas: [],
+        units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
+      } as ItemRowCollections;
+      component.itemRow = new ItemRow(item, collections, []);
+
+      const snackbarService = TestBed.inject(SnackbarService);
+      const spy = spyOn(snackbarService, 'show');
+
+      component.initFromInputs();
+
+      const logicUnit = component.dataEntryLogics.find(
+        del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
+      );
+      expect(logicUnit).toBeTruthy();
+      expect(logicUnit.showPlaceHolders).toBe(false);
+      expect(spy).not.toHaveBeenCalled();
+
+      // check that the costcentername is
+      const foundName = component.label.indexOf(costType.name) >= 0;
+      expect(foundName).toBeTruthy();
+    });
+
+
+
+    it('should handle Labor, which willhave button', () => {
+      const costItem = new CostItem();
+      const jobCostCategoryWbsItems: WbsItem[] = [];
+      const item = new Item();
+      item.id = '1';
+      item.costs = {};
+      item.wbsItemsByCode = {};
+
+      const costType = CostTypeTemplates.getMockCostTypes()[1];
+
+      const costCenter = new CostCenter();
+
+      costCenter.id = '1';
+      costCenter.name = costCenterName;
+
+      costItem.costCenter = costCenter;
+
+      costItem.costType = costType;
+
+      costItem.rate = testRate;
+      costItem.conversion = testProd;
+      costItem.unitCost = testUnitCost;
+      costItem.unit = 'cm';
+
+      const key = CostType.composeCostKey(costType, costCenter);
+      item.costs[key] = costItem;
+
+      component.item = item;
+      component.costItem = costItem;
+
+      // this will execise some code with JobCostCodes
+      const jcc = new WbsItem();
+      jcc.name = 'dummy';
+      jcc.code = 'dummy';
+      component.jobCostCategoryWbsItems = [jcc];
+
+      const collections: ItemRowCollections = {
+        labEqDbs: [],
+        wbsTypes: [],
+        costCenters: [],
+        systemCostTypes: [costType],
+        keyQuantityTypes: [],
+        formulas: [],
+        units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
+      } as ItemRowCollections;
+      component.itemRow = new ItemRow(item, collections, []);
+
+      const snackbarService = TestBed.inject(SnackbarService);
+      const spy = spyOn(snackbarService, 'show');
+
+      component.initFromInputs();
+
+      const logicUnit = component.dataEntryLogics.find(
+        del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
+      );
+      expect(logicUnit).toBeTruthy();
+      expect(logicUnit.showPlaceHolders).toBe(false);
+      expect(spy).not.toHaveBeenCalled();
+
+      // check that the costcentername is
+      const foundName = component.label.indexOf(costType.name) >= 0;
+      expect(foundName).toBeTruthy();
+    });
+
+
+
+    it('should handle no costType and set up prod units', () => {
+      component.costItem.costType.conversionFlags = null;
+      fixture.detectChanges();
+      component.initFromInputs();
+
+      expect(component.prodUnits.length).toBeGreaterThan(0);
+    });
   });
 
-  it('should recalculate', () => {
-    const helper = new TestHelper(fixture.debugElement);
-    const idRate = component.generateElementId(FieldPath.nameof<CostItem>('rate'));
-    const inputRate = helper.getById<HTMLInputElement>(idRate);
-    expect(inputRate).toBeDefined();
+  describe('languageChanged', () => {
 
-    const idUnitCost = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
-    const logicuc = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("unitCost"));
-    component.costItem.unitCost = testUnitCost;
-    logicuc.textInputLogic.setInitialValue(testUnitCost);
 
-    let logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversionByUnit") );
+    it('should handle estimate cost item', () => {
+      const estimate = new Estimate('', '');
 
-    if (logicp) {
-      component.costItem.conversionByUnit = testProd;
-    } else {
-      logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversion") );
-      component.costItem.conversion = testProd;
-    }
+      EstimateDataSource.buildMockEstimate(estimate);
 
-    logicp.textInputLogic.setInitialValue(testProd);
+      const item = estimate.estimateItems.getAll()[0];
+      const costItem = item.costItemsByCode[Object.keys(item.costItemsByCode)[0]];
+      component.item = item;
+      component.costItem = (costItem as any) as CostItem;
+      component.costItem.unit = '1';
 
-    const logicRate = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("rate"));
-    component.costItem.rate = testRate;
-    logicRate.textInputLogic.setInitialValue(testRate);
+      //console.log('est cost item : ' + JSON.stringify(component.costItem.toDto()));
 
-    expect(component.costItem.rate).toBe(testRate);
-    expect(component.costItem.conversion).toBe(testProd);
-    expect(component.costItem.unitCost).toBe(testUnitCost);
+      const collections: ItemRowCollections = {
+        labEqDbs: [],
+        wbsTypes: [],
+        costCenters: [],
+        systemCostTypes: [component.costItem.costType],
+        keyQuantityTypes: [],
+        formulas: [],
+        units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
+      } as ItemRowCollections;
+      component.itemRow = new ItemRow(item, collections, []);
 
-    logicRate.textInputLogic.setValueDirect(testRate * 2);
+      component.initFromInputs();
+      component.languageChanged();
 
-    logicRate.onEditCompleted(idRate, true);
-
-    expect(component.costItem.rate).toBe(testRate * 2);
-    expect(component.costItem.conversion).toBe(testProd);
-    expect(component.costItem.unitCost).toBe(component.costItem.rate * component.costItem.conversion);
-
-    mockService.returnErrors = true;
-
-    const oldValue = component.costItem.rate;
-    logicRate.textInputLogic.setValueDirect(oldValue * 3);
-    logicRate.onEditCompleted(idRate, true);
-    expect(component.costItem.rate).toBe(oldValue);
-
-    mockService.returnErrors = false;
-
-    logicuc.textInputLogic.setValueDirect('not a number');
-    logicuc.onEditCompleted(idUnitCost, true);
-    expect(logicuc.textInputLogic.errorCode).toBeTruthy();
-
-    logicRate.textInputLogic.setValueDirect(99999);
-    logicRate.onEditCompleted(idRate, true);
-    expect(logicuc.textInputLogic.errorCode).toBeFalsy();
+      component.costItem.costType.conversionFlags = 1;
+      component.initFromInputs();
+      const oldValue = component.costItem.unitCost;
+      const logicUC = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === 'unitCost');
+      const idUC = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
+      logicUC.textInputLogic.setValueDirect(oldValue * 3);
+      logicUC.onEditCompleted(idUC, true);
+      expect(component.costItem.unitCost).toBe(oldValue * 3);
+    });
   });
 
-  it('should generateElementId', () => {
-    component.itemRow.item.id = '1234567890';
+  describe('ngOnChanges', () => {
 
-    let id = component.generateElementId('rate');
-    expect(id).toContain('item:1234567890:');
-    let foundCC = id.indexOf(costCenterName) >= 0;
-    expect(foundCC).toBeTruthy();
 
-    component.itemRow.item = undefined;
+    it('Should init from updated', () => {
+      const costItem = new CostItem();
+      costItem.code = '1';
+      component.costItem = costItem;
 
-    id = component.generateElementId('rate');
-    expect(id).toContain('item::');
+      const updatedItem = new ItemUpdate<CostItem>();
+      component.updated$ = new Observable();
+      updatedItem.item = costItem;
+      updatedItem.fieldName = 'costs.costCenterId';
 
-    component.costItem.costCenter = undefined;
-    id = component.generateElementId('rate');
-    foundCC = id.indexOf(costCenterName) >= 0;
-    expect(foundCC).toBeFalsy();
+      updatedItem.item.code = '1_1';
+      component.updated$ = of(updatedItem);
+      component.itemRow.costItemUpdated$ = of(updatedItem);
+      component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+
+      updatedItem.fieldName = 'conversion';
+      component.updated$ = of(updatedItem);
+      component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+      expect(updatedItem.item).toBe(component.costItem);
+
+      costItem.costType = new CostType();
+      costItem.costType.costCategory = "labor";
+      updatedItem.fieldName = 'conversionAdjusted';
+      component.updated$ = of(updatedItem);
+      component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+
+      const ci = new CostItem();
+      component.costItem = ci;
+      fixture.detectChanges();
+      component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+      expect(updatedItem.item).not.toBe(component.costItem);
+    });
   });
 
-  it('should handle no costcenter in label', () => {
-    component.costItem.costCenter = undefined;
-    component.costItem.unit = undefined;
-    component.initFromInputs();
-    const foundCC = component.label.indexOf(costCenterName) >= 0;
-    expect(foundCC).toBeFalsy();
+  describe('initFromUpdated', () => {
 
-    component.costItem = undefined;
-    component.initFromInputs();
 
+    it('init From Updated',()=>{ // COVERAGE_ONLY
+      component.updated$ = new Observable();
+      component.initFromUpdated();
+
+      component.updated$ = throwError("error");
+      component.initFromUpdated();
+
+      component.updated$ = undefined;
+      component.itemRow = new ItemRow(new Item(), undefined, undefined);
+      component.itemRow.costItemUpdated$ = undefined;
+      component.initFromUpdated();
+      expect(component.updated$).toBeUndefined();
+    });
   });
 
-  it('should handle Material, which will add takeoff unit, and jcc', () => {
-    const costItem = new CostItem();
-    const jobCostCategoryWbsItems: WbsItem[] = [];
-    const item = new Item();
-    item.id = '1';
-    item.costs = {};
-    item.wbsItemsByCode = {};
+  describe('generateElementId', () => {
 
-    // use material because it has a unit, and that will exercise some code
-    const costType = CostTypeTemplates.getMockCostTypes()[2];
 
-    const costCenter = new CostCenter();
+    it('should generateElementId', () => {
+      component.itemRow.item.id = '1234567890';
 
-    costCenter.id = '1';
-    costCenter.name = costCenterName;
+      let id = component.generateElementId('rate');
+      expect(id).toContain('item:1234567890:');
+      let foundCC = id.indexOf(costCenterName) >= 0;
+      expect(foundCC).toBeTruthy();
 
-    costItem.costCenter = costCenter;
+      component.itemRow.item = undefined;
 
-    costItem.costType = costType;
+      id = component.generateElementId('rate');
+      expect(id).toContain('item::');
 
-    costItem.rate = testRate;
-    costItem.conversion = testProd;
-    costItem.unitCost = testUnitCost;
-    costItem.unit = 'cm';
-
-    const key = CostType.composeCostKey(costType, costCenter);
-    item.costs[key] = costItem;
-
-    component.item = item;
-    component.costItem = costItem;
-
-    // this will execise some code with JobCostCodes
-    const jcc = new WbsItem();
-    jcc.name = 'dummy';
-    jcc.code = 'dummy';
-    component.jobCostCategoryWbsItems = [jcc];
-
-    const collections: ItemRowCollections = {
-      labEqDbs: [],
-      wbsTypes: [],
-      costCenters: [],
-      systemCostTypes: [costType],
-      keyQuantityTypes: [],
-      formulas: [],
-      units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
-    } as ItemRowCollections;
-    component.itemRow = new ItemRow(item, collections, []);
-
-    const snackbarService = TestBed.inject(SnackbarService);
-    const spy = spyOn(snackbarService, 'show');
-
-    component.initFromInputs();
-
-    const logicUnit = component.dataEntryLogics.find(
-      del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
-    );
-    expect(logicUnit).toBeTruthy();
-    expect(logicUnit.showPlaceHolders).toBe(false);
-    expect(spy).not.toHaveBeenCalled();
-
-    // check that the costcentername is
-    const foundName = component.label.indexOf(costType.name) >= 0;
-    expect(foundName).toBeTruthy();
+      component.costItem.costCenter = undefined;
+      id = component.generateElementId('rate');
+      foundCC = id.indexOf(costCenterName) >= 0;
+      expect(foundCC).toBeFalsy();
+    });
   });
 
-  it('should handle Labor, which willhave button', () => {
-    const costItem = new CostItem();
-    const jobCostCategoryWbsItems: WbsItem[] = [];
-    const item = new Item();
-    item.id = '1';
-    item.costs = {};
-    item.wbsItemsByCode = {};
+  describe('getProdUnitId', () => {
 
-    const costType = CostTypeTemplates.getMockCostTypes()[1];
 
-    const costCenter = new CostCenter();
+    it("should return inverted prod unit id when conversionByUnitIsInverted is true",()=>{
+      component.itemRow.errorIds = [];
+      component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
+      component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
 
-    costCenter.id = '1';
-    costCenter.name = costCenterName;
+      component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
 
-    costItem.costCenter = costCenter;
+      component.fieldChanged = undefined;
+      component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
 
-    costItem.costType = costType;
+      const costItem = new CostItem();
+      costItem.conversionByUnitIsInverted = true;
+      expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[1].id);
 
-    costItem.rate = testRate;
-    costItem.conversion = testProd;
-    costItem.unitCost = testUnitCost;
-    costItem.unit = 'cm';
-
-    const key = CostType.composeCostKey(costType, costCenter);
-    item.costs[key] = costItem;
-
-    component.item = item;
-    component.costItem = costItem;
-
-    // this will execise some code with JobCostCodes
-    const jcc = new WbsItem();
-    jcc.name = 'dummy';
-    jcc.code = 'dummy';
-    component.jobCostCategoryWbsItems = [jcc];
-
-    const collections: ItemRowCollections = {
-      labEqDbs: [],
-      wbsTypes: [],
-      costCenters: [],
-      systemCostTypes: [costType],
-      keyQuantityTypes: [],
-      formulas: [],
-      units: [ UnitWithCode.createBasic('1','cm', 'cm', '')]
-    } as ItemRowCollections;
-    component.itemRow = new ItemRow(item, collections, []);
-
-    const snackbarService = TestBed.inject(SnackbarService);
-    const spy = spyOn(snackbarService, 'show');
-
-    component.initFromInputs();
-
-    const logicUnit = component.dataEntryLogics.find(
-      del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>('unitCost')
-    );
-    expect(logicUnit).toBeTruthy();
-    expect(logicUnit.showPlaceHolders).toBe(false);
-    expect(spy).not.toHaveBeenCalled();
-
-    // check that the costcentername is
-    const foundName = component.label.indexOf(costType.name) >= 0;
-    expect(foundName).toBeTruthy();
+    });
   });
 
-  it('should handle estimate cost item', () => {
-    const estimate = new Estimate('', '');
+  describe('general', () => {
 
-    EstimateDataSource.buildMockEstimate(estimate);
 
-    const item = estimate.estimateItems.getAll()[0];
-    const costItem = item.costItemsByCode[Object.keys(item.costItemsByCode)[0]];
-    component.item = item;
-    component.costItem = (costItem as any) as CostItem;
-    component.costItem.unit = '1';
+    it('Should not setup prod units and job cost category if the data entry logic is undefined', () => {
+      component.setUpProdUnits(undefined);
+      component.setupJobCostCategory(undefined);
+      expect(component.prodUnits.length).toBe(2);
 
-    //console.log('est cost item : ' + JSON.stringify(component.costItem.toDto()));
+      const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
+      component.setupJobCostCategory(data);
+      expect(data.comboBoxSelectedId).toBeUndefined();
 
-    const collections: ItemRowCollections = {
-      labEqDbs: [],
-      wbsTypes: [],
-      costCenters: [],
-      systemCostTypes: [component.costItem.costType],
-      keyQuantityTypes: [],
-      formulas: [],
-      units: [new UnitWithCode('1',new UnitBase('unit','type','unit type',1,1))]
-    } as ItemRowCollections;
-    component.itemRow = new ItemRow(item, collections, []);
-
-    component.initFromInputs();
-    component.languageChanged();
-
-    component.costItem.costType.conversionFlags = 1;
-    component.initFromInputs();
-    const oldValue = component.costItem.unitCost;
-    const logicUC = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === 'unitCost');
-    const idUC = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
-    logicUC.textInputLogic.setValueDirect(oldValue * 3);
-    logicUC.onEditCompleted(idUC, true);
-    expect(component.costItem.unitCost).toBe(oldValue * 3);
+      component.costItem.jobCostCategory = undefined;
+      component.setupJobCostCategory(data);
+      expect(data.comboBoxSelectedId).toEqual('');
+    });
   });
 
-  it('Should init from updated', () => {
-    const costItem = new CostItem();
-    costItem.code = '1';
-    component.costItem = costItem;
+  describe('assignChosenCrew', () => {
 
-    const updatedItem = new ItemUpdate<CostItem>();
-    component.updated$ = new Observable();
-    updatedItem.item = costItem;
-    updatedItem.fieldName = 'costs.costCenterId';
 
-    updatedItem.item.code = '1_1';
-    component.updated$ = of(updatedItem);
-    component.itemRow.costItemUpdated$ = of(updatedItem);
-    component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
 
-    updatedItem.fieldName = 'conversion';
-    component.updated$ = of(updatedItem);
-    component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
-    expect(updatedItem.item).toBe(component.costItem);
+    it("should assign Chosen Crew and rate on ok",()=>{
+      let chooseCrewResult : ChooseCrewResult = {
+        databaseId: '1',
+        crewCode: 'crew',
+        rateTableName: 'rt1',
+        rateTableColumnName: 'rtc1',
+        rate: 5
+      };
+      component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
+      let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, undefined, true);
+      let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, undefined, true);
 
-    costItem.costType = new CostType();
-    costItem.costType.costCategory = "labor";
-    updatedItem.fieldName = 'conversionAdjusted';
-    component.updated$ = of(updatedItem);
-    component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+      component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
+      component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));
 
-    const ci = new CostItem();
-    component.costItem = ci;
-    fixture.detectChanges();
-    component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
-    expect(updatedItem.item).not.toBe(component.costItem);
+      let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
+      let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+
+      let costItem = new CostItem();
+      const costCenter = new CostCenter();
+
+      costCenter.id = '1';
+      costCenter.name = costCenterName;
+
+      costItem.costCenter = costCenter;
+      component.itemRow.costItems.push(costItem);
+      component.costItem = costItem;
+
+      component.assignChosenCrew();
+      expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
+      expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
+
+      chooseCrewResult = {
+        databaseId: '1',
+        crewCode: undefined,
+        rateTableName: '',
+        rateTableColumnName: 'rtc1',
+        rate: 0
+      }
+      component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
+      component.assignChosenCrew();
+      expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
+      expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
+    });
   });
 
-  it('should handle no costType and set up prod units', () => {
-    component.costItem.costType.conversionFlags = null;
-    fixture.detectChanges();
-    component.initFromInputs();
+  describe('setUpAdjustmentMethods', () => {
 
-    expect(component.prodUnits.length).toBeGreaterThan(0);
+
+    it('should set up adjustment methods', () => {
+      // Since CostItemValueToTextMaps.adjustmentMethod is a static readonly property,
+      // we can't easily mock it. Instead, we'll test with the actual values.
+      const adjustmentMethodData = new DataEntryInfo(DataEntryMode.ComboBox, 'costAdjustmentMethod', DataType.String,
+        "Adjustment Method", '123px', '', '', undefined, undefined, false);
+      const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
+
+      const estimateCostItem = new EstimateCostItem('test-estimate-id', 'test-cost-item-id');
+      estimateCostItem.costAdjustmentMethod = AdjustmentMethod.MarkupPercent;
+      component.costItem = estimateCostItem as any;
+
+      component.setUpAdjustmentMethods(logic);
+
+      // Verify that comboBoxSource is populated with all adjustment methods
+      expect(logic.comboBoxSource.length).toBe(6); // Should match CostItemValueToTextMaps.adjustmentMethod length
+
+      // Verify first few options from the actual CostItemValueToTextMaps.adjustmentMethod array
+      expect(logic.comboBoxSource[0].id).toBe(AdjustmentMethod.Multiply.toString());
+      expect((logic.comboBoxSource[0] as any).name).toBe('adjustmentMethod.multiply');
+      expect(logic.comboBoxSource[1].id).toBe(AdjustmentMethod.MarkupPercent.toString());
+      expect((logic.comboBoxSource[1] as any).name).toBe('adjustmentMethod.markupPercent');
+      expect(logic.comboBoxSource[2].id).toBe(AdjustmentMethod.MarkupAmount.toString());
+      expect((logic.comboBoxSource[2] as any).name).toBe('adjustmentMethod.markupAmount');
+      expect(logic.comboBoxSource[3].id).toBe(AdjustmentMethod.DiscountPercent.toString());
+      expect((logic.comboBoxSource[3] as any).name).toBe('adjustmentMethod.discountPercent');
+      expect(logic.comboBoxSource[4].id).toBe(AdjustmentMethod.DiscountAmount.toString());
+      expect((logic.comboBoxSource[4] as any).name).toBe('adjustmentMethod.discountAmount');
+      expect(logic.comboBoxSource[5].id).toBe(AdjustmentMethod.MarginPercent.toString());
+      expect((logic.comboBoxSource[5] as any).name).toBe('adjustmentMethod.marginPercent');
+
+      // Selected option should match the cost item's adjustment method
+      expect(logic.comboBoxSelectedId).toBe(AdjustmentMethod.MarkupPercent.toString());
+    });
+
+
+
+    it('should not set up adjustment methods when dataEntryMode is not ComboBox', () => {
+      const adjustmentMethodData = new DataEntryInfo(DataEntryMode.TextInput, 'costAdjustmentMethod', DataType.String,
+        "Adjustment Method", '123px', '', '', undefined, undefined, false);
+      const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
+
+      component.setUpAdjustmentMethods(logic);
+
+      expect(logic.comboBoxSource).toBeUndefined();
+      expect(logic.comboBoxSelectedId).toBeUndefined();
+    });
   });
 
-  it('Should get Fleet Column For Equipment CostType', () => {
-    const costType = CostTypeTemplates.getMockCostTypes()[2];
-    expect(costType.displayNameCode).toBe("Fleet");
+  describe('setUpLabEqRateTableAutoCompletes', () => {
 
-    const itemRow = new ItemRow(new CLItem(), undefined, undefined);
 
-    const transloco = TestBed.inject(TranslocoService);
-    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow, component.featureEnableRateTables);
+    it('should skip LabEq wiring for non-labor cost types', () => {
+      const nonLaborCostItem = new CostItem();
+      nonLaborCostItem.costType = CostTypeTemplates.getMockCostTypes()[2];
+      component.costItem = nonLaborCostItem;
 
-    const colInfo = colInfos.find(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
-    expect(colInfo).toBeTruthy();
+      const databaseLogic = {
+        dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
+        setUpLabEqDatabases: jasmine.createSpy('setUpLabEqDatabases'),
+      } as unknown as DataEntryLogic;
+
+      component.setUpLabEqRateTableAutoCompletes(databaseLogic);
+
+      expect(databaseLogic.setUpLabEqDatabases).not.toHaveBeenCalled();
+    });
+
+
+
+    it('should configure LabEq autocompletes for labor cost items', () => {
+      const laborCostItem = new EstimateCostItem('est-id', 'cost-id');
+      (laborCostItem as any).costType = CostTypeTemplates.getMockCostTypes()[1];
+      laborCostItem.costType.costCategory = CostCategory.Labor;
+      laborCostItem.rateTableDatabaseId = 'db-labor';
+      laborCostItem.rateTableName = 'Labor Table';
+      component.costItem = laborCostItem as unknown as CostItem;
+
+      const laborDatabase = { id: 'db-labor', name: 'Labor DB', type: LabEqType.Labor };
+      const equipmentDatabase = { id: 'db-equipment', name: 'Equipment DB', type: LabEqType.Equipment };
+      const laborCrew = { id: 'crew-1', databaseId: 'db-labor', code: 'CR1', name: 'Crew 1' };
+      const otherCrew = { id: 'crew-2', databaseId: 'db-equipment', code: 'CR2', name: 'Crew 2' };
+      const laborRateTable = { id: 'rt-labor', databaseId: 'db-labor', name: 'Labor Table', baseRateColumns: [{ name: 'Column A' }] };
+      const otherRateTable = { id: 'rt-other', databaseId: 'db-equipment', name: 'Other Table', baseRateColumns: [{ name: 'Column X' }] };
+
+      const collections = component.itemRow.collections as any;
+      collections.labEqDbs = [laborDatabase, equipmentDatabase];
+      collections.labEqCrews = [laborCrew, otherCrew];
+      collections.labEqLaborRateTables = [laborRateTable, otherRateTable];
+
+      const setUpLabEqDatabasesSpy = jasmine.createSpy('setUpLabEqDatabases');
+      const setUpCrewsSpy = jasmine.createSpy('setUpCrews');
+      const setUpLabEqRateTablesSpy = jasmine.createSpy('setUpLabEqRateTables');
+      const setUpLabEqRateTableColumnsSpy = jasmine.createSpy('setUpLabEqRateTableColumns');
+
+      const databaseLogic = {
+        dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
+        setUpLabEqDatabases: setUpLabEqDatabasesSpy,
+      } as unknown as DataEntryLogic;
+      const codeLogic = {
+        dataEntryInfo: { fieldName: EstimateCostItem.nameof('code') },
+        setUpCrews: setUpCrewsSpy,
+      } as unknown as DataEntryLogic;
+      const rateTableNameLogic = {
+        dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableName') },
+        setUpLabEqRateTables: setUpLabEqRateTablesSpy,
+      } as unknown as DataEntryLogic;
+      const rateTableColumnLogic = {
+        dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableColumnName') },
+        setUpLabEqRateTableColumns: setUpLabEqRateTableColumnsSpy,
+      } as unknown as DataEntryLogic;
+
+      component.dataEntryLogics = [databaseLogic, codeLogic, rateTableNameLogic, rateTableColumnLogic];
+
+      component.setUpLabEqRateTableAutoCompletes();
+
+      expect(setUpLabEqDatabasesSpy).toHaveBeenCalledWith([laborDatabase]);
+
+      const crewArgs = setUpCrewsSpy.calls.mostRecent().args[0];
+      expect(crewArgs.length).toBe(2);
+      expect(crewArgs[0] instanceof LabEqCrewDto).toBeTrue();
+      expect(crewArgs[1]).toEqual(jasmine.objectContaining({ id: 'crew-1' }));
+
+      expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
+      expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
+    });
   });
 
-  it('Should not setup prod units and job cost category if the data entry logic is undefined', () => {
-    component.setUpProdUnits(undefined);
-    component.setupJobCostCategory(undefined);
-    expect(component.prodUnits.length).toBe(2);
+  describe('getColumnInfosForCostType', () => {
 
-    const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
-    component.setupJobCostCategory(data);
-    expect(data.comboBoxSelectedId).toBeUndefined();
 
-    component.costItem.jobCostCategory = undefined;
-    component.setupJobCostCategory(data);
-    expect(data.comboBoxSelectedId).toEqual('');
+    it('Should get Fleet Column For Equipment CostType', () => {
+      const costType = CostTypeTemplates.getMockCostTypes()[2];
+      expect(costType.displayNameCode).toBe("Fleet");
+
+      const itemRow = new ItemRow(new CLItem(), undefined, undefined);
+
+      const transloco = TestBed.inject(TranslocoService);
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, costType, itemRow, component.featureEnableRateTables);
+
+      const colInfo = colInfos.find(col => col.fieldName === FieldPath.nameof<CLCostItem>('code'));
+      expect(colInfo).toBeTruthy();
+    });
+
+
+
+    it('should drop select crew button for cost library labor when feature flag is disabled', () => {
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+      const transloco = TestBed.inject(TranslocoService);
+      const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
+      laborCostType.costCategory = CostCategory.Labor;
+      const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
+
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, false);
+
+      expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeUndefined();
+
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    });
+
+
+
+    it('should keep select crew button for cost library labor when feature flag is enabled', () => {
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+      const transloco = TestBed.inject(TranslocoService);
+      const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
+      laborCostType.costCategory = CostCategory.Labor;
+      const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, true);
+
+      expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeDefined();
+
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    });
+
+
+
+    it('should remove labor columns when rate tables feature is disabled', () => {
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+      const transloco = TestBed.inject(TranslocoService);
+      const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
+      laborCostType.costCategory = CostCategory.Labor;
+      const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+      const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, false);
+
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeUndefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeUndefined();
+      expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeUndefined();
+
+      const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
+      expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.TextInput);
+
+      ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    });
   });
 
-  it('init From Updated',()=>{
-    component.updated$ = new Observable();
-    component.initFromUpdated();
+  describe('valueChanged', () => {
 
-    component.updated$ = throwError("error");
-    component.initFromUpdated();
 
-    component.updated$ = undefined;
-    component.itemRow = new ItemRow(new Item(), undefined, undefined);
-    component.itemRow.costItemUpdated$ = undefined;
-    component.initFromUpdated();
-    expect(component.updated$).toBeUndefined();
+    it('should recalculate', () => {
+      const helper = new TestHelper(fixture.debugElement);
+      const idRate = component.generateElementId(FieldPath.nameof<CostItem>('rate'));
+      const inputRate = helper.getById<HTMLInputElement>(idRate);
+      expect(inputRate).toBeDefined();
+
+      const idUnitCost = component.generateElementId(FieldPath.nameof<CostItem>('unitCost'));
+      const logicuc = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("unitCost"));
+      component.costItem.unitCost = testUnitCost;
+      logicuc.textInputLogic.setInitialValue(testUnitCost);
+
+      let logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversionByUnit") );
+
+      if (logicp) {
+        component.costItem.conversionByUnit = testProd;
+      } else {
+        logicp = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("conversion") );
+        component.costItem.conversion = testProd;
+      }
+
+      logicp.textInputLogic.setInitialValue(testProd);
+
+      const logicRate = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === FieldPath.nameof<CostItem>("rate"));
+      component.costItem.rate = testRate;
+      logicRate.textInputLogic.setInitialValue(testRate);
+
+      expect(component.costItem.rate).toBe(testRate);
+      expect(component.costItem.conversion).toBe(testProd);
+      expect(component.costItem.unitCost).toBe(testUnitCost);
+
+      logicRate.textInputLogic.setValueDirect(testRate * 2);
+
+      logicRate.onEditCompleted(idRate, true);
+
+      expect(component.costItem.rate).toBe(testRate * 2);
+      expect(component.costItem.conversion).toBe(testProd);
+      expect(component.costItem.unitCost).toBe(component.costItem.rate * component.costItem.conversion);
+
+      mockService.returnErrors = true;
+
+      const oldValue = component.costItem.rate;
+      logicRate.textInputLogic.setValueDirect(oldValue * 3);
+      logicRate.onEditCompleted(idRate, true);
+      expect(component.costItem.rate).toBe(oldValue);
+
+      mockService.returnErrors = false;
+
+      logicuc.textInputLogic.setValueDirect('not a number');
+      logicuc.onEditCompleted(idUnitCost, true);
+      expect(logicuc.textInputLogic.errorCode).toBeTruthy();
+
+      logicRate.textInputLogic.setValueDirect(99999);
+      logicRate.onEditCompleted(idRate, true);
+      expect(logicuc.textInputLogic.errorCode).toBeFalsy();
+    });
+
+
+
+    // it('should retain labor rate table fields when feature is enabled', () => {
+    //   ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    //   const transloco = TestBed.inject(TranslocoService);
+    //   const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
+    //   laborCostType.costCategory = CostCategory.Labor;
+    //   const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
+
+    //   const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, true);
+
+    //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeDefined();
+    //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeDefined();
+    //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeDefined();
+
+    //   const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
+    //   expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.AutoComplete);
+
+    //   ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
+    // });
+
+    it('should refresh LabEq autocompletes when feature flag is enabled for LabEq field changes', () => {
+      component.featureEnableRateTables = true;
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      const estimateItem = estimate.estimateItems.getAll()[0];
+      const estimateCostItem = estimateItem.costItemsByCode[Object.keys(estimateItem.costItemsByCode)[0]];
+
+      component.item = estimateItem as any;
+      component.costItem = estimateCostItem as any;
+      component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
+
+      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
+      const emitSpy = spyOn(component.fieldChanged, 'emit');
+      spyOn(FieldUtils, 'getFieldValue').and.returnValue('old-value');
+      spyOn(FieldUtils, 'setFieldValue').and.stub();
+      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+
+      const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
+      (component as any).valueChanged('test-id', fieldName, DataType.String, 'new-value');
+
+      expect(setupSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+
+
+
+    it('should not refresh LabEq autocompletes when feature flag is disabled', () => {
+      component.featureEnableRateTables = false;
+      const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
+      spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
+      spyOn(FieldUtils, 'setFieldValue').and.stub();
+      spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
+
+      const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
+      (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');
+
+      expect(setupSpy).not.toHaveBeenCalled();
+    });
   });
 
-  it("should clear Field Errors",()=>{
-    component.itemRow.errorIds = [];
-    component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
-    component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
-
-    component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
-
-    component.fieldChanged = undefined;
-    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
-
-    const costItem = new CostItem();
-    costItem.conversionByUnitIsInverted = true;
-    expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[1].id);
-
-  });
-
-
-  it("should assign Chosen Crew and rate on ok",()=>{
-    let chooseCrewResult : ChooseCrewResult = {
-      databaseId: '1',
-      crewCode: 'crew',
-      rateTableName: 'rt1',
-      rateTableColumnName: 'rtc1',
-      rate: 5
-    };
-    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
-    let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, undefined, true);
-    let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, undefined, true);
-
-    component.dataEntryLogics.push(new DataEntryLogic('1','new', crewData, ()=>{}));
-    component.dataEntryLogics.push(new DataEntryLogic('1','3', rateData, ()=>{}));
-
-    let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
-    let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
-
-    let costItem = new CostItem();
-    const costCenter = new CostCenter();
-
-    costCenter.id = '1';
-    costCenter.name = costCenterName;
-
-    costItem.costCenter = costCenter;
-    component.itemRow.costItems.push(costItem);
-    component.costItem = costItem;
-
-    component.assignChosenCrew();
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
-
-    chooseCrewResult = {
-      databaseId: '1',
-      crewCode: undefined,
-      rateTableName: '',
-      rateTableColumnName: 'rtc1',
-      rate: 0
-    }
-    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
-    component.assignChosenCrew();
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
-  });
-
-  it('should set up adjustment methods', () => {
-    // Since CostItemValueToTextMaps.adjustmentMethod is a static readonly property,
-    // we can't easily mock it. Instead, we'll test with the actual values.
-    const adjustmentMethodData = new DataEntryInfo(DataEntryMode.ComboBox, 'costAdjustmentMethod', DataType.String,
-      "Adjustment Method", '123px', '', '', undefined, undefined, false);
-    const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
-
-    const estimateCostItem = new EstimateCostItem('test-estimate-id', 'test-cost-item-id');
-    estimateCostItem.costAdjustmentMethod = AdjustmentMethod.MarkupPercent;
-    component.costItem = estimateCostItem as any;
-
-    component.setUpAdjustmentMethods(logic);
-
-    // Verify that comboBoxSource is populated with all adjustment methods
-    expect(logic.comboBoxSource.length).toBe(6); // Should match CostItemValueToTextMaps.adjustmentMethod length
-
-    // Verify first few options from the actual CostItemValueToTextMaps.adjustmentMethod array
-    expect(logic.comboBoxSource[0].id).toBe(AdjustmentMethod.Multiply.toString());
-    expect((logic.comboBoxSource[0] as any).name).toBe('adjustmentMethod.multiply');
-    expect(logic.comboBoxSource[1].id).toBe(AdjustmentMethod.MarkupPercent.toString());
-    expect((logic.comboBoxSource[1] as any).name).toBe('adjustmentMethod.markupPercent');
-    expect(logic.comboBoxSource[2].id).toBe(AdjustmentMethod.MarkupAmount.toString());
-    expect((logic.comboBoxSource[2] as any).name).toBe('adjustmentMethod.markupAmount');
-    expect(logic.comboBoxSource[3].id).toBe(AdjustmentMethod.DiscountPercent.toString());
-    expect((logic.comboBoxSource[3] as any).name).toBe('adjustmentMethod.discountPercent');
-    expect(logic.comboBoxSource[4].id).toBe(AdjustmentMethod.DiscountAmount.toString());
-    expect((logic.comboBoxSource[4] as any).name).toBe('adjustmentMethod.discountAmount');
-    expect(logic.comboBoxSource[5].id).toBe(AdjustmentMethod.MarginPercent.toString());
-    expect((logic.comboBoxSource[5] as any).name).toBe('adjustmentMethod.marginPercent');
-
-    // Selected option should match the cost item's adjustment method
-    expect(logic.comboBoxSelectedId).toBe(AdjustmentMethod.MarkupPercent.toString());
-  });
-
-  it('should not set up adjustment methods when dataEntryMode is not ComboBox', () => {
-    const adjustmentMethodData = new DataEntryInfo(DataEntryMode.TextInput, 'costAdjustmentMethod', DataType.String,
-      "Adjustment Method", '123px', '', '', undefined, undefined, false);
-    const logic = new DataEntryLogic('1', 'new', adjustmentMethodData, () => {});
-
-    component.setUpAdjustmentMethods(logic);
-
-    expect(logic.comboBoxSource).toBeUndefined();
-    expect(logic.comboBoxSelectedId).toBeUndefined();
-  });
-
-  it('should skip LabEq wiring for non-labor cost types', () => {
-    const nonLaborCostItem = new CostItem();
-    nonLaborCostItem.costType = CostTypeTemplates.getMockCostTypes()[2];
-    component.costItem = nonLaborCostItem;
-
-    const databaseLogic = {
-      dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
-      setUpLabEqDatabases: jasmine.createSpy('setUpLabEqDatabases'),
-    } as unknown as DataEntryLogic;
-
-    component.setUpLabEqRateTableAutoCompletes(databaseLogic);
-
-    expect(databaseLogic.setUpLabEqDatabases).not.toHaveBeenCalled();
-  });
-
-  it('should configure LabEq autocompletes for labor cost items', () => {
-    const laborCostItem = new EstimateCostItem('est-id', 'cost-id');
-    (laborCostItem as any).costType = CostTypeTemplates.getMockCostTypes()[1];
-    laborCostItem.costType.costCategory = CostCategory.Labor;
-    laborCostItem.rateTableDatabaseId = 'db-labor';
-    laborCostItem.rateTableName = 'Labor Table';
-    component.costItem = laborCostItem as unknown as CostItem;
-
-    const laborDatabase = { id: 'db-labor', name: 'Labor DB', type: LabEqType.Labor };
-    const equipmentDatabase = { id: 'db-equipment', name: 'Equipment DB', type: LabEqType.Equipment };
-    const laborCrew = { id: 'crew-1', databaseId: 'db-labor', code: 'CR1', name: 'Crew 1' };
-    const otherCrew = { id: 'crew-2', databaseId: 'db-equipment', code: 'CR2', name: 'Crew 2' };
-    const laborRateTable = { id: 'rt-labor', databaseId: 'db-labor', name: 'Labor Table', baseRateColumns: [{ name: 'Column A' }] };
-    const otherRateTable = { id: 'rt-other', databaseId: 'db-equipment', name: 'Other Table', baseRateColumns: [{ name: 'Column X' }] };
-
-    const collections = component.itemRow.collections as any;
-    collections.labEqDbs = [laborDatabase, equipmentDatabase];
-    collections.labEqCrews = [laborCrew, otherCrew];
-    collections.labEqLaborRateTables = [laborRateTable, otherRateTable];
-
-    const setUpLabEqDatabasesSpy = jasmine.createSpy('setUpLabEqDatabases');
-    const setUpCrewsSpy = jasmine.createSpy('setUpCrews');
-    const setUpLabEqRateTablesSpy = jasmine.createSpy('setUpLabEqRateTables');
-    const setUpLabEqRateTableColumnsSpy = jasmine.createSpy('setUpLabEqRateTableColumns');
-
-    const databaseLogic = {
-      dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableDatabaseName') },
-      setUpLabEqDatabases: setUpLabEqDatabasesSpy,
-    } as unknown as DataEntryLogic;
-    const codeLogic = {
-      dataEntryInfo: { fieldName: EstimateCostItem.nameof('code') },
-      setUpCrews: setUpCrewsSpy,
-    } as unknown as DataEntryLogic;
-    const rateTableNameLogic = {
-      dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableName') },
-      setUpLabEqRateTables: setUpLabEqRateTablesSpy,
-    } as unknown as DataEntryLogic;
-    const rateTableColumnLogic = {
-      dataEntryInfo: { fieldName: EstimateCostItem.nameof('rateTableColumnName') },
-      setUpLabEqRateTableColumns: setUpLabEqRateTableColumnsSpy,
-    } as unknown as DataEntryLogic;
-
-    component.dataEntryLogics = [databaseLogic, codeLogic, rateTableNameLogic, rateTableColumnLogic];
-
-    component.setUpLabEqRateTableAutoCompletes();
-
-    expect(setUpLabEqDatabasesSpy).toHaveBeenCalledWith([laborDatabase]);
-
-    const crewArgs = setUpCrewsSpy.calls.mostRecent().args[0];
-    expect(crewArgs.length).toBe(2);
-    expect(crewArgs[0] instanceof LabEqCrewDto).toBeTrue();
-    expect(crewArgs[1]).toEqual(jasmine.objectContaining({ id: 'crew-1' }));
-
-    expect(setUpLabEqRateTablesSpy).toHaveBeenCalledWith([laborRateTable]);
-    expect(setUpLabEqRateTableColumnsSpy).toHaveBeenCalledWith(laborRateTable.baseRateColumns);
-  });
-
-  it('should drop select crew button for cost library labor when feature flag is disabled', () => {
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-    const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
-    laborCostType.costCategory = CostCategory.Labor;
-    const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
-
-    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, false);
-
-    expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeUndefined();
-
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-  });
-
-  it('should keep select crew button for cost library labor when feature flag is enabled', () => {
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-    const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
-    laborCostType.costCategory = CostCategory.Labor;
-    const costLibraryItemRow = { item: new CLItem() } as unknown as ItemRow;
-    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, costLibraryItemRow, true);
-
-    expect(colInfos.find(ci => ci.fieldName === ItemFormCostRowComponent.selectCrewButtonFieldName)).toBeDefined();
-
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-  });
-
-  it('should remove labor columns when rate tables feature is disabled', () => {
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-    const transloco = TestBed.inject(TranslocoService);
-    const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
-    laborCostType.costCategory = CostCategory.Labor;
-    const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
-
-    const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, false);
-
-    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeUndefined();
-    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeUndefined();
-    expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeUndefined();
-
-    const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
-    expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.TextInput);
-
-    ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-  });
-
-  // it('should retain labor rate table fields when feature is enabled', () => {
-  //   ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-  //   const transloco = TestBed.inject(TranslocoService);
-  //   const laborCostType = CostTypeTemplates.getMockCostTypes()[0];
-  //   laborCostType.costCategory = CostCategory.Labor;
-  //   const estimateItemRow = { item: new EstimateItem('est', 'item') } as unknown as ItemRow;
-
-  //   const colInfos = ItemFormCostRowColumns.getColumnInfosForCostType(transloco, laborCostType, estimateItemRow, true);
-
-  //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableDatabaseName'))).toBeDefined();
-  //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableName'))).toBeDefined();
-  //   expect(colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('rateTableColumnName'))).toBeDefined();
-
-  //   const codeColumn = colInfos.find(ci => ci.fieldName === EstimateCostItem.nameof('code'));
-  //   expect(codeColumn?.dataEntryMode).toBe(DataEntryMode.AutoComplete);
-
-  //   ItemFormCostRowColumns.mapCostTypesToColumnsCache.clear();
-  // });
-
-  it('should refresh LabEq autocompletes when feature flag is enabled for LabEq field changes', () => {
-    component.featureEnableRateTables = true;
-    const estimate = new Estimate('', '');
-    EstimateDataSource.buildMockEstimate(estimate);
-    const estimateItem = estimate.estimateItems.getAll()[0];
-    const estimateCostItem = estimateItem.costItemsByCode[Object.keys(estimateItem.costItemsByCode)[0]];
-
-    component.item = estimateItem as any;
-    component.costItem = estimateCostItem as any;
-    component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
-
-    const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-    const emitSpy = spyOn(component.fieldChanged, 'emit');
-    spyOn(FieldUtils, 'getFieldValue').and.returnValue('old-value');
-    spyOn(FieldUtils, 'setFieldValue').and.stub();
-    spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
-
-    const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
-    (component as any).valueChanged('test-id', fieldName, DataType.String, 'new-value');
-
-    expect(setupSpy).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should not refresh LabEq autocompletes when feature flag is disabled', () => {
-    component.featureEnableRateTables = false;
-    const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
-    spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
-    spyOn(FieldUtils, 'setFieldValue').and.stub();
-    spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
-
-    const fieldName = EstimateCostItem.nameof('rateTableDatabaseName');
-    (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');
-
-    expect(setupSpy).not.toHaveBeenCalled();
-  });
 });

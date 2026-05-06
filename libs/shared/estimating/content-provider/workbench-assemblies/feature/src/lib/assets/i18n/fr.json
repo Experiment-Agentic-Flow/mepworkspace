@@ -6,6 +6,7 @@
   },
   "designation": {
     "columns": {
+      "key": "Identifiant",
       "name": "Nom",
       "path": "Chemin d'accès d'un dossier",
       "assemblyType": "Type de décollage"

@@ -8,6 +8,8 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
+import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -25,6 +27,7 @@ import { DesignationTakeoffSearchComponent } from './container/designation-takeo
 import { featureScopeFactory } from './transloco.scope';
 import { SpecializedTakeoffSearchComponent } from './container/specialized-takeoff-search/specialized-takeoff-search.component';
 import { SpecializedTakeoffPanelComponent } from './components/specialized-takeoff-panel/specialized-takeoff-panel.component';
+import { AssemblyTotalPricingAndLaborComponent } from './components/assembly-total-pricing-and-labor/assembly-total-pricing-and-labor.component';
 
 @NgModule({
   imports: [
@@ -33,6 +36,8 @@ import { SpecializedTakeoffPanelComponent } from './components/specialized-takeo
     ReactiveFormsModule,
     TranslocoModule,
     SharedContentUnifiedSearchFeatureModule,
+    SharedContentListManagementDataAccessModule,
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
@@ -48,7 +53,8 @@ import { SpecializedTakeoffPanelComponent } from './components/specialized-takeo
     AssemblyTakeoffDetailComponent,
     AssemblyItemsGridComponent,
     SpecializedTakeoffSearchComponent,
-    SpecializedTakeoffPanelComponent
+    SpecializedTakeoffPanelComponent,
+    AssemblyTotalPricingAndLaborComponent
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
@@ -73,7 +79,8 @@ import { SpecializedTakeoffPanelComponent } from './components/specialized-takeo
     EditAssemblyPanelComponent,
     DesignationTakeoffSearchComponent,
     SpecializedTakeoffSearchComponent,
-    SpecializedTakeoffPanelComponent
+    SpecializedTakeoffPanelComponent,
+    AssemblyTotalPricingAndLaborComponent
   ],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

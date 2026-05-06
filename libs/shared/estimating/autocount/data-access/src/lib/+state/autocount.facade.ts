@@ -214,10 +214,6 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
-    this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],

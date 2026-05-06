@@ -8,7 +8,7 @@ import { InvitePersonsComponent } from "./InvitePersonsComponent";
 import { InvitePersonsLogic } from "./InvitePersonsLogic";
 import { setRoles } from "./InvitePersonsLogic.spec";
 
-describe(InvitePersonsComponent.name, () => {
+describe('InvitePersonsComponent', () => {
   let comp: InvitePersonsComponent;
   let fixture: ComponentFixture<InvitePersonsComponent>;
 
@@ -31,18 +31,22 @@ describe(InvitePersonsComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(comp).toBeDefined();
-    expect(comp.roles).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(comp).toBeDefined();
+      expect(comp.roles).toBeDefined();
+    });
   });
 
-  it('can add/remove person', () => {
-    comp.onPersonSelected("user1@example.com");
-    expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
+  describe('general', () => {
+    it('can add/remove person', () => {
+      comp.onPersonSelected("user1@example.com");
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
 
-    comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[1]);
-    expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[1]);
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
 
-    comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[0]);
+      comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[0]);
+    });
   });
 });
