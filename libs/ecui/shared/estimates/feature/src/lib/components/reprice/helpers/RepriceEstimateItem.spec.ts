@@ -92,7 +92,7 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.libraryId = subject.originalCLId;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+    subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -120,7 +120,7 @@ describe('RepriceEstimateItem', () => {
     input.libraryId = 'LibraryID';
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+    subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     const results: any[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
@@ -149,7 +149,7 @@ describe('RepriceEstimateItem', () => {
     const spy = spyOn(adapter, 'show');
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     adapter.confirmClicked(estimateItem);
-    subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+    subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -209,7 +209,7 @@ describe('RepriceEstimateItem', () => {
         expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem2);
       });
 
-      subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     });
 
     it('should change WBS assignment from unassigned to another WbsItem', () => {
@@ -233,7 +233,7 @@ describe('RepriceEstimateItem', () => {
         expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem);
       });
 
-      subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     });
 
     it('should change WBS assignment from a WbsItem to unassigned', () => {
@@ -258,7 +258,7 @@ describe('RepriceEstimateItem', () => {
         expect(wbsItemResult).toBe(unassignedWbsItem);
       });
 
-      subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+      subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     });      
   });
 
@@ -275,7 +275,7 @@ describe('RepriceEstimateItem', () => {
     let input = new RepriceDetails();
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
-    subject.applyRepricing(input, getRepricedEstItemsSubject, estimateItem.estimate, costLibraries);
+    subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
     const results: ItemDto[] = [];
     let item = new ItemDto();
     item.id = 'CLItemId';
