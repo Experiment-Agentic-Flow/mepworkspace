@@ -104,11 +104,11 @@
         <div id="menu" class="col-auto disableSelection" style="background-color: #0e416c" [style.width]="menuWidth">
           <feature-toggle-provider [features]="features">
             @for (item of featureMenuItems; track item) {
-              <div></div>
+              <div>
                 <div
                   *featureToggle="item.featureName"
                   id="{{ item.id }}"
-                  [attr.data-product-id]="item.id"
+                  [attr.data-product-id]="item.id + '-featureMenu'"
                   [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
                   (click)="clickMenu(item.id, item.link)"
                   tabindex="0"
@@ -125,6 +125,7 @@
                   </div>
                   <div class="menu-link">{{ item.text }}</div>
                 </div>
+              </div>
             }
           </feature-toggle-provider>
         </div>
@@ -138,7 +139,7 @@
                 <div
                   *featureToggle="item.featureName"
                   id="{{ item.id }}"
-                  [attr.data-product-id]="item.id"
+                  [attr.data-product-id]="item.id + '-graphicalTakeoffMenu'"
                   [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
                   routerLink="{{ item.link }}"
                   (click)="clickMenu(item.id, item.link)"
