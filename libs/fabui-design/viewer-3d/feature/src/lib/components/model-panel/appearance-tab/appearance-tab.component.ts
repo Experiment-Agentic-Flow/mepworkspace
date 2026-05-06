@@ -12,6 +12,7 @@ import {
   IFabItem,
   AssemblyStatusType,
   STATUS_COLORS,
+  ModelClassificationService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { extractModusBooleanValue } from '@hcworkspace/fabui-design/shared/util';
 import { ColorLegendComponent } from './color-legend/color-legend.component';
@@ -64,6 +65,7 @@ export class AppearanceTabComponent {
   // INTERNAL STATE
   // ============================================
   private viewerIntegration = inject(ViewerIntegrationService);
+  private modelClassification = inject(ModelClassificationService);
   private lastAppliedMode: ColorByMode | null = null;
 
   readonly tagsSettings = signal<TagsSettings>({ ...DEFAULT_TAGS_SETTINGS });
@@ -169,6 +171,18 @@ export class AppearanceTabComponent {
     const updated: MeasurementsSettings = { showMeasurements: !!checked };
     this.measurementsSettings.set(updated);
     this.measurementsChanged.emit(updated);
+  }
+
+  // ============================================
+  // REFERENCE MODEL OPACITY
+  // ============================================
+
+  /** Reads the live reference opacity (0–1) from the service, scaled to 0–100 for the slider. */
+  readonly referenceOpacityPercent = computed(() => Math.round(this.modelClassification.referenceOpacity() * 100));
+
+  onReferenceOpacityChange(event: Event): void {
+    const percent = parseInt((event.target as HTMLInputElement).value, 10);
+    this.modelClassification.setReferenceOpacity(percent / 100);
   }
 
   // ============================================

@@ -2,10 +2,15 @@ export * from './lib/pipes/modus-wc-date.pipe';
 export * from './lib/helpers/format-helpers';
 export * from './lib/helpers/modus-event-helpers';
 export * from './lib/services/theme.service';
+export * from './lib/services/icon-mode.service';
+export * from './lib/directives/icon-mode.directive';
 export * from './lib/constants/storage-keys.constants';
 export * from './lib/constants/timing.constants';
-export * from './lib/constants/feature-flags.constants';
 export * from './lib/constants/layout.constants';
 export * from './lib/constants/project-colors.constants';
+export * from './lib/constants/iso-3166-country-options';
 export * from './lib/tokens';
-// ComponentSystemService removed - Modus 2.0 is now the only component system
+export * from './lib/models/component-meta.model';
+export * from './lib/models/search-request.model';
+export * from './lib/models/search-response.model';
+export * from './lib/helpers/mock-search.helper';

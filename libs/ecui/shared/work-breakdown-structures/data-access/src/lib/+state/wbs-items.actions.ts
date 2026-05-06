@@ -70,18 +70,18 @@ export class WbsItemDeleteError implements Action {
   constructor(public payload: any) {}
 }
 
-export class ClearUpdatedWbsItem implements Action{
+export class ClearUpdatedWbsItem implements Action {
   readonly type = WbsItemsActionTypes.ClearUpdatedWbsItem;
   constructor() {}
 }
 
-export class ClearCreatedWbsItem implements Action{
+export class ClearCreatedWbsItem implements Action {
   readonly type = WbsItemsActionTypes.ClearCreatedWbsItem
-  ;
+    ;
   constructor() {}
 }
 
-export class ClearWbsItemsState implements Action{
+export class ClearWbsItemsState implements Action {
   readonly type = WbsItemsActionTypes.ClearWbsItemsState;
 }
 

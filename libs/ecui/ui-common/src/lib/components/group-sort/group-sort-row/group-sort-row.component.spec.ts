@@ -26,12 +26,12 @@ describe('GroupSortRowComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}), 
+      imports: [GroupSortRowComponent, RouterTestingModule, UiCommonModule, StoreModule.forRoot({}),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -58,159 +58,181 @@ describe('GroupSortRowComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should not allow undefined values', () => {
-    component.setDivSortGroupRow = undefined;
-    component.setAllEditingViewSortInfo = undefined;
-    component.setEditingViewSortInfo = undefined;
-    component.setFieldListDropdownPanel = undefined;
+  describe('general', () => {
+    it('should not allow undefined values', () => { // COVERAGE_ONLY
+      component.setDivSortGroupRow = undefined;
+      component.setAllEditingViewSortInfo = undefined;
+      component.setEditingViewSortInfo = undefined;
+      component.setFieldListDropdownPanel = undefined;
 
-    expect(component.setDivSortGroupRow).toBeUndefined();
-    expect(component.setAllEditingViewSortInfo).toBeUndefined();
-    expect(component.setEditingViewSortInfo).toBeUndefined();
-    expect(component.setFieldListDropdownPanel).toBeUndefined();
+      expect(component.setDivSortGroupRow).toBeUndefined();
+      expect(component.setAllEditingViewSortInfo).toBeUndefined();
+      expect(component.setEditingViewSortInfo).toBeUndefined();
+      expect(component.setFieldListDropdownPanel).toBeUndefined();
+    });
   });
 
-  it('get all sort data', () => {
-    component.setDivSortGroupRow = {} as HTMLElement;
-    let allData = [];
-    component.allSortData = null;
-    allData = component.allsortData;
-    expect(allData.length).toBe(0);
+  describe('allsortData', () => {
+    it('get all sort data', () => {
+      component.setDivSortGroupRow = {} as HTMLElement;
+      let allData = [];
+      component.allSortData = null;
+      allData = component.allsortData;
+      expect(allData.length).toBe(0);
 
-    allData.push(new SortData('new', 'icon'));
-    component.allSortData = allData;
-    expect(allData.length).toBe(1);
+      allData.push(new SortData('new', 'icon'));
+      component.allSortData = allData;
+      expect(allData.length).toBe(1);
 
-    const data = [];
-    data.push(component.editingViewSortInfo);
-    component.setAllEditingViewSortInfo = data;
-    expect(component.allEditingViewSortInfo.length).toBe(1);
+      const data = [];
+      data.push(component.editingViewSortInfo);
+      component.setAllEditingViewSortInfo = data;
+      expect(component.allEditingViewSortInfo.length).toBe(1);
+    });
   });
 
-  it('On field selection', () => {
-    const member = [{ fieldDisplayName: 'field', fieldName: 'field' }, { fieldDisplayName: 'name', fieldName: 'name' }];
-    component.fieldInfoDisplayCategories = [
-      { categoryName: 'field', iconName: 'icon', members: member },
-      { categoryName: 'head', iconName: 'icon', members: member }
-    ];
-    const field = new FieldChooserFieldInfo('1', 'field');
-    field.headerName = 'field';
-    component.onFieldSelection(field);
+  describe('onFieldSelection', () => {
+    it('On field selection', () => {
+      const member = [{ fieldDisplayName: 'field', fieldName: 'field' }, { fieldDisplayName: 'name', fieldName: 'name' }];
+      component.fieldInfoDisplayCategories = [
+        { categoryName: 'field', iconName: 'icon', members: member },
+        { categoryName: 'head', iconName: 'icon', members: member }
+      ];
+      const field = new FieldChooserFieldInfo('1', 'field');
+      field.headerName = 'field';
+      component.onFieldSelection(field);
 
-    component.editingViewSortInfo = new EditingViewSortInfo();
-    field.key = '2';
-    field.displayName = 'name';
-    field.headerName = 'head';
-    component.editingViewSortInfo.name = 'name';
-    component.editingViewSortInfo.descending = true;
-    component.editingViewSortInfo.grouping = false;
-    component.onFieldSelection(field);
+      component.editingViewSortInfo = new EditingViewSortInfo();
+      field.key = '2';
+      field.displayName = 'name';
+      field.headerName = 'head';
+      component.editingViewSortInfo.name = 'name';
+      component.editingViewSortInfo.descending = true;
+      component.editingViewSortInfo.grouping = false;
+      component.onFieldSelection(field);
 
-    component.editingViewSortInfo.id = '1';
-    component.onFieldSelection(field);
-    expect(component.editingViewSortInfo.isNewSortRow).toBeFalsy();
+      component.editingViewSortInfo.id = '1';
+      component.onFieldSelection(field);
+      expect(component.editingViewSortInfo.isNewSortRow).toBeFalsy();
+    });
+
+    it('else part with onFieldSelection', () => {
+      component.editingViewSortInfo.isCreateSave = true;
+      component.onFieldSelection(undefined);
+      expect(component.isDisabled).toBeTruthy();
+    });
   });
 
-  it('else part with onFieldSelection', () => {
-    component.editingViewSortInfo.isCreateSave = true;
-    component.onFieldSelection(undefined);
-    expect(component.isDisabled).toBeTruthy();
+  describe('toggleSortDirection', () => {
+    it('On Sort direction toggle to descending', () => {
+      component.editingViewSortInfo.name = 'name';
+      component.editingViewSortInfo.descending = false;
+      component.editingViewSortInfo.grouping = false;
+      component.editingViewSortInfo.viewSortInfo = new ViewSortInfo('1', 'field', 'field', DataType.Number);
+      component.toggleSortDirection({ id: 'sortDescending-name' } as HTMLElement);
+      expect(component.editingViewSortInfo.descending).toBeTruthy();
+    });
+
+    it('On Sort direction toggle to ascending', () => {
+      component.editingViewSortInfo.name = 'name';
+      component.editingViewSortInfo.descending = true;
+      component.editingViewSortInfo.grouping = false;
+      component.editingViewSortInfo.viewSortInfo = new ViewSortInfo('1', 'field', 'field', DataType.Number);
+      component.toggleSortDirection({ id: 'sortAscending-name' } as HTMLElement);
+      expect(component.editingViewSortInfo.descending).toBeFalsy();
+    });
+
+    it('esle part with sort direction toggle', () => {
+      component.editingViewSortInfo.descending = undefined;
+      component.toggleSortDirection({ id: 'sortDescending-name' } as HTMLElement);
+      expect(component.editingViewSortInfo.descending).toBeUndefined();
+    });
   });
 
-  it('On Sort direction toggle to descending', () => {
-    component.editingViewSortInfo.name = 'name';
-    component.editingViewSortInfo.descending = false;
-    component.editingViewSortInfo.grouping = false;
-    component.editingViewSortInfo.viewSortInfo = new ViewSortInfo('1', 'field', 'field', DataType.Number);
-    component.toggleSortDirection({ id: 'sortDescending-name' } as HTMLElement);
-    expect(component.editingViewSortInfo.descending).toBeTruthy();
+  describe('expandOrCollapseRowInfo', () => {
+    it('On Expanding row', () => {
+      component.editingViewSortInfo.isExpanded = false;
+      component.expandOrCollapseRowInfo();
+      expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
+    });
+
+    it('should scroll to view', () => {
+      component.editingViewSortInfo.divSortGroupRow = undefined;
+      component.expandOrCollapseRowInfo();
+      expect(component.editingViewSortInfo.isExpanded).toBeFalsy();
+    });
   });
 
-  it('On Sort direction toggle to ascending', () => {
-    component.editingViewSortInfo.name = 'name';
-    component.editingViewSortInfo.descending = true;
-    component.editingViewSortInfo.grouping = false;
-    component.editingViewSortInfo.viewSortInfo = new ViewSortInfo('1', 'field', 'field', DataType.Number);
-    component.toggleSortDirection({ id: 'sortAscending-name' } as HTMLElement);
-    expect(component.editingViewSortInfo.descending).toBeFalsy();
+  describe('onExpandorCollapseRowInfoKeypress', () => {
+    it('should Expand RowInfo on Keypress', () => {
+      component.onExpandorCollapseRowInfoKeypress({
+        key: KeyboardEventKey.ArrowUp,
+        stopPropagation: () => {},
+        preventDefault: () => {}
+      } as KeyboardEvent);
+      expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
+
+      component.onExpandorCollapseRowInfoKeypress({
+        key: KeyboardEventKey.Space,
+        stopPropagation: () => {},
+        preventDefault: () => {}
+      } as KeyboardEvent);
+      expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
+
+      component.editingViewSortInfo.isCreateSave = true;
+      component.expandOrCollapseRowInfo();
+      expect(component.isDisabled).toBe(true);
+    });
   });
 
-  it('esle part with sort direction toggle', () => {
-    component.editingViewSortInfo.descending = undefined;
-    component.toggleSortDirection({ id: 'sortDescending-name' } as HTMLElement);
-    expect(component.editingViewSortInfo.descending).toBeUndefined();
+  describe('toggleGroupingInfo', () => {
+    it('on toggling GroupingInfo', () => {
+      component.toggleGroupingInfo();
+      fixture.detectChanges();
+      expect(component.editingViewSortInfo.grouping).toBeTruthy();
+    });
   });
 
-  it('On Expanding row', () => {
-    component.editingViewSortInfo.isExpanded = false;
-    component.expandOrCollapseRowInfo();
-    expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
+  describe('onChangeSeparatorCount', () => {
+    it('should onChangeSeparatorCount', () => {
+      const spy = jest.spyOn(component.onEditingViewSortInfoUpdate,'emit');
+      component.onChangeSeparatorCount();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should scroll to view', () => {
-    component.editingViewSortInfo.divSortGroupRow = undefined;
-    component.expandOrCollapseRowInfo();
-    expect(component.editingViewSortInfo.isExpanded).toBeFalsy();
+  describe('onToggleGroupKeyup', () => {
+    it('should Toggle Group on Keyup', () => {
+      component.onToggleGroupKeyup({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
+      expect(component.editingViewSortInfo.grouping).toBeFalsy();
+
+      component.onToggleGroupKeyup({ key: KeyboardEventKey.Space } as KeyboardEvent);
+      expect(component.editingViewSortInfo.grouping).toBeTruthy();
+
+      component.onToggleGroupKeyup({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+      expect(component.editingViewSortInfo.grouping).toBeFalsy();
+    });
   });
 
-  it('should Expand RowInfo on Keypress', () => {
-    component.onExpandorCollapseRowInfoKeypress({
-      key: KeyboardEventKey.ArrowUp,
-      stopPropagation: () => {},
-      preventDefault: () => {}
-    } as KeyboardEvent);
-    expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
+  describe('assignGroupHeaderDescDetails', () => {
+    it('assign GroupHeader Description Details',()=>{
+      component.editingViewSortInfo.viewSortInfo = undefined;
+      const viewSortInfo = new ViewSortInfo('1', 'wbsItemsByCode.field', 'field', DataType.Number);
+      component.assignGroupHeaderDescDetails(viewSortInfo);
+      expect(component.editingViewSortInfo.viewSortInfo).toBeDefined();
 
-    component.onExpandorCollapseRowInfoKeypress({
-      key: KeyboardEventKey.Space,
-      stopPropagation: () => {},
-      preventDefault: () => {}
-    } as KeyboardEvent);
-    expect(component.editingViewSortInfo.isExpanded).toBeTruthy();
-
-    component.editingViewSortInfo.isCreateSave = true;
-    component.expandOrCollapseRowInfo();
-    expect(component.isDisabled).toBe(true);
+      component.editingViewSortInfo.viewSortInfo = undefined;
+      component.editingViewSortInfo.grouping = true;
+      component.assignGroupHeaderDescDetails(viewSortInfo);
+      expect(component.editingViewSortInfo.viewSortInfo).toBeDefined();
+    })
   });
-
-  it('on toggling GroupingInfo', () => {
-    component.toggleGroupingInfo();
-    fixture.detectChanges();
-    expect(component.editingViewSortInfo.grouping).toBeTruthy();
-  });
-
-  it('should onChangeSeparatorCount', () => {
-    const spy = jest.spyOn(component.onEditingViewSortInfoUpdate,'emit');
-    component.onChangeSeparatorCount();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should Toggle Group on Keyup', () => {
-    component.onToggleGroupKeyup({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
-    expect(component.editingViewSortInfo.grouping).toBeFalsy();
-
-    component.onToggleGroupKeyup({ key: KeyboardEventKey.Space } as KeyboardEvent);
-    expect(component.editingViewSortInfo.grouping).toBeTruthy();
-
-    component.onToggleGroupKeyup({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-    expect(component.editingViewSortInfo.grouping).toBeFalsy();
-  });
-
-  it('assign GroupHeader Description Details',()=>{
-    component.editingViewSortInfo.viewSortInfo = undefined;
-    const viewSortInfo = new ViewSortInfo('1', 'wbsItemsByCode.field', 'field', DataType.Number);
-    component.assignGroupHeaderDescDetails(viewSortInfo);
-    expect(component.editingViewSortInfo.viewSortInfo).toBeDefined();
-
-    component.editingViewSortInfo.viewSortInfo = undefined;
-    component.editingViewSortInfo.grouping = true;
-    component.assignGroupHeaderDescDetails(viewSortInfo);
-    expect(component.editingViewSortInfo.viewSortInfo).toBeDefined();
-  })
 
   describe('constrainInputToAllowedRange', () => {
     it('should constrain input to allowed range', () => {

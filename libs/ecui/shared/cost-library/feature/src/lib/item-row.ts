@@ -45,8 +45,8 @@ export interface WbsItem {
   code: string;
   name: string;
   unit: string;
-  isUnassignedWbsItem: boolean;  
-  keyQuantityType: string;  
+  isUnassignedWbsItem: boolean;
+  keyQuantityType: string;
   wbsType: WbsType;
   parentWbsItem?: WbsItem;
 }
@@ -68,11 +68,11 @@ export interface ItemRowCollections {
   costCenters: CostCenter[];
   systemCostTypes: CostType[];
   keyQuantityTypes: KeyQuantityType[];
-  labEqDbs: LabEqDbDto[];  
-  labEqCrews: LabEqCrewDto[];  
-  labEqFleets: LabEqCrewDto[];  
-  labEqLaborRateTables: LabEqRateTableDto[];  
-  labEqEquipmentRateTables: LabEqRateTableDto[];  
+  labEqDbs: LabEqDbDto[];
+  labEqCrews: LabEqCrewDto[];
+  labEqFleets: LabEqCrewDto[];
+  labEqLaborRateTables: LabEqRateTableDto[];
+  labEqEquipmentRateTables: LabEqRateTableDto[];
   formulas: Formula[];
   units: UnitWithCode[];
 }
@@ -101,18 +101,24 @@ export class ItemUpdate<T> {
 }
 
 export class RecalcedChanges {
-    fieldName: string; // this is the field that was changed to cause the changes
-    values: object;
+  fieldName: string; // this is the field that was changed to cause the changes
+  values: object;
 }
 
 export class ItemRow {
 
-  public get description() { return this.item.description}
-  public get code() { return this.item.code; }
-  public get takeoffUnit() { return this.item.takeoffUnit; }
+  public get description() {
+    return this.item.description
+  }
+  public get code() {
+    return this.item.code;
+  }
+  public get takeoffUnit() {
+    return this.item.takeoffUnit;
+  }
   public costTypesText: string; // this is a cached copy of the cost types text that has been calculated from the cost data
   public costTypesIcons: string[]; // this is a cached copy of the cost types icons that has been calculated from the cost data
-  
+
   focused = false;
   public item: Item;
   private _costItems: CostItem[];
@@ -147,7 +153,7 @@ export class ItemRow {
   private nameof = <T>(name: keyof T) => name;
 
   get isNewRow(): boolean {
-      return this.item && this.item.code === undefined;
+    return this.item && this.item.code === undefined;
   }
 
   constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, unit: string, isUnassignedWbsItem: boolean, keyQuantityType: string, wbsType: WbsType, parentWbsItem?: WbsItem}[]) {
@@ -169,8 +175,9 @@ export class ItemRow {
 
   get id(): string {
     let id = '';
-    if (this.item && this.item.id) 
+    if (this.item && this.item.id) {
       id = this.item.id;
+    }
 
     return id;
   }
@@ -202,51 +209,55 @@ export class ItemRow {
   }
 
   // let the item row know it needs to recalc the grand unit cost
-    public costItemUpdated(costItem: CostItem, recalcedChanges: RecalcedChanges) {
-        Object.keys(recalcedChanges.values).forEach(key => {
-            // don't update the field the user just updated
-            if (key !== recalcedChanges.fieldName)
-                this.costItemUpdatedSubject.next({ item: costItem, fieldName: key });
+  public costItemUpdated(costItem: CostItem, recalcedChanges: RecalcedChanges) {
+    Object.keys(recalcedChanges.values).forEach(key => {
+      // don't update the field the user just updated
+      if (key !== recalcedChanges.fieldName) {
+        this.costItemUpdatedSubject.next({ item: costItem, fieldName: key });
+      }
+    });
+
+    this.updateGrandCostItems(costItem);
+  }
+
+  public updateGrandCostItems(costItem: CostItem) {
+
+    this.grandCostItems.forEach(gci => {
+      const costCenter = this.getCostCenterFromCostItem(costItem);
+      if (costCenter === gci.costCenter) {
+        const costItems = this.costItems.filter(ci => this.getCostCenterFromCostItem(ci) === gci.costCenter);
+        const originalUnitCost = gci.totalUnitCost;
+        const originalTotal = gci.total;
+        gci.totalUnitCost = 0;
+        gci.total = 0;
+        costItems.forEach(ci => {
+          if (ci) {
+            if (ci["unitCostAdjusted"]) {
+              //this is an estimate cost item
+              gci.totalUnitCost += ci["unitCostAdjusted"];
+
+              if (ci["totalAdjusted"]) {
+                gci.total += ci["totalAdjusted"];
+              }
+            } else {
+              //this is either an estimate cost item or a cost library cost item
+              if (ci.unitCost) {
+                gci.totalUnitCost += ci.unitCost;
+              }
+            }
+          }
         });
 
-        this.updateGrandCostItems(costItem);
-    }
-
-    public updateGrandCostItems(costItem: CostItem) {
-
-        this.grandCostItems.forEach(gci => {
-        const costCenter = this.getCostCenterFromCostItem(costItem);
-        if (costCenter === gci.costCenter) {
-            const costItems = this.costItems.filter(ci => this.getCostCenterFromCostItem(ci) === gci.costCenter);
-            const originalUnitCost = gci.totalUnitCost;
-            const originalTotal = gci.total;
-            gci.totalUnitCost = 0;
-            gci.total = 0;
-            costItems.forEach(ci => {
-              if (ci) {
-                if (ci["unitCostAdjusted"]) {
-                  //this is an estimate cost item
-                  gci.totalUnitCost += ci["unitCostAdjusted"];
-
-                  if (ci["totalAdjusted"])
-                      gci.total += ci["totalAdjusted"];
-                }
-                else {
-                  //this is either an estimate cost item or a cost library cost item
-                  if (ci.unitCost)
-                    gci.totalUnitCost += ci.unitCost;
-                }
-              }
-            });
-
-            if (originalUnitCost !== gci.totalUnitCost)
-                this.grandCostItemUpdatedSubject.next({ item: gci, fieldName: this.nameof<GrandCostItem>('totalUnitCost') });
-
-            if (originalTotal !== gci.total)
-                this.grandCostItemUpdatedSubject.next({ item: gci, fieldName: this.nameof<GrandCostItem>('total') });
+        if (originalUnitCost !== gci.totalUnitCost) {
+          this.grandCostItemUpdatedSubject.next({ item: gci, fieldName: this.nameof<GrandCostItem>('totalUnitCost') });
         }
-      });
-    }
+
+        if (originalTotal !== gci.total) {
+          this.grandCostItemUpdatedSubject.next({ item: gci, fieldName: this.nameof<GrandCostItem>('total') });
+        }
+      }
+    });
+  }
 
   public itemUpdated(fieldName?: string) {
     // TODO: refactor to support non-field changes more explicitly.
@@ -254,10 +265,10 @@ export class ItemRow {
     // but we still need to update the grand totals in this case.
 
     //if (!fieldName) {
-      this.costItems.forEach(costItem => {
-        this.costItemUpdated(costItem, { fieldName: "", values: {}});
-        this.updateGrandCostItems(costItem);
-      });
+    this.costItems.forEach(costItem => {
+      this.costItemUpdated(costItem, { fieldName: "", values: {}});
+      this.updateGrandCostItems(costItem);
+    });
     //}
 
     this.itemUpdatedSubject.next({ item: this.item, fieldName: fieldName ? fieldName : '' });
@@ -290,15 +301,17 @@ export class ItemRow {
             //this is an estimate cost item
             gci.totalUnitCost += costItem['unitCostAdjusted'];
 
-            if (costItem['totalAdjusted'])
+            if (costItem['totalAdjusted']) {
               gci.total += costItem['totalAdjusted'];
+            }
           } else {
             //this is either an estimate or cost library cost item
             if (!costCenter) {
               gci.totalUnitCost += costItem.unitCost;
             } else if (this.getCostCenterFromCostItem(costItem) === costCenter) {
-              if(costItem.unitCost != undefined)
-              gci.totalUnitCost += costItem.unitCost;
+              if (costItem.unitCost != undefined) {
+                gci.totalUnitCost += costItem.unitCost;
+              }
             }
           }
         }
@@ -330,11 +343,12 @@ export class ItemRow {
   }
 
   deleteFromCostItemsObject(costTypeCode: string): void {
-      //const costs = this.getCostItemsObject();
-      if (this.item && this.item.costItemsByCode) {
-          if (this.item.costItemsByCode[costTypeCode])
-              delete this.item.costItemsByCode[costTypeCode];
+    //const costs = this.getCostItemsObject();
+    if (this.item && this.item.costItemsByCode) {
+      if (this.item.costItemsByCode[costTypeCode]) {
+        delete this.item.costItemsByCode[costTypeCode];
       }
+    }
   }
 
   getCostCenterFromCostItem(costItem: CostItem): CostCenter {
@@ -382,7 +396,9 @@ export class ItemRow {
       const ci1CostCenter = this.getCostCenterFromCostItem(ci1);
       const ci2CostCenter = this.getCostCenterFromCostItem(ci2);
 
-      if (ci1CostCenter && ci1CostCenter.order) ci1Order = ci1CostCenter.order;
+      if (ci1CostCenter && ci1CostCenter.order) {
+        ci1Order = ci1CostCenter.order;
+      }
 
       if (ci2CostCenter && ci2CostCenter.order) {
         ci2Order = ci2CostCenter.order;
@@ -394,7 +410,9 @@ export class ItemRow {
         ci1Order = 0;
         ci2Order = 0;
 
-        if (ci1CostType && ci1CostType.order) ci1Order = ci1CostType.order;
+        if (ci1CostType && ci1CostType.order) {
+          ci1Order = ci1CostType.order;
+        }
 
         if (ci2CostType && ci2CostType.order) {
           ci2Order = ci2CostType.order;
@@ -418,15 +436,21 @@ export class ItemRow {
       }
     }
 
-    if (this._grandCostItems === undefined) this._grandCostItems = [];
-    else this._grandCostItems.clear();
+    if (this._grandCostItems === undefined) {
+      this._grandCostItems = [];
+    } else {
+      this._grandCostItems.clear();
+    }
 
     grandCostItemsLoadFrom.forEach(gci => {
       let show = true;
-      if (gci.costCenter && this._showTheseCostCenters)
+      if (gci.costCenter && this._showTheseCostCenters) {
         show = this._showTheseCostCenters.find(cc => cc.id === gci.costCenter.id) != undefined;
+      }
 
-      if (show) this._grandCostItems.push(gci);
+      if (show) {
+        this._grandCostItems.push(gci);
+      }
     });
 
     // we want to sort the grandCostItems by costCenter order
@@ -434,7 +458,9 @@ export class ItemRow {
       let gci1Order = 0;
       let gci2Order = 0;
 
-      if (gci1.costCenter && gci1.costCenter.order) gci1Order = gci1.costCenter.order;
+      if (gci1.costCenter && gci1.costCenter.order) {
+        gci1Order = gci1.costCenter.order;
+      }
 
       if (gci2.costCenter && gci2.costCenter.order) {
         gci2Order = gci2.costCenter.order;
@@ -450,21 +476,27 @@ export class ItemRow {
       //const wbses = this.getWbsItemsObject();
       if (this.item && this.item.wbsItemsByCode) {
         Object.keys(this.item.wbsItemsByCode).forEach(key => {
-          const wbsItem = this.item.wbsItemsByCode[key] as WbsItem;  
+          const wbsItem = this.item.wbsItemsByCode[key] as WbsItem;
           wbsItemsLoadFrom.push(wbsItem);
         });
       }
     }
 
-    if (!this._wbsItems) this._wbsItems = [];
-    else this._wbsItems.clear();
+    if (!this._wbsItems) {
+      this._wbsItems = [];
+    } else {
+      this._wbsItems.clear();
+    }
 
     wbsItemsLoadFrom.forEach(wi => {
       let show = true;
-      if (this._showTheseWbsTypes)
+      if (this._showTheseWbsTypes) {
         show = this._showTheseWbsTypes.find(wt => wt.id === wi.wbsType.id) != undefined;
+      }
 
-      if (show) this.wbsItems.push(wi);
+      if (show) {
+        this.wbsItems.push(wi);
+      }
     });
 
     this.wbsItems.sort((wi1, wi2) => {
@@ -473,7 +505,9 @@ export class ItemRow {
       const wi1WbsType = wi1.wbsType;
       const wi2WbsType = wi2.wbsType;
 
-      if (wi1WbsType && wi1WbsType.order) wi1Order = wi1WbsType.order;
+      if (wi1WbsType && wi1WbsType.order) {
+        wi1Order = wi1WbsType.order;
+      }
 
       if (wi2WbsType && wi2WbsType.order) {
         wi2Order = wi2WbsType.order;

@@ -2,12 +2,25 @@
   <!-- Modus 2.0 Top Navigation Bar -->
   <!-- mainMenuOpen kept false to prevent navbar's own dropdown - we use side navigation instead -->
   <modus-wc-navbar
+    #fabNavbar
     [userCard]="userCard()"
     [visibility]="navbarVisibility"
     [mainMenuOpen]="false"
     (mainMenuOpenChange)="onHamburgerClick()"
+    (notificationsMenuOpenChange)="onNotificationsMenuOpenChange($event)"
     (signOutClick)="onLogout()"
   >
+    <div slot="notifications" class="navbar-notifications-panel" role="region" aria-label="Notifications">
+      <!-- Same layout as toolbar “coming soon” placeholders; traffic cone icon for notifications. -->
+      <div class="navbar-notifications-coming-soon">
+        <div class="navbar-notifications-coming-soon-icon">
+          <modus-wc-icon name="traffic_cone" size="md" [decorative]="true"></modus-wc-icon>
+        </div>
+        <h3>Coming Soon</h3>
+        <p>In-app notifications will be available in a future update.</p>
+      </div>
+    </div>
+
     <!-- App branding in start slot -->
     <div slot="start" class="navbar-brand">
       <img src="assets/images/corsa-icon.svg" alt="Corsa" class="app-logo" (click)="onLogoClick()" />
@@ -18,41 +31,43 @@
   <div class="layout-container" [class.mobile-nav-open]="sideNavExpanded() && isMobileView()">
     <!-- Modus 2.0 Side Navigation -->
     <!-- target-content prevents querySelector error, collapseOnClickOutside disabled -->
-    <modus-wc-side-navigation
-      [expanded]="sideNavExpanded()"
-      [collapseOnClickOutside]="false"
-      target-content=".main-content"
-      max-width="256px"
-      [class.is-mobile]="isMobileView()"
-      [class.is-expanded]="sideNavExpanded()"
-      (expandedChange)="onExpandedChange($event)"
-    >
-      <modus-wc-menu size="md">
-        <!-- Top menu items (flattened) -->
-        @for (item of flattenedTopMenuItems(); track item.id) {
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [selected]="isLinkActive(item.href)"
-            (click)="onMenuItemClick($event, item)"
-          >
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-          </modus-wc-menu-item>
-        }
+    @if (layoutMenuFacade.isSideBarVisible()) {
+      <modus-wc-side-navigation
+        [expanded]="sideNavExpanded()"
+        [collapseOnClickOutside]="false"
+        target-content=".main-content"
+        max-width="256px"
+        [class.is-mobile]="isMobileView()"
+        [class.is-expanded]="sideNavExpanded()"
+        (expandedChange)="onExpandedChange($event)"
+      >
+        <modus-wc-menu size="md">
+          <!-- Top menu items (flattened) -->
+          @for (item of flattenedTopMenuItems(); track item.id) {
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [selected]="isLinkActive(item.href)"
+              (click)="onMenuItemClick($event, item)"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            </modus-wc-menu-item>
+          }
 
-        <!-- Bottom menu items (flattened) -->
-        @for (item of flattenedBottomMenuItems(); track item.id) {
-          <modus-wc-menu-item
-            [label]="item.label"
-            [value]="item.id"
-            [selected]="isLinkActive(item.href)"
-            (click)="onMenuItemClick($event, item)"
-          >
-            <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
-          </modus-wc-menu-item>
-        }
-      </modus-wc-menu>
-    </modus-wc-side-navigation>
+          <!-- Bottom menu items (flattened) -->
+          @for (item of flattenedBottomMenuItems(); track item.id) {
+            <modus-wc-menu-item
+              [label]="item.label"
+              [value]="item.id"
+              [selected]="isLinkActive(item.href)"
+              (click)="onMenuItemClick($event, item)"
+            >
+              <modus-wc-icon slot="start-icon" [name]="item.icon"></modus-wc-icon>
+            </modus-wc-menu-item>
+          }
+        </modus-wc-menu>
+      </modus-wc-side-navigation>
+    }
 
     <!-- Mobile backdrop (for closing nav on mobile) -->
     @if (sideNavExpanded() && isMobileView()) {
@@ -62,6 +77,11 @@
     <!-- Main content area - click to collapse sidenav (replaces collapseOnClickOutside) -->
     <main class="main-content" (click)="onMainContentClick()">
       <router-outlet></router-outlet>
+      @if (routeLoading()) {
+        <div class="route-loading-overlay" aria-hidden="true">
+          <div class="route-loading-stripe"></div>
+        </div>
+      }
     </main>
   </div>
 </div>

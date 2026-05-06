@@ -43,5 +43,10 @@ export interface ToolbarButtonData {
      */
     combo$: Observable<string>;
     description: string;
+    /**
+     * HTML element tag names where this hotkey should still fire (e.g. ['INPUT']).
+     * By default hotkeys are suppressed when focus is in an input, textarea, or select.
+     */
+    allowIn?: string[];
   };
 }

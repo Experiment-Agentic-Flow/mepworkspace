@@ -52,7 +52,7 @@ const commonKeys = [
   FEATURE_FLAGS_FEATURE_KEY,
   COMPANY_SETUP_FEATURE_KEY,
 
-  // The graphical takeoff detached window functionality will not work 
+  // The graphical takeoff detached window functionality will not work
   // without these keys + DRAWINGS_LOCAL_STORAGE_SYNC_KEYS
   // Note that it is not possible to have both that functionality
   // and multiple graphical takeoff tabs opened, so a choice has to be made
@@ -73,7 +73,7 @@ const localStorageSyncKeys = [...commonKeys, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS, E
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    if (action.type === STORAGE && featureKeys.includes(action.payload)) {      
+    if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);

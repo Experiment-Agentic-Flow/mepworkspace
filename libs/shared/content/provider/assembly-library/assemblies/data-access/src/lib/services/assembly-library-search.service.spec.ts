@@ -14,7 +14,7 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
@@ -59,12 +59,14 @@ describe('AssemblyLibrarySearchService', () => {
             description: 'assembly 1',
             listId: 'listid',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: '5678',
             description: 'assembly 2',
             listId: 'listid',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ],
         totalItems: 53,
@@ -77,11 +79,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: '1234',
             name: 'assembly 1',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: '5678',
             name: 'assembly 2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ],
       } as AssemblyLibrarySearchResponse;
@@ -424,11 +428,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'description-1',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: 'id-2',
             description: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ],
       };
@@ -448,11 +454,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'description-1',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -473,6 +481,7 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-2',
             description: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ],
       };
@@ -492,6 +501,7 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-2',
             name: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -540,11 +550,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: 'id-1',
             description: 'description-1',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             id: 'id-2',
             description: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ],
       };
@@ -564,11 +576,13 @@ describe('AssemblyLibrarySearchService', () => {
             assemblyId: 'id-1',
             name: 'description-1',
             assemblyType: 'C',
+            assemblyCategory: AssemblyCategory.SpecializedBase,
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
             assemblyType: 'LnC',
+            assemblyCategory: AssemblyCategory.Assembly,
           },
         ] as LengthCountAssemblyDetail[],
       });

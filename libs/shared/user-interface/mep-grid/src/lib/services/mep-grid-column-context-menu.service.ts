@@ -64,6 +64,7 @@ export class MepGridColumnContextMenuService {
 
   addMenuItems(event: ContextMenuPreparingEvent, showSortMenuItems: boolean): void {
     if (event.target !== 'header' || !event.column) return;
+    if (event.column.type === 'selection') return;
 
     if (showSortMenuItems) {
       const hasSorting = event.component.getVisibleColumns().some((col) => col.sortOrder !== undefined);

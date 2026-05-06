@@ -40,7 +40,9 @@ export class RecalcOnChanges {
         break;
 
       case AdjustmentMethod.MarginPercent:
-        if (adjustment < 100) adjustedValue = baseValue / (1 - adjustment / 100);
+        if (adjustment < 100) {
+          adjustedValue = baseValue / (1 - adjustment / 100);
+        }
         break;
     }
 
@@ -60,7 +62,9 @@ export class RecalcOnChanges {
         break;
 
       case AdjustmentMethod.MarkupPercent:
-        if (1 + adjustment / 100 !== 0) baseValue = adjustedValue / (1 + adjustment / 100);
+        if (1 + adjustment / 100 !== 0) {
+          baseValue = adjustedValue / (1 + adjustment / 100);
+        }
         break;
 
       case AdjustmentMethod.MarkupAmount:
@@ -68,7 +72,9 @@ export class RecalcOnChanges {
         break;
 
       case AdjustmentMethod.DiscountPercent:
-        if (1 - adjustment / 100 !== 0) baseValue = adjustedValue / (1 - adjustment / 100);
+        if (1 - adjustment / 100 !== 0) {
+          baseValue = adjustedValue / (1 - adjustment / 100);
+        }
         break;
 
       case AdjustmentMethod.DiscountAmount:
@@ -97,8 +103,9 @@ export class RecalcOnChanges {
         const rate = newValue;
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
         let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-        if (conversionIsZeroIsOne && conversion === 0) 
+        if (conversionIsZeroIsOne && conversion === 0) {
           conversion = 1;
+        }
 
         const newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(
           rate * conversion,
@@ -106,8 +113,9 @@ export class RecalcOnChanges {
           quantityAdjustmentMethod
         );
         const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-        if (newUnitCost !== oldUnitCost) 
+        if (newUnitCost !== oldUnitCost) {
           trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+        }
 
         break;
       }
@@ -119,14 +127,16 @@ export class RecalcOnChanges {
         const quantityAdjustment = Object.defaultIfUndefined<number>(costItem.quantityAdjustment, 0);
         let conversion = newValue;
         if (fieldName === nameof<CostItem>("conversionInverted")) {
-          conversion = newValue ? 1/newValue : 0;
+          conversion = newValue ? 1 / newValue : 0;
         } else if (fieldName === nameof<CostItem>("conversionByUnit")) {
-          if (costItem.conversionByUnitIsInverted)
-            conversion = newValue ? 1/newValue : 0;
+          if (costItem.conversionByUnitIsInverted) {
+            conversion = newValue ? 1 / newValue : 0;
+          }
         }
 
-        if (conversionIsZeroIsOne && conversion === 0) 
+        if (conversionIsZeroIsOne && conversion === 0) {
           conversion = 1;
+        }
 
         if (rate !== 0) {
           const newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(
@@ -135,8 +145,9 @@ export class RecalcOnChanges {
             quantityAdjustmentMethod
           );
           const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-          if (newUnitCost !== oldUnitCost) 
+          if (newUnitCost !== oldUnitCost) {
             trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+          }
         }
         break;
       }
@@ -155,13 +166,15 @@ export class RecalcOnChanges {
               quantityAdjustmentMethod
             );
             const oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-            if (newConversion !== oldConversion) 
+            if (newConversion !== oldConversion) {
               trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("conversion"), oldConversion, newConversion);
+            }
           }
         } else {
           let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-          if (conversionIsZeroIsOne && conversion === 0) 
+          if (conversionIsZeroIsOne && conversion === 0) {
             conversion = 1;
+          }
 
           if (conversion !== 0) {
             const newRate = RecalcOnChanges.calculateBaseFromAdjusted(
@@ -171,8 +184,9 @@ export class RecalcOnChanges {
             );
             const oldRate = Object.defaultIfUndefined<number>(costItem.rate, 0);
 
-            if (newRate !== oldRate) 
+            if (newRate !== oldRate) {
               trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("rate"), oldRate, newRate);
+            }
           }
         }
         break;
@@ -182,8 +196,9 @@ export class RecalcOnChanges {
         const quantityAdjustment = newValue;
         const rate = costItem.rate;
         let conversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-        if (conversionIsZeroIsOne && conversion === 0) 
-            conversion = 1;
+        if (conversionIsZeroIsOne && conversion === 0) {
+          conversion = 1;
+        }
 
         const newUnitCost = RecalcOnChanges.calculateAdjustedFromBase(
           rate * conversion,
@@ -191,8 +206,9 @@ export class RecalcOnChanges {
           quantityAdjustmentMethod
         );
         const oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-        if (newUnitCost !== oldUnitCost) 
+        if (newUnitCost !== oldUnitCost) {
           trackableChangeUpdate.addFieldChange(FieldPath.nameof<CostItem>("unitCost"), oldUnitCost, newUnitCost);
+        }
         break;
       }
     }
@@ -207,11 +223,12 @@ export class RecalcOnChanges {
     let booleanValue = typeof value == "boolean" ? value : false;
     let stringValue = typeof value == "string" ? value : "";
     if (fieldName === nameof<CostItem>("conversionInverted")) {
-      return {fieldName: nameof<CostItem>("conversion"), value:  numberValue ? 1/numberValue : 0, /*changedValues: {},*/ changedUiFields: {}};
+      return {fieldName: nameof<CostItem>("conversion"), value:  numberValue ? 1 / numberValue : 0, /*changedValues: {},*/ changedUiFields: {}};
     } else if (fieldName === nameof<CostItem>("conversionByUnit")) {
       let value = numberValue;
-      if (costItem.conversionByUnitIsInverted)
-        value = numberValue ? 1/numberValue : 0;
+      if (costItem.conversionByUnitIsInverted) {
+        value = numberValue ? 1 / numberValue : 0;
+      }
 
       return {fieldName: nameof<CostItem>("conversion"), value:  value, /*changedValues: {},*/ changedUiFields: {}};
     } else if (fieldName === nameof<CostItem>("conversion")) {
@@ -227,7 +244,7 @@ export class RecalcOnChanges {
 
       // the values of changed UI fields are not used, we just need the fieldname
       changedUiFields[nameof<CostItem>("conversionByUnit")] = 0;
-      
+
       return {fieldName: fieldName, value: numberValue, /*changedValues: {},*/ changedUiFields: changedUiFields};
     }
 
@@ -238,26 +255,30 @@ export class RecalcOnChanges {
   // need a cleaner solution
   static fixFractionalErrors(value: number): number {
     // just return if it was an integer
-    if (Math.ceil(value) === value) 
+    if (Math.ceil(value) === value) {
       return value;
+    }
 
     const factor = 1000000;
     const roundingPlace = 6;
     const fixed = Math.round(value * factor) / factor;
     console.log('Fixed = ' + fixed);
     //return if 'fixed' is an integer
-    if (Math.ceil(fixed) === fixed) 
+    if (Math.ceil(fixed) === fixed) {
       return fixed;
+    }
 
     const partsFixed = fixed.toString().split('.');
 
-    if (partsFixed.length === 1) 
+    if (partsFixed.length === 1) {
       return fixed;
+    }
 
     const partsValue = value.toString().split('.');
 
-    if (partsValue.length === 1) 
+    if (partsValue.length === 1) {
       return fixed;
+    }
 
     const decimalsOfValue = partsValue[1];
     const decimalsOfFixed = partsFixed[1];
@@ -267,14 +288,16 @@ export class RecalcOnChanges {
     // did our rounding operation shorten the decimal places at all?
     // if not, just return value - our whole point was to change things like 2.49999999998432 to 2.5
     // but there is no point changeing 3.333333333333333333 to 3.333333 or 2.4567389405736342 to 2.456739
-    if (decimalsOfFixed === decimalsOfValue.substring(0, roundingPlace - 1)) 
+    if (decimalsOfFixed === decimalsOfValue.substring(0, roundingPlace - 1)) {
       return value;
+    }
 
     const butLastFixed = decimalsOfFixed.substr(0, decimalsOfFixed.length - 1);
     const butLastValue = decimalsOfValue.substr(0, decimalsOfFixed.length - 1);
 
-    if (butLastFixed === butLastValue && Math.abs(value - fixed) < 1 / factor) 
+    if (butLastFixed === butLastValue && Math.abs(value - fixed) < 1 / factor) {
       return value;
+    }
 
     return fixed;
   }

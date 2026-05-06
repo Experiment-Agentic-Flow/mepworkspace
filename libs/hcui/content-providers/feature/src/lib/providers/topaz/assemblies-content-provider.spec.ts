@@ -474,6 +474,40 @@ describe('AssembliesContentProvider', () => {
     });
   });
 
+  describe('Assembly component catalog mapping', () => {
+    it('should set catalog to TopazComponent on each child component', (done) => {
+      const subject = TestBed.inject(AssembliesContentProvider);
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const assemblyDetails: LengthCountAssemblyDetail = {
+        assemblyType: AssemblyType.Count,
+        assemblyId: '42336',
+        name: 'Test Assembly',
+        components: [
+          <any>{
+            productName: 'Component A',
+            componentId: '101',
+            calculationType: 'count',
+            frequency: '1',
+          },
+          <any>{
+            productName: 'Component B',
+            componentId: '102',
+            calculationType: 'count',
+            frequency: '2',
+          },
+        ],
+      };
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+        assemblyDetail.children.forEach((child) => {
+          expect(child.catalog).toBe(Catalog.TopazComponent);
+        });
+        done();
+      });
+    });
+  });
+
   describe('UPC and TSI mapping', () => {
     it('should map upc and tsi from components to itemProps when present', (done) => {
       const subject = TestBed.inject(AssembliesContentProvider);

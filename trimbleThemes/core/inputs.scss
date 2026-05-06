@@ -2,25 +2,57 @@
 @use './font.scss' as font;
 @use './theme-variables.scss' as theme-variables;
 
+@mixin themeInputWrapper {
+  background-color: colors.$col_neutral_white;
+  border: 1px solid colors.$col_neutral_gray_1;
+  border-radius: 0px;
+  height: theme-variables.$spacing-05;
+  outline: none;
+  width: 100%;
+}
+
+@mixin themeInputText {
+  font-weight: 400;
+  font-size: font.$font-size-14;
+  color: colors.$col_neutral_gray_8;
+  padding: 8px;
+}
+
+@mixin themeInputDisabled {
+  border: 1px solid colors.$col_neutral_gray_1;
+  background-color: colors.$col_neutral_gray_1;
+  opacity: 0.5;
+}
+
+@mixin themeInputPlaceholder {
+  color: colors.$col_neutral_gray_5;
+  font-size: font.$font-size-14;
+  font-style: font.$font-style-italic;
+  font-weight: font.$font-weight-regular;
+}
+
+@mixin themeInputFocused {
+  border-bottom: 2px solid colors.$col_blue;
+}
+
+@mixin themeInputInvalid {
+  border-bottom: 2px solid colors.$col_red;
+}
+
+@mixin themeInputHover {
+  border-color: colors.$col_neutral_gray_4;
+}
+
 input {
   accent-color: colors.$col_blue;
 }
 
 .theme-input {
-  border: 1px solid colors.$col_neutral_gray_1;
-  outline: none;
-  width: 100%;
-  height: 32px;
-  font-weight: 400;
-  font-size: font.$font-size-14;
-  color: colors.$col_trimble_brand_neutral_gray;
-  background-color: colors.$col_neutral_white;
-  padding: 8px;
+  @include themeInputWrapper;
+  @include themeInputText;
+
   &::placeholder {
-    color: colors.$col_neutral_gray_5;
-    font-size: font.$font-size-14;
-    font-style: font.$font-style-italic;
-    font-weight: font.$font-weight-regular;
+    @include themeInputPlaceholder;
   }
   &.input-with-icon {
     padding-left: 34px;
@@ -30,25 +62,24 @@ input {
   }
   &:focus,
   &:focus:hover {
-    border-bottom: 2px solid colors.$col_blue;
+    @include themeInputFocused;
   }
   &.invalid {
-    border-bottom: 2px solid colors.$col_red;
+    @include themeInputInvalid;
   }
   &:disabled {
-    border-color: #d3d3d3;
-    background-color: colors.$col_neutral_white;
-    opacity: 0.5;
+    @include themeInputDisabled;
   }
   &:hover {
-    border-color: colors.$col_neutral_gray_5;
+    @include themeInputHover;
   }
 }
 
 label.theme-input-label {
-  color: colors.$col_neutral_gray_8;
   font-size: font.$font-size-10;
   font-weight: 600;
+  color: colors.$col_neutral_gray_8;
+  margin-bottom: 2px;
 }
 
 .theme-input-required-asterisk:after {

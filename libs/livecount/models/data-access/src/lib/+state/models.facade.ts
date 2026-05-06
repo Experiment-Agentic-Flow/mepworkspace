@@ -5,7 +5,9 @@ import * as ModelsOrchestratorActions from './models-orchestrator/models-orchest
 import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
+  AddModelVersionDetails,
   Update3DModelRequest,
+  UpdateModelVersionFieldRequest,
 } from '@hcworkspace/livecount/models/model';
 import { Actions, ofType } from '@ngrx/effects';
 
@@ -27,15 +29,15 @@ export class ModelsFacade {
     private actions$: Actions
   ) {}
 
-  loadModels(estimateId: string, includeFileDownloadURL: boolean) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL: includeFileDownloadURL}));
+  loadModels(estimateId: string, includeFileDownloadURL: boolean, checkNewVersionAvailability: boolean) {
+    this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL, checkNewVersionAvailability }));
   }
 
   addModelsButtonClicked() {
     this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
   }
 
-  CancelAddModel() {
+  cancelAddModel() {
     this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 
@@ -43,8 +45,16 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
+  addModelVersion(details: AddModelVersionDetails) {
+    this.store.dispatch(ModelsActions.addModelVersion({ details }));
+  }
+
   updateModels(update3DModelsRequest: Update3DModelRequest[]) {
     this.store.dispatch(ModelsActions.updateModels({ update3DModelsRequest: update3DModelsRequest }));
+  }
+
+  updateModelVersionField(request: UpdateModelVersionFieldRequest) {
+    this.store.dispatch(ModelsActions.updateModelVersionField({ request }));
   }
 
   selectedModel(connectFileId: string) {
@@ -59,8 +69,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModels({ modelIds }));
   }
 
-  updateJobModelFileDownloadUrl(jobModelId: string, downloadUrl: string) {
-    this.store.dispatch(ModelsActions.updateJobModelFileDownloadUrl({ jobModelId, downloadUrl }));
+  handleModelConversionSuccess(jobModelId: string) {
+    this.store.dispatch(ModelsActions.handleModelConversionSuccess({ jobModelId }));
   }
 
   handleModelConversionFailure(jobModelId: string) {

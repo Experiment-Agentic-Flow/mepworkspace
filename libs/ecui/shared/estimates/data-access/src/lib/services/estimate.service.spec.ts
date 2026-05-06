@@ -85,18 +85,108 @@ describe(EstimateService.name, () => {
     })
   );
 
-  it('should be created', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    expect(service).toBeTruthy();
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service: EstimateService = TestBed.inject(EstimateService);
+      expect(service).toBeTruthy();
+    });
   });
 
-  it('should check get', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  describe('get', () => {
+    it('should check get', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-    const results = [];
-    const estimates = [
-      estimate(
+      const results = [];
+      const estimates = [
+        estimate(
+          '1',
+          'test',
+          'ABC',
+          new Date(),
+          new Date(),
+          'something',
+          false,
+          '1',
+          '1',
+          new Date(),
+          null,
+          null,
+          [],
+          false,
+          new Date(),
+          [],
+          null,
+          false,
+          null,
+          null,
+          null,
+          '',
+          false,
+          'projectName',
+          '',
+          1,
+          []
+        ),
+        estimate(
+          '2',
+          'test 1',
+          'XYZ',
+          new Date(),
+          new Date(),
+          'something',
+          false,
+          '2',
+          '1',
+          new Date(),
+          null,
+          null,
+          [],
+          false,
+          new Date(),
+          [],
+          null,
+          false,
+          null,
+          null,
+          null,
+          '',
+          false,
+          'projectName',
+          '',
+          1,
+          []
+        ),
+      ];
+      service.get().subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/list`);
+      testRequest.flush(estimates);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].length).toBe(2);
+      expect(results[0][0].id).toBe('1');
+      expect(results[0][0].name).toBe('test');
+      expect(results[0][1].id).toBe('2');
+      expect(results[0][1].name).toBe('test 1');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/list`);
+      expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+      expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+    });
+  });
+
+  describe('getById', () => {
+    it('should check getById', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const results = [];
+      const est = estimate(
         '1',
         'test',
         'ABC',
@@ -124,16 +214,97 @@ describe(EstimateService.name, () => {
         '',
         1,
         []
-      ),
-      estimate(
-        '2',
-        'test 1',
-        'XYZ',
-        new Date(),
-        new Date(),
-        'something',
+      );
+      service.getById('1').subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
+      testRequest.flush(est);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].id).toBe('1');
+      expect(results[0].name).toBe('test');
+      expect(results[0].estimatorName).toBe('ABC');
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/1`);
+      expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+      expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+    });
+  });
+
+  describe('add', () => {
+    it('should check add', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem')
+        .withArgs('languageId')
+        .and.returnValue('nl' as any);
+
+      const results = [];
+      const est = new CreateMEPEstimateDto('user', 'test');
+      service.add(est).subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
+      testRequest.flush(est);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].name).toBe('test');
+      expect(results[0].estimatorName).toBe('user');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${estimateURI}/estimate`);
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
+    });
+  });
+
+  describe('delete', () => {
+    it('should check delete', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem')
+        .withArgs('languageId')
+        .and.returnValue('nl' as any);
+
+      const results = [];
+      service.delete('1').subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
+      testRequest.flush({ isDeleted: true });
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].isDeleted).toBeTruthy();
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/1`);
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
+    });
+  });
+
+  describe('update', () => {
+    it('should check updated', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      spyOn(localStorage, 'getItem')
+        .withArgs('languageId')
+        .and.returnValue('nl' as any);
+
+      const results = [];
+      const est = estimate(
+        '1',
+        'code',
+        'ABC',
+        undefined,
+        undefined,
+        'customPayload',
         false,
-        '2',
+        '1',
         '1',
         new Date(),
         null,
@@ -153,183 +324,24 @@ describe(EstimateService.name, () => {
         '',
         1,
         []
-      ),
-    ];
-    service.get().subscribe((result) => {
-      results.push(result);
+      );
+      service.update(est).subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
+      testRequest.flush(est);
+
+      expect(results).toBeDefined();
+      expect(results.length).toBe(1);
+      expect(results[0].id).toBe('1');
+      expect(results[0].name).toBe('code');
+      expect(results[0].estimatorName).toBe('ABC');
+      expect(results[0].customPayload).toBe('customPayload');
+      expect(testRequest.request.method).toEqual('PUT');
+      expect(testRequest.request.url).toEqual(`${estimateURI}/estimate`);
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
     });
-
-    const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/list`);
-    testRequest.flush(estimates);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].length).toBe(2);
-    expect(results[0][0].id).toBe('1');
-    expect(results[0][0].name).toBe('test');
-    expect(results[0][1].id).toBe('2');
-    expect(results[0][1].name).toBe('test 1');
-    expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/list`);
-    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
-    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
-  });
-
-  it('should check getById', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const results = [];
-    const est = estimate(
-      '1',
-      'test',
-      'ABC',
-      new Date(),
-      new Date(),
-      'something',
-      false,
-      '1',
-      '1',
-      new Date(),
-      null,
-      null,
-      [],
-      false,
-      new Date(),
-      [],
-      null,
-      false,
-      null,
-      null,
-      null,
-      '',
-      false,
-      'projectName',
-      '',
-      1,
-      []
-    );
-    service.getById('1').subscribe((result) => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
-    testRequest.flush(est);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe('1');
-    expect(results[0].name).toBe('test');
-    expect(results[0].estimatorName).toBe('ABC');
-    expect(testRequest.request.method).toEqual('GET');
-    expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/1`);
-    expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
-    expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
-  });
-
-  it('should check add', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem')
-      .withArgs('languageId')
-      .and.returnValue('nl' as any);
-
-    const results = [];
-    const est = new CreateMEPEstimateDto('user', 'test');
-    service.add(est).subscribe((result) => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
-    testRequest.flush(est);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].name).toBe('test');
-    expect(results[0].estimatorName).toBe('user');
-    expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual(`${estimateURI}/estimate`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
-  });
-
-  it('should check delete', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem')
-      .withArgs('languageId')
-      .and.returnValue('nl' as any);
-
-    const results = [];
-    service.delete('1').subscribe((result) => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
-    testRequest.flush({ isDeleted: true });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].isDeleted).toBeTruthy();
-    expect(testRequest.request.method).toEqual('DELETE');
-    expect(testRequest.request.url).toEqual(`${estimateURI}/estimate/1`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
-  });
-
-  it('should check updated', () => {
-    const service: EstimateService = TestBed.inject(EstimateService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem')
-      .withArgs('languageId')
-      .and.returnValue('nl' as any);
-
-    const results = [];
-    const est = estimate(
-      '1',
-      'code',
-      'ABC',
-      undefined,
-      undefined,
-      'customPayload',
-      false,
-      '1',
-      '1',
-      new Date(),
-      null,
-      null,
-      [],
-      false,
-      new Date(),
-      [],
-      null,
-      false,
-      null,
-      null,
-      null,
-      '',
-      false,
-      'projectName',
-      '',
-      1,
-      []
-    );
-    service.update(est).subscribe((result) => {
-      results.push(result);
-    });
-
-    const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
-    testRequest.flush(est);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].id).toBe('1');
-    expect(results[0].name).toBe('code');
-    expect(results[0].estimatorName).toBe('ABC');
-    expect(results[0].customPayload).toBe('customPayload');
-    expect(testRequest.request.method).toEqual('PUT');
-    expect(testRequest.request.url).toEqual(`${estimateURI}/estimate`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
   });
 });
 

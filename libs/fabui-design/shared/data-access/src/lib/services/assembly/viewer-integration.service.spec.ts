@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ViewerIntegrationService, ViewerElementInfo } from './viewer-integration.service';
 import { AssemblyFacade } from '../../+state/assembly/assembly.facade';
 import { DomainType } from '../../models/assembly.model';
@@ -11,6 +12,7 @@ describe('ViewerIntegrationService', () => {
   beforeEach(() => {
     const assemblyFacadeMock = {
       setSelectedElements: jest.fn(),
+      allAssemblies$: of([]),
     };
 
     TestBed.configureTestingModule({

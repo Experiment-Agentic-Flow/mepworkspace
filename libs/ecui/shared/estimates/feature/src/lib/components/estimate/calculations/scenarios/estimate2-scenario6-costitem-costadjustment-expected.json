@@ -1,0 +1,730 @@
+{
+  "items": [
+    {
+      "id": "d33bc0fd-f15b-5efe-cdcd-d36236dff204",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 11,
+      "code": "L1",
+      "description": "Labor Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 165,
+      "total": 1650,
+      "keyQuantityType": "",
+      "grossUnitCost": 165,
+      "grossTotal": 1650,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {
+        "Labor": {
+          "id": "@2a4ac640-84b1-42cd-115f-4e30cb7f50c2",
+          "isDeleted": false,
+          "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+          "itemId": "",
+          "costTypeId": "3c363568-a0b8-405c-a1bd-964a37d2bd5f",
+          "costCenterId": "",
+          "jobCostCategoryId": "",
+          "code": "CARP1",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
+          "costCategory": "labor",
+          "conversion": 5,
+          "conversionAdjusted": 5,
+          "quantity": 50,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 50,
+          "unit": "",
+          "rate": 22,
+          "costAdjustment": 1.5,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 33,
+          "unitCost": 110,
+          "unitCostAdjusted": 165,
+          "total": 1100,
+          "totalAdjusted": 1650,
+          "grossTotal": 1650,
+          "grossUnitCost": 165,
+          "flags": 0
+        }
+      },
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    {
+      "id": "52ed6b53-8f9a-f1fa-b888-58b9f6bcc7b0",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 12,
+      "code": "M1",
+      "description": "Material Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 247.5,
+      "total": 2475,
+      "keyQuantityType": "",
+      "grossUnitCost": 247.5,
+      "grossTotal": 2475,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {
+        "Material": {
+          "id": "@41ffaa01-7b2c-378c-ddd7-e65d8b2ca987",
+          "isDeleted": false,
+          "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+          "itemId": "",
+          "costTypeId": "9797571f-405d-45cd-9368-3137997d9e91",
+          "costCenterId": "",
+          "jobCostCategoryId": "",
+          "code": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
+          "costCategory": "material",
+          "conversion": 5,
+          "conversionAdjusted": 5,
+          "quantity": 50,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 2,
+          "quantityAdjusted": 50,
+          "unit": "",
+          "rate": 33,
+          "costAdjustment": 1.5,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 49.5,
+          "unitCost": 165,
+          "unitCostAdjusted": 247.5,
+          "total": 1650,
+          "totalAdjusted": 2475,
+          "grossTotal": 2475,
+          "grossUnitCost": 247.5,
+          "flags": 0
+        }
+      },
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    {
+      "id": "84f77e90-59e0-216c-95d5-b41a289e8110",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 13,
+      "code": "E1",
+      "description": "Equipment Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 330,
+      "total": 3300,
+      "keyQuantityType": "",
+      "grossUnitCost": 330,
+      "grossTotal": 3300,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {
+        "Equipment": {
+          "id": "@529be0c0-2c25-2169-8e8c-92f6b7e7772a",
+          "isDeleted": false,
+          "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+          "itemId": "",
+          "costTypeId": "5c04531d-d5fa-4743-bebb-3c4452fbccd0",
+          "costCenterId": "",
+          "jobCostCategoryId": "",
+          "code": "ELEC1",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
+          "costCategory": "equipment",
+          "conversion": 5,
+          "conversionAdjusted": 5,
+          "quantity": 50,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 50,
+          "unit": "",
+          "rate": 44,
+          "costAdjustment": 1.5,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 66,
+          "unitCost": 220,
+          "unitCostAdjusted": 330,
+          "total": 2200,
+          "totalAdjusted": 3300,
+          "grossTotal": 3300,
+          "grossUnitCost": 330,
+          "flags": 0
+        }
+      },
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    {
+      "id": "c76f14b0-36bf-e42e-fd1a-4c8f9d8dac25",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 14,
+      "code": "S1",
+      "description": "Subcontractor Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 82.5,
+      "total": 825,
+      "keyQuantityType": "",
+      "grossUnitCost": 82.5,
+      "grossTotal": 825,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {
+        "Subcontractor": {
+          "id": "@0561ce21-53f2-d16a-3d2d-8779288768b5",
+          "isDeleted": false,
+          "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+          "itemId": "",
+          "costTypeId": "12290084-be06-455b-9474-6e572eba3124",
+          "costCenterId": "",
+          "jobCostCategoryId": "",
+          "code": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
+          "costCategory": "subcontractor",
+          "conversion": 5,
+          "conversionAdjusted": 5,
+          "quantity": 50,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 50,
+          "unit": "",
+          "rate": 0,
+          "costAdjustment": 1.5,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 0,
+          "unitCost": 55,
+          "unitCostAdjusted": 82.5,
+          "total": 550,
+          "totalAdjusted": 825,
+          "grossTotal": 825,
+          "grossUnitCost": 82.5,
+          "flags": 0
+        }
+      },
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    {
+      "id": "8bab47f3-449b-cb4e-1c1e-0b9001d2d56b",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 15,
+      "code": "O1",
+      "description": "Other Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 99,
+      "total": 990,
+      "keyQuantityType": "",
+      "grossUnitCost": 99,
+      "grossTotal": 990,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {
+        "Other": {
+          "id": "@a7193771-f60e-eb9c-71f7-1da63d710792",
+          "isDeleted": false,
+          "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+          "itemId": "",
+          "costTypeId": "ebcea4e5-b44a-478f-9a42-a47459ea28f2",
+          "costCenterId": "",
+          "jobCostCategoryId": "",
+          "code": "",
+          "rateTableDatabaseId": "",
+          "rateTableName": "",
+          "rateTableColumnName": "",
+          "costCategory": "other",
+          "conversion": 0,
+          "conversionAdjusted": 0,
+          "quantity": 0,
+          "quantityAdjustment": 0,
+          "quantityAdjustmentMethod": 1,
+          "quantityAdjusted": 0,
+          "unit": "",
+          "rate": 0,
+          "costAdjustment": 1.5,
+          "costAdjustmentMethod": 1,
+          "rateAdjusted": 0,
+          "unitCost": 66,
+          "unitCostAdjusted": 99,
+          "total": 660,
+          "totalAdjusted": 990,
+          "grossTotal": 990,
+          "grossUnitCost": 99,
+          "flags": 0
+        }
+      },
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    },
+    {
+      "id": "3b2fadcc-0154-27ae-1174-db14f6673e79",
+      "isDeleted": false,
+      "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+      "parentItemId": "",
+      "assemblyHeaderId": "",
+      "assemblyMemberId": "",
+      "formulaId": "",
+      "costLibraryId": "84f12ffa-763f-469d-b80c-c842e5f3e33a",
+      "costLibraryItemId": "3b87449b-01e3-4f1e-853c-b3619031f305",
+      "order": 16,
+      "code": "I1",
+      "description": "Item",
+      "takeoffQuantity": 10,
+      "takeoffUnit": "SF",
+      "takeoffQuantityAdjusted": 10,
+      "takeoffQuantityMultiplier": 1,
+      "totalUnitCost": 0,
+      "total": 0,
+      "keyQuantityType": "",
+      "grossUnitCost": 0,
+      "grossTotal": 0,
+      "partNumber": "",
+      "priceCode": "",
+      "note": "",
+      "memo": "",
+      "imageId": "",
+      "imageName": "",
+      "isTaxable": false,
+      "takeoffId": "",
+      "passesByNumber": {
+        "passNumber_1": {
+          "passNumber": 1,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        },
+        "passNumber_2": {
+          "passNumber": 2,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 11
+          }
+        },
+        "passNumber_3": {
+          "passNumber": 3,
+          "type": "edit",
+          "remark": "",
+          "values": [],
+          "result": {
+            "name": "",
+            "unit": "SF",
+            "value": 10
+          }
+        }
+      },
+      "costItemsByCode": {},
+      "wbsItemsByCode": {},
+      "isCombinedTotalItem": false,
+      "isAssemblyHeader": false,
+      "isAssemblyFooter": false,
+      "isAssemblyMember": false,
+      "isAssemblyHeaderOrFooter": false
+    }
+  ],
+  "total": 9240,
+  "totals": [
+    {
+      "field": "estimate.total",
+      "text": "$9,240"
+    },
+    {
+      "field": "estimate.unitCost",
+      "text": "$0.00"
+    },
+    {
+      "field": "estimate.netCostsByCostCode.Labor.quantity",
+      "text": "50"
+    },
+    {
+      "field": "estimateItem.total",
+      "text": "$1,650.00"
+    },
+    {
+      "field": "estimateItem.totalUnitCost",
+      "text": "$165.00"
+    },
+    {
+      "field": "estimateItem.costItemsByCode.Labor.quantityAdjusted",
+      "text": "50.0"
+    }
+  ],
+  "footer": {
+    "id": "@383b0a16-5fdb-db56-52c8-c75635523976",
+    "isDeleted": false,
+    "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+    "order": 0,
+    "code": "",
+    "description": "spreadsheet.footerText.totals_for_this_view",
+    "takeoffQuantity": 0,
+    "takeoffUnit": "",
+    "takeoffQuantityAdjusted": 0,
+    "takeoffQuantityMultiplier": 0,
+    "total": 9240,
+    "grossUnitCost": 0,
+    "grossTotal": 9240,
+    "passesByNumber": {},
+    "costItemsByCode": {
+      "Labor": {
+        "id": "@5d340de3-d5db-d811-7c66-b4d474c70d2c",
+        "isDeleted": false,
+        "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+        "itemId": "@383b0a16-5fdb-db56-52c8-c75635523976",
+        "costTypeId": "3c363568-a0b8-405c-a1bd-964a37d2bd5f",
+        "costCategory": "labor",
+        "conversion": 0,
+        "conversionAdjusted": 0,
+        "quantity": 50,
+        "quantityAdjustment": 0,
+        "quantityAdjustmentMethod": 1,
+        "quantityAdjusted": 50,
+        "rate": 0,
+        "costAdjustment": 0,
+        "costAdjustmentMethod": 1,
+        "rateAdjusted": 0,
+        "unitCost": 0,
+        "unitCostAdjusted": 0,
+        "total": 1100,
+        "totalAdjusted": 1650,
+        "grossTotal": 1650,
+        "grossUnitCost": 0
+      },
+      "Equipment": {
+        "id": "@69de176c-c323-86d2-85bf-d3d9716e37b3",
+        "isDeleted": false,
+        "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+        "itemId": "@383b0a16-5fdb-db56-52c8-c75635523976",
+        "costTypeId": "5c04531d-d5fa-4743-bebb-3c4452fbccd0",
+        "costCategory": "equipment",
+        "conversion": 0,
+        "conversionAdjusted": 0,
+        "quantity": 50,
+        "quantityAdjustment": 0,
+        "quantityAdjustmentMethod": 1,
+        "quantityAdjusted": 50,
+        "rate": 0,
+        "costAdjustment": 0,
+        "costAdjustmentMethod": 1,
+        "rateAdjusted": 0,
+        "unitCost": 0,
+        "unitCostAdjusted": 0,
+        "total": 2200,
+        "totalAdjusted": 3300,
+        "grossTotal": 3300,
+        "grossUnitCost": 0
+      },
+      "Subcontractor": {
+        "id": "@45b8a770-c31b-5828-3207-f712fa45d601",
+        "isDeleted": false,
+        "estimateId": "70e6bc06-a0e3-4265-bfcb-d561edd7d34d",
+        "itemId": "@383b0a16-5fdb-db56-52c8-c75635523976",
+        "costTypeId": "12290084-be06-455b-9474-6e572eba3124",
+        "costCategory": "subcontractor",
+        "conversion": 0,
+        "conversionAdjusted": 0,
+        "quantity": 50,
+        "quantityAdjustment": 0,
+        "quantityAdjustmentMethod": 1,
+        "quantityAdjusted": 50,
+        "rate": 0,
+        "costAdjustment": 0,
+        "costAdjustmentMethod": 1,
+        "rateAdjusted": 0,
+        "unitCost": 0,
+        "unitCostAdjusted": 0,
+        "total": 550,
+        "totalAdjusted": 825,
+        "grossTotal": 825,
+        "grossUnitCost": 0
+      }
+    },
+    "wbsItemsByCode": {},
+    "isCombinedTotalItem": false,
+    "isAssemblyHeader": false,
+    "isAssemblyFooter": false,
+    "isAssemblyMember": false,
+    "isAssemblyHeaderOrFooter": false
+  }
+}

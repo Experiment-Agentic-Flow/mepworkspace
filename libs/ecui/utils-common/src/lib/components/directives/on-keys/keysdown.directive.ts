@@ -12,10 +12,10 @@ import { KeyCombination } from "./KeyCombination";
 @Directive({ selector: "[keysdown]" })
 export class KeysDownDirective {
 
-    constructor(private _hostElement: ElementRef) { }
+  constructor(private _hostElement: ElementRef) { }
 
-    private _keys: KeyCombination[];
-    /**
+  private _keys: KeyCombination[];
+  /**
      * The list of keys that, when pressed, should fire a click event.
      * The keys should be separated by a comma(,).
      *
@@ -25,21 +25,21 @@ export class KeysDownDirective {
      * Example:  [keysdown]="'Control+Enter'"
      * The above will fire a click when Control and Enter are pressed together.
      */
-    @Input("keysdown")
-    set keys(value: string) {
-        this._keys = KeyCombination.parse(value);
-    }
+  @Input("keysdown")
+  set keys(value: string) {
+    this._keys = KeyCombination.parse(value);
+  }
 
-    @Output("keysdown") keysDown = new EventEmitter();
+  @Output("keysdown") keysDown = new EventEmitter();
 
-    @HostListener("keydown", ["$event"])
-    onKeyDown(event: KeyboardEvent) {
-        for (let i = 0; i < this._keys.length; i++) {
-            if (this._keys[i].isMatch(event)) {
-                //console.log("keysdown", this._hostElement.nativeElement.id, this._keys[i]);
-                this.keysDown.emit();
-                return;
-            }
-        }
+  @HostListener("keydown", ["$event"])
+  onKeyDown(event: KeyboardEvent) {
+    for (let i = 0; i < this._keys.length; i++) {
+      if (this._keys[i].isMatch(event)) {
+        //console.log("keysdown", this._hostElement.nativeElement.id, this._keys[i]);
+        this.keysDown.emit();
+        return;
+      }
     }
+  }
 }

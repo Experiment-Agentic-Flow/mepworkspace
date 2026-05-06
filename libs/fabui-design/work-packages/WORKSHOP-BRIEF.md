@@ -41,7 +41,7 @@ For the workshop, it’s useful to be explicit: **the Work Packages page** = the
 
 - **Work package:** id, name, description, projectId, status, priority, needByDate, progress (completedItems/totalItems), tags, materials, workshopAssignments, isReleasedToShop, releasedAt/releasedBy, isSplit/splitFromId, etc.
 - **Status:** `Draft` → `Ready` → `In Progress` → `At Risk` | `Complete` | `Hold`.
-- **Workshops:** Slug + name (e.g. copper, threaded, welded, pvc, hangers, duct). “Unassigned” is a **column** on the board, not a workshop.
+- **Workshops:** Slug + name (e.g. copper, carbon-steel, pvc, hangers, duct). “Unassigned” is a **column** on the board, not a workshop.
 
 ### 3.2 Two main views
 

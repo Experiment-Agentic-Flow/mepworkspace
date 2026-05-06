@@ -27,6 +27,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
+import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
@@ -90,9 +91,25 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should be created', () => {
-    const effects = TestBed.inject(LoginOrchestrationEffects);
-    expect(effects).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const effects = TestBed.inject(LoginOrchestrationEffects);
+      expect(effects).toBeTruthy();
+    });
+  });
+
+  describe('invalidLicense$', () => {
+    it('should navigate to invalid license page on no customer available action', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
+
+      expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
+      subject.invalidLicense$.subscribe(() => {});
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.INVALID_LICENSE]);
+    });
   });
 
   describe('sameCustomerSelection$', () => {
@@ -126,75 +143,87 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CustomerSelected on newCustomerSelection action', () => {
-    const customer: Customer = {
-      id: '123',
-      name: 'foo',
-      ebsAccountNumber: '',
-      licenseType: LicenseType.EmsPooled,
-    } as any;
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('customerSelection$', () => {
+    it('should dispatch CustomerSelected on newCustomerSelection action', () => {
+      const customer: Customer = {
+        id: '123',
+        name: 'foo',
+        ebsAccountNumber: '',
+        licenseType: LicenseType.EmsPooled,
+      } as any;
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
+      actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
+      expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
+    });
   });
 
-  it('should dispatch GetSession on TermsOfServiceEvents.userHasAcceptedTerms action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
-    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+  describe('getSession$', () => {
+    it('should dispatch GetSession on TermsOfServiceEvents.userHasAcceptedTerms action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: TermsOfServiceEvents.userHasAcceptedTerms() });
+      expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+    });
+
+    it('should dispatch GetSession on TermsOfServiceEvents.acceptedTermsSuccess action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
+      expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+    });
   });
 
-  it('should dispatch GetSession on TermsOfServiceEvents.acceptedTermsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: TermsOfServiceEvents.acceptedTermsSuccess() });
-    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+  describe('loadFeatureFlags$', () => {
+    it(`should dispatch loadInitialFeatureFlags, and "${loadScales()}" on SessionAcquired action`, () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: new SessionAcquired() });
+
+      expect(subject.loadFeatureFlags$).toBeObservable(
+        hot('(abcd)', {
+          a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
+          b: loadScales(),
+          c: LayersActions.initializeLayersForest(),
+          d: LayersActions.initializeLayerTemplatesForest(),
+        })
+      );
+    });
   });
 
-  it(`should dispatch loadInitialFeatureFlags, and "${loadScales()}" on SessionAcquired action`, () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: new SessionAcquired() });
-
-    expect(subject.loadFeatureFlags$).toBeObservable(
-      hot('(abcd)', {
-        a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
-        b: loadScales(),
-        c: LayersActions.initializeLayersForest(),
-        d: LayersActions.initializeLayerTemplatesForest(),
-      })
-    );
+  describe('loadSettings$', () => {
+    it('should dispatch RequestLoadUserSettings on loadInitialFeatureFlagsSuccess action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
+      expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
+    });
   });
 
-  it('should dispatch RequestLoadUserSettings on loadInitialFeatureFlagsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
-    expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
+  describe('dispatchGainSight$', () => {
+    it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+
+      expect(subject.dispatchGainSight$).toBeObservable(hot('a', { a: OrchestrationActions.sendGainsightInfo() }));
+    });
   });
 
-  it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+  describe('loadLicense$', () => {
+    it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true', () => {
+      const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed } as any;
+      const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
-    expect(subject.dispatchGainSight$).toBeObservable(hot('a', { a: OrchestrationActions.sendGainsightInfo() }));
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
+
+      expect(subject.loadLicense$).toBeObservable(
+        hot('a', { a: LicenseActions.loadLicense({ customerId: '1234', licenseType: LicenseType.EmsNamed }) })
+      );
+    });
   });
 
-  it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true', () => {
-    const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed } as any;
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
-
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
-
-    expect(subject.loadLicense$).toBeObservable(
-      hot('a', { a: LicenseActions.loadLicense({ customerId: '1234', licenseType: LicenseType.EmsNamed }) })
-    );
-  });
-
-  describe('sendGainSightInfo', () => {
+  describe('sendGainSightInfo$', () => {
     it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });

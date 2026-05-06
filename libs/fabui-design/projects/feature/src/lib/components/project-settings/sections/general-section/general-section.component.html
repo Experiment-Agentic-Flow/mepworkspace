@@ -130,10 +130,6 @@
             [format]="datePickerFormat()"
             [value]="form.get('startDate')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
             [max]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
-            [required]="true"
-            [feedback]="
-              validationErrors()['startDate'] ? { level: 'error', message: validationErrors()['startDate'] } : null
-            "
             (inputChange)="onStartDateChange($event)"
           >
           </modus-wc-date>
@@ -144,12 +140,6 @@
             [format]="datePickerFormat()"
             [value]="form.get('estimatedCompletion')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
             [min]="form.get('startDate')?.value | modusWcDateFormat: datePickerFormat() : 'datepicker'"
-            [required]="true"
-            [feedback]="
-              validationErrors()['estimatedCompletion']
-                ? { level: 'error', message: validationErrors()['estimatedCompletion'] }
-                : null
-            "
             (inputChange)="onEndDateChange($event)"
           >
           </modus-wc-date>
@@ -163,8 +153,21 @@
           placeholder="Please select"
           [options]="projectTypeOptions()"
           [value]="form.get('projectType')?.value || ''"
-          [required]="true"
           (valueChange)="onProjectTypeChange($event)"
+        >
+        </modus-wc-select>
+      </div>
+
+      <!-- Status -->
+      <div class="form-field">
+        <modus-wc-select
+          label="Status"
+          placeholder="Select status"
+          [options]="statusOptions()"
+          [value]="form.get('status')?.value || ''"
+          [required]="true"
+          [feedback]="validationErrors()['status'] ? { level: 'error', message: validationErrors()['status'] } : null"
+          (valueChange)="onStatusChange($event)"
         >
         </modus-wc-select>
       </div>

@@ -3,7 +3,8 @@
 #bidBreakdownGrid {
   width: 100%;
   overflow: auto;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
 
   .dx-scrollable-content {
     padding-bottom: 0 !important;
@@ -16,62 +17,82 @@
     align-items: center;
   }
 
-  .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
-    .dropdown-item:focus,
-    .dropdown-item:active {
-      color: $col_neutral_gray_10;
-    }
+  #selectView,
+  #viewMenus {
+    display: flex;
+    align-items: center;
   }
 
-  #bidBreakdownGrid {
-    .summary-row-label {
-      margin-left: $spacing-02;
-    }
-
-    .dx-datagrid-total-footer {
-      position: sticky;
-      bottom: 0;
-      z-index: 5;
-    }
-
-    .dx-datagrid-total-footer .dx-row > td {
-      padding-top: $spacing-02;
-      padding-bottom: $spacing-02;
-      vertical-align: middle;
-    }
-
-    .dx-datagrid-total-footer .dx-datagrid-summary-item {
-      font-size: $font-size-12;
-      font-weight: $font-weight-semi-bold;
-      line-height: 16px;
-    }
-
-    .dx-datagrid-total-footer .dx-row > td:first-child .dx-datagrid-summary-item {
-      font-weight: $font-weight-bold;
-      text-align: left;
-    }
-
-    .dx-datagrid-total-footer .overall-total {
-      padding-right: $spacing-02 !important;
-    }
+  .ng-select.ng-select-single .ng-select-container {
+    height: 30px;
+    min-height: 26px;
+    width: 200px;
   }
 
-  #bidBreakdownGrid #noDataInfographic {
-    left: 40%;
-    top: 45%;
+  .ng-select .ng-dropdown-panel {
+    width: 292px;
+    border-radius: 2px;
+    border: 1px solid var(--neutral-gray-2, $col_neutral_gray_2);
+    background: var(--neutral-white, $col_neutral_white);
+    box-shadow: 0px 0px 4px 0px rgba(54, 53, 69, 0.3);
 
-    .infographic-content {
-      padding: $spacing-04;
-      width: 460px;
+    .dropdown-menu[aria-labelledby='downloadBidBreakdownButton'] {
+      .dropdown-item:focus,
+      .dropdown-item:active {
+        color: $col_neutral_gray_10;
+      }
     }
 
-    .infographic-title {
-      margin-bottom: $spacing-03;
+    #bidBreakdownGrid {
+      .summary-row-label {
+        margin-left: $spacing-02;
+      }
+
+      .dx-datagrid-total-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+      }
+
+      .dx-datagrid-total-footer .dx-row > td {
+        padding-top: $spacing-02;
+        padding-bottom: $spacing-02;
+        vertical-align: middle;
+      }
+
+      .dx-datagrid-total-footer .dx-datagrid-summary-item {
+        font-size: $font-size-12;
+        font-weight: $font-weight-semi-bold;
+        line-height: 16px;
+      }
+
+      .dx-datagrid-total-footer .dx-row > td:first-child .dx-datagrid-summary-item {
+        font-weight: $font-weight-bold;
+        text-align: left;
+      }
+
+      .dx-datagrid-total-footer .overall-total {
+        padding-right: $spacing-02 !important;
+      }
     }
 
-    .infographic-message {
-      text-align: center;
-      margin: 0 auto;
+    #bidBreakdownGrid #noDataInfographic {
+      left: 40%;
+      top: 45%;
+
+      .infographic-content {
+        padding: $spacing-04;
+        width: 460px;
+      }
+
+      .infographic-title {
+        margin-bottom: $spacing-03;
+      }
+
+      .infographic-message {
+        text-align: center;
+        margin: 0 auto;
+      }
     }
   }
 }

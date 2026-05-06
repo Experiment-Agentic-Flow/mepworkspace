@@ -84,6 +84,7 @@
     "paste": "Einfügen",
     "fitToWindow": "An das Fenster anpassen",
     "crosshairs": "Fadenkreuz",
+    "textSearch": "Textsuche",
     "addToRun": "Zum Ausführen hinzufügen",
     "previousDrawing": "Vorherige Zeichnung",
     "nextDrawing": "Nächste Zeichnung",
@@ -124,6 +125,28 @@
     "cancel": "[Cancel]",
     "saveChanges": "[Save changes]",
     "searchPlaceholder": "[Search]",
-    "deleteTooltip": "[Delete]"
+    "deleteTooltip": "[Delete]",
+    "moveTo": "[Move to...]",
+    "moveToCategoryEnabledTooltip": "[Move classes to a different category]",
+    "moveToCategoryDisabledTooltip": "[Select one or more classes to move to a different category]",
+    "enterDescription": "[Enter description]",
+    "mergeClassesEnabledTooltip": "[Merge classes]",
+    "mergeClassesDisabledTooltip": "[Select two or more classes from the same category to be merged]",
+    "deleteClassesEnabledTooltip": "[Delete classes]",
+    "deleteClassesDisabledTooltip": "[Select one or more classes to be deleted]",
+    "mergeClasses": {
+      "title": "[Merge classes]",
+      "description": "[Merging classes will combine all associated symbols. This cannot be undone.]",
+      "mergedClassName": "[CCombined class name]",
+      "other": "[Other]",
+      "merge": "[Merge]",
+      "cancel": "[Cancel]"
+    },
+    "deleteClasses": {
+      "title": "[Delete classes]",
+      "description": "[When deleting a class you will no longer be able to use it during auto takeoff.<br/><br/>This action cannot be undone. Are you sure you want to continue?]",
+      "delete": "[Delete]",
+      "cancel": "[Cancel]"
+    }
   }
 }

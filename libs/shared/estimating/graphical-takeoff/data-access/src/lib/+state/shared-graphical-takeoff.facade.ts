@@ -16,6 +16,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CancelRunData,
+  OcrSearchHighlight,
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -230,6 +231,10 @@ export class SharedGraphicalTakeoffFacade {
   readonly startPointsForConnection = signal<string[]>([]);
 
   readonly isSearchTextVisible = signal<boolean>(false);
+
+  readonly ocrSearchHighlights = signal<OcrSearchHighlight[]>([]);
+
+  readonly activeOcrHighlightIndex = signal<number>(-1);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -763,5 +768,15 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleSearchText() {
     this.isSearchTextVisible.set(!this.isSearchTextVisible());
+  }
+
+  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
+    this.ocrSearchHighlights.set(highlights);
+    this.activeOcrHighlightIndex.set(activeIndex);
+  }
+
+  clearOcrSearchHighlights(): void {
+    this.ocrSearchHighlights.set([]);
+    this.activeOcrHighlightIndex.set(-1);
   }
 }

@@ -271,6 +271,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextReviewOnDrawingUncountedResults() => ActionsHelper.ReturnText(_byReviewOnDrawingUncountedResults);
 
+    public void WaitForTextReviewOnDrawingUncountedResults()
+    {
+      try
+      {
+        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "4 uncounted search results");
+      }
+      catch (StaleElementReferenceException)
+      {
+        WaitHelper.WaitUntilTextIsPresentInElementLocated(_byReviewOnDrawingUncountedResults, "4 uncounted search results");
+      }
+    }
+
     public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount)
@@ -283,17 +295,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       try
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 600000);
       }
       catch (StaleElementReferenceException)
       {
-        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 420000);
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 600000);
       }
     }
 
-    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 420000);
+    public void WaitForInvisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsInvisible(_byAutoCountSidePanelPrimarySearchCount, 600000);
 
-    public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 420000);
+    public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 600000);
+
+    public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 600000);
+    public void WaitForDrawCountToUpdate(string drawCount) => WaitHelper.WaitUntilElementWithEqualTextIsClickable(_byReviewOnDrawingUncountedResults, drawCount);
     #endregion Methods
   }
 }

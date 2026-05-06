@@ -60,6 +60,7 @@ export type BOMSyncMessageType =
   | 'STATE_UPDATE' // Grid state changed (filters/sort)
   | 'SELECTION_UPDATE' // BOM selection changed
   | 'VIEWER_SELECTION' // 3D viewer selection changed
+  | 'SELECT_IN_VIEWER' // Detached BOM requests main window to select/highlight elements in 3D
   | 'REQUEST_STATE' // Request current state from other windows
   | 'FULL_STATE_SYNC'; // Complete state sync (on window open)
 

@@ -1,10 +1,10 @@
-<!-- Transparent click-catcher for outside-click-to-close -->
-<div class="dropdown-click-catcher" (click)="onCancel()"></div>
+<!-- Backdrop prevents interaction with content behind the dropdown -->
+<div class="dropdown-click-catcher"></div>
 
-<div class="dropdown-panel">
+<div class="dropdown-panel" #dropdownPanel>
   <div class="dropdown-header">
-    <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
-    <span class="dropdown-title">New Work Package</span>
+    <modus-wc-icon [name]="isEditMode() ? 'pencil' : 'add'" decorative size="sm"></modus-wc-icon>
+    <span class="dropdown-title">{{ isEditMode() ? 'Edit Work Package' : 'New Work Package' }}</span>
     <modus-wc-button variant="borderless" color="secondary" size="xs" ariaLabel="Close" (buttonClick)="onCancel()">
       <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
     </modus-wc-button>
@@ -24,15 +24,36 @@
               <span>Loading projects...</span>
             </div>
           } @else {
-            <modus-wc-select
-              label="Project"
-              [options]="projectOptions()"
-              [value]="selectedProjectId()"
-              [required]="true"
-              size="md"
-              (inputChange)="onProjectChange($event)"
-            >
-            </modus-wc-select>
+            <div class="searchable-select">
+              <modus-wc-text-input
+                label="Project *"
+                placeholder="Search projects..."
+                [value]="showProjectDropdown() ? projectSearchTerm() : selectedProjectName()"
+                include-search
+                size="md"
+                (inputChange)="onProjectSearchInput($event)"
+                (inputFocus)="onProjectSearchFocus()"
+                (blur)="onProjectSearchBlur()"
+              >
+              </modus-wc-text-input>
+              @if (showProjectDropdown()) {
+                <div class="searchable-select-dropdown">
+                  @if (filteredProjects().length > 0) {
+                    @for (project of filteredProjects(); track project.id) {
+                      <div
+                        class="searchable-select-item"
+                        [class.selected]="project.id === selectedProjectId()"
+                        (mousedown)="selectProject(project.id)"
+                      >
+                        {{ project.name }}
+                      </div>
+                    }
+                  } @else {
+                    <div class="searchable-select-empty">No projects match "{{ projectSearchTerm() }}"</div>
+                  }
+                </div>
+              }
+            </div>
           }
         </div>
       }
@@ -42,6 +63,7 @@
         collapse-id="create-wp-details"
         [bordered]="true"
         [expanded]="detailsExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('details', $event)"
       >
         <div slot="header" class="section-header">
@@ -58,6 +80,7 @@
                     [value]="prefix()"
                     placeholder="e.g. WP"
                     size="md"
+                    [disabled]="isEditMode()"
                     (inputChange)="onPrefixInputChange($event)"
                   >
                   </modus-wc-text-input>
@@ -68,6 +91,7 @@
                     [value]="numberSuffix()"
                     placeholder="001"
                     size="md"
+                    [disabled]="isEditMode()"
                     (inputChange)="onNumberChange($event)"
                   >
                   </modus-wc-text-input>
@@ -87,7 +111,7 @@
                 type="date"
                 [value]="dueDate()"
                 size="md"
-                (inputChange)="onDateInputChange($event, 'due')"
+                (inputChange)="onDateInputChange($event)"
               >
               </modus-wc-text-input>
             </div>
@@ -111,6 +135,16 @@
               >
               </modus-wc-select>
             </div>
+            @if (readyValidationErrors().length > 0) {
+              <div class="validation-messages">
+                @for (error of readyValidationErrors(); track error) {
+                  <div class="validation-error">
+                    <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+                    {{ error }}
+                  </div>
+                }
+              </div>
+            }
             <div class="form-field">
               <modus-wc-textarea
                 label="Description (optional)"
@@ -130,6 +164,7 @@
         collapse-id="create-wp-dates"
         [bordered]="true"
         [expanded]="datesExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('dates', $event)"
       >
         <div slot="header" class="section-header">
@@ -167,13 +202,14 @@
         collapse-id="create-wp-tags"
         [bordered]="true"
         [expanded]="tagsExpanded()"
+        customClass="fab-no-hscroll"
         (expandedChange)="onSectionToggle('tags', $event)"
       >
         <div slot="header" class="section-header">
           <modus-wc-icon name="tag" decorative size="sm" class="section-header-icon"></modus-wc-icon>
           <modus-wc-input-label label-text="Tags" size="md"></modus-wc-input-label>
           @if (tags().length > 0) {
-            <modus-wc-badge color="primary" size="sm">{{ tags().length }}</modus-wc-badge>
+            <modus-wc-badge [color]="tagLimitReached() ? 'warning' : 'primary'" size="sm">{{ tags().length }}/{{ MAX_TAGS }}</modus-wc-badge>
           }
         </div>
         <div slot="content">
@@ -181,10 +217,11 @@
             <div class="tag-input-wrapper">
               <modus-wc-text-input
                 label="Add Tag"
-                placeholder="Type a tag and press Enter"
+                [placeholder]="tagLimitReached() ? 'Maximum tags reached' : 'Type a tag and press Enter'"
                 [value]="tagInput()"
                 include-search
                 size="md"
+                [disabled]="tagLimitReached()"
                 (inputChange)="onTagInputChange($event)"
                 (inputFocus)="onTagInputFocus()"
                 (keydown.enter)="onTagInputEnter($event)"
@@ -245,13 +282,13 @@
       </modus-wc-collapse>
     </div>
 
-    <!-- Bottom Actions: Cancel | Create + Add 3D | Create -->
+    <!-- Bottom Actions: Cancel | Create + Add 3D | Create/Save -->
     <div class="dropdown-actions">
       <modus-wc-button variant="borderless" color="secondary" size="md" (buttonClick)="onCancel()"
         >Cancel</modus-wc-button
       >
       <div class="action-buttons">
-        @if (hasTcLink()) {
+        @if (!isEditMode() && hasTcLink()) {
           <modus-wc-button
             variant="outlined"
             color="primary"
@@ -264,7 +301,7 @@
           </modus-wc-button>
         }
         <modus-wc-button variant="filled" color="primary" size="md" [disabled]="!isValid()" (buttonClick)="onCreate()">
-          Create
+          {{ isEditMode() ? 'Save' : 'Create' }}
         </modus-wc-button>
       </div>
     </div>

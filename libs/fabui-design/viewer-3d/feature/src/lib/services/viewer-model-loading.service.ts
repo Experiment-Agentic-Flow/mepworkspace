@@ -1,4 +1,4 @@
-import { Injectable, signal, inject, WritableSignal } from '@angular/core';
+import { Injectable, signal, inject, WritableSignal, isDevMode } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
 import { catchError, filter, take, timeout } from 'rxjs/operators';
 import {
@@ -16,6 +16,8 @@ import { VIEWER_TIMING } from '@hcworkspace/fabui-design/shared/util';
 export interface LoadedModelInfo {
   modelId: string;
   modelName: string;
+  /** Panel classification when known (used for BOM / analytics). */
+  classification?: 'corsa' | 'reference' | 'other';
 }
 
 interface ViewerModelDescriptor {
@@ -56,6 +58,14 @@ export class ViewerModelLoadingService {
   private modelLoadChain: Promise<void> = Promise.resolve();
   private indexedEntityIds = new Set<number>();
   private nonSelectableModelIds = new Set<string>();
+  /** Entity IDs tracked per model — populated during connectivity index scans. */
+  private perModelEntityIds = new Map<string, number[]>();
+
+  /**
+   * Models currently in-flight (loading). Guards against duplicate
+   * loadModel calls that would flood the main thread with redundant work.
+   */
+  private pendingModelLoads = new Set<string>();
 
   private onAssembliesReadyCallback: (() => void) | null = null;
   private onFinishFocusFlow: (() => void | Promise<void>) | null = null;
@@ -84,10 +94,45 @@ export class ViewerModelLoadingService {
     this.hasPendingFocusContextFn = fn;
   }
 
+  /**
+   * Attempt to claim the load slot for `modelId`.
+   * @returns `true` if the caller should proceed with loading,
+   *          `false` if the model is already loading or loaded (skip).
+   */
+  tryStartModelLoad(modelId: string): boolean {
+    if (this.pendingModelLoads.has(modelId)) {
+      if (isDevMode()) {
+        // eslint-disable-next-line no-console -- duplicate load diagnostics
+        console.warn(`[ViewerModelLoading] Skipping duplicate load for "${modelId}" (already in progress)`);
+      }
+      return false;
+    }
+    if (this.iframeLoadedModels.has(modelId) || this.loadedTCModels.has(modelId)) {
+      if (isDevMode()) {
+        // eslint-disable-next-line no-console -- duplicate load diagnostics
+        console.warn(`[ViewerModelLoading] Skipping duplicate load for "${modelId}" (already loaded)`);
+      }
+      return false;
+    }
+    this.pendingModelLoads.add(modelId);
+    return true;
+  }
+
+  /** Clear the in-flight flag after a model finishes loading or errors out. */
+  finishModelLoad(modelId: string): void {
+    this.pendingModelLoads.delete(modelId);
+  }
+
   getLoadedModels(): LoadedModelInfo[] {
     const models: LoadedModelInfo[] = [];
     for (const [modelId, info] of this.loadedTCModels) {
       models.push({ modelId, modelName: info.fileName });
+    }
+    // Iframe viewer loads never hit `loadedTCModels`; BOM still needs modelId for full-asset heuristics.
+    for (const modelId of this.iframeLoadedModels) {
+      if (!this.loadedTCModels.has(modelId)) {
+        models.push({ modelId, modelName: modelId });
+      }
     }
     return models;
   }
@@ -106,6 +151,22 @@ export class ViewerModelLoadingService {
 
   getNonSelectableModelIds(): Set<string> {
     return this.nonSelectableModelIds;
+  }
+
+  /** Entity IDs discovered during connectivity index scans, grouped by model. */
+  getEntityIdsForModel(modelId: string): number[] {
+    return this.perModelEntityIds.get(modelId) ?? [];
+  }
+
+  /** Mark a loaded model as non-selectable (reference overlay) and sync integration. */
+  addNonSelectableModel(modelId: string, viewerIntegration: ViewerIntegrationService): void {
+    this.nonSelectableModelIds.add(modelId);
+    viewerIntegration.setNonSelectableModels(new Set(this.nonSelectableModelIds));
+  }
+
+  removeNonSelectableModel(modelId: string, viewerIntegration: ViewerIntegrationService): void {
+    this.nonSelectableModelIds.delete(modelId);
+    viewerIntegration.setNonSelectableModels(new Set(this.nonSelectableModelIds));
   }
 
   /**
@@ -168,7 +229,9 @@ export class ViewerModelLoadingService {
 
         if (totalChildren === lastChildrenCount) {
           stableCount++;
-          if (stableCount >= stableThreshold) return;
+          if (stableCount >= stableThreshold) {
+            return;
+          }
         } else {
           stableCount = 0;
           lastChildrenCount = totalChildren;
@@ -200,9 +263,12 @@ export class ViewerModelLoadingService {
 
           if (newEntities.length > 0) {
             this.connectedElementSelection.buildSpoolIndexFromRawData(modelId, newEntities);
+            const newIds: number[] = [];
             for (const e of newEntities) {
               this.indexedEntityIds.add(e.entityId);
+              newIds.push(e.entityId);
             }
+            this.perModelEntityIds.set(modelId, newIds);
 
             if (this.connectedElementSelection.hasDetectedSpools()) {
               const assemblies = this.buildAssembliesFromSpoolCache(modelId);
@@ -251,8 +317,13 @@ export class ViewerModelLoadingService {
     const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
 
     for (const [spoolTag, entityIds] of detectedSpools) {
-      const itemIds = entityIds.map((eid) => `${viewerModelId}-${eid}`);
-      const domain = this.inferDomainFromEntities(entityIds);
+      const entitiesWithGeometry = entityIds.filter((eid) => this.connectedElementSelection.entityHasGeometry(eid));
+      if (entitiesWithGeometry.length === 0) {
+        continue;
+      }
+
+      const itemIds = entitiesWithGeometry.map((eid) => `${viewerModelId}-${eid}`);
+      const domain = this.inferDomainFromEntities(entitiesWithGeometry);
       const color = getNextAssemblyColor(usedColors);
       usedColors.push(color);
 
@@ -307,6 +378,15 @@ export class ViewerModelLoadingService {
       const actualModelId = model.modelId || modelId;
       await this.connectedElementSelection.buildIndex(model, actualModelId);
 
+      const validIds = this.connectedElementSelection.getValidEntityIds();
+      if (validIds.size > 0 && !this.perModelEntityIds.has(modelId)) {
+        const ids = Array.from(validIds);
+        for (const eid of ids) {
+          this.indexedEntityIds.add(eid);
+        }
+        this.perModelEntityIds.set(modelId, ids);
+      }
+
       if (this.connectedElementSelection.hasDetectedSpools()) {
         const assemblies = this.buildAssembliesFromSpoolCache(modelId);
         this.assemblyFacade.setAssemblyData(modelId, assemblies);
@@ -353,6 +433,27 @@ export class ViewerModelLoadingService {
 
   clearIndexedEntityIds(): void {
     this.indexedEntityIds.clear();
+    this.perModelEntityIds.clear();
+  }
+
+  /**
+   * Reset all tracked state so a fresh Viewer3dComponent instance
+   * (e.g. on the Focus page) can re-load the same models.
+   */
+  resetForNewSession(): void {
+    this.loadedTCModels.clear();
+    this.iframeLoadedModels.clear();
+    this.pendingModelLoads.clear();
+    this.indexedEntityIds.clear();
+    this.perModelEntityIds.clear();
+    this.nonSelectableModelIds.clear();
+    this.hasLoadedModel.set(false);
+    this.isModelLoading.set(false);
+    this.loadingModelName.set('');
+    this.downloadProgress.set(0);
+    this.modelLoadChain = Promise.resolve();
+    this._viewerInstance = null;
+    this._fabViewerIframe = null;
   }
 
   addToLoadedTCModels(modelId: string, info: { url: string; fileId: string; fileName: string }): void {

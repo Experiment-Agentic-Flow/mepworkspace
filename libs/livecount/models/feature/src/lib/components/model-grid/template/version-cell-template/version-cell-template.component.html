@@ -1,29 +1,48 @@
 <div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
   <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
     <span class="version-number-label">{{ cell.text }}</span>
-    <button
-      #addNewVersionBtn
-      mepRowHoverInit
-      ancestorSelector=".dx-data-row"
-      (rowHoverChange)="onRowHover($event, addNewVersionBtn)"
-      (click)="onAddVersionClick(cell.data)"
-      class="version-add-icon-button"
-      [class.row-hovered]="isThisRowHovered(addNewVersionBtn)"
-      type="button"
-    >
-      <img class="version-add-icon-image" src="assets/images/add-new-version.svg" />
-    </button>
-    <dx-tooltip
-      [target]="addNewVersionBtn"
-      position="top"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-      [hideOnOutsideClick]="false"
-      [wrapperAttr]="{ class: 'add-new-version-tooltip' }"
-    >
-      <div *dxTemplate="let _ of 'content'">
-        {{ t('addNewVersionTooltip') }}
-      </div>
-    </dx-tooltip>
+    @if (cell.data.newestAvailableVersion != null) {
+      <button
+        #newVersionIcon
+        class="new-version-available-button"
+        type="button"
+        [attr.aria-label]="t('newVersionAvailableTooltip')"
+      >
+        <img class="new-version-available-icon" src="assets/images/new-version-available.svg" />
+      </button>
+      <dx-tooltip
+        [target]="newVersionIcon"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+        [wrapperAttr]="{ class: 'new-version-available-tooltip' }"
+      >
+        <div *dxTemplate="let _ of 'content'">{{ t('newVersionAvailableTooltip') }}</div>
+      </dx-tooltip>
+    } @else {
+      <button
+        #addNewVersionBtn
+        mepRowHoverInit
+        ancestorSelector=".dx-data-row"
+        (rowHoverChange)="onRowHover($event, addNewVersionBtn)"
+        (click)="onAddVersionClick(cell.data)"
+        class="version-add-icon-button"
+        [class.row-hovered]="isThisRowHovered(addNewVersionBtn)"
+        type="button"
+      >
+        <img class="version-add-icon-image" src="assets/images/add-new-version.svg" />
+      </button>
+      <dx-tooltip
+        [target]="addNewVersionBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+        [wrapperAttr]="{ class: 'add-new-version-tooltip' }"
+      >
+        <div *dxTemplate="let _ of 'content'">{{ t('addNewVersionTooltip') }}</div>
+      </dx-tooltip>
+    }
   </div>
 </div>

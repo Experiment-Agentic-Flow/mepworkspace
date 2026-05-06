@@ -1,5 +1,7 @@
 export enum AssemblyCategory {
   Assembly = 'Assembly',
   Designation = 'Designation',
-  Specialized = 'Specialized'
+  SpecializedBase = 'SpecializedBase',
+  SpecializedAccessories = 'SpecializedAccessories',
+  SpecializedWiring = 'SpecializedWiring'
 }

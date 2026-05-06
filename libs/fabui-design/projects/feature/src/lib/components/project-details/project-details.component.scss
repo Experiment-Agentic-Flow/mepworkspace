@@ -103,6 +103,12 @@
       visibility 0s linear 0s;
     pointer-events: auto;
   }
+
+  p {
+    margin-top: 1rem;
+    color: var(--fab-color-text-secondary);
+    font-size: 1rem;
+  }
 }
 
 .page-error {
@@ -118,25 +124,10 @@
   background-color: var(--fab-color-surface-page);
   z-index: var(--fab-z-navbar);
 
-  .spinner {
-    width: 3rem; // 48px
-    height: 3rem;
-    border: 0.25rem solid var(--fab-color-border-default);
-    border-top-color: var(--modus-wc-color-primary, #0063a3);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-
   p {
     margin-top: 1rem;
     color: var(--fab-color-text-secondary);
     font-size: 1rem;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -2754,11 +2745,11 @@ fabui-project-details-toolbar-panel {
       .dx-datagrid-rowsview {
         .dx-row {
           &:hover {
-            background-color: var(--modus-wc-color-gray-light, #f1f1f6) !important;
+            background-color: var(--fab-color-selection-subtle) !important;
           }
 
           &.dx-row-alt {
-            background-color: var(--modus-wc-color-white, #fff);
+            background-color: var(--fab-color-row-alt) !important;
           }
         }
       }

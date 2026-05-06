@@ -1,6 +1,6 @@
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateLoadData } from './estimate-load-data.test-utils';
-import { EstimateComponent } from '../../../..';
+import { EstimateComponent, EstimateItem } from '../../../..';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 /**
@@ -32,7 +32,7 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
       }
       allWbsTypeDtos.push(cloneWbsTypeDto);
     }
-  }  
+  }
 
   const allWbsItemDtos = data.wbsHierarchies.flatMap(h =>
     h.wbsTypes.flatMap(t => t.wbsItems?.map(i => i.wbsItemDto) ?? [])
@@ -80,11 +80,19 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
   const wbsTypeDtos = allWbsTypeDtos.filter(t => neededWbsTypeIds.has(t.id));
 
   // ── costTypes: only those referenced by estimate item cost rows ──
-  const neededCostTypeIds = new Set<string>();
-  estimateItems.forEach(ei =>
-    Object.values(ei.costs ?? {}).forEach(c => { if (c.costTypeId) neededCostTypeIds.add(c.costTypeId); })
-  );
-  const costTypes = data.costTypes.filter(ct => neededCostTypeIds.has(ct.id));
+  const neededCostTypes = new Set<string>();
+  estimateItems.forEach(ei => {
+    Object.keys(ei.costs ?? {}).forEach(key => {
+      const c = ei.costs[key];
+      const hasData = c.conversion || c.rate || c.unitCost || c.quantity;
+
+      if (hasData) {
+        neededCostTypes.add(key);
+      }
+    });
+  });
+
+  const costTypes = data.costTypes.filter(ct => neededCostTypes.has(ct.code));
 
   // ── keyQuantityTypes: only those referenced by estimate items ──
   const neededKqtIds = new Set<string>(
@@ -95,7 +103,11 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
   // ── labEqAllData: only databases actually used by estimate item costs, plus their dependants ──
   const neededLabEqDbIds = new Set<string>();
   estimateItems.forEach(ei =>
-    Object.values(ei.costs ?? {}).forEach(c => { if (c.rateTableDatabaseId) neededLabEqDbIds.add(c.rateTableDatabaseId); })
+    Object.values(ei.costs ?? {}).forEach(c => {
+      if (c.rateTableDatabaseId) {
+        neededLabEqDbIds.add(c.rateTableDatabaseId);
+      }
+    })
   );
   const labEqDatabases = (data.labEqAllData?.databases ?? []).filter(db => neededLabEqDbIds.has(db.id));
   const labEqTrades = (data.labEqAllData?.trades ?? []).filter(t => neededLabEqDbIds.has(t.databaseId));
@@ -118,7 +130,7 @@ export function exportEstimateLoadData(data: EstimateLoadData) : string {
     labEqAllData: labEqAllData,
   };
 
-  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created', 
+  const keysToRemove = new Set(['lastModified', 'lastModifiedBy', 'lastModifiedById', 'created',
     'createdBy', 'createdById', 'customerId', 'applicationId', 'wbsItemsByCode']);
   const json = JSON.stringify(exportData, (key, value) => {
     if (keysToRemove.has(key)) {
@@ -159,27 +171,33 @@ export function importEstimateLoadData(jsonText: string): EstimateLoadData {
 }
 
 export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
-{ keysToRemove : Set<string>,
+{ metadataKeys : Set<string>,
+  circularKeys : Set<string>,
+  nonCalculationKeys: Set<string>,
+  transientKeys: Set<string>,
   output : unknown
 } {
-  const metadataKeysToRemove = new Set([
+  const metadataKeys = new Set([
     'lastModified', 'lastModifiedBy', 'lastModifiedById',
     'created', 'createdBy', 'createdById', 'lastModifiedOn', 'createdOn'
   ]);
 
   // Properties that carry circular back-references into the Estimate object graph.
-  const circularKeysToRemove = new Set([
+  const circularKeys = new Set([
     'estimate', 'estimateItems',
   ]);
 
-  const otherKeysToRemove = new Set([
-    'wbsItemsByCode', // We don't need these for the calculations validation, can be readded for other use cases if needed
+  const nonCalculationKeys = new Set([
+    EstimateItem.nameof('wbsItemsByCode'), // We don't need these for the calculations validation, can be readded for other use cases if needed
   ]);
 
-  const keysToRemove = new Set([...metadataKeysToRemove, ...circularKeysToRemove, ...otherKeysToRemove]);
+  // Properties that are transient
+  const transientKeys = new Set([
+    EstimateItem.nameof('grossTotal'), EstimateItem.nameof('grossUnitCost')
+  ]);
 
   const totals = estimateComponent.statusbarEntries.map(entry => {
-    return { 
+    return {
       field: entry.fieldName,
       text: estimateComponent.statusbarEntryTextGetter(entry) // this getter may have side effects of calculating totals for the entry, which we want to include in the export
     };
@@ -190,16 +208,16 @@ export function getEstimateFieldsToExport(estimateComponent: EstimateComponent):
     totals: totals,
     footer: estimateComponent.viewState.getFooterRow().dataItem,
   };
-  return { keysToRemove, output };
+  return { metadataKeys, circularKeys, nonCalculationKeys, transientKeys, output };
 }
 
 export function exportEstimateOutput(
   estimateComponent: EstimateComponent
 ): string {
-  const { keysToRemove, output } = getEstimateFieldsToExport(estimateComponent);
+  const { metadataKeys, circularKeys, nonCalculationKeys, transientKeys, output } = getEstimateFieldsToExport(estimateComponent);
 
   const json = JSON.stringify(output, (key, value) => {
-    if (keysToRemove.has(key)) {
+    if (metadataKeys.has(key) || circularKeys.has(key) || nonCalculationKeys.has(key) || transientKeys.has(key)) {
       return undefined;
     }
     if (value === null) {

@@ -43,76 +43,80 @@ export class CommandNameMap {
 
   // we pass in the "this" from the executer so we can correctly invoke
   constructor(name: string, commandsThis: Object, executeName: string, queryName: string) {
-      if (commandsThis === undefined || !executeName || commandsThis[executeName] === undefined || typeof commandsThis[executeName] !== "function")
-          throw new Error("CommandNameMap: commandThis[executeName] is invalid");
+    if (commandsThis === undefined || !executeName || commandsThis[executeName] === undefined || typeof commandsThis[executeName] !== "function") {
+      throw new Error("CommandNameMap: commandThis[executeName] is invalid");
+    }
 
-      if (commandsThis === undefined || !queryName || commandsThis[queryName] === undefined || typeof commandsThis[queryName] !== "function")
-          throw new Error("CommandNameMap: commandThis[queryName] is invalid");
+    if (commandsThis === undefined || !queryName || commandsThis[queryName] === undefined || typeof commandsThis[queryName] !== "function") {
+      throw new Error("CommandNameMap: commandThis[queryName] is invalid");
+    }
 
-      this.name = name;
-      this.execute = (arg?: unknown): boolean => commandsThis[executeName](arg);
-      this.query = (commandState?: CommandState, arg?: unknown): boolean => commandsThis[queryName](commandState, arg);
+    this.name = name;
+    this.execute = (arg?: unknown): boolean => commandsThis[executeName](arg);
+    this.query = (commandState?: CommandState, arg?: unknown): boolean => commandsThis[queryName](commandState, arg);
   }
 }
 
 export class CommandExecuter {
-    commandRouter: CommandRouter | null;
-    commandPrefix: string;
-    commandNameMap: CommandNameMap[];
+  commandRouter: CommandRouter | null;
+  commandPrefix: string;
+  commandNameMap: CommandNameMap[];
 
-    constructor(commandPrefix: string, commandNames: Object, commandNameMap?: CommandNameMap[])
-    {
-        this.commandPrefix = commandPrefix;
-        if (commandNameMap)
-            this.commandNameMap = commandNameMap;
-        else if (commandNames)
-            this.commandNameMap = this.buildMap(commandNames, this);
-        else
-            this.commandNameMap = new Array<CommandNameMap>(); // no commands yet :(
+  constructor(commandPrefix: string, commandNames: Object, commandNameMap?: CommandNameMap[]) {
+    this.commandPrefix = commandPrefix;
+    if (commandNameMap) {
+      this.commandNameMap = commandNameMap;
+    } else if (commandNames) {
+      this.commandNameMap = this.buildMap(commandNames, this);
+    } else {
+      this.commandNameMap = new Array<CommandNameMap>();
+    } // no commands yet :(
+  }
+
+  public commandStateChanged() {
+    if (this.commandRouter) {
+      this.commandRouter.notifyListeners(this.commandPrefix);
+    }
+  }
+
+  // This looks for function pairs of the form executeXXX and queryXXX  such that XXX is a member of input param 'commandNames'.
+  // If both those function are found and match a valid name, a CommandNameMap is created to package up that functionality
+  private buildMap(commandNames: Object, commandThis: Object): CommandNameMap[] {
+    let errors = "";
+    const commandMap = new Array<CommandNameMap>();
+    const executeText = "execute";
+    const queryText = "query";
+    const commandNamesStringArray = Object.entries(Object.getOwnPropertyDescriptors(commandNames))
+      .filter(([key, descriptor]) => typeof descriptor.get === 'function')
+      .map(([key]) => key);
+
+    commandNamesStringArray.forEach(commandName => {
+      if (commandName.startsWith(this.commandPrefix + ".")) {
+        const error = "CommandExecuter.buildMap() found a malformed commandNames entry:  " + commandName;
+        errors += error + "\r\n";
+      } else {
+        const execute = commandThis[executeText + commandName];
+
+        if (typeof execute !== "function") {
+          const error = "CommandExecuter.buildMap() did not find execute function for " + commandName + " in " + commandThis.constructor.name;
+          errors += error + "\r\n";
+        } else {
+          const query = commandThis[queryText + commandName];
+          if (typeof query === "function") {
+            const map = new CommandNameMap(commandName, commandThis, executeText + commandName, queryText + commandName);
+            commandMap.push(map);
+          } else {
+            const error = "CommandExecuter.buildMap() found execute function but no matching query function for " + commandName + " in " + commandThis.constructor.name;
+            errors += error + "\r\n";
+          }
+        }
+      }
+    });
+
+    if (errors) {
+      TwineException.logException(errors);
     }
 
-    public commandStateChanged() {
-        if (this.commandRouter)
-            this.commandRouter.notifyListeners(this.commandPrefix);
-    }
-
-    // This looks for function pairs of the form executeXXX and queryXXX  such that XXX is a member of input param 'commandNames'.
-    // If both those function are found and match a valid name, a CommandNameMap is created to package up that functionality
-    private buildMap(commandNames: Object, commandThis: Object): CommandNameMap[] {
-        let errors = "";
-        const commandMap = new Array<CommandNameMap>();
-        const executeText = "execute";
-        const queryText = "query";
-        const commandNamesStringArray = Object.entries(Object.getOwnPropertyDescriptors(commandNames))
-        .filter(([key, descriptor]) => typeof descriptor.get === 'function')
-        .map(([key]) => key);    
-        
-        commandNamesStringArray.forEach(commandName => {      
-            if (commandName.startsWith(this.commandPrefix + ".")) {
-                const error = "CommandExecuter.buildMap() found a malformed commandNames entry:  " + commandName;
-                errors += error + "\r\n";
-            } else {
-                const execute = commandThis[executeText + commandName];
-
-                if (typeof execute !== "function") {
-                    const error = "CommandExecuter.buildMap() did not find execute function for " + commandName + " in " + commandThis.constructor.name;
-                    errors += error + "\r\n";
-                } else {
-                    const query = commandThis[queryText + commandName];
-                    if (typeof query === "function") {
-                            const map = new CommandNameMap(commandName, commandThis, executeText + commandName, queryText + commandName);
-                            commandMap.push(map);
-                    } else {
-                        const error = "CommandExecuter.buildMap() found execute function but no matching query function for " + commandName + " in " + commandThis.constructor.name;
-                        errors += error + "\r\n";
-                    }
-                }
-            }
-        });
-
-        if (errors)
-            TwineException.logException(errors);
-
-        return commandMap;
-    }
+    return commandMap;
+  }
 }

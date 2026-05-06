@@ -1,0 +1,43 @@
+---
+description: "Corsa domain terminology reference. Use when writing Gherkin scenarios, user stories, component names, or any user-facing text to ensure consistent domain language."
+globs: ["**/docs/**", "**/workflow-extractions/**"]
+alwaysApply: false
+---
+
+# Domain Glossary
+
+When writing Gherkin scenarios, user stories, component documentation, or any domain-related text, use the approved terminology from the glossary at `apps/fabui-design/docs/reference/DOMAIN_GLOSSARY.md`.
+
+## Key Rules
+
+1. **Use glossary terms exactly** -- do not substitute synonyms (e.g., "Work Package" not "task", "batch", or "bundle")
+2. **Use glossary persona names** -- do not invent ad-hoc names (e.g., "Project Manager" not "admin" or "user")
+3. **Capitalize domain entities** as proper nouns in scenarios (e.g., "the Work Package is released")
+4. **Flag unknown terms** -- if a term is needed that is not in the glossary, note it so the glossary can be updated
+
+## Quick Reference: Personas
+
+| Persona | Abbreviated |
+|---|---|
+| Project Manager | PM |
+| Material Manager | MM |
+| Workshop Superintendent | WS |
+| VDC Coordinator | VDC |
+| Site Superintendent | SS |
+| Shop Worker | SW |
+| Quality Control Inspector | QC |
+| Production Manager | ProdM |
+
+## Quick Reference: Core Entities
+
+| Entity | NOT this |
+|---|---|
+| Project | Job, Contract |
+| BOM (Bill of Materials) | Parts list, Material list |
+| Assembly | Part, Component, Bundle |
+| Work Package | Task, Batch, Job |
+| Model | Drawing, Design |
+| Element | Part, Piece |
+| Checkpoint | Step, Task, Stage |
+
+For the full glossary including statuses, materials, domain types, abbreviations, and ecosystem terms, see `apps/fabui-design/docs/reference/DOMAIN_GLOSSARY.md`.

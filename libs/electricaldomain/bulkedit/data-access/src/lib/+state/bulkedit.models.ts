@@ -1,3 +1,4 @@
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -10,8 +11,8 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ViewCable, CableOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
-import { MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
   id: string | number; // Primary ID
@@ -34,7 +35,7 @@ export type BulkEditFilterOperation =
   | 'noneof';
 
 export interface BulkEditColumnOptions {
-  dataField: string;
+  dataField?: string; // Optional because group headers don't have dataFields
   caption?: string;
   dataType?: 'string' | 'number' | 'boolean' | 'date' | 'datetime';
   width?: number | string;
@@ -59,10 +60,15 @@ export interface BulkEditColumnOptions {
     search?: { enabled?: boolean };
   };
   validationRules?: any[];
+  columns?: BulkEditColumnOptions[]; // Added to allow nesting/grouping
+  cssClass?: string;
+  headerCellTemplate?: any;
   calculateCellValue?: (rowData: any) => any;
   calculateDisplayValue?: (rowData: any) => string;
   calculateFilterExpression?: (filterValue: any, selectedFilterOperation: string | null, target: string) => any;
   setCellValue?: (newData: any, value: any, currentRowData: any) => void;
+  alignment?: 'left' | 'center' | 'right'; // Optional: align column content width numbers to be centralized
+  editorOptions?: Record<string, any>;
 }
 
 export interface BulkEditGridOptions {
@@ -141,6 +147,7 @@ export interface BulkEditGridOptions {
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
+  onCellClick?: (event: any) => void;
   onRowUpdating?: (event: RowUpdatingEvent) => void;
   onRowUpdated?: (event: RowUpdatedEvent) => void;
   onSelectionChanged?: (event: SelectionChangedEvent) => void;
@@ -166,17 +173,21 @@ export interface DisplayableViewCable extends ViewCable {
   cableTypeDisplayName?: DisplayableCableType | null;
   sizeDisplayName?: string | null;
   installationMethodDisplayName?: string | null;
-  configurationDisplayName?: string | null;
   cableMaterialDisplayName?: string | null;
-  conduitTrunkingMaterialDisplayName?: string | null;
   cableLengthDisplayName?: DisplayableCableLength | null;
   euroClassificationDisplayName?: DisplayableCableEuroClassification | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
-  groupedCablesSettingsDisplayName?: DisplayableGroupedCablesSettings | null;
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
   isCableThermalInsulationAvailable?: boolean | null;
+  cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
+  displayableComplianceRules?: DisplayableComplianceRules | null;
+  displayableInGroundProperties?: DisplayableInGroundProperties | null;
+  displayableConfiguration?: DisplayableConfiguration | null;
+  displayableConduitTrunkingMaterial?: DisplayableConduitTrunkingMaterial | null;
+  displayableParallelCablesSettings?: DisplayableParallelCablesSettings | null;
+  displayableGroupedCablesSettings?: DisplayableGroupedCablesSettings | null;
 }
 
 export interface DisplayableCableType {
@@ -207,12 +218,43 @@ export interface DisplayableCableNeutral {
   available?: boolean | null;
 }
 
-export interface DisplayableGroupedCablesSettings {
-  groupingArrangementDisplayName?: string | null;
-}
-
 export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
+}
+
+export interface DisplayableCableThermalSettings {
+  available?: boolean | null;
+  isInGround?: boolean | null;
+}
+
+export interface DisplayableComplianceRules {
+  availableInCeilingsOrFloors?: boolean | null;
+  availableInWallsOrPartitions?: boolean | null;
+}
+
+export interface DisplayableInGroundProperties {
+  depthOfLayAvailable?: boolean | null;
+  soilThermalResistivitySelOptionsAvailable?: boolean | null;
+}
+
+export interface DisplayableConfiguration {
+  available?: boolean | null;
+  configurationDisplayName?: string | null;
+}
+
+export interface DisplayableConduitTrunkingMaterial {
+  available?: boolean | null;
+  conduitTrunkingMaterialDisplayName?: string | null;
+}
+
+export interface DisplayableParallelCablesSettings {
+  isSpacedMoreThanTwoAvailable?: boolean | null;
+}
+
+export interface DisplayableGroupedCablesSettings {
+  groupingArrangementAvailable?: boolean | null;
+  groupingArrangementDisplayName?: string | null; 
+  noOfSupportsAvailable?: boolean | null; 
 }
 
 /**
@@ -251,6 +293,23 @@ export interface ViewCablePatch {
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
   earthFaultDisconnectionTime?: { maxDisconnectionTimeMode?: MaxDisconnectionTimeMode | null; disconnectionTime?: number | null } | null;
+  complianceRules?: {
+    concealedInCeilingsOrFloorsComplianceRule?: {
+      compliesTo5226201Or5226204?: boolean | null;
+    } | null;
+    concealedInWallsOrPartitionsComplianceRule?: {
+      compliesTo5226202Or5226203?: boolean | null;
+      compliesTo5226204?: boolean | null;
+    } | null;
+  } | null;
+  euroClassification?: CableEuroClassification | null;
+  inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
+  parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
+  groupedCablesSettings?: { 
+    noInGroup?: number | null;
+    groupingArrangement?: GroupingArrangement | null;
+    noOfSupports?: number | null
+  } | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -301,3 +360,30 @@ export interface BulkEditFilter {
   include? : any;
   exclude? : any;
 }
+
+//#region Bulk protective devices types
+
+export interface DisplayableDeviceCombination extends DeviceCombination {
+  ownerId? : string;
+  displayableOwnerName? : string;
+  locationId? : string;
+  protectedComponentId? : string;
+  protectedComponentName? : string;
+  hasRcd? : boolean;
+  hasAfdd? : boolean;
+}
+
+export interface BulkEditProtectiveDeviceRowOptions {
+  ownerId: string;
+  stateHash: string | null;
+  options: DeviceCombinationOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+export interface DeviceOwnershipFilter {
+  ownerId: string;
+  locationId?: string;
+}
+
+//#endregion

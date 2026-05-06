@@ -2,7 +2,7 @@ export enum ProcessingStep {
   Mapping = 'mapping',
   BusinessRules = 'business-rules',
   RawDataTransformation = 'raw-data',
-  MatchingComparison = 'matching',
+  MatchingComparison = 'matching-comparison',
 }
 
 export const PROCESSING_STEP_LABELS: Record<ProcessingStep, string> = {

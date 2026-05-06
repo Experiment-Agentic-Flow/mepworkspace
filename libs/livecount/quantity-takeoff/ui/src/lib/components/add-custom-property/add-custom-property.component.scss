@@ -1,0 +1,180 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.add-custom-property-inline {
+  background: $col_neutral_white;
+  border-left: 4px solid $col_light_blue_structural_2;
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 5px;
+  overflow: visible;
+}
+
+.inline-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.form-fields {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+}
+
+.name-field {
+  flex: 1;
+  padding-left: 67px;
+}
+
+.type-field {
+  min-width: 140px;
+  flex: 0 1 180px;
+}
+
+.field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.inline-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.property-name-input {
+  border: 1px solid $col_neutral_gray_6 !important;
+
+  &:focus,
+  &:focus:hover {
+    border: 2px solid $col_blue_light !important;
+    box-shadow: none;
+  }
+}
+
+.inline-action-btn {
+  color: $col_trimble_brand_blue;
+  font-size: 12px;
+  font-weight: 600;
+
+  &:focus,
+  &:active {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+.cancel-btn {
+  background: transparent;
+  border: none;
+}
+
+.confirm-btn {
+  box-sizing: border-box;
+  border: 1px solid $col_trimble_brand_blue;
+  border-radius: 4px;
+
+  &:hover:not(:disabled) {
+    color: $col_trimble_brand_blue !important;
+    background: transparent !important;
+    border-color: $col_trimble_brand_blue !important;
+  }
+
+  &:disabled,
+  &:disabled:hover {
+    color: $col_neutral_gray_3 !important;
+    border-color: $col_neutral_gray_3 !important;
+    background: transparent !important;
+  }
+}
+
+// DX-rendered internals inside the component — :host scopes to this component only
+:host ::ng-deep .type-field .dx-selectbox {
+  height: 32px;
+
+  // Default resting border
+  &.dx-editor-outlined {
+    border: 1px solid $col_neutral_gray_6 !important;
+    box-shadow: none !important;
+  }
+
+  // Override global bottom-only blue focus rule with full border
+  &.dx-state-focused.dx-editor-outlined,
+  &.dx-state-active.dx-editor-outlined {
+    border: 2px solid $col_blue_light !important;
+    box-shadow: none !important;
+  }
+
+  .dx-texteditor-container {
+    border: none;
+    box-shadow: none;
+
+    &::after,
+    &::before {
+      display: none;
+    }
+  }
+}
+
+// Body-level DX portal — scoped via wrapperAttr class, ::ng-deep makes selector global
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+::ng-deep .type-select-dropdown {
+  .dx-overlay-content {
+    box-shadow: $box-shadow;
+    padding: 0 !important;
+  }
+
+  .dx-scrollable-scroll {
+    display: none !important;
+  }
+
+  .dx-list-item {
+    .dx-item-content,
+    .dx-list-item-content {
+      padding: 6px 10px !important;
+      display: flex !important;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    &.dx-list-item-selected {
+      background-color: $col_blue_pale !important;
+
+      .type-dropdown-item span {
+        font-weight: 700;
+        color: $col_light_blue_structural_2;
+      }
+    }
+
+    &:hover,
+    &.dx-state-hover {
+      background-color: $col_neutral_gray_light;
+    }
+
+    &.dx-list-item-selected:hover,
+    &.dx-list-item-selected.dx-state-hover {
+      background-color: $col_blue_pale !important;
+    }
+  }
+
+  // display:contents makes the wrapper transparent so span+icon become
+  // direct flex children of .dx-item-content (DX's full-width flex row)
+  .type-dropdown-item {
+    span {
+      flex: 1 1 auto !important;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .summation-icon {
+      flex: 0 0 14px;
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+    }
+  }
+}

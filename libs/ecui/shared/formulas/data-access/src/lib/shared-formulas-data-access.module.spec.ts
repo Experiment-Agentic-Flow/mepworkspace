@@ -8,7 +8,9 @@ describe('SharedFormulasDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedFormulasDataAccessModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedFormulasDataAccessModule).toBeDefined();
+    });
   });
 });

@@ -6,6 +6,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   ExportDrawingOptions,
+  OcrSearchHighlight,
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -20,7 +21,9 @@ import {
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
+import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
+import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -122,12 +125,18 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly isSearchTextVisible = this.sharedGraphicalTakeoffFacade.isSearchTextVisible;
 
+  readonly ocrSearchHighlights = this.sharedGraphicalTakeoffFacade.ocrSearchHighlights;
+
+  readonly activeOcrHighlightIndex = this.sharedGraphicalTakeoffFacade.activeOcrHighlightIndex;
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
-    private selectionRectangleService: SelectionRectangleService
+    private selectionRectangleService: SelectionRectangleService,
+    private ocrSearchHighlightService: OcrSearchHighlightService,
+    private drawingCompareManager: DrawingCompareManager
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -254,4 +263,17 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   toggleSearchText(): void {
     this.sharedGraphicalTakeoffFacade.toggleSearchText();
   }
+
+  highlightOcrSearchResults(highlights: OcrSearchHighlight[], activeIndex: number): void {
+    this.sharedGraphicalTakeoffFacade.highlightOcrSearchResults(highlights, activeIndex);
+  }
+
+  clearOcrSearchHighlights(): void {
+    this.sharedGraphicalTakeoffFacade.clearOcrSearchHighlights();
+  }
+
+  removeOverlayImage(): void {
+    this.drawingCompareManager.removeOverlayImage();
+  }
+
 }

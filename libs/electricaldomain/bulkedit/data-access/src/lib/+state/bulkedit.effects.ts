@@ -1,12 +1,13 @@
-import { Injectable, inject } from '@angular/core';
+import { DestroyRef, Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { of, merge } from 'rxjs';
 import { switchMap, mergeMap, exhaustMap, map, catchError, withLatestFrom } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';
+import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
 
 @Injectable()
 export class BulkEditEffects {
@@ -126,4 +127,81 @@ export class BulkEditEffects {
       )
     )
   );
+
+  //#region Bulk protective devices effects
+
+  getBulkProtectiveDevices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkProtectiveDevices),
+      switchMap((action) =>
+        this.bulkEditService.getBulkProtectiveDevices(action.projectId, action.filter).pipe(
+          map((devices) => BulkEditActions.getBulkProtectiveDevicesSuccess({ devices })),
+          catchError((error) => of(BulkEditActions.getBulkProtectiveDevicesFailure({ error })))
+        )
+      )
+    )
+  );
+
+  // bulkedit.effects.ts
+  bulkChangeDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.bulkChangeDevice),
+      mergeMap((action) => {
+        // For each target row, build the updated combination and call the backend
+        const requests = action.targetRows.map(target => {
+          const row = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDeviceByKey(
+            target.ownerId, target.locationId
+          ))();
+
+          // Build updated device with new PD key
+          const deviceField = action.deviceType === CircuitProtectionDeviceType.Ocpd ? 'ocpd'
+            : action.deviceType === CircuitProtectionDeviceType.AddOnRcd ? 'rcd' : 'afdd';
+
+          const updatedDevice = {
+            ...(row?.[deviceField] ?? {} as ProtectiveDevice), // keep existing properties (e.g. options) if present
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: action.deviceDataId.manufacturer ?? '',
+                family: action.deviceDataId.family ?? '',
+                type: action.deviceDataId.type ?? '',
+                protection: action.deviceDataId.protection ?? '',
+              },
+              circuitProtectionDeviceType: action.deviceType,
+            },
+            isAutoRating: action.isAutoRating,
+            rating: action.rating,
+            manufacturer: null,
+            family: null,
+            type: null,
+            protection: null,
+          };
+
+          const currentState: DeviceCombination = {
+            ocpd: deviceField === 'ocpd' ? updatedDevice : row?.ocpd ?? null,
+            rcd: deviceField === 'rcd' ? updatedDevice : row?.rcd ?? null,
+            afdd: deviceField === 'afdd' ? updatedDevice : row?.afdd ?? null,
+          };
+
+          return this.bulkEditService.getCombinationOptionsWithCurrentState(
+            action.projectId, target.ownerId, target.locationId, currentState
+          ).pipe(
+            map(response => BulkEditActions.bulkChangeDeviceRowSuccess({
+              ownerId: target.ownerId,
+              locationId: target.locationId,
+              deviceCombinationEntity: response,
+            })),
+            catchError(error => of(BulkEditActions.bulkChangeDeviceRowFailure({
+              ownerId: target.ownerId,
+              locationId: target.locationId,
+              error,
+            })))
+          );
+        });
+
+        return merge(...requests);
+      })
+    )
+  );
+
+  //#endregion
 }
