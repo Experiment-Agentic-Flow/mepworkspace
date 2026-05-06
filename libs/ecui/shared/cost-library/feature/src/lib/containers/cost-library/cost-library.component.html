@@ -65,11 +65,11 @@
                     </icon-button>
                   </div>
                 }
-                <icon-button id="find" data-product-id="findIconDiv" icon="search" class="library-icon"
+                <icon-button id="find" data-product-id="find-costLibrary" icon="search" class="library-icon"
                   [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="searchState.onToggleSearchClicked()">
                 </icon-button>
                 <!-- Find logic ends-->
-                <icon-button id="settings" data-product-id="settingsButton" icon="settings" class="library-icon"
+                <icon-button id="settings" data-product-id="settings-costLibrary" icon="settings" class="library-icon"
                   title="{{ 'settings' | transloco }}" [disabled]="settingsPanel?.isVisible" (onButton)="settingsPanel.show()">
                 </icon-button>
                 <!-- TODO: Uncomment when needed
@@ -135,15 +135,15 @@
                     </div>
                   </div>
                 </div>
-                <secondary-button id="merge" data-product-id="merge" text="{{tl('costLibrary.mergeLibrary.merge')}}"
+                <secondary-button id="merge" data-product-id="merge-costLibrary" text="{{tl('costLibrary.mergeLibrary.merge')}}"
                   title="{{tl('costLibrary.mergeLibrary.merge')}}" [darkGreyBgColor]="true"
                   height="2.5em" style="margin-left: 10px;" (onButton)="onMerge()">
                 </secondary-button>
-                <tertiary-button id="import" data-product-id="import" text="{{tl('importButton')}}"
+                <tertiary-button id="import" data-product-id="import-costLibrary" text="{{tl('importButton')}}"
                   title="{{tl('importButton')}}" height="2.5em" style="margin-left: 10px;"
                   (onButton)="showCostLibraryItemsImportModal()" [disabled]="!itemSelected">
                 </tertiary-button>
-                <primary-button id="add-item" data-product-id="add-itemButton" [dataTestField]="'cost-libary-create-item-button'" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
+                <primary-button id="add-item" data-product-id="add-item-costLibrary" [dataTestField]="'cost-libary-create-item-button'" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
                   title="{{ tl('create') }}" [disabled]="!library" borderRadius="2px"
                   (onButton)="createItemOrAssembly()">
                 </primary-button>
