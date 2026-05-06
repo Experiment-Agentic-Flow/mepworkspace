@@ -16,6 +16,12 @@ export interface KeyboardShortcutData {
    * Translated description of the keyboard shortcut that can be shown in the help overlay (Shift + ?).
    */
   description: string;
+
+  /**
+   * HTML element tag names where this hotkey should still fire (e.g. ['INPUT']).
+   * By default hotkeys are suppressed when focus is in an input, textarea, or select.
+   */
+  allowIn?: string[];
 }
 
 @Component({
@@ -41,7 +47,7 @@ export class KeyboardShortcutsComponent {
         dataSource.forEach((data) => {
           data.combo$.pipe(takeUntil(this.dataSourceChanged), takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (combo) => {
-              this.addOrReplaceHotkey({ combo, description: data.description, callback: data.callback });
+              this.addOrReplaceHotkey({ combo, description: data.description, callback: data.callback, allowIn: data.allowIn });
             },
             complete: () => {
               this.removeExistingHotkeyByDescription(data.description);
@@ -56,10 +62,12 @@ export class KeyboardShortcutsComponent {
     combo,
     description,
     callback,
+    allowIn,
   }: {
     combo: string | string[];
     description: string;
     callback: (detachedMode?: boolean) => void;
+    allowIn?: string[];
   }) {
     this.removeExistingHotkeyByDescription(description);
 
@@ -77,7 +85,7 @@ export class KeyboardShortcutsComponent {
 
         return e;
       },
-      undefined,
+      allowIn,
       description
     );
     this.toolHotkeyService.addOrReplaceHotkey(hotkey);

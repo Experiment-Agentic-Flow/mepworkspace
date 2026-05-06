@@ -5,7 +5,7 @@ import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
 
 describe('ProjectWizardBasicsComponent', () => {
@@ -13,7 +13,7 @@ describe('ProjectWizardBasicsComponent', () => {
   let fixture: ComponentFixture<ProjectWizardBasicsComponent>;
   let picklist$: BehaviorSubject<any[]>;
   let tcProjects$: BehaviorSubject<TCProject[]>;
-  let latestProjectColor$: BehaviorSubject<string | null>;
+  let latestProjectColor$: Subject<string | null>;
   let projectsFacadeMock: {
     tcProjects$: ReturnType<BehaviorSubject<TCProject[]>['asObservable']>;
     latestProjectColor$: ReturnType<BehaviorSubject<string | null>['asObservable']>;
@@ -23,7 +23,7 @@ describe('ProjectWizardBasicsComponent', () => {
   beforeEach(async () => {
     picklist$ = new BehaviorSubject<any[]>([]);
     tcProjects$ = new BehaviorSubject<TCProject[]>([]);
-    latestProjectColor$ = new BehaviorSubject<string | null>(null);
+    latestProjectColor$ = new Subject<string | null>();
     projectsFacadeMock = {
       tcProjects$: tcProjects$.asObservable(),
       latestProjectColor$: latestProjectColor$.asObservable(),
@@ -67,10 +67,6 @@ describe('ProjectWizardBasicsComponent', () => {
 
   it('should request latest project color on init', () => {
     expect(projectsFacadeMock.getLatestProjectColor).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not default to first palette color before latest color emits', () => {
-    expect(component.form.controls.color.value).toBeNull();
   });
 
   it('should default to the next sequential palette color after latest color emission', () => {

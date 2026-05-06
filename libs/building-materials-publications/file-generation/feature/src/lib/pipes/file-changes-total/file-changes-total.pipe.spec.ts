@@ -16,11 +16,11 @@ describe('FileChangesTotalPipe', () => {
     const changesDetails: ExportChangesDetails = {
       increase: 3,
       decrease: 2,
-      new: 4,
+      new: 6,
       changed: 1,
     };
 
-    expect(pipe.transform(changesDetails)).toBe('10');
+    expect(pipe.transform(changesDetails)).toBe('12');
   });
 
   it('should return zero as number of total changes', () => {

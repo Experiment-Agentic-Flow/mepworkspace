@@ -56,7 +56,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     autocountApi = MockService(AutocountApi, {
-      runAIForSelectedDrawings: jest.fn(),
       runAIForSelectedDrawingsV2: jest.fn(),
       loadAISymbolCategories: jest.fn(),
       AISymbolCategories: signal([]),
@@ -565,52 +564,6 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings', () => {
-    it('should emit onClose if no selected drawings or categories', () => {
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      component.runAIForSelectedDrawings();
-
-      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
-      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should call runAIForSelectedDrawings if selected drawings and categories', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
-      component.selectedDrawingIds = ['1'];
-
-      component.runAIForSelectedDrawings();
-
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledExactlyOnceWith(
-        '1',
-        ['path'],
-        [AutocountAICategory.OutletsAndReceptacles]
-      );
-    });
-
-    it('should emit onClose after calling runAIForSelectedDrawings', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-      createComponent();
-
-      jest.spyOn(component.onClose, 'emit');
-
-      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
-      component.selectedDrawingIds = ['1'];
-
-      component.runAIForSelectedDrawings();
-
-      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledBefore(component.onClose.emit as jest.Mock);
-    });
-  });
-
   describe('onCancel', () => {
     it('should emit onClose', () => {
       createComponent();
@@ -666,9 +619,8 @@ describe('AutomateSearchCategoryComponent', () => {
     });
   });
 
-  describe('runAIForSelectedDrawingsV2', () => {
+  describe('runAIForSelectedDrawings', () => {
     beforeEach(() => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
       createComponent();
     });
 
@@ -677,7 +629,7 @@ describe('AutomateSearchCategoryComponent', () => {
       drawingsFacade.allActiveDrawings$ = of([]);
       component.selectedDrawingIds = [];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
       expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
@@ -691,7 +643,7 @@ describe('AutomateSearchCategoryComponent', () => {
       component.selectedDrawingIds = ['1'];
       component.selectedScheduleItems = [];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
       expect(autocountApi.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
@@ -710,7 +662,7 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
       component.selectedDrawingIds = ['1', '2'];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -740,7 +692,7 @@ describe('AutomateSearchCategoryComponent', () => {
         { key: 'schedule-2', category: 'fireAlarm' },
       ];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -771,7 +723,7 @@ describe('AutomateSearchCategoryComponent', () => {
         { key: 'schedule-3', category: '' },
       ];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -793,7 +745,7 @@ describe('AutomateSearchCategoryComponent', () => {
       component.selectedDrawingIds = ['1'];
       component.selectedScheduleItems = [{ key: 'schedule-1', category: 'communications' }];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -818,7 +770,7 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
       component.selectedDrawingIds = ['1', '2', '3'];
 
-      component.runAIForSelectedDrawingsV2();
+      component.runAIForSelectedDrawings();
 
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'estimate-1',
@@ -828,25 +780,64 @@ describe('AutomateSearchCategoryComponent', () => {
       );
     });
 
-    it('should call runAIForSelectedDrawingsV2 when aiTakeoffSchedules is enabled', () => {
+    it('should call runAIForSelectedDrawingsV2 before emitting onClose', () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockImplementation(() => true);
-      const runV2Spy = jest.spyOn(component, 'runAIForSelectedDrawingsV2');
-
-      drawingsFacade.allActiveDrawings$ = of([
-        { id: '1', estimateId: 'estimate-1', pngPath: 'drawing1.png', pdfPath: 'drawing1.pdf' } as Drawing,
-      ]);
+      jest.spyOn(component.onClose, 'emit');
+      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path', pdfPath: 'path.pdf' } as Drawing]);
       component.selectedDrawingIds = ['1'];
 
       component.runAIForSelectedDrawings();
 
-      expect(runV2Spy).toHaveBeenCalled();
-      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalled();
-      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledBefore(component.onClose.emit as jest.Mock);
+    });
+
+    it('should handle empty selectedScheduleItems array', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.selectedDrawingIds = ['drawing-1'];
+      component.selectedScheduleItems = [];
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
+      ]);
+
+      component.runAIForSelectedDrawings();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'est-1',
+        [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
+        [AutocountAICategory.OutletsAndReceptacles],
+        []
+      );
+    });
+
+    it('should map schedules to uncategorized when category is null', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
+      fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.selectedDrawingIds = ['drawing-1'];
+      component.selectedScheduleItems = [{ key: 'key1', category: null as any }];
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
+      ]);
+
+      component.runAIForSelectedDrawings();
+
+      expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
+        'est-1',
+        [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
+        [AutocountAICategory.OutletsAndReceptacles],
+        [{ key: 'key1', category: 'Uncategorized' }]
+      );
     });
   });
 
@@ -1372,61 +1363,6 @@ describe('AutomateSearchCategoryComponent', () => {
       const ids = component.categories().map((c) => c.id);
       expect(ids).not.toContain(AutocountAICategory.OutletsAndReceptacles);
       expect(ids).not.toContain(AutocountAICategory.LightingFixtures);
-    });
-  });
-
-  // Additional edge case tests
-  describe('edge cases and error scenarios', () => {
-    describe('runAIForSelectedDrawingsV2 - edge cases', () => {
-      beforeEach(() => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffSchedules').mockReturnValue(true);
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
-        createComponent();
-      });
-
-      it('should handle empty selectedScheduleItems array', () => {
-        component.selectedDrawingIds = ['drawing-1'];
-        component.selectedScheduleItems = [];
-
-        const mockDrawings: Drawing[] = [
-          { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
-        ];
-        Object.defineProperty(drawingsFacade, 'allActiveDrawings$', {
-          value: of(mockDrawings),
-          configurable: true,
-        });
-
-        component.runAIForSelectedDrawingsV2();
-
-        expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
-          'est-1',
-          [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-          [AutocountAICategory.OutletsAndReceptacles],
-          []
-        );
-      });
-
-      it('should map schedules to uncategorized when category is null', () => {
-        component.selectedDrawingIds = ['drawing-1'];
-        component.selectedScheduleItems = [{ key: 'key1', category: null as any }];
-
-        const mockDrawings: Drawing[] = [
-          { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
-        ];
-        Object.defineProperty(drawingsFacade, 'allActiveDrawings$', {
-          value: of(mockDrawings),
-          configurable: true,
-        });
-
-        component.runAIForSelectedDrawingsV2();
-
-        expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
-          'est-1',
-          [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-          [AutocountAICategory.OutletsAndReceptacles],
-          [{ key: 'key1', category: ScheduleCategory.Uncategorized }]
-        );
-      });
     });
   });
 });

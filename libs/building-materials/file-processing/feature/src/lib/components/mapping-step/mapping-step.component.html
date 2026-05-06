@@ -12,6 +12,7 @@
         [showColumnLines]="false"
         [showRowLines]="true"
       >
+        <dxo-paging [enabled]="false"></dxo-paging>
         <dxi-column
           caption="Source File Field"
           cellTemplate="sourceFieldCellTemplate"
@@ -68,6 +69,7 @@
               [showDropDownButton]="true"
               [showSelectionControls]="false"
               [value]="cellData.data.targetFields"
+              [dropDownOptions]="{ showScrollbar: 'always' }"
               (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
             >
               <div *dxTemplate="let group of 'customGroupTemplate'">

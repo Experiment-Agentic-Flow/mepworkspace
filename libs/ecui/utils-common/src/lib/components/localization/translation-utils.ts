@@ -29,8 +29,9 @@ export class TranslationLanguageChanged {
 
     if (this.translation.langChanges$) {
       this.translation.langChanges$.pipe(unsubscribeOperator).subscribe(() => {
-        if (this.languageChanged)
+        if (this.languageChanged) {
           this.languageChanged();
+        }
       });
     }
 
@@ -41,15 +42,16 @@ export class TranslationLanguageChanged {
         .subscribe((e: TranslocoEvents) => {
           this.translationEvent(e);
         });
-      }
+    }
   }
 
   public translationEvent(e: TranslocoEvents) {
     const scope = e.payload?.scope ?? "";
     if ( ! this.isNonEstConScope(scope)) {
-      if (this.languageChanged)
+      if (this.languageChanged) {
         this.languageChanged(e);
-    }    
+      }
+    }
   }
 
   public isNonEstConScope(scope: string) {
@@ -69,7 +71,7 @@ export class TranslationLanguageChanged {
 export class TranslationUtils {
   static suppressConsoleWarnings(translation: TranslocoService, disable: boolean): boolean {
     let currentValue = false;
-    
+
     if (translation?.config) {
       // not ideal, but good enough for now
       currentValue = translation.config.prodMode;
@@ -128,7 +130,7 @@ export class TranslationUtils {
             );
           } else if (typeof lang2Value === 'string' && lang2Value.startsWith(prefix)) {
             let clipped = lang2Value.substring(prefix.length);
-            if (clipped != lang1Value)
+            if (clipped != lang1Value) {
               warnings.push(
                 'Translation file warning: ' +
                   outNames +
@@ -138,6 +140,7 @@ export class TranslationUtils {
                   lang2Value +
                   "'). This might not be a problem."
               );
+            }
           }
         }
       });

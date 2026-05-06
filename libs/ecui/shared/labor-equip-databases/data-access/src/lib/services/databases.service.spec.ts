@@ -23,18 +23,12 @@ describe('DatabaseService', () => {
     });
   });
 
-  it('should be created', () => {
-    const service = TestBed.inject(DatabaseService);
-    expect(service).toBeTruthy();
+  describe('service creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service = TestBed.inject(DatabaseService);
+      expect(service).toBeTruthy();
+    });
   });
-
-  it('should DatabaseServiceStub', () => {
-    const stub = new DatabaseServiceStub();
-    const provide = DatabaseServiceStub.provide();
-    provide.useFactory();
-    
-    expect(stub.getRateTableDbs()).toBeTruthy();
-  });    
 
   describe('getRateTableDbs', () => {
     it('should make a request to get all databases', () => {
@@ -121,4 +115,13 @@ describe('DatabaseService', () => {
     });
   });
 
+  describe('general', () => {
+    it('should return stubbed data when the stub is used', () => { // COVERAGE_ONLY
+      const stub = new DatabaseServiceStub();
+      const provide = DatabaseServiceStub.provide();
+      provide.useFactory();
+
+      expect(stub.getRateTableDbs()).toBeTruthy();
+    });
+  });
 });

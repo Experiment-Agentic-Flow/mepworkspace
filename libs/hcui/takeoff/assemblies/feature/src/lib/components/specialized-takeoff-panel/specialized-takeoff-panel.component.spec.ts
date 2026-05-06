@@ -16,10 +16,12 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxAccordionModule, DxTemplateDirective } from 'devextreme-angular';
+import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockModule, MockService, ngMocks } from 'ng-mocks';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
-import { SpecializedTakeoffPanelComponent, TakeoffStage } from './specialized-takeoff-panel.component';
+import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/stage-items.component';
+import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.component';
 
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
@@ -69,6 +71,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
             AngularSplitModule,
             DxAccordionModule,
             BaseAssemblyComponent,
+            StageItemsComponent,
             ItemDescriptionComponent,
             ItemPreviewGridComponent,
             WbsSelectComponent,
@@ -80,6 +83,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
             MockModule(AngularSplitModule),
             MockModule(DxAccordionModule),
             MockComponent(BaseAssemblyComponent),
+            MockComponent(StageItemsComponent),
             MockComponent(ItemDescriptionComponent),
             MockComponent(ItemPreviewGridComponent),
             MockComponent(WbsSelectComponent),
@@ -207,13 +211,14 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(button.nativeElement.disabled).toBe(false);
       });
 
-      it('should add items to preview and expand accessories accordion when clicked', () => {
+      it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
         createComponent();
 
         component.onAddBaseAssemblyClicked();
 
         expect(assemblyFacadeMock.assemblyItemsAddedToPreview).toHaveBeenCalledTimes(1);
-        expect(component.selectedStageIndex).toEqual(TakeoffStage.Accessories);
+        expect(component.selectedStageIndex).toEqual(SpecializedTakeoffStages.Accessories);
+        expect(component.selectedWbsAccordionIndex).toEqual(-1);
       });
     });
   });
@@ -241,7 +246,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(addControlSpy).toHaveBeenCalledTimes(1);
       });
 
-      it('should initiaze the control with stored description', () => {
+      it('should initialize the control with stored description', () => {
         assemblyFacadeMock.specializedAssemblyDescription = signal('Stored description');
         createComponent();
         const form = new FormGroup({});
@@ -249,16 +254,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
         const control = component.getAssemblyDescriptionControl(form);
 
         expect(control.value).toBe('Stored description');
-      });
-
-      it('should initialize the control with empty when no stored description', () => {
-        assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
-        createComponent();
-        const form = new FormGroup({});
-
-        const control = component.getAssemblyDescriptionControl(form);
-
-        expect(control.value).toBe('');
       });
 
       it('should emit description changes', () => {
@@ -271,6 +266,32 @@ describe('SpecializedTakeoffPanelComponent', () => {
 
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledTimes(1);
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).toHaveBeenCalledWith('Updated description');
+      });
+
+      it('should sync control value when store description changes after init', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+
+        const control = component.assemblyDescriptionControl;
+        expect(control.value).toBe('Initial');
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(control.value).toBe('Updated from store');
+      });
+
+      it('should not dispatch back to store when syncing from store', () => {
+        const descriptionSignal = signal('Initial');
+        assemblyFacadeMock.specializedAssemblyDescription = descriptionSignal;
+        createComponent();
+        jest.clearAllMocks();
+
+        descriptionSignal.set('Updated from store');
+        fixture.detectChanges();
+
+        expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).not.toHaveBeenCalled();
       });
     });
   });

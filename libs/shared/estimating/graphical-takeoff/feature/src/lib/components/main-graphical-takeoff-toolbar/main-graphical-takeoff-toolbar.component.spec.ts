@@ -449,4 +449,27 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(component.debugButtonsDataSource()).toEqual([]);
     });
   });
+
+  describe('getSearchTextButtonRect', () => {
+    it('should return the bounding rect of the search text button when found', () => {
+      createComponent();
+      const mockRect = { top: 10, left: 20 } as DOMRect;
+      const mockBtn = { getBoundingClientRect: () => mockRect } as HTMLElement;
+      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockBtn);
+
+      const result = component.getSearchTextButtonRect();
+
+      expect(fixture.nativeElement.querySelector).toHaveBeenCalledWith('[data-test-id="canvasToolSearchText"]');
+      expect(result).toBe(mockRect);
+    });
+
+    it('should return null when the search text button is not found', () => {
+      createComponent();
+      jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(null);
+
+      const result = component.getSearchTextButtonRect();
+
+      expect(result).toBeNull();
+    });
+  });
 });

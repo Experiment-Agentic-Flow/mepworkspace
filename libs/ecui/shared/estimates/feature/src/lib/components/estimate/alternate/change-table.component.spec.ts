@@ -10,22 +10,22 @@ import { WbsHierarchy } from "../../../data/WbsHierarchy";
 import { setupEstimate } from './alternate.component.spec';
 
 describe(ChangeTableComponent.name, () => {
-    let component: ChangeTableComponent;
-    let fixture: ComponentFixture<ChangeTableComponent>;
-    let estimate: Estimate;
+  let component: ChangeTableComponent;
+  let fixture: ComponentFixture<ChangeTableComponent>;
+  let estimate: Estimate;
 
-    beforeEach(async() => {
-      await TestBed.configureTestingModule({
-        imports: [
-          FormsModule,
-          RouterTestingModule,
-          UiCommonModule
-        ],
-        declarations: [ChangeTableComponent, ChangeTableComponent],
-        providers: [
-          provideZoneChangeDetection()
-        ]
-      }).compileComponents();
+  beforeEach(async() => {
+    await TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        RouterTestingModule,
+        UiCommonModule
+      ],
+      declarations: [ChangeTableComponent, ChangeTableComponent],
+      providers: [
+        provideZoneChangeDetection()
+      ]
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -38,14 +38,16 @@ describe(ChangeTableComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should work", () => {
-    expect(component.okDisabled).toBeTruthy();
+  describe('general', () => {
+    it('should handle selection changes, cancel, and ok emissions', () => {
+      expect(component.okDisabled).toBeTruthy();
 
-    component.onCancel();
-    component.itemChanged('hierId2');
+      component.onCancel();
+      component.itemChanged('hierId2');
 
-    const spy = spyOn(component.close, "emit");
-    component.onOk();
-    expect(spy).toHaveBeenCalled();
-  })
+      const spy = spyOn(component.close, 'emit');
+      component.onOk();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });

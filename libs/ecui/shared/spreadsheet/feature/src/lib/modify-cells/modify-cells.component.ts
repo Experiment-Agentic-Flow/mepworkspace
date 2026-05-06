@@ -26,7 +26,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
 
   private translationLanguageChanged: TranslationLanguageChanged;
   public operationSource: { id: string, name: string}[];
-  
+
   modifyCellsState = new ModifyCellsState();
   textInputLogic = new TextInputLogic();
 
@@ -34,8 +34,10 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   isStringData = false;
   showContentErrorMessage = false;
   contentErrorMessage: string;
-  
-  get searchProvider(): SearchProvider { return this.modifyCellsState?.searchProvider; };
+
+  get searchProvider(): SearchProvider {
+    return this.modifyCellsState?.searchProvider;
+  };
 
   maxLengthInputText: number = 0;
   focusHelper = new FocusHelper();
@@ -46,7 +48,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
-  }  
+  }
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
@@ -66,13 +68,13 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
       left: "calc(50% - " + width / 2 + "px)",
       height: height + "px",
       top: "calc(50% - " + height / 2 + "px)"
-      };
+    };
 
     return style;
-  }    
+  }
 
   setModalStyle() {
-    this.modifyCellsState.modalAdapter.cssStyle = this.createModalStyle(this.dialogWidth, this.showContentErrorMessage ?  this.dialogHeight2 : this.dialogHeight);
+    this.modifyCellsState.modalAdapter.cssStyle = this.createModalStyle(this.dialogWidth, this.showContentErrorMessage ? this.dialogHeight2 : this.dialogHeight);
   }
 
   loadOperationSource(operations: string[]) {
@@ -85,7 +87,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   init(modifyCellsState: ModifyCellsState) {
     this.modifyCellsState = modifyCellsState;
     this.setModalStyle();
-    
+
     this.isStringData = this.modifyCellsState.dataType === DataType.String;
     this.maxLengthInputText = this.isStringData ? this.modifyCellsState.maxLengthInputText : FormatParse.maxLengthNumberText;
     this.skipEmptyCells = modifyCellsState.skipEmptyCells;
@@ -103,24 +105,28 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
 
   get selectedOperationId(): string {
     return this.modifyCellsState.operation;
-  }  
+  }
 
   get isPercentOperation(): boolean {
     return this.modifyCellsState.operation === ModifyCellsOperation.AddPercentage;
   }
 
   get okDisabled(): boolean {
-    if (this.showContentErrorMessage)
+    if (this.showContentErrorMessage) {
       return true;
+    }
 
-    if (this.textInputLogic?.hasError)
+    if (this.textInputLogic?.hasError) {
       return true;
+    }
 
-    if (this.modifyCellsState.dataType === DataType.Number && !this.textInputLogic.value)
+    if (this.modifyCellsState.dataType === DataType.Number && !this.textInputLogic.value) {
       return true;
+    }
 
-    if (this.modifyCellsState.dataType === DataType.String && this.modifyCellsState.operation !== ModifyCellsOperation.Replace && !this.textInputLogic.value)
+    if (this.modifyCellsState.dataType === DataType.String && this.modifyCellsState.operation !== ModifyCellsOperation.Replace && !this.textInputLogic.value) {
       return true;
+    }
 
     return false;
   }
@@ -146,7 +152,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     const results = { errorKey: "", errorArgs: {} };
 
     for (const cell of selectedCells) {
-      const oldValue = typeof cell.value === "number" ? cell.value : 0; 
+      const oldValue = typeof cell.value === "number" ? cell.value : 0;
       const newValue = ModifyCellsUtils.getModifiedNumberValue(operation, operationValue, oldValue);
 
       let limitValueAsText = "";
@@ -159,9 +165,9 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
         results.errorKey = "messages.lessThanMinResult";
         limitValueAsText = FormatParse.getFormattedNumberText(FormatParse.minNumber, "V20:S+");
       }
-    
+
       if (results.errorKey) {
-        results.errorArgs = { fieldName: cell.fieldDisplayName, rowNumber: cell.rowIndex+1, limitValue: limitValueAsText };
+        results.errorArgs = { fieldName: cell.fieldDisplayName, rowNumber: cell.rowIndex + 1, limitValue: limitValueAsText };
         break;
       }
     }
@@ -174,7 +180,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
 
     for (const cell of selectedCells) {
       const oldValue = typeof cell.value === "string" ? cell.value : "";
-      const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);      
+      const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);
 
       if (cell.maxLength && newValue.length > cell.maxLength) {
         results.errorKey = "messages.textIsTooLong";
@@ -220,7 +226,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   onKeyUpInput(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter && !this.okDisabled) {
       this.onOkClicked();
-    } 
+    }
   }
 
   onAutoCompleteSelected(selected: SuggestionSelection) {
@@ -248,8 +254,9 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   }
 
   onKeyDown(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Escape) 
+    if (event.key === KeyboardEventKey.Escape) {
       this.onCancelClicked();
+    }
   }
 }
 

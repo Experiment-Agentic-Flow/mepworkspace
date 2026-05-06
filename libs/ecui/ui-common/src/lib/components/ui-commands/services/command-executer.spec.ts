@@ -27,75 +27,81 @@ class TestCommandExecuter extends CommandExecuter {
 }
 
 describe(CommandExecuter.name, () => {
-    it('should work', () => {
-        const executer = new TestCommandExecuter();
-        expect(executer).toBeDefined();
+  describe('CommandNameMap', () => {
+    describe('constructor', () => {
+      it('should throw when command handlers are invalid', () => {
+        class TestCommandNamesMap {
+          static get Refresh(): string {
+            return 'test.Refresh';
+          }
+          static get NotFound(): string {
+            return 'test.NotFound';
+          }
+          static get error(): string {
+            return 'error';
+          }
+        }
+        let commandNameMap;
+        expect(
+          () => (commandNameMap = new CommandNameMap('test', new TestCommandNamesMap(), 'test.Refresh', 'test.Refresh'))
+        ).toThrow('CommandNameMap: commandThis[executeName] is invalid');
+        class TestCommandNamesMap1 {
+          static get Refresh(): string {
+            return 'test.Refresh';
+          }
+          static get NotFound(): string {
+            return 'test.NotFound';
+          }
+          static error: 'error';
+        }
 
-    executer.commandStateChanged();
-
-    const router = new CommandRouter();
-    expect(router).toBeDefined();
-
-    router.addCommandExecuter(executer);
-    expect(executer.commandRouter).toBeDefined();
-
-    expect(router.execute(undefined)).toBeUndefined();
-    expect(router.execute('undefined')).toBeUndefined();
-    expect(router.execute('test.Refresh')).toBeTruthy();
-
-    const cmmnd = new CommandExecuter('test', undefined, undefined);
-    expect(executer).toBeDefined();
+        expect(() => (commandNameMap = new CommandNameMap('test', TestCommandNamesMap1, 'error', 'error'))).toThrow(
+          'CommandNameMap: commandThis[executeName] is invalid'
+        );
+      });
+    });
   });
 
-  it('CommandNameMap - creation', () => {
-    class TestCommandNamesMap {
-      static get Refresh(): string {
-        return 'test.Refresh';
-      }
-      static get NotFound(): string {
-        return 'test.NotFound';
-      }
-      static get error(): string {
-        return 'error';
-      }
-    }
-    let commandNameMap;
-    expect(
-      () => (commandNameMap = new CommandNameMap('test', new TestCommandNamesMap(), 'test.Refresh', 'test.Refresh'))
-    ).toThrow('CommandNameMap: commandThis[executeName] is invalid');
-    class TestCommandNamesMap1 {
-      static get Refresh(): string {
-        return 'test.Refresh';
-      }
-      static get NotFound(): string {
-        return 'test.NotFound';
-      }
-      static error: 'error';
-    }
+  describe('general', () => {
+    it('should execute registered commands', () => {
+      const executer = new TestCommandExecuter();
+      expect(executer).toBeDefined();
 
-    expect(() => (commandNameMap = new CommandNameMap('test', TestCommandNamesMap1, 'error', 'error'))).toThrow(
-      'CommandNameMap: commandThis[executeName] is invalid'
-    );
-  });
+      executer.commandStateChanged();
 
-  it('CommandRouter- create and execute command', () => {
-    let cmmndState = new CommandState();
-    cmmndState.setState();
+      const router = new CommandRouter();
+      expect(router).toBeDefined();
 
-    cmmndState = new CommandState(true, true, true);
-    cmmndState.setState(true, false, false);
-    expect(cmmndState.isHidden).toBeFalsy();
-    expect(cmmndState.isChecked).toBeFalsy();
-    expect(cmmndState.isDisabled).toBeTruthy();
+      router.addCommandExecuter(executer);
+      expect(executer.commandRouter).toBeDefined();
 
-    const cmmndRouter = new CommandRouter();
-    cmmndRouter.addCommandExecuter(new CommandExecuter('prefix', TestCommandNames));
-    expect(cmmndRouter.execute('test.query')).toBeFalsy();
-    expect(cmmndRouter.execute('prefix.query')).toBeFalsy();
+      expect(router.execute(undefined)).toBeUndefined();
+      expect(router.execute('undefined')).toBeUndefined();
+      expect(router.execute('test.Refresh')).toBeTruthy();
 
-    expect(cmmndRouter.query(undefined)).toBeUndefined();
+      const cmmnd = new CommandExecuter('test', undefined, undefined);
+      expect(executer).toBeDefined();
+    });
 
-    expect(cmmndRouter.query('test.query')).toBeFalsy();
-    expect(cmmndRouter.query('prefix.query', cmmndState)).toBeFalsy();
+    it('create and execute command', () => {
+      let cmmndState = new CommandState();
+      cmmndState.setState();
+
+      cmmndState = new CommandState(true, true, true);
+      cmmndState.setState(true, false, false);
+      expect(cmmndState.isHidden).toBeFalsy();
+      expect(cmmndState.isChecked).toBeFalsy();
+      expect(cmmndState.isDisabled).toBeTruthy();
+
+      const cmmndRouter = new CommandRouter();
+      cmmndRouter.addCommandExecuter(new CommandExecuter('prefix', TestCommandNames));
+      expect(cmmndRouter.execute('test.query')).toBeFalsy();
+      expect(cmmndRouter.execute('prefix.query')).toBeFalsy();
+
+      expect(cmmndRouter.query(undefined)).toBeUndefined();
+
+      expect(cmmndRouter.query('test.query')).toBeFalsy();
+      expect(cmmndRouter.query('prefix.query', cmmndState)).toBeFalsy();
+    });
   });
 });

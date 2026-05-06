@@ -21,8 +21,7 @@ import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { filter, skip, take } from 'rxjs';
+import { filter, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -50,7 +49,6 @@ type BasicsFormGroup = FormGroup<{
     ReactiveFormsModule,
     TranslocoModule,
     ModusWcFileDropzone,
-    ColorPickerModule,
     FabuiModusWcDate,
   ],
   providers: [
@@ -128,7 +126,7 @@ export class ProjectWizardBasicsComponent {
     this.projectsFacade.latestProjectColor$
       .pipe(
         filter((color): color is string => color !== null),
-        take(1),
+        // take(1),
         takeUntilDestroyed()
       )
       .subscribe((latestColor) => {
@@ -156,6 +154,8 @@ export class ProjectWizardBasicsComponent {
 
     effect(() => {
       const draft = this.project();
+      const suggestedProjectColor = this.suggestedProjectColor();
+      draft.color = !!draft.id ? draft.color : suggestedProjectColor ?? this.projectColors[0].hex;
 
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
@@ -206,7 +206,7 @@ export class ProjectWizardBasicsComponent {
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? this.form.controls.color.value ?? this.suggestedProjectColor() ?? null,
+          color: draft.color,
           projectPhoto: draft.projectPhoto ?? null,
         },
         { emitEvent: false }
@@ -330,13 +330,7 @@ export class ProjectWizardBasicsComponent {
 
   onColorChange(color: string): void {
     const value = (color ?? '').trim();
-    this.form.patchValue({
-      color: value || null,
-    });
-  }
-
-  onColorInput(event: Event): void {
-    const value = (event.target as HTMLInputElement | null)?.value?.trim() ?? '';
+    this.suggestedProjectColor.set(value);
     this.form.patchValue({
       color: value || null,
     });

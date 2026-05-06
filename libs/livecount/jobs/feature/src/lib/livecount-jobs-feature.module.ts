@@ -10,19 +10,18 @@ import {
   reducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { ChangeAssociatedProjectComponent } from './components/change-associated-project/change-associated-project.component';
-import { CopyJobComponent } from './components/copy-job/copy-job.component';
 import { ManageJobComponent } from './components/manage-job/manage-job.component';
 import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-selector.component';
 import { StatusCellTemplateComponent } from './containers/jobs/configuration/templates/status-cell-template/status-cell-template.component';
@@ -69,7 +68,6 @@ export const jobsRoutes: Route[] = [
   declarations: [
     JobsComponent,
     SubJobSelectorComponent,
-    CopyJobComponent,
     ManageJobComponent,
     ChangeAssociatedProjectComponent,
     StatusCellTemplateComponent,

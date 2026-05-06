@@ -6,7 +6,7 @@
   }
   @if (containerType === takeoffContainerType.Specialized) {
     <div id="specializedTakeoffContainer" class="h-100">
-      <mep-specialized-takeoff></mep-specialized-takeoff>
+      <mep-specialized-takeoff [panelCoversParent]="hasGraphicalTakeoff"></mep-specialized-takeoff>
     </div>
   }
   @if (containerType === takeoffContainerType.HVAC) {

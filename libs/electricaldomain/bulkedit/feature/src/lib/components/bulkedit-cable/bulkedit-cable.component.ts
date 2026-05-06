@@ -4,11 +4,11 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
@@ -57,7 +57,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
-    'configurationValue', 'conduitTrunkingMaterialValue'] as const;
+    'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
+    'noOfSupports'] as const;
 
   /**
    * Observable of rowOptions — only needed for the CustomStore's async load().
@@ -238,15 +239,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       availableInCeilingsOrFloors: cable.displayableComplianceRules?.availableInCeilingsOrFloors ?? false,
       compliesTo5226201Or5226204: (cable.displayableComplianceRules?.availableInCeilingsOrFloors ?? false)
-        ? (cable.complianceRules?.concealedInCeilingsOrFloorsComplianceRule?.compliesTo5226201Or5226204 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInCeilingsOrFloorsComplianceRule?.compliesTo5226201Or5226204 === true
+        : null,
       availableInWallsOrPartitions: cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false,
       compliesTo5226202Or5226203: (cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false)
-        ? (cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 === true
+        : null,
       compliesTo5226204: (cable.displayableComplianceRules?.availableInWallsOrPartitions ?? false)
-        ? (cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 === true ? 'Yes' : 'No')
-        : '',
+        ? cable.complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 === true
+        : null,
       complianceRulesResult: this.getComplianceRulesResult(
         cable.displayableComplianceRules,
         cable.complianceRules
@@ -263,12 +264,37 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : null,
       conduitTrunkingMaterialDisplay: cable.displayableConduitTrunkingMaterial?.conduitTrunkingMaterialDisplayName ?? '',
       conduitTrunkingMaterialAvailable: cable.displayableConduitTrunkingMaterial?.available ?? false,
+
+      // Parallel Cables Settings
+      noInParallel: cable.parallelCablesSettings?.noInParallel ?? null,
+      isSpacedMoreThanTwo: (cable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable ?? false)
+        ? cable.parallelCablesSettings?.isSpacedMoreThanTwo === true
+        : null,
+      isSpacedMoreThanTwoAvailable: cable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable ?? false,
+
+      // Grouped Cables Settings
+      noInGroup: cable.groupedCablesSettings?.noInGroup ?? null,
+      groupingArrangementValue: (cable.displayableGroupedCablesSettings?.groupingArrangementAvailable ?? false)
+        ? (cable.groupedCablesSettings?.groupingArrangement ?? null)
+        : null,
+      groupingArrangementDisplay: cable.displayableGroupedCablesSettings?.groupingArrangementDisplayName ?? '',
+      groupingArrangementAvailable: cable.displayableGroupedCablesSettings?.groupingArrangementAvailable ?? false,
+      noOfSupports: (cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false)
+        ? (cable.groupedCablesSettings?.noOfSupports ?? null)
+        : null,
+      noOfSupportsAvailable: cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false,
+      numberOfSupportsPerGroup: (cable.displayableGroupedCablesSettings?.noOfSupportsAvailable ?? false)
+        ? getNumberOfCircuitsPerSupport(cable.groupedCablesSettings?.noOfSupports ?? null, cable.groupedCablesSettings?.noInGroup ?? null, "N/A")
+        : '',
     }))
   );
 
   private readonly headerTextCompliesTo5226201Or5226204 = 'Cables concealed in ceilings or floors: Complies with regulation 522.6.201 and/or 522.6.204';
   private readonly headerTextCompliesTo5226202Or5226203 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.202 and/or 522.6.203';
   private readonly headerTextCompliesTo5226204 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.204';
+  private readonly headerTextNoInParallel = 'Number in parallel (per phase)';
+  private readonly headerTextIsSpacedMoreThanTwo = 'Spaced more than two cable diameter (grouping not applied)';
+  private readonly headerTextNoInGroup = 'Number in group (Total number of grouped circuits)';
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
@@ -341,7 +367,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
       },
-
+          
       {
         dataField: 'configurationValue',
         caption: 'Configuration',
@@ -528,14 +554,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226201Or5226204;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -550,14 +575,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226202Or5226203;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -572,14 +596,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           container.title = this.headerTextCompliesTo5226204;
         },
         cssClass: 'narrow-column-header',
-        dataType: 'string',
         allowEditing: true,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: 'Yes', text: 'Yes' },
-            { value: 'No', text: 'No' }
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -588,6 +611,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'complianceRulesResult',
         caption: 'Concealed Cables Compliance',
+        cssClass: 'readonly-column',
         allowEditing: false,
         width: 130,
         minWidth: 120,
@@ -599,6 +623,90 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         width: 100,
         minWidth: 70,
+      },
+
+      { dataField: 'noInParallel', 
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextNoInParallel;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextNoInParallel;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 120,
+        minWidth: 120,
+        editorOptions: { showSpinButtons: true, step: 1, min: 1 },
+      },
+      {
+        dataField: 'isSpacedMoreThanTwo',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextIsSpacedMoreThanTwo;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextIsSpacedMoreThanTwo;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 100,
+        minWidth: 100,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' }
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text'
+        },
+      },
+
+      {
+        dataField: 'noInGroup',
+        headerCellTemplate: (container) => {
+          // Title of the column header 
+          container.textContent = this.headerTextNoInGroup;
+          // Tooltip text associated with the column header
+          container.title = this.headerTextNoInGroup;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        width: 120,
+        minWidth: 120,
+        editorOptions: { showSpinButtons: true, step: 1, min: 1 },
+      },
+      {
+        dataField: 'groupingArrangementValue',
+        caption: 'Grouping Arrangement',
+        allowEditing: true,
+        width: 180,
+        minWidth: 150,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveGroupingArrangementDisplayText(rowData)
+      },
+      {
+        dataField: 'noOfSupports',
+        caption: 'No. of Supports',
+        allowEditing: true,
+        width: 150,
+        minWidth: 120,
+        lookup: {
+          dataSource: [],
+          valueExpr: 'value',
+          displayExpr: 'description',
+        },
+        calculateDisplayValue: (rowData: any) => this.resolveNoOfSupportsDisplayText(rowData)
+      },
+      {
+        dataField: 'numberOfSupportsPerGroup',
+        caption: 'Number of supports per group',
+        cssClass: 'readonly-column',
+        allowEditing: false,
+        width: 150,
+        minWidth: 120,
       },
     ],
     paging: {
@@ -718,7 +826,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Dynamically sets the dropdown dataSource for the cableTypeId/installationMethodId columns
+   * Dynamically sets the dropdown dataSource for the combobox columns
    * when the editor is about to open. This ensures the lookup reflects
    * the options fetched for the specific row being edited.
    *
@@ -927,6 +1035,39 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         searchEnabled: true,
       };
     }
+
+    if (event.dataField === 'isSpacedMoreThanTwo' && !event.row?.data?.isSpacedMoreThanTwoAvailable) {
+      event.cancel = true;
+      return;
+    }
+
+    if (event.dataField === 'groupingArrangementValue') {
+      if (!event.row?.data?.groupingArrangementAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentValue = event.row?.data?.groupingArrangementValue as number | null;
+      const currentDisplayText = this.resolveGroupingArrangementDisplayText(event.row?.data);
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createGroupingArrangementCustomStore(cableId, currentValue, currentDisplayText),
+        searchEnabled: true,
+      };
+    }
+
+    if (event.dataField === 'noOfSupports') {
+      if (!event.row?.data?.noOfSupportsAvailable) {
+        event.cancel = true;
+        return;
+      }
+      const currentValue = event.row?.data?.noOfSupports as number | null;
+      const currentDisplayText = currentValue != null ? String(currentValue) : '';
+      event.editorOptions = {
+        ...event.editorOptions,
+        dataSource: this.createNoOfSupportsCustomStore(cableId, currentValue, currentDisplayText),
+        searchEnabled: true,
+      };
+    }
   }
 
   /**
@@ -1074,7 +1215,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.complianceRules = {
         ...patch.complianceRules,
         concealedInCeilingsOrFloorsComplianceRule: {
-          compliesTo5226201Or5226204: newData.compliesTo5226201Or5226204 === 'Yes',
+          compliesTo5226201Or5226204: newData.compliesTo5226201Or5226204,
         },
       };
     }
@@ -1085,7 +1226,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ...patch.complianceRules,
         concealedInWallsOrPartitionsComplianceRule: {
           ...patch.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
-          compliesTo5226202Or5226203: newData.compliesTo5226202Or5226203 === 'Yes',
+          compliesTo5226202Or5226203: newData.compliesTo5226202Or5226203,
         },
       };
     }
@@ -1096,7 +1237,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ...patch.complianceRules,
         concealedInWallsOrPartitionsComplianceRule: {
           ...patch.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
-          compliesTo5226204: newData.compliesTo5226204 === 'Yes',
+          compliesTo5226204: newData.compliesTo5226204,
         },
       };
     }
@@ -1113,6 +1254,31 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Conduit / Trunking
     if ('conduitTrunkingMaterialValue' in newData) {
       patch.conduitTrunkingMaterial = newData.conduitTrunkingMaterialValue;
+    }
+
+    // Number in Parallel
+    if ('noInParallel' in newData) {
+      patch.parallelCablesSettings = { ...patch.parallelCablesSettings, noInParallel: newData.noInParallel };
+    }
+
+    // Is Spaced More Than Two
+    if ('isSpacedMoreThanTwo' in newData) {
+      patch.parallelCablesSettings = { ...patch.parallelCablesSettings, isSpacedMoreThanTwo: newData.isSpacedMoreThanTwo };
+    }
+
+    // Number in Group
+    if ('noInGroup' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, noInGroup: newData.noInGroup };
+    }
+
+    // Grouping Arrangement
+    if ('groupingArrangementValue' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, groupingArrangement: newData.groupingArrangementValue };
+    }
+
+    // No. of Supports
+    if ('noOfSupports' in newData) {
+      patch.groupedCablesSettings = { ...patch.groupedCablesSettings, noOfSupports: newData.noOfSupports };
     }
 
     // Step 2. Determine which multi-edit column was changed
@@ -1160,6 +1326,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
           // Skip rows where Conduit / Trunking is not available
           if ('conduitTrunkingMaterialValue' in newData && !otherCable.displayableConduitTrunkingMaterial?.available) continue;
+
+          // Skip rows where isSpacedMoreThanTwo is not available
+          if ('isSpacedMoreThanTwo' in newData && !otherCable.displayableParallelCablesSettings?.isSpacedMoreThanTwoAvailable) continue;
+
+          // Skip rows where Grouping Arrangement is not available
+          if ('groupingArrangementValue' in newData && !otherCable.displayableGroupedCablesSettings?.groupingArrangementAvailable) continue;
+          
+          // Skip rows where No. of Supports is not available
+          if ('noOfSupports' in newData && !otherCable.displayableGroupedCablesSettings?.noOfSupportsAvailable) continue;
 
           // Capture pre-edit state before optimistic update
           const otherPreEdit = this.stripDisplayProperties(otherCable);
@@ -1264,6 +1439,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cableNeutralSettingValue: rowData['cableNeutralSettingValue'] ?? null,
       configurationValue: rowData['configurationValue'] ?? null,
       conduitTrunkingMaterialValue: rowData['conduitTrunkingMaterialValue'] ?? null,
+      noInParallel: rowData['noInParallel'] ?? null,
+      isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] ?? null,
+      noInGroup: rowData['noInGroup'] ?? null,
+      groupingArrangementValue: rowData['groupingArrangementValue'] ?? null,
+      noOfSupports: rowData['noOfSupports'] ?? null,
     };
     return JSON.stringify(relevantFields);
   }
@@ -1417,31 +1597,26 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         : originalCable?.conduitTrunkingMaterial,
       grouping: originalCable?.grouping,
       euroClassification: originalCable?.euroClassification,
-      complianceRules: (() => {
-        const rules = { ...originalCable?.complianceRules };
-
-        if (rowData['compliesTo5226201Or5226204'] != null && rowData['compliesTo5226201Or5226204'] !== '') {
-          rules.concealedInCeilingsOrFloorsComplianceRule = {
-            ...rules.concealedInCeilingsOrFloorsComplianceRule,
-            compliesTo5226201Or5226204: rowData['compliesTo5226201Or5226204'] === 'Yes'
-          };
+      complianceRules: (rowData['compliesTo5226201Or5226204'] != null || rowData['compliesTo5226202Or5226203'] != null || rowData['compliesTo5226204'] != null)
+        ? {
+          ...originalCable?.complianceRules,
+          // Conditional spread: if rowData['compliesTo5226201Or5226204'] is set, spread { concealedInCeilingsOrFloorsComplianceRule } into the object;
+          // otherwise "&&" short-circuits to false and spreading false is a no-op.
+          ...(rowData['compliesTo5226201Or5226204'] != null && {
+            concealedInCeilingsOrFloorsComplianceRule: {
+              ...originalCable?.complianceRules?.concealedInCeilingsOrFloorsComplianceRule,
+              compliesTo5226201Or5226204: rowData['compliesTo5226201Or5226204'],
+            }
+          }),
+          ...((rowData['compliesTo5226202Or5226203'] != null || rowData['compliesTo5226204'] != null) && {
+            concealedInWallsOrPartitionsComplianceRule: {
+              ...originalCable?.complianceRules?.concealedInWallsOrPartitionsComplianceRule,
+              ...(rowData['compliesTo5226202Or5226203'] != null && { compliesTo5226202Or5226203: rowData['compliesTo5226202Or5226203'] }),
+              ...(rowData['compliesTo5226204'] != null && { compliesTo5226204: rowData['compliesTo5226204'] }),
+            }
+          }),
         }
-        if ((rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== '') ||
-          (rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== '')) {
-          rules.concealedInWallsOrPartitionsComplianceRule = {
-            ...rules.concealedInWallsOrPartitionsComplianceRule,
-            compliesTo5226202Or5226203:
-              rowData['compliesTo5226202Or5226203'] != null && rowData['compliesTo5226202Or5226203'] !== ''
-                ? rowData['compliesTo5226202Or5226203'] === 'Yes'
-                : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203 ?? false,
-            compliesTo5226204:
-              rowData['compliesTo5226204'] != null && rowData['compliesTo5226204'] !== ''
-                ? rowData['compliesTo5226204'] === 'Yes'
-                : rules.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204 ?? false,
-          };
-        }
-        return rules;
-      })(),
+        : originalCable?.complianceRules,
       deratingOverrides: originalCable?.deratingOverrides,
       inGroundProperties: (rowData['depthOfLay'] != null || rowData['soilThermalResistivityValue'] != null)
         ? {
@@ -1489,8 +1664,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             };
           })()
         : originalCable?.earthFaultDisconnectionTime,
-      parallelCablesSettings: originalCable?.parallelCablesSettings,
-      groupedCablesSettings: originalCable?.groupedCablesSettings,
+      parallelCablesSettings: (rowData['noInParallel'] != null || rowData['isSpacedMoreThanTwo'] != null)
+        ? {
+          ...originalCable?.parallelCablesSettings,
+          ...(rowData['noInParallel'] != null && { noInParallel: rowData['noInParallel'] }),
+          ...(rowData['isSpacedMoreThanTwo'] != null && { isSpacedMoreThanTwo: rowData['isSpacedMoreThanTwo'] }),
+        }
+        : originalCable?.parallelCablesSettings,
+      groupedCablesSettings: (rowData['noInGroup'] != null || rowData['groupingArrangementValue'] != null || rowData['noOfSupports'] != null)
+        ? {
+          ...originalCable?.groupedCablesSettings,
+          ...(rowData['noInGroup'] != null && { noInGroup: rowData['noInGroup'] }),
+          ...(rowData['groupingArrangementValue'] != null && { groupingArrangement: rowData['groupingArrangementValue'] }),
+          ...(rowData['noOfSupports'] != null && { noOfSupports: rowData['noOfSupports'] }),
+        }
+        : originalCable?.groupedCablesSettings,
       cpc: originalCable?.cpc,
     };
 
@@ -1514,7 +1702,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       euroClassificationDisplayName,
       earthFaultDisconnectionTimeDisplayName,
       cableNeutralSettingDisplayName,
-      groupedCablesSettingsDisplayName,
       cpcDisplayName,
       lastVerifiedDateTimeUtcDisplayName,
       isCableThermalInsulationAvailable,
@@ -1523,6 +1710,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       displayableInGroundProperties,
       displayableConfiguration,
       displayableConduitTrunkingMaterial,
+      displayableParallelCablesSettings,
+      displayableGroupedCablesSettings,
       ...viewCable
     } = cable;
 
@@ -1741,6 +1930,27 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!rowData?.conduitTrunkingMaterialAvailable) return '';
 
     return rowData.conduitTrunkingMaterialDisplay ?? '';
+  }
+
+  //
+  // Grouped Cables Settings helpers
+  //
+  
+  /**
+   * Resolves the display text for the grouping arrangement value.
+   */
+  private resolveGroupingArrangementDisplayText(rowData: any): string {
+    if (!rowData?.groupingArrangementAvailable) return '';
+
+    return rowData.groupingArrangementDisplay ?? '';
+  }
+
+  /**
+   * Resolves the display text for the number of supports value.
+   */
+  private resolveNoOfSupportsDisplayText(rowData: any): string {
+    if (!rowData?.noOfSupportsAvailable) return '';
+    return rowData.noOfSupports != null ? String(rowData.noOfSupports) : '';
   }
 
   //
@@ -2265,6 +2475,80 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             map((opts) => opts[cableId]),
             filter((rowOpt) => !!rowOpt?.options?.conduitTrunkingMaterial?.conduitTrunkingMaterial?.availableOptions && !rowOpt.loading),
             map((rowOpt) => this.mapOptions(rowOpt!.options!.conduitTrunkingMaterial!.conduitTrunkingMaterial!.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  //
+  // Grouping Arrangement CustomStore
+  //
+
+  private createGroupingArrangementCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.groupedCablesSettings?.groupingArrangement?.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.groupedCablesSettings.groupingArrangement.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.groupedCablesSettings?.groupingArrangement?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.groupedCablesSettings!.groupingArrangement!.availableOptions))
+          )
+        ).catch(() => stubItem);
+      },
+      byKey: (key: number) => {
+        if (key === currentValue && currentDisplayText) {
+          return Promise.resolve({ value: currentValue, description: currentDisplayText });
+        }
+        return Promise.resolve(null);
+      },
+    });
+  }
+
+  //
+  // No Of Supports CustomStore
+  //
+
+  private createNoOfSupportsCustomStore(
+    cableId: string,
+    currentValue: number | null,
+    currentDisplayText: string
+  ): CustomStore {
+    return new CustomStore({
+      key: 'value',
+      loadMode: 'raw',
+      load: () => {
+        const cached = this.bulkEditFacade.rowOptionsSignal()[cableId];
+        if (cached?.options?.groupedCablesSettings?.noOfSupports?.availableOptions) {
+          return Promise.resolve(this.mapOptions(cached.options.groupedCablesSettings.noOfSupports.availableOptions));
+        }
+        const stubItem = currentValue != null && currentDisplayText
+          ? [{ value: currentValue, description: currentDisplayText }]
+          : [];
+        return firstValueFrom(
+          this.rowOptions$.pipe(
+            map((opts) => opts[cableId]),
+            filter((rowOpt) => !!rowOpt?.options?.groupedCablesSettings?.noOfSupports?.availableOptions && !rowOpt.loading),
+            map((rowOpt) => this.mapOptions(rowOpt!.options!.groupedCablesSettings!.noOfSupports!.availableOptions))
           )
         ).catch(() => stubItem);
       },

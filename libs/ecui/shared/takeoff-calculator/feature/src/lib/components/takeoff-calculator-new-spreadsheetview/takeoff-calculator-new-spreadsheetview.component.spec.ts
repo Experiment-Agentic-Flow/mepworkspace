@@ -19,11 +19,21 @@ describe('TakeoffCalculatorNewSpreadsheeviewComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
+
+    it('should render the description', () => {
+      fixture.componentRef.setInput('estimateItem', makeItem('My Estimate Item'));
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.textContent).toContain('My Estimate Item');
+    });
   });
 
-  describe('estimateItem', () => {
+  describe('description', () => {
     it('should update description when item is set', () => {
       fixture.componentRef.setInput('estimateItem', makeItem('First Description'));
 
@@ -70,16 +80,6 @@ describe('TakeoffCalculatorNewSpreadsheeviewComponent', () => {
       fixture.componentRef.setInput('containerHeight', 0);
 
       expect(component.componentHeight).toBe('800px');
-    });
-  });
-
-  describe('template', () => {
-    it('should render the description', () => {
-      fixture.componentRef.setInput('estimateItem', makeItem('My Estimate Item'));
-      fixture.detectChanges();
-
-      const el: HTMLElement = fixture.nativeElement;
-      expect(el.textContent).toContain('My Estimate Item');
     });
   });
 });

@@ -18,7 +18,6 @@ import {
   Project,
   ProjectPriority,
   ProjectStatus,
-  projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
@@ -90,7 +89,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
    */
-  showStatsCards = true; // Show stats cards?
+  showStatsCards = false; // Show stats cards?
   showFiltersToolbar = true; // Show filters toolbar?
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?
@@ -949,7 +948,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getPriorityBadgeColor(priority: ProjectPriority): string {
+  getPriorityBadgeColor(priority: ProjectPriority | string | null | undefined): string {
     if (!priority) return 'secondary';
 
     switch (priority) {
@@ -1000,7 +999,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getStatusColor(status: ProjectStatus): string {
+  getStatusColor(status: ProjectStatus | string | null | undefined): string {
     switch (status) {
       case ProjectStatus.Active:
         return '#1e8e5e'; // Modus Green
@@ -1015,7 +1014,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getPriorityColor(priority: ProjectPriority): string {
+  getPriorityColor(priority: ProjectPriority | string | null | undefined): string {
     switch (priority) {
       case ProjectPriority.Critical:
         return '#da212c'; // Modus Red/Danger
@@ -1442,9 +1441,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   onSettingsClick(card: ICard): void {
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
-      const slug = projectNameToSlug(project.name);
-      // Navigate to project settings
-      this.router.navigate(['/projects', slug, 'settings']);
+      this.router.navigate(['/projects', project.id, 'settings']);
     }
   }
 
@@ -1455,9 +1452,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to project details
   onProjectClick(project: Project): void {
-    const slug = projectNameToSlug(project.name);
-    // Navigate to project details
-    this.router.navigate(['/projects', slug]);
+    this.router.navigate(['/projects', project.id]);
   }
 
   // Handle DataGrid row click

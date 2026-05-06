@@ -20,7 +20,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
-describe('Costtypes Reducer', () => {
+describe('costtypesReducer', () => {
   const getCosttypesId = it => it['id'];
   let createCosttypes;
 
@@ -94,7 +94,7 @@ describe('Costtypes Reducer', () => {
     });
   });
 
-  describe('valid Costtypes actions ', () => {
+  describe('CosttypesLoaded', () => {
     it('should return set the list of known Costtypes', () => {
       const costtypess = [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-zzz')];
       const action = new CosttypesLoaded(costtypess);
@@ -108,7 +108,9 @@ describe('Costtypes Reducer', () => {
 
       expect(loadResultt).toEqual(initialCostTypeState);
     });
+  });
 
+  describe('CostTypeCreated', () => {
     it('should create costtype', () => {
       const costtype = createCosttypes('PRODUCT-AAA');
       const action = new CostTypeCreated(costtype);
@@ -124,7 +126,9 @@ describe('Costtypes Reducer', () => {
       expect(loadResultt.created).toBeUndefined();
       expect(loadResultt.createdId).toBeUndefined();
     });
+  });
 
+  describe('CostTypeDuplicated', () => {
     it('should duplicate costtype', () => {
       const costtype = createCosttypes('PRODUCT-AAA');
       const action = new CostTypeDuplicated(costtype);
@@ -138,7 +142,9 @@ describe('Costtypes Reducer', () => {
 
       expect(loadResultt.duplicatedId).toBe(undefined);
     });
+  });
 
+  describe('CostTypeDeleted', () => {
     it('should delete costtype', () => {
       const costTypes = [createCosttypes('PRODUCT-AAA')];
       const loadAction = new CosttypesLoaded(costTypes);
@@ -157,7 +163,9 @@ describe('Costtypes Reducer', () => {
 
       expect(loadResultt.deletedCostTypeId).toBeUndefined();
     });
+  });
 
+  describe('CostTypeEdited', () => {
     it('should update costtype', () => {
       const costTypes: CostTypeDto[] = [createCosttypes('PRODUCT-AAA', 'PRODUCT-AAA'), createCosttypes('PRODUCT-ZZZ')];
       const loadAction = new CosttypesLoaded(costTypes);
@@ -177,7 +185,9 @@ describe('Costtypes Reducer', () => {
       const loadResultt: CosttypesState = costtypesReducer(costTypeEditErrorResult, loadActionn);
       expect(loadResultt.updatedError).toBeUndefined();
     });
+  });
 
+  describe('CostTypeRestored', () => {
     it('should restore costtype', () => {
       const costTypes = [createCosttypes('PRODUCT-AAA')];
       const loadAction = new CosttypesLoaded(costTypes);
@@ -200,7 +210,9 @@ describe('Costtypes Reducer', () => {
 
       expect(loadResultt.restoredCostTypeId).toBe(undefined);
     });
+  });
 
+  describe('CostTypeHardDeleted', () => {
     it('should do harddelete', () => {
       const costTypes = [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-BBB')];
       const loadAction = new CosttypesLoaded(costTypes);
@@ -223,7 +235,7 @@ describe('Costtypes Reducer', () => {
     });
   });
 
-  describe('unknown action', () => {
+  describe('general', () => {
     it('should return the initial state', () => {
       const action = {} as any;
       const result = costtypesReducer(undefined, action);

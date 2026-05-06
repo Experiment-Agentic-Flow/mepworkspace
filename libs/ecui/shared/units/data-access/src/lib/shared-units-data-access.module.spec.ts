@@ -8,7 +8,9 @@ describe('SharedUnitsDataAccessModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
-    expect(SharedUnitsDataAccessModule).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(SharedUnitsDataAccessModule).toBeDefined();
+    });
   });
 });

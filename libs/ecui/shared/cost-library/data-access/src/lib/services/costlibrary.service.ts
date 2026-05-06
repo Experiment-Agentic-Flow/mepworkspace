@@ -50,7 +50,7 @@ export class CostLibraryService extends CrudService {
   importItems(id: string, formData: FormData): Observable<LibraryDataDto> {
     return this.postForm<LibraryDataDto>(`${id}/import`, formData);
   }
-  removeWbs (id:string, input : string[]): Observable<LibraryDataDto>{
+  removeWbs (id:string, input : string[]): Observable<LibraryDataDto> {
     return this.patch<LibraryDataDto>(`wbs/${id}`,input);
   }
 

@@ -6,62 +6,53 @@ The Connected Element Selection feature allows users to incrementally select con
 
 ## Keyboard Shortcuts
 
-| Key   | Action        | Description                                                                                  |
-| ----- | ------------- | -------------------------------------------------------------------------------------------- |
-| **R** | Grow Forward  | Adds the next connected element to the selection (expands from the "end" of the chain)       |
-| **T** | Grow Backward | Adds the previous connected element to the selection (expands from the "start" of the chain) |
-| **D** | Debug         | Logs detailed properties of selected elements to the console (development only)              |
+| Key           | Action          | Description                                                                                  |
+| ------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| **Tab**       | Grow forward    | Adds the next connected element (expands from the end of the chain)                         |
+| **Shift+Tab** | Grow backward   | Adds the next connected element from the start of the chain                                   |
+| **D**         | Debug           | Logs detailed properties of selected elements to the console (development only)              |
 
 ## How to Use
 
 1. **Select an element** - Click on a pipe, conduit, fitting, or other MEP element in the 3D viewer
-2. **Press 'R'** - Adds the next connected element in one direction
-3. **Keep pressing 'R'** - Continues adding elements along the run
-4. **Press 'T'** - Adds elements in the opposite direction
-5. **Visual feedback** - Toast notifications show the count of selected elements
+2. **Press Tab** - Adds the next connected element along the run (from the chain end)
+3. **Keep pressing Tab** - Continues adding elements along the run
+4. **Press Shift+Tab** - Grows from the start of the chain (or undoes one step when reversing direction — see viewer overlay behavior)
+5. **Visual feedback** - The selection overlay shows counts and, in development builds (or with `?debugGrow=1`), the resolver **tier** used for that step
 
 ### Example Workflow
 
 ```
-Initial:     [Element A] selected
-Press R:     [Element A] → [Element B] selected (2 total)
-Press R:     [Element A] → [Element B] → [Element C] selected (3 total)
-Press T:     [Element Z] → [Element A] → [Element B] → [Element C] selected (4 total)
+Initial:          [Element A] selected
+Press Tab:        [Element A] → [Element B] selected (2 total)
+Press Tab:        [Element A] → [Element B] → [Element C] selected (3 total)
+Press Shift+Tab:  Depends on growth stack / undo-on-reverse (see Viewer3dComponent.growSelection)
 ```
 
 ## Technical Implementation
 
 ### Data Model
 
-Elements have connection data stored in the "Data" property set with these key properties:
-
-| Property                           | Description                                           |
-| ---------------------------------- | ----------------------------------------------------- |
-| `Element Unique ID`                | Unique identifier for the element (GUID format)       |
-| `Connection connected object ID-1` | ID of element connected at port 1                     |
-| `Connection connected object ID-2` | ID of element connected at port 2                     |
-| `Connection connected object ID-3` | ID of element connected at port 3 (for tees, crosses) |
-| `Connection connected object ID-4` | ID of element connected at port 4 (for crosses)       |
+Connection metadata usually appears on fabrication exports as `Element Unique ID` and `Connection connected object ID-{1-4}`. The index reads these from **any** property set (not only `"Data"`), so IFC-style or alternate pset names still participate in the connection graph.
 
 ### Algorithm
 
-1. **Selection Chain Tracking**: The component maintains a `selectionChain` array that preserves the order elements were added
-2. **Forward Growth (R key)**:
-   - Looks at elements at the END of the chain
-   - Finds all connections (ports 1-4) that aren't already selected
-   - Adds the first unselected connection to the end of the chain
-3. **Backward Growth (T key)**:
-   - Looks at elements at the START of the chain
-   - Finds all connections (ports 1-4) that aren't already selected
-   - Adds the first unselected connection to the beginning of the chain
-4. **Entity Lookup**: Scans model entities to find the element matching the target `Element Unique ID`
+1. **Selection chain**: `Viewer3dComponent` maintains `selectionChain` and `growthStack` (undo-on-reverse when switching Tab direction).
+2. **Next element**: Each step calls `ConnectedElementResolverService.getNextConnectedElements(chain, direction, chain)`, which ensures `ConnectivityIndexService` is built for the loaded model.
+3. **Tiered resolution** (first match wins): system name (pipes) → connection graph by unique ID → geometric proximity from parsed connection points → system template / group adjacency → bounding-box adjacency (with scoring).
+4. **Entity lookup**: Uses precomputed `uniqueIdToEntityId` from the index — no brute-force entity-ID scanning.
+
+### Westminster / large-model debugging
+
+Add **`?debugGrow=1`** to the URL when loading a Westminster-related model to log index stats and sample `getProperties` summaries once (see `Viewer3dComponent.maybeRunWestminsterGrowDiagnostics`).
 
 ### Key Files
 
 | File                                                                                           | Purpose                                                |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts`                           | Keyboard handling, selection chain management          |
-| `libs/fabui-design/shared/data-access/src/lib/services/assembly/viewer-integration.service.ts` | `getNextConnectedElements()` - core connectivity logic |
+| `libs/fabui-design/viewer-3d/feature/src/lib/viewer-3d.component.ts`                           | Keyboard handling, Tab grow selection, selection chain management |
+| `libs/fabui-design/shared/data-access/src/lib/services/assembly/connected-element-resolver.service.ts` | Tier-based `getNextConnectedElements()` used by Tab grow and path tools |
+| `libs/fabui-design/shared/data-access/src/lib/services/assembly/connectivity-index.service.ts`   | Builds connection graph and parses fabrication / IFC-style properties |
 
 ## Known Issues & Limitations
 
@@ -72,7 +63,8 @@ Elements have connection data stored in the "Data" property set with these key p
    - **Possible causes**:
      - Element's `Connection connected object ID-X` property is set to "N/A"
      - The connected element's `Element Unique ID` doesn't exist in the model
-     - Entity ID is outside the scan range (currently 1-1000)
+     - Sparse geometry / missing system template so lower tiers cannot infer a neighbor
+
    - **Workaround**: Select a different starting element and try again
 
 2. **Starting element dependency**: The behavior may vary depending on which element is selected first
@@ -80,17 +72,17 @@ Elements have connection data stored in the "Data" property set with these key p
    - Elements at the "middle" of a run work best as starting points
    - Elements at endpoints may only have connections in one direction
 
-3. **Performance**: For large models, scanning entities to find matching unique IDs can be slow
+3. **Performance**: Index build runs once per model load; each Tab step resolves in roughly constant time against the graph (plus occasional on-demand bbox work for lower tiers).
 
-   - Current scan range: entities 1-1000
-   - May need optimization for models with more entities
+4. **Branches (tees)**: When multiple unselected connections exist, tier order and scoring choose one candidate; ambiguous tees may need a different seed selection.
 
-4. **Connection slot ambiguity**: Connection slots (1-4) don't consistently map to "forward" vs "backward" directions
-   - The algorithm checks ALL slots and uses chain order to determine direction
+5. **Connection slot ambiguity**: Slots 1–4 don't always align with physical "forward"; higher tiers use geometry and chain direction where possible.
 
 ### Debug Information
 
-When troubleshooting, press **'D'** to log element properties. Look for:
+When troubleshooting, press **'D'** to log element properties. For Westminster Pipe Demo loads, add **`?debugGrow=1`** to the URL to print connectivity index stats and sample property-set summaries once in the console.
+
+Look for connection-related keys in property sets (not only `"Data"`):
 
 ```javascript
 // In the "Data" property set:

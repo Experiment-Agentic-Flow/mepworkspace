@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, model, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -16,11 +17,7 @@ import { distinctUntilChanged, filter } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ItemPreviewGridComponent } from '../item-preview-grid/item-preview-grid.component';
 import { BaseAssemblyComponent } from '../specialized-takeoff-stages/base-assembly/base-assembly.component';
-
-export enum TakeoffStage {
-  BaseAssembly = 0,
-  Accessories = 1,
-}
+import { StageItemsComponent } from '../specialized-takeoff-stages/stage-items/stage-items.component';
 
 @Component({
   selector: 'mep-specialized-takeoff-panel',
@@ -33,6 +30,7 @@ export enum TakeoffStage {
     AngularSplitModule,
     DxAccordionModule,
     BaseAssemblyComponent,
+    StageItemsComponent,
     ItemDescriptionComponent,
     ItemPreviewGridComponent,
     WbsSelectComponent,
@@ -65,29 +63,28 @@ export class SpecializedTakeoffPanelComponent {
   panelWidth = computed(() => `calc(100% - ${this.navigationApi.sidebarWidth()})`);
   footerLaborValue = this.assemblyFacade.previewTotalLabor;
   footerMaterialValue = this.assemblyFacade.previewTotalPrice;
-  selectedStageIndex = TakeoffStage.BaseAssembly;
-  selectedWbsAccordianIndex = 0;
+  selectedStageIndex = SpecializedTakeoffStages.BaseAssembly;
+  selectedWbsAccordionIndex = 0;
 
-  readonly takeoffStages: Signal<{ key: TakeoffStage; title: string }[]> = computed(() => {
+  readonly takeoffStages: Signal<{ key: SpecializedTakeoffStages; title: string }[]> = computed(() => {
     const baseAssemblyDescription = this.baseAssemblyDescription();
     const accessoriesTitle = this.translocoService.translate(
       `${featureScopeName}.specializedTakeoffPanel.accessoriesTitle`
     );
 
     return [
-      { key: TakeoffStage.BaseAssembly, title: baseAssemblyDescription },
-      { key: TakeoffStage.Accessories, title: accessoriesTitle },
+      { key: SpecializedTakeoffStages.BaseAssembly, title: baseAssemblyDescription },
+      { key: SpecializedTakeoffStages.Accessories, title: accessoriesTitle },
     ];
   });
-  readonly TakeoffStage = TakeoffStage;
+  readonly SpecializedTakeoffStages = SpecializedTakeoffStages;
   readonly wbsAccordionItems: { title: string }[] = [
     { title: this.translocoService.translate(`${featureScopeName}.specializedTakeoffPanel.workBreakdownTitle`) },
   ];
-  readonly assemblyDescriptionControl = new FormControl(this.assemblyFacade.specializedAssemblyDescription() ?? '', [
-    Validators.required,
-  ]);
+  readonly assemblyDescriptionControl = new FormControl('', [Validators.required]);
 
   constructor() {
+    this.syncDescriptionToFormControl();
     this.handleAssemblyDescriptionValueChanges();
   }
 
@@ -104,7 +101,16 @@ export class SpecializedTakeoffPanelComponent {
 
   onAddBaseAssemblyClicked() {
     this.assemblyFacade.assemblyItemsAddedToPreview();
-    this.selectedStageIndex = TakeoffStage.Accessories;
+    this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
+    this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid
+  }
+
+  private syncDescriptionToFormControl() {
+    toObservable(this.assemblyFacade.specializedAssemblyDescription)
+      .pipe(distinctUntilChanged(), takeUntilDestroyed())
+      .subscribe((description) => {
+        this.assemblyDescriptionControl.setValue(description, { emitEvent: false });
+      });
   }
 
   private handleAssemblyDescriptionValueChanges() {

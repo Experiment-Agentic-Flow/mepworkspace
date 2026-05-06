@@ -10,8 +10,12 @@ export class DesignationColumnsFactory {
   private translationScope: ProviderScope | undefined;
   private columns = [
     createColumnOptions({
+      dataField: 'key',
+      width: '10%',
+    }),
+    createColumnOptions({
       dataField: 'name',
-      width: '80%',
+      width: '70%',
     }),
     createColumnOptions({
       dataField: 'assemblyType',

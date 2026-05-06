@@ -20,7 +20,7 @@ import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import {ComponentDefinition} from '@hcworkspace/takeoff/estimate/model';
+import { ComponentDefinition } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -128,7 +128,7 @@ describe('EstimateTakeoffEffects', () => {
       mapToCreateComponentLineItemRequest: jest.fn(),
     });
 
-     const annotationsApi = {
+    const annotationsApi = {
       updateDescriptionsByTakeoffIds() {},
     };
 
@@ -491,6 +491,43 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('replaceEstimateLineItem$', () => {
+    it('should set estimateLineItemId to null when isReplaceAllEnabled is true', () => {
+      const estimateId = 'estimateId';
+      const itemToReplace = {} as any;
+      const selectedLineItem = {} as any;
+      const isReplaceAllEnabled = true;
+
+      const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
+      jest.spyOn(estimateLineItemMapper, 'mapToComponentDefinition').mockReturnValue(mockMappedComponent);
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = jest.spyOn(estimateItemService, 'replaceEstimateLineItem').mockReturnValue(of(true));
+
+      actions$.next(
+        EstimateTakeoffActions.replaceEstimateLineItem({
+          estimateId,
+          itemToReplace,
+          selectedLineItem,
+          isReplaceAllEnabled,
+        })
+      );
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.replaceEstimateLineItem$.subscribe();
+
+      // Assert: estimateLineItemId should be null in the requestData
+      expect(serviceSpy).toHaveBeenCalledWith(
+        estimateId,
+        expect.objectContaining({
+          estimateLineItemId: null,
+          isReplaceAllInstances: true,
+          existingItemId: itemToReplace.itemId,
+          existingItemSizeString: itemToReplace.sizeString,
+          replacementComponent: mockMappedComponent,
+        })
+      );
+    });
+
     it('should call replaceEstimateLineItem() method and dispatch replaceEstimateLineItemSuccess() action when service result is valid', () => {
       const estimateId: string = 'estimateId';
       const itemToReplace: EstimateLineItem = {
@@ -503,7 +540,7 @@ describe('EstimateTakeoffEffects', () => {
         estimateId: estimateId,
         itemDescription: 'selectedLineItem',
       };
-      const isReplaceAllEnabled: boolean = true;
+      const isReplaceAllEnabled = false;
 
       const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
       const mapperSpy = jest
@@ -568,9 +605,7 @@ describe('EstimateTakeoffEffects', () => {
       const isReplaceAllEnabled: boolean = true;
 
       const estimateLineItemMapper = TestBed.inject(EstimateLineItemMapper);
-      jest
-        .spyOn(estimateLineItemMapper, 'mapToComponentDefinition')
-        .mockReturnValue(mockMappedComponent);
+      jest.spyOn(estimateLineItemMapper, 'mapToComponentDefinition').mockReturnValue(mockMappedComponent);
 
       actions$.next(
         EstimateTakeoffActions.replaceEstimateLineItem({
@@ -912,13 +947,14 @@ describe('EstimateTakeoffEffects', () => {
         .mockReturnValueOnce(mappedComponent1)
         .mockReturnValueOnce(mappedComponent2);
 
-      const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(of(
-        { message:
-          { assemblyHeaderIds:['assembly-id-1'],
-            newDescription: selectedReplacementAssembly.itemDescription
-          }
-        }
-      ));
+      const serviceSpy = jest.spyOn(estimateItemService, 'replaceAssembly').mockReturnValue(
+        of({
+          message: {
+            assemblyHeaderIds: ['assembly-id-1'],
+            newDescription: selectedReplacementAssembly.itemDescription,
+          },
+        })
+      );
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSuccessSpy = jest.spyOn(toastServiceStub, 'success');
@@ -937,10 +973,12 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.replaceAssembly$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.replaceAssemblySuccess({
-        newDescription: selectedReplacementAssembly.itemDescription,
-        takeoffIds: ['assembly-id-1']
-       }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.replaceAssemblySuccess({
+          newDescription: selectedReplacementAssembly.itemDescription,
+          takeoffIds: ['assembly-id-1'],
+        })
+      );
 
       expect(mapperSpy).toHaveBeenCalledTimes(2);
       expect(mapperSpy).toHaveBeenNthCalledWith(1, childItem1);

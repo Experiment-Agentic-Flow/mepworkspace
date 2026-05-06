@@ -3,15 +3,15 @@ import { BaseButton } from "../base-button";
 
 @Directive()
 export class TextButton extends BaseButton {
-    // Required
-    @Input() text: string;
+  // Required
+  @Input() text: string;
 
-    // Optional
-    @Input() disabled: boolean;
-    @Input() borderRadius: string;
-    @Input() isButtonMedium = false;
+  // Optional
+  @Input() disabled: boolean;
+  @Input() borderRadius: string;
+  @Input() isButtonMedium = false;
 
-    // Since primary and secondary buttons have certain size, these allow caller to overwrite the size, which can't be done using class on buttons.
-    @Input() width: string;
-    @Input() height: string;
+  // Since primary and secondary buttons have certain size, these allow caller to overwrite the size, which can't be done using class on buttons.
+  @Input() width: string;
+  @Input() height: string;
 }
