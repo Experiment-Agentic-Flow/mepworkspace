@@ -103,7 +103,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
 
       items.forEach(labEqDbDto => {
         if (!labEqDbDto.isDeleted) {
-          let newLabEqItem = new LabEqItemRow(this.tableType, labEqDbDto, false, this.table.hasCodeField);
+          let newLabEqItem = new LabEqItemRow(this.tableType, {...labEqDbDto}, false, this.table.hasCodeField);
           this.table.items.push(newLabEqItem);
         }
       });
