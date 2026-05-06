@@ -1,0 +1,7 @@
+{
+  "executionEnvironment": "StgEnv.json",
+  "useAzureAppConfig": true,
+  "azureAppConfigEnvironment": "stg",
+  "azureAppConfigDomains": ["Estimating"],
+  "azureAppConfigNamespaces": ["MepAuthorization", "MepAuthentication", "EstimationMEP"]
+}
