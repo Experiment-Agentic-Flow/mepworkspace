@@ -17,20 +17,23 @@ export class ContextMenuCommand extends UiCommand {
     public cellType: CellType
   ) {
     super(name, commandRouter);
-    if (!caption) 
+    if (!caption) {
       caption = name;
+    }
     this.caption = caption;
   }
 
   // wijmo menu items lookk for a displayMemberPath we specify to locat text for the menu ite, which can be HTML
   public get captionHtml(): string {
     let html: string;
-    if (this.disabled)
+    if (this.disabled) {
       html =
         "<div style='width: 114%; color: #909090; background-color: #FFFFFF; margin-left: -12px; margin-right: 12px; margin-top: -4px; padding: 4px; padding-left: 12px; -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; cursor: default;'>" +
         this.caption +
         '</div>';
-    else html = '<div>' + this.caption + '</div>';
+    } else {
+      html = '<div>' + this.caption + '</div>';
+    }
 
     return html;
   }
@@ -58,8 +61,9 @@ export class TwineContextMenu {
   menuItemFilter: (item: ContextMenuCommand) => boolean;
 
   get items(): ContextMenuCommand[] {
-    if (this.menuItemFilter)
+    if (this.menuItemFilter) {
       return this.menuItems.filter(item => this.menuItemFilter(item));
+    }
 
     return this.menuItems;
   }
@@ -86,14 +90,17 @@ export class TwineContextMenu {
     this.menu = sender;
   }
 
-  hideMenu(){
-    if (this.menu) this.menu.hide();
+  hideMenu() {
+    if (this.menu) {
+      this.menu.hide();
+    }
   }
 
   setupGrid(gridWrapper: FlexGridUpdatableWrapper) {
     this.gridWrapper = gridWrapper;
-    if (gridWrapper?.grid?.hostElement)
+    if (gridWrapper?.grid?.hostElement) {
       gridWrapper.grid.hostElement.addEventListener('contextmenu', (e: MouseEvent) => this.onContextMenu(e));
+    }
   }
 
   onContextMenu(e: MouseEvent) {
@@ -124,11 +131,11 @@ export class TwineContextMenu {
       SpreadsheetColumnCommandNames.EditColumnFormat,
       SpreadsheetColumnCommandNames.SetFrozenColumn,
       SpreadsheetColumnCommandNames.ClearFrozenColumn,
-      SpreadsheetRowCellCommandNames.ModifyCells,      
+      SpreadsheetRowCellCommandNames.ModifyCells,
     ];
 
     return menuCommands;
-    
+
   }
 
   getRowMenuCommands() {
@@ -159,7 +166,7 @@ export class TwineContextMenu {
       SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
       SpreadsheetRowCellCommandNames.Delete,
       SpreadsheetRowCellCommandNames.Filldown,
-      SpreadsheetRowCellCommandNames.ModifyCells,      
+      SpreadsheetRowCellCommandNames.ModifyCells,
     ];
 
     return menuCommands;

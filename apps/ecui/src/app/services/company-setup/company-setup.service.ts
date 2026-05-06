@@ -14,7 +14,7 @@ export class CompanySetupService {
 
   /**
    * Calls the backend API endpoint that both initiates and checks the import process
-   * 
+   *
    * @returns Observable<string> with the current status from the backend
    */
   public importCostLibraryCompanyDataAndCheckStatus(): Observable<string> {
@@ -22,9 +22,9 @@ export class CompanySetupService {
   }
 
 
-   /**
+  /**
    * Calls the backend API endpoint that both initiates and checks the import process
-   * 
+   *
    * @returns Observable<string> with the current status from the backend
    */
   public importUnitsCompanyDataAndCheckStatus(): Observable<string> {

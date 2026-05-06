@@ -10,7 +10,7 @@
             [categories]="options.categories"
             [isImportAccubidClassicEnabled]="options.isImportAccubidClassicEnabled"
             [isImportCsvFileEnabled]="options.isImportCsvFileEnabled"
-            (importItemsClicked)="onImportItemsClicked()"
+            (importItemsClicked)="onImportItemsClicked($event)"
             [scope]="options.scope"
           >
           </mep-content-list-tree>

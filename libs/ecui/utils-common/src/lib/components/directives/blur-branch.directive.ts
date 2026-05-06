@@ -10,14 +10,15 @@ import {Directive, Output, EventEmitter, OnInit, HostListener, ElementRef} from 
 @Directive({ selector: '[blurbranch]' })
 export class BlurBranchDirective {
 
-  constructor(private _host: ElementRef) {  }
+  constructor(private _host: ElementRef) { }
 
   @Output('blurbranch') blurbranchEvent: EventEmitter<any> = new EventEmitter();
 
   @HostListener('focusout', ['$event']) onFocusOut(e: FocusEvent) {
 
-    if(this._host.nativeElement.contains(e.relatedTarget))
+    if (this._host.nativeElement.contains(e.relatedTarget)) {
       return;
+    }
 
     this.blurbranchEvent.emit()
   }

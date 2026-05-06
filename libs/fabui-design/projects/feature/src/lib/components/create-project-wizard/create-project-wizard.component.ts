@@ -37,6 +37,7 @@ import {
   TagsFormData,
   LocationFormData,
   ContactsFormData,
+  MOCK_TC_PROJECTS,
 } from './steps';
 
 // Select options interfaces
@@ -109,8 +110,9 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     city: '',
     state: '',
     postalCode: '',
+    country: '',
     description: '',
-    status: ProjectStatus.Planning,
+    status: ProjectStatus.Active,
     priority: ProjectPriority.Medium,
     materialType: 'mixed' as const,
     teamSize: 1,
@@ -166,9 +168,12 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
   // Cancel confirmation modal
   showCancelModal = signal(false);
 
-  // Track if project is being created or was successfully created
-  // This prevents the discard changes modal from showing when navigating after successful creation
+  // Track if project is being created (API call in-flight)
   isCreatingProject = signal(false);
+
+  // Track if the project was successfully created in the backend (after step 2)
+  projectCreated = signal(false);
+  createdProjectId = signal<string | null>(null);
 
   // Track if the modal was triggered by Cancel button (vs navigation guard)
   // This determines where to navigate when user confirms "Discard Changes"
@@ -241,6 +246,13 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     { value: 'infrastructure', label: 'Infrastructure' },
   ];
 
+  /** Basics step — Status (aligned with `ProjectStatus` wire values). */
+  basicsStatusOptions: SelectOption[] = [
+    { value: ProjectStatus.Active, label: 'Active' },
+    { value: ProjectStatus.OnHold, label: 'On Hold' },
+    { value: ProjectStatus.Completed, label: 'Completed' },
+  ];
+
   locationOptions: SelectOption[] = [
     { value: '', label: 'Please select' },
     { value: 'north-america', label: 'North America' },
@@ -262,8 +274,6 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     private router: Router,
     private modusWcDateFormatPipe: ModusWcDateFormatPipe
   ) {
-    this.dataAccessFacade.setMockDataMode(true); // Mock data (rather than real API endpoints)
-
     // Load projects to check for used colors
     this.dataAccessFacade.getProjects();
 
@@ -299,13 +309,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.availableTags.set(Array.from(allTags).sort());
     });
 
-    // Subscribe to project creation success to navigate back
+    // Subscribe to project creation success -- mark as created and advance to step 3
     this.dataAccessFacade.createProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
-      // Mark project as successfully created to allow navigation without discard modal
-      this.isCreatingProject.set(true);
-      // Clear validation errors
+      this.isCreatingProject.set(false);
+      this.projectCreated.set(true);
+      this.createdProjectId.set(project.id);
       this.validationErrors.set({});
-      // Navigate back to projects page with the new project ID
+      this.currentStep.set(3);
+    });
+
+    // Subscribe to project update success -- navigate to projects list
+    this.dataAccessFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(({ project }) => {
+      this.isDiscardingChanges = true;
       this.router.navigate(['/projects'], {
         state: { scrollToProjectId: project.id },
       });
@@ -408,6 +423,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       this.updateProjectField('startDate', undefined);
       this.updateProjectField('estimatedCompletion', undefined);
       this.updateProjectField('projectType', '');
+      this.updateProjectField('status', ProjectStatus.Active);
       this.updateProjectField('description', '');
       this.projectTags.set([]);
       this.updateProjectField('tags', []);
@@ -459,8 +475,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
 
     // Update project with integration data
     this.updateProjectField('trimbleConnectMode', data.trimbleConnectMode);
-    this.updateProjectField('trimbleConnectProjectId', data.trimbleConnectProjectId);
-    this.updateProjectField('trimbleConnectProjectName', data.trimbleConnectProjectName);
+    this.writeTrimbleConnectField(data.trimbleConnectProjectId);
     this.updateProjectField('autoSyncAccess', data.autoSyncAccess);
     this.updateProjectField('projectSightMode', data.projectSightMode);
     if (data.projectSightPortfolio) {
@@ -478,10 +493,23 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     } else if (data.trimbleConnectMode === 'create' && previousMode === 'link') {
       this.updateProjectField('name', '');
       this.updateProjectField('projectPhoto', undefined);
-      this.updateProjectField('trimbleConnectProjectId', undefined);
-      this.updateProjectField('trimbleConnectProjectName', undefined);
+      this.writeTrimbleConnectField(undefined);
       this.step2BasicsData.set(null);
     }
+  }
+
+  /**
+   * Set the canonical nested `trimbleConnect` field on the wizard draft project.
+   * Clearing (undefined id) sets the field to `null` so downstream mappers treat it as unset.
+   */
+  private writeTrimbleConnectField(projectId: string | undefined): void {
+    this.newProject.update((current) => {
+      const region = current.trimbleConnect?.region ?? current.locationRegion ?? 'na';
+      return {
+        ...current,
+        trimbleConnect: projectId ? { projectId, region } : null,
+      };
+    });
   }
 
   onStep1ValidityChange(valid: boolean): void {
@@ -498,10 +526,10 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('startDate', data.startDate);
     this.updateProjectField('estimatedCompletion', data.estimatedCompletion);
     this.updateProjectField('projectType', data.projectType);
+    this.updateProjectField('status', data.status);
     this.updateProjectField('description', data.description);
 
     // Clear validation errors for fields that now have values
-    // This provides immediate feedback as user fills in required fields
     const errors = { ...this.validationErrors() };
     let hasChanges = false;
 
@@ -513,16 +541,8 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       delete errors['sequence'];
       hasChanges = true;
     }
-    if (data.startDate && data.startDate.trim().length > 0 && errors['startDate']) {
-      delete errors['startDate'];
-      hasChanges = true;
-    }
-    if (data.estimatedCompletion && data.estimatedCompletion.trim().length > 0 && errors['estimatedCompletion']) {
-      delete errors['estimatedCompletion'];
-      hasChanges = true;
-    }
-    if (data.projectType && data.projectType.trim().length > 0 && errors['projectType']) {
-      delete errors['projectType'];
+    if (data.status && data.status.trim().length > 0 && errors['status']) {
+      delete errors['status'];
       hasChanges = true;
     }
 
@@ -535,35 +555,23 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.step2Valid.set(valid);
 
     if (valid) {
-      // Form is valid - clear ALL step 2 errors
       const errors = { ...this.validationErrors() };
       delete errors['name'];
       delete errors['sequence'];
-      delete errors['startDate'];
-      delete errors['estimatedCompletion'];
-      delete errors['projectType'];
+      delete errors['status'];
       this.validationErrors.set(errors);
     } else {
-      // Form is invalid - clear errors for fields that ARE filled
-      // This prevents showing errors for fields that have values
       const data = this.step2BasicsData();
       const errors = { ...this.validationErrors() };
 
-      // Clear error for each field that has a value
       if (data?.name && data.name.trim().length > 0) {
         delete errors['name'];
       }
       if (data?.sequence && data.sequence.trim().length > 0) {
         delete errors['sequence'];
       }
-      if (data?.startDate && data.startDate.trim().length > 0) {
-        delete errors['startDate'];
-      }
-      if (data?.estimatedCompletion && data.estimatedCompletion.trim().length > 0) {
-        delete errors['estimatedCompletion'];
-      }
-      if (data?.projectType && data.projectType.trim().length > 0) {
-        delete errors['projectType'];
+      if (data?.status && data.status.trim().length > 0) {
+        delete errors['status'];
       }
 
       this.validationErrors.set(errors);
@@ -600,6 +608,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField('city', data.city);
     this.updateProjectField('state', data.state);
     this.updateProjectField('postalCode', data.postalCode);
+    this.updateProjectField('country', data.country);
   }
 
   onStep4ValidityChange(valid: boolean): void {
@@ -623,15 +632,30 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     const existing = this.step1IntegrationsData();
     if (existing) return existing;
 
+    const tcProjectId = project.trimbleConnect?.projectId ?? undefined;
     return {
       trimbleConnectMode: (project.trimbleConnectMode as 'create' | 'link') || 'create',
-      trimbleConnectProjectId: project.trimbleConnectProjectId,
-      trimbleConnectProjectName: project.trimbleConnectProjectName,
+      trimbleConnectProjectId: tcProjectId,
+      trimbleConnectProjectName: tcProjectId
+        ? MOCK_TC_PROJECTS.find((p) => p.id === tcProjectId)?.name
+        : undefined,
       autoSyncAccess: project.autoSyncAccess ?? true,
       projectSightActive: this.projectSightActive(),
       projectSightMode: (project.projectSightMode as 'create' | 'link') || 'create',
       projectSightPortfolio: project.projectSightPortfolio,
     };
+  }
+
+  /** Align Basics status dropdown with allowed values (Active default; legacy Planning maps to Active). */
+  private normalizeBasicsStatus(status: Project['status'] | string | undefined): string {
+    const s = status != null ? String(status).trim() : '';
+    if (!s) {
+      return ProjectStatus.Active;
+    }
+    if (s === ProjectStatus.Planning || s === 'pending' || s === 'planning') {
+      return ProjectStatus.Active;
+    }
+    return s;
   }
 
   getStep2InitialData(): BasicsFormData | null {
@@ -662,6 +686,7 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       estimatedCompletion: formatDate(project.estimatedCompletion),
       projectType: project.projectType || '',
       description: project.description,
+      status: this.normalizeBasicsStatus(project.status),
     };
   }
 
@@ -671,11 +696,12 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     if (existing) return existing;
 
     return {
-      addressLine1: project.addressLine1,
-      addressLine2: project.addressLine2,
-      city: project.city,
-      state: project.state,
-      postalCode: project.postalCode,
+      addressLine1: project.addressLine1 ?? project.jobsiteAddress?.addressLine1,
+      addressLine2: project.addressLine2 ?? project.jobsiteAddress?.addressLine2,
+      city: project.city ?? project.jobsiteAddress?.city,
+      state: project.state ?? project.jobsiteAddress?.stateProvince,
+      postalCode: project.postalCode ?? project.jobsiteAddress?.postalCode,
+      country: project.country ?? project.jobsiteAddress?.country ?? undefined,
     };
   }
 
@@ -765,47 +791,32 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return this.step1Valid();
     } else if (currentStep === 2) {
       // Step 2: Basics - validate based on newProject() which is the source of truth
-      // Updated via updateProjectField when form values change
       const project = this.newProject();
       const errors: Record<string, string> = {};
 
-      // Check each required field against the project data (source of truth)
       const hasName = project?.name && String(project.name).trim().length > 0;
       const hasSequence = project?.sequence && String(project.sequence).trim().length > 0;
-      const hasStartDate = project?.startDate && String(project.startDate).trim().length > 0;
-      const hasEndDate = project?.estimatedCompletion && String(project.estimatedCompletion).trim().length > 0;
-      const hasProjectType = project?.projectType && String(project.projectType).trim().length > 0;
+      const hasStatus = project?.status && String(project.status).trim().length > 0;
 
-      // Only add errors for fields that are actually missing
       if (!hasName) {
         errors['name'] = 'Project name is required';
       }
       if (!hasSequence) {
         errors['sequence'] = 'Sequence is required';
       }
-      if (!hasStartDate) {
-        errors['startDate'] = 'Start date is required';
-      }
-      if (!hasEndDate) {
-        errors['estimatedCompletion'] = 'End date is required';
-      }
-      if (!hasProjectType) {
-        errors['projectType'] = 'Project type is required';
+      if (!hasStatus) {
+        errors['status'] = 'Status is required';
       }
 
-      // If any errors, set them and return false
       if (Object.keys(errors).length > 0) {
         this.validationErrors.set(errors);
         return false;
       }
 
-      // All required fields have values - clear errors and return true
       const currentErrors = { ...this.validationErrors() };
       delete currentErrors['name'];
       delete currentErrors['sequence'];
-      delete currentErrors['startDate'];
-      delete currentErrors['estimatedCompletion'];
-      delete currentErrors['projectType'];
+      delete currentErrors['status'];
       this.validationErrors.set(currentErrors);
       return true;
     } else if (currentStep === 3) {
@@ -822,13 +833,53 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     return true;
   }
 
+  /** Keeps nested `jobsiteAddress` / `trimbleConnect` in sync with flat wizard fields for Corsa mappers. */
+  private applyNestedProjectSync(p: Partial<Project>): Partial<Project> {
+    const DEFAULT_REGION = 'na';
+    const line1 = p.addressLine1 ?? p.shippingStreetAddress;
+    const city = p.city ?? p.shippingCity;
+    const st = p.state ?? p.shippingProvinceState;
+    const zip = p.postalCode ?? p.shippingPostalCode;
+    const hasAddress = !!(
+      (line1 && String(line1).trim()) ||
+      (city && String(city).trim()) ||
+      (st && String(st).trim()) ||
+      (zip && String(zip).trim())
+    );
+
+    let jobsiteAddress: Project['jobsiteAddress'] = p.jobsiteAddress;
+    if (hasAddress) {
+      jobsiteAddress = {
+        addressLine1: line1 ? String(line1) : null,
+        addressLine2: p.addressLine2 ? String(p.addressLine2) : null,
+        city: city ? String(city) : null,
+        stateProvince: st ? String(st) : null,
+        postalCode: zip ? String(zip) : null,
+        country: p.country ? String(p.country) : (p.shippingCountry ? String(p.shippingCountry) : null),
+      };
+    }
+
+    const tcId = p.trimbleConnect?.projectId;
+    const regionRaw = p.locationRegion || p.trimbleConnect?.region || DEFAULT_REGION;
+    const region = (typeof regionRaw === 'string' ? regionRaw : DEFAULT_REGION).trim() || DEFAULT_REGION;
+
+    let trimbleConnect: Project['trimbleConnect'];
+    if (tcId != null && String(tcId).trim() !== '') {
+      trimbleConnect = { projectId: String(tcId), region };
+    } else {
+      trimbleConnect = null;
+    }
+
+    return { ...p, jobsiteAddress, trimbleConnect };
+  }
+
   // Form field handlers
   updateProjectField(field: string, value: string | number | boolean | Date | string[] | undefined): void {
     const current = this.newProject();
-    const updated = {
+    const updated = this.applyNestedProjectSync({
       ...current,
       [field]: value,
-    };
+    });
     this.newProject.set(updated);
 
     // Clear validation error for this field if it exists
@@ -1006,51 +1057,86 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
     this.updateProjectField(field, value);
   }
 
-  // Create project
-  createProject(): void {
-    // Validate all steps before creating
+  // Create project at step 2 and continue to step 3
+  createAndContinue(): void {
     if (!this.validateCurrentStep()) {
       return;
     }
 
-    // Mark that we're creating a project to prevent discard modal on navigation
     this.isCreatingProject.set(true);
 
     const formData = this.newProject();
+    const gcValue = this.generalContractor();
 
-    // Get contact values from signals
+    const project: Partial<Project> = {
+      name: formData.name,
+      prefix: formData.prefix,
+      sequence: formData.sequence,
+      suffix: formData.suffix,
+      number: this.projectNumber(),
+      projectType: formData.projectType,
+      description: formData.description,
+      color: formData.color,
+      projectPhoto: formData.projectPhoto,
+      generalContractor: gcValue,
+      startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
+      endDate: formData.estimatedCompletion ? new Date(formData.estimatedCompletion).toISOString() : undefined,
+      estimatedCompletion: formData.estimatedCompletion
+        ? new Date(formData.estimatedCompletion).toISOString()
+        : undefined,
+      status: formData.status,
+      priority: formData.priority,
+      materialType: formData.materialType,
+      trimbleConnectMode: formData.trimbleConnectMode,
+      trimbleConnect: formData.trimbleConnect,
+      autoSyncAccess: formData.autoSyncAccess,
+      projectSightMode: formData.projectSightMode,
+      projectSightPortfolio: formData.projectSightPortfolio,
+    };
+
+    this.dataAccessFacade.createProject(project);
+  }
+
+  // Save project -- updates the already-created project with steps 3-5 data
+  saveProject(): void {
+    if (!this.validateCurrentStep()) {
+      return;
+    }
+
+    const id = this.createdProjectId();
+    if (!id) {
+      return;
+    }
+
+    const formData = this.newProject();
     const gcValue = this.generalContractor();
     const pmValue = this.projectManager();
     const foremanValue = this.shopForeman();
     const superintendentValue = this.siteSuperintendent();
 
-    // Map wizard fields to Project interface fields
     const project: Partial<Project> = {
       ...formData,
-      // Override with explicit values AFTER spread to ensure they take precedence
-      number: this.projectNumber(), // Use computed projectNumber signal
-      foreman: foremanValue, // Map shopForeman to foreman
-      superintendent: superintendentValue, // Map siteSuperintendent to superintendent
-      projectManager: pmValue, // Override projectManager
-      generalContractor: gcValue, // Override generalContractor - MUST be set
-      tags: this.projectTags(), // Include tags
-      // Convert date strings to Date objects
-      startDate: formData.startDate ? new Date(formData.startDate) : undefined,
-      endDate: formData.endDate ? new Date(formData.endDate) : undefined,
-      estimatedCompletion: formData.endDate ? new Date(formData.endDate) : undefined,
-      // Ensure projectPhoto is mapped correctly
+      number: this.projectNumber(),
+      foreman: foremanValue,
+      superintendent: superintendentValue,
+      projectManager: pmValue,
+      generalContractor: gcValue,
+      tags: this.projectTags(),
+      startDate: formData.startDate ? new Date(formData.startDate).toISOString() : undefined,
+      endDate: formData.estimatedCompletion ? new Date(formData.estimatedCompletion).toISOString() : undefined,
+      estimatedCompletion: formData.estimatedCompletion
+        ? new Date(formData.estimatedCompletion).toISOString()
+        : undefined,
       projectPhoto: formData.projectPhoto,
-      // Map address fields to shipping fields (used by card display)
       shippingStreetAddress: formData.addressLine1,
       shippingCity: formData.city,
       shippingProvinceState: formData.state,
       shippingPostalCode: formData.postalCode,
-      shippingCountry: formData.locationRegion, // Map region to country for now
-      // Keep the location field as well
+      shippingCountry: formData.locationRegion,
       location: formData.addressLine1 || formData.city || '',
     };
 
-    this.dataAccessFacade.createProject(project);
+    this.dataAccessFacade.updateProject(id, project);
   }
 
   // Check if form has any data filled in
@@ -1164,15 +1250,18 @@ export class CreateProjectWizardComponent implements OnInit, CanComponentDeactiv
       return true;
     }
 
-    // If project is being created or was successfully created, allow navigation without modal
+    // If an API call is in-flight (creating or updating), allow navigation
     if (this.isCreatingProject()) {
       return true;
     }
 
-    // If no form data, allow navigation immediately
-    if (!this.hasFormData()) {
+    // If no form data and project hasn't been created yet, allow navigation immediately
+    if (!this.projectCreated() && !this.hasFormData()) {
       return true;
     }
+
+    // If project was created, always show the modal (even if no additional form data)
+    // so user is informed the project exists
 
     // If modal is already showing, return the existing observable
     if (this.showCancelModal()) {

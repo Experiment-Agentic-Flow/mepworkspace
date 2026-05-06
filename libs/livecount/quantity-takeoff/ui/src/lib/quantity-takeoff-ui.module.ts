@@ -9,9 +9,10 @@ import { ManagePropertyButtonComponent } from './components/manage-property-butt
 import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from './components/manage-property-row/manage-property-row.component';
 import { MultiSelectDropdownComponent } from './components/multi-select-dropdown/multi-select-dropdown.component';
+import { AddCustomPropertyComponent } from './components/add-custom-property/add-custom-property.component';
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule],
+  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule, AddCustomPropertyComponent],
   declarations: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent, MultiSelectDropdownComponent],
   exports: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent,MultiSelectDropdownComponent],
   providers: [

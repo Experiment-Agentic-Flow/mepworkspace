@@ -36,14 +36,14 @@ describe('CompanySetup Actions', () => {
     });
   });
 
-  describe('pollImportStatusCostLibrary', () => {
+  describe('pollCostLibraryStatus', () => {
     it('should create an action', () => {
       const action = CompanySetupActions.pollCostLibraryStatus();
       expect(action.type).toBe('[Company Setup] Poll Import Status Cost Library');
     });
   });
 
-  describe('pollImportStatusUnits', () => {
+  describe('pollUnitsStatus', () => {
     it('should create an action', () => {
       const action = CompanySetupActions.pollUnitsStatus();
       expect(action.type).toBe('[Company Setup] Poll Import Status Units');

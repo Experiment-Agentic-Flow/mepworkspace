@@ -67,15 +67,14 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   showTitleInTitleBar = true;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   private rightPanelHeight = signal(800);
-  
+
   constructor(
     private readonly unitRepository: UnitRepository,
     private readonly formulaRepository: FormulaRepository,
     private readonly formulaEngineManager: FormulaEngineManager,
     private translation: TranslocoService,
     private titleBarService: TitleBarService,
-    private route: ActivatedRoute)
-  {
+    private route: ActivatedRoute) {
     this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.focusHelper = new FocusHelper();
@@ -134,7 +133,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.setBreadcrumbs();
     this.initializeEmptyState();
     this.setupTitleBarItem();
-    }
+  }
 
   loadVariableMoreMenuItems() {
     this.moreVariableMenuItems.clear();
@@ -157,39 +156,41 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     const formulaForCalculator = new Formula();
     Object.assign(formulaForCalculator, this.formula);
     formulaForCalculator.variables = [...this.variables];
-    
+
     return formulaForCalculator;
   }
 
   init(formulaId: string) {
     this.formulaId = formulaId;
 
-      this.formulaRepository.getFormulas().subscribe(
-        (data) => {
-          this.allFormulas = data;
-          this.formula = this.allFormulas.find(f => f.id === formulaId);
-          if (this.formula) {
-            this.formula.variables.sort((a, b) => a.order - b.order);            
-            if (this.formula.formulaDefinition === undefined)
-              this.formula.formulaDefinition = "";
-  
-            if (this.formula.formulaMetaData === undefined)
-              this.formula.formulaMetaData = new FormulaMetaData();
-
-            this.nameLogic.setInitialValue(this.formula.name, false);
-            this.variables = this.formula.variables;
-
-            this.formulaForCalculator = this.getFormulaForCalculator();
-
-            //fix variableTypes from string to number
-            //TODO: fix this when we add specification variables feature (variableType = 1)
-            //this.formula.variables.forEach( v => v.variableType = 0); //0 is dimensional variable
-            this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
-              this.processValidateResult(result);            
-            });
+    this.formulaRepository.getFormulas().subscribe(
+      (data) => {
+        this.allFormulas = data;
+        this.formula = this.allFormulas.find(f => f.id === formulaId);
+        if (this.formula) {
+          this.formula.variables.sort((a, b) => a.order - b.order);
+          if (this.formula.formulaDefinition === undefined) {
+            this.formula.formulaDefinition = "";
           }
+
+          if (this.formula.formulaMetaData === undefined) {
+            this.formula.formulaMetaData = new FormulaMetaData();
+          }
+
+          this.nameLogic.setInitialValue(this.formula.name, false);
+          this.variables = this.formula.variables;
+
+          this.formulaForCalculator = this.getFormulaForCalculator();
+
+          //fix variableTypes from string to number
+          //TODO: fix this when we add specification variables feature (variableType = 1)
+          //this.formula.variables.forEach( v => v.variableType = 0); //0 is dimensional variable
+          this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
+            this.processValidateResult(result);
+          });
         }
-      );
+      }
+    );
   }
 
   public CostLibraryTl(key: string): string {
@@ -221,7 +222,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     }, 500);
   }
 
-  ngAfterViewInit()  {
+  ngAfterViewInit() {
     // using focusHelper is the safest way to do focus correctly
     this.focusHelper.requestFocusAndSelectOnElement(this.nameInput?.input?.nativeElement);
   }
@@ -243,7 +244,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.emptyStateData.icon = "empty-variable-member.svg";
     this.emptyStateData.title = this.translation.translate("editFormula.emptyCard.noVariable1");
     this.emptyStateData.innerText = this.translation.translate("editFormula.emptyCard.noVariable2");
-  }  
+  }
 
 
   setBreadcrumbs() {
@@ -255,23 +256,26 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   // for twineworkspace-edit-formula
   get formulaDefinition(): string {
-    if (this.formula)
+    if (this.formula) {
       return this.formula.formulaDefinition ? this.formula.formulaDefinition : "";
+    }
   }
 
   // for twineworkspace-edit-formula
   get formulaMetaData(): FormulaMetaData {
-    if (this.formula)
+    if (this.formula) {
       return this.formula.formulaMetaData;
-    
+    }
+
     return new FormulaMetaData();
   }
 
   // for twineworkspace-edit-formula
   get formulaUnit(): string {
-    if (this.formula)
+    if (this.formula) {
       return this.formula.unit;
-    
+    }
+
     return "";
   }
 
@@ -279,9 +283,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.variables = [...this.formula.variables];
     this.updateVariable = false;
 
-      this.formulaRepository.add(this.formula).subscribe((resultDto) => {
-        // nothing we need to do with this resultDto
-      }
+    this.formulaRepository.add(this.formula).subscribe((resultDto) => {
+      // nothing we need to do with this resultDto
+    }
     );
   }
 
@@ -315,19 +319,16 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       this.nameLogic.errorCode = "fieldIsRequired";
       this.nameInput.input.nativeElement.focus();
       return;
-    } 
-    else if(this.nameLogic.value.length > this.nameMax) {
+    } else if (this.nameLogic.value.length > this.nameMax) {
       this.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.nameLogic.errorArgs = { maxLength: this.nameMax };
       return;
-    }
-    else if (this.allFormulas.some(f => f.name === name)) {
+    } else if (this.allFormulas.some(f => f.name === name)) {
       //the name is not unique
       this.nameLogic.errorCode = "formulaNameExists";
       this.nameInput.input.nativeElement.focus();
       return;
-    }
-    else {
+    } else {
       this.nameLogic.errorCode = "";
     }
 
@@ -347,13 +348,13 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   onAddedVariableChoice(event: VariableChoice ) {
-    this.saveFormula();    
+    this.saveFormula();
   }
 
   onDeletedVariableChoice(event: number ) {
-    this.saveFormula();    
+    this.saveFormula();
   }
-  
+
   onChangedVariable(event: { fieldName: string, oldValue: string | number, newValue: string | number }) {
     let validate = false;
 
@@ -361,43 +362,48 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       return;
     }
 
-    if (this.formula.formulaMetaData.hasDefinitionError)
+    if (this.formula.formulaMetaData.hasDefinitionError) {
       validate = true;
+    }
 
     if (event.fieldName === 'name') {
       const formulaNames = []; //when we support formulas calling other formulas, this needs to be loaded with the list of formulas names.
       const oldName = this.toStringSafe(event.oldValue);
       const newName = this.toStringSafe(event.newValue);
-        
+
       this.updateVariable = true;
       this.formula.formulaDefinition = FormulaTools.updateDefinitionOnVariableRename(this.formula.variables, formulaNames, this.formula.formulaDefinition, this.formula.formulaMetaData, oldName, newName);
       const variableIndex = this.formula.formulaMetaData.variablesUsed.findIndex(variable => variable === oldName);
-      if(variableIndex > -1) this.formula.formulaMetaData.variablesUsed[variableIndex] = newName;
+      if (variableIndex > -1) {
+        this.formula.formulaMetaData.variablesUsed[variableIndex] = newName;
+      }
     } else if (event.fieldName === 'unit') {
       const oldUnit = this.toStringSafe(event.oldValue);
       const newUnit = this.toStringSafe(event.newValue);
-      if ( ! FormulaTools.unitTypesMatch(oldUnit, newUnit, this.units))
+      if ( ! FormulaTools.unitTypesMatch(oldUnit, newUnit, this.units)) {
         validate = true;
+      }
       this.updateVariable = true;
     }
 
     this.selectedVariable[event.fieldName] = event.newValue;
-      
+
     this.formulaForCalculator = this.getFormulaForCalculator();
 
     if ( ! validate) {
       this.saveFormula();
     } else {
       this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
-          this.processValidateResult(result);
-          this.saveFormula();
+        this.processValidateResult(result);
+        this.saveFormula();
       });
     }
   }
 
   processValidateResult(result: CompiledFormulaResult) {
-    if (result === undefined)
-        result = new CompiledFormulaResult();
+    if (result === undefined) {
+      result = new CompiledFormulaResult();
+    }
 
     this.formula.formulaMetaData = new FormulaMetaData();
 
@@ -439,26 +445,28 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   moreMenuSelectedOnVariable(event: { row: Variable, menuItem: string }) {
-    if (event.menuItem === MoreKeys.Delete)
-        this.deleteVariable(event.row);
+    if (event.menuItem === MoreKeys.Delete) {
+      this.deleteVariable(event.row);
+    }
   }
 
   deleteVariable(variable: Variable) {
-    if(variable) {
+    if (variable) {
       const formulaMetaData = this.formula.formulaMetaData;
       const variableHasDetail = (variable.note || variable.minimum || variable.initialValue || variable.maximum);
       let variableInUse = false;
-      
-      if (formulaMetaData.variablesUsed.find(name => name === variable.name))
+
+      if (formulaMetaData.variablesUsed.find(name => name === variable.name)) {
         variableInUse = true;
+      }
 
       this.deleteDefinedVariable = variable;
-      if(variableHasDetail || variableInUse) {
+      if (variableHasDetail || variableInUse) {
         this.showFormulaVariableDeleteConfirmModal(variableInUse);
       } else {
         this.handleVariableDelete(variable);
       }
-    }   
+    }
   }
 
   showFormulaVariableDeleteConfirmModal(variableInUse: boolean) {
@@ -490,20 +498,20 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   formulaVariableDeleteConfirmOk() {
-      this.handleVariableDelete(this.deleteDefinedVariable);
+    this.handleVariableDelete(this.deleteDefinedVariable);
   }
-    
+
   handleVariableDelete(variable: Variable) {
     if ( ! this.formula) {
       return;
     }
 
-    const formulaNames = []; 
+    const formulaNames = [];
     let definition = this.formula.formulaDefinition;
     let validate = false;
 
     if (variable.name) {
-      const replacementName = (this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() + "_" + variable.name).toIdentifier(); 
+      const replacementName = (this.translation.translate("costLibrary.variables.deletedNamePrefix").trim() + "_" + variable.name).toIdentifier();
       definition = FormulaTools.updateDefinitionOnVariableDelete(this.formula.variables, formulaNames, this.formula.formulaDefinition, this.formula.formulaMetaData, variable.name, replacementName);
     }
 
@@ -520,8 +528,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       this.showEditVariablePanel = false;
     } else {
       // set focus to the logical variable
-      if (index >= this.formula.variables.length)
+      if (index >= this.formula.variables.length) {
         index = this.formula.variables.length - 1;
+      }
       this.selectedVariable = this.formula.variables[index];
     }
 
@@ -534,7 +543,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
       this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
         this.processValidateResult(result);
         this.saveFormula();
-      });      
+      });
     } else {
       this.saveFormula();
     }
@@ -542,29 +551,29 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
   onVariablesRowOrderChange() {
     this.variables.forEach((variable, index) => {
-      variable.order = index+1;
+      variable.order = index + 1;
     });
-    
+
     this.formulaForCalculator = this.getFormulaForCalculator();
 
     this.saveFormula();
   }
 
   validateNameKey(): boolean {
-    if (this.nameLogic.hasValue) { 
-      if(this.nameLogic.value.length > this.nameMax) {
+    if (this.nameLogic.hasValue) {
+      if (this.nameLogic.value.length > this.nameMax) {
         this.nameLogic.errorCode = 'fieldMustBeFewerChars';
         this.nameLogic.errorArgs = { maxLength: this.nameMax };
         return false;
-      } 
-        this.nameLogic.errorCode = '';
-        return true;       
-    } else {      
+      }
       this.nameLogic.errorCode = '';
-      return true;  
-    } 
+      return true;
+    } else {
+      this.nameLogic.errorCode = '';
+      return true;
+    }
   }
-  
+
   formulaDefinitionSelected() {
     this.showEditVariablePanel = false;
     this.showCalculatorPanel = true;
@@ -578,32 +587,32 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
   // the "changes" object passed in can have an number of propeties set or undefined.  Theundefined
   // ones are not applied, but the defined properties are applied
-    onFormulaDefinitionChanged(changes: FormulaDefinitionChanges) {
-      let changed = false;
-      this.formulaDefinitionChanges = changes;
-      if (changes) {
-        if (changes.id && this.formula && changes.id === this.formula.id) {
-            if (changes.formulaDefinition !== undefined) {
-                if (this.formula.formulaDefinition !== changes.formulaDefinition.trim()) {
-                    this.formula.formulaDefinition = changes.formulaDefinition.trim();
-                    changed = true;
-                }
-            }
-
-          if (changes.unit !== undefined) {
-              if (this.formula.unit !== changes.unit) {
-                  this.formula.unit = changes.unit;
-                  changed = true;
-              }
+  onFormulaDefinitionChanged(changes: FormulaDefinitionChanges) {
+    let changed = false;
+    this.formulaDefinitionChanges = changes;
+    if (changes) {
+      if (changes.id && this.formula && changes.id === this.formula.id) {
+        if (changes.formulaDefinition !== undefined) {
+          if (this.formula.formulaDefinition !== changes.formulaDefinition.trim()) {
+            this.formula.formulaDefinition = changes.formulaDefinition.trim();
+            changed = true;
           }
+        }
+
+        if (changes.unit !== undefined) {
+          if (this.formula.unit !== changes.unit) {
+            this.formula.unit = changes.unit;
+            changed = true;
+          }
+        }
       }
-    
+
       if (changed || this.formula?.formulaMetaData?.hasDefinitionError) {
         this.formulaEngineManager.validateFormula(this.formula).subscribe(result => {
           this.processValidateResult(result);
           this.saveFormula();
           this.formulaForCalculator = this.getFormulaForCalculator();
-        });            
+        });
       }
     }
   }

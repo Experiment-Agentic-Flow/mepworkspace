@@ -1,11 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
-import { take } from 'rxjs';
+import { BehaviorSubject, take } from 'rxjs';
 
 import * as FileProcessingActions from './file-processing.actions';
 import * as FileProcessingSelectors from './file-processing.selectors';
-import { FileMetadata } from '@hcworkspace/building-materials/file-processing/model';
+import { FileMetadata, MappingField } from '@hcworkspace/building-materials/file-processing/model';
 
 @Injectable()
 export class FileProcessingFacade {
@@ -19,9 +19,47 @@ export class FileProcessingFacade {
   uploadedFileId$ = this.store.pipe(select(FileProcessingSelectors.selectUploadedFileId));
   manufacturers$ = this.store.pipe(select(FileProcessingSelectors.selectManufacturers));
   fileProcessingJobs$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJobs));
+  fileProcessingJob$ = this.store.pipe(select(FileProcessingSelectors.selectFileProcessingJob));
+  calculations$ = this.store.pipe(select(FileProcessingSelectors.selectCalculations));
+  comparisonResults$ = this.store.pipe(select(FileProcessingSelectors.selectComparisonResults));
 
   uploadFileSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.uploadFileSuccess));
   uploadFileError$ = this.store.pipe(select(FileProcessingSelectors.selectUploadFileError));
+  targetFields$ = this.store.pipe(select(FileProcessingSelectors.selectTargetFields));
+  fileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectFileMapping));
+  originalFileMapping$ = this.store.pipe(select(FileProcessingSelectors.selectOriginalFileMapping));
+  mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
+  unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
+  hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
+  saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
+  saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
+  confirmSaveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingSuccess));
+  confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
+  confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
+  confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
+  getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));
+  getComparisonResultsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsFailure));
+  confirmTransformationSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationSuccess));
+  confirmTransformationFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmTransformationFailure));
+  confirmComparisonSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonSuccess));
+  confirmComparisonFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmComparisonFailure));
+  downloadTransformationErrorReportSuccess$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportSuccess)
+  );
+  downloadTransformationErrorReportFailure$ = this.actions$.pipe(
+    ofType(FileProcessingActions.downloadTransformationErrorReportFailure)
+  );
+
+  private readonly _comparisonApproved$ = new BehaviorSubject<boolean>(false);
+  readonly comparisonApproved$ = this._comparisonApproved$.asObservable();
+
+  dispatchComparisonApproved(): void {
+    this._comparisonApproved$.next(true);
+  }
+
+  clearComparisonApproved(): void {
+    this._comparisonApproved$.next(false);
+  }
 
   uploadFile(file: File, metadata: FileMetadata): void {
     this.store.dispatch(FileProcessingActions.uploadFile({ file, metadata }));
@@ -39,13 +77,15 @@ export class FileProcessingFacade {
     });
   }
 
-  getManufacturers(searchText = ''): void {
-    this.store.dispatch(FileProcessingActions.loadManufacturers({ searchText }));
+  getManufacturers(): void {
+    this.store.dispatch(FileProcessingActions.loadManufacturers());
   }
 
   saveFileMetadata(metadata: FileMetadata): void {
     this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
-      this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      if (fileId) {
+        this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
+      }
     });
   }
 
@@ -57,7 +97,58 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getFile({ fileId }));
   }
 
-  getMappingTargetFields(): void {
-    this.store.dispatch(FileProcessingActions.getMappingTargetFields());
+  getTargetFields(): void {
+    this.store.dispatch(FileProcessingActions.getTargetFields());
+  }
+
+  getFileMapping(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getFileMapping({ fileId }));
+  }
+
+  clearFileMapping(): void {
+    this.store.dispatch(FileProcessingActions.clearFileMapping());
+  }
+
+  updateMappingRow(index: number, changes: Partial<MappingField>): void {
+    this.store.dispatch(FileProcessingActions.updateMappingRow({ index, changes }));
+  }
+
+  saveFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  saveAndConfirmFileMapping(): void {
+    this.fileMapping$.pipe(take(1)).subscribe((fileMapping) => {
+      if (fileMapping) {
+        this.store.dispatch(FileProcessingActions.saveAndConfirmFileMapping({ fileMapping }));
+      }
+    });
+  }
+
+  getCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getCalculations({ fileId }));
+  }
+
+  confirmCalculations(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmCalculations({ fileId }));
+  }
+
+  loadComparisonResults(fileId: string, pageNumber: number, pageSize: number, status?: string): void {
+    this.store.dispatch(FileProcessingActions.getComparisonResults({ fileId, pageNumber, pageSize, status }));
+  }
+  confirmTransformation(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmTransformation({ fileId }));
+  }
+
+  confirmComparison(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.confirmComparison({ fileId }));
+  }
+
+  downloadTransformationErrorReport(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.downloadTransformationErrorReport({ fileId }));
   }
 }

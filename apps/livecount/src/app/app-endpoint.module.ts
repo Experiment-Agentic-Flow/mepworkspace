@@ -11,10 +11,7 @@ import {
   NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE,
 } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { DRAWING_COMPARE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/drawing-compare/tokens';
-import {
-  COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE,
-  ESTIMATE_DATA_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
@@ -36,7 +33,6 @@ import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/l
     // { provide: DRAWING_COMPARE_HOST_URI_OVERRIDE, useValue: 'https://localhost:47353' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
-    // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },

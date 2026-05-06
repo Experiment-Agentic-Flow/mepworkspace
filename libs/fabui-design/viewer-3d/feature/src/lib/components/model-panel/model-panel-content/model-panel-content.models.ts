@@ -52,4 +52,7 @@ export interface ModelPanelBomPart {
   Phase?: string;
   phaseCode?: string;
   properties?: Record<string, unknown>;
+
+  /** Revit UniqueIds for mapping BOM rows to 3D viewer entities via ConnectivityIndexService. */
+  revitElementIds?: string[];
 }

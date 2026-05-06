@@ -68,7 +68,6 @@
       "subContractors": "Sub-contractors"
     },
     "filters": {
-      "all": "All",
       "allocated": "Allocated",
       "partlyAllocated": "Partly allocated",
       "notAllocated": "Not allocated"

@@ -23,13 +23,16 @@ export class SearchComponent {
   @Output() searchCleared = new EventEmitter();
 
   private _input = "";
-  get input(){ return this._input; }
+  get input() {
+    return this._input;
+  }
   set input(value: string) {
-    if (value.length > 0)
-        value = value.trim();
+    if (value.length > 0) {
+      value = value.trim();
+    }
     if (value.length === 0) {
-        this.clearSearch();
-        return;
+      this.clearSearch();
+      return;
     }
 
     this._input = value;

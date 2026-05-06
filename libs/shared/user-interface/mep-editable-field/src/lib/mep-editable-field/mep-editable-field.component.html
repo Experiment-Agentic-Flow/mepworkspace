@@ -1,0 +1,30 @@
+<ng-container>
+  <span
+    [class.editing]="isEditing()"
+    [class.h5text]="textStyle() === 'h5text'"
+    [class.h6text]="textStyle() === 'h6text'"
+    [title]="fieldValue()"
+  >
+    @if (isEditing()) {
+      <input
+        data-test-id="editFieldValueInput"
+        #input
+        type="text"
+        [style.width.px]="inputFieldWidth()"
+        [(ngModel)]="inputValue"
+        (blur)="onInputBlur()"
+        (keydown)="onInputKeydown($event)"
+        (click)="$event.stopPropagation()"
+      />
+    } @else {
+      @if (fieldValue()) {
+        <div #fieldValueElement class="field-value" [title]="fieldValue()">{{ fieldValue() }}</div>
+      } @else {
+        <div class="field-value-placeholder">{{ placeholder() }}</div>
+      }
+    }
+    <button data-test-id="editFieldValueButton" (click)="$event.stopPropagation(); onEditButtonClick()">
+      <i class="modus-icons">pencil</i>
+    </button>
+  </span>
+</ng-container>

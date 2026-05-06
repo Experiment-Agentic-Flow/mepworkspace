@@ -71,6 +71,7 @@ describe('SpecializedTakeoffSearchComponent', () => {
       const mockTakeoffItem = {
         providerKey: 'specialized_key',
         item: { id: 'item-99', name: 'Test Assembly' },
+        filterKey: 'filter-1',
       };
       createComponent();
       const searchComponent = getTakeoffSearchComponent();
@@ -82,7 +83,8 @@ describe('SpecializedTakeoffSearchComponent', () => {
         mockTakeoffItem.providerKey,
         mockTakeoffItem.item.id,
         mockTakeoffItem.item.name,
-        AssemblyCategory.Specialized
+        AssemblyCategory.SpecializedBase,
+        mockTakeoffItem.filterKey
       );
     });
   });
@@ -99,11 +101,50 @@ describe('SpecializedTakeoffSearchComponent', () => {
       createComponent();
       const searchComponent = getTakeoffSearchComponent();
 
-      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' }, filterKey: 'f-1' });
       fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(SpecializedTakeoffPanelComponent));
       expect(panel).not.toBeNull();
+    });
+  });
+
+  describe('overlay-parent host class', () => {
+    it('should not apply the class when panelCoversParent is false', () => {
+      createComponent();
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['overlay-parent']).toBeFalsy();
+    });
+
+    it('should not apply the class when panelCoversParent is false and takeoff panel is visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelCoversParent', false);
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['overlay-parent']).toBeFalsy();
+    });
+
+    it('should not apply the class when panelCoversParent is true but takeoff panel is not visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelCoversParent', true);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['overlay-parent']).toBeFalsy();
+    });
+
+    it('should apply the class when panelCoversParent is true and takeoff panel is visible', () => {
+      createComponent();
+      fixture.componentRef.setInput('panelCoversParent', true);
+      const searchComponent = getTakeoffSearchComponent();
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.classes['overlay-parent']).toBeTruthy();
     });
   });
 });

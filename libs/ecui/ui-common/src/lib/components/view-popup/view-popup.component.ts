@@ -32,7 +32,7 @@ export class ViewPopupComponent {
   @Input() projectId: string;
   @Input() getCopyOfName: (name: string) => string;
   @Output() close = new EventEmitter<ViewOperationData>();
-  
+
   private selectedViewType: ViewInfoType = ViewInfoType.User;
 
   public selectedFormatTypeId = "";
@@ -51,7 +51,7 @@ export class ViewPopupComponent {
   inputLabel: string;
   fieldDisplayName: string;
   fieldDisplayNameLabel: string;
-  
+
   maxLengthInputText: number = ViewInfo.constraints.name.maxLength;
 
   // Try to use 2 buttons but make their texts configurable
@@ -59,7 +59,7 @@ export class ViewPopupComponent {
   showCancelButton = true;
   //showYesButton = false;
   //showNoButton = false;
-  
+
   okText = "Ok";
   cancelText = "Cancel";
   deleteText: string;
@@ -78,12 +78,12 @@ export class ViewPopupComponent {
 
     // TODO: Enterprise/Company type in future
     [{type: ViewInfoType.User, key: "userDefinedViews", icon: "user"}, {type: ViewInfoType.Project, key: "projectViews", icon: "folder_project"}]
-    .forEach(tuple => {
-      const di = new DropdownItem(this.translation.translate("estimates.viewManager." + tuple.key));
-      di.key = tuple.type;
-      di.icon = tuple.icon;
-      this.types.push(di);
-    });
+      .forEach(tuple => {
+        const di = new DropdownItem(this.translation.translate("estimates.viewManager." + tuple.key));
+        di.key = tuple.type;
+        di.icon = tuple.icon;
+        this.types.push(di);
+      });
   }
 
   static copyView(source: ViewInfo, target: ViewInfo): ViewInfo {
@@ -91,7 +91,7 @@ export class ViewPopupComponent {
     const oldName = target.name;
     const oldId = target.id;
     const oldType = target.type;
-    
+
     target = ViewInfo.deepCloneNoTransient(source);
 
     // Restore
@@ -117,11 +117,12 @@ export class ViewPopupComponent {
     this.name.errorArgs = undefined;
 
     this.inputLabel = "";
-    if (operation === ViewInfoOperations.SaveAs)
-        this.inputLabel = this.translate("viewName");
+    if (operation === ViewInfoOperations.SaveAs) {
+      this.inputLabel = this.translate("viewName");
+    }
 
     this.cancelText = this.translation.translate("cancel");
-    this.okText = this.translation.translate(operation !== MoreKeys.Delete? "view.viewManager.save" : "ok");
+    this.okText = this.translation.translate(operation !== MoreKeys.Delete ? "view.viewManager.save" : "ok");
 
     this.yesReplace = false;
     this.replacingId = undefined;
@@ -134,14 +135,14 @@ export class ViewPopupComponent {
     switch (operation) {
       case ViewInfoOperations.Rename:
       case ViewInfoOperations.SaveAs:
-        this.title = this.translate(operation === ViewInfoOperations.Rename? "titleRename" : "titleSaveAs");
+        this.title = this.translate(operation === ViewInfoOperations.Rename ? "titleRename" : "titleSaveAs");
         this.placeholder = this.translate("viewName");
         this.name.setInitialValue(view.name);
         break;
       case MoreKeys.Duplicate:
         this.title = this.translate("titleDuplicate");
         this.placeholder = this.translate("viewName");
-        const newName = this.getCopyOfName? this.getCopyOfName(view.name) : `${view.name} (${this.translate("duplicate")})`;
+        const newName = this.getCopyOfName ? this.getCopyOfName(view.name) : `${view.name} (${this.translate("duplicate")})`;
         this.name.setInitialValue(newName);
         break;
       case MoreKeys.Delete:
@@ -157,7 +158,9 @@ export class ViewPopupComponent {
 
     setTimeout(() => {
       const elem = document.getElementById(`${this.id}-input`);
-      if (elem) elem.focus();
+      if (elem) {
+        elem.focus();
+      }
     }, 0);
   }
 
@@ -174,24 +177,25 @@ export class ViewPopupComponent {
   }
 
   get showViewTypeComboBox(): boolean {
-      return this.operation !== MoreKeys.Delete;
+    return this.operation !== MoreKeys.Delete;
   }
 
   get disableViewTypeComboBox(): boolean {
     return this.showViewTypeComboBox && this.operation === "rename";
-}
+  }
 
   get okDisabled(): boolean {
- 
+
     if (this.operation === MoreKeys.Delete) {
       return ! FieldUtils.sameLocaleLowerCase(this.name.value.trim(), this.deleteText);
     }
     if (this.operation !== ViewInfoOperations.SaveAs) {
       return this.name.hasError || !this.name.hasValue || (this.operation === ViewInfoOperations.Rename && this.name.hasValue && this.name.value === this.view.name);
     }
-    if (this.replacingId && this.yesReplace) 
-        return false;
-    
+    if (this.replacingId && this.yesReplace) {
+      return false;
+    }
+
     return !!this.name.errorArgs || this.name.hasError || !this.name.hasValue;
   }
 
@@ -216,12 +220,13 @@ export class ViewPopupComponent {
       case ViewInfoOperations.Rename:
         this.view.name = this.name.value;
         break;
-      
+
       case MoreKeys.Duplicate:
         vpd.clone = this.cloneViewAndCopyValues(this.view, {name: this.name.value, type: this.selectedViewType});
         // if moved from the special home into user, ItemTotalsByWbs views lose their status
-        if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs)
+        if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs) {
           vpd.clone.key = "";
+        }
 
         // Add it to the list
         this.views.push(vpd.clone);
@@ -240,8 +245,9 @@ export class ViewPopupComponent {
           // Clone and add
           vpd.clone = this.cloneViewAndCopyValues(this.view, {name: this.name.value, type: this.selectedViewType});
           // if moved from the special home into user, ItemTotalsByWbs views lose their status
-          if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs)
+          if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs) {
             vpd.clone.key = "";
+          }
 
           this.views.push(vpd.clone);
         } else {
@@ -266,9 +272,9 @@ export class ViewPopupComponent {
   }
 
   viewTypeChanged(key: string) {
-    this.selectedViewType = key === "User"?
-        ViewInfoType.User :
-        (key === "Project"? ViewInfoType.Project : ViewInfoType.Company);
+    this.selectedViewType = key === "User" ?
+      ViewInfoType.User :
+      (key === "Project" ? ViewInfoType.Project : ViewInfoType.Company);
 
     if ((this.operation === ViewInfoOperations.SaveAs || this.operation === MoreKeys.Duplicate || this.operation === ViewInfoOperations.Rename)) {
       this.name.errorCode = "";
@@ -327,8 +333,8 @@ export class ViewPopupComponent {
     if (this.views) {
       // For now, view names are unique within each type
       const uviews = this.views.filter(uv => uv.type === this.selectedViewType);
-      const found = (this.operation !== ViewInfoOperations.SaveAs && this.operation !== MoreKeys.Duplicate)?
-        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id):
+      const found = (this.operation !== ViewInfoOperations.SaveAs && this.operation !== MoreKeys.Duplicate) ?
+        uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln && uv.id !== this.view.id) :
         uviews.find(uv => FieldUtils.toLocaleLowerCase(uv.name) === ln);
 
       if (found) {
@@ -354,7 +360,9 @@ export class ViewPopupComponent {
   }
 
   onKeyDown(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Escape) this.onCancel();
+    if (event.key === KeyboardEventKey.Escape) {
+      this.onCancel();
+    }
   }
 
   toggleReplace() {
@@ -371,9 +379,9 @@ export class ViewPopupComponent {
     clone.id = Guid.create().toString();
     // Apply values
     Object.keys(values).forEach(key => {
-        if (clone.hasOwnProperty(key)) {
-            clone[key] = values[key];
-        }
+      if (clone.hasOwnProperty(key)) {
+        clone[key] = values[key];
+      }
     });
 
     if (this.selectedViewType === ViewInfoType.Project) {

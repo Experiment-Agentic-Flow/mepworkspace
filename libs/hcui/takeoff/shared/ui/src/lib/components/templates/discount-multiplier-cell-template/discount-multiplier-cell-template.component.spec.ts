@@ -4,6 +4,7 @@ import { DiscountMultiplierCellTemplateComponent } from './discount-multiplier-c
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { DxTemplateHost, DxTemplateModule } from 'devextreme-angular';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 class MockDxTemplateHost {
   setTemplate(): void {}
@@ -87,30 +88,26 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
   });
 
   describe('isCellManuallyChanged', () => {
-    it('should return undefined when extensionMethods is not provided', () => {
+    it('should return true when price origin is user discounted', () => {
       const cell = {
         column: { dataField: 'discountMultiplier' },
-        data: {},
-      };
-
-      const result = component.isCellManuallyChanged(cell);
-
-      expect(result).toBeUndefined();
-    });
-
-    it('should return the value from extensionMethods.isCellManuallyChanged', () => {
-      component.extensionMethods = {
-        isCellManuallyChanged: jest.fn(() => true),
-      };
-
-      const cell = {
-        column: { dataField: 'discountMultiplier' },
-        data: {},
+        data: { priceOrigin: PriceOrigin.EstimateDiscounted },
       };
 
       const result = component.isCellManuallyChanged(cell);
 
       expect(result).toBe(true);
+    });
+
+    it('should return false when price origin is not user discounted', () => {
+      const cell = {
+        column: { dataField: 'discountMultiplier' },
+        data: { priceOrigin: PriceOrigin.EstimatePriced },
+      };
+
+      const result = component.isCellManuallyChanged(cell);
+
+      expect(result).toBe(false);
     });
   });
 });

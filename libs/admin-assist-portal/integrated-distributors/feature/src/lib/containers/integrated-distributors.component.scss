@@ -1,0 +1,150 @@
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.space-between {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-10 {
+  gap: 10px;
+}
+
+.gap-25 {
+  gap: 25px;
+}
+
+.filter-button {
+  display: flex;
+  align-items: end;
+  padding-bottom: 10px;
+}
+
+.page-container {
+  @extend .flex-column;
+  @extend .gap-25;
+  padding-left: 10px;
+  padding-right: 10px;
+
+  &-box {
+    height: calc(100% - 30px);
+  }
+}
+
+.normal-text {
+  font-weight: 400;
+  color: #171c1e;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.title {
+  @extend .normal-text;
+  font-size: 30px;
+  line-height: 40px;
+}
+
+.company-input {
+  width: 350px;
+}
+
+.info-card {
+  @extend .flex-column;
+  flex: 1 1 auto;
+  min-width: 200px;
+  max-width: 100%;
+
+  &-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+  }
+
+  &-title {
+    @extend .normal-text;
+    font-weight: 600;
+  }
+
+  &-current-number {
+    @extend .normal-text;
+    font-weight: 800;
+    font-size: 36px;
+    line-height: 44px;
+  }
+
+  &-total-number {
+    @extend .normal-text;
+    font-size: 24px;
+    line-height: 36px;
+    align-self: flex-end;
+  }
+
+  &-icon {
+    align-self: flex-start;
+  }
+}
+
+.mep-grid-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+:host ::ng-deep {
+  input:focus {
+    outline: none;
+  }
+
+  .modus-wc-card-body {
+    gap: 25px;
+    padding: 20px;
+  }
+
+  .modus-wc-card-title,
+  .modus-wc-card-subtitle {
+    display: none;
+  }
+
+  .modus-wc-card-actions {
+    justify-content: flex-end;
+  }
+
+  .modus-wc-input-label {
+    margin-left: 5px;
+    padding: 0;
+    color: #6A6E79;
+  }
+
+  .modus-wc-text-input {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+    border-color: #6A6E79;
+    flex-direction: row-reverse;
+
+    &:focus-within {
+      outline-color: #217cbb;
+    }
+  }
+
+  .modus-wc-card {
+    height: 100%;
+  }
+
+  .outlined-icon {
+    display: flex;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    background-color: #DCEDF9;
+    padding: 8px;
+    border-radius: 8px;
+    color: #0063A3;
+  }
+}

@@ -48,15 +48,15 @@ describe('TakeoffPanelReducer', () => {
     it('should busy the panel', () => {
       state.isTakeoffPanelBusy = false;
 
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCommitted());
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.requestLinkedMeasureCommit());
 
       expect(result.isTakeoffPanelBusy).toEqual(true);
     });
   });
 
-  describe('takeoffPanelBusy', () => {
+  describe('takeoffPanelCommitted', () => {
     it('should set isTakeoffPanelBusy to true', () => {
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelBusy());
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelCommitted());
       expect(result.isTakeoffPanelBusy).toEqual(true);
     });
   });

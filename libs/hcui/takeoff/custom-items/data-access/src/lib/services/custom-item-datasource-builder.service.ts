@@ -1,134 +1,86 @@
-import { inject, Inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
+import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { LoadOptions } from 'devextreme/data';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { take, tap } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { firstValueFrom } from 'rxjs';
+import { featureScopeName } from '../transloco.scope';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class CustomItemDataSourceBuilderService {
-  dataSource!: DataSource;
-  selectedEstimateId: string;
-  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
-
-  constructor(
-    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
-    this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
-    });
-  }
-
-  getDataSourceConfiguration(dataSource: any) {
-    if (!this.selectedEstimateId) {
-      throw new Error('Invalid options provided: estimate id was not provided!');
-    }
-    let loadUrl: string;
-    loadUrl = `${this.estimateLineItemBaseURI}/v1/${this.selectedEstimateId}/components`;
-
-    let errorHandler: (error: any) => void;
-    const options: AspNetData.Options = {
+  private dataSource!: DataSource;
+  private readonly httpClient = inject(HttpClient);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
+  /**
+   * Builds a DevExtreme `DataSource` for custom estimate line items.
+   *
+   * - Loads from `/v1/{estimateId}/components`, filtered to `ContentCatalog.Custom`
+   * - Updates via `/v1/{estimateId}/components`, with dynamic endpoint resolution based on the updated field
+   *
+   * @returns A new `DataSource` instance. Call this once per grid initialisation.
+   */
+  getDataSource() {
+    const customStore = new CustomStore({
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {
-        options.cache = true;
-
-        if (method === 'update' && options.data?.values) {
-          options.data.estimateId = this.selectedEstimateId;
-          const parsed = JSON.parse(options.data.values);
-
-          const propertyName = Object.keys(parsed)[0];
-          switch (propertyName) {
-            case 'catalogNumber':
-            case 'itemDescription':
-            case 'itemType':
-            case 'manufacturer':
-            case 'material':
-            case 'sizes':
-              this.updateRequestWithComponentIdentifiers(dataSource, options);
-              break;
+      load: (dxLoadOptions: LoadOptions) => {
+        return this.loadComponents(this.estimatesApi.selectedEstimateId(), dxLoadOptions).catch((e) => {
+          this.toastService.error(e.message);
+          throw new Error(e.message);
+        });
+      },
+      update: (key: { itemId: string; sizeString: string }, values: Record<string, any>) => {
+        const updateField = Object.keys(values)[0];
+        const updateValue = values[updateField];
+        return this.updateComponent(this.estimatesApi.selectedEstimateId(), key.itemId, updateField, updateValue).catch(
+          (e) => {
+            this.toastService.error(this.translocoService.translate(`${featureScopeName}.changeNotSavedMessage`));
+            throw new Error(e.message);
           }
-
-        }
-        errorHandler = (error) => this.onErrorHandler(method, error);
-        return this.stateService.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          )
-          .toPromise();
+        );
       },
-      loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
-      onUpdated: (key, values) => {
-        // Notify audit trail only when an item is successfully updated
-        if (key) {
-          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
-        }
-        return values;
-      },
-      errorHandler: (error) => errorHandler(error),
-    };
+    });
 
-    options.loadParams = {
-      distinctBy: 'ItemId',
-    };
-    const store = AspNetData.createStore(options);
-
-    dataSource = new DataSource({
-      store: store,
-      filter: this.buildFilter(),
+    this.dataSource = new DataSource({
+      store: customStore,
+      filter: ['catalog', '=', ContentCatalog.Custom],
       reshapeOnPush: true,
     });
-
-    this.dataSource = dataSource;
-
-    return dataSource;
+    return this.dataSource;
   }
 
-  private onErrorHandler(method: any, error: Error) {
-    if (method === 'update') {
-      this.toastService.error(this.translocoService.translate('takeoffCustomItemsDataAccess.changeNotSavedMessage'));
-    } else {
-      this.toastService.error(error.message);
-    }
+  private updateComponent(estimateId: string, itemId: string, field: string, value: any): Promise<any> {
+    const endpoint = this.resolveUpdateEndpoint(field);
+    const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/components/${endpoint}`;
+    const payload = { itemId, [field]: value };
+
+    return firstValueFrom(this.httpClient.put(url, payload));
   }
 
-  private buildFilter() {
-    const filter = [['estimateId', '=', this.selectedEstimateId]];
-    filter.push(['catalog', '=', ContentCatalog.Custom]);
-
-    return filter;
+  private loadComponents(estimateId: string, dxLoadOptions: LoadOptions): Promise<any> {
+    const dxParams = buildDxQueryParams(dxLoadOptions);
+    const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/components`;
+    return firstValueFrom(this.httpClient.get<any>(url, { params: dxParams }));
   }
 
-  private updateRequestWithComponentIdentifiers(dataSource: DataSource<any, any>, options: any) {
-    // Find the item in the current data source that matches the composite key sent in the update request
-    let updateItem;
-    const itemsStack = [...dataSource.items()];
-    while (itemsStack.length > 0) {
-      const item = itemsStack.pop();
-
-      const rowKey = item.id;
-      const updateKey = JSON.parse(options.data.key);
-      const keysMatch = JSON.stringify(updateKey) === JSON.stringify(rowKey);
-
-      if (keysMatch) {
-        updateItem = item;
-        break;
-      }
-    }
-
-    if (updateItem) {
-      options.data.key = JSON.stringify([]);
-      options.data.itemId = updateItem.itemId;
+  private resolveUpdateEndpoint(field: string): string {
+    switch (field) {
+      case 'unitPrice':
+      case 'priceQuantity':
+        return 'pricing';
+      case 'labor':
+      case 'laborQuantity':
+        return 'labor';
+      default:
+        return 'properties';
     }
   }
 }

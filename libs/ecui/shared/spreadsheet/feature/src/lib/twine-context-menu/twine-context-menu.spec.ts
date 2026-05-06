@@ -3,40 +3,48 @@ import { CommandRouter, CommandExecuter, CommandState } from '@hcworkspace/ecui/
 import { ContextMenuCommand, TwineContextMenu } from './twine-context-menu';
 
 class TestCommandNames {
-    static get HideColumn(): string { return "item.HideColumn"; }
+  static get HideColumn(): string {
+    return "item.HideColumn";
+  }
 }
 
 class TestCommandExecuter extends CommandExecuter {
-    constructor(commandPrefix: string, commandNames: Object) {
-        super(commandPrefix, commandNames);
-    }
-    queryHideColumn(state: CommandState, arg?: any): boolean { return true; }
-    executeHideColumn(arg?: any): boolean { return true; }
+  constructor(commandPrefix: string, commandNames: Object) {
+    super(commandPrefix, commandNames);
+  }
+  queryHideColumn(state: CommandState, arg?: any): boolean {
+    return true;
+  }
+  executeHideColumn(arg?: any): boolean {
+    return true;
+  }
 }
 
 describe('ContextMenuCommand', () => {
-    it('should work', () => {
-        let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
-        expect(subject.visible).toBeTruthy();
-        expect(subject.query()).toBeFalsy();
-    
-        const executer = new TestCommandExecuter('item', TestCommandNames);
-        const router = new CommandRouter();
-        router.addCommandExecuter(executer);
+  describe('general', () => {
+    it('should preserve command state, caption fallback, and hit testing when exercised', () => {
+      let subject = new ContextMenuCommand('name', 'caption', new CommandRouter(), GridCellType.RowHeader);
+      expect(subject.visible).toBeTruthy();
+      expect(subject.query()).toBeFalsy();
 
-        subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
+      const executer = new TestCommandExecuter('item', TestCommandNames);
+      const router = new CommandRouter();
+      router.addCommandExecuter(executer);
 
-        subject.query();
-        subject.execute();
+      subject = new ContextMenuCommand('item.HideColumn', 'caption', router, GridCellType.ColumnHeader);
 
-        subject = new ContextMenuCommand('name', undefined, new CommandRouter(), GridCellType.RowHeader);
-        expect(subject.caption).toBe(subject.name);
+      subject.query();
+      subject.execute();
 
-        subject.commandState.isDisabled = true;
-        expect(subject.captionHtml).toBeDefined();
+      subject = new ContextMenuCommand('name', undefined, new CommandRouter(), GridCellType.RowHeader);
+      expect(subject.caption).toBe(subject.name);
 
-        subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
+      subject.commandState.isDisabled = true;
+      expect(subject.captionHtml).toBeDefined();
+
+      subject.hitTested(<any>{cellType: GridCellType.RowHeader, row: -1});
     });
+  });
 });
 
 // describe('TwineContextMenu', () => {

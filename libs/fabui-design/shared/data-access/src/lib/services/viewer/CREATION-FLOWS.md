@@ -42,8 +42,8 @@ User fills form → clicks "Create & Continue"
        [Backend responds → createAssemblySuccess$]
        ├─ creationError → null
        ├─ showCreateSuccess(name, id)                    [3.5s toast]
-       ├─ viewerIntegration.addToCreationModeHiddenElements(assembly.itemIds)
-       │    └─ Newly created assembly's parts become transparent
+       ├─ viewerIntegration.addToCreationModeHiddenElements(assembly.itemIds, assemblyColor)
+       │    └─ Newly created assembly's parts become transparent ghosts (25% opacity, assembly color)
        ├─ IF pendingAssemblyWpId is set:
        │    ├─ assemblyFacade.assignAssemblyToWorkPackage(id, wpId)
        │    └─ sm.clearPendingAssemblyWpId()
@@ -190,7 +190,7 @@ User clicks "+ Work Package"
 ### During creation
 
 - **Selection mode**: `assembly` — user clicks parts but selection expands to entire assemblies
-- **Transparency rule**: Active — elements already assigned to other WPs are ghosted
+- **Transparency rule**: Active — elements already assigned to other WPs are ghosted at 25% opacity with their assembly color; unassigned assembly elements are shown at full brightness with their assembly colors so the user can see which assemblies are available
 - **Form**: Has three sections:
   1. **Details** — name, dates, color, description
   2. **Assemblies** — assign assemblies to this WP (selected via viewer or dropdown)
@@ -212,10 +212,10 @@ User fills form → clicks "Create & Continue"
        ├─ Collect all element IDs from formData
        ├─ viewerIntegration.addToCreationModeHiddenElements(ids)
        │    └─ Newly created WP's elements become transparent
+       ├─ exitFormMode({ preserveSuccessToast: true })
        ├─ showCreateSuccess(name, id)             [3.5s toast]
        ├─ assemblyFacade.clearSelectedElements()
-       ├─ viewerIntegration.clearViewerSelection()
-       └─ wpForm.resetForNextCreate(nextColor)
+       └─ viewerIntegration.clearViewerSelection()
 ```
 
 ### Cancel / Exit

@@ -1,10 +1,10 @@
 export enum PriceOrigin {
-  None = 'None',
-  UserDefined = 'UserDefined',
+  NotSet = 'NotSet',
+  EstimatePriced = 'EstimatePriced',
   SupplierPriced = 'SupplierPriced',
   ManufacturerPriced = 'ManufacturerPriced',
-  CompanyDefined = 'CompanyDefined',
-  UserDiscounted = 'UserDiscounted',
+  CompanyPriced = 'CompanyPriced',
+  EstimateDiscounted = 'EstimateDiscounted',
   CompanyDiscounted = 'CompanyDiscounted',
   Quoted = 'Quoted',
 }

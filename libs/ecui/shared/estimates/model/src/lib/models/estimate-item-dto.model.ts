@@ -43,7 +43,6 @@ export interface EstimateItemDto {
   isTaxable: boolean;
   costs: { [key: string]: CostItemDto };
   workBreakDownIds: { [key: string]: string };
-  canvasLinks: { [key: string]: CanvasLinkDto };
   passesByNumber: { [key: string]: PassDto };
   takeoffId: string;
 }

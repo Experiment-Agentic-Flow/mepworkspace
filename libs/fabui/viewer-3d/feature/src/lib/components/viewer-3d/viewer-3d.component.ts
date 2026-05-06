@@ -60,6 +60,9 @@ export class Viewer3DComponent implements OnInit {
     return Math.max(SIDE_PANEL_BOUNDS.min, Math.min(SIDE_PANEL_BOUNDS.max, this.panelSize()));
   });
   readonly toolbarRailWidth = 40;
+  readonly contentRightOffset = computed(() => {
+    return this.toolbarRailWidth + (this.panelOpen() ? this.panelReservedSize() : 0);
+  });
   readonly contentWidth = computed(() => {
     return this.panelOpen()
       ? `calc(100% - ${this.panelReservedSize() + this.toolbarRailWidth}px)`

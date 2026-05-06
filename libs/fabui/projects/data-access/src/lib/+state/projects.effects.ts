@@ -1,14 +1,26 @@
 import { Injectable, inject } from '@angular/core';
-import { ProjectsService } from '../services/projects.service';
 import { SearchProjectsRequest, SortField } from '@hcworkspace/fabui/projects/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 
 @Injectable()
 export class ProjectsEffects {
   private readonly actions$ = inject(Actions);
   private readonly projectsService = inject(ProjectsService);
+
+  getTCProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getTCProjects),
+      mergeMap(() =>
+        this.projectsService.getTCProjects().pipe(
+          map((tcProjects) => ProjectsActions.getTCProjectsSuccess({ tcProjects })),
+          catchError((error) => of(ProjectsActions.getTCProjectsFailure({ error })))
+        )
+      )
+    )
+  );
 
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
@@ -33,6 +45,38 @@ export class ProjectsEffects {
             return of(ProjectsActions.getProjectsFailure({ error }));
           })
         )
+      )
+    )
+  );
+
+  getLatestProjectColor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getLatestProjectColor),
+      switchMap((action) =>
+        this.projectsService
+          .searchProjects(
+            {
+              sort: [
+                {
+                  field: 'createdat',
+                  order: 'desc',
+                },
+              ],
+              pagination: {
+                type: 'offset',
+                pageIndex: 0,
+                pageSize: 1,
+              },
+            },
+            action.apiMessagesContext
+          )
+          .pipe(
+            map((response) => {
+              const color = response.data?.[0]?.color?.trim() || null;
+              return ProjectsActions.getLatestProjectColorSuccess({ color });
+            }),
+            catchError((error) => of(ProjectsActions.getLatestProjectColorFailure({ error })))
+          )
       )
     )
   );

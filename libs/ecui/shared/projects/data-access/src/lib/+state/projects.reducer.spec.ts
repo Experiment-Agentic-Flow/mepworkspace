@@ -18,7 +18,7 @@ import { ProjectDetails } from '../models/dto/project-details';
 import { ProjectDto } from '../models/dto/project';
 import { FolderItems } from '../models/dto/folder-items';
 
-describe('Projects Reducer', () => {
+describe('projectsReducer', () => {
   const getProjectsId = it => it['id'];
   let createProjects;
   let createProjectTypes;
@@ -56,7 +56,14 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('valid Projects actions ', () => {
+  describe('general', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+      const result = projectsReducer(undefined, action);
+
+      expect(result).toBe(initialProjectsState);
+    });
+
     it('should return set the list of known Projects', () => {
       const projectss = [createProjects('1', 'PRODUCT-AAA'), createProjects('2', 'PRODUCT-zzz')];
       const loadAction = new ProjectsLoaded(projectss);
@@ -121,16 +128,7 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
-      const result = projectsReducer(undefined, action);
-
-      expect(result).toBe(initialProjectsState);
-    });
-  });
-
-  describe('valid Project types actions ', () => {
+  describe('ProjectTypesLoaded', () => {
     it('should return set the list of known Project Types', () => {
       const projectTypes = [createProjectTypes('1', 'PRODUCT-AAA'), createProjectTypes('2', 'PRODUCT-zzz')];
       const action = new ProjectTypesLoaded(projectTypes);

@@ -40,7 +40,20 @@
       <as-split-area id="activePanelSplit" class="inactive-active-sections" [size]="50" style="overflow: hidden">
         <div class="active-container">
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
-          <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
+          <div class="description-action-container">
+            <label class="activeSectionDescription">{{ t('activeSectionDescription') }}</label>
+            @if (isCustomPropertiesEnabled()) {
+              <button
+                id="addCustomPropertyButton"
+                type="button"
+                class="theme-button-outline add-custom-property-btn"
+                [disabled]="isInlineEditInProgress()"
+                (click)="onAddCustomPropertyClick()"
+              >
+                {{ t('addCustomPropertyButton') }}
+              </button>
+            }
+          </div>
           <div class="fixed-active-columns-list">
             <mep-manage-property-row
               class="fixed-active-column"
@@ -53,6 +66,12 @@
             ></mep-manage-property-row>
           </div>
           <div class="draggable-active-columns-list">
+            @if (isInlineEditInProgress()) {
+              <mep-add-custom-property
+                (cancelled)="onInlineEditCancelled()"
+                (confirmed)="onInlineEditConfirmed($event)"
+              ></mep-add-custom-property>
+            }
             <mep-manage-property-row
               [dataSource]="draggableActiveColumnsList"
               [isActiveList]="true"
@@ -76,7 +95,13 @@
     >
       {{ t('cancel') }}
     </button>
-    <button id="submitButton" type="submit" class="theme-button-primary submit-button" (click)="applyColumnChanges()">
+    <button
+      id="submitButton"
+      type="submit"
+      class="theme-button-primary submit-button"
+      [disabled]="isInlineEditInProgress()"
+      (click)="applyColumnChanges()"
+    >
       {{ t('applyChanges') }}
     </button>
   </div>
