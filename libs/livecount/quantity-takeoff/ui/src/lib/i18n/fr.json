@@ -18,6 +18,17 @@
       "all": "Tous",
       "selectAll": "Sélectionner tout"
     },
+    "inlineCustomProperty": {
+      "propertyName": "Nom de la propriété",
+      "type": "Type",
+      "descriptive": "Descriptive",
+      "count": "Compter",
+      "length": "Longueur",
+      "area": "Zone",
+      "volume": "Volume",
+      "cancel": "Annuler",
+      "confirm": "Confirmer"
+    },
     "filterDropdown": {
     "selectAll": "Sélectionner tout",
     "apply": "Appliquer",
