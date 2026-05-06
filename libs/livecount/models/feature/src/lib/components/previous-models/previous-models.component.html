@@ -8,19 +8,19 @@
           name="modelName"
           max="250"
           [value]="version.name"
-          (change)="setModelName(version, modelNameInput.value)"
         />
         <input
+          class="   center-align"
           #versionTextInput
           type="text"
+          style="text-align: center;"
           name="versionText"
-          [value]="version.versionText || 'v' + version.versionNumber"
-          (change)="setModelVersionText(version, versionTextInput.value)"
+          [value]="'v' + version.versionNumber"
         />
       </section>
 
       <section>
-        <span class="uploadedDate">{{ version.uploadedAt | date: 'shortDate' }}</span>
+        <span class="uploadedDate center-align">{{ version.uploadedAt | date: 'MM/dd/yyyy' }}</span>
       </section>
     </div>
   }
