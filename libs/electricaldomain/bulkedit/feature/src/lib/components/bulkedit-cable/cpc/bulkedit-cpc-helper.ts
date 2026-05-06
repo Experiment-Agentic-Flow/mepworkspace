@@ -40,24 +40,24 @@ export function resolveCpcDisplayText(rowData: any): string {
   }
 
   if (cpcValue.armouredConductor?.isUsed) {
-    displayText += '|Armoured';
+    displayText += ', Armoured';
   }
 
   if (cpcValue.earthConductor?.isUsed) {
-    displayText += '|Earth';
+    displayText += ', Earth';
   }
 
   if (cpcValue.sheathedConductor?.isUsed) {
-    displayText += '|Sheathed';
+    displayText += ', Sheathed';
   }
 
   if (cpcValue.metallicTrunking?.isUsed) {
-    displayText += '|Metallic Trunking';
+    displayText += ', Metallic Trunking';
   }
 
   if (cpcValue.metallicConduit?.isUsed) {
-    displayText += '|Metallic Conduit';
+    displayText += ', Metallic Conduit';
   }
 
-  return displayText;
+  return displayText.replace(/^, /, ''); // Remove leading comma if present
 }
