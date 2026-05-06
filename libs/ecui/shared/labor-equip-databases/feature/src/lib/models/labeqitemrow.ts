@@ -44,7 +44,7 @@ export class LabEqItemRow {
   ) {
     this.isNewItem = isNewItem;
     this.hasCodeField = hasCodeField;
-    this.labEqItem = { ...labeqItem };
+    this.labEqItem = labeqItem;
 
     if (this.isNewItem && !labeqItem.id) {
       this.labEqItem.id = FieldUtils.createGuidString();

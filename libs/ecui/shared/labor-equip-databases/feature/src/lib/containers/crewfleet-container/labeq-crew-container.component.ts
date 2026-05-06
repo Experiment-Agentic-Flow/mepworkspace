@@ -82,8 +82,8 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
     this.labEqDbsFacade.allCrews$.pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
       if (dtos) {
-        this.allCrews = dtos;
-        this.crewsLoaded(this.crewId,this.allCrews);
+        this.allCrews = dtos.map(crew => { return {...crew} });
+        this.crewsLoaded(this.crewId, this.allCrews);
       }
     });
   }
@@ -145,13 +145,11 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   }
 
   onUpdateCrewCode(code: string) {
-    this.crew = {...this.crew};
     this.crew.code = code;
     this.onUpdateCrew(this.crew);
   }
 
   onUpdateCrewName(name: string) {
-    this.crew = {...this.crew};
     this.crew.name = name;
     this.onUpdateCrew(this.crew);
   }

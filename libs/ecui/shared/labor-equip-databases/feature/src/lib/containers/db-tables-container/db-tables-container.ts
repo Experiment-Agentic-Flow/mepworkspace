@@ -46,13 +46,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   blendTable: LabEqDbTableDefinition;
   blendTableType = TableType.blends;
 
-  private _database: LabEqDbDto | undefined;
-  set database (db: LabEqDbDto | undefined) {
-    this._database = db ? {...db} : undefined;
-  }
-  get database () : LabEqDbDto | undefined {
-    return this._database;
-  }
+  database: LabEqDbDto;
   isEquipment = false;
   tableLoading = false;
 
@@ -126,8 +120,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   setDatabase(database: LabEqDbDto) {
-    this.database = database;
-    if (this.database) {
+    this.database = {...database};
+    if (database) {
       this.isEquipment = this.database.type === LabEqType.Equipment;
       this.databaseNameLogic.value = this.database.name;
     }
