@@ -409,14 +409,15 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
   }
 
   selectedWbsChip(chipItem: ChipItem) {
-    if (chipItem.isSelected)
-        this.selectedWbsIds.push(chipItem.id);
-    else
-        this.selectedWbsIds.remove(chipItem.id);
+    if (chipItem.isSelected) {
+      this.selectedWbsIds.push(chipItem.id);
+    } else {
+      this.selectedWbsIds.remove(chipItem.id);
+    }
   }
 
   onTogglePlaceholder(items: ChipItem[]): string {
-    if(items?.length > 0 ) {
+    if (items?.length > 0 ) {
       return this.placeholder = '';
     } else {
       return this.placeholder = this.translation.translate('createCostLibrary.costCenterPlaceholder', { value: this.Id });

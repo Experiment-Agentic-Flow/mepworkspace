@@ -8,7 +8,7 @@ export class TakeoffVariable {
   static autoLinkIcon = "link_add";
   static linkedIcon = "link";
   static linkBrokenIcon = "link_off";
-  
+
   variable: Variable;
   textInputLogic: TextInputLogic;
   isLinkable: boolean = false;

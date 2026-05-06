@@ -140,6 +140,50 @@ describe('MappingStepComponent', () => {
 
       expect(component.mappingRows()).toEqual(mappings);
     });
+
+    it('should set targetFields to [IGNORE_TARGET_FIELD.name] when row.ignored is true', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: true, targetFields: [] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+    });
+
+    it('should preserve original targetFields when row.ignored is false', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: false, targetFields: ['FieldA', 'FieldB'] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual(['FieldA', 'FieldB']);
+    });
+
+    it('should override targetFields with [IGNORE_TARGET_FIELD.name] even when targetFields already contains it and ignored is true', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [makeRow({ ignored: true, targetFields: [IGNORE_TARGET_FIELD.name] })],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+    });
+
+    it('should handle mixed rows correctly — ignored row gets sentinel, non-ignored row keeps its fields', () => {
+      fileMapping$.next({
+        fileId: 'f1',
+        mappings: [
+          makeRow({ ignored: true, targetFields: ['SomeField'] }),
+          makeRow({ ignored: false, targetFields: ['OtherField'] }),
+        ],
+      });
+      fixture.detectChanges();
+
+      expect(component.mappingRows()[0].targetFields).toEqual([IGNORE_TARGET_FIELD.name]);
+      expect(component.mappingRows()[1].targetFields).toEqual(['OtherField']);
+    });
   });
 
   describe('rowDropdownItems', () => {
@@ -324,7 +368,7 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'TagA', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
 
     it('should dispatch updateMappingRow with Manual origin when remaining fields differ from original BE fields', () => {
@@ -341,6 +385,7 @@ describe('MappingStepComponent', () => {
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
         targetFields: ['TagA', 'TagB'],
         origin: MappingOrigin.Manual,
+        ignored: false,
       });
     });
 
@@ -355,7 +400,7 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'ExtraTag', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai, ignored: false });
     });
   });
 
@@ -394,7 +439,7 @@ describe('MappingStepComponent', () => {
 
       component.onTargetFieldsChanged(0, []);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: [], origin: null, ignored: false });
     });
 
     it('should dispatch updateMappingRow with only IGNORE when IGNORE is selected from a non-ignored state', () => {
@@ -405,7 +450,7 @@ describe('MappingStepComponent', () => {
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
-        expect.objectContaining({ targetFields: [IGNORE_TARGET_FIELD.name] })
+        expect.objectContaining({ targetFields: [IGNORE_TARGET_FIELD.name], ignored: true })
       );
     });
 
@@ -417,7 +462,7 @@ describe('MappingStepComponent', () => {
 
       expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
         0,
-        expect.objectContaining({ targetFields: ['NewField'] })
+        expect.objectContaining({ targetFields: ['NewField'], ignored: false })
       );
     });
 
@@ -434,7 +479,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Ai })
+          expect.objectContaining({ origin: MappingOrigin.Ai, ignored: false })
         );
       });
 
@@ -450,7 +495,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Dictionary })
+          expect.objectContaining({ origin: MappingOrigin.Dictionary, ignored: false })
         );
       });
 
@@ -466,7 +511,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
 
@@ -482,7 +527,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
 
@@ -495,7 +540,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: true })
         );
       });
 
@@ -509,7 +554,7 @@ describe('MappingStepComponent', () => {
 
         component.onTargetFieldsChanged(0, []);
 
-        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null }));
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null, ignored: false }));
       });
 
       it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {
@@ -521,7 +566,7 @@ describe('MappingStepComponent', () => {
 
         expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
           0,
-          expect.objectContaining({ origin: MappingOrigin.Manual })
+          expect.objectContaining({ origin: MappingOrigin.Manual, ignored: false })
         );
       });
     });

@@ -33,7 +33,7 @@ export class KeyQuantityType {
     this.lastModifiedBy = dto.lastModifiedBy;
     this.lastModifiedById = dto.lastModifiedById;
     this.lastModified = dto.lastModified;
-    
+
     this.isDeleted = dto.isDeleted;
   }
 
@@ -47,7 +47,7 @@ export class KeyQuantityType {
     dto.created = this.created;
     dto.lastModifiedBy = this.lastModifiedBy;
     dto.lastModifiedById = this.lastModifiedById;
-    dto.lastModified = this.lastModified;    
+    dto.lastModified = this.lastModified;
     dto.isDeleted = this.isDeleted;
 
     return dto;

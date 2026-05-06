@@ -1,7 +1,7 @@
-import { initialState, JOBS_FEATURE_KEY, LivecountJobsPartialState } from './jobs.reducer';
-import { getCopyJobError, getCopyJobResult, getIsOnEditJob, getPendingJobOperation, getPendingJobToSave } from './jobs.selectors';
-import { PendingJobOperation } from '../models/pending-job-operation';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { PendingJobOperation } from '../models/pending-job-operation';
+import { initialState, JOBS_FEATURE_KEY, LivecountJobsPartialState } from './jobs.reducer';
+import { getIsOnEditJob, getPendingJobOperation, getPendingJobToSave } from './jobs.selectors';
 
 describe('Livecount Jobs Selectors', () => {
   let state: LivecountJobsPartialState;
@@ -10,30 +10,6 @@ describe('Livecount Jobs Selectors', () => {
     state = {
       jobs: initialState,
     };
-  });
-
-  describe('getCopyJobResult', () => {
-    it('should return copy job result', () => {
-      const copyJobResult = {
-        job: { newJobId: '1234' },
-      };
-      state[JOBS_FEATURE_KEY].copyJobResult = copyJobResult;
-
-      const result = getCopyJobResult(state);
-
-      expect(result).toEqual(copyJobResult);
-    });
-  });
-
-  describe('getCopyJobError', () => {
-    it('should return copy job error', () => {
-      const copyJobError = 'test error';
-      state[JOBS_FEATURE_KEY].copyJobError = copyJobError;
-
-      const result = getCopyJobError(state);
-
-      expect(result).toEqual(copyJobError);
-    });
   });
 
   describe('getPendingJobToSave', () => {

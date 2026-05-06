@@ -11,12 +11,19 @@ import { CompanySearchResults } from '../models/admin-assist-service/responses/c
 import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
 import { SummaryCounters } from '../models/admin-assist-service/responses/summary-counters.model';
 import { CompanyDetail } from '../models/admin-assist-service/responses/company-detail.model';
+import { ExtractReport } from '../models/admin-assist-service/requests/extract-report.model';
+import { ExtractTypeEnum } from '../models/admin-assist-service/enums/extract-type.enum';
+import { ReportResults } from '../models/admin-assist-service/responses/report-results.model';
+import { ReportResultsSet } from '../models/admin-assist-service/responses/report-results-set.model';
+import { ReportExtractField } from '../models/admin-assist-service/responses/report-extract-field.model';
+import { ExtractFieldEnum } from '../models/admin-assist-service/enums/extract-field-type.enum';
 
 describe('AdminAssistService', () => {
   let mockUserProfile: UserProfile;
   let mockDetailCompany: CompanyDetail;
   let mockDistributorSummary: DistributorSummary;
   let mockCompanySearchResults: CompanySearchResults<CompanySummary>;
+  let mockReportResults: ReportResults;
 
   beforeEach(() => {
     mockUserProfile = {
@@ -59,6 +66,19 @@ describe('AdminAssistService', () => {
       companyWebsiteUrl: 'http://website.url',
       users: []
     } as CompanyDetail;
+
+    mockReportResults = {
+      resultSets: [
+        { 
+          fields: [
+            { name: 'CompanyName', type: ExtractFieldEnum.String }
+          ] as ReportExtractField[],
+          rows: [[ 
+            "Test Company",
+          ]] 
+        } as ReportResultsSet
+      ]
+    } as ReportResults;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -121,6 +141,35 @@ describe('AdminAssistService', () => {
     expect(results[0]).toEqual(mockDetailCompany);
     expect(request.request.method).toEqual('GET');
     expect(request.request.url).toEqual(`${adminAssistURI}/Companies/1`);
+  });
+
+  it('should get the extractReport base on the extract request', () => {
+    const adminAssistURI = TestBed.inject(ADMIN_ASSIST_BASE_URI);
+    const httpTestingController = TestBed.inject(HttpTestingController);
+    const subject = TestBed.inject(AdminAssistService);
+
+    const results = [];
+    const extractRequest = {
+      extractType: ExtractTypeEnum.IntegratedDistributors,
+      pageNumber: 1,
+      pageSize: 1000
+    } as ExtractReport;
+    const expectedUrl = `${adminAssistURI}/Reports/Extract`;
+    const expectedBody = {
+      ExtractType: 'IntegratedDistributors',
+      PageNumber: '1',
+      PageSize: '1000'
+    };
+
+    subject.extractReport(extractRequest).subscribe((result) => results.push(result));
+
+    const request = httpTestingController.expectOne(expectedUrl);
+    request.flush(mockReportResults);
+
+    expect(results[0]).toEqual(mockReportResults);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.url).toEqual(expectedUrl);
+    expect(request.request.body).toEqual(expectedBody);
   });
 
   it('should get the CompanySearchResults base on the search request', () => {

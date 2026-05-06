@@ -1,18 +1,32 @@
+/** Minimal job site shape for display (matches Corsa `Location` fields we use in UI). */
 export interface ProjectAddressLike {
+  jobsiteAddress?: {
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    stateProvince?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+  } | null;
   shippingStreetAddress?: string | null;
   shippingCity?: string | null;
   shippingProvinceState?: string | null;
 }
 
 export function getProjectAddress(project: ProjectAddressLike): string {
-  // Build address from shipping fields (excluding zip code and country)
-  const parts: string[] = [];
+  const j = project.jobsiteAddress;
+  if (j && (j.addressLine1 || j.city)) {
+    const parts = [j.addressLine1, j.city, j.stateProvince].filter(Boolean) as string[];
+    if (parts.length > 0) {
+      return parts.join(', ');
+    }
+  }
 
+  const parts: string[] = [];
   if (project.shippingStreetAddress) parts.push(project.shippingStreetAddress);
   if (project.shippingCity) parts.push(project.shippingCity);
   if (project.shippingProvinceState) parts.push(project.shippingProvinceState);
 
-  // If we have address fields, return formatted address
   if (parts.length > 0) {
     return parts.join(', ');
   }

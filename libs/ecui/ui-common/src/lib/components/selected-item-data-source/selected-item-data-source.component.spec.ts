@@ -16,14 +16,14 @@ describe('SelectedItemDataSourceComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         KeysDownDirective,
-        FormsModule, 
+        FormsModule,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -40,38 +40,44 @@ describe('SelectedItemDataSourceComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    component.selectedItem;
-    expect(component).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      component.selectedItem;
+      expect(component).toBeDefined();
+    });
   });
 
-  it('should select the item', () => {
-    const spy = jest.spyOn(component.itemSelected, 'emit');
+  describe('select', () => {
+    it('should select the item', () => {
+      const spy = jest.spyOn(component.itemSelected, 'emit');
 
-    const items: any[] = ["test1", "test2", "test3"];
-    component.items = items;
+      const items: any[] = ["test1", "test2", "test3"];
+      component.items = items;
 
-    //a predicate that selects the first item
-    const predicate = (item: any): boolean => {
-      return true;
-    }
-    component.select(predicate);
+      //a predicate that selects the first item
+      const predicate = (item: any): boolean => {
+        return true;
+      }
+      component.select(predicate);
 
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
 
-    //because there is no way to write a predicate that selects anything but the first item, or a hardcoded item.
-    expect(component.selectedItem).toBe("test1");
+      //because there is no way to write a predicate that selects anything but the first item, or a hardcoded item.
+      expect(component.selectedItem).toBe("test1");
+    });
   });
 
-  it('should blur', () => {
-    const spy1 = jest.spyOn(component.itemSelected, 'emit');
-    const spy2 = jest.spyOn(component["_cdr"], 'markForCheck');
+  describe('onBlur', () => {
+    it('should blur', () => {
+      const spy1 = jest.spyOn(component.itemSelected, 'emit');
+      const spy2 = jest.spyOn(component["_cdr"], 'markForCheck');
 
-    component.onBlur();
+      component.onBlur();
 
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
+      expect(spy1).toHaveBeenCalled();
+      expect(spy2).toHaveBeenCalled();
+    });
   });
 
 });

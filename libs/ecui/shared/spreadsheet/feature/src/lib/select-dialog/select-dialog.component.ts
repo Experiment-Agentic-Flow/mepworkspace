@@ -44,8 +44,9 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
       });
       this.dropdownSelectionInfo?.forEach(info => info.sourceId = this.modalInfo.sourceId);
       // if there is an different transloco section, can apply it here
-      if (data.translationKeyPath)
+      if (data.translationKeyPath) {
         this.translationKeyPath = data.translationKeyPath;
+      }
 
       this.popupMessage = data.popupMessage;
     }

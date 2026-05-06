@@ -47,6 +47,7 @@ debug.log
 testem.log
 /typings
 /testreports
+/test-results
 
 # System Files
 .DS_Store

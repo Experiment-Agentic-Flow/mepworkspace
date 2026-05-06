@@ -11,12 +11,12 @@ describe('UnitsResolver', () => {
       getUnits: () => {
         return of([]);
       },
-      getBaseLengthUnit: () => { 
-        return "ft";
+      getBaseLengthUnit: () => {
+        return 'ft';
       },
-      getBaseAreaUnit: () => { 
-        return "sqft";
-      },      
+      getBaseAreaUnit: () => {
+        return 'sqft';
+      },
     };
 
     TestBed.configureTestingModule({
@@ -30,33 +30,37 @@ describe('UnitsResolver', () => {
     resolver = TestBed.inject(UnitsResolver);
   });
 
-  it('should be created', () => {
-    expect(resolver).toBeTruthy();
-  });
-
-  it('should return true if unit are loaded', (done) => {
-    let unitWithCode = new UnitWithCode('code-1', <any>{});
-    jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([unitWithCode]));
-
-    resolver.resolve().subscribe((unitsLoaded) => {
-      expect(unitsLoaded).toBeTruthy();
-      done();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(resolver).toBeTruthy();
     });
   });
 
-  it('should return false if unit are not loaded', (done) => {
-    jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([]));
+  describe('resolve', () => {
+    it('should return true if unit are loaded', (done) => {
+      const unitWithCode = new UnitWithCode('code-1', <any>{});
+      jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([unitWithCode]));
 
-    resolver.resolve().subscribe((unitsLoaded) => {
-      expect(unitsLoaded).toBeFalsy();
-      done();
+      resolver.resolve().subscribe((unitsLoaded) => {
+        expect(unitsLoaded).toBeTruthy();
+        done();
+      });
     });
-  });
 
-  it('should return false if getUnits() function is undefined', (done) => {
-    resolver.resolve().subscribe((unitsLoaded) => {
-      expect(unitsLoaded).toBeFalsy();
-      done();
+    it('should return false if unit are not loaded', (done) => {
+      jest.spyOn(resolver.unitRepository, 'getUnits').mockReturnValue(of([]));
+
+      resolver.resolve().subscribe((unitsLoaded) => {
+        expect(unitsLoaded).toBeFalsy();
+        done();
+      });
+    });
+
+    it('should return false if getUnits() function is undefined', (done) => {
+      resolver.resolve().subscribe((unitsLoaded) => {
+        expect(unitsLoaded).toBeFalsy();
+        done();
+      });
     });
   });
 });

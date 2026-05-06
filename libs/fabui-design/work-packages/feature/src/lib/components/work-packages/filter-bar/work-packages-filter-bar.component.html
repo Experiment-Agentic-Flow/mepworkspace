@@ -4,20 +4,19 @@
     @if (showViewToggle() && viewMode(); as vm) {
       <modus-wc-button-group
         [class.view-toggle-group]="true"
-        [class.transitions-enabled]="transitionsEnabled()"
         selection-type="single"
         variant="outlined"
         color="primary"
       >
         <modus-wc-button [pressed]="vm === 'table'" ariaLabel="Table view" (buttonClick)="onViewModeClick('table')">
-          <modus-wc-icon name="view_list" decorative></modus-wc-icon>
+          <modus-wc-icon [name]="tableViewIconName()" decorative></modus-wc-icon>
         </modus-wc-button>
         <modus-wc-button
           [pressed]="vm === 'board'"
           ariaLabel="Prioritize view"
           (buttonClick)="onViewModeClick('board')"
         >
-          <modus-wc-icon name="dashboard" decorative></modus-wc-icon>
+          <modus-wc-icon [name]="boardPrioritizeIconName()" decorative></modus-wc-icon>
         </modus-wc-button>
       </modus-wc-button-group>
     }
@@ -55,7 +54,7 @@
         title="Show/Hide Columns"
         (buttonClick)="onShowColumnChooser()"
       >
-        <modus-wc-icon name="columns" decorative size="sm"></modus-wc-icon>
+        <modus-wc-icon [name]="columnChooserIconName()" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
     }
 

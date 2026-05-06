@@ -187,6 +187,9 @@
     "previousResult": "Vorige resultaat",
     "nextResult": "Volgende resultaat",
     "searchAllDrawings": "Zoek alle tekeningen",
+    "resultsOnAllDrawings": "Resultaten in alle tekeningen",
+    "filterDrawings": "Tekeningen filteren",
+    "noDrawingsFound": "Geen resultaten gevonden. Probeer uw filtercriteria aan te passen.",
     "of": "van",
     "toast": {
       "warning": {
@@ -204,9 +207,13 @@
     "removeAndClear": "Verwijder het selectiegebied en verwijder de bijbehorende resultaten"
   },
   "endPoint": {
-    "endPointName": "Eindpuntnaam",
+    "dialogTitle": "Eindpunt",
+    "endpointNameLabel": "Eindpuntnaam",
     "namePlaceholder": "Eindpuntnaam invoeren",
     "nameRequired": "Eindpuntnaam is vereist",
+    "includeAdder": "Default absolute hoogte toevoegen",
+    "includeAdderTooltip": "Voegt een standaard absolute hoogte toe aan alle lengtes die met dit eindpunt zijn verbonden.",
+    "addAdder": "Absolute hoogte toevoegen",
     "cancelButton": "Annuleren",
     "confirmButton": "Bevestigen"
   },

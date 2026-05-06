@@ -2,12 +2,12 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {
   production: true,
-  tpaasUrl: 'https://id.trimblecloud.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20corsa-ui&response_type=code&redirect_uri=',
   redirectUrl: 'https://fabui.trimbleplatform.net/login',
   clientIdQ: '&client_id=',
   consumerKey: '3c6e6142-528b-42c4-ab1c-8f7dea5d8d37',
   productId: 'fdaebf90-bcef-4fbd-ab84-bd9c61121b93',
-  logoutUrl: 'https://id.trimblecloud.com/oauth/logout',
+  logoutUrl: 'https://id.trimble.com/oauth/logout',
   type: 'prod',
   region: 'NA',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',

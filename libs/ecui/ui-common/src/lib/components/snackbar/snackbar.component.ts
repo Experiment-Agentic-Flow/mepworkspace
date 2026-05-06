@@ -9,77 +9,80 @@ import { TranslocoPipe } from "@jsverse/transloco";
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
 // It shows generic messages for non-destructive events (like adding a role which can be undone with delete), and specific ones otherwise and with undo.
 @Component({
-    selector: "snackbar",
-    templateUrl: "./snackbar.component.html",
-    styleUrls: [
-        "./snackbar.component.css"
-    ],
-    imports: [TranslocoPipe]
+  selector: "snackbar",
+  templateUrl: "./snackbar.component.html",
+  styleUrls: [
+    "./snackbar.component.css"
+  ],
+  imports: [TranslocoPipe]
 })
 export class SnackbarComponent implements OnInit {
-    // Mainly for auto test
-    @Input() id = "snackbar";
-    private timerId: number;
+  // Mainly for auto test
+  @Input() id = "snackbar";
+  private timerId: number;
 
-    constructor(readonly service: SnackbarService, private router: Router) {
-        this.service.onShow.subscribe(() => {
-            // An entry was just added, restart timer
-            this.clearTimer();
-            this.startTimer();
-        });
+  constructor(readonly service: SnackbarService, private router: Router) {
+    this.service.onShow.subscribe(() => {
+      // An entry was just added, restart timer
+      this.clearTimer();
+      this.startTimer();
+    });
 
-        router.events
-            .pipe(filter(event => event instanceof NavigationStart))
-            .subscribe((event: NavigationStart) => {
-                // Hide when router switches, and clear entry in a central way
-                // TODO: Delayed calls like those from banner
-                if (this.service.entry && event.url.indexOf(this.service.entry.caller) === -1) {
-                    this.clearTimer();
-                    this.service.clearEntry();
-                }
-            });
+    router.events
+      .pipe(filter(event => event instanceof NavigationStart))
+      .subscribe((event: NavigationStart) => {
+        // Hide when router switches, and clear entry in a central way
+        // TODO: Delayed calls like those from banner
+        if (this.service.entry && event.url.indexOf(this.service.entry.caller) === -1) {
+          this.clearTimer();
+          this.service.clearEntry();
+        }
+      });
+  }
+
+  ngOnInit() {
+    //The navigation event is not triggered when the page is refreshed
+    const currentUrl = window.location.href;
+  }
+
+  // User clicks UNDO, RETRY, etc
+  invokeAction() {
+    this.clearTimer();
+    this.service.invokeAction();
+  };
+
+  get actionTypeIsUndo(): boolean {
+    let isUndo = false
+    if (this.service.entry !== undefined && this.service.entry.action !== undefined) {
+      isUndo = this.service.entry.actionType === SnackbarEntryActionType.Undo;
     }
 
-    ngOnInit() {
-        //The navigation event is not triggered when the page is refreshed
-        const currentUrl = window.location.href;
+    return isUndo;
+  }
+  get actionTypeIsRetry(): boolean {
+    let isRetry = false;
+
+    if (this.service.entry !== undefined && this.service.entry.action !== undefined) {
+      isRetry = this.service.entry.actionType === SnackbarEntryActionType.Retry;
     }
 
-    // User clicks UNDO, RETRY, etc
-    invokeAction() {
-        this.clearTimer();
-        this.service.invokeAction();
-    };
+    return isRetry;
+  }
 
-    get actionTypeIsUndo(): boolean {
-        let isUndo = false
-        if (this.service.entry !== undefined && this.service.entry.action !== undefined)
-            isUndo = this.service.entry.actionType === SnackbarEntryActionType.Undo;
+  private startTimer() {
+    this.timerId = window.setTimeout(() => this.onTimer(), SnackbarService.intervalMs);
+  }
 
-        return isUndo;
+  private onTimer() {
+    this.timerId = undefined;
+    this.service.clearEntry();
+  }
+
+  private clearTimer() {
+    // Stop timer if ticking
+    if (this.timerId) {
+      window.clearTimeout(this.timerId);
     }
-    get actionTypeIsRetry(): boolean {
-        let isRetry = false;
-
-        if (this.service.entry !== undefined && this.service.entry.action !== undefined)
-            isRetry = this.service.entry.actionType === SnackbarEntryActionType.Retry;
-
-        return isRetry;
-    }
-
-    private startTimer() {
-        this.timerId = window.setTimeout(() => this.onTimer(), SnackbarService.intervalMs);
-    }
-
-    private onTimer() {
-        this.timerId = undefined;
-        this.service.clearEntry();
-    }
-
-    private clearTimer() {
-        // Stop timer if ticking
-        if (this.timerId)
-            window.clearTimeout(this.timerId);
-        this.timerId = undefined;
-    }
+    this.timerId = undefined;
+  }
 }

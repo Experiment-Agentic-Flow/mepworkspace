@@ -29,6 +29,7 @@ import {
   SharedGraphicalTakeoffApi,
   SharedGraphicalTakeoffFeatures,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { DxTooltipTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -84,7 +85,7 @@ describe('AnnotationDetailsComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      selectedDrawing$: EMPTY,
+      canvasSettings: signal({ verticalLength: verticalLength.elevation } as CanvasSettings),
       isCurrentDrawingScaleIsometric$: EMPTY,
       featureShowSourceName$: EMPTY,
     });
@@ -415,7 +416,7 @@ describe('AnnotationDetailsComponent', () => {
         expect(component.endPointName()).toEqual('Endpoint name');
       });
 
-      it('should return null string when the endPoint property is not set', () => {
+      it('should return undefined when the endPoint property is not set', () => {
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
           signal([
             {
@@ -425,14 +426,94 @@ describe('AnnotationDetailsComponent', () => {
         );
         jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
         createComponent();
-        expect(component.endPointName()).toEqual(null);
+        expect(component.endPointName()).toBeUndefined();
       });
 
-      it('should return null string when there is no selected annotation', () => {
+      it('should return undefined when there is no selected annotation', () => {
         jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([]));
         jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal([]));
         createComponent();
-        expect(component.endPointName()).toEqual(null);
+        expect(component.endPointName()).toBeUndefined();
+      });
+    });
+
+    describe('endpoint', () => {
+      it('should return the endPoint object when annotation has endPoint', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [
+                {
+                  id: 'id1',
+                  groupType: AnnotationGroupType.manualCountTakeoff,
+                  endPoint: { name: 'endPoint', adder: 10 },
+                },
+              ],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+        createComponent();
+        expect(component.endpoint()).toEqual({ name: 'endPoint', adder: 10 });
+      });
+
+      it('should return null when annotation has no endPoint property', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [{ id: 'id1', groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+        createComponent();
+        expect(component.endpoint()).toBeNull();
+      });
+
+      it('should return null when no annotation is selected', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([]));
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal([]));
+        createComponent();
+        expect(component.endpoint()).toBeNull();
+      });
+    });
+
+    describe('isAdderMode', () => {
+      it('should return true when verticalLength is adder', () => {
+        jest
+          .spyOn(stateService, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.adder } as CanvasSettings));
+        createComponent();
+        expect(component.isAdderMode()).toBe(true);
+      });
+
+      it('should return false when verticalLength is elevation', () => {
+        jest
+          .spyOn(stateService, 'canvasSettings')
+          .mockImplementation(signal({ verticalLength: verticalLength.elevation } as CanvasSettings));
+        createComponent();
+        expect(component.isAdderMode()).toBe(false);
+      });
+    });
+
+    describe('endPointAdder', () => {
+      it('should return 0 when endpoint has no adder', () => {
+        jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(
+          signal([
+            {
+              annotations: [
+                {
+                  id: 'id1',
+                  groupType: AnnotationGroupType.manualCountTakeoff,
+                  endPoint: { name: 'endPoint' },
+                },
+              ],
+            } as AnnotationGroup,
+          ])
+        );
+        jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['id1']));
+        createComponent();
+        expect(component.endPointAdder()).toBe(0);
       });
     });
   });
@@ -1199,6 +1280,74 @@ describe('AnnotationDetailsComponent', () => {
       const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
       updateFn(group);
       expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'New Endpoint name' });
+    });
+  });
+
+  describe('onChangeEndpointAdder()', () => {
+    it('should update the adder value of the selected annotation endpoint', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'endPoint', adder: 0 },
+          },
+        ],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+
+      createComponent().onChangeEndpointAdder('25');
+
+      expect(annotationsFacade.scheduleAnnotationGroupUpdate).toHaveBeenCalledWith(
+        'test-group-id',
+        expect.any(Function)
+      );
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'endPoint', adder: 25 });
+    });
+
+    it('should set adder to 0 when value is empty string', () => {
+      const group = {
+        id: 'test-group-id',
+        annotations: [
+          {
+            id: 'test-annotation-id',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            endPoint: { name: 'endPoint', adder: 10 },
+          },
+        ],
+      } as AnnotationGroup;
+
+      jest.spyOn(annotationsFacade, 'selectedAnnotationGroups').mockImplementation(signal([group]));
+      jest.spyOn(annotationsFacade, 'selectedAnnotationIds').mockImplementation(signal(['test-annotation-id']));
+
+      createComponent().onChangeEndpointAdder('');
+
+      const updateFn = (annotationsFacade.scheduleAnnotationGroupUpdate as jest.Mock).mock.lastCall[1];
+      updateFn(group);
+      expect((group.annotations[0] as ManualCountTakeoffAnnotation).endPoint).toEqual({ name: 'endPoint', adder: 0 });
+    });
+  });
+
+  describe('endPointForm.adder validation', () => {
+    it('should be valid when adder is 0 or positive', () => {
+      createComponent();
+      component.endPointForm.controls.adder.setValue(0);
+      expect(component.endPointForm.controls.adder.valid).toBe(true);
+
+      component.endPointForm.controls.adder.setValue(10);
+      expect(component.endPointForm.controls.adder.valid).toBe(true);
+    });
+
+    it('should be invalid when adder is negative', () => {
+      createComponent();
+      component.endPointForm.controls.adder.setValue(-1);
+      expect(component.endPointForm.controls.adder.valid).toBe(false);
+      expect(component.endPointForm.controls.adder.errors).toEqual({ min: { min: 0, actual: -1 } });
     });
   });
 

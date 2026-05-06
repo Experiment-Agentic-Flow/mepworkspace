@@ -43,9 +43,9 @@ export class SelectEstimateItem implements Action {
   constructor(public payload: EstimateItemModel) { }
 }
 
-export type EstimateItemsAction = 
-SelectEstimateItems | 
-EstimateItemsSelected | 
+export type EstimateItemsAction =
+SelectEstimateItems |
+EstimateItemsSelected |
 SelectEstimateItemsError |
 ClearEstimateItemsState |
 SelectEstimateItem;

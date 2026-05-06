@@ -34,3 +34,12 @@ export { FabuiModusWcTextarea } from './lib/modus-components/forms/textarea/fabu
 export { FabuiModusWcTime } from './lib/modus-components/forms/time/fabui-modus-wc-time.component';
 export { FabuiModusWcSwitch } from './lib/modus-components/forms/switch/fabui-modus-wc-switch.component';
 export { FabuiModusWcSlider } from './lib/modus-components/forms/slider/fabui-modus-wc-slider.component';
+// ----- Layout Component -----
+export { FabuiLayoutComponent } from './lib/components/layout/layout.component';
+export type {
+  LayoutItemConfig,
+  LayoutSlot,
+  LayoutShorthand,
+  Breakpoint,
+  LayoutResponsiveConfig,
+} from './lib/components/layout/layout.component';

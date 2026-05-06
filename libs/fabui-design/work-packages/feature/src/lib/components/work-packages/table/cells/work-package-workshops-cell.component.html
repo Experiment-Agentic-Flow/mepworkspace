@@ -2,9 +2,6 @@
   @for (assignment of displayAssignments; track assignment.workshopSlug) {
     <span class="workshop-chip" [class.primary]="assignment.isPrimary">
       {{ getWorkshopName(assignment.workshopSlug) }}
-      @if (assignment.isPrimary) {
-        <modus-wc-icon name="star" decorative size="sm" class="notranslate" title="Primary"></modus-wc-icon>
-      }
     </span>
   }
   @if (overflowCount > 0) {

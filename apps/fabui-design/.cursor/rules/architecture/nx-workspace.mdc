@@ -90,7 +90,7 @@ Example: `libs/fabui-design/projects/feature/`
 ```
 libs/<domain>/<feature>/data-access/
 ```
-Example: `libs/fabui-design/projects/data-access/`
+Example: `libs/fabui-design/shared/data-access/` (fabui-design consolidates project data-access here; there is no `projects/data-access` lib)
 
 **Purpose**: Services, state management, API calls
 
@@ -157,8 +157,8 @@ Every `project.json` should have tags:
 # Generate feature library
 npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/feature --tags=domain:fabui,type:feature
 
-# Generate data-access library
-npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/data-access --tags=domain:fabui,type:data-access
+# Generate data-access library (new domains only — fabui-design projects use shared/data-access)
+npx nx g @nx/angular:library --name=<domain> --directory=libs/fabui-design/<domain>/data-access --tags=domain:fabui,type:data-access
 
 # Generate UI library
 npx nx g @nx/angular:library --name=projects --directory=libs/fabui-design/projects/ui --tags=domain:fabui,type:ui
@@ -188,7 +188,7 @@ npx nx g @nx/angular:pipe --name=format-currency --project=shared-utilities-util
 ### Use TypeScript Path Mappings
 ```typescript
 // ✅ CORRECT: Use path mapping
-import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectCard } from '@hcworkspace/fabui-design/projects/ui';
 
 // ❌ WRONG: Relative imports across boundaries
@@ -215,8 +215,8 @@ Defined in `tsconfig.base.json`:
 Nx enforces these rules automatically:
 
 ```typescript
-// ✅ CORRECT: Feature can import data-access
-import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+// ✅ CORRECT: Feature can import shared data-access (projects data-access was consolidated into shared/data-access)
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 // ❌ WRONG: UI importing feature
 import { ProjectsPage } from '@hcworkspace/fabui-design/projects/feature';

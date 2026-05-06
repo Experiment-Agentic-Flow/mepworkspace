@@ -9,12 +9,12 @@ import { LabEqDbDto } from '../models/dto/labeqdbdto';
 })
 export class DatabaseService {
   private requestOptions = { headers: {} };
-  private baseUrl: string;  
+  private baseUrl: string;
 
   constructor(
     private httpClient: HttpClient,
     private config: LaborEquipDatabasesConfig
-  ) { 
+  ) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/db';
   }
 
