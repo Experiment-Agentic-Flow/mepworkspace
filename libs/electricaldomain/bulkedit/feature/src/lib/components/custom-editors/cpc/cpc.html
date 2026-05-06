@@ -4,7 +4,7 @@
     (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
     [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }" [showTitle]="true"
     titleTemplate="titleTemplate" [resizeEnabled]="false"
-    [animation]="{ show: { type: 'fade', duration: 1000 }, hide: { type: 'fade', duration: 1000 } }"
+    [animation]="{ show: { type: 'fade', duration: 1000 }, hide: { type: 'slide', duration: 1000 } }"
     >
     <div *dxTemplate="let data of 'titleTemplate'">
       <div style="width: 100%; flex-shrink: 0; padding: 0px">
@@ -35,7 +35,7 @@
               <!-- Separate -->
               <div class="cpc-switch" (click)="$event.stopPropagation()">
                 <modus-switch [label]="'Separate Conductor'" #sepCpcIsUsed [checked]="cpc.separateConductor.isUsed"
-                  (switchClick)="onUpdateIsChecked(sepCpcIsUsed.checked)">
+                  (switchClick)="updateSeparateCpcIsUsed(sepCpcIsUsed.checked)">
                 </modus-switch>
               </div>
               @if (sepCpcIsUsed.checked) {
@@ -44,7 +44,7 @@
                   <label class="cable-label-text" style="width: 200px">Separate Size</label>
                   <div class="common-override-button-container">
                     <mep-electricaldomain-override-button [shouldOverride]="!cpc.separateConductor.isAuto"
-                      (updateOverride)="onUpdateIsAuto($event)">
+                      (updateOverride)="onUpdateSeparateCpcIsAuto($event)">
                     </mep-electricaldomain-override-button>
                   </div>
                 </div>
@@ -52,7 +52,7 @@
                   @let isDisable = cpc.separateConductor.isAuto;
                   <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisable}" style="width: 224px">
                     <mat-select id="cpcsize" class="dropdown-input-text dropdown-icon-16" [ngModel]="getDisplayedSize()"
-                      (valueChange)="onUpdateSizeId($event)" [ngClass]="{'disabled' : isDisable}"
+                      (valueChange)="onUpdateSeparateCpcSizeId($event)" [ngClass]="{'disabled' : isDisable}"
                       [disabled]="cpc.separateConductor.isAuto">
                       @for (item of cpcOpts.separateConductor.sizeId.availableOptions; track item) {
                       <mat-option class="dropdown-input-text dropdown-option-notick" [value]="item.value">
