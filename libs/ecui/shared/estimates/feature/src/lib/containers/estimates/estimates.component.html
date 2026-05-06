@@ -30,13 +30,13 @@
 
           @if (!viewingProjectSpecificEstimates)
             {
-            <primary-button class="col-auto" id='add-estimate'
+            <primary-button class="col-auto" id='add-estimate' data-product-id="add-estimate" 
               height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navigateToCreate()">
             </primary-button>
           }
           @else
           {
-          <bs-dropdown id='add-estimate1' data-product-id="add-estimate1Button" [items]="addMenuItems"
+          <bs-dropdown id='add-estimate1' data-product-id="add-estimate-project" [items]="addMenuItems"
             height="40px" icon="wizard-chevron-down.svg" [isSvgIcon]="true" itemTextAlign="left" itemFontSize="14px" menuWidth="100%"
             text="{{'estimates.addEstimate.text' | transloco}}" toolTipTextForButton="{{'estimates.addEstimate.text' | transloco}}">
           </bs-dropdown>
