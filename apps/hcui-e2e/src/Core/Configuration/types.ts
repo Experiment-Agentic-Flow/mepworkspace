@@ -71,8 +71,9 @@ export interface IEnvironmentConfiguration {
   mepAuthorizationSettings?: IMepAuthorizationSettings;
   /**
    * When true, the login URL is suffixed with `?automation=true` to bypass the
-   * interactive SSO redirect. Enable only on environments that support the bypass
-   * (dev, local). Must be false for staging and production.
+   * interactive SSO redirect. Enable on any environment where the bypass endpoint
+   * is provisioned. The correct value is set per environment in the respective
+   * JSON file (DevEnv.json, StgEnv.json, LocalEnv.json).
    */
   automationLogin?: boolean;
   users: {

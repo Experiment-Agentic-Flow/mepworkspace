@@ -16,17 +16,16 @@ import { loginToSite } from "../../Auth/login-helper";
  *    nothing.  Useful for local runs without Azure access.
  */
 
-// Close the page after each test only when the test passed (or was skipped).
-// On failure, Playwright captures the screenshot and trace during the page
-// fixture teardown (which runs AFTER afterEach). Closing the page here on
-// failure would destroy the page before that teardown runs, preventing any
-// failure artifacts from being captured.
 // The login flow navigates to Cognito, fills credentials, and waits for
 // post-redirect landing. Allow 90 s to cover slow network + Cognito latency.
 test.setTimeout(90000);
 
+// Close the page only when the test passed or was skipped. Being explicit avoids
+// the ambiguity of `status === expectedStatus`, which would also match timedOut
+// tests (both status and expectedStatus would be 'timedOut') and inadvertently
+// close the page before Playwright's trace/screenshot teardown runs.
 test.afterEach(async ({ page }, testInfo) => {
-  if (testInfo.status === testInfo.expectedStatus) {
+  if (testInfo.status === "passed" || testInfo.status === "skipped") {
     await page.close();
   }
 });

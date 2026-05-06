@@ -18,6 +18,13 @@ function configDir(): string {
   return process.env["PLAYWRIGHT_CONFIG_DIR"] ?? path.resolve(process.cwd(), "config");
 }
 
+// Stricter email regex: requires <local>@<domain>.<tld> with no consecutive @.
+// Used to distinguish a real email address from an Azure App Config key so we
+// can skip the Azure lookup when the JSON already holds a resolved value.
+// More robust than the previous `includes("@")` heuristic which could match
+// malformed or namespaced keys that happen to contain "@".
+const VALID_EMAIL_RE = /^[^@]+@[^@]+\.[^@]+$/;
+
 const KEY_VAULT_REF_CONTENT_TYPE =
   "application/vnd.microsoft.appconfig.keyvaultref+json";
 
@@ -61,6 +68,10 @@ export class ConfigurationHelper {
     _environmentConfiguration = null;
     _appExecutionEnv = null;
     _kvClients.clear();
+    // Reset the AAD credential so the next KV resolution constructs a fresh
+    // DefaultAzureCredential. Without this, a stale token from a previous
+    // environment's service principal would be reused after reset().
+    _aadCredential = null;
   }
 
   private static setApplicationConfiguration(): void {
@@ -113,8 +124,8 @@ export class ConfigurationHelper {
     if (!_environmentConfiguration) {
       ConfigurationHelper.setApplicationConfiguration();
     }
-    // Use the cached appExec from setApplicationConfiguration() — avoids a second
-    // disk read of app-execution-env.json within the same process.
+    // readAppExecutionEnv() returns the in-memory cache (_appExecutionEnv) set by
+    // setApplicationConfiguration() above — no second disk read occurs.
     const appExec = ConfigurationHelper.readAppExecutionEnv();
 
     if (!appExec.useAzureAppConfig) return;
@@ -142,9 +153,11 @@ export class ConfigurationHelper {
         const domainConnStr = await ConfigurationHelper.resolveDomainConnectionString(platform, domain);
         if (domainConnStr) {
           clients.push(new AppConfigurationClient(domainConnStr));
-          console.log(
-            `[ConfigurationHelper] Resolved domain "${domain}" → ${domainConnStr.split(";")[0]}`
-          );
+          // Log only the domain name — never log connection string fragments,
+          // even partial ones, because they may contain key IDs visible to log aggregators.
+          const endpoint = domainConnStr.split(";")[0].replace(/^Endpoint=/, "");
+          const domain_host = (() => { try { return new URL(endpoint).hostname; } catch { return "<unknown>"; } })();
+          console.log(`[ConfigurationHelper] Resolved domain "${domain}" → App Config connected (${domain_host}).`);
         }
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : String(e);
@@ -216,7 +229,7 @@ export class ConfigurationHelper {
     namespaces: string[]
   ): Promise<void> {
     // --- userName ---
-    if (login.userName && !login.userName.includes("@")) {
+    if (login.userName && !VALID_EMAIL_RE.test(login.userName)) {
       const resolved = await ConfigurationHelper.lookupAcrossClients(clients, login.userName, label, namespaces);
       if (resolved) {
         console.log(`[ConfigurationHelper] Resolved userName from "${login.userName}" (label: "${label}").`);
@@ -227,7 +240,7 @@ export class ConfigurationHelper {
             `userName remains unresolved.`
         );
       }
-    } else if (login.userName?.includes("@")) {
+    } else if (login.userName && VALID_EMAIL_RE.test(login.userName)) {
       console.log(`[ConfigurationHelper] userName for "${login.regionIndustryId}" is already a resolved email — skipping Azure lookup.`);
     }
 
@@ -269,7 +282,10 @@ export class ConfigurationHelper {
     namespaces: string[]
   ): Promise<string | undefined> {
     const candidates = ConfigurationHelper.buildKeyCandidates(key, namespaces);
-    const labelVariants: Array<string | undefined> = [label, label.toUpperCase(), undefined];
+    // Only try the exact label and the unlabelled fallback (no label).
+    // label.toUpperCase() was removed: it is unlikely to be a valid App Config
+    // label and generates spurious 404 traffic (up to 3× extra HTTP calls per key).
+    const labelVariants: Array<string | undefined> = [label, undefined];
     for (const client of clients) {
       for (const candidate of candidates) {
         for (const lbl of labelVariants) {
@@ -279,11 +295,17 @@ export class ConfigurationHelper {
             if (resolved) return resolved;
           } catch (e: unknown) {
             const err = e as { statusCode?: number; message?: string };
-            if (err.statusCode !== 404) {
-              console.warn(
-                `[ConfigurationHelper] Error reading "${candidate}" (label: ${JSON.stringify(lbl)}): ${err.message}`
-              );
+            if (err.statusCode === 404) {
+              // Key not found for this candidate/label combination — expected, continue.
+              continue;
             }
+            // Non-404 errors (401 Unauthorized, 403 Forbidden, 429 Too Many Requests, etc.)
+            // indicate a real infrastructure problem. Rethrowing immediately surfaces the
+            // root cause instead of letting it scroll off CI logs as a silent warning.
+            throw new Error(
+              `[ConfigurationHelper] Azure App Config request failed for key "${candidate}" ` +
+                `(label: ${JSON.stringify(lbl)}, status: ${err.statusCode ?? "unknown"}): ${err.message ?? String(e)}`
+            );
           }
         }
       }
@@ -339,8 +361,8 @@ export class ConfigurationHelper {
   private static resolveFromProcessEnv(envConfig: IEnvironmentConfiguration): void {
     const sanitise = (key: string): string => key.replace(/:/g, "_");
     for (const login of envConfig.users.userList) {
-      // Skip userName lookup if already a real email address.
-      if (login.userName && !login.userName.includes("@")) {
+      // Skip userName lookup if the value is already a fully-resolved email address.
+      if (login.userName && !VALID_EMAIL_RE.test(login.userName)) {
         const envKey = sanitise(login.userName);
         const resolved = process.env[envKey];
         if (resolved) {
