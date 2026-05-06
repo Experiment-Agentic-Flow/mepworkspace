@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, signal } from '@angular/core';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -25,6 +25,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   readonly isCustomPropertiesEnabled = this.featureFlagsApi.getFlagStatus('LC_3DQTO_CustomProperties');
+  isInlineEditInProgress = signal(false);
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['itemType', 'itemDescription'];
@@ -33,23 +34,27 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   originalInactiveColumnsList: PropertyInfo[] = [];
   propertySetsList: FilterableItem[] = [];
   propertyTypesList: FilterableItem[] = [
-    { 
-      id: 'quantityProperties', 
-      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.quantityProperties'), 
-      selected: true 
+    {
+      id: 'quantityProperties',
+      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.quantityProperties'),
+      selected: true,
     },
-    { 
-      id: 'descriptiveProperties', 
-      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.descriptiveProperties'), 
-      selected: true 
-    }
+    {
+      id: 'descriptiveProperties',
+      name: this.translocoService.translate('quantityTakeoffUi.filterDropdown.descriptiveProperties'),
+      selected: true,
+    },
   ];
 
   private currentModelSelection: Set<string> = new Set();
   private currentPropertySetSelection: Set<string> = new Set();
   private currentPropertyTypeSelection: Set<string> = new Set();
 
-  constructor(private modelsFacade: ModelsFacade, private translocoService: TranslocoService, private featureFlagsApi: FeatureFlagsApi) {}
+  constructor(
+    private modelsFacade: ModelsFacade,
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {}
 
   ngOnInit() {
     this.originalInactiveColumnsList = this.inactiveColumnsList.map((col) => ({ ...col }));
@@ -156,6 +161,19 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
     this.activeColumnsList.find((col) => col.id === property.id).isHidden = property.isHidden;
   }
 
+  onAddCustomPropertyClick(): void {
+    this.isInlineEditInProgress.set(true);
+  }
+
+  onInlineEditCancelled(): void {
+    this.isInlineEditInProgress.set(false);
+  }
+
+  onInlineEditConfirmed(event: { name: string; type: number }): void {
+    // Save functionality will be implemented as part of a separate story
+    this.isInlineEditInProgress.set(false);
+  }
+
   applyFilterSelection(event: FilterableItemSelectionEvent): void {
     const modelSelectionChanged = this.updateFilterSelections(event);
     this.applyFiltersToColumns();
@@ -195,11 +213,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   private applyFiltersToColumns(): void {
-    const quantityPropertyTypes = [
-      PropertyType.LengthMeasure,
-      PropertyType.AreaMeasure,
-      PropertyType.VolumeMeasure,
-    ];
+    const quantityPropertyTypes = [PropertyType.LengthMeasure, PropertyType.AreaMeasure, PropertyType.VolumeMeasure];
 
     this.filteredInactiveColumnsList = this.inactiveColumnsList
       .filter((col) => {
@@ -209,7 +223,7 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
           (col.setName && this.currentPropertySetSelection.has(col.setName));
 
         let matchesPropertyType = true;
-        
+
         // If only ONE of the two is selected, we filter. (If 0 or 2 are selected, show everything)
         if (this.currentPropertyTypeSelection.size === 1) {
           const isQuantity = quantityPropertyTypes.includes(col.type);
