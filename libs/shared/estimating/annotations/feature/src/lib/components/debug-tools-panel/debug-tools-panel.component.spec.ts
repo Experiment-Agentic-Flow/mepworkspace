@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Drawing, DrawingClassification } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -101,7 +101,15 @@ describe('DebugToolsPanelComponent', () => {
   });
 
   describe('classification', () => {
-    const mockClassification: DrawingClassification = {
+    const mockDrawingWithClassification: Partial<Drawing> = {
+      id: 'drawing-1',
+      classificationDiscipline: 'Mechanical',
+      classificationSubcategory: 'HVAC',
+      classificationDocumentType: 'Floor Plan',
+      classificationRegion: 'North',
+      classificationReasoning: 'Detected by AI',
+    };
+    const expectedClassification = {
       discipline: 'Mechanical',
       subcategory: 'HVAC',
       documentType: 'Floor Plan',
@@ -109,26 +117,32 @@ describe('DebugToolsPanelComponent', () => {
       reasoning: 'Detected by AI',
     };
 
-    it('should set classification from drawing when drawing has a classification', () => {
+    it('should set classification from drawing when drawing has classification fields', () => {
       createComponent();
 
-      selectedDrawing$.next({ id: 'drawing-1', classification: mockClassification } as Drawing);
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
 
-      expect(component.classification).toEqual(mockClassification);
+      expect(component.classification).toEqual(expectedClassification);
     });
 
-    it('should set classification to null when drawing has no classification', () => {
+    it('should set classification to an object with undefined fields when drawing has no classification fields', () => {
       createComponent();
-      selectedDrawing$.next({ id: 'drawing-1', classification: mockClassification } as Drawing);
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
 
-      selectedDrawing$.next({ id: 'drawing-2', classification: undefined } as Drawing);
+      selectedDrawing$.next({ id: 'drawing-2' } as Drawing);
 
-      expect(component.classification).toBeNull();
+      expect(component.classification).toEqual({
+        discipline: undefined,
+        subcategory: undefined,
+        documentType: undefined,
+        region: undefined,
+        reasoning: undefined,
+      });
     });
 
     it('should set classification to null when drawing is null', () => {
       createComponent();
-      selectedDrawing$.next({ id: 'drawing-1', classification: mockClassification } as Drawing);
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
 
       selectedDrawing$.next(null as unknown as Drawing);
 
@@ -138,16 +152,16 @@ describe('DebugToolsPanelComponent', () => {
     it('should set drawingId from the emitted drawing', () => {
       createComponent();
 
-      selectedDrawing$.next({ id: 'some-drawing-id', classification: mockClassification } as Drawing);
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
 
-      expect(component.drawingId).toBe('some-drawing-id');
+      expect(component.drawingId).toBe('drawing-1');
     });
 
     it('should not update classification after ngOnDestroy unsubscribes', () => {
       createComponent();
       component.ngOnDestroy();
 
-      selectedDrawing$.next({ id: 'drawing-1', classification: mockClassification } as Drawing);
+      selectedDrawing$.next(mockDrawingWithClassification as Drawing);
 
       expect(component.classification).toBeNull();
     });

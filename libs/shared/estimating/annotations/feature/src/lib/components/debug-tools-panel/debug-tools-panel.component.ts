@@ -2,10 +2,17 @@ import { Component, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DrawingClassification } from '@hcworkspace/shared/estimating/drawings/model';
 import { fromEvent, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+
+type DrawingClassification = {
+  discipline?: string;
+  subcategory?: string;
+  documentType?: string;
+  region?: string;
+  reasoning?: string;
+};
 
 @Component({
   selector: 'mep-debug-tool-panel',
@@ -43,7 +50,15 @@ export class DebugToolsPanelComponent implements OnDestroy {
   ) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
-      this.classification = drawing?.classification ?? null;
+      this.classification = drawing
+        ? {
+            discipline: drawing.classificationDiscipline,
+            subcategory: drawing.classificationSubcategory,
+            documentType: drawing.classificationDocumentType,
+            region: drawing.classificationRegion,
+            reasoning: drawing.classificationReasoning,
+          }
+        : null;
     });
     stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       this.estimateId = estimateId;
