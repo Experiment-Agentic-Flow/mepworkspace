@@ -110,6 +110,9 @@ export class CustomCpcEditorComponent implements OnInit {
     } else {
       this.bulkEditFacade.getRowOptionsForCable(cableId);
     }
+
+    this.cpcOpts = options?.options.cpc;
+    console.log('CPCOptions value', JSON.stringify(this.cpcOpts));
   }
 
   //#region Common
