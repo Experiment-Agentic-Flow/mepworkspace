@@ -838,7 +838,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.drawingsFacade.uploadDrawings(
       [{ blob: file, fileName: file.name, connectFileId: null }],
       this.selectedEstimateId,
-      false
+      false,
+      undefined,
+      undefined
     );
   };
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output, ViewChild } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
@@ -19,6 +19,7 @@ import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -28,6 +29,7 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
+  @ViewChild('autoRenameCheckbox') autoRenameCheckbox?: AddDrawingsAutoRenameCheckboxComponent;
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
@@ -161,11 +163,22 @@ export class AddDrawingsComponent implements OnDestroy {
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
+              const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+              const values = autoRename && this.autoRenameCheckbox
+                ? this.autoRenameCheckbox.getAutoRenameValues()
+                : { prefix: '', suffix: '' };
+
               this.drawingsFacade.uploadDrawings(
                 files,
                 this.selectedEstimateId,
-                this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+                autoRename,
+                values.prefix,
+                values.suffix
               );
+
+              if (this.autoRenameCheckbox) {
+                this.autoRenameCheckbox.clear();
+              }
             }
           })
           .catch((error) => {
@@ -183,6 +196,10 @@ export class AddDrawingsComponent implements OnDestroy {
 
     try {
       const connectFileIdPromise = this.uploadFileToSelectedProject(file);
+      const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+      const values = autoRename && this.autoRenameCheckbox
+        ? this.autoRenameCheckbox.getAutoRenameValues()
+        : { prefix: '', suffix: '' };
 
       await this.drawingsFacade.uploadDrawings(
         [
@@ -193,8 +210,14 @@ export class AddDrawingsComponent implements OnDestroy {
           },
         ],
         this.selectedEstimateId,
-        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+        autoRename,
+        values.prefix,
+        values.suffix
       );
+
+      if (this.autoRenameCheckbox) {
+        this.autoRenameCheckbox.clear();
+      }
 
       this.uploadMoreEnabled = true;
 

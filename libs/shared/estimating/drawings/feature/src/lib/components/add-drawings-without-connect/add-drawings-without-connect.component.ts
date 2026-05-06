@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { take } from 'rxjs/operators';
+import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
@@ -10,6 +11,7 @@ import { take } from 'rxjs/operators';
   standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
+  @ViewChild('autoRenameCheckbox') autoRenameCheckbox?: AddDrawingsAutoRenameCheckboxComponent;
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   isDropZoneActive = false;
@@ -40,11 +42,22 @@ export class AddDrawingsWithoutConnectComponent {
     this.filesToUpload.push(fileToUpload);
 
     try {
+      const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+      const values = autoRename && this.autoRenameCheckbox
+        ? this.autoRenameCheckbox.getAutoRenameValues()
+        : { prefix: '', suffix: '' };
+
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
         this.selectedEstimateId,
-        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+        autoRename,
+        values.prefix,
+        values.suffix
       );
+
+      if (this.autoRenameCheckbox) {
+        this.autoRenameCheckbox.clear();
+      }
 
       fileToUpload.uploadInProgress = false;
     } catch (error) {

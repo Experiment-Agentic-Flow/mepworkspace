@@ -87,6 +87,7 @@ describe('DrawingsFacade', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
+      selectedEstimate$: of({ measurementSystem: MeasurementSystem.UsScale } as Estimate),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -445,7 +446,7 @@ describe('DrawingsFacade', () => {
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
 
-      const result = subject.uploadDrawings(files, 'estimate-id', true);
+      const result = subject.uploadDrawings(files, 'estimate-id', true, undefined, undefined);
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
@@ -478,6 +479,8 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: '',
+        autoRenameSuffix: '',
       });
     });
 
@@ -506,6 +509,8 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: '',
+        autoRenameSuffix: '',
       });
     });
 
@@ -534,6 +539,8 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
         runTitleBlockExtraction: true,
+        autoRenamePrefix: '',
+        autoRenameSuffix: '',
       });
     });
   });
@@ -1359,6 +1366,76 @@ describe('DrawingsFacade', () => {
       store.refreshState();
 
       expect(subject.isAutoRenameEnabled()).toBe(false);
+    });
+  });
+
+  describe('uploadDrawings with auto-rename prefix/suffix', () => {
+    it('should pass prefix and suffix to saveDocumentToConvert when auto-rename is enabled', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
+
+      const mockFiles = [
+        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
+      ];
+
+      const uploadCallbacks: any[] = [];
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
+        uploadCallbacks.push(callback);
+        return Promise.resolve();
+      });
+
+      subject.saveDocumentToConvert = jest.fn();
+
+      await subject.uploadDrawings(mockFiles, 'estimate-id', true, 'REV-A ', ' -DRAFT');
+
+      // Execute the callback
+      await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('test.pdf', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-id-1',
+        documentId: 'doc-id-1',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: expect.any(Number),
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT',
+      });
+    });
+
+    it('should pass undefined prefix/suffix when auto-rename is disabled', async () => {
+      const subject = TestBed.inject(DrawingsFacade);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getAllActiveDrawings, []);
+
+      const mockFiles = [
+        { blob: new Blob(['test']), fileName: 'test.pdf', connectFileId: 'connect-id-1' },
+      ];
+
+      const uploadCallbacks: any[] = [];
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation((files, callback) => {
+        uploadCallbacks.push(callback);
+        return Promise.resolve();
+      });
+
+      subject.saveDocumentToConvert = jest.fn();
+
+      await subject.uploadDrawings(mockFiles, 'estimate-id', false, 'REV-A ', ' -DRAFT');
+
+      // Execute the callback
+      await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('test.pdf', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-id-1',
+        documentId: 'doc-id-1',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: expect.any(Number),
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+      });
     });
   });
 });
