@@ -3,5 +3,18 @@
         "headerTitle": "Bulk bewerken",
         "applyBtn": "Toepassen",
         "applyingState": "Aan het toepassen"
+    },
+    "protectiveDevice": {
+        "waitingState": "Wachten op filter...",
+        "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
+        "loadingState": "Beveiligingsapparaten laden...",
+        "fetchingState": "Gegevens ophalen...",
+        "columns": {
+            "ownerName": "Naam eigenaar",
+            "protectedComponentName": "Naam beschermd onderdeel",
+            "ocpd": "OCPD",
+            "rcd": "RCD",
+            "afdd": "AFDD"
+        }
     }
 }

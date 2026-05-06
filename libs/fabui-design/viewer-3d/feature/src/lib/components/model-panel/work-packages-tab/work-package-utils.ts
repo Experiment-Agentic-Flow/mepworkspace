@@ -1,7 +1,18 @@
 import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackageFormData } from './components/work-package-form/work-package-form.models';
 
-/** Collect all element IDs belonging to a work package (assembly parts + loose elements). */
+function collectLooseElementIdsFromContainer(looseContainer: IFabItem | undefined): string[] {
+  const ids: string[] = [];
+  if (!looseContainer?.children) return ids;
+  for (const lc of looseContainer.children) {
+    if (lc.fabItemType === 'lc' && lc.itemIds) {
+      ids.push(...lc.itemIds);
+    }
+  }
+  return ids;
+}
+
+/** Collect all element IDs belonging to a work package (assembly parts + loose elements, including inside groups). */
 export function collectWorkPackageElementIds(wp: IFabItem, allAssemblies: IFabItem[]): string[] {
   const ids: string[] = [];
 
@@ -13,12 +24,12 @@ export function collectWorkPackageElementIds(wp: IFabItem, allAssemblies: IFabIt
   }
 
   if (wp.children) {
-    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-    if (looseContainer?.children) {
-      for (const lc of looseContainer.children) {
-        if (lc.itemIds) {
-          ids.push(...lc.itemIds);
-        }
+    ids.push(...collectLooseElementIdsFromContainer(wp.children.find((c) => c.fabItemType === 'loose')));
+    for (const child of wp.children) {
+      if (child.fabItemType === 'group') {
+        ids.push(
+          ...collectLooseElementIdsFromContainer(child.children?.find((c) => c.fabItemType === 'loose'))
+        );
       }
     }
   }

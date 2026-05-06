@@ -44,10 +44,22 @@
         [searchTags]="debouncedSearchTags()"
         [sortField]="sortField()"
         [sortOrder]="sortOrder()"
+        [filterState]="currentFilterState()"
         (searchTagsChange)="searchTags.set($event)"
         (paginationLoadedChange)="paginationLoaded.set($event)"
         (paginationTotalChange)="paginationTotal.set($event)"
       ></fabui-project-list>
     </div>
   </div>
+  <fabui-projects-toolbar-panel
+    class="project-list__side-panel"
+    [projects]="filterPanelProjects()"
+    [loading]="filterPanelLoading()"
+    [errorMessage]="filterPanelError()"
+    [currentFilterState]="currentFilterState()"
+    [activeFilterCount]="activeFilterCount()"
+    (filterChange)="onFilterPanelChange($event)"
+    (retryRequested)="onFilterPanelRetry()"
+  ></fabui-projects-toolbar-panel>
 </div>
+

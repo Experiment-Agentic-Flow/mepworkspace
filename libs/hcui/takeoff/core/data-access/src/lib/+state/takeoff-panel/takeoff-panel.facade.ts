@@ -1,22 +1,27 @@
 import { Injectable } from '@angular/core';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffQuery from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';
+import * as TakeoffContextQuery from '../takeoff-context/takeoff-context.selectors';
+import * as TakeoffMeasureQuery from '../takeoff-measure/takeoff-measure.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
 
-  commitTakeoff$: Observable<void>;
+  externalCommitConfirmed$: Observable<void>;
   cancelTakeoff$: Observable<void>;
   activeTakeoff$: Observable<ActiveTakeoff>;
+
+  isLinkedMeasureCommitted = this.store.selectSignal(TakeoffContextQuery.getIsLinkedMeasureCommitted);
+  isTwoStageCommit = this.store.selectSignal(TakeoffContextQuery.getIsTwoStageCommit);
+  isMeasureLinked = this.store.selectSignal(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
 
   constructor(
     private store: Store<any>,
@@ -24,17 +29,17 @@ export class TakeoffPanelFacade {
   ) {
     this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
-    this.commitTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
+    this.externalCommitConfirmed$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
   }
 
-  takeoffPanelCommitted() {
-    this.store.dispatch(TakeoffPanelAction.panelCommitted());
+  requestMeasureCommit() {
+    this.store.dispatch(TakeoffPanelAction.requestLinkedMeasureCommit());
   }
 
-  takeoffPanelBusy() {
-    this.store.dispatch(TakeoffPanelAction.takeoffPanelBusy());
+  takeoffPanelCommit() {
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelCommitted());
   }
 
   takeoffPanelCancelled() {

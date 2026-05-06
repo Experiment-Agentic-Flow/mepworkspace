@@ -18,6 +18,7 @@
     [style.height.px]="isHorizontal() ? null : currentSize()"
   >
     <section class="fabui-panel-shell" [attr.data-position]="position()">
+      <div class="fabui-panel-grip-marker" aria-hidden="true"></div>
       <div class="fabui-panel-chrome">
         <div class="fabui-panel-header">
           <ng-content select="[panel-header]"></ng-content>

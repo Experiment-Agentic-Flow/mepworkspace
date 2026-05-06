@@ -65,6 +65,8 @@
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-wc-styles.css",
+          "node_modules/@trimble-oss/moduswebcomponents/modus-icons.css",
           "apps/building-materials-publications/src/styles.scss"
         ],
         "stylePreprocessorOptions": {

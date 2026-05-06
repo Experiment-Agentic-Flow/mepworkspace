@@ -12,9 +12,12 @@ import {
   IFabItem,
   AssemblyStatusType,
   STATUS_COLORS,
+  LOOSE_COMPONENTS_COLOR,
   getStatusColor,
   getNextWorkPackageColor,
+  PartType,
 } from '../../models/assembly.model';
+import type { ElementInfo } from './assembly-creation.service';
 import { ColorByMode } from '../../models/viewer-state.model';
 import { ViewerStateMachineService } from '../viewer/viewer-state-machine.service';
 
@@ -86,6 +89,15 @@ export class ViewerIntegrationService {
   // Model IDs whose entities should be excluded from selection events
   private nonSelectableModelIds = new Set<string>();
 
+  /** Cached snapshot of all assemblies for element-to-assembly lookup. */
+  private cachedAssemblies: IFabItem[] = [];
+
+  constructor() {
+    this.assemblyFacade.allAssemblies$.subscribe((assemblies) => {
+      this.cachedAssemblies = assemblies;
+    });
+  }
+
   // ============================================
   // VIEWER SETUP
   // ============================================
@@ -154,11 +166,14 @@ export class ViewerIntegrationService {
    */
   private handleSelectionEvent(viewer: any, event: any): void {
     try {
-      const allSelectedIds: string[] = [];
+      // Collect the RAW viewer selection with no filtering — we need the full
+      // set so we can detect whether any reference-model (non-selectable)
+      // entities snuck into the viewer's internal state, and force a resync to
+      // strip them. Filtering inline here would hide that state from the
+      // resync-decision logic below and leave the viewer visually highlighting
+      // reference items the app itself is ignoring.
+      const rawSelectedIds: string[] = [];
 
-      // Log exploration: find where selectedModels is located
-
-      // Check various possible locations for selection data
       const possiblePaths = [
         { path: 'viewer.selection.selectedModels', value: viewer.selection?.selectedModels },
         { path: 'viewer.selectedModels', value: viewer.selectedModels },
@@ -169,57 +184,47 @@ export class ViewerIntegrationService {
 
       for (const { path, value } of possiblePaths) {
         if (value !== undefined) {
+          // Probe retained for downstream debugging — intentionally a no-op.
+          void path;
         }
       }
 
       // Method 1: Check if viewer.selection itself is a Map or has selectedModels
       const selectionObj = viewer.selection;
       if (selectionObj) {
-        // Check for selectedModels Map
         if (selectionObj.selectedModels instanceof Map && selectionObj.selectedModels.size > 0) {
           selectionObj.selectedModels.forEach((entityIds: number[], modelId: string) => {
-            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
-                allSelectedIds.push(`${modelId}-${entityId}`);
+                rawSelectedIds.push(`${modelId}-${entityId}`);
               }
             }
           });
-        }
-        // Check if selection itself is a Map
-        else if (selectionObj instanceof Map && selectionObj.size > 0) {
+        } else if (selectionObj instanceof Map && selectionObj.size > 0) {
           selectionObj.forEach((entityIds: number[], modelId: string) => {
-            if (this.nonSelectableModelIds.has(modelId)) return;
             if (Array.isArray(entityIds)) {
               for (const entityId of entityIds) {
-                allSelectedIds.push(`${modelId}-${entityId}`);
+                rawSelectedIds.push(`${modelId}-${entityId}`);
               }
             }
           });
-        }
-        // Check for getSelectedModels method
-        else if (typeof selectionObj.getSelectedModels === 'function') {
+        } else if (typeof selectionObj.getSelectedModels === 'function') {
           const selectedModels = selectionObj.getSelectedModels();
           if (selectedModels instanceof Map) {
             selectedModels.forEach((entityIds: number[], modelId: string) => {
-              if (this.nonSelectableModelIds.has(modelId)) return;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             });
           }
-        }
-        // Check for get() method on selection
-        else if (typeof selectionObj.get === 'function') {
-          // Try to iterate if it's iterable
+        } else if (typeof selectionObj.get === 'function') {
           if (typeof selectionObj[Symbol.iterator] === 'function') {
             for (const [modelId, entityIds] of selectionObj) {
-              if (this.nonSelectableModelIds.has(modelId)) continue;
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             }
@@ -228,18 +233,15 @@ export class ViewerIntegrationService {
       }
 
       // Method 2: Iterate through models and check their selection state
-      if (allSelectedIds.length === 0) {
+      if (rawSelectedIds.length === 0) {
         const models = viewer.getModels?.() || [];
 
         for (const model of models) {
           const modelId = model.modelId || model.id;
           if (!modelId || modelId === 'markup') continue;
-          if (this.nonSelectableModelIds.has(modelId)) continue;
 
-          // Try to get selection from model in various ways
           let entityIds: number[] = [];
 
-          // Check if model has getSelection method
           if (typeof model.getSelection === 'function') {
             const selection = model.getSelection();
             if (Array.isArray(selection)) {
@@ -247,12 +249,10 @@ export class ViewerIntegrationService {
             }
           }
 
-          // Check if model has selectedEntities property
           if (entityIds.length === 0 && model.selectedEntities) {
             entityIds = Array.isArray(model.selectedEntities) ? model.selectedEntities : [];
           }
 
-          // Check if selection data is stored on viewer.selection[modelId]
           if (entityIds.length === 0 && selectionObj) {
             const modelSelection = selectionObj[modelId] || selectionObj.get?.(modelId);
             if (modelSelection) {
@@ -260,15 +260,14 @@ export class ViewerIntegrationService {
             }
           }
 
-          // Add found entities to result
           for (const entityId of entityIds) {
-            allSelectedIds.push(`${modelId}-${entityId}`);
+            rawSelectedIds.push(`${modelId}-${entityId}`);
           }
         }
       }
 
       // Method 3: Check viewer's internal _api or other internal properties
-      if (allSelectedIds.length === 0) {
+      if (rawSelectedIds.length === 0) {
         const internalPaths = [
           viewer._api?.selection?.selectedModels,
           viewer.api?.selection?.selectedModels,
@@ -281,7 +280,7 @@ export class ViewerIntegrationService {
             internal.forEach((entityIds: number[], modelId: string) => {
               if (Array.isArray(entityIds)) {
                 for (const entityId of entityIds) {
-                  allSelectedIds.push(`${modelId}-${entityId}`);
+                  rawSelectedIds.push(`${modelId}-${entityId}`);
                 }
               }
             });
@@ -290,24 +289,65 @@ export class ViewerIntegrationService {
         }
       }
 
-      // Delegate filtering and expansion to the state machine
-      const interceptedIds = this.stateMachine.interceptSelection(allSelectedIds);
-
-      // Sync viewer when interception changed the set (e.g. expanded to full assembly)
-      if (
-        interceptedIds.length !== allSelectedIds.length ||
-        !interceptedIds.every((id, i) => id === allSelectedIds[i])
-      ) {
-        if (interceptedIds.length === 0) {
-          this.clearViewerSelection();
-        } else {
-          this.selectElementsInViewer(interceptedIds);
-        }
-      }
-
-      // Update facade with selected IDs
-      this.assemblyFacade.setSelectedElements(interceptedIds);
+      this.applySelectionChange(rawSelectedIds);
     } catch (error) {}
+  }
+
+  /**
+   * Apply a raw viewer selection to the app state.
+   *
+   * Shared entrypoint for both the new-format `selection` event (which queries
+   * the viewer for IDs) and the legacy `selectionChanged` event (which passes
+   * IDs on the event detail). Both paths must:
+   *  1. Strip non-selectable model entities (e.g. reference models) from the
+   *     selection before anything else sees it.
+   *  2. Let the state machine apply its own intercept (expand to assembly,
+   *     reject clicks outside focus, etc.).
+   *  3. Resync the viewer whenever the final set differs from what the viewer
+   *     actually has selected, so the visual highlight never disagrees with
+   *     the app's selection state.
+   *
+   * Previously the resync compared the intercepted set against an
+   * already-filtered list, so reference-model entities that the viewer
+   * highlighted on click were silently accepted by the viewer (no resync was
+   * ever triggered to strip them). This method now compares against the raw
+   * viewer selection so any non-selectable entities present in the viewer's
+   * internal state are always cleared out.
+   */
+  private applySelectionChange(rawSelectedIds: string[]): void {
+    const selectableIds = rawSelectedIds.filter((id) => !this.isNonSelectableElement(id));
+    const hadNonSelectable = selectableIds.length !== rawSelectedIds.length;
+
+    const interceptedIds = this.stateMachine.interceptSelection(selectableIds);
+
+    const interceptChangedSet =
+      interceptedIds.length !== selectableIds.length ||
+      !interceptedIds.every((id, i) => id === selectableIds[i]);
+
+    // Resync the viewer whenever its internal selection disagrees with the
+    // final app-level selection. This covers both "state machine expanded /
+    // filtered the set" (e.g. click on a part gets promoted to its assembly)
+    // and "viewer attempted to select a reference-model entity" (we strip it).
+    if (hadNonSelectable || interceptChangedSet) {
+      if (interceptedIds.length === 0) {
+        this.clearViewerSelection();
+      } else {
+        void this.selectElementsInViewer(interceptedIds);
+      }
+    }
+
+    this.assemblyFacade.setSelectedElements(interceptedIds);
+    this.syncActiveAssemblyFromSelection(interceptedIds);
+  }
+
+  /**
+   * True when the composite element id belongs to a model that has been
+   * flagged as non-selectable (reference models, demo read-only overlays).
+   */
+  private isNonSelectableElement(elementId: string): boolean {
+    const parsed = this.parseElementId(elementId);
+    if (!parsed) return false;
+    return this.nonSelectableModelIds.has(parsed.modelId);
   }
 
   // ============================================
@@ -315,30 +355,44 @@ export class ViewerIntegrationService {
   // ============================================
 
   /**
-   * Handle selection change from viewer
+   * Handle selection change from viewer (legacy `selectionChanged` event).
+   * Delegates to {@link applySelectionChange} so the non-selectable filter and
+   * viewer-resync rules stay identical to the primary `selection` event path.
    */
   private handleSelectionChange(event: any): void {
     try {
-      const selectedIds = event.detail?.selectedIds || event.selectedIds || [];
-
-      // Delegate filtering and expansion to the state machine
-      const interceptedIds = this.stateMachine.interceptSelection(selectedIds);
-
-      // Sync viewer when interception changed the set
-      if (
-        interceptedIds.length !== selectedIds.length ||
-        !interceptedIds.every((id: string, i: number) => id === selectedIds[i])
-      ) {
-        if (interceptedIds.length === 0) {
-          this.clearViewerSelection();
-        } else {
-          this.selectElementsInViewer(interceptedIds);
-        }
-      }
-
-      // Update the assembly facade with selected element IDs
-      this.assemblyFacade.setSelectedElements(interceptedIds);
+      const selectedIds: string[] = event.detail?.selectedIds || event.selectedIds || [];
+      this.applySelectionChange(selectedIds);
     } catch (error) {}
+  }
+
+  /**
+   * Find the assembly that contains any of the selected element IDs and set it
+   * as the active assembly in the store. Clears active assembly when nothing matches.
+   */
+  private syncActiveAssemblyFromSelection(elementIds: string[]): void {
+    if (elementIds.length === 0) {
+      this.assemblyFacade.setActiveAssembly(null);
+      return;
+    }
+
+    const selectedSet = new Set(elementIds);
+    let bestMatch: IFabItem | null = null;
+    let bestOverlap = 0;
+
+    for (const assembly of this.cachedAssemblies) {
+      if (!assembly.itemIds?.length) continue;
+      let overlap = 0;
+      for (const id of assembly.itemIds) {
+        if (selectedSet.has(id)) overlap++;
+      }
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestMatch = assembly;
+      }
+    }
+
+    this.assemblyFacade.setActiveAssembly(bestMatch?.id ?? null);
   }
 
   /**
@@ -750,6 +804,68 @@ export class ViewerIntegrationService {
   async getElementsInfo(elementIds: string[]): Promise<ViewerElementInfo[]> {
     const results = await Promise.all(elementIds.map((id) => this.getElementInfo(id)));
     return results.filter((r): r is ViewerElementInfo => r !== null);
+  }
+
+  /**
+   * Resolves {@link ElementInfo} for assembly preview (US-15): one entry per selected id,
+   * using live viewer properties when available, otherwise the same fallback shape as the
+   * legacy mock (so counts/weights still approximate).
+   */
+  async getElementInfosForAssemblyPreview(elementIds: string[], fallbackDomain: DomainType): Promise<ElementInfo[]> {
+    return Promise.all(
+      elementIds.map((id, index) => this.resolveOneAssemblyPreviewElement(id, index, fallbackDomain))
+    );
+  }
+
+  private async resolveOneAssemblyPreviewElement(
+    elementId: string,
+    index: number,
+    fallbackDomain: DomainType
+  ): Promise<ElementInfo> {
+    const v = await this.getElementInfo(elementId);
+    // Only use live viewer data when it actually returned properties.
+    // getElementInfo returns a non-null shell even when the viewer API
+    // doesn't support property queries, so checking v alone is not enough.
+    if (v?.properties) {
+      return this.viewerElementToAssemblyElementInfo(v, fallbackDomain, index);
+    }
+    return this.fallbackAssemblyPreviewElement(elementId, index, fallbackDomain);
+  }
+
+  private viewerElementToAssemblyElementInfo(
+    v: ViewerElementInfo,
+    fallbackDomain: DomainType,
+    index: number
+  ): ElementInfo {
+    const props = v.properties;
+    const domain =
+      v.domain !== undefined && v.domain !== DomainType.None ? v.domain : this.inferDomain(props ?? null);
+    const effectiveDomain = domain !== DomainType.None ? domain : fallbackDomain;
+
+    return {
+      id: v.id,
+      externalId: v.externalId,
+      domain: effectiveDomain,
+      partType: inferPartTypeFromViewerProperties(props),
+      boundingBox: v.boundingBox ?? fallbackBoundingBox(index),
+      weight: readNumericWeightFromProperties(props),
+      connections: [],
+      properties: props,
+    };
+  }
+
+  private fallbackAssemblyPreviewElement(elementId: string, index: number, fallbackDomain: DomainType): ElementInfo {
+    const mockProps = generateMockPropertiesForPreview(index, fallbackDomain);
+    return {
+      id: elementId,
+      externalId: elementId,
+      domain: fallbackDomain,
+      partType: inferPartTypeFromViewerProperties(mockProps),
+      boundingBox: fallbackBoundingBox(index),
+      weight: mockProps['Weight'] as number | undefined,
+      connections: [],
+      properties: mockProps,
+    };
   }
 
   // ============================================
@@ -1496,114 +1612,6 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Get the next connected element(s) in a specific direction
-   * Used for incremental "grow selection" feature
-   *
-   * Direction is determined by which "end" of the selection chain to expand:
-   * - 'forward' = expand from the last element in the selection order
-   * - 'backward' = expand from the first element in the selection order
-   *
-   * @param selectedIds Currently selected element IDs (order matters!)
-   * @param direction 'forward' or 'backward'
-   * @returns Array of new element IDs to add to selection (not already selected)
-   */
-  async getNextConnectedElements(selectedIds: string[], direction: 'forward' | 'backward'): Promise<string[]> {
-    const viewer = this.viewerInstance();
-    if (!viewer) return [];
-
-    // Get the model for property queries
-    const models = viewer.getModels?.() || [];
-    const model = models.find((m: any) => {
-      const id = m.modelId || m.id;
-      return id && !id.includes('markup');
-    });
-
-    if (!model || !model.getProperties) {
-      return [];
-    }
-
-    // Parse all selected element IDs and maintain order
-    const selectedEntityIds = new Set<number>();
-    const orderedEntityIds: number[] = [];
-    let modelId = '';
-
-    for (const elementId of selectedIds) {
-      const parsed = this.parseElementId(elementId);
-      if (parsed) {
-        if (!selectedEntityIds.has(parsed.entityId)) {
-          selectedEntityIds.add(parsed.entityId);
-          orderedEntityIds.push(parsed.entityId);
-        }
-        modelId = parsed.modelId;
-      }
-    }
-
-    if (!modelId || orderedEntityIds.length === 0) return [];
-
-    // Build map of Element Unique ID -> entityId for all selected elements
-    const selectedUniqueIds = new Set<string>();
-    const entityIdToUniqueId = new Map<number, string>();
-
-    for (const entityId of selectedEntityIds) {
-      const props = await this.getElementPropertiesFromModel(model, entityId);
-      if (props) {
-        const uniqueId = this.extractElementUniqueId(props);
-        if (uniqueId) {
-          selectedUniqueIds.add(uniqueId);
-          entityIdToUniqueId.set(entityId, uniqueId);
-        }
-      }
-    }
-
-    // Determine which elements to expand from based on direction
-    // For forward: prioritize the last added elements (end of array)
-    // For backward: prioritize the first elements (start of array)
-    const priorityOrder = direction === 'forward' ? [...orderedEntityIds].reverse() : orderedEntityIds;
-
-    // Find the first unselected connection from priority elements
-    // Check ALL connection slots (1-4) for each element
-    for (const entityId of priorityOrder) {
-      const props = await this.getElementPropertiesFromModel(model, entityId);
-      if (!props) continue;
-
-      // Get ALL connections from this element
-      const allConnections = this.extractConnectionIds(props);
-      const elementUniqueId = this.extractElementUniqueId(props);
-
-      // Find connections that aren't already selected
-      const unselectedConnections = allConnections.filter((connId) => !selectedUniqueIds.has(connId));
-
-      if (unselectedConnections.length > 0) {
-        // Found an element with unselected connections - find the first one
-        const targetUniqueId = unselectedConnections[0];
-
-        // Scan entities to find this unique ID
-        // Increased range to handle larger models
-        const maxEntityId = 2000;
-        let scannedCount = 0;
-        for (let scanEntityId = 1; scanEntityId <= maxEntityId; scanEntityId++) {
-          if (selectedEntityIds.has(scanEntityId)) continue;
-
-          try {
-            const scanProps = await this.getElementPropertiesFromModel(model, scanEntityId);
-            if (!scanProps) continue;
-            scannedCount++;
-
-            const scanUniqueId = this.extractElementUniqueId(scanProps);
-            if (scanUniqueId === targetUniqueId) {
-              return [`${modelId}-${scanEntityId}`];
-            }
-          } catch (e) {
-            // Skip
-          }
-        }
-      }
-    }
-
-    return [];
-  }
-
-  /**
    * Extract connected element IDs from element properties
    */
   private extractConnectedIds(properties: Record<string, unknown>): string[] {
@@ -1822,24 +1830,60 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Get element bounding box from viewer
+   * Get element bounding box from viewer.
+   *
+   * Priority order (highest confidence first):
+   * 1. tc-fab-viewer-3d.getObjectBounds(modelId, entityId) — separate args, typed API
+   * 2. viewer.getObjectBounds(fullId) — legacy/fallback
+   * 3. null → caller uses fallbackBoundingBox
    */
   private async getElementBoundingBox(
     viewer: any,
     elementId: string
   ): Promise<ViewerElementInfo['boundingBox'] | undefined> {
-    try {
-      if (viewer.getObjectBounds) {
-        const bounds = await viewer.getObjectBounds(elementId);
-        return {
-          min: bounds.min,
-          max: bounds.max,
-        };
+    const parsed = this.parseElementId(elementId);
+
+    // Method 1: tc-fab-viewer-3d custom element (separate modelId + entityId args)
+    if (parsed) {
+      const tcFabViewer = document.querySelector('tc-fab-viewer-3d') as any;
+      if (tcFabViewer?.getObjectBounds) {
+        try {
+          const bounds = await tcFabViewer.getObjectBounds(parsed.modelId, parsed.entityId);
+          if (bounds?.min && bounds?.max) {
+            return { min: bounds.min, max: bounds.max };
+          }
+        } catch (_) {
+          // fall through
+        }
       }
-      return undefined;
-    } catch (error) {
-      return undefined;
+
+      // Method 1b: inner Web3DViewer exposed on the element
+      const innerViewer = tcFabViewer?.viewer ?? tcFabViewer?._viewer;
+      if (innerViewer?.getObjectBounds) {
+        try {
+          const bounds = await innerViewer.getObjectBounds(parsed.modelId, parsed.entityId);
+          if (bounds?.min && bounds?.max) {
+            return { min: bounds.min, max: bounds.max };
+          }
+        } catch (_) {
+          // fall through
+        }
+      }
     }
+
+    // Method 2: viewer.getObjectBounds(fullId) — older single-string signature
+    if (viewer?.getObjectBounds) {
+      try {
+        const bounds = await viewer.getObjectBounds(elementId);
+        if (bounds?.min && bounds?.max) {
+          return { min: bounds.min, max: bounds.max };
+        }
+      } catch (_) {
+        // fall through
+      }
+    }
+
+    return undefined;
   }
 
   /**
@@ -2112,32 +2156,201 @@ export class ViewerIntegrationService {
   }
 
   /**
+   * Web3d `camera.fitToView` 4th argument (passed as `tightness` on the options object).
+   * Default is 1; larger values move the camera closer to the bounding volume (less padding).
+   *
+   * **Tarball / direct `web3d-viewer`:** this is passed on `{ models, tightness }` (see `zoomToElements`).
+   * **Federated iframe:** zoom uses `iframeBridge.fitToSelection()` only; this constant does not apply there.
+   */
+  private static readonly ZOOM_TO_ELEMENTS_TIGHTNESS = 2.35;
+
+  /**
    * Zoom to elements (fit camera to view).
    *
    * The web3d-viewer `camera.fitToView` accepts
    *   { models: Map<modelId, entityId[] | undefined> }
-   * to zoom to specific entities. Falls back to fitting to the full
-   * selection if the camera API is unavailable.
+   * to zoom to specific entities. Model IDs are normalized to the loaded
+   * model's canonical id (e.g. `.trb` suffix) so the camera API matches
+   * the viewer's internal model registry.
    */
   async zoomToElements(elementIds: string[]): Promise<void> {
+    if (elementIds.length === 0) return;
+
+    const modelGroups = this.groupElementsByModel(elementIds);
     const viewer = this.viewerInstance();
-    if (!viewer || elementIds.length === 0) return;
+
+    // Federated (iframe) mode: no direct `viewer.camera` — select entities then fit via bridge
+    if (!viewer && this.iframeBridge) {
+      if (modelGroups.size === 0) return;
+      this.isProgrammaticSelection.set(true);
+      try {
+        this.iframeBridge.clearSelection();
+        for (const [modelId, entityIds] of modelGroups) {
+          this.iframeBridge.selectElements(modelId, entityIds);
+        }
+        this.assemblyFacade.setSelectedElements(elementIds);
+        this.iframeBridge.fitToSelection?.();
+        await new Promise<void>((resolve) => setTimeout(resolve, 300));
+      } finally {
+        this.isProgrammaticSelection.set(false);
+      }
+      return;
+    }
+
+    if (!viewer) return;
 
     try {
-      const camera = viewer.camera;
-      if (!camera?.fitToView) return;
+      await this.selectElementsInViewer(elementIds);
+      this.assemblyFacade.setSelectedElements(elementIds);
 
-      // Build Map<modelId, entityId[]> from composite element IDs
-      const modelGroups = this.groupElementsByModel(elementIds);
-      if (modelGroups.size > 0) {
-        await camera.fitToView({ models: modelGroups });
-      } else {
-        // Fallback: fit to entire scene if IDs couldn't be parsed
-        await camera.fitToView();
+      const normalized = this.normalizeModelGroupsForCamera(viewer, modelGroups);
+      const camera = viewer.camera;
+
+      if (!camera?.fitToView) {
+        if (typeof viewer.fitToView === 'function') {
+          if (normalized.size > 0) {
+            try {
+              await Promise.resolve(
+                viewer.fitToView({
+                  models: normalized,
+                  tightness: ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS,
+                })
+              );
+              return;
+            } catch {
+              /* fall through */
+            }
+          }
+          const fromSel = this.buildModelsMapFromViewerSelection(viewer);
+          if (fromSel && fromSel.size > 0) {
+            try {
+              await Promise.resolve(
+                viewer.fitToView({
+                  models: fromSel,
+                  tightness: ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS,
+                })
+              );
+              return;
+            } catch {
+              /* fall through */
+            }
+          }
+          await Promise.resolve(viewer.fitToView());
+        }
+        return;
       }
+
+      if (normalized.size === 0) {
+        await this.fitCameraToModelsOrSelection(viewer, camera, new Map());
+        return;
+      }
+
+      await this.fitCameraToModelsOrSelection(viewer, camera, normalized);
     } catch (error) {
       console.error('[ViewerIntegration] zoomToElements error:', error);
     }
+  }
+
+  /**
+   * Fit the camera to entity bounds. Prefer an explicit models map; if that fails,
+   * try the viewer's current selection map. Avoid calling `fitToView()` with no
+   * models argument when we intend to frame specific entities — that fits the
+   * entire scene (including elements hidden by silent filter).
+   */
+  private async fitCameraToModelsOrSelection(
+    viewer: any,
+    camera: any,
+    primary: Map<string, number[]>
+  ): Promise<void> {
+    const fit = camera.fitToView as (arg?: unknown) => unknown | Promise<unknown>;
+    const tight = ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS;
+
+    const tryFitModels = async (models: Map<string, number[]>): Promise<boolean> => {
+      if (models.size === 0) return false;
+      try {
+        await Promise.resolve(fit.call(camera, { models, tightness: tight }));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    await this.awaitViewerStableFrame(viewer);
+    if (await tryFitModels(primary)) return;
+
+    let fromSel = this.buildModelsMapFromViewerSelection(viewer);
+    if (fromSel && fromSel.size > 0 && (await tryFitModels(fromSel))) return;
+
+    await new Promise<void>((r) => setTimeout(r, 120));
+    await this.awaitViewerStableFrame(viewer);
+    if (await tryFitModels(primary)) return;
+    fromSel = this.buildModelsMapFromViewerSelection(viewer);
+    if (fromSel && fromSel.size > 0 && (await tryFitModels(fromSel))) return;
+
+    console.warn('[ViewerIntegration] Could not frame camera to target entities; skipping full-scene fit.');
+  }
+
+  private async awaitViewerStableFrame(viewer: any): Promise<void> {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    if (typeof viewer?.waitForRender === 'function') {
+      const w = viewer.waitForRender();
+      if (w && typeof (w as PromiseLike<void>).then === 'function') {
+        await w;
+      }
+    } else {
+      viewer?.invalidate?.();
+    }
+  }
+
+  /**
+   * Remap model keys to the canonical id returned by `getModels()` so
+   * `camera.fitToView({ models })` resolves each model.
+   */
+  private normalizeModelGroupsForCamera(viewer: any, modelGroups: Map<string, number[]>): Map<string, number[]> {
+    const out = new Map<string, number[]>();
+    for (const [modelId, entityIds] of modelGroups) {
+      const model = this.getModelById(viewer, modelId);
+      const key = String(model?.modelId ?? model?.id ?? model?._id ?? modelId);
+      const merged = new Set<number>(out.get(key) ?? []);
+      for (const e of entityIds) merged.add(e);
+      out.set(key, Array.from(merged));
+    }
+    return out;
+  }
+
+  /**
+   * Build a `models` map from `viewer.selection.selectedModels` after programmatic select.
+   */
+  private buildModelsMapFromViewerSelection(viewer: any): Map<string, number[]> | null {
+    const out = new Map<string, number[]>();
+    try {
+      const sel = viewer?.selection?.selectedModels;
+      if (!(sel instanceof Map) || sel.size === 0) return null;
+
+      const pushEntity = (raw: unknown, bucket: number[]) => {
+        const n = typeof raw === 'number' ? raw : parseInt(String(raw), 10);
+        if (!Number.isNaN(n)) bucket.push(n);
+      };
+
+      sel.forEach((entitySet: unknown, modelId: string) => {
+        const ids: number[] = [];
+        if (entitySet instanceof Set) {
+          entitySet.forEach((raw) => pushEntity(raw, ids));
+        } else if (Array.isArray(entitySet)) {
+          entitySet.forEach((raw) => pushEntity(raw, ids));
+        }
+        if (ids.length === 0) return;
+
+        const model = this.getModelById(viewer, modelId);
+        const key = String(model?.modelId ?? model?.id ?? model?._id ?? modelId);
+        const merged = new Set<number>(out.get(key) ?? []);
+        for (const e of ids) merged.add(e);
+        out.set(key, Array.from(merged));
+      });
+    } catch {
+      return null;
+    }
+    return out.size > 0 ? out : null;
   }
 
   /**
@@ -2195,16 +2408,22 @@ export class ViewerIntegrationService {
   }
 
   /**
-   * Add newly created assembly elements to the hidden set during creation mode.
-   * ("Create & Continue" flow). Hides the new elements so they can't be re-selected.
+   * Add newly created assembly elements to the assigned (ghosted) set during creation mode.
+   * ("Create & Continue" flow). Elements become transparent and non-selectable,
+   * but remain visible with their assembly color at reduced opacity.
    */
-  async addToCreationModeHiddenElements(elementIds: string[]): Promise<void> {
+  async addToCreationModeHiddenElements(elementIds: string[], assemblyColor?: string): Promise<void> {
     if (!this.stateMachine.isCreationMode()) return;
 
     this.stateMachine.addAssignedElementIds(elementIds);
 
     if (elementIds.length > 0) {
-      await this.colorizeElements(elementIds, '#000000', 0);
+      const GHOST_OPACITY = 0.25;
+      if (assemblyColor) {
+        await this.colorizeElements(elementIds, assemblyColor, GHOST_OPACITY);
+      } else {
+        await this.setElementsGhosted(elementIds);
+      }
     }
   }
 
@@ -2255,6 +2474,26 @@ export class ViewerIntegrationService {
   fitToSelection(): void {
     if (this.iframeBridge?.fitToSelection) {
       this.iframeBridge.fitToSelection();
+      return;
+    }
+    const viewer = this.viewerInstance();
+    const camera = viewer?.camera;
+    const fromSel = viewer ? this.buildModelsMapFromViewerSelection(viewer) : null;
+    const tight = ViewerIntegrationService.ZOOM_TO_ELEMENTS_TIGHTNESS;
+    if (camera && typeof camera.fitToView === 'function') {
+      if (fromSel && fromSel.size > 0) {
+        void Promise.resolve(
+          (camera.fitToView as (a: unknown) => unknown).call(camera, { models: fromSel, tightness: tight })
+        );
+        return;
+      }
+      void Promise.resolve((camera.fitToView as () => unknown).call(camera));
+    } else if (viewer && typeof viewer.fitToView === 'function') {
+      if (fromSel && fromSel.size > 0) {
+        void Promise.resolve(viewer.fitToView({ models: fromSel, tightness: tight }));
+        return;
+      }
+      void Promise.resolve(viewer.fitToView());
     }
   }
 
@@ -2295,6 +2534,34 @@ export class ViewerIntegrationService {
       v.waitForRender();
     } else if (typeof v.invalidate === 'function') {
       v.invalidate();
+    }
+  }
+
+  /**
+   * Apply opacity to an entire loaded model in one engine call (direct/tarball mode).
+   * Uses `setCustomMaterial(null, { opacity })` — null entity list = whole model — matching
+   * the fab-3d-viewer ghost/transparency path. Iframe mode uses `FabViewerIframe.applyModelConfig` instead.
+   *
+   * @param opacity 0–1 (1 = fully opaque)
+   */
+  async applyModelOpacity(modelId: string, opacity: number): Promise<void> {
+    const viewer = this.viewerInstance();
+    if (!viewer) return;
+
+    const model = this.getModelById(viewer, modelId);
+    if (!model) return;
+
+    try {
+      if (typeof model.setCustomMaterial === 'function') {
+        await model.setCustomMaterial(null, { opacity });
+      } else if (typeof model.setTransparency === 'function') {
+        model.setTransparency(opacity);
+      } else {
+        return;
+      }
+      this.requestViewerRedraw(viewer);
+    } catch (error) {
+      console.error('[ViewerIntegration] applyModelOpacity error:', error);
     }
   }
 
@@ -2569,8 +2836,14 @@ export class ViewerIntegrationService {
    * Colorize the model by assembly colors.
    * Each assembly's elements get the assembly's color.
    * Unassigned elements are ghosted (grey + semi-transparent).
+   * When `loosePartIds` is provided (e.g. WP Focus), those IDs are colored with
+   * {@link LOOSE_COMPONENTS_COLOR} instead of being ghosted; only remaining unassigned IDs are ghosted.
    */
-  async colorizeByAssemblies(assemblies: IFabItem[], allElementIds: string[]): Promise<void> {
+  async colorizeByAssemblies(
+    assemblies: IFabItem[],
+    allElementIds: string[],
+    loosePartIds?: string[]
+  ): Promise<void> {
     await this.clearAllColors();
     await this.resetElementsTransparency(allElementIds);
 
@@ -2584,9 +2857,18 @@ export class ViewerIntegrationService {
       }
     }
 
-    // Ghost unassigned elements
     const unassignedIds = allElementIds.filter((id) => !assignedIds.has(id));
-    if (unassignedIds.length > 0) {
+    if (loosePartIds?.length) {
+      const looseSet = new Set(loosePartIds);
+      const trueUnassigned = unassignedIds.filter((id) => !looseSet.has(id));
+      const looseVisible = unassignedIds.filter((id) => looseSet.has(id));
+      if (looseVisible.length > 0) {
+        await this.colorizeElements(looseVisible, LOOSE_COMPONENTS_COLOR);
+      }
+      if (trueUnassigned.length > 0) {
+        await this.setElementsGhosted(trueUnassigned);
+      }
+    } else if (unassignedIds.length > 0) {
       await this.setElementsGhosted(unassignedIds);
     }
   }
@@ -2929,6 +3211,11 @@ export class ViewerIntegrationService {
 
         const createdDate = properties.createdDate || properties.createdAt || properties.dateCreated || undefined;
 
+        const MOCK_MATERIALS = ['Carbon', 'Stainless', 'Copper', 'Malleable', 'Aluminum', 'PVC', 'Alloy'];
+        const matCount = 1 + Math.floor(Math.random() * 2);
+        const shuffled = [...MOCK_MATERIALS].sort(() => Math.random() - 0.5);
+        const materials = shuffled.slice(0, matCount);
+
         const assembly: IFabItem = {
           fabItemType: 'assembly',
           id: `${modelId}::${String(assemblyId)}`,
@@ -2940,6 +3227,7 @@ export class ViewerIntegrationService {
             ready: ready,
             assemblyStatus: status as any,
           },
+          materials,
           workPackageId: workPackageId ? String(workPackageId) : undefined,
           createdBy: createdBy ? String(createdBy) : undefined,
           createdDate: createdDate ? new Date(createdDate) : undefined,
@@ -3166,4 +3454,129 @@ export class ViewerIntegrationService {
 
     return workPackages;
   }
+}
+
+function fallbackBoundingBox(index: number): NonNullable<ViewerElementInfo['boundingBox']> {
+  const lengthMm = MOCK_LENGTHS_MM[index % MOCK_LENGTHS_MM.length];
+  return {
+    min: { x: index * 0.5, y: 0, z: 0 },
+    max: { x: index * 0.5 + lengthMm / 1000, y: 0.15, z: 0.15 },
+  };
+}
+
+/**
+ * Generates realistic-looking placeholder properties for the assembly preview
+ * mockup when the viewer API cannot return live IFC property data.
+ *
+ * Keys intentionally match what readStringProp / formatPartLength look for in
+ * the selection-section component so description, material and length all appear.
+ */
+function generateMockPropertiesForPreview(
+  index: number,
+  domain: DomainType
+): Record<string, unknown> {
+  const partType = MOCK_PART_TYPES[index % MOCK_PART_TYPES.length];
+  const lengthMm = MOCK_LENGTHS_MM[index % MOCK_LENGTHS_MM.length];
+
+  const isDuct = domain === DomainType.Duct;
+  const materials = isDuct ? MOCK_DUCT_MATERIALS : MOCK_PIPE_MATERIALS;
+  const material = materials[index % materials.length];
+
+  const descriptions = isDuct ? MOCK_DUCT_DESCRIPTIONS : MOCK_PIPE_DESCRIPTIONS;
+  const description = descriptions[index % descriptions.length];
+
+  const category = isDuct ? 'Ducts' : 'Pipes';
+  const familyType = `${material} ${partType.charAt(0).toUpperCase()}${partType.slice(1)}`;
+
+  return {
+    Description: description,
+    Material: material,
+    Length: `${lengthMm} mm`,
+    category,
+    Category: category,
+    family: familyType,
+    Family: familyType,
+    type: partType,
+    Weight: Math.round((lengthMm / 1000) * 2.5 * 10) / 10,
+  };
+}
+
+const MOCK_PART_TYPES = ['straight', 'elbow', 'straight', 'tee', 'straight', 'elbow', 'straight', 'hanger'];
+
+const MOCK_LENGTHS_MM = [3000, 1500, 600, 2400, 900, 1200, 4800, 450, 3600, 750];
+
+const MOCK_DUCT_MATERIALS = ['Galvanized Steel', 'Stainless Steel', 'Aluminum', 'Black Iron'];
+
+const MOCK_PIPE_MATERIALS = ['Copper', 'Carbon Steel', 'PVC / CPVC', 'Stainless Steel (Pipe)', 'Cast Iron'];
+
+const MOCK_DUCT_DESCRIPTIONS = [
+  'Rectangular Supply Duct',
+  'Elbow 90° Rectangular',
+  'Rectangular Return Duct',
+  'Tee Branch Supply',
+  'Round Spiral Duct',
+  'Flexible Duct Connector',
+  'Transition Rectangular to Round',
+  'Duct Hanger Assembly',
+];
+
+const MOCK_PIPE_DESCRIPTIONS = [
+  'Pipe Straight Section',
+  'Elbow 90° Threaded',
+  'Pipe Straight Long',
+  'Tee Equal Threaded',
+  'Coupling Socket Weld',
+  'Reducer Concentric',
+  'Pipe Short Nipple',
+  'Pipe Hanger Rod Assembly',
+];
+
+function readNumericWeightFromProperties(props: Record<string, unknown> | undefined): number | undefined {
+  if (!props) return undefined;
+  const keys = ['Weight', 'weight', 'Mass', 'mass', 'Estimated weight'];
+  for (const k of keys) {
+    const v = props[k];
+    if (typeof v === 'number' && !Number.isNaN(v)) {
+      return v;
+    }
+    if (typeof v === 'string') {
+      const n = parseFloat(v.replace(/[^0-9.-]/g, ''));
+      if (!Number.isNaN(n)) {
+        return n;
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Best-effort part typing from Revit/IFC-style property bags for preview UI. */
+function inferPartTypeFromViewerProperties(props: Record<string, unknown> | undefined): PartType {
+  if (!props) {
+    return 'other';
+  }
+  const parts: string[] = [];
+  for (const key of ['category', 'Category', 'family', 'Family', 'type', 'Type', 'name', 'Name', 'ifcType']) {
+    const v = props[key];
+    if (typeof v === 'string' && v.trim()) {
+      parts.push(v.toLowerCase());
+    }
+  }
+  const blob = parts.join(' ');
+  if (blob.includes('hanger')) return 'hanger';
+  if (blob.includes('elbow')) return 'elbow';
+  if (blob.includes('wye')) return 'wye';
+  if (blob.includes('tee') || blob.includes('sanitary tee')) return 'tee';
+  if (blob.includes('cross')) return 'cross';
+  if (blob.includes('transition')) return 'transition';
+  if (blob.includes('union')) return 'union';
+  if (blob.includes('flange')) return 'flange';
+  if (blob.includes('valve')) return 'valve';
+  if (blob.includes('cap')) return 'cap';
+  if (blob.includes('cable tray') || blob.includes('cabletray')) {
+    if (blob.includes('elbow')) return 'channelcabletrayelbow';
+    if (blob.includes('tee')) return 'channelcabletraytee';
+    return 'cabletray';
+  }
+  if (blob.includes('straight') || blob.includes('pipe') || blob.includes('duct')) return 'straight';
+  return 'other';
 }

@@ -1,9 +1,7 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
-using MEP.automation.drawingUpload.Pages;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
 using System.Reflection;
 
 namespace MEP.automation.documentManager.Pages
@@ -27,6 +25,8 @@ namespace MEP.automation.documentManager.Pages
     private By _byUploadModelFileInputField = By.CssSelector("input[type=\"file\"]");
     private By _byUploadCompleteText = By.CssSelector("[class=\"title text-ellipsis\"]");
     private By _byUploadFilesOption = By.XPath("//div[@class='dropdown-pane w-auto is-open right']//li[.='Upload files']");
+    private By _byDrawingWithAnnotationsLinkText = By.XPath("//a[contains(text(),'Drawings with Annotations')]");
+    private By _byFirstDrawingWithAnnotations = By.CssSelector("div[aria-colindex='2'] a.link-secondary");
 
     #endregion By Elements
 
@@ -58,6 +58,26 @@ namespace MEP.automation.documentManager.Pages
       WaitHelper.WaitUntilElementIsVisible(_byBlueAddButton);
     }
 
+    public void ClickDrawingsWithAnnotationsLink() => ActionsHelper.Click(_byDrawingWithAnnotationsLinkText);
+    public void WaitUntilDrawingsWithAnnotationsLinkVisible() => WaitHelper.WaitUntilElementIsVisible(_byDrawingWithAnnotationsLinkText, 90000);
+
+
+    public void SwitchToDocManagerIframe()
+    {
+      var wait = new WebDriverWait(WebDriver, TimeSpan.FromSeconds(10));
+      var iframe = wait.Until(ExpectedConditions.ElementExists(By.Id("explorerIframe")));
+      WebDriver.SwitchTo().Frame(iframe);
+    }
+
+    public string GetTextFirstDrawingName()
+    {
+      return ActionsHelper.ReturnText(_byFirstDrawingWithAnnotations, 0);
+    }
+
+    public void WaitForFirstDrawingLinkVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byFirstDrawingWithAnnotations);
+    }
     #endregion Methods
   }
 }

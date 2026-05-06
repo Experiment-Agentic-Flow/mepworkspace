@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+
 .manage-property-container {
   display: flex;
   flex-direction: column;
@@ -54,6 +56,37 @@
         flex-direction: column;
         height: 100%;
 
+        .description-action-container {
+          display: flex;
+          align-items: center;
+          padding-bottom: 5px;
+          margin-top: -6px;
+
+          .activeSectionDescription {
+            flex: 1;
+            margin-bottom: 0;
+          }
+        }
+
+        #addCustomPropertyButton {
+          padding: 4px 12px;
+          height: 28px;
+          margin-top: -6px;
+          box-sizing: border-box;
+          border: 1px solid $col_trimble_brand_blue;
+          border-radius: 4px;
+          color: $col_trimble_brand_blue;
+          &:focus,
+          &:active {
+            outline: none;
+            box-shadow: none;
+          }
+          &:disabled {
+            color: #a9c7dd;
+            border-color: #a9c7dd;
+          }
+        }
+
         .draggable-active-columns-list {
           flex: 1;
           height: calc(100% - 172px);
@@ -70,5 +103,23 @@
 }
 
 :host ::ng-deep .fixed-active-columns-list .manage-property-template {
-  padding-left: 68px;
+  padding-left: 63px;
+}
+
+:host ::ng-deep .fixed-active-columns-list .dx-list-item,
+:host ::ng-deep .draggable-active-columns-list .dx-list-item {
+  border-radius: 4px !important;
+  margin-bottom: 2px;
+
+  .manage-property-template {
+    border-radius: 4px;
+  }
+
+  .dx-list-reorder-handle-container {
+    border-left: 4px solid $col_light_blue_structural_2;
+  }
+}
+
+:host ::ng-deep .fixed-active-columns-list .dx-list-item .manage-property-template {
+  border-left: 4px solid $col_light_blue_structural_2;
 }

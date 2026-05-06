@@ -40,13 +40,13 @@
       </div>
     </div>
   }
-  @if (sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() && sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
-    <hr />
-  }
-  @if (sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
+  @if (categories().length) {
+    @if (sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
+      <hr />
+    }
     <div class="ai-receptacles-section">
       <div class="receptacles-title">{{ t('runAIOnDrawings.symbolRecognition') }}</div>
-      @for (category of AICategories; track category) {
+      @for (category of categories(); track category.id) {
         <div>
           <label class="category-item-label large-checkbox">
             <dx-check-box [(value)]="category.checked" (onValueChanged)="categorySelectionChanged()"></dx-check-box>

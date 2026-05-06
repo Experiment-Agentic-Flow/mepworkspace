@@ -1,4 +1,5 @@
 import {
+  Export,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -28,7 +29,8 @@ describe('FileGeneration Selectors', () => {
   ];
   const manufacturers: Manufacturer[] = [
     {
-      id: '0',
+      docSelectKey: 1,
+      publicationKey: 1,
       publicationType: 'ED',
       formatName: 'Format A',
       formatId: 1,
@@ -43,21 +45,6 @@ describe('FileGeneration Selectors', () => {
       manufacturerZone: 'MFG-A',
       issueDate: '2026-03-24',
     },
-    {
-      id: '1',
-      publicationType: 'ES',
-      formatName: 'Format B',
-      formatId: 2,
-      fieldSetName: 'Field Set B',
-      fieldSetId: 2,
-      section: 'Section B',
-      page: '2',
-      manufacturerName: 'Manufacturer B',
-      manufacturerUCC: 'UCC-B',
-      tscZone: 'TSC-B',
-      manufacturerZone: 'MFG-B',
-      issueDate: '2026-03-24',
-    },
   ];
   const formats: Format[] = [
     { key: 1, name: 'ED General' },
@@ -67,6 +54,7 @@ describe('FileGeneration Selectors', () => {
     { key: 1, name: 'ED General' },
     { key: 2, name: 'ES General' },
   ];
+  const exports: Export[] = [{ id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' } as Export];
   const getFileGenerationId = (it: FileGenerationEntity) => it.id;
   const createFileGenerationEntity = (id: string, name = '') =>
     ({
@@ -89,6 +77,7 @@ describe('FileGeneration Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
+          exports: exports,
           publicationTypes: publicationTypes,
           manufacturers: manufacturers,
           formats: formats,
@@ -186,6 +175,103 @@ describe('FileGeneration Selectors', () => {
       expect(result).toEqual(publicationTypes);
     });
 
+    it('selectExports() should return the exports list', () => {
+      const result = FileGenerationSelectors.selectExports(state);
+
+      expect(result).toEqual(exports);
+    });
+
+    it('selectCreatedExportId() should return the created export id', () => {
+      const stateWithCreatedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createdExportId: 'export-123',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreatedExportId(stateWithCreatedExportId);
+
+      expect(result).toBe('export-123');
+    });
+
+    it('selectCreatedExportId() should return null when no export id exists', () => {
+      const stateWithoutCreatedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createdExportId: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreatedExportId(stateWithoutCreatedExportId);
+
+      expect(result).toBeNull();
+    });
+
+    it('selectIsDownloading() should return true when a download is in progress', () => {
+      const downloadingState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isDownloading: true,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsDownloading(downloadingState);
+
+      expect(result).toBe(true);
+    });
+
+    it('selectIsDownloading() should return false when no download is in progress', () => {
+      const notDownloadingState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isDownloading: false,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsDownloading(notDownloadingState);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectIsFailedToDownloadFile() should return true when download fails', () => {
+      const failedDownloadState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isFailedToDownloadFile: true,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsFailedToDownloadFile(failedDownloadState);
+
+      expect(result).toBe(true);
+    });
+
+    it('selectIsFailedToDownloadFile() should return false when download does not fail', () => {
+      const successfulDownloadState: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          isFailedToDownloadFile: false,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectIsFailedToDownloadFile(successfulDownloadState);
+
+      expect(result).toBe(false);
+    });
+
+    it('selectExports() should return an empty list when none exist', () => {
+      const stateWithoutExports: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          exports: [],
+        },
+      };
+
+      const result = FileGenerationSelectors.selectExports(stateWithoutExports);
+
+      expect(result).toEqual([]);
+    });
+
     it('selectPublicationTypes() should return an empty list when none exist', () => {
       const stateWithoutPublicationTypes: FileGenerationPartialState = {
         fileGeneration: {
@@ -254,6 +340,32 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectFieldSets(stateWithoutFieldSets);
 
       expect(result).toEqual([]);
+    });
+
+    it('selectDeletedExportFileName() should return the deleted export file name', () => {
+      const stateWithDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithDeletedFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectDeletedExportFileName() should return null when no file was deleted', () => {
+      const stateWithoutDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithoutDeletedFileName);
+
+      expect(result).toBeNull();
     });
   });
 });

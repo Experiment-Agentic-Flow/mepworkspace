@@ -3,5 +3,18 @@
         "headerTitle": "Massenbearbeitung",
         "applyBtn": "Anwenden",
         "applyingState": "Anwenden"
+    },
+    "protectiveDevice": {
+        "waitingState": "Warten auf Filter...",
+        "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
+        "loadingState": "Schutzgeräte werden geladen...",
+        "fetchingState": "Daten werden abgerufen...",
+        "columns": {
+            "ownerName": "Eigentümername",
+            "protectedComponentName": "Name der geschützten Komponente",
+            "ocpd": "OCPD",
+            "rcd": "RCD",
+            "afdd": "AFDD"
+        }
     }
 }

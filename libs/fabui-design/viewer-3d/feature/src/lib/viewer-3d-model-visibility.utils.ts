@@ -16,6 +16,13 @@ export interface SetModelVisibilityOptions {
   modelId: string;
   visible: boolean;
   fileName?: string;
+  /**
+   * When true, skip the post-load `camera.fitToView(modelId)` that frames the **entire** model.
+   * Use for the Focus page flow: `finishFocusFlow` applies the silent filter then `zoomToElements`
+   * to the assembly/WP. Without this, the full-model fit fights the focused zoom and feels like
+   * "zoom to the whole model even though the rest is hidden".
+   */
+  skipPostLoadFitToView?: boolean;
   fabViewerIframe?: FabViewerIframeComponent;
   viewerElement?: ElementRef;
   viewerInstance: ViewerInstanceLike | null;
@@ -34,6 +41,16 @@ export interface SetModelVisibilityOptions {
   setContinuousRenderingTimer: (timer: ReturnType<typeof setTimeout> | null) => void;
   getErrorMessage: (error: unknown, fallback: string) => string;
   toastError: (message: string) => void;
+  /**
+   * Called once a model is confirmed in the viewer in direct (tarball) mode, **before**
+   * the spool/connectivity index runs. Use for model-level visuals (e.g. reference opacity)
+   * that do not require entity enumeration.
+   */
+  onDirectModeModelLoaded?: (modelId: string) => void;
+  /**
+   * Called after the connectivity index finishes building in direct (tarball) mode.
+   */
+  onDirectModeIndexReady?: (modelId: string) => void;
 }
 
 function isTrimbleConnectFile(modelId: string): boolean {
@@ -56,6 +73,10 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
     }
 
     if (visible) {
+      if (!modelLoading.tryStartModelLoad(modelId)) {
+        return;
+      }
+
       modelLoading.isModelLoading.set(true);
       modelLoading.loadingModelName.set(fileName || modelId);
       modelLoading.downloadProgress.set(0);
@@ -63,18 +84,25 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       const isTCFile = isTrimbleConnectFile(modelId);
       let modelUrl: string;
 
-      if (isTCFile) {
-        const format = getTrbFormatIfNeeded(fileName);
-        const downloadUrlResponse = await options.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
-        modelUrl = downloadUrlResponse.url;
-      } else {
-        modelUrl = window.location.origin + modelId;
+      try {
+        if (isTCFile) {
+          const format = getTrbFormatIfNeeded(fileName);
+          const downloadUrlResponse = await options.fabUi3DViewerService.getConnectFileDownloadUrl(modelId, format);
+          modelUrl = downloadUrlResponse.url;
+        } else {
+          modelUrl = window.location.origin + modelId;
+        }
+      } catch (err) {
+        modelLoading.finishModelLoad(modelId);
+        throw err;
       }
 
-      options.fabViewerIframe.loadModel(modelId, modelUrl, true);
+      options.fabViewerIframe.loadModel(modelId, modelUrl, options.skipPostLoadFitToView !== true);
     } else {
+      modelLoading.finishModelLoad(modelId);
       options.fabViewerIframe.unloadModel(modelId);
       modelLoading.deleteFromIframeLoadedModels(modelId);
+      modelLoading.removeNonSelectableModel(modelId, viewerIntegration);
 
       if (modelLoading.getIframeLoadedModelsSize() === 0) {
         modelLoading.hasLoadedModel.set(false);
@@ -115,6 +143,10 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
 
   try {
     if (visible) {
+      if (!modelLoading.tryStartModelLoad(modelId)) {
+        return;
+      }
+
       await modelLoading.getModelLoadChain();
       modelLoading.isModelLoading.set(true);
       modelLoading.loadingModelName.set(fileName || modelId);
@@ -213,25 +245,27 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
 
       if (tcFabViewer) {
         const viewerHost = tcFabViewer as TcFabViewerElement;
-        viewerHost.modelData = undefined;
-        viewerHost.modelId = undefined;
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        // For subsequent models the SolidJS createEffect only re-fires when
+        // modelData actually changes (signal equality is ===). Clear modelData
+        // first so the transition undefined→buffer is always a fresh change,
+        // even if the previous load left a stale reference in the signal.
+        if (viewerHost.modelData !== undefined) {
+          viewerHost.modelData = undefined;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
         viewerHost.modelId = viewerModelId;
         viewerHost.modelData = modelArrayBuffer;
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      for (let i = 0; i < 5; i++) {
-        window.dispatchEvent(new Event('resize'));
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
+      // Snapshot the non-markup model count BEFORE the viewer processes the new model
+      // so the fallback below can detect a genuine addition rather than pre-existing models.
+      const preLoadModels = viewerInstance.getModels?.() || [];
+      const preLoadNonMarkupCount = preLoadModels.filter((m) => m.modelId !== 'markup').length;
 
       const pollStart = Date.now();
       const maxWait = 30000;
       let modelFound = false;
       while (!modelFound && Date.now() - pollStart < maxWait) {
-        window.dispatchEvent(new Event('resize'));
-        viewerInstance.invalidate?.();
         await new Promise((resolve) => setTimeout(resolve, 500));
 
         try {
@@ -240,36 +274,77 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
             (model) => model.modelId === viewerModelId || model.modelId === modelId || model.modelId?.includes(modelId)
           );
 
-          if (!modelFound && models.length > 1) {
+          if (!modelFound) {
             const nonMarkup = models.filter((model) => model.modelId !== 'markup');
-            modelFound = nonMarkup.length > 0;
+            modelFound = nonMarkup.length > preLoadNonMarkupCount;
           }
         } catch {
           // polling fallback
         }
       }
 
+      // Single resize after model is confirmed loaded to ensure canvas dimensions are correct
+      window.dispatchEvent(new Event('resize'));
+
       if (!modelFound) {
         throw new Error(`Model ${modelId} did not appear within ${maxWait / 1000}s`);
+      }
+
+      // The tc-fab-viewer-3d web component fires repeated internal camera.fitToView()
+      // calls (no args → full scene) on a timer after model load. When a focus pipeline
+      // will frame specific entities later, suppress those blanket fits so they don't
+      // override the targeted zoom.
+      if (options.skipPostLoadFitToView && viewerInstance.camera?.fitToView && !(viewerInstance.camera as any).__fitGuardActive) {
+        const _origFit = viewerInstance.camera.fitToView.bind(viewerInstance.camera);
+        (viewerInstance.camera as any).__fitGuardActive = true;
+        (viewerInstance.camera as any).__origFitToView = _origFit;
+
+        viewerInstance.camera.fitToView = function (...args: any[]) {
+          const hasModels = args[0] && (args[0] as any).models;
+          if (!hasModels) return Promise.resolve();
+          return _origFit(...args);
+        };
+
+        // Restore original after the internal burst settles (~3s covers observed ~1s window with margin)
+        setTimeout(() => {
+          if ((viewerInstance.camera as any).__fitGuardActive) {
+            viewerInstance.camera!.fitToView = (viewerInstance.camera as any).__origFitToView;
+            (viewerInstance.camera as any).__fitGuardActive = false;
+          }
+        }, 3000);
+      }
+
+      // Non-TC URLs (e.g. `/assets/.../*.trb`) never registered in `loadedTCModels`; BOM uses that list to
+      // choose the full Westminster JSON vs the ~40-row mock.
+      if (!isTCFile) {
+        modelLoading.addToLoadedTCModels(modelId, {
+          url: modelLoadUrl,
+          fileId: modelId,
+          fileName: fileName || modelId,
+        });
       }
 
       modelLoading.hasLoadedModel.set(true);
       viewerIntegration.updateCurrentModelId(modelId);
       modelLoading.setViewerInstance(viewerInstance);
-      modelLoading.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId);
+      options.onDirectModeModelLoaded?.(modelId);
+      modelLoading.buildSpoolIndexAndLoadAssembliesForModel(modelId, viewerModelId)
+        .then(() => options.onDirectModeIndexReady?.(modelId));
 
-      if (viewerInstance.camera?.fitToView) {
-        try {
-          await viewerInstance.camera.fitToView(viewerModelId);
-        } catch {
+      if (!options.skipPostLoadFitToView) {
+        if (viewerInstance.camera?.fitToView) {
           try {
-            await viewerInstance.camera.fitToView();
+            await viewerInstance.camera.fitToView(viewerModelId);
           } catch {
-            // ignore
+            try {
+              await viewerInstance.camera.fitToView();
+            } catch {
+              // ignore
+            }
           }
+        } else if (viewerInstance.fitToView) {
+          await viewerInstance.fitToView();
         }
-      } else if (viewerInstance.fitToView) {
-        await viewerInstance.fitToView();
       }
 
       const viewerRef = viewerInstance;
@@ -282,19 +357,16 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       options.setContinuousRenderingTimer(renderTimer);
       modelLoading.setModelLoadChain(modelLoading.waitForGeometryStabilization());
     } else {
+      modelLoading.finishModelLoad(modelId);
       const models = viewerInstance.getModels?.() || [];
       const nonMarkupModels = models.filter((model) => !String(model.modelId || '').includes('markup'));
 
-      let matchingModel = nonMarkupModels.find(
+      const matchingModel = nonMarkupModels.find(
         (model) =>
           model.modelId === modelId ||
           model.modelId === `${modelId}.trb` ||
           String(model.modelId || '').includes(modelId)
       );
-
-      if (!matchingModel && nonMarkupModels.length === 1) {
-        matchingModel = nonMarkupModels[0];
-      }
 
       if (matchingModel) {
         const unloadModelId = matchingModel.modelId || modelId;
@@ -317,6 +389,7 @@ export async function setViewerModelVisibility(options: SetModelVisibilityOption
       }
     }
   } finally {
+    modelLoading.finishModelLoad(modelId);
     modelLoading.isModelLoading.set(false);
     modelLoading.loadingModelName.set('');
     modelLoading.downloadProgress.set(0);

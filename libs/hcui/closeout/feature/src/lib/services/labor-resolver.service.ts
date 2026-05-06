@@ -39,14 +39,14 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
     ofType(loadTotalLaborAndTotalPriceFromLineItemFailure),
     take(1)
   );
-  const laborDetailLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLineItemError), take(1));
+  const laborBreakdownLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLineItemError), take(1));
 
   const error$ = merge(
     laborLoadError$,
     finalPricingLoadError$,
     breakdownLoadError$,
     totalLaborAndTotalPriceLoadError$,
-    laborDetailLoadError$
+    laborBreakdownLoadError$
   ).pipe(
     take(1),
     switchMap((error) => {
@@ -56,13 +56,13 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
   );
 
   closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
-  closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
+  closeoutFacade.loadLaborBreakdown(selectedEstimateId);
 
   // Observables that emit when total labor and price data, and labor detail, are successfully loaded
   const totalLaborAndPriceLoaded$ = actions$.pipe(ofType(loadTotalLaborAndTotalPriceFromLineItemSuccess), take(1));
-  const laborDetailLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess), take(1));
+  const laborBreakdownLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLaborBreakdownSuccess), take(1));
 
-  const waitForSelectors$ = forkJoin([totalLaborAndPriceLoaded$, laborDetailLoaded$]).pipe(
+  const waitForSelectors$ = forkJoin([totalLaborAndPriceLoaded$, laborBreakdownLoaded$]).pipe(
     switchMap(() =>
       combineLatest([closeoutFacade.lineItemTotalLaborAndTotalPrice$, closeoutFacade.lineItemBreakdowns$]).pipe(
         take(1),

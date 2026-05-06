@@ -3,10 +3,15 @@ import { CompanySearchResults } from "../../models/admin-assist-service/response
 import { CompanySummary } from "../../models/admin-assist-service/responses/company-summary.model";
 import { DistributorSummary } from "../../models/admin-assist-service/responses/distributor-summary.model";
 import { SummaryCounters } from "../../models/admin-assist-service/responses/summary-counters.model";
-import { LoadCompanyDetail, LoadCompanyDetailFailure, LoadCompanyDetailSuccess, LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchRequestCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
+import { ExtractReport, ExtractReportFailure, ExtractReportSuccess, FilterIntegratedDistributors, LoadCompanyDetail, LoadCompanyDetailFailure, LoadCompanyDetailSuccess, LoadDistributorSummaryFailure, LoadDistributorSummarySuccess, ResetDistributorSummaryCache, ResetSearchRequestCache, ResetSearchResultsCache, SearchDistributorBranchesFailure, SearchDistributorBranchesSuccess } from "./admin-assist.actions";
 import { adminAssistInitialState, adminAssistReducer, AdminAssistState } from "./admin-assist.reducer";
 import { SearchDistributorBranches as SearchDistributorBranchesAction } from "./admin-assist.actions"; 
 import { CompanyDetail } from "../../models/admin-assist-service/responses/company-detail.model";
+import { ReportResults } from "../../models/admin-assist-service/responses/report-results.model";
+import { ReportResultsSet } from "../../models/admin-assist-service/responses/report-results-set.model";
+import { ReportExtractField } from "../../models/admin-assist-service/responses/report-extract-field.model";
+import { ExtractFieldEnum } from "../../models/admin-assist-service/enums/extract-field-type.enum";
+import { IntegratedDistributorsFilters } from "../../models/admin-assist-service/responses/integrated-distributors-filter.model";
 
 describe('AdminAssistReducer', () => {
   let mockDistributorSummary = {
@@ -17,6 +22,24 @@ describe('AdminAssistReducer', () => {
       { counterType: 'InactiveDistributors', counterValue: 30 },
     ] as Array<SummaryCounters>
   } as DistributorSummary;
+
+  let mockReportResults = {
+    resultSets: [
+      { 
+        fields: [
+          {
+            name: 'CompanyId',
+            type: ExtractFieldEnum.Int
+          } as ReportExtractField,
+        ],
+        rows: [[]] 
+      } as ReportResultsSet
+    ]
+  } as ReportResults;
+
+  let mockIntegratedDistributorsFilters = {
+    companyFilter: 'Test Company',
+  } as IntegratedDistributorsFilters;
 
   let mockCompanySearchResults = {
     itemCount: 2,
@@ -74,6 +97,42 @@ describe('AdminAssistReducer', () => {
     const newState = adminAssistReducer(fake, action);
 
     expect(newState.distributorSummary).toEqual(null);
+  });
+
+  it('should set the reportResults object in state if the ExtractReportSuccess action is dispatched', () => {
+    const initial = adminAssistInitialState;
+    const action = new ExtractReportSuccess(mockReportResults);
+    const newState = adminAssistReducer(initial, action);
+
+    expect(newState.reportResults).toEqual(mockReportResults);
+  });
+
+  it('should clear the reportResults object in state if the ExtractReport action is dispatched', () => {
+    const fake = new FakeState();
+    fake.reportResults = mockReportResults;
+
+    const action = new ExtractReport(null);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.reportResults).toEqual(null);
+  });
+
+  it('should clear the reportResults object in state if the ExtractReportFailure action is dispatched', () => {
+    const fake = new FakeState();
+    fake.reportResults = mockReportResults;
+
+    const action = new ExtractReportFailure(null);
+    const newState = adminAssistReducer(fake, action);
+
+    expect(newState.reportResults).toEqual(null);
+  });
+
+  it('should set the FilterIntegratedDistributors object in state if the FilterIntegratedDistributors action is dispatched', () => {
+    const initial = adminAssistInitialState;
+    const action = new FilterIntegratedDistributors(mockIntegratedDistributorsFilters);
+    const newState = adminAssistReducer(initial, action);
+
+    expect(newState.integratedDistributorsFilters).toEqual(mockIntegratedDistributorsFilters);
   });
 
   it('should set the companyDetail object in state if the LoadCompanyDetailSuccess action is dispatched', () => {

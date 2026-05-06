@@ -1,34 +1,34 @@
 [
   {
     // 0 Imperial
-    "area": "37.62 ft",
+    "area": "37.62 ft²",
     "perimeter": "24.53 ft"
   },
   {
     // 1 Metric
-    "area": "94.80 m",
+    "area": "94.80 m²",
     "perimeter": "38.95 m"
   },
   {
     // 2 - Resized Rectangle
-    "area": "310.14 m",
+    "area": "310.14 m²",
     "perimeter": "70.44 m"
   },
 
   {
     // 3 Scale Change to 3/16" = 1"
-    "area": "150.48 ft",
+    "area": "150.48 ft²",
     "perimeter": "49.06 ft"
   },
 
   {
     // 4 Calibrated Drawing Scale
-    "area": "839.00 ft",
+    "area": "839.00 ft²",
     "perimeter": "115.84 ft"
   },
   {
     // 5 Scle Change on Drawing Page
-    "area": "16.72 ft",
+    "area": "16.72 ft²",
     "perimeter": "16.35 ft"
   }
 ]

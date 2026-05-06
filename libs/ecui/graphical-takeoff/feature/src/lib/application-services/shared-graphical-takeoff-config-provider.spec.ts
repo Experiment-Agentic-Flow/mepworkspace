@@ -29,35 +29,41 @@ describe('provideEcuiSharedGraphicalTakeoffConfig', () => {
     toggler = TestBed.inject(GraphicalTakeoffCalculatorToggler);
   });
 
-  it('should enable area tool and multi page features', () => {
-    expect(sharedGraphicalTakeoffFeatures.areaTool()).toBeTrue();
-    expect(sharedGraphicalTakeoffFeatures.multiPage()).toBeTrue();
-  });
-
-  it('should provide the ecui takeoff calculator toolbar button', () => {
-    const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();
-
-    expect(button.id).toBe('ecuiTakeoffCalculator');
-    expect(button.dataTestId).toBe('ecuiTakeoffCalculator');
-    expect(button.dataProductId).toBe('ecuiTakeoffCalculatorToolbarButton');
-
-    let tooltipText = '';
-    button.tooltipText$.pipe(take(1)).subscribe((text) => {
-      tooltipText = text;
+  describe('areaTool', () => {
+    it('should enable area tool and multi page features', () => {
+      expect(sharedGraphicalTakeoffFeatures.areaTool()).toBeTrue();
+      expect(sharedGraphicalTakeoffFeatures.multiPage()).toBeTrue();
     });
-
-    expect(tooltipText).toBe('[Takeoff Calculator]');
   });
 
-  it('should toggle panel state when toolbar button is clicked', () => {
-    const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();
+  describe('customWorkflowToolbarButtons', () => {
+    it('should provide the ecui takeoff calculator toolbar button', () => {
+      const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();
 
-    expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(button.id).toBe('ecuiTakeoffCalculator');
+      expect(button.dataTestId).toBe('ecuiTakeoffCalculator');
+      expect(button.dataProductId).toBe('ecuiTakeoffCalculatorToolbarButton');
 
-    button.onClick();
-    expect(toggler.isTakeoffCalculatorPanelOpen()).toBeTrue();
+      let tooltipText = '';
+      button.tooltipText$.pipe(take(1)).subscribe((text) => {
+        tooltipText = text;
+      });
 
-    button.onClick();
-    expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+      expect(tooltipText).toBe('[Takeoff Calculator]');
+    });
+  });
+
+  describe('onClick', () => {
+    it('should toggle panel state when toolbar button is clicked', () => {
+      const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();
+
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+
+      button.onClick();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeTrue();
+
+      button.onClick();
+      expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
+    });
   });
 });

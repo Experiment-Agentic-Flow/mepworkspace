@@ -22,12 +22,14 @@ describe('ChipLiteSelectComponent', () => {
     fixture.detectChanges();
   });
 
-  it("can check toggleSelect", () => {
-    expect(component.isSelected).toBeFalsy();
-    const spy = jest.spyOn(component.selected, 'emit');
-    component.toggleSelected();
-    expect(component.isSelected).toBeTruthy();
-    expect(spy).toHaveBeenCalled();
+  describe('toggleSelected', () => {
+    it('should toggle isSelected and emit selected event', () => {
+      expect(component.isSelected).toBeFalsy();
+      const spy = jest.spyOn(component.selected, 'emit');
+      component.toggleSelected();
+      expect(component.isSelected).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
 });

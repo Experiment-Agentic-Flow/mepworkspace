@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 describe('SharedScalesStateService', () => {
   const appSettingsFacadeStub = {
     get applicationSettings$() {
-      return of(<any>{ region: null });
+      return of({ region: null });
     },
   };
 
@@ -25,19 +25,23 @@ describe('SharedScalesStateService', () => {
     });
   });
 
-  it('region$ should provide US by default', (done) => {
-    const subject = TestBed.inject(SharedScalesStateService);
-    subject.region$.subscribe(result => {
-      expect(result).toBe('US');
-      done();
+  describe('region$', () => {
+    it('should provide US by default', (done) => {
+      const subject = TestBed.inject(SharedScalesStateService);
+      subject.region$.subscribe(result => {
+        expect(result).toBe('US');
+        done();
+      });
     });
   });
 
-  it('should get user Id from MepAuthenticateFacade', () => {
-    const result = [];
-    const subject = TestBed.inject(MepAuthenticateFacade);
+  describe('userId$', () => {
+    it('should get user Id from MepAuthenticateFacade', () => {
+      const result = [];
+      const subject = TestBed.inject(SharedScalesStateService);
 
-    subject.userId$.subscribe((res) => result.push(res));
-    expect(result[0]).toEqual('user-id');
+      subject.userId$.subscribe((res) => result.push(res));
+      expect(result[0]).toEqual('user-id');
+    });
   });
 });

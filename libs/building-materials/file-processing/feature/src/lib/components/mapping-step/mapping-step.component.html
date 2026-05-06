@@ -1,112 +1,150 @@
 <div class="mapping-step-container">
-  <div class="mapping-step-grid">
-    <dx-data-grid
-      class="bm-grid file-processing-step-grid"
-      [dataSource]="gridStore"
-      [showBorders]="false"
-      [showRowLines]="true"
-      [showColumnLines]="false"
-    >
-      <dxi-column
-        dataField="sourceField"
-        caption="Source File Field"
-        cellTemplate="sourceFieldCellTemplate"
-        [minWidth]="280"
-      ></dxi-column>
-
-      <dxi-column
-        dataField="targetFields"
-        caption="EDMS Target Field"
-        cellTemplate="targetFieldsCellTemplate"
-        [minWidth]="600"
+  @if (!mappingRows().length) {
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  } @else {
+    <div class="mapping-step-grid">
+      <dx-data-grid
+        class="bm-grid file-processing-step-grid"
+        keyExpr="sourceField"
+        [dataSource]="mappingRows()"
+        [repaintChangesOnly]="true"
+        [showBorders]="false"
+        [showColumnLines]="false"
+        [showRowLines]="true"
       >
-      </dxi-column>
+        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxi-column
+          caption="Source File Field"
+          cellTemplate="sourceFieldCellTemplate"
+          dataField="sourceField"
+          [minWidth]="280"
+        ></dxi-column>
 
-      <dxi-column caption="Status" cellTemplate="statusCellTemplate" [calculateCellValue]="getStatus"></dxi-column>
+        <dxi-column
+          caption="EDMS Target Field"
+          cellTemplate="targetFieldsCellTemplate"
+          dataField="targetFields"
+          [minWidth]="600"
+        >
+        </dxi-column>
 
-      <dxi-column dataField="source" caption="Mapped by" cellTemplate="sourceCellTemplate"></dxi-column>
+        <dxi-column caption="Status" cellTemplate="statusCellTemplate" [calculateCellValue]="getStatus"></dxi-column>
 
-      <div *dxTemplate="let cell of 'statusCellTemplate'" class="d-flex align-items-center">
-        <div [class]="'status-chip status-chip--' + cell.value?.toLowerCase()">
-          @switch (cell.value) {
-            @case (mappingStepStatus.Mapped) {
-              <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
-            }
-            @case (mappingStepStatus.Unmapped) {
-              <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
-            }
-            @case (mappingStepStatus.Ignored) {
-              <span class="status-chip-ignore-icon"></span>
-            }
-          }
-          <span>{{ cell.value }}</span>
-        </div>
-      </div>
+        <dxi-column caption="Mapped by" cellTemplate="originCellTemplate" dataField="origin"></dxi-column>
 
-      <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'">
-        <div class="source-field-cell">
+        <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'"  class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
           <div class="source-field-name">{{ cellData.data.sourceField }}</div>
           <div class="sample-values">
-            @for (val of cellData.data.sampleValues; track val) {
-              <span class="sample-chip">{{ val }},</span>
-            }
+            <div [attr.data-row-id]="cellData.data.sourceField">
+              @let visibleCount = overflow.visibleValuesCount()[cellData.data.sourceField];
+              @let isCollapsed = overflow.collapsedSampleValues()[cellData.data.sourceField];
+              @let displayCount = isCollapsed ? (visibleCount || 1) : (cellData.data.sampleValues?.length ?? 0);
+              @for (val of (cellData.data.sampleValues ?? []).slice(0, displayCount); track $index; let isLast = $last) {
+                <span class="sample-chip">{{ val }}</span>
+                @if (!isLast) {
+                  <span>,&nbsp;</span>
+                }
+              }
+              @if (isCollapsed && cellData.data.sampleValues.length > displayCount) {
+                <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(displayCount).join('\n')" position="bottom">
+                  <div class="sample-values-more">+{{ cellData.data.sampleValues.length - displayCount }}</div>
+                </modus-wc-tooltip>
+              }
+            </div>
           </div>
         </div>
-      </div>
+        <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
+          <div class="target-field-cell">
+            <dx-tag-box
+              class="target-multiselect"
+              displayExpr="name"
+              groupTemplate="customGroupTemplate"
+              itemTemplate="customItemTemplate"
+              placeholder="Select target field"
+              tagTemplate="customTagTemplate"
+              valueExpr="name"
+              [grouped]="true"
+              [items]="rowDropdownItems()[cellData.rowIndex]"
+              [multiline]="true"
+              [showDropDownButton]="true"
+              [showSelectionControls]="false"
+              [value]="cellData.data.targetFields"
+              [dropDownOptions]="{ showScrollbar: 'always' }"
+              (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
+            >
+              <div *dxTemplate="let group of 'customGroupTemplate'">
+                @if (group.key) {
+                  <span class="tag-box-group-label">{{ group.key }}</span>
+                }
+              </div>
 
-      <div *dxTemplate="let cellData of 'targetFieldsCellTemplate'">
-        <div class="target-field-cell">
-          <dx-tag-box
-            class="target-multiselect"
-            placeholder="Select target field"
-            groupTemplate="customGroupTemplate"
-            itemTemplate="customItemTemplate"
-            tagTemplate="customTagTemplate"
-            [value]="cellData.data.targetFields"
-            [items]="mockedTargetFields"
-            [showSelectionControls]="false"
-            [multiline]="false"
-            [showDropDownButton]="true"
-            [grouped]="true"
-            (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
-          >
-            <div *dxTemplate="let group of 'customGroupTemplate'">
-              @if (group.key) {
-                <span class="tag-box-group-label">{{ group.key }}</span>
-              }
-            </div>
+              <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
+                @if (item.name === IGNORE_TARGET_FIELD.name) {
+                  <span class="ignore-field-icon"></span>
+                }
+                <span class="item-name">{{ item.name }}</span>
+                @if (item.required) {
+                  <span class="required-asterisk">*</span>
+                }
+                @if (item.confidence) {
+                  <span [class]="'confidence-chip ' + getConfidenceClass(item.confidence)">
+                    <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
+                    <span>{{ item.confidence }}%</span>
+                  </span>
+                }
+              </div>
 
-            <div *dxTemplate="let item of 'customItemTemplate'" class="tag-box-item">
-              @if (item === IGNORE_FIELD) {
-                <span class="ignore-field-icon"></span>
-              }
-              <span>{{ item }}</span>
-            </div>
-
-            <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
-              <span>{{ tag?.name ?? tag }}</span>
-              <modus-wc-icon
-                class="tag-close-icon"
-                name="close"
-                size="xs"
-                (click)="removeTag(cellData.data, tag?.name ?? tag, $event)"
-              ></modus-wc-icon>
-            </div>
-          </dx-tag-box>
+              <div *dxTemplate="let tag of 'customTagTemplate'" class="dx-tag-content d-flex flex-row">
+                <span>{{ tag.name }}</span>
+                @if (tag.required) {
+                  <span class="required-asterisk">*</span>
+                }
+                @if (tag.confidence) {
+                  <span [class]="'confidence-chip ' + getConfidenceClass(tag.confidence)">
+                    <modus-wc-icon name="ai_stars" size="xs"></modus-wc-icon>
+                    <span>{{ tag.confidence }}%</span>
+                  </span>
+                }
+                <modus-wc-icon
+                  class="tag-close-icon"
+                  name="close"
+                  size="xs"
+                  (click)="removeTag(cellData.rowIndex, tag.name, $event)"
+                ></modus-wc-icon>
+              </div>
+            </dx-tag-box>
+          </div>
         </div>
-      </div>
 
-      <div *dxTemplate="let cell of 'sourceCellTemplate'">
-        <div [class]="'source-cell ' + (cell.value?.toLowerCase() || '')">
-          <modus-wc-icon
-            custom-class="source-icon mr-1"
-            size="xs"
-            [name]="MAPPING_STEP_SOURCE_ICON[cell.value]"
-            [variant]="cell.value === mappingSource.Manual ? 'solid' : 'outlined'"
-          ></modus-wc-icon>
-          <span class="source-label">{{ cell.value }}</span>
+        <div *dxTemplate="let cell of 'statusCellTemplate'" class="d-flex align-items-center">
+          <div [class]="'status-chip ' + cell.value?.toLowerCase()">
+            @switch (cell.value) {
+              @case (mappingStepStatus.Mapped) {
+                <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
+              }
+              @case (mappingStepStatus.Unmapped) {
+                <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
+              }
+              @case (mappingStepStatus.Ignored) {
+                <span class="status-chip-ignore-icon"></span>
+              }
+            }
+            <span>{{ cell.value }}</span>
+          </div>
         </div>
-      </div>
-    </dx-data-grid>
-  </div>
+
+        <div *dxTemplate="let cell of 'originCellTemplate'">
+          <div [class]="'origin-cell ' + (cell.value?.toLowerCase() || '')">
+            <modus-wc-icon
+              custom-class="origin-icon mr-1"
+              size="xs"
+              [name]="MAPPING_STEP_ORIGIN_ICON[cell.value]"
+              [variant]="cell.value === mappingOrigin.Manual ? 'solid' : 'outlined'"
+            ></modus-wc-icon>
+            <span class="origin-label">{{ cell.value }}</span>
+          </div>
+        </div>
+      </dx-data-grid>
+    </div>
+  }
 </div>

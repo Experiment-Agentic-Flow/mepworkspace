@@ -29,8 +29,8 @@ export class LengthTakeoffProcessor {
 
   private readonly pendingAnnotationGroups = signal<AnnotationGroup[]>([]);
 
-  createGroup(pointsArr: Point[][]) {
-    const circlesAndLines = this.createFromPoints(pointsArr);
+  createGroup(pointsArr: Point[][], options: { lastPointAdder: number }) {
+    const circlesAndLines = this.createFromPoints(pointsArr, options);
     this.save(circlesAndLines);
   }
 
@@ -42,7 +42,7 @@ export class LengthTakeoffProcessor {
     this.pendingAnnotationGroups().splice(0, this.pendingAnnotationGroups().length);
   }
 
-  private createFromPoints(pointsArr: Point[][]) {
+  private createFromPoints(pointsArr: Point[][], { lastPointAdder }: { lastPointAdder: number }) {
     const groupId = ObjectUtils.generateGuid();
 
     let line: FabricLengthTakeoffLineAnnotation;
@@ -61,7 +61,12 @@ export class LengthTakeoffProcessor {
         circle.groupId = groupId;
         circle.groupType = AnnotationGroupType.lengthTakeoff;
         circle.ordinal = previousPointsOrdinal + 1 + index * 2;
-        circle.counted = false;
+
+        const isLastPoint = index === points.length - 1;
+        circle.counted = isLastPoint;
+        if (isLastPoint) {
+          circle.adder = lastPointAdder;
+        }
 
         this.utilities.setObjectSpecialStyle(circle);
         this.utilities.setObjectSelectionBehavior(circle);

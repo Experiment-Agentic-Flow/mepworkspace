@@ -14,10 +14,18 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
 import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
+
+  const userAppSettingManagerStub = <any>{
+    getSettingByKeys: () => {
+      return of({});
+    },
+    setSettingByKeys: () => {},
+  };
 
   const stateServiceStub = <any>{
     get userSettings$() {
@@ -37,13 +45,14 @@ describe(ViewManagerComponent.name, () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         UiCommonModule,
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -56,350 +65,376 @@ describe(ViewManagerComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('ngOnInit', () => {
-    const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      views: { pinnedViews: pinnedViews, userViews: [] },
-      itemsOrAssembliesSelections: [],
-    };
-    component.userAppData = userAppData;
-    const stateService = TestBed.inject(StateService);
-    const spy = jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(userAppData) as any);
+  describe('ngOnInit', () => {
+    it('ngOnInit', () => {
+      const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
 
-    component.ngOnInit();
-    testNgOnChange();
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      const spy = jest.spyOn(userAppSettingManager, 'getSettingByKeys').mockReturnValue(of({ pinnedViews: pinnedViews}) as any);
 
-    expect(component.visibleItems.length).toBe(2);
-    expect(component.viewSections.length).toBeGreaterThanOrEqual(1);
-    expect(component.viewSections.length).toBeLessThanOrEqual(3);
+      component.ngOnInit();
+      testNgOnChange();
 
-    expect(component.viewSections[0].isExpanded).toBeFalsy();
-    expect(spy).toHaveBeenCalled();
+      expect(component.visibleItems.length).toBe(2);
+      expect(component.viewSections.length).toBeGreaterThanOrEqual(1);
+      expect(component.viewSections.length).toBeLessThanOrEqual(3);
 
-    expect(component.visibleSubItems.length).toBe(3);
-    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
-    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
-    expect(component.visibleSubItems[2].key).toBe(MoreKeys.Pin);
+      expect(component.viewSections[0].isExpanded).toBeFalsy();
+      expect(spy).toHaveBeenCalled();
 
-    const section = new ViewSection();
-    section.focused = true;
-    expect(section.backColor).toBe('#e2e2e7');
+      expect(component.visibleSubItems.length).toBe(3);
+      expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
+      expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+      expect(component.visibleSubItems[2].key).toBe(MoreKeys.Pin);
+
+      const section = new ViewSection();
+      section.focused = true;
+      expect(section.backColor).toBe('#e2e2e7');
+    });
+
+    it('should not show default view for ItemTotalsByWbs', () => {
+      testNgOnChange([
+        ViewInfo.create(
+          ViewInfoType.TrimbleSupplied,
+          ViewInfoKeys.ItemTotalsByWbs,
+          ViewInfoKeys.ItemTotalsByWbs,
+          ViewInfoKeys.ItemTotalsByWbs
+        ),
+      ]);
+      component.ngOnInit();
+      expect(component.visibleSubItems.length).toBe(2);
+      expect(component.visibleSubItems[0].key).toBe(MoreKeys.Duplicate);
+      expect(component.visibleSubItems[1].key).toBe(MoreKeys.Pin);
+    });
   });
 
-  it('should not show default view for ItemTotalsByWbs', () => {
-    testNgOnChange([
-      ViewInfo.create(
-        ViewInfoType.TrimbleSupplied,
-        ViewInfoKeys.ItemTotalsByWbs,
-        ViewInfoKeys.ItemTotalsByWbs,
-        ViewInfoKeys.ItemTotalsByWbs
-      ),
-    ]);
-    component.ngOnInit();
-    expect(component.visibleSubItems.length).toBe(2);
-    expect(component.visibleSubItems[0].key).toBe(MoreKeys.Duplicate);
-    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Pin);
+  describe('general', () => {
+    it('Should focus properly', () => {
+      testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
+      component.onFocus();
+      expect(component.viewSections[0].isExpanded).toBeFalsy();
+      expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+      component.toggleExpandView(component.viewSections[0]);
+      expect(component.viewSections[0].isExpanded).toBeTruthy();
+      expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+      component.toggleExpandView(component.viewSections[1]);
+      expect(component.viewSections[1].isExpanded).toBeTruthy();
+      expect(component.viewSections[0].isExpanded).toBeFalsy();
+
+      const event = { stopPropagation: () => {} } as MouseEvent;
+      component.toggleExpandView(component.viewSections[0], event);
+
+      component.onFocus();
+      expect(component.viewSections[0].isExpanded).toBeFalsy();
+      expect(component.viewSections[1].isExpanded).toBeFalsy();
+
+      component.toggleSubMenu();
+      component.onFocus();
+    });
   });
 
-  it('Should focus properly', () => {
-    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
-    component.onFocus();
-    expect(component.viewSections[0].isExpanded).toBeFalsy();
-    expect(component.viewSections[1].isExpanded).toBeFalsy();
+  describe('onKeyUpItem', () => {
+    it('Should shift focus on key up and down', () => {
+      testNgOnChange();
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.visibleItems[0] as ViewItem
+      );
 
-    component.toggleExpandView(component.viewSections[0]);
-    expect(component.viewSections[0].isExpanded).toBeTruthy();
-    expect(component.viewSections[1].isExpanded).toBeFalsy();
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.ArrowDown, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.visibleItems[0] as ViewItem
+      );
 
-    component.toggleExpandView(component.viewSections[1]);
-    expect(component.viewSections[1].isExpanded).toBeTruthy();
-    expect(component.viewSections[0].isExpanded).toBeFalsy();
+      document.activeElement.id = 'takeoff-id';
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.visibleItems[0] as ViewItem
+      );
 
-    const event = { stopPropagation: () => {} } as MouseEvent;
-    component.toggleExpandView(component.viewSections[0], event);
+      document.activeElement.id = 'takeoff-list';
+      component.onKeyUpItem(
+        { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
+        component.visibleItems[0] as ViewItem
+      );
 
-    component.onFocus();
-    expect(component.viewSections[0].isExpanded).toBeFalsy();
-    expect(component.viewSections[1].isExpanded).toBeFalsy();
-
-    component.toggleSubMenu();
-    component.onFocus();
+      const element = getSectionTitle();
+      expect(element.focus).toBeTruthy();
+    });
   });
 
-  it('Should shift focus on key up and down', () => {
-    testNgOnChange();
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.visibleItems[0] as ViewItem
-    );
+  describe('edited', () => {
+    it('Should show/hide edited for view', () => {
+      expect(component.edited).toBeFalsy();
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.cantHaveIds(['edited'])).toEqual([]);
 
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.ArrowDown, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.visibleItems[0] as ViewItem
-    );
-
-    document.activeElement.id = 'takeoff-id';
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.visibleItems[0] as ViewItem
-    );
-
-    document.activeElement.id = 'takeoff-list';
-    component.onKeyUpItem(
-      { key: KeyboardEventKey.ArrowUp, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
-      component.visibleItems[0] as ViewItem
-    );
-
-    const element = getSectionTitle();
-    expect(element.focus).toBeTruthy();
+      component.edited = true;
+      fixture.detectChanges();
+      expect(helper.mustHaveIds(['edited'])).toEqual([]);
+    });
   });
 
-  it('Should show/hide edited for view', () => {
-    expect(component.edited).toBeFalsy();
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.cantHaveIds(['edited'])).toEqual([]);
+  describe('toggleSubMenu', () => {
+    it('Should show sub-items properly for TWINE view', () => {
+      testNgOnChange();
+      component.selectedValue = component.itemsSource[0].id;
+      const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
+      component.toggleSubMenu(event);
 
-    component.edited = true;
-    fixture.detectChanges();
-    expect(helper.mustHaveIds(['edited'])).toEqual([]);
+      expect(component.selectedValue).toBe(component.itemsSource[0].id);
+      expect(component.visibleSubItems.length).toBe(3);
+      expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
+      expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+
+      component.edited = true;
+      fixture.detectChanges();
+      expect(component.visibleSubItems.length).toBe(3);
+      expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.SaveAs);
+    });
+
+    it('Should show sub-items properly for User view', () => {
+      const extra = ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1');
+      testNgOnChange([extra]);
+      component.selectedValue = extra.id;
+      component.toggleSubMenu();
+
+      expect(component.visibleSubItems.length).toBe(5);
+      expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
+      expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.Rename);
+      expect(component.visibleSubItems[2].key).toBe(MoreKeys.Duplicate);
+      expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
+      expect(component.visibleSubItems[4].key).toBe(MoreKeys.Pin);
+
+      component.edited = true;
+      expect(component.visibleSubItems.length).toBe(5);
+      expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Save);
+      expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.SaveAs);
+    });
   });
 
-  it('Should show sub-items properly for TWINE view', () => {
-    testNgOnChange();
-    component.selectedValue = component.itemsSource[0].id;
-    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
-    component.toggleSubMenu(event);
+  describe('viewManaged', () => {
+    it('set viewManaged', () => {
+      testNgOnChange();
 
-    expect(component.selectedValue).toBe(component.itemsSource[0].id);
-    expect(component.visibleSubItems.length).toBe(3);
-    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
-    expect(component.visibleSubItems[1].key).toBe(MoreKeys.Duplicate);
+      let vod = new ViewOperationData(MoreKeys.Duplicate);
+      vod.view = component.itemsSource[0];
+      vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
+      component.viewManaged = vod;
 
-    component.edited = true;
-    fixture.detectChanges();
-    expect(component.visibleSubItems.length).toBe(3);
-    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.SaveAs);
+      expect(component.items.length).toBe(3);
+      expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
+      expect(component.viewSections.length).toBeLessThanOrEqual(3);
+      expect(component.viewSections.last().items.length).toBe(1);
+
+      const clone = vod.clone;
+      vod = new ViewOperationData(MoreKeys.Delete);
+      vod.view = clone;
+      component.viewManaged = vod;
+      expect(component.viewSections.last().items.length).toBe(0);
+      expect(component.items.length).toBe(2);
+
+      // Re-add and select
+      vod = new ViewOperationData(MoreKeys.Duplicate);
+      vod.view = component.itemsSource[0];
+      vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
+      component.viewManaged = vod;
+
+      component.selectedValue = vod.clone.id;
+      expect(component.selectedItem).toBeDefined();
+      expect(component.selectedItem.text).toBe(vod.clone.name);
+
+      vod = new ViewOperationData(ViewInfoOperations.Rename);
+      vod.view = ViewInfo.create(ViewInfoType.User, 'Her Takeoff', '1');
+
+      component.viewManaged = vod;
+
+      // this depends on whether WBSQunatities are turned on
+      expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
+      expect(component.viewSections.length).toBeLessThanOrEqual(3);
+
+      expect(component.selectedItem.text).toBe(vod.view.name);
+    });
   });
 
-  it('Should show sub-items properly for User view', () => {
-    const extra = ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1');
-    testNgOnChange([extra]);
-    component.selectedValue = extra.id;
-    component.toggleSubMenu();
+  describe('onSearching', () => {
+    it('search', () => {
+      testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
+      expect(component.isSearching).toBeFalsy();
 
-    expect(component.visibleSubItems.length).toBe(5);
-    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Default);
-    expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.Rename);
-    expect(component.visibleSubItems[2].key).toBe(MoreKeys.Duplicate);
-    expect(component.visibleSubItems[3].key).toBe(MoreKeys.Delete);
-    expect(component.visibleSubItems[4].key).toBe(MoreKeys.Pin);
+      component.onSearching('a');
+      fixture.detectChanges();
 
-    component.edited = true;
-    expect(component.visibleSubItems.length).toBe(5);
-    expect(component.visibleSubItems[0].key).toBe(ViewInfoOperations.Save);
-    expect(component.visibleSubItems[1].key).toBe(ViewInfoOperations.SaveAs);
+      expect(component.isSearching).toBeTruthy();
+      expect(component.visibleItems.length).toBe(3);
+
+      const helper = new TestHelper(fixture.debugElement);
+      expect(helper.mustHaveIds(['search-result'])).toEqual([]);
+      expect(helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view'])).toEqual([]);
+
+      component.onSearching('ab');
+      fixture.detectChanges();
+      expect(component.visibleItems.length).toBe(1);
+
+      component.onSearchCleared();
+      fixture.detectChanges();
+      expect(component.isSearching).toBeFalsy();
+      expect(component.visibleItems.length).toBe(3);
+    });
+
+    it('onSearching and onSearchCleared', () => {
+      component.items = undefined;
+      component.onSearching('test');
+      expect(component.isSearching).toBe(true);
+
+      component.onSearchCleared();
+      expect(component.isSearching).toBe(false);
+    });
   });
 
-  it('set viewManaged', () => {
-    testNgOnChange();
+  describe('onKeyDownSubMenu', () => {
+    it('onKeyDownSubMenu', () => {
+      document.activeElement.id = 'default';
+      component.onKeyDownSubMenu({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
 
-    let vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.view = component.itemsSource[0];
-    vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
-    component.viewManaged = vod;
+      document.activeElement.id = 'duplicate';
+      component.onKeyDownSubMenu({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
 
-    expect(component.items.length).toBe(3);
-    expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
-    expect(component.viewSections.length).toBeLessThanOrEqual(3);
-    expect(component.viewSections.last().items.length).toBe(1);
+      component.onKeyDownSubMenu({ key: KeyboardEventKey.Tab, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
 
-    const clone = vod.clone;
-    vod = new ViewOperationData(MoreKeys.Delete);
-    vod.view = clone;
-    component.viewManaged = vod;
-    expect(component.viewSections.last().items.length).toBe(0);
-    expect(component.items.length).toBe(2);
-
-    // Re-add and select
-    vod = new ViewOperationData(MoreKeys.Duplicate);
-    vod.view = component.itemsSource[0];
-    vod.clone = ViewInfo.create(ViewInfoType.User, 'My Takeoff', '1');
-    component.viewManaged = vod;
-
-    component.selectedValue = vod.clone.id;
-    expect(component.selectedItem).toBeDefined();
-    expect(component.selectedItem.text).toBe(vod.clone.name);
-
-    vod = new ViewOperationData(ViewInfoOperations.Rename);
-    vod.view = ViewInfo.create(ViewInfoType.User, 'Her Takeoff', '1');
-
-    component.viewManaged = vod;
-
-    // this depends on whether WBSQunatities are turned on
-    expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
-    expect(component.viewSections.length).toBeLessThanOrEqual(3);
-
-    expect(component.selectedItem.text).toBe(vod.view.name);
+      component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      expect(document.getElementById('manage-view').focus).toBeTruthy();
+    });
   });
 
-  it('search', () => {
-    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
-    expect(component.isSearching).toBeFalsy();
+  describe('onKeyDownManageView', () => {
+    it('onKeyDownManageView', () => {
+      document.activeElement.id = 'manage-view';
+      component.onKeyDownManageView({
+        key: KeyboardEventKey.ArrowUp,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
 
-    component.onSearching('a');
-    fixture.detectChanges();
+      document.activeElement.id = 'default';
+      component.onKeyDownManageView({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
 
-    expect(component.isSearching).toBeTruthy();
-    expect(component.visibleItems.length).toBe(3);
-
-    const helper = new TestHelper(fixture.debugElement);
-    expect(helper.mustHaveIds(['search-result'])).toEqual([]);
-    expect(helper.cantHaveIds(['takeoff-list', 'TrimbleSupplied-view', 'User-view'])).toEqual([]);
-
-    component.onSearching('ab');
-    fixture.detectChanges();
-    expect(component.visibleItems.length).toBe(1);
-
-    component.onSearchCleared();
-    fixture.detectChanges();
-    expect(component.isSearching).toBeFalsy();
-    expect(component.visibleItems.length).toBe(3);
+      document.activeElement.id = 'manage-view';
+      component.onKeyDownManageView({
+        key: KeyboardEventKey.ArrowDown,
+        stopImmediatePropagation: () => {},
+      } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
+    });
   });
 
-  it('onKeyDownSubMenu', () => {
-    document.activeElement.id = 'default';
-    component.onKeyDownSubMenu({
-      key: KeyboardEventKey.ArrowDown,
-      stopImmediatePropagation: () => {},
-    } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
+  describe('onKeyDownSearch', () => {
+    it('onKeyDownSearch', () => {
+      document.activeElement.id = 'search-input';
+      component.isSearching = true;
+      component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
 
-    document.activeElement.id = 'duplicate';
-    component.onKeyDownSubMenu({
-      key: KeyboardEventKey.ArrowDown,
-      stopImmediatePropagation: () => {},
-    } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
+      component.onKeyDownSearch({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
 
-    component.onKeyDownSubMenu({ key: KeyboardEventKey.Tab, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
+      // component.isSearching = false;
+      // component.onKeyDownSearch({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
+      // expect(document.activeElement.id).toBe('takeoff-list');
+    });
 
-    component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.getElementById('manage-view').focus).toBeTruthy();
+    it('onKeyDownSearch1', () => {
+      document.activeElement.id = 'search';
+      component.isSearching = false;
+      component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+      expect(document.activeElement.id !== '').toBeTruthy();
+    });
   });
 
-  it('onKeyDownManageView', () => {
-    document.activeElement.id = 'manage-view';
-    component.onKeyDownManageView({
-      key: KeyboardEventKey.ArrowUp,
-      stopImmediatePropagation: () => {},
-    } as KeyboardEvent);
+  describe('toggleMenu', () => {
+    it('toggleMenu', () => {
+      testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
 
-    document.activeElement.id = 'default';
-    component.onKeyDownManageView({
-      key: KeyboardEventKey.ArrowDown,
-      stopImmediatePropagation: () => {},
-    } as KeyboardEvent);
-
-    document.activeElement.id = 'manage-view';
-    component.onKeyDownManageView({
-      key: KeyboardEventKey.ArrowDown,
-      stopImmediatePropagation: () => {},
-    } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
+      component.search.input = 'Hi';
+      component.toggleMenu();
+      expect(component.search.input).toBe('');
+    });
   });
 
-  it('onKeyDownSearch', () => {
-    document.activeElement.id = 'search-input';
-    component.isSearching = true;
-    component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
-
-    component.onKeyDownSearch({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
-
-    // component.isSearching = false;
-    // component.onKeyDownSearch({ keyCode: Key.Down, stopImmediatePropagation: ()=>{}} as KeyboardEvent);
-    // expect(document.activeElement.id).toBe('takeoff-list');
+  describe('subMenuClicked', () => {
+    it('subMenuClicked', () => {
+      const spy = jest.spyOn(component.onSubItem, 'emit');
+      component.subMenuClicked('');
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('onKeyDownSearch1', () => {
-    document.activeElement.id = 'search';
-    component.isSearching = false;
-    component.onKeyDownSearch({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.activeElement.id !== '').toBeTruthy();
+  describe('itemClicked', () => {
+    it('itemClicked', () => {
+      component.edited = true;
+      const spy = jest.spyOn(component.promptSave, 'emit');
+      component.itemClicked({ key: '' } as ViewItem);
+      expect(spy).toHaveBeenCalled();
+
+      component.edited = false;
+      const spy1 = jest.spyOn(component.onItem, 'next');
+      component.itemClicked({ key: '' } as ViewItem);
+      expect(spy1).toHaveBeenCalled();
+    });
   });
 
-  it('toggleMenu', () => {
-    testNgOnChange([ViewInfo.create(ViewInfoType.User, 'My Labor', '1')]);
-
-    component.search.input = 'Hi';
-    component.toggleMenu();
-    expect(component.search.input).toBe('');
+  describe('restrictDropDownClose', () => {
+    it('restrictDropDownClose', () => {
+      const event = { stopPropagation: () => {} } as MouseEvent;
+      const spy = jest.spyOn(event, 'stopPropagation');
+      component.restrictDropDownClose(event);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('subMenuClicked', () => {
-    const spy = jest.spyOn(component.onSubItem, 'emit');
-    component.subMenuClicked('');
-    expect(spy).toHaveBeenCalled();
-  });
+  describe('onFocusOut', () => {
+    it('borderBottom', () => {
+      component.focused = true;
+      expect(component.borderBottom).toBe('2px solid #009AD9');
 
-  it('itemClicked', () => {
-    component.edited = true;
-    const spy = jest.spyOn(component.promptSave, 'emit');
-    component.itemClicked({ key: '' } as ViewItem);
-    expect(spy).toHaveBeenCalled();
+      // let dropdownList = document.createElement('ul');
+      // dropdownList.classList.add('show');
+      // document.getElementById = jest.fn().mockReturnValue(dropdownList);
 
-    component.edited = false;
-    const spy1 = jest.spyOn(component.onItem, 'next');
-    component.itemClicked({ key: '' } as ViewItem);
-    expect(spy1).toHaveBeenCalled();
-  });
+      component.onFocusOut(undefined);
+      expect(component.focused).toBeFalsy();
 
-  it('restrictDropDownClose', () => {
-    const event = { stopPropagation: () => {} } as MouseEvent;
-    const spy = jest.spyOn(event, 'stopPropagation');
-    component.restrictDropDownClose(event);
-    expect(spy).toHaveBeenCalled();
-  });
+      component.onFocusOut(<any>{ relatedTarget: null });
 
-  it('borderBottom', () => {
-    component.focused = true;
-    expect(component.borderBottom).toBe('2px solid #009AD9');
+      const relatedTarget = document.createElement('div');
+      component.onFocusOut(<any>{ relatedTarget: relatedTarget });
 
-    // let dropdownList = document.createElement('ul');
-    // dropdownList.classList.add('show');
-    // document.getElementById = jest.fn().mockReturnValue(dropdownList);
-
-    component.onFocusOut(undefined);
-    expect(component.focused).toBeFalsy();
-
-    component.onFocusOut(<any>{ relatedTarget: null });
-
-    const relatedTarget = document.createElement('div');
-    component.onFocusOut(<any>{ relatedTarget: relatedTarget });
-
-    const event = <any>{
-      stopPropagation: () => {},
-      preventDefault: () => {},
-      relatedTarget: document.getElementById('vmSel'),
-    };
-    component.onFocusOut(event);
-  });
-
-  it('onSearching and onSearchCleared', () => {
-    component.items = undefined;
-    component.onSearching('test');
-    expect(component.isSearching).toBe(true);
-
-    component.onSearchCleared();
-    expect(component.isSearching).toBe(false);
+      const event = <any>{
+        stopPropagation: () => {},
+        preventDefault: () => {},
+        relatedTarget: document.getElementById('vmSel'),
+      };
+      component.onFocusOut(event);
+    });
   });
 
   afterAll(() => {
@@ -422,13 +457,6 @@ describe(ViewManagerComponent.name, () => {
 
   function testNgOnChange(extraItems?: any[]) {
     const pinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details', id: 'All Details' }];
-    const userAppData = new UserAppDataViewModel();
-    userAppData.value = {
-      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
-      views: { pinnedViews: pinnedViews, userViews: [] },
-      itemsOrAssembliesSelections: [],
-    };
-    component.userAppData = userAppData;
 
     component.itemsSource = [
       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),

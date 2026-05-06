@@ -9,7 +9,7 @@ import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemsFacade } from './estimate-items.facade';
 import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { SelectEstimateItems,  ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
+import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
 import { EstimatesConfig } from '../../config/estimate.config';
 
 interface TestSchema {
@@ -41,19 +41,25 @@ describe('EstimateItemsFacade', () => {
     dispatchSpy = spyOn(store, 'dispatch');
   });
 
-  it('selectEstimateItems should dispatch appropriate action', () => {
+  describe('selectEstimateItems', () => {
+    it('should dispatch appropriate action', () => {
       facade.selectEstimateItems('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimateItems('1'));
+    });
   });
 
-  it('clearEstimateItemsState should dispatch appropriate action', () => {
+  describe('clearEstimateItemsState', () => {
+    it('should dispatch appropriate action', () => {
       facade.clearEstimateItemsState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimateItemsState());
+    });
   });
 
-  it('selectEstimateItem should dispatch SelectEstimateItem action', () => {
-    facade.selectEstimateItem({id: '1'} as any );
-    expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimateItem({id: '1'} as any));
+  describe('selectEstimateItem', () => {
+    it('should dispatch SelectEstimateItem action', () => {
+      facade.selectEstimateItem({id: '1'} as any );
+      expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimateItem({id: '1'} as any));
+    });
   });
 
 });

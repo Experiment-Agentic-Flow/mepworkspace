@@ -1,12 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   ModusWcButtonComponent,
   ModusWcBadgeComponent,
   ModusWcIconComponent,
+  ModusWcLoaderComponent,
   ModusWcProgressComponent,
+  ModusWcCollapseComponent,
 } from '@hcworkspace/fabui-design/ui-components';
-import { Project, ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  ModelClassificationService,
+  Project,
+  ProjectStatus,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { WorkPackage, STATUS_CONFIG, WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 interface MetricTile {
@@ -32,13 +38,17 @@ export interface DashboardModel {
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
     ModusWcIconComponent,
+    ModusWcLoaderComponent,
     ModusWcProgressComponent,
+    ModusWcCollapseComponent,
   ],
   templateUrl: './project-dashboard.component.html',
   styleUrls: ['./project-dashboard.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDashboardComponent {
+  private readonly modelClassification = inject(ModelClassificationService);
+
   project = input.required<Project>();
   progressPercentage = input.required<number>();
   totalWorkPackages = input.required<number>();
@@ -49,12 +59,47 @@ export class ProjectDashboardComponent {
   recentWorkPackages = input<WorkPackage[]>([]);
   models = input<DashboardModel[]>([]);
   loadingModels = input(false);
+  /** Trimble Connect project UUID used to scope classification overrides. */
+  tcProjectId = input<string | null>(null);
 
   openViewer = output<void>();
   openModel = output<DashboardModel>();
   viewAllWorkPackages = output<void>();
 
   readonly statusConfig = STATUS_CONFIG;
+
+  readonly newSectionModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.models().filter(
+      (m) => this.modelClassification.getEffectiveClassification(pid, m.id, m.name) === 'new'
+    );
+  });
+
+  readonly corsaSectionModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.models().filter((m) => {
+      const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
+      return t === 'corsa' || t === 'reference';
+    });
+  });
+
+  readonly otherSectionModels = computed(() => {
+    void this.modelClassification.stateVersion();
+    const pid = this.tcProjectId();
+    return this.models().filter((m) => {
+      const t = this.modelClassification.getEffectiveClassification(pid, m.id, m.name);
+      return t !== 'new' && t !== 'corsa' && t !== 'reference';
+    });
+  });
+
+  readonly hasAnyModels = computed(
+    () =>
+      this.newSectionModels().length > 0 ||
+      this.corsaSectionModels().length > 0 ||
+      this.otherSectionModels().length > 0
+  );
 
   readonly metricTiles: MetricTile[] = [
     { label: 'Progress', icon: 'bar_graph_line', colorClass: 'progress' },
@@ -96,6 +141,14 @@ export class ProjectDashboardComponent {
   getFileExtension(name: string): string {
     const dot = name.lastIndexOf('.');
     return dot >= 0 ? name.substring(dot + 1).toUpperCase() : '';
+  }
+
+  /** Returns the CORSA / REF pill label for a model, or null for unclassified rows. */
+  getClassificationBadge(model: DashboardModel): 'CORSA' | 'REF' | null {
+    const t = this.modelClassification.getEffectiveClassification(this.tcProjectId(), model.id, model.name);
+    if (t === 'corsa') return 'CORSA';
+    if (t === 'reference') return 'REF';
+    return null;
   }
 
   getMetricValue(index: number): string {

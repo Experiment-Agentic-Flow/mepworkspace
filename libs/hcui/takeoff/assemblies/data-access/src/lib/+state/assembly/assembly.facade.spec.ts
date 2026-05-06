@@ -22,8 +22,8 @@ describe('AssemblyFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('assemblyType$', () => {
-    it('should provide the current assembly type from state', () => {
+  describe('assemblyType', () => {
+    it('should provide the current assembly type from state as observable and signal', () => {
       const expectedAssemblyType = AssemblyType.LengthAndCount;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyType, expectedAssemblyType);
@@ -31,8 +31,10 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       let actualAssemblyType;
       subject.assemblyType$.subscribe((assemblyType) => (actualAssemblyType = assemblyType));
+      const actualAssemblyTypeFromSignal = subject.assemblyType()
 
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
+      expect(actualAssemblyTypeFromSignal).toEqual(expectedAssemblyType);
     });
   });
 
@@ -76,6 +78,24 @@ describe('AssemblyFacade', () => {
           itemId: 'item-id',
           assemblyName: 'assembly-name',
           assemblyCategory: AssemblyCategory.Designation,
+        })
+      );
+    });
+
+    it('should dispatch the assemblySelectedForTakeoff action with listId when provided', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.SpecializedBase, 'list-1');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.SpecializedBase,
+          listId: 'list-1',
         })
       );
     });
@@ -136,7 +156,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffEdited(undefined);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined as any }));
     });
   });
 
@@ -209,6 +229,42 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
 
       expect(subject.previewTotalLabor()).toEqual(5.5);
+    });
+  });
+
+  describe('assemblyKey$', () => {
+    it('should provide the current assembly key from state', () => {
+      const expectedAssemblyKey = 'assembly-key-1';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyKey, expectedAssemblyKey);
+
+      const subject = TestBed.inject(AssemblyFacade);
+      let actualAssemblyKey;
+      subject.assemblyKey$.subscribe((assemblyKey) => (actualAssemblyKey = assemblyKey));
+
+      expect(actualAssemblyKey).toEqual(expectedAssemblyKey);
+    });
+  });
+
+  describe('specialized stage item signals', () => {
+    it('should provide specialized accessories items from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const accessories = [{ id: 'a-1' }] as any;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedAccessoriesItems, accessories);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedAccessoriesItems()).toEqual(accessories);
+    });
+
+    it('should provide specialized wiring items from state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const wiring = [{ id: 'w-1' }] as any;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getSpecializedWiringItems, wiring);
+
+      const subject = TestBed.inject(AssemblyFacade);
+
+      expect(subject.specializedWiringItems()).toEqual(wiring);
     });
   });
 });

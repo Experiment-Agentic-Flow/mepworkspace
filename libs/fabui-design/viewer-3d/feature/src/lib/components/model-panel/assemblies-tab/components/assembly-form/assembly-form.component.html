@@ -10,6 +10,7 @@
           size="md"
           [disabled]="!canCreate()"
           debounce-ms="0"
+          [showMenuOnFocus]="true"
           [items]="autocompleteItems()"
           (inputChange)="onPrefixInputChange($event)"
           (itemSelect)="onPrefixItemSelect($event)"
@@ -37,31 +38,59 @@
         </modus-wc-chip>
       </div>
     }
+    @if (nameValidationError(); as error) {
+      <div class="validation-error">
+        <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
   </div>
 
   <!-- Work Package (Optional) -->
   @if (workPackages().length > 0) {
     <div class="form-group">
-      <modus-wc-select
-        label="Work Package"
-        [value]="selectedWorkPackageId()"
-        [options]="workPackageOptions()"
+      <div class="wp-label-row">
+        <modus-wc-input-label label-text="Work Package" size="md"></modus-wc-input-label>
+        <modus-wc-tooltip
+          content="The list shows Work Packages in Draft status by default. To pick a WP in another status, start typing its name."
+          position="top"
+        >
+          <modus-wc-icon
+            name="info_outline"
+            decorative
+            size="xs"
+            class="wp-info-icon"
+            aria-label="Work Package filter info"
+          ></modus-wc-icon>
+        </modus-wc-tooltip>
+      </div>
+      <modus-wc-autocomplete
+        [value]="workPackageInputText()"
+        placeholder="Search or select…"
         size="md"
         [disabled]="!canCreate()"
-        (inputChange)="onWorkPackageChange($event)"
+        debounce-ms="0"
+        [showMenuOnFocus]="true"
+        [includeClear]="true"
+        [items]="workPackageAutocompleteItems()"
+        (inputChange)="onWorkPackageComboInput($event)"
+        (itemSelect)="onWorkPackageItemSelect($event)"
       >
-      </modus-wc-select>
+      </modus-wc-autocomplete>
+      @if (multipleWpConflict(); as conflictingWps) {
+        <div class="wp-conflict-warning">
+          <modus-wc-icon name="warning" decorative size="xs"></modus-wc-icon>
+          <div class="wp-conflict-text">
+            <span class="wp-conflict-message">
+              Selected elements span {{ conflictingWps.length }} work packages:
+            </span>
+            <span class="wp-conflict-names">{{ conflictingWpNames() }}</span>
+            <span class="wp-conflict-hint">Select a work package above to assign this assembly.</span>
+          </div>
+        </div>
+      }
     </div>
   }
-
-  <!-- Color Preview -->
-  <div class="form-group color-preview-group">
-    <modus-wc-input-label label-text="Assembly Color" size="md"></modus-wc-input-label>
-    <div class="color-preview">
-      <div class="color-swatch" [style.background-color]="effectiveColor()"></div>
-      <span class="color-label">{{ isEditMode() ? 'Current color' : 'Auto-assigned' }}</span>
-    </div>
-  </div>
 
   <!-- Action Buttons -->
   <div class="form-actions">

@@ -843,202 +843,6 @@ describe('AutocountEffects', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings$', () => {
-    it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of({ data: true });
-      });
-      autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
-          categories: ['category1', 'category2'],
-        }),
-      });
-
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [
-              { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
-              { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
-            ],
-          }),
-        })
-      );
-      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
-          { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
-        ]);
-      });
-    });
-
-    it('should dispatch runAIForSelectedDrawingsError on success without data', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of({ data: false });
-      });
-      autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
-          categories: ['category1', 'category2'],
-        }),
-      });
-
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' }),
-        })
-      );
-    });
-
-    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is in pending for selected drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of(true);
-      });
-      autocountFacade.pendingAIDetections$ = of([
-        {
-          drawingUrl: 'drawingUrl',
-          categories: ['category1', 'category2'],
-        },
-      ]);
-      autocountFacade.doneAIDetections$ = of([]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl'],
-          categories: ['category1', 'category2'],
-        }),
-      });
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [],
-          }),
-        })
-      );
-      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is already done for selected drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of(true);
-      });
-      autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl', categories: ['category1', 'category2'] }]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl'],
-          categories: ['category1', 'category2'],
-        }),
-      });
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [],
-          }),
-        })
-      );
-      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should dispatch runAIForSelectedDrawingsFailure on error', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
-      autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl'],
-          categories: ['category1', 'category2'],
-        }),
-      });
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'error' }),
-        })
-      );
-    });
-
-    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is in pending for other drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of({ data: true });
-      });
-      autocountFacade.pendingAIDetections$ = of([
-        {
-          drawingUrl: 'drawingUrl1',
-          categories: ['category1', 'category2'],
-        },
-      ]);
-      autocountFacade.doneAIDetections$ = of([]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl1'],
-          categories: ['category3', 'category4'],
-        }),
-      });
-
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }],
-          }),
-        })
-      );
-      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
-        ]);
-      });
-    });
-
-    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is already done for other drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
-        return of({ data: true });
-      });
-      autocountFacade.pendingAIDetections$ = of([]);
-      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }]);
-      actions$ = hot('-a-|', {
-        a: AutocountActions.runAIForSelectedDrawings({
-          estimateId: 'estimateId',
-          drawingsUrl: ['drawingUrl1'],
-          categories: ['category3', 'category4'],
-        }),
-      });
-
-      autocountEffects = TestBed.inject(AutocountEffects);
-      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
-        hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsSuccess({
-            drawings: [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }],
-          }),
-        })
-      );
-      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-          { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
-        ]);
-      });
-    });
-  });
-
   describe('runAIForSelectedDrawingsV2$', () => {
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
@@ -1958,6 +1762,113 @@ describe('AutocountEffects', () => {
 
       expect(autocountEffects.deleteAISymbols$).toSatisfyOnFlush(() => {
         expect(aiSymbolService.deleteAISymbols).toHaveBeenCalledWith([symbolId]);
+      });
+    });
+  });
+
+  describe('patchAISymbols$', () => {
+    it('should dispatch patchAISymbolsSuccess on success', () => {
+      const aiSymbolsPatch = {
+        symbolsIds: ['symbol1'],
+        category: AutocountAICategory.FireAlarm,
+      };
+      const updatedAISymbols: AISymbol[] = [
+        {
+          id: 'symbol1',
+          category: AutocountAICategory.FireAlarm,
+          iconUrl: 'iconUrl1',
+          name: 'updatedSymbolName1',
+        },
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchAISymbols({ aiSymbolsPatch }),
+      });
+
+      (aiSymbolService.patchAISymbols as jest.Mock).mockReturnValue(of(updatedAISymbols));
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchAISymbolsSuccess({ updatedAISymbols }),
+        })
+      );
+
+      expect(autocountEffects.patchAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+      });
+    });
+
+    it('should dispatch patchAISymbolsFailure on error', () => {
+      const aiSymbolsPatch = {
+        symbolsIds: ['symbol1'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      (aiSymbolService.patchAISymbols as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchAISymbols({ aiSymbolsPatch }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchAISymbols$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchAISymbolsFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.patchAISymbols$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+      });
+    });
+  });
+
+  describe('loadAISymbolCategories$', () => {
+    it('should dispatch loadAISymbolCategoriesSuccess on success', () => {
+      const aiSymbolCategories: AutocountAICategory[] = [
+        AutocountAICategory.Communications,
+        AutocountAICategory.FireAlarm,
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbolCategories(),
+      });
+
+      (aiSymbolService.loadAISymbolCategories as jest.Mock).mockReturnValue(of(aiSymbolCategories));
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbolCategories$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolCategoriesSuccess({ aiSymbolCategories }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbolCategories$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbolCategories).toHaveBeenCalled();
+      });
+    });
+
+    it('should dispatch loadAISymbolCategoriesFailure on error', () => {
+      (aiSymbolService.loadAISymbolCategories as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadAISymbolCategories(),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadAISymbolCategories$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadAISymbolCategoriesFailure({ error: { error: 'error' } }),
+        })
+      );
+
+      expect(autocountEffects.loadAISymbolCategories$).toSatisfyOnFlush(() => {
+        expect(aiSymbolService.loadAISymbolCategories).toHaveBeenCalled();
       });
     });
   });

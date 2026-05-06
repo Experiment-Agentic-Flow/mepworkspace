@@ -1,23 +1,25 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule, inject, provideAppInitializer } from '@angular/core';
+import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, Injectable, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { firstValueFrom, of, race, take, timer } from 'rxjs';
-import { FabuiProjectsDataAccessModule } from '@hcworkspace/fabui-design/projects/data-access';
-import { FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
+import { Observable, of } from 'rxjs';
+import { CorsaBearerInterceptor, FabuiDataAccessModule } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   HttpInterceptService,
-  MepAuthenticateActionTypes,
   MepAuthenticateEffects,
-  MepAuthenticateFacade,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { ConnectionInterruptedComponent } from '@hcworkspace/shared/application/network/feature';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -31,26 +33,32 @@ import {
   initialState as projectsInitialState,
   reducer as projectsReducer,
 } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideTransloco, TranslocoLoader, TranslocoModule, Translation } from '@jsverse/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
-import { Actions, EffectsModule, ofType } from '@ngrx/effects';
+import { ModusAngularComponentsModule } from '@trimble-oss/moduswebcomponents-angular';
+import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
+import { FABUI_DESIGN_3D_VIEWER_REMOTE_URL, FABUI_DESIGN_CORSA_API_URI, IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { AuthRedirectEffects } from './+state/auth-redirect.effects';
 import { FabuiDesignSessionPersistenceEffects } from './+state/fabui-design-session-persistence.effects';
+import { FabuiDesignLoginLicenseOrchestrationEffects } from './+state/login-license-orchestration.effects';
 import { AppComponent } from './app.component';
 import { appRoutes } from './app.routes';
 import { FabuiLayoutComponent } from './layout/fabui-layout.component';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { FabuiDesignSessionRestoreService } from './module-services/fabui-design-session-restore.service';
+import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import {
@@ -60,12 +68,22 @@ import {
   AssemblyEffects,
 } from '@hcworkspace/fabui-design/shared/data-access';
 
-// Minimal loader for shared libraries that require Transloco
+// No-op Transloco loader. fabui-design does not ship translations of its own;
+// Transloco is only retained to satisfy shared libraries that use the
+// *transloco directive internally. Returning an empty translation map avoids
+// any HTTP calls or i18n asset management in this app.
 @Injectable({ providedIn: 'root' })
-class EmptyTranslocoLoader implements TranslocoLoader {
-  getTranslation() {
-    return of({} as Translation);
+class TranslocoNoopLoader implements TranslocoLoader {
+  getTranslation(_lang: string): Observable<Translation> {
+    return of({});
   }
+}
+
+/** Ensures {@link IconModeService} is constructed at bootstrap so modus-wc-icon ↔ CSS bridge runs app-wide. */
+function initIconMode(iconMode: IconModeService): () => void {
+  return () => {
+    void iconMode.getMode();
+  };
 }
 
 @NgModule({
@@ -73,11 +91,15 @@ class EmptyTranslocoLoader implements TranslocoLoader {
   imports: [
     BrowserModule,
     HttpClientModule,
+    // Single Modus WC registration (APP_INITIALIZER). See docs/troubleshooting/MODUS-2.0-FIX.md
+    ModusAngularComponentsModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedUserInterfaceMepToastModule,
+    SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
     RouterModule.forRoot(appRoutes),
@@ -85,8 +107,15 @@ class EmptyTranslocoLoader implements TranslocoLoader {
     StoreModule.forFeature(PROJECTS_FEATURE_KEY, projectsReducer, { initialState: projectsInitialState }),
     StoreModule.forFeature(ASSEMBLY_FEATURE_KEY, assemblyReducer, { initialState: initialAssemblyState }),
     FabuiDataAccessModule,
-    FabuiProjectsDataAccessModule,
-    EffectsModule.forRoot([MepAuthenticateEffects, AuthRedirectEffects, FabuiDesignSessionPersistenceEffects, ProjectsEffects, AssemblyEffects]),
+    EffectsModule.forRoot([
+      MepAuthenticateEffects,
+      AuthRedirectEffects,
+      FabuiDesignSessionPersistenceEffects,
+      FabuiDesignLoginLicenseOrchestrationEffects,
+      ProjectsEffects,
+      AssemblyEffects,
+    ]),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ maxAge: 25, logOnly: false }),
     TranslocoModule, // Required by shared libraries
@@ -95,49 +124,34 @@ class EmptyTranslocoLoader implements TranslocoLoader {
     ConnectionInterruptedComponent, // Network connection status
   ],
   providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initIconMode,
+      deps: [IconModeService],
+      multi: true,
+    },
     { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
+    { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
+    { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },
+    { provide: HTTP_INTERCEPTORS, useClass: CorsaBearerInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpInterceptService, multi: true },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    provideAppInitializer(() => {
-      const actions$ = inject(Actions);
-      const authFacade = inject(MepAuthenticateFacade);
-      const sessionRestore = inject(FabuiDesignSessionRestoreService);
-      const storedToken = sessionRestore.restoreSessionToken();
-      if (storedToken) {
-        authFacade.setToken(storedToken);
-      }
-
-      authFacade.getSession();
-
-      return firstValueFrom(
-        race(
-          actions$.pipe(
-            ofType(
-              MepAuthenticateActionTypes.SessionAcquired,
-              MepAuthenticateActionTypes.GetSessionError
-            ),
-            take(1)
-          ),
-          timer(5000)
-        )
-      );
-    }),
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: ProjectsConfig, useValue: projectsConfig },
-    // Minimal Transloco config required by shared libraries (navigation, legacy-ui)
     provideTransloco({
       config: {
-        availableLangs: ['en'],
-        defaultLang: 'en',
-        fallbackLang: 'en',
+        availableLangs: ['en-US'],
+        defaultLang: 'en-US',
+        fallbackLang: 'en-US',
         reRenderOnLangChange: false,
         prodMode: true,
       },
-      loader: EmptyTranslocoLoader,
+      loader: TranslocoNoopLoader,
     }),
     provideTranslocoLocale(),
   ],

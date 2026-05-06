@@ -20,15 +20,12 @@ export class ModelsResolver {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     const estimate = this.estimatesApi.selectedEstimate();
-    let includeFileDownloadURL = route.data.includeFileDownloadURL;
-    this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL);
-
-    const navigation = this.router.currentNavigation();
-    const waitForResolver = navigation?.extras?.state?.waitForResolver ?? false;
-    if (!waitForResolver) return of(true);
+    const includeFileDownloadURL = route.data.includeFileDownloadURL;
+    const checkNewVersionAvailability = route.data.checkNewVersionAvailability;
+    this.modelsFacade.loadModels(estimate.id, includeFileDownloadURL, checkNewVersionAvailability);
 
     const success$ = this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded),
+      ofType(checkNewVersionAvailability ? ModelsActions.checkVersionAvailability : ModelsActions.modelsLoaded),
       switchMapTo(this.modelsFacade.modelsLoaded$),
       filter((loaded) => loaded === true),
       mapTo(true)

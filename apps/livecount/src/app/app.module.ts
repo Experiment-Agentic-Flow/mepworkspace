@@ -10,16 +10,18 @@ import {
   StateService as JobsFeatureStateServiceInterface,
   LivecountJobsFeatureModule,
 } from '@hcworkspace/livecount/jobs/feature';
-import { LivecountMepGridViewsDataAccessModule } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import {
-  LivecountMepGridViewsFeatureModule,
-  StateService as LivecountMepGridViewsFeatureStateServiceInterface,
-} from '@hcworkspace/livecount/mep-grid-views/feature';
+  SharedEstimatingGridViewsDataAccessModule,
+  GRID_VIEWS_CONFIG,
+} from '@hcworkspace/shared/estimating/grid-views/data-access';
+import {
+  SharedEstimatingGridViewsFeatureModule,
+  
+} from '@hcworkspace/shared/estimating/grid-views/feature';
 import { LiveCountMessageDataAccessModule, LiveCountMessageFacade } from '@hcworkspace/livecount/message/data-access';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import {
   LivecountModelsFeatureModule,
-  StateService as ModelsFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
@@ -134,7 +136,6 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -146,8 +147,6 @@ import { ConnectViewerFeatureStateService } from './module-services/connect-view
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
-import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { QuantityTakeoffDataAccessStateService } from './module-services/quantity-takeoff-data-access-state.service';
 import { QuantityTakeoffFeatureStateService } from './module-services/quantity-takeoff-feature-state.service';
@@ -233,13 +232,13 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     LivecountModelsFeatureModule,
-    LivecountModelsDataAccessModule.forRoot(models3DConfig),
+    LivecountModelsDataAccessModule,
     SharedUserInterfaceMepSpinnerModule,
     QuantityTakeoffFeatureModule,
     ConnectViewerFeatureModule.forRoot(connectViewerConfig),
     SharedPlatformApplicationSettingsGroupDataAccessModule,
-    LivecountMepGridViewsDataAccessModule,
-    LivecountMepGridViewsFeatureModule,
+    SharedEstimatingGridViewsDataAccessModule,
+    SharedEstimatingGridViewsFeatureModule,
     ConnectionInterruptedComponent,
     SharedSchedulesDataAccessModule,
     SharedMepChatBotDataAccessModule.forRoot(mepChatBotDataAccessConfig),
@@ -420,15 +419,11 @@ import { TranslocoHttpLoader } from './transloco.loader';
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
     },
-    {
-      provide: ModelsFeatureStateServiceInterface,
-      useExisting: ModelsFeatureStateService,
-    },
     LivecountConnectLicenseService,
     { provide: QuantityTakeoffDataAccessStateServiceInterface, useExisting: QuantityTakeoffDataAccessStateService },
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
-    { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
+    { provide: GRID_VIEWS_CONFIG, useValue: { saveScope: 'estimate' } },
   ],
   bootstrap: [AppComponent],
 })

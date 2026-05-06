@@ -53,14 +53,14 @@ describe('EstimatesEffects', () => {
   });
 
   describe('loadEstimates$', () => {
-    it('should work', () => {
+    it('should return loaded estimates when the service succeeds', () => {
       const serviceStub = TestBed.inject(EstimateService);
       spyOn(serviceStub, 'get').and.returnValue(of([]) as any);
       actions = hot('-a-|', { a: new LoadEstimates() });
       expect(effects.loadEstimates$).toBeObservable(hot('-a-|', { a: new EstimatesLoaded([]) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should return an error action when the service fails', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'get').and.returnValue(response as any);
@@ -71,7 +71,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('selectEstimate$', () => {
-    it('should work', () => {
+    it('should return loaded estimates when the service succeeds', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const data = new MEPEstimateDto();
       spyOn(serviceStub, 'getById').and.callFake((id) => {
@@ -83,7 +83,7 @@ describe('EstimatesEffects', () => {
       expect(effects.selectEstimate$).toBeObservable(hot('-a-|', { a: new EstimateSelected(data) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should return an error action when the service fails', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'getById').and.returnValue(response as any);
@@ -94,7 +94,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('createEstimate$', () => {
-    it('should work', () => {
+    it('should return loaded estimates when the service succeeds', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const input = new CreateMEPEstimateDto('estimatorName', 'name');
       input.initPayload(1000, 'sqft');
@@ -108,7 +108,7 @@ describe('EstimatesEffects', () => {
       expect(effects.createEstimate$).toBeObservable(hot('-a-|', { a: new EstimateCreated(data) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should return an error action when the service fails', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'add').and.returnValue(response as any);
@@ -121,7 +121,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('updateEstimate$', () => {
-    it('should work', () => {
+    it('should return loaded estimates when the service succeeds', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const data = new MEPEstimateDto();
       data.id = '1';
@@ -134,7 +134,7 @@ describe('EstimatesEffects', () => {
       expect(effects.updateEstimate$).toBeObservable(hot('-a-|', { a: new EstimateUpdated(data) }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should return an error action when the service fails', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'update').and.returnValue(response as any);
@@ -145,14 +145,14 @@ describe('EstimatesEffects', () => {
   });
 
   describe('deleteEstimate$', () => {
-    it('should work', () => {
+    it('should return loaded estimates when the service succeeds', () => {
       const serviceStub = TestBed.inject(EstimateService);
       spyOn(serviceStub, 'delete').and.returnValue(of(true) as any);
       actions = hot('-a-|', { a: new DeleteEstimate('2') });
       expect(effects.deleteEstimate$).toBeObservable(hot('-a-|', { a: new EstimateDeleted('2') }));
     });
 
-    it('should emit an appropriate action error', () => {
+    it('should return an error action when the service fails', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const response = cold('#', null, { error: 'Error' });
       spyOn(serviceStub, 'delete').and.returnValue(response as any);
