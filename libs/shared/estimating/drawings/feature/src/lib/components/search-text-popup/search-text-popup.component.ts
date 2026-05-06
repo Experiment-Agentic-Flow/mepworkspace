@@ -10,13 +10,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { pairwise, filter } from 'rxjs';
 import { DrawingSearchResult } from '../../models/drawing-search-result';
 import { SearchResultMatch } from '../../models/drawing-ocr-result';
 import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
@@ -85,6 +86,16 @@ export class SearchTextPopupComponent {
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
     this.currentDrawingId = toSignal(sharedGraphicalTakeoffApi.loadedDrawingId$);
 
+    sharedGraphicalTakeoffApi.loadedDrawingId$.pipe(
+      takeUntilDestroyed(),
+      pairwise(),
+      filter(([prev, curr]) => prev !== curr),
+    ).subscribe(([, newDrawingId]) => {
+      if (this.hasSearchBeenPerformed()) {
+        this.switchToDrawing(newDrawingId);
+      }
+    });
+
     effect(() => {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
@@ -139,24 +150,16 @@ export class SearchTextPopupComponent {
     this.searchAborted = false;
     this.isSearching.set(true);
     this.resetAllDrawingsSearch();
-    const query = this.searchText().toLowerCase();
-    const matches: SearchResultMatch[] = [];
-    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real OCR API call.
-    // For now, attribute all mock results to the current loaded drawing so highlights are visible.
-    const activeDrawingId = this.currentDrawingId();
 
-    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
-      for (const element of drawing.ocrElements ?? []) {
-        if (element.text.toLowerCase().includes(query)) {
-          matches.push({ drawingId: activeDrawingId ?? drawing.drawingId, element });
-        }
-      }
-    }
-
+    const matches = this.computeMatchesForDrawing(this.currentDrawingId());
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
     this.isSearching.set(false);
+  }
+
+  selectDrawingFromResults(result: DrawingSearchResult): void {
+    this.drawingsFacade.selectDrawing(result.drawing.id);
   }
 
   handleSearchAllDrawingsClick(): void {
@@ -252,6 +255,29 @@ export class SearchTextPopupComponent {
       this.isSearchingAllDrawings.set(false);
       this.isAllDrawingsDropdownOpen.set(true);
     }, 500);
+  }
+
+  private computeMatchesForDrawing(drawingId: string | undefined): SearchResultMatch[] {
+    if (!drawingId) return [];
+    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real per-drawing OCR API call.
+    // For now, attribute all mock results to the given drawing so highlights are visible.
+    const query = this.searchText().toLowerCase();
+    const matches: SearchResultMatch[] = [];
+    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
+      for (const element of drawing.ocrElements ?? []) {
+        if (element.text.toLowerCase().includes(query)) {
+          matches.push({ drawingId, element });
+        }
+      }
+    }
+    return matches;
+  }
+
+  private switchToDrawing(drawingId: string): void {
+    const matches = this.computeMatchesForDrawing(drawingId);
+    this.searchResultMatches.set(matches);
+    this.searchResultsTotal.set(matches.length);
+    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
   }
 
   private resetAllDrawingsSearch(): void {
