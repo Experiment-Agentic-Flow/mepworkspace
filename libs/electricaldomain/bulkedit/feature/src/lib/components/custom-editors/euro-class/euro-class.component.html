@@ -26,8 +26,8 @@
 
     @if(ec == undefined || opts == undefined){
 
-      <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-        <p>Waiting for data...</p>
+      <div style="display: flex; justify-content: center; align-items: center; height: 150px;">
+        <dx-load-indicator id="large-indicator" height="60" width="60"></dx-load-indicator>
       </div>
 
     } @else {
