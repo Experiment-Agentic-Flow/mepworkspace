@@ -163,17 +163,17 @@ export class AddDrawingsComponent implements OnDestroy {
         Promise.all(downloadAllFilesPromises)
           .then((files) => {
             if (files.length > 0) {
-              const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
-              const values = autoRename && this.autoRenameCheckbox
+              const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+              const autoRenameValues = isAutoRenameEnabled && this.autoRenameCheckbox
                 ? this.autoRenameCheckbox.getAutoRenameValues()
                 : { prefix: '', suffix: '' };
 
               this.drawingsFacade.uploadDrawings(
                 files,
                 this.selectedEstimateId,
-                autoRename,
-                values.prefix,
-                values.suffix
+                isAutoRenameEnabled,
+                autoRenameValues.prefix,
+                autoRenameValues.suffix
               );
 
               if (this.autoRenameCheckbox) {
@@ -196,8 +196,8 @@ export class AddDrawingsComponent implements OnDestroy {
 
     try {
       const connectFileIdPromise = this.uploadFileToSelectedProject(file);
-      const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
-      const values = autoRename && this.autoRenameCheckbox
+      const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+      const autoRenameValues = isAutoRenameEnabled && this.autoRenameCheckbox
         ? this.autoRenameCheckbox.getAutoRenameValues()
         : { prefix: '', suffix: '' };
 
@@ -210,9 +210,9 @@ export class AddDrawingsComponent implements OnDestroy {
           },
         ],
         this.selectedEstimateId,
-        autoRename,
-        values.prefix,
-        values.suffix
+        isAutoRenameEnabled,
+        autoRenameValues.prefix,
+        autoRenameValues.suffix
       );
 
       if (this.autoRenameCheckbox) {
