@@ -542,18 +542,18 @@ describe('MatchingComparisonStepComponent', () => {
     });
 
     describe('onPanelNavigate()', () => {
-      beforeEach(() => {
+      it('should navigate to the previous Changed row when isNext is false', () => {
         component.selectedRowIndex.set(1);
-      });
 
-      it('should navigate to the previous Changed row', () => {
-        component.onPanelNavigate('prev');
+        component.onPanelNavigate(false);
 
         expect(component.selectedRowIndex()).toBe(0);
       });
 
-      it('should navigate to the next Changed row', () => {
-        component.onPanelNavigate('next');
+      it('should navigate to the next Changed row when isNext is true', () => {
+        component.selectedRowIndex.set(1);
+
+        component.onPanelNavigate(true);
 
         expect(component.selectedRowIndex()).toBe(2);
       });
@@ -561,7 +561,7 @@ describe('MatchingComparisonStepComponent', () => {
       it('should not change selectedRowIndex when navigating prev from the first Changed row', () => {
         component.selectedRowIndex.set(0);
 
-        component.onPanelNavigate('prev');
+        component.onPanelNavigate(false);
 
         expect(component.selectedRowIndex()).toBe(0);
       });
@@ -569,7 +569,7 @@ describe('MatchingComparisonStepComponent', () => {
       it('should not change selectedRowIndex when navigating next from the last Changed row', () => {
         component.selectedRowIndex.set(2);
 
-        component.onPanelNavigate('next');
+        component.onPanelNavigate(true);
 
         expect(component.selectedRowIndex()).toBe(2);
       });

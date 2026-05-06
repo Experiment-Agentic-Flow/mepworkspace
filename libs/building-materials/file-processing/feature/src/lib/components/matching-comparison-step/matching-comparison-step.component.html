@@ -23,12 +23,11 @@
         caption="Status"
         dataField="status"
         [width]="160"
-        [allowSorting]="false"
         cellTemplate="statusCellTemplate"
       ></dxi-column>
 
       @for (col of dynamicColumns(); track col.dataField) {
-        <dxi-column [caption]="col.caption" [dataField]="col.dataField" [allowSorting]="false"></dxi-column>
+        <dxi-column [caption]="col.caption" [dataField]="col.dataField"></dxi-column>
       }
 
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
@@ -45,10 +44,11 @@
 
   <modus-wc-utility-panel [expanded]="panelOpen()" push-content="false">
     <div slot="header" class="panel-header">
-      <span [class]="'panel-status ' + (selectedRow()?.status ?? '' | lowercase)">
-        {{ statusLabels[selectedRow()?.status ?? ''] ?? selectedRow()?.status }}
-        @if (selectedRow()?.status === ComparisonProductStatus.Updated) {
-          <span class="panel-changes-count">({{ selectedRow()?.changesCount }})</span>
+      @let row = selectedRow();
+      <span [class]="'panel-status ' + (row?.status ?? '' | lowercase)">
+        {{ statusLabels[row?.status ?? ''] ?? row?.status }}
+        @if (row?.status === ComparisonProductStatus.Updated) {
+          <span class="panel-changes-count">({{ row?.changesCount }})</span>
         }
       </span>
       <button class="panel-close-btn" (click)="onPanelClose()">
@@ -65,7 +65,7 @@
           type="button"
           variant="outlined"
           [disabled]="isPrevDisabled()"
-          (buttonClick)="onPanelNavigate('prev')"
+          (buttonClick)="onPanelNavigate(false)"
           ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
         >
         <modus-wc-button
@@ -75,7 +75,7 @@
           type="button"
           variant="outlined"
           [disabled]="isNextDisabled()"
-          (buttonClick)="onPanelNavigate('next')"
+          (buttonClick)="onPanelNavigate(true)"
           >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
         ></modus-wc-button>
       </div>
@@ -88,27 +88,27 @@
         [showRowLines]="true"
       >
         <dxo-sorting mode="none" />
-        <dxi-column caption="Column" dataField="column" [allowSorting]="false" [width]="130"></dxi-column>
+        <dxi-column caption="Column" dataField="column" [width]="130"></dxi-column>
         <dxi-column
           caption="Before"
           dataField="before"
-          [allowSorting]="false"
           [width]="200"
           cellTemplate="beforeCellTemplate"
         ></dxi-column>
         <dxi-column
           caption="After"
           dataField="after"
-          [allowSorting]="false"
           [width]="200"
           cellTemplate="afterCellTemplate"
         ></dxi-column>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
           @if (cell.value) {
-            <modus-wc-tooltip [content]="cell.value" position="bottom">
+            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
               <span class="value-tag before-tag"
-                ><span class="value-tag-text">{{ cell.value }}</span></span
+                ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
+                  cell.value
+                }}</span></span
               >
             </modus-wc-tooltip>
           }
@@ -117,9 +117,11 @@
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">
           @if (cell.value) {
-            <modus-wc-tooltip [content]="cell.value" position="bottom">
+            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
               <span class="value-tag after-tag"
-                ><span class="value-tag-text">{{ cell.value }}</span></span
+                ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
+                  cell.value
+                }}</span></span
               >
             </modus-wc-tooltip>
           }
