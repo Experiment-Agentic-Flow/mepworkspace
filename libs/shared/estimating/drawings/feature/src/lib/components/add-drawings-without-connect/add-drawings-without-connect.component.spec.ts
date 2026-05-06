@@ -52,9 +52,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
-
-    fixture = undefined;
-    component = undefined;
   });
 
   function createComponent() {
@@ -92,7 +89,9 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: 'filename', connectFileId: null }],
         'selected_estimate_Id',
-        true
+        true,
+        '',
+        ''
       );
     });
 
@@ -113,7 +112,9 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
           [{ blob: file, fileName: 'filename', connectFileId: null }],
           'selected_estimate_Id',
-          expected
+          expected,
+          '',
+          ''
         );
       });
     }
@@ -130,7 +131,9 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: 'filename', connectFileId: null }],
         'selected_estimate_Id',
-        false
+        false,
+        '',
+        ''
       );
     });
 
@@ -146,6 +149,48 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalled();
       expect(component.filesToUpload[0].uploadInProgress).toBe(false);
       expect(component.filesToUpload[0].uploadSuccessIcon).toBe(false);
+    });
+
+    it('should pass prefix and suffix values from autoRenameCheckbox when enabled', async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(true);
+      (drawingsFacade.isAutoRenameEnabled as any).set(true);
+
+      createComponent();
+
+      // Mock the autoRenameCheckbox to return specific prefix/suffix
+      component.autoRenameCheckbox = {
+        getAutoRenameValues: jest.fn().mockReturnValue({ prefix: 'PREFIX_', suffix: '_SUFFIX' }),
+        clear: jest.fn(),
+      } as any;
+
+      const file = new File([''], 'filename');
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        'selected_estimate_Id',
+        true,
+        'PREFIX_',
+        '_SUFFIX'
+      );
+      expect(component.autoRenameCheckbox!.clear).toHaveBeenCalled();
+    });
+
+    it('should pass empty prefix and suffix when extraction is disabled', async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(false);
+
+      createComponent();
+
+      const file = new File([''], 'filename');
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        'selected_estimate_Id',
+        false,
+        '',
+        ''
+      );
     });
   });
 

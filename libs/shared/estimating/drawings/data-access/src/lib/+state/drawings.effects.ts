@@ -11,7 +11,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { EMPTY, NEVER, of } from 'rxjs';
-import { catchError, concatMap, delay, filter, map, mergeMap, sampleTime, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, sampleTime, switchMap, withLatestFrom } from 'rxjs/operators';
 import { DrawingsService } from '../services/drawings.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';

@@ -42,17 +42,17 @@ export class AddDrawingsWithoutConnectComponent {
     this.filesToUpload.push(fileToUpload);
 
     try {
-      const autoRename = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
-      const values = autoRename && this.autoRenameCheckbox
+      const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+      const autoRenameValues = isAutoRenameEnabled && this.autoRenameCheckbox
         ? this.autoRenameCheckbox.getAutoRenameValues()
         : { prefix: '', suffix: '' };
 
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
         this.selectedEstimateId,
-        autoRename,
-        values.prefix,
-        values.suffix
+        isAutoRenameEnabled,
+        autoRenameValues.prefix,
+        autoRenameValues.suffix
       );
 
       if (this.autoRenameCheckbox) {
