@@ -17,12 +17,14 @@ validateDevExtremeLicense();
 describe('StageItemsComponent', () => {
   let fixture: ComponentFixture<StageItemsComponent>;
   let component: StageItemsComponent;
-  const assemblyFacadeMock = MockService(AssemblyFacade);
+  let assemblyFacadeMock : AssemblyFacade;
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    assemblyFacadeMock.specializedAccessoriesItems = signal([]);
-    assemblyFacadeMock.specializedWiringItems = signal([]);
+    assemblyFacadeMock = MockService(AssemblyFacade, {
+      specializedAccessoriesItems: signal([]),
+      specializedWiringItems: signal([]),
+    });
 
     await TestBed.configureTestingModule({
       imports: [StageItemsComponent],
