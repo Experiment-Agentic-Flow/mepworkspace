@@ -17,6 +17,7 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import {
   SpecializedCategory,
+  SpecializedItemContentType,
   UpdateAssemblyLineItemRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -92,16 +93,16 @@ export class AssemblyTakeoffEffects {
           map(({ listItems, assemblies }) => {
             const contentListItems = listItems.map((item) => ({
               id: item.id,
-              contentType: 'item' as const,
+              contentType: SpecializedItemContentType.Item,
               description: item.description,
-              category:item.itemProps.specializedType as SpecializedCategory
+              category:item.itemProps.itemCategory as SpecializedCategory
             }));
 
             const itemsFromAssemblies = (assemblies.items)
               .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.SpecializedBase)
               .map((assembly) => ({
                 id: assembly.assemblyId,
-                contentType: 'assembly' as const,
+                contentType: SpecializedItemContentType.Assembly,
                 description: assembly.name,
                 category: assembly.assemblyCategory as SpecializedCategory,
               }));
