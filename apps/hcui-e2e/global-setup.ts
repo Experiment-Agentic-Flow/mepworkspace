@@ -71,10 +71,12 @@ export default async function globalSetup(): Promise<void> {
 
   const dir = path.dirname(RESOLVED_CONFIG_PATH);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(
-    RESOLVED_CONFIG_PATH,
-    JSON.stringify(config, null, 2),
-    "utf-8"
-  );
+  // mode 0o600 = owner read/write only. Prevents group/world reads on Linux CI
+  // agents where the default umask (0o644) would expose plaintext credentials
+  // to any process sharing the same filesystem.
+  fs.writeFileSync(RESOLVED_CONFIG_PATH, JSON.stringify(config, null, 2), {
+    encoding: "utf-8",
+    mode: 0o600,
+  });
   console.log(`[global-setup] Wrote resolved config to "${RESOLVED_CONFIG_PATH}".`);
 }

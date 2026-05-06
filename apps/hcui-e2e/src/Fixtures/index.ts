@@ -2,9 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { test as base } from '@playwright/test';
+// Extend the Core credential fixtures so homePage can depend on envConfig,
+// making the fixture dependency graph explicit and removing the direct coupling
+// to ConfigurationHelper at the Fixtures layer.
+import { test as base, expect } from '../Core/Configuration/fixtures';
 import { HomePage } from '../Pages/home.page';
-import { ConfigurationHelper } from '../Core/Configuration/configuration-helper';
 
 /**
  * Type declaration for all custom page-object fixtures available in tests.
@@ -20,14 +22,15 @@ export type AppFixtures = {
  * instead of from `@playwright/test` directly.
  */
 export const test = base.extend<AppFixtures>({
-  homePage: async ({ page }, use) => {
-    // automationLogin is read from the active env JSON (DevEnv.json, StgEnv.json, etc.)
-    // so it automatically reflects the correct value for the target environment.
-    const automationLogin = ConfigurationHelper.environmentConfiguration.automationLogin ?? false;
+  // envConfig (worker-scoped) is inherited from the Core fixtures base and
+  // injected here so automationLogin flows through the resolved config rather
+  // than being read directly from ConfigurationHelper at module scope.
+  homePage: async ({ page, envConfig }, use) => {
+    const automationLogin = envConfig.automationLogin ?? false;
     const homePage = new HomePage(page, automationLogin);
     await homePage.goto();
     await use(homePage);
   },
 });
 
-export { expect } from '@playwright/test';
+export { expect };
