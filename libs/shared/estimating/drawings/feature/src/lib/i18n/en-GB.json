@@ -61,7 +61,7 @@
       "prefix": "Prefix",
       "suffix": "Suffix",
       "drawingNamePreview": "drawing name",
-      "previewLabel": "Preview:"
+      "previewLabel": "Preview"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",

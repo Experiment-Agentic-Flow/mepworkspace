@@ -61,7 +61,7 @@
       "prefix": "Voorvoegsel",
       "suffix": "Achtervoegsel",
       "drawingNamePreview": "tekeningnaam",
-      "previewLabel": "Voorbeeld:"
+      "previewLabel": "Voorbeeld"
     },
     "drawingScale": {
       "chooseAScale": "Kies een schaal",
