@@ -4,7 +4,7 @@ export const environment: IEnvironment = {
   supplyLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-supplylogic/1.0',
   viewProject_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-coreservice/1.0/Views',
   createEvent_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-coreservice/1.0/ElectricalCalculations',
-  cableLogic_URI: 'https://localhost:38424',
+  cableLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-conductorlogic/1.0',
   loadLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-loadlogic/1.0',
   distributionboardLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-boardlogic/1.0',
   protectivedeviceLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-protectivedevicelogic/1.0',
