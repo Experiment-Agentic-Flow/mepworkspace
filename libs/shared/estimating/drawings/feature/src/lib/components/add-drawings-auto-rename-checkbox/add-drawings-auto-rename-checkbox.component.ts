@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 
 import { TranslocoModule, TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -14,8 +14,9 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 })
 export class AddDrawingsAutoRenameCheckboxComponent {
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
-  readonly prefix = this.drawingsFacade.autoRenamePrefix;
-  readonly suffix = this.drawingsFacade.autoRenameSuffix;
+
+  readonly prefix = signal('');
+  readonly suffix = signal('');
 
   readonly showPreview = computed(() => {
     return this.isAutoRenameEnabled() && (this.prefix().length > 0 || this.suffix().length > 0);
@@ -26,13 +27,30 @@ export class AddDrawingsAutoRenameCheckboxComponent {
   onAutoRenameDrawingsChange(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
     this.drawingsFacade.setDrawingsAutoRenameCheckbox(checked);
+
+    if (!checked) {
+      this.prefix.set('');
+      this.suffix.set('');
+    }
   }
 
   onPrefixChange(value: string): void {
-    this.drawingsFacade.setAutoRenamePrefix(value);
+    this.prefix.set(value);
   }
 
   onSuffixChange(value: string): void {
-    this.drawingsFacade.setAutoRenameSuffix(value);
+    this.suffix.set(value);
+  }
+
+  getAutoRenameValues() {
+    return {
+      prefix: this.prefix(),
+      suffix: this.suffix()
+    };
+  }
+
+  clear() {
+    this.prefix.set('');
+    this.suffix.set('');
   }
 }

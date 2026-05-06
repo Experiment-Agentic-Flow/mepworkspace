@@ -84,8 +84,6 @@ export class DrawingsFacade {
   private readonly sharedGraphicalTakeoffFeatures = inject(SharedGraphicalTakeoffFeatures);
   private readonly actions$ = inject(Actions);
   private readonly drawingsConfigService = inject(DrawingsConfigService);
-  readonly autoRenamePrefix = signal('');
-  readonly autoRenameSuffix = signal('');
 
   private readonly _init = (() => {
     this.actions$
@@ -194,7 +192,9 @@ export class DrawingsFacade {
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string,
-    autoRenameDrawings: boolean
+    autoRenameDrawings: boolean,
+    autoRenamePrefix?: string,
+    autoRenameSuffix?: string
   ) {
     this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(
@@ -227,6 +227,8 @@ export class DrawingsFacade {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
         runTitleBlockExtraction: autoRenameDrawings,
+        autoRenamePrefix: autoRenameDrawings ? autoRenamePrefix : undefined,
+        autoRenameSuffix: autoRenameDrawings ? autoRenameSuffix : undefined,
       });
     });
   }
@@ -430,13 +432,5 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
-  }
-
-  setAutoRenamePrefix(prefix: string) {
-    this.autoRenamePrefix.set(prefix);
-  }
-
-  setAutoRenameSuffix(suffix: string) {
-    this.autoRenameSuffix.set(suffix);
   }
 }

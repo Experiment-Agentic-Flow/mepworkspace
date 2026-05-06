@@ -255,38 +255,6 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  applyAutoRenamePrefixSuffix$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(drawingCreated),
-      filter((action) => action.isFileConverted),
-      switchMap((action) => {
-        const prefix = this.drawingsFacade.autoRenamePrefix();
-        const suffix = this.drawingsFacade.autoRenameSuffix();
-        const isAutoRename = this.drawingsFacade.isAutoRenameEnabled();
-
-        if (!isAutoRename || (prefix.length === 0 && suffix.length === 0)) {
-          return EMPTY;
-        }
-
-        return this.drawingsService.getDrawingsForEstimate(action.estimateId).pipe(
-          switchMap((drawings) => {
-            const drawing = drawings.find((d) => d.id === action.drawingId);
-
-            if (!drawing?.name) {
-              return EMPTY;
-            }
-
-            const newName = prefix + drawing.name + suffix;
-
-            return this.drawingsService.patchDrawing(action.drawingId, { name: newName }).pipe(
-              map(() => lowPriorityRefreshDrawings({ estimateId: action.estimateId }))
-            );
-          })
-        );
-      })
-    )
-  );
-
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(deleteDrawing),
