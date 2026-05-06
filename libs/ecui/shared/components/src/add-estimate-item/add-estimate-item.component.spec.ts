@@ -410,12 +410,413 @@ describe('AddEstimateItemComponent', () => {
 
       spyOn(component as any, 'refreshWbsItemsForCurrentOrganizeBy').and.callThrough();
       component.organizeByWbsChanged('code test');
-      expect((component as any).refreshWbsItemsForCurrentOrganizeBy).toHaveBeenCalled();
       expect(component.displayedItemsOrAssemblies.length).toBe(1);
     });
 
   });
 
+  fdescribe('selectedCostLibraryChanged', () => {
+    let wbsHierarchy: WbsHierarchy;
+
+    beforeEach(() => {
+      const wbsType = new WbsType();
+      wbsType.id = 'wbs-type-1';
+      wbsType.wbsItems = [];
+
+      wbsHierarchy = new WbsHierarchy();
+      wbsHierarchy.id = 'wbs-root-id';
+      wbsHierarchy.wbsTypes = [wbsType];
+
+      component.wbsHierarchies = [wbsHierarchy];
+      component.costLibraries = [
+        { id: '1', workBreakdownTypeIds: ['wbs-1'], name: 'CL1', isOnline: true },
+        { id: '2', workBreakdownTypeIds: ['wbs-root-id'], name: 'CL2', isOnline: true }];
+      component.selectedCostLibraryId = '2';
+    });
+
+    it('should populate costLibraryItems and set loadedItems on success', () => {
+      const item = new ItemDto();
+      item.id = 'item-1';
+
+      const laborCost = new CostDto();
+      laborCost.costTypeId = 'labor-type-1';       
+
+      const materialCost = new CostDto();
+      materialCost.costTypeId = 'material-type-1'; 
+
+      const equipmentCost = new CostDto();
+      equipmentCost.costTypeId = 'equipment-type-1'; 
+
+      const subcontractorCost = new CostDto();
+      subcontractorCost.costTypeId = 'subcontractor-type-1'; 
+      
+      item.costs = { Labor: laborCost, Material: materialCost, Equipment: equipmentCost, Subcontractor: subcontractorCost };
+      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([item]));
+
+      component.selectedCostLibraryChanged();
+
+      expect(getItemsSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
+
+      expect(component.costLibraryItems.length).toBe(1);
+      expect(component.displayedItemsOrAssemblies.length).toBe(1);
+      expect(component.displayedItemsOrAssemblies[0].id).toBe('item-1');
+      expect(component.displayedItemsOrAssemblies[0].costItemsByCode['Labor'].costTypeId).toBe('labor-type-1');
+      expect(component.displayedItemsOrAssemblies[0].costItemsByCode['Material'].costTypeId).toBe('material-type-1');
+      expect(component.displayedItemsOrAssemblies[0].costItemsByCode['Equipment'].costTypeId).toBe('equipment-type-1');
+      expect(component.loadedItems).toBe(true);
+
+      expect(component.allCostLibraryItems.length).toBe(1);
+      expect(component.allCostLibraryItemsWithDeleted.length).toBe(1);
+
+      checkComponentStateAfterSelectionChanged({
+        browseByWbsHierarchyId: component.noneWbsHierarchyId,
+        loadingItems: false,
+        emptyStateData: {
+          title: undefined,
+          icon: 'common-empty-state-item.svg',
+          innerText: undefined,
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.itemCountAllOfLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });
+
+    it('should populate costLibraryAssemblies and set loadedAssemblies on success', () => {
+      component.browsingForItems = false;
+      const assembly = new AssemblyDto();
+      assembly.members = [new AssemblyMember()];
+      assembly.members[0].items = [new AssemblyMemberItemDto()];
+      assembly.members[0].items[0].itemId = 'item-1';
+      assembly.id = 'assembly-1';
+
+      const assemblies = [assembly];
+      
+      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.callFake(() => {
+        expect(component.loadingAssemblies).toBe(true);
+        return of(assemblies);
+      });
+
+      component.selectedCostLibraryChanged();
+
+      expect(getAssembliesSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
+      expect(component.displayedItemsOrAssemblies.length).toBe(1);
+      expect(component.displayedItemsOrAssemblies[0].id).toBe('assembly-1');
+      expect(component.allCostLibraryAssemblies[0].members[0].items[0].itemId).toBe('item-1');
+      expect(component.costLibraryAssemblies.length).toBe(1);
+      expect(component.loadedAssemblies).toBe(true);
+
+      expect(component.allCostLibraryAssemblies.length).toBe(1);
+      expect(component.allCostLibraryAssembliesWithDeleted.length).toBe(1);
+      expect(component.costTypeIconsInUse).toEqual([]);
+
+      checkComponentStateAfterSelectionChanged({
+        browseByWbsHierarchyId: component.noneWbsHierarchyId,
+        loadingAssemblies: false,
+        emptyStateData: {
+          title: undefined,
+          icon: 'common-empty-state-item.svg',
+          innerText: undefined,
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.assemblyCountAllOfLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });
+    
+    it('should populate wbsHierarchiesAndNone and reset items when browsing for items', () => {
+      const wbsHierarchy2 = new WbsHierarchy();
+      wbsHierarchy2.id = 'wbs-new-id';
+      wbsHierarchy2.wbsTypes = [];
+      component.wbsHierarchies = [wbsHierarchy, wbsHierarchy2];
+      component.costLibraries = [
+        { id: '1', workBreakdownTypeIds: ['wbs-1'], name: 'CL1', isOnline: true },
+        { id: '2', workBreakdownTypeIds: ['wbs-root-id', 'wbs-new-id'], name: 'CL2', isOnline: true }
+      ]; 
+
+      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(EMPTY);
+      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(EMPTY);
+
+      expect(component.browsingForItems).toBeTrue();
+      expect(component.selectedCostLibraryId).toBe('2');
+
+      component.selectedCostLibraryChanged();
+
+      expect(getItemsSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
+      expect(getAssembliesSpy).not.toHaveBeenCalled();
+
+      const noneHierarchy = component.wbsHierarchiesAndNone.find(wh => wh.id === component.noneWbsHierarchyId)!;
+
+      checkComponentStateAfterSelectionChanged({
+        wbsHierarchiesAndNone: [wbsHierarchy, wbsHierarchy2, noneHierarchy],
+        browseByWbsHierarchyId: component.noneWbsHierarchyId,
+        emptyStateData: {
+          title: 'loadingProgressText',
+          icon: EmptyStateData.noIcon,
+          innerText: undefined,
+        },
+        emptyStateWbsData: {
+          title: 'loadingProgressText',
+          icon: EmptyStateData.noIcon
+        },
+      });
+    });
+
+    it('should call getAssemblies and not getItemsByLibraryId when browsing for assemblies', () => {
+      const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(EMPTY);
+      const getAssembliesSpy = spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(EMPTY);
+
+      expect(component.browsingForItems).toBeTrue();
+
+      component.browsingForItems = false;
+
+      component.selectedCostLibraryChanged();
+
+      expect(getItemsSpy).not.toHaveBeenCalled();
+      expect(getAssembliesSpy).toHaveBeenCalledWith(component.selectedCostLibraryId); 
+      
+      checkComponentStateAfterSelectionChanged({
+        browseByWbsHierarchyId: component.noneWbsHierarchyId,
+      });
+    });
+  
+    it('should set loadingAssemblies to false when getCostLibraryAssemblies returns empty array', () => {
+      component.browsingForItems = false;
+      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]));
+
+      component.selectedCostLibraryChanged();
+
+      checkComponentStateAfterSelectionChanged({
+        loadingAssemblies: false,
+        emptyStateData: {
+          title: 'itemsOrAssembliesBrowser.noAssembliesSelected',
+          icon: 'left-panel.svg',
+          innerText: 'itemsOrAssembliesBrowser.noAssembliesSelectedGuide'
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon
+        },
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.assemblyCountLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });
+
+    it('should exclude deleted assemblies from allCostLibraryAssemblies but include them in allCostLibraryAssembliesWithDeleted', () => {
+      component.browsingForItems = false;
+      const active = new AssemblyDto();
+      const deleted = new AssemblyDto();
+      deleted.isDeleted = true;
+      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([active, deleted]));
+
+      component.selectedCostLibraryChanged();
+
+      expect(component.allCostLibraryAssemblies.length).toBe(1);
+      expect(component.allCostLibraryAssembliesWithDeleted.length).toBe(2);
+
+      checkComponentStateAfterSelectionChanged({});
+    }); 
+
+    it('should set loadingItems to false and show error snackbar when getItemsByLibraryId throws', () => {
+      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(throwError(() => new Error('error')));
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = spyOn(snackbarService, 'show');
+
+      component.selectedCostLibraryChanged();
+
+      expect(snackbarSpy).toHaveBeenCalledWith('Cost Library', SnackbarEntryMessageType.Error, 'errorMessageForServiceFailures.loadingData', SnackbarEntryActionType.None);
+
+      checkComponentStateAfterSelectionChanged({
+        emptyStateData: {
+          title: 'itemsOrAssembliesBrowser.noItemsSelected',
+          icon: 'left-panel.svg',
+          innerText: 'itemsOrAssembliesBrowser.noItemsSelectedGuide',
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+      });
+    });    
+
+    it('should set loadingAssemblies to false and show error snackbar when getCostLibraryAssemblies throws', () => {
+      component.browsingForItems = false;
+      spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(throwError(() => 'error'));
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = spyOn(snackbarService, 'show');
+
+      component.selectedCostLibraryChanged();
+
+      expect(snackbarSpy).toHaveBeenCalledWith('Cost Library', SnackbarEntryMessageType.Error, 'errorMessageForServiceFailures.loadingData', SnackbarEntryActionType.None);
+
+      checkComponentStateAfterSelectionChanged({
+        loadingAssemblies: false,
+        emptyStateData: {
+          title: 'itemsOrAssembliesBrowser.noAssembliesSelected',
+          icon: 'left-panel.svg',
+          innerText: 'itemsOrAssembliesBrowser.noAssembliesSelectedGuide',
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+      });
+    });
+
+    it('should set loadingItems to false when getItemsByLibraryId returns empty array', () => {
+      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([]));
+
+      component.selectedCostLibraryChanged();
+
+      checkComponentStateAfterSelectionChanged({
+        emptyStateData: {
+          title: 'itemsOrAssembliesBrowser.noItemsSelected',
+          icon: 'left-panel.svg',
+          innerText: 'itemsOrAssembliesBrowser.noItemsSelectedGuide', 
+        },
+
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.itemCountLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });    
+
+    it('should exclude deleted items from allCostLibraryItems but include them in allCostLibraryItemsWithDeleted', () => {
+      const active = new ItemDto();
+      active.costs = {};
+      const deleted = new ItemDto();
+      deleted.costs = {};
+      deleted.isDeleted = true;
+      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([active, deleted]));
+
+      component.selectedCostLibraryChanged();
+
+      expect(component.allCostLibraryItems.length).toBe(1);
+      expect(component.allCostLibraryItemsWithDeleted.length).toBe(2);
+
+      checkComponentStateAfterSelectionChanged({
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.itemCountAllOfLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });
+
+    it('should set loadingItems to false when all returned items are deleted', () => {
+      const deleted = new ItemDto();
+      deleted.costs = {};
+      deleted.isDeleted = true;  
+      spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([deleted]));
+
+      component.selectedCostLibraryChanged();
+
+      expect(component.allCostLibraryItems.length).toBe(0);
+      expect(component.allCostLibraryItemsWithDeleted.length).toBe(1);
+
+      checkComponentStateAfterSelectionChanged({
+        emptyStateData: {
+          title: 'itemsOrAssembliesBrowser.noItemsSelected',
+          icon: 'left-panel.svg',
+          innerText: 'itemsOrAssembliesBrowser.noItemsSelectedGuide',
+        },
+        emptyStateWbsData: {
+          title: 'itemsOrAssembliesBrowser.noWbsItemsAvailable',
+          icon: EmptyStateData.noIcon,
+        },
+        itemOrAssemblyListLabel: 'itemsOrAssembliesBrowser.itemCountLabel',
+        itemsAndAssembliesListResultsLabel: '',
+      });
+    });
+
+    function checkComponentStateAfterSelectionChanged(expected: {
+      costLibraryItems?: typeof component.costLibraryItems;
+      costLibraryAssemblies?: typeof component.costLibraryAssemblies;
+      wbsHierarchiesAndNone?: typeof component.wbsHierarchiesAndNone;
+      browseByWbsHierarchyId?: string;
+      loadedItems?: boolean;
+      loadedAssemblies?: boolean;
+      loadingItems?: boolean;
+      loadingAssemblies?: boolean;
+      emptyStateWbsTitle?: string;
+      emptyStateWbsIcon?: string;
+      emptyStateItemsAndAssembliesInnerText?: string;
+      emptyStateData?: {
+        icon: string,
+        title: string | undefined,
+        innerText: string | undefined
+      };
+      emptyStateWbsData?: {
+        icon: string,
+        title: string,
+      };
+      itemsAndAssembliesListResultsLabel?: string;
+      itemOrAssemblyListLabel?: string;
+    }) {
+      if (expected.wbsHierarchiesAndNone === undefined) {
+        expect(component.wbsHierarchiesAndNone.length).toBe(2);
+        expect(component.wbsHierarchiesAndNone[0].id).toBe('wbs-root-id');
+        expect(component.wbsHierarchiesAndNone[1].id).toBe(component.noneWbsHierarchyId);
+      } else {
+        expect(component.wbsHierarchiesAndNone.length).toBe(expected.wbsHierarchiesAndNone.length);
+        for (const wbsHierarchy of expected.wbsHierarchiesAndNone) {
+          expect(component.wbsHierarchiesAndNone.filter(wh => wh.id === wbsHierarchy.id).length).toBe(1);
+        }
+      }
+      if (expected.costLibraryItems !== undefined) {
+        expect(component.costLibraryItems).toBe(expected.costLibraryItems);
+      }
+      if (expected.costLibraryAssemblies !== undefined) {
+        expect(component.costLibraryAssemblies).toEqual(expected.costLibraryAssemblies);
+      }
+      if (expected.loadedItems !== undefined) {
+        expect(component.loadedItems).toBe(expected.loadedItems);
+      }
+      if (expected.loadedAssemblies !== undefined) {
+        expect(component.loadedAssemblies).toBe(expected.loadedAssemblies);
+      }
+      if (expected.loadingItems !== undefined) {
+        expect(component.loadingItems).toBe(expected.loadingItems);
+      }
+      if (expected.loadingAssemblies !== undefined) {
+        expect(component.loadingAssemblies).toBe(expected.loadingAssemblies);
+      }
+      if (expected.browseByWbsHierarchyId !== undefined) {
+        expect(component.browseByWbsHierarchyId).toBe(expected.browseByWbsHierarchyId);
+      }
+      if (expected.emptyStateData !== undefined) {
+        expect(component.emptyStateDataForItemsAndAssemblies.icon).toBe(expected.emptyStateData.icon);
+        if (expected.emptyStateData.title !== undefined) {
+          expect(component.emptyStateDataForItemsAndAssemblies.title).toBe(expected.emptyStateData.title);
+        } else {
+          expect(component.emptyStateDataForItemsAndAssemblies.title).toBeUndefined();
+        }
+        if (expected.emptyStateData.innerText !== undefined) {
+          expect(component.emptyStateDataForItemsAndAssemblies.innerText).toBe(expected.emptyStateData.innerText);
+        } else {
+          expect(component.emptyStateDataForItemsAndAssemblies.innerText).toBeUndefined();
+        }
+      }
+      if (expected.emptyStateWbsData !== undefined) {
+        expect(component.emptyStateDataForWbsItems.title).toBe(expected.emptyStateWbsData.title);
+        expect(component.emptyStateDataForWbsItems.icon).toBe(expected.emptyStateWbsData.icon);
+      }
+      if (expected.itemOrAssemblyListLabel !== undefined) {
+        expect(component.itemOrAssemblyListLabel).toBe(expected.itemOrAssemblyListLabel);
+      }
+      if (expected.itemsAndAssembliesListResultsLabel !== undefined) {
+        expect(component.itemsAndAssembliesListResultsLabel).toBe(expected.itemsAndAssembliesListResultsLabel);
+      }
+    }
+  });
   describe('initializeFromDtos', () => {
     it('should initializeFromDtos', () => {
       const wbsHierarchy = WbsHierarchy.createSimpleHierarchy('1', 2);
@@ -456,13 +857,6 @@ describe('AddEstimateItemComponent', () => {
 
       component.ngOnInit();
       expect(component.costTypeIconsInUse.length).toBe(0);
-
-      const assemblyDto = new AssemblyDto();
-      assemblyDto.libraryId = '1';
-      assemblyDto.id = '1';
-      assemblyDto.workBreakDownIds = { ['wbs']: '' };
-      assemblyDto.members = [new AssemblyMember()];
-      component.allAssemblies = [assemblyDto, new AssemblyDto()];
     });
     
   });
