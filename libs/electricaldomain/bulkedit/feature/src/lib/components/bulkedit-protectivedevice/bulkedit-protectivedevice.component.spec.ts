@@ -294,7 +294,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.loadingState');
+      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.updatingState');
     });
 
     it('should return applying translation when protective-device batch apply is in progress', () => {

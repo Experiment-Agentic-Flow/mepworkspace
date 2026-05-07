@@ -251,6 +251,27 @@ describe('BulkEdit Reducer', () => {
       expect((result.bulkProtectiveDevices[0] as DisplayableDeviceCombination & { error?: string | null }).error).toBeNull();
     });
 
+    it('should reset bulkChangingDevices on bulkChangeDeviceRowSuccess', () => {
+      const state: BulkEditState = {
+        ...initialBulkEditState,
+        bulkChangingDevices: true,
+        bulkProtectiveDevices: [
+          createProtectiveDeviceCombination('owner-1', 'loc-1'),
+        ],
+      };
+
+      const result = bulkEditReducer(
+        state,
+        BulkEditActions.bulkChangeDeviceRowSuccess({
+          ownerId: 'owner-1',
+          locationId: 'loc-1',
+          deviceCombinationEntity: createDeviceCombinationEntity(createProtectiveDeviceCombination('owner-1', 'loc-1')),
+        })
+      );
+
+      expect(result.bulkChangingDevices).toBe(false);
+    });
+
     it('should set bulkChangingDevices to false on bulkChangeDeviceRowFailure', () => {
       const state: BulkEditState = {
         ...initialBulkEditState,
