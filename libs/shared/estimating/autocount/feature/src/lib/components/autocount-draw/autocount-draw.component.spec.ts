@@ -9,18 +9,17 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Match,
   MatchExtended,
   MatchSelection,
+  PatternSymbolCategory,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import {
   DxSliderTestDoubleComponent,
   DxTooltipTestDoubleComponent,
@@ -702,7 +701,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ] as SearchResult[])
       );
@@ -739,7 +738,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -756,7 +755,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: undefined,
+            category: undefined,
           } as SearchResult,
         ] as SearchResult[])
       );
@@ -793,7 +792,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: ScheduleCategory.Uncategorized,
+        category: undefined,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -816,7 +815,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -826,7 +825,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Manual',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -840,7 +839,7 @@ describe('AutocountDrawComponent', () => {
             layerId: 'layer-id',
             name: 'Receptacle',
             isAutomated: true,
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -849,7 +848,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Generic symbol recognition (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -864,7 +863,7 @@ describe('AutocountDrawComponent', () => {
             name: 'Receptacle',
             isAutomated: true,
             isAutoScheduleDetection: true,
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -873,7 +872,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Schedule search (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -982,7 +981,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ] as SearchResult[])
       );
@@ -1019,7 +1018,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -1036,7 +1035,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: undefined,
+            category: undefined,
           } as SearchResult,
         ] as SearchResult[])
       );
@@ -1073,7 +1072,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: ScheduleCategory.Uncategorized,
+        category: undefined,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -1096,7 +1095,7 @@ describe('AutocountDrawComponent', () => {
             styleId: 'style-id',
             layerId: 'layer-id',
             name: 'Receptacle',
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -1106,7 +1105,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Manual',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -1120,7 +1119,7 @@ describe('AutocountDrawComponent', () => {
             layerId: 'layer-id',
             name: 'Receptacle',
             isAutomated: true,
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -1129,7 +1128,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Generic symbol recognition (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -1144,7 +1143,7 @@ describe('AutocountDrawComponent', () => {
             name: 'Receptacle',
             isAutomated: true,
             isAutoScheduleDetection: true,
-            autoDetectionCategory: AutocountAICategory.Communications,
+            category: PatternSymbolCategory.Communications,
           } as SearchResult,
         ])
       );
@@ -1153,7 +1152,7 @@ describe('AutocountDrawComponent', () => {
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Schedule search (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
