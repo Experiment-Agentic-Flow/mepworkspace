@@ -10,11 +10,11 @@ import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell
 validateDevExtremeLicense();
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="extractedDrawingName"
       caption="Name Based On Search"
       cellTemplate="autoRenameResultCellTemplateComponent"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-auto-rename-result-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

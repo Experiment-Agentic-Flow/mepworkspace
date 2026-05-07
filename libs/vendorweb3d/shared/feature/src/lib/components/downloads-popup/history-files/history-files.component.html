@@ -12,13 +12,13 @@
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
       @if (!(hasBasicAccess$ | async)) {
-        <dxo-selection 
+        <dxo-data-grid-selection 
           [selectAllMode]="'allPages'" 
           [showCheckBoxesMode]="'always'" 
           mode="multiple"
-        ></dxo-selection>
+        ></dxo-data-grid-selection>
       }
-      <dxi-column
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
@@ -52,8 +52,8 @@
             }
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileType"
@@ -70,8 +70,8 @@
             }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="reportFittingIssues"
@@ -104,8 +104,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="add"
@@ -138,8 +138,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
+      </dxi-data-grid-column>
+      <dxo-data-grid-pager [showNavigationButtons]="true"></dxo-data-grid-pager>
     </dx-data-grid>
   </div>
 </div>

@@ -21,8 +21,8 @@
       [scrolling]="{ useNative: false }"
     >
       >
-      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
-      <dxi-column
+      <dxo-data-grid-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-data-grid-pager>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
@@ -31,8 +31,8 @@
         [minWidth]="500"
         [maxWidth]="700"
       >
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="uploadedAt"
@@ -48,8 +48,8 @@
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="status"
@@ -80,8 +80,8 @@
             </div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="action"
@@ -195,7 +195,7 @@
             <div *dxTemplate="let data = data of 'content'">Cancel</div>
           </dx-tooltip>
         </ng-template>
-      </dxi-column>
+      </dxi-data-grid-column>
     </dx-data-grid>
   </div>
   <mep-confirmation-popup

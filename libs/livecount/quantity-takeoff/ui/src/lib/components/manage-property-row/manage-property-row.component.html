@@ -42,9 +42,9 @@
       [searchExpr]="['name', 'setName']"
       [noDataText]="!isActiveList ? t('noItemsToDisplay') : ''"
     >
-      <dxo-search-editor-options [placeholder]="t('searchPlaceholder')"></dxo-search-editor-options>
+      <dxo-list-search-editor-options [placeholder]="t('searchPlaceholder')"></dxo-list-search-editor-options>
       @if (allowItemReordering) {
-        <dxo-item-dragging
+        <dxo-list-item-dragging
           group="draggablePropertyColumns"
           [data]="dataSource"
           [allowReordering]="true"
@@ -52,7 +52,7 @@
           [onAdd]="insertItemAtPosition"
           [onRemove]="removeItemFromSource"
           [onReorder]="handleColumnReordering"
-        ></dxo-item-dragging>
+        ></dxo-list-item-dragging>
       }
       <div *dxTemplate="let item of 'item'" class="manage-property-template">
         @if (!isActiveList) {

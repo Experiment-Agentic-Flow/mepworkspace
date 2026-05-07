@@ -683,20 +683,48 @@ export class EstimateChangeHelper extends ChangeHelper {
   }
 
   public static beforeUpdateItem(tcu: TrackableChangeUpdate, estimateItem: EstimateItem) {
-    // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
+
+    // do not send these to service
+    if (tcu.fromValues[EstimateItem.nameof('grossTotal')] != undefined)
+      delete tcu.fromValues[EstimateItem.nameof('grossTotal')];
+
+    if (tcu.fromValues[EstimateItem.nameof('grossUnitCost')] != undefined)
+      delete tcu.fromValues[EstimateItem.nameof('grossUnitCost')];
+    
+    // Do special processing on cost items
     if (tcu.fromValues.costItemsByCode) {
       Object.keys(tcu.fromValues.costItemsByCode).forEach((ciKey) => {
         let costItem = tcu.fromValues.costItemsByCode[ciKey] as CostItem;
 
-        if (costItem && costItem.hasOwnProperty('flags')) {
-          costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
-          delete costItem.flags;
-        }
+        if (costItem) {
+          // Does it have costItemsByCode.$costType.flags? If yes, convert flags to conversionUnit
+          if (costItem.hasOwnProperty('flags')) {
+            costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
+            delete costItem.flags;
+          }
+        
+          // do not send these to service
+          if (costItem.grossTotal != undefined) {
+            delete costItem.grossTotal;
+          }
 
-        if (!costItem) {
+          if (costItem.grossUnitCost != undefined) {
+            delete costItem.grossUnitCost;
+          }
+        } else {
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
+          // something we should not generate.           
           delete tcu.fromValues.costItemsByCode[ciKey];
         }
       });
+    }
+
+    if (tcu.toValues[EstimateItem.nameof('grossTotal')] != undefined) {
+      delete tcu.toValues[EstimateItem.nameof('grossTotal')];
+    }
+
+    if (tcu.toValues[EstimateItem.nameof('grossUnitCost')] != undefined) {
+      delete tcu.toValues[EstimateItem.nameof('grossUnitCost')];
     }
 
     if (tcu.toValues.costItemsByCode) {
@@ -704,16 +732,31 @@ export class EstimateChangeHelper extends ChangeHelper {
         let costItem = tcu.toValues.costItemsByCode[ciKey] as CostItem;
         let costItemEstimateItem = estimateItem.costItemsByCode[ciKey];
 
-        if (costItem && costItem.hasOwnProperty('flags')) {
-          costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
-          delete costItem.flags;
-        }
+        if (costItem) {
+          if (costItem.hasOwnProperty('flags')) {
+            costItem.conversionUnit = costItem.flags ? ConversionUnitKey.QtyPerTime : ConversionUnitKey.TimePerQty;
+            delete costItem.flags;
+          }
 
-        // catch removal of cost item
-        if (
-          !costItem ||
-          (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))
-        ) {
+          // do not send these to service
+          if (costItem.grossTotal != undefined) {
+            delete costItem.grossTotal;
+          }
+          
+          if (costItem.grossUnitCost != undefined) {
+            delete costItem.grossUnitCost;
+          }
+
+          // catch empty cost item
+          if (
+            !costItem ||
+            (CostItem.isCostItemEmpty(costItem) && costItemEstimateItem && CostItem.isCostItemEmpty(costItemEstimateItem))
+          ) {
+            delete tcu.toValues.costItemsByCode[ciKey];
+          }
+        } else {
+          // this really should never happen, it would require something like { costItemsByCode: { Labor: null } } } which is 
+          // something we should not generate. 
           delete tcu.toValues.costItemsByCode[ciKey];
         }
       });
