@@ -397,6 +397,10 @@ export class AutocountEffects {
           });
         });
 
+        if (finalDrawings.size < 1) {
+          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
+        }
+
         const request: RunAiForDrawingsRequest = {
           estimateId: action.estimateId,
           drawings: [...finalDrawings].map((d) => ({ drawingUrl: d.pngDrawingUrl, pdfDrawingUrl: d.pdfDrawingUrl })),
