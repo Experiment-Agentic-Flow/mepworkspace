@@ -12,7 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -807,7 +807,7 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'est-1',
         [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-        [AutocountAICategory.OutletsAndReceptacles],
+        [PatternSymbolCategory.OutletsAndReceptacles],
         []
       );
     });
@@ -819,7 +819,7 @@ describe('AutomateSearchCategoryComponent', () => {
       fixture.detectChanges();
 
       component.selectedDrawingIds = ['drawing-1'];
-      component.selectedScheduleItems = [{ key: 'key1', category: null as any }];
+      component.selectedScheduleItems = [{ key: 'key1', category: null }];
       drawingsFacade.allActiveDrawings$ = of([
         { id: 'drawing-1', pngPath: 'path.png', pdfPath: 'path.pdf', estimateId: 'est-1' } as Drawing,
       ]);
@@ -829,8 +829,8 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(autocountApi.runAIForSelectedDrawingsV2).toHaveBeenCalledWith(
         'est-1',
         [{ pngDrawingUrl: 'path.png', pdfDrawingUrl: 'path.pdf' }],
-        [AutocountAICategory.OutletsAndReceptacles],
-        [{ key: 'key1', category: 'Uncategorized' }]
+        [PatternSymbolCategory.OutletsAndReceptacles],
+        [{ key: 'key1', category: null }]
       );
     });
   });
