@@ -4,14 +4,12 @@ import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/trans
 import { forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class ResultFilterFactory {
   translationScope: ProviderScope | undefined;
   constructor(
     private translocoService: TranslocoService, 
-    private featureFlagsApi: FeatureFlagsApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
