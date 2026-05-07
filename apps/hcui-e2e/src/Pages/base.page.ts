@@ -49,12 +49,4 @@ export abstract class BasePage {
     await this.page.waitForLoadState('load');
   }
 
-  /**
-   * Wait for the network to reach an idle state (no in-flight requests).
-   * Use after actions that trigger background API calls (e.g. form submit)
-   * instead of page.waitForTimeout().
-   */
-  async waitForNetworkIdle(): Promise<void> {
-    await this.page.waitForLoadState('networkidle');
-  }
 }
