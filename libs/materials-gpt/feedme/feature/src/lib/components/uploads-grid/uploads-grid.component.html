@@ -30,9 +30,9 @@
       (onContentReady)="onGridContentReady()"
     >
       >
-      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
-      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
-      <dxi-column
+      <dxo-data-grid-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-data-grid-pager>
+      <dxo-data-grid-header-filter [visible]="true" height="auto"></dxo-data-grid-header-filter>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -58,8 +58,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -76,8 +76,8 @@
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="false"
@@ -108,8 +108,8 @@
             </div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="true"
         [allowFiltering]="true"
@@ -126,8 +126,8 @@
             <span> <img [src]="mkc.data.documentType | documentTypeIcon" alt="Document Type Image" /></span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         [allowFiltering]="false"
@@ -208,7 +208,7 @@
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
         </ng-template>
-      </dxi-column>
+      </dxi-data-grid-column>
     </dx-data-grid>
   </div>
   <mep-confirmation-popup
