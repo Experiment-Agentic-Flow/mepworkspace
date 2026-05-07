@@ -8,12 +8,14 @@ import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';
 import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class BulkEditEffects {
   private actions$ = inject(Actions);
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
+  private webViewService = inject(WebViewService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -204,4 +206,28 @@ export class BulkEditEffects {
   );
 
   //#endregion
+
+  batchApplyCablesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyCablesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: action.response.eventIds }))
+      )
+    )
+  );
+
+  emitBulkCableTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkCableTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkCableTriggeredEventsSuccess());
+      })
+    )
+  );
 }
