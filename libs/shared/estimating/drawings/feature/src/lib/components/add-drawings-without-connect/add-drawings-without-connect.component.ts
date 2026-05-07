@@ -1,8 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { take } from 'rxjs/operators';
-import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-rename-checkbox/add-drawings-auto-rename-checkbox.component';
 
 @Component({
   selector: 'mep-add-drawings-without-connect',
@@ -11,7 +10,8 @@ import { AddDrawingsAutoRenameCheckboxComponent } from '../add-drawings-auto-ren
   standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
-  @ViewChild('autoRenameCheckbox') autoRenameCheckbox?: AddDrawingsAutoRenameCheckboxComponent;
+  readonly autoRenamePrefix = signal('');
+  readonly autoRenameSuffix = signal('');
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   isDropZoneActive = false;
@@ -43,21 +43,17 @@ export class AddDrawingsWithoutConnectComponent {
 
     try {
       const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
-      const autoRenameValues = isAutoRenameEnabled && this.autoRenameCheckbox
-        ? this.autoRenameCheckbox.getAutoRenameValues()
-        : { prefix: '', suffix: '' };
 
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
         this.selectedEstimateId,
         isAutoRenameEnabled,
-        autoRenameValues.prefix,
-        autoRenameValues.suffix
+        isAutoRenameEnabled ? this.autoRenamePrefix() : '',
+        isAutoRenameEnabled ? this.autoRenameSuffix() : ''
       );
 
-      if (this.autoRenameCheckbox) {
-        this.autoRenameCheckbox.clear();
-      }
+      this.autoRenamePrefix.set('');
+      this.autoRenameSuffix.set('');
 
       fileToUpload.uploadInProgress = false;
     } catch (error) {

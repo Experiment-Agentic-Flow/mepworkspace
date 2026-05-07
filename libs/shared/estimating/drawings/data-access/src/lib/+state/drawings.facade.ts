@@ -191,10 +191,12 @@ export class DrawingsFacade {
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
-    estimateId: string,
-    autoRenameDrawings: boolean,
-    autoRenamePrefix?: string,
-    autoRenameSuffix?: string
+    options: {
+      estimateId: string,
+      autoRenameDrawings: boolean,
+      autoRenamePrefix?: string,
+      autoRenameSuffix?: string
+    }
   ) {
     this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(
@@ -221,14 +223,14 @@ export class DrawingsFacade {
       );
 
       this.saveDocumentToConvert(fileName, {
-        estimateId,
+        estimateId: options.estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        runTitleBlockExtraction: autoRenameDrawings,
-        autoRenamePrefix: autoRenameDrawings ? autoRenamePrefix : undefined,
-        autoRenameSuffix: autoRenameDrawings ? autoRenameSuffix : undefined,
+        runTitleBlockExtraction: options.autoRenameDrawings,
+        autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
+        autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
       });
     });
   }
