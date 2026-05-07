@@ -54,6 +54,34 @@ export interface IMepAuthorizationSettings {
 }
 
 /**
+ * Request body sent to POST /tc/api/2.0/projects.
+ */
+export interface ICreateProjectRequest {
+  id: null;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  licenseId: string;
+}
+
+/**
+ * Shape of a Project resource returned by the Projects API (GET response).
+ * Note: the API normalises dates to midnight UTC and nests license details.
+ */
+export interface IProject {
+  id: string;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  license?: {
+    id: string;
+    [key: string]: unknown;
+  };
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -76,6 +104,11 @@ export interface IEnvironmentConfiguration {
    * JSON file (DevEnv.json, StgEnv.json, LocalEnv.json).
    */
   automationLogin?: boolean;
+  /**
+   * Base URL for the Projects API (e.g. "https://app.stage.connect.trimble.com").
+   * Falls back to baseUrl when not set.
+   */
+  projectsApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };

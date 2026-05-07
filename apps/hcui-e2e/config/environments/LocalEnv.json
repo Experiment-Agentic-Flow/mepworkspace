@@ -13,6 +13,8 @@
     "TransformClaims": true
   },
   "AutomationLogin": true,
+  "_projectsApiBaseUrl_note": "All environments share the same Connect Projects API base URL — there is no separate dev or local endpoint.",
+  "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
   "Users": {
     "UserList": [
       {
