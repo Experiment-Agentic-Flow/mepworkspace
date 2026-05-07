@@ -1,5 +1,5 @@
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { Assembly, SpecializedStageItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());
@@ -21,8 +21,15 @@ export const assemblyParallelRunsChanged = createAction(
 
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
-  props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory }>()
+  props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory; listId?: string }>()
 );
+
+export const specializedStageItemsLoaded = createAction(
+  '[Assembly Takeoff] Specialized Stage Items Loaded',
+  props<{ items: SpecializedStageItem[] }>()
+);
+
+export const specializedStageItemsLoadFailure = createAction('[Assembly Takeoff] Specialized Stage Items Load Failure');
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
 

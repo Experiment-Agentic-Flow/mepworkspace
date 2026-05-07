@@ -8,7 +8,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import {
   CableEuroClassificationOptions,
   CableEuroClassification,
@@ -37,6 +37,7 @@ import { getEuroClassificationDisplayValue, getNormalizedEuroClassification } fr
     MatIconModule,
     MatTooltipModule,
     MatSelectModule,
+    DxLoadIndicatorModule,
   ],
   templateUrl: './euro-class.component.html',
   styleUrl: './euro-class.component.scss',

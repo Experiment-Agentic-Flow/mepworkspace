@@ -65,3 +65,8 @@ export const selectFieldSets = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.fieldSets
 );
+
+export const selectDeletedExportFileName = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.deletedExportFileName
+);
