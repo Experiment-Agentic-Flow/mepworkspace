@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   ResultFilterEffects,
-  ResultFilterFacade,
   ScopedStore,
   ScopeService,
   SearchAdapterRegistryService,
@@ -21,7 +20,6 @@ import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
-import { ResultFilterPanelComponent } from '../../components/content-panels/result-filter-panel/result-filter-panel.component';
 import { ResultsPanelComponent } from '../../components/content-panels/results-panel/results-panel.component';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -29,8 +27,6 @@ import { ContentSearchService } from '../../services/content-search.service';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchComponent } from './content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
 import { SearchResultsToobarComponent } from '../../components/content-panels/search-results-toolbar/search-results-toolbar.component';
 
 describe('ContentSearchComponent', () => {
@@ -56,18 +52,9 @@ describe('ContentSearchComponent', () => {
       selectedFilterCategories$: of([]),
     });
 
-    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
-      getFlagStatus: () => signal(false),
-    });
-
     const searchFacadeStub = MockService(SearchFacade, {
       selectedSearchResults$: of([]),
       totalResultsCount$: of(),
-    });
-
-    const resultFilterFacadeStub = MockService(ResultFilterFacade, {
-      isPanelOpen$: EMPTY,
-      selectedFilterCategories$: EMPTY,
     });
 
     const scopedStoreStub = MockService(ScopedStore);
@@ -92,7 +79,6 @@ describe('ContentSearchComponent', () => {
         ContentSearchComponent,
         MockComponent(SearchPanelComponent),
         MockComponent(FilterPanelComponent),
-        MockComponent(ResultFilterPanelComponent),
         MockComponent(ResultsPanelComponent),
         MockComponent(ActionPanelComponent),
         MockComponent(BreadcrumbPanelComponent),
@@ -111,13 +97,11 @@ describe('ContentSearchComponent', () => {
     TestBed.overrideProvider(SearchProviderFacade, { useFactory: () => searchProviderFacadeStub });
     TestBed.overrideProvider(SearchFilterFacade, { useFactory: () => searchFilterFacadeStub });
     TestBed.overrideProvider(SearchFacade, { useFactory: () => searchFacadeStub });
-    TestBed.overrideProvider(ResultFilterFacade, { useFactory: () => resultFilterFacadeStub });
     TestBed.overrideProvider(ScopedStore, { useFactory: () => scopedStoreStub });
     TestBed.overrideProvider(ScopeService, { useFactory: () => scopeServiceStub });
     TestBed.overrideProvider(SearchEffects, { useFactory: () => searchEffectsStub });
     TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
     TestBed.overrideProvider(ResultFilterEffects, { useFactory: () => resultFilterEffectsStub });
-    TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApiStub });
     TestBed.overrideProvider(SearchAdapterRegistryService, { useFactory: () => searchAdapterRegistryServiceStub });
   }));
 
@@ -129,25 +113,6 @@ describe('ContentSearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should set resultsFilterIcon.isVisible to false when newTopazResultsFilterEnabled is true', () => {
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_FilterTopazResults') {
-        return signal(true);
-      }
-      return signal(false);
-    });
-    const configuredOptions = new ContentSearchOptions();
-    configuredOptions.actions.resultsFilterIcon.isVisible = true;
-    const testFixture = TestBed.createComponent(ContentSearchComponent);
-    component = testFixture.componentInstance;
-    component.options = configuredOptions;
-
-    testFixture.detectChanges();
-
-    expect(component.options.actions.resultsFilterIcon.isVisible).toBe(false);
   });
 
   it('should add feature scope for the current instance', () => {
@@ -229,6 +194,21 @@ describe('ContentSearchComponent', () => {
 
       expect(localStorage.getItem).toHaveBeenCalledWith('local-storage-key');
     });
+
+    it('should not set selectedProviderKey when rememberLastUsedProvider is true but no key is stored', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(null);
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      component.options.search.rememberLastUsedProvider = true;
+      component.options.search.lastUsedProviderLocalStorageKey = 'local-storage-key';
+      const originalProviderKey = component.options.selectedProviderKey;
+
+      component.ngOnInit();
+
+      expect(component.options.selectedProviderKey).toEqual(originalProviderKey);
+    });
   });
 
   describe('Search Panel', () => {
@@ -303,35 +283,7 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Result Filter Panel', () => {
-    it('should display the return result filter panel when result filter search is supported by the current provider and result filter panel is open', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.isPanelOpen$ = of(true);
 
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultFilterPanelComponent));
-      expect(resultsFilterPanelComponent).not.toBeNull();
-    });
-
-    it('should not display the return result filter panel when result filter panel is not open', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ searchAdapter: { resultsFilteringSupported: true } });
-      const resultsFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultsFilterFacade.isPanelOpen$ = of(false);
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const resultsFilterPanelComponent = testFixture.debugElement.query(By.directive(ResultFilterPanelComponent));
-      expect(resultsFilterPanelComponent).toBeNull();
-    });
-  });
 
   describe('Search Toolbar', () => {
     it('should display the search toolbar when results list is not empty', () => {
@@ -561,35 +513,7 @@ describe('ContentSearchComponent', () => {
     });
   });
 
-  describe('Side Panel', () => {
-    it('should hide side panel when result filter panel is open', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.isPanelOpen$ = of(true);
 
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
-      expect(sidePanel.getAttribute('hidden')).not.toBeNull();
-    });
-
-    it('should show side panel when result filter panel is not open', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.isPanelOpen$ = of(false);
-
-      const testFixture = TestBed.createComponent(ContentSearchComponent);
-      component = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      const sidePanel = testFixture.debugElement.query(By.css('.side-panel')).nativeElement as HTMLDivElement;
-      expect(sidePanel.getAttribute('hidden')).toBeNull();
-    });
-  });
 
   describe('onDragEnd', () => {
     it('should set the currentSliderWidth and save the new size to local storage', () => {
