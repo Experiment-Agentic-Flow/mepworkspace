@@ -27,8 +27,16 @@ export class AddDrawingsAutoRenameCheckboxComponent {
     this.drawingsFacade.setDrawingsAutoRenameCheckbox(checked);
 
     if (!checked) {
-      this.prefix.set('');
-      this.suffix.set('');
+      this.updatePrefix('');
+      this.updateSuffix('');
     }
+  }
+
+  updatePrefix(value: string): void {
+    this.prefix.set(value);
+  }
+
+  updateSuffix(value: string): void {
+    this.suffix.set(value);
   }
 }

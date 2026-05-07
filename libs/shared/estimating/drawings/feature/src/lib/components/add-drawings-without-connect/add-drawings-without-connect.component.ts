@@ -54,9 +54,6 @@ export class AddDrawingsWithoutConnectComponent {
         }
       );
 
-      this.autoRenamePrefix.set('');
-      this.autoRenameSuffix.set('');
-
       fileToUpload.uploadInProgress = false;
     } catch (error) {
       fileToUpload.uploadInProgress = false;

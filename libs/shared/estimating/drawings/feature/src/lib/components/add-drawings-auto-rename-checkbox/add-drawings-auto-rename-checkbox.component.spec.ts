@@ -207,5 +207,45 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
         expect(component.suffix()).toBe('-TEST-SUFFIX');
       });
     });
+
+    describe('updatePrefix', () => {
+      it('should update prefix signal', () => {
+        createComponent();
+        expect(component.prefix()).toBe('');
+
+        component.updatePrefix('NEW_PREFIX');
+
+        expect(component.prefix()).toBe('NEW_PREFIX');
+      });
+
+      it('should update prefix to empty string', () => {
+        createComponent();
+        component.prefix.set('OLD_PREFIX');
+
+        component.updatePrefix('');
+
+        expect(component.prefix()).toBe('');
+      });
+    });
+
+    describe('updateSuffix', () => {
+      it('should update suffix signal', () => {
+        createComponent();
+        expect(component.suffix()).toBe('');
+
+        component.updateSuffix('_NEW_SUFFIX');
+
+        expect(component.suffix()).toBe('_NEW_SUFFIX');
+      });
+
+      it('should update suffix to empty string', () => {
+        createComponent();
+        component.suffix.set('_OLD_SUFFIX');
+
+        component.updateSuffix('');
+
+        expect(component.suffix()).toBe('');
+      });
+    });
   });
 });

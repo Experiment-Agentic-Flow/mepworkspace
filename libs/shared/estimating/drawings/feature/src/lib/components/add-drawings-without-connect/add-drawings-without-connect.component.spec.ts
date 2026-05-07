@@ -161,7 +161,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
       createComponent();
 
-      // Set the signal values directly on the component
       component.autoRenamePrefix.set('PREFIX_');
       component.autoRenameSuffix.set('_SUFFIX');
 
@@ -177,9 +176,9 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameSuffix: '_SUFFIX'
         }
       );
-      // Verify signals are cleared after upload
-      expect(component.autoRenamePrefix()).toBe('');
-      expect(component.autoRenameSuffix()).toBe('');
+
+      expect(component.autoRenamePrefix()).toBe('PREFIX_');
+      expect(component.autoRenameSuffix()).toBe('_SUFFIX');
     });
 
     it('should pass empty prefix and suffix when extraction is disabled', async () => {

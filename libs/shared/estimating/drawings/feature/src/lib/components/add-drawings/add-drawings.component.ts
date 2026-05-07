@@ -174,9 +174,6 @@ export class AddDrawingsComponent implements OnDestroy {
                   autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
                 }
               );
-
-              this.autoRenamePrefix.set('');
-              this.autoRenameSuffix.set('');
             }
           })
           .catch((error) => {
@@ -211,9 +208,6 @@ export class AddDrawingsComponent implements OnDestroy {
           autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
         }
       );
-
-      this.autoRenamePrefix.set('');
-      this.autoRenameSuffix.set('');
 
       this.uploadMoreEnabled = true;
 

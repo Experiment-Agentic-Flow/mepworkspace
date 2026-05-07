@@ -43,7 +43,7 @@
             id="autoRenamePrefix"
             class="prefix-suffix-input"
             [value]="prefix()"
-            (input)="prefix.set($event.target.value)"
+            (input)="updatePrefix($any($event.target).value)"
             [attr.aria-label]="t('takeoff.drawingPopup.prefix')"
           />
         </div>
@@ -56,7 +56,7 @@
             id="autoRenameSuffix"
             class="prefix-suffix-input"
             [value]="suffix()"
-            (input)="suffix.set($event.target.value)"
+            (input)="updateSuffix($any($event.target).value)"
             [attr.aria-label]="t('takeoff.drawingPopup.suffix')"
           />
         </div>
