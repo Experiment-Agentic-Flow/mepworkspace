@@ -291,9 +291,10 @@ const reducer = createReducer(
       device.ownerId?.toString() === ownerId && device.locationId === locationId
         ? 
           { 
-            ...device, ...deviceCombinationEntity.currentState, 
+            ...device, ...deviceCombinationEntity.currentState,
             hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
-            hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd, 
+            hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd,
+            error: null,
           } // update with new state from server
         : device
     );
@@ -301,6 +302,7 @@ const reducer = createReducer(
     return {
       ...state,
       bulkProtectiveDevices: updatedDevices,
+      bulkChangingDevices: false,
       modifiedProtectiveDeviceKeys: state.modifiedProtectiveDeviceKeys.includes(modifiedKey)
         ? state.modifiedProtectiveDeviceKeys
         : [...state.modifiedProtectiveDeviceKeys, modifiedKey],
@@ -311,18 +313,6 @@ const reducer = createReducer(
     ...state,
     bulkChangingDevices: false,
   })),
-
-  on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId }) => {
-    const key = `${ownerId}|${locationId}`;
-    return {
-      ...state,
-      bulkProtectiveDevices: state.bulkProtectiveDevices.map((device) =>
-        device.ownerId?.toString() === ownerId && device.locationId === locationId
-          ? { ...device, error: null } // clear error on success
-          : device
-      ),
-    };
-  }),
 
   on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) =>  {
     const batchKeys = devices.map(d => `${d.ownerId}|${d.locationId}`)
