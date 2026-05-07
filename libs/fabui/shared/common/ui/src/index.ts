@@ -43,3 +43,7 @@ export type {
   Breakpoint,
   LayoutResponsiveConfig,
 } from './lib/components/layout/layout.component';
+
+//--- Documentation Component - development environment only ---
+//--- comment out and create route to documentation component in app when/if ready/needed ---
+//export { SharedCommonUiDocComponent } from './lib/documentation/shared-common-ui-doc.component';
