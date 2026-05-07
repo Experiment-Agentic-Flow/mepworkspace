@@ -2,8 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { saveAs } from 'file-saver';
-import { EMPTY, catchError, map, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { EMPTY, catchError, map, mergeMap, of, switchMap, takeUntil, tap, timer, from } from 'rxjs';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
 import * as FileGenerationActions from './file-generation.actions';
 
@@ -185,8 +184,8 @@ export class FileGenerationEffects {
   pollExportStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadExportsSuccess, FileGenerationActions.loadExportSuccess),
-      map((action) => ('exports' in action ? action.exports : [action.export])),
-      switchMap((exports) => {
+      switchMap((action) => {
+        const exports = 'exports' in action ? action.exports : [action.export];
         const inProgressIds = exports.filter((e) => e.status === ExportFileStatus.InProgress).map((e) => e.id);
 
         if (inProgressIds.length === 0) {
@@ -194,7 +193,7 @@ export class FileGenerationEffects {
         }
 
         return timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
-          mergeMap(() => inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id }))),
+          switchMap(() => from(inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id })))),
           takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling)))
         );
       })
