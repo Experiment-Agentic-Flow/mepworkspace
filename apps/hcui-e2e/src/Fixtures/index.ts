@@ -46,6 +46,18 @@ export const test = base.extend<AppFixtures>({
   projectsApi: async ({ request, envConfig }, use) => {
     const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
+
+    // Safety guard: refuse to run destructive API calls (POST/DELETE) against
+    // any hostname that looks like a production environment. This prevents
+    // accidental data mutation if a ProdEnv.json is ever added and seeded from
+    // StgEnv.json without removing ProjectsApiBaseUrl.
+    if (/prod/i.test(apiBaseUrl)) {
+      throw new Error(
+        `[projectsApi fixture] Refusing to run against a production API URL: "${apiBaseUrl}". ` +
+          `Remove ProjectsApiBaseUrl from the active environment JSON or target a non-production environment.`
+      );
+    }
+
     const api = new Projects(request, token, apiBaseUrl);
     await use(api);
   },

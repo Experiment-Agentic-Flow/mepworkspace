@@ -8,10 +8,6 @@ import { ProjectsPage } from "../../Pages/projects.page";
 /** Path to the saved Cognito session — must match auth.setup.ts. */
 const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
 
-const _today = new Date();
-const _oneYearFromToday = new Date(_today);
-_oneYearFromToday.setFullYear(_oneYearFromToday.getFullYear() + 1);
-
 /**
  * Phase 3 — API-Driven State & Lifecycle: Project CRUD
  *
@@ -28,40 +24,30 @@ _oneYearFromToday.setFullYear(_oneYearFromToday.getFullYear() + 1);
  */
 
 /**
- * Sample project payload.
- * licenseId is read from the storageState written by auth.setup.ts so it
- * always reflects the license assigned to the test account in the target
- * environment — no magic strings, no manual updates required.
+ * PROJECT_PAYLOAD is initialised in beforeAll (not at module scope) so that
+ * readConnectLicenseId — which reads the auth file from disk — is never called
+ * during module import. On a clean CI agent the auth file may not exist until
+ * auth.setup.ts has run; crashing at import time would suppress all test
+ * results and make failure diagnosis harder.
  */
-const PROJECT_PAYLOAD: ICreateProjectRequest = {
-  id: null,
-  name: "E2E Test Project",
-  description: "Created by automated e2e test — safe to delete",
-  startDate: _today.toISOString(),
-  endDate: _oneYearFromToday.toISOString(),
-  licenseId: readConnectLicenseId(AUTH_FILE),
-};
+let PROJECT_PAYLOAD: ICreateProjectRequest;
 
-// ── Shared browser state ──────────────────────────────────────────────────────
-// A single BrowserContext (pre-loaded with storageState) and its Page are
-// created once before all tests in this file and closed after the last one.
-// Every test that needs browser interaction uses _sharedPage directly.
-// `browser` is a worker-scoped fixture — safe to inject in beforeAll/afterAll.
-let _sharedContext: BrowserContext;
-let _sharedPage: Page;
-
-test.beforeAll(async ({ browser }) => {
-  _sharedContext = await browser.newContext({
-    storageState: AUTH_FILE,
-    viewport: { width: 1920, height: 1080 },
-  });
-  _sharedPage = await _sharedContext.newPage();
+test.beforeAll(() => {
+  // Resolve licenseId here, not at module scope, so the auth file is only read
+  // after auth.setup.ts has guaranteed it exists.
+  const licenseId = readConnectLicenseId(AUTH_FILE);
+  const today = new Date();
+  const oneYearFromToday = new Date(today);
+  oneYearFromToday.setFullYear(oneYearFromToday.getFullYear() + 1);
+  PROJECT_PAYLOAD = {
+    id: null,
+    name: "E2E Test Project",
+    description: "Created by automated e2e test — safe to delete",
+    startDate: today.toISOString(),
+    endDate: oneYearFromToday.toISOString(),
+    licenseId,
+  };
 });
-
-test.afterAll(async () => {
-  await _sharedContext?.close();
-});
-// ─────────────────────────────────────────────────────────────────────────────
 
 test.describe("Project lifecycle (API)", () => {
   let projectId: string | undefined;
@@ -107,6 +93,25 @@ test.describe("Project grid listing (API seed + UI)", () => {
   // Separate tracking variable so this describe block's cleanup is independent
   // from the API-only describe block above.
   let uiProjectId: string | undefined;
+
+  // ── Shared browser state ────────────────────────────────────────────────────
+  // Scoped to this describe block — the API-only block above needs no browser.
+  // `browser` is a worker-scoped fixture — safe to inject in beforeAll/afterAll.
+  let _sharedContext: BrowserContext;
+  let _sharedPage: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    _sharedContext = await browser.newContext({
+      storageState: AUTH_FILE,
+      viewport: { width: 1920, height: 1080 },
+    });
+    _sharedPage = await _sharedContext.newPage();
+  });
+
+  test.afterAll(async () => {
+    await _sharedContext?.close();
+  });
+  // ───────────────────────────────────────────────────────────────────────────
 
   // Allow time for Cognito login + Angular bootstrap + page navigation.
   test.setTimeout(120_000);

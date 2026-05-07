@@ -19,6 +19,28 @@ interface StorageState {
 }
 
 /**
+ * Reads, parses, and returns a Playwright storageState JSON file.
+ * Centralises the existence check and JSON-parse error handling so the
+ * exported functions only need to implement their own key-extraction logic.
+ */
+function readStorageState(storageStatePath: string): StorageState {
+  if (!fs.existsSync(storageStatePath)) {
+    throw new Error(
+      `[token-helper] storageState file not found at "${storageStatePath}". ` +
+        `Ensure the EstMep-setup project has run successfully (auth.setup.ts).`
+    );
+  }
+  try {
+    return JSON.parse(fs.readFileSync(storageStatePath, "utf-8")) as StorageState;
+  } catch (e) {
+    throw new Error(
+      `[token-helper] Failed to parse storageState at "${storageStatePath}": ` +
+        `${e instanceof Error ? e.message : String(e)}`
+    );
+  }
+}
+
+/**
  * The localStorage key that holds the authentication state object written by
  * the app's `mepauthenticate` library.
  */
@@ -35,22 +57,7 @@ const AUTH_STATE_KEY = "mepauthenticate";
  *   cannot be found at the expected path within the parsed value.
  */
 export function extractBearerToken(storageStatePath: string): string {
-  if (!fs.existsSync(storageStatePath)) {
-    throw new Error(
-      `[token-helper] storageState file not found at "${storageStatePath}". ` +
-        `Ensure the EstMep-setup project has run successfully (auth.setup.ts).`
-    );
-  }
-
-  let state: StorageState;
-  try {
-    state = JSON.parse(fs.readFileSync(storageStatePath, "utf-8")) as StorageState;
-  } catch (e) {
-    throw new Error(
-      `[token-helper] Failed to parse storageState at "${storageStatePath}": ` +
-        `${e instanceof Error ? e.message : String(e)}`
-    );
-  }
+  const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
     const entry = (origin.localStorage ?? []).find(
@@ -100,22 +107,7 @@ const PROJECTS_STATE_KEY = "projects";
  *   cannot be found within the parsed value.
  */
 export function readConnectLicenseId(storageStatePath: string): string {
-  if (!fs.existsSync(storageStatePath)) {
-    throw new Error(
-      `[token-helper] storageState file not found at "${storageStatePath}". ` +
-        `Ensure the EstMep-setup project has run successfully (auth.setup.ts).`
-    );
-  }
-
-  let state: StorageState;
-  try {
-    state = JSON.parse(fs.readFileSync(storageStatePath, "utf-8")) as StorageState;
-  } catch (e) {
-    throw new Error(
-      `[token-helper] Failed to parse storageState at "${storageStatePath}": ` +
-        `${e instanceof Error ? e.message : String(e)}`
-    );
-  }
+  const state = readStorageState(storageStatePath);
 
   for (const origin of state.origins ?? []) {
     const entry = (origin.localStorage ?? []).find(
