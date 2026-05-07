@@ -3,7 +3,6 @@ export * from './lib/default-components/search-bar/search-bar.component';
 export * from './lib/default-components/search-breadcrumb/search-breadcrumb.component';
 export * from './lib/default-components/search-results/results-grid.component';
 export * from './lib/default-components/search-infographic/search-infographic.component';
-export * from './lib/default-components/result-filter/result-filter.component';
 export * from './lib/default-components/applied-result-filter/applied-result-filter.component';
 export * from './lib/custom-components/category-selector/category-selector.component';
 export * from './lib/default-components/search-filter-tree/search-filter-tree.component';
