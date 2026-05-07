@@ -38,7 +38,7 @@ describe('AnnotationColorComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -201,6 +201,35 @@ describe('AnnotationColorComponent', () => {
         });
       }
     );
+
+    it('should read color from the first annotation that has the property', () => {
+      const color = '#aa0000';
+      const annotations = [
+        {
+          id: 'id_line',
+          type: AnnotationType.line,
+          baseStroke: '#000000',
+        },
+        {
+          id: 'id_triangle',
+          type: AnnotationType.triangle,
+          baseFill: color,
+          baseStroke: '#000000',
+          baseVertexStroke: '#bb0000',
+        },
+      ];
+
+      createComponent();
+
+      component.annotationProperty = 'baseFill';
+
+      annotationsFacade.selectedAnnotationGroup$ = of({ annotations } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_line', 'id_triangle']);
+
+      component.ngOnInit();
+
+      expect(component.annotationColor).toEqual(color);
+    });
   });
 
   describe('colorChanged$', () => {

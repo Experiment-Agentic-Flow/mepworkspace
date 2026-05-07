@@ -255,6 +255,7 @@ export interface DisplayableGroupedCablesSettings {
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
+  spacingModeSelectionAvailable?: boolean | null;
 }
 
 /**
@@ -308,9 +309,10 @@ export interface ViewCablePatch {
   groupedCablesSettings?: { 
     noInGroup?: number | null;
     groupingArrangement?: GroupingArrangement | null;
-    noOfSupports?: number | null
+    noOfSupports?: number | null;
+    spacing?: number | null;
     } | null;
-  cpc?: Cpc | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}

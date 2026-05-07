@@ -220,6 +220,28 @@ describe('QuantityTakeoffService', () => {
       expect(req.request.method).toBe('GET');
       req.flush(mockResponse); // Respond with mock data
     });
+
+    it('should handle null versionIds by sending empty strings for legacy models', () => {
+    const mockConnectFileVersions = [
+      { connectFileId: 'id1', versionId: 'v1' },
+      { connectFileId: 'legacy-id', versionId: null },  // Legacy model with null versionId
+      { connectFileId: 'id3', versionId: 'v3' },
+    ];
+    const mockResponse = { data: 'mockData' };
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    service.getPsetDefinitions(mockConnectFileVersions).subscribe((response) => {
+      expect(response).toEqual(mockResponse);
+    });
+
+    // The null versionId should be sent as an empty string to maintain positional alignment
+    const req = httpTestingController.expectOne(
+      `${quantityTakeoffURI}/connect3DModel/Properties?connectFileIds=id1&connectFileIds=legacy-id&connectFileIds=id3&versionIds=v1&versionIds=&versionIds=v3`
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(mockResponse);
+  });
   });
 
   describe('getActiveProperties', () => {
