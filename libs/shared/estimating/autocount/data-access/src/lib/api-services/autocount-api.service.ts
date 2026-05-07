@@ -52,10 +52,6 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
-    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],

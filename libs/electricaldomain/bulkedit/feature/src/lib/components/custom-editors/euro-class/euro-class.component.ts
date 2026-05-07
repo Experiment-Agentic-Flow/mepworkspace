@@ -8,7 +8,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import {
   CableEuroClassificationOptions,
   CableEuroClassification,
@@ -37,6 +37,7 @@ import { getEuroClassificationDisplayValue, getNormalizedEuroClassification } fr
     MatIconModule,
     MatTooltipModule,
     MatSelectModule,
+    DxLoadIndicatorModule,
   ],
   templateUrl: './euro-class.component.html',
   styleUrl: './euro-class.component.scss',
@@ -87,6 +88,23 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
     this.ec = getNormalizedEuroClassification(this.ec, this.opts);
     this.cellInfoIp().setValue(this.ec); // This causes the RowUpdating event to fire in the grid.
     this.value = displayValue; // Update the component's value property for immediate display
+
+    const dpNameParts = [
+      this.opts?.euroClass?.available
+        ? (this.opts.euroClass.availableOptions.find(o => o.value === this.ec.euroClass)?.displayValue ?? null)
+        : null,
+      this.opts?.smokeProduction?.available
+        ? (this.opts.smokeProduction.availableOptions.find(o => o.value === this.ec.smokeProduction)?.displayValue ?? null)
+        : null,
+      this.opts?.flamingDroplets?.available
+        ? (this.opts.flamingDroplets.availableOptions.find(o => o.value === this.ec.flamingDroplets)?.displayValue ?? null)
+        : null,
+      this.opts?.acidity?.available
+        ? (this.opts.acidity.availableOptions.find(o => o.value === this.ec.acidity)?.displayValue ?? null)
+        : null,
+    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== 'Undefined')
+
+    this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
   }
 
   onCancel(): void {

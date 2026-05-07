@@ -1,19 +1,24 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, input, model, output, ViewChild } from '@angular/core';
 
 @Component({
-  selector: 'mep-cancel-confirmation-modal',
+  selector: 'mep-confirmation-modal',
   imports: [],
-  templateUrl: './cancel-confirmation-modal.component.html',
-  styleUrls: ['./cancel-confirmation-modal.component.scss'],
+  templateUrl: './confirmation-modal.component.html',
+  styleUrls: ['./confirmation-modal.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class CancelConfirmationModalComponent {
+export class ConfirmationModalComponent {
   @ViewChild('modalElement') modalElement: ElementRef<HTMLElement>;
 
   private readonly DIALOG_MAX_WIDTH = 383;
 
+  readonly title = input<string>('');
+  readonly message = input<string>('');
+  readonly confirmButtonText = input<string>('OK');
+  readonly cancelButtonText = input<string>('Cancel');
   readonly stickToElement = input<HTMLElement | null>(null);
-  readonly canceled = output<boolean>();
+  readonly confirmed = output<boolean>();
+
   readonly open = model<boolean>(false);
 
   constructor() {
@@ -22,9 +27,9 @@ export class CancelConfirmationModalComponent {
     });
   }
 
-  cancel(isCanceled: boolean): void {
+  confirm(isConfirmed: boolean): void {
     this.open.set(false);
-    this.canceled.emit(isCanceled);
+    this.confirmed.emit(isConfirmed);
   }
 
   private syncModal(show: boolean): void {
@@ -43,18 +48,23 @@ export class CancelConfirmationModalComponent {
   }
 
   private positionModal(): void {
-    if (!this.modalElement || !this.stickToElement()) {
+    const stickToEl = this.stickToElement();
+    if (!this.modalElement || !stickToEl) {
       return;
     }
 
-    const stickToEl = this.stickToElement();
     const dialogEl = this.modalElement.nativeElement.querySelector('.modus-wc-modal-box') as HTMLElement;
-
-    const rect = stickToEl.getBoundingClientRect();
+    const stickRect = stickToEl.getBoundingClientRect();
 
     dialogEl.style.maxWidth = `${this.DIALOG_MAX_WIDTH}px`;
     dialogEl.style.position = 'absolute';
-    dialogEl.style.top = `${rect.bottom + window.scrollY}px`;
-    dialogEl.style.left = `${rect.left - this.DIALOG_MAX_WIDTH + rect.width + window.scrollX}px`;
+
+    dialogEl.style.top = `${stickRect.bottom}px`;
+    dialogEl.style.left = `${stickRect.right - this.DIALOG_MAX_WIDTH}px`;
+
+    const dialogRect = dialogEl.getBoundingClientRect();
+    if (dialogRect.bottom > window.innerHeight) {
+      dialogEl.style.top = `${stickRect.top - dialogRect.height}px`;
+    }
   }
 }

@@ -10,11 +10,11 @@ import { of } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="actions"
       caption="Actions"
       cellTemplate="actionsTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-actions-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
