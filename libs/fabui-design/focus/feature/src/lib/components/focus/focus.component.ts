@@ -9,6 +9,8 @@ import {
   computed,
   ViewChild,
   inject,
+  effect,
+  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -20,9 +22,11 @@ import {
   WorkPackageListItemComponent,
   AssemblyFormComponent,
   AssemblyFormData,
+  ModeSettingsDropdownComponent,
 } from '@hcworkspace/fabui-design/viewer-3d/feature';
 import {
   FocusNavigationContextService,
+  NavigationOriginService,
   FocusNavigationContext,
   FocusAssemblyInfo,
   FocusType,
@@ -32,19 +36,18 @@ import {
   AssemblyFacade,
   AssemblyCreateRequest,
   getNextAssemblyColor,
+  ModeSettingsOverride,
+  VIEWER_STATE_CONFIGS,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
   ModusWcBadgeComponent,
   ModusWcIconComponent,
+  ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { firstValueFrom } from 'rxjs';
 
 type SplitAxis = 'x' | 'y' | 'both';
-
-const MOCK_ASSEMBLY_IDS = ['asm-001', 'asm-002', 'asm-003', 'asm-004', 'asm-005', 'asm-006'];
-
-const MOCK_WP_IDS = ['wp-001', 'wp-002', 'wp-003', 'wp-004', 'wp-005', 'wp-006'];
 
 @Component({
   selector: 'fabui-focus',
@@ -56,9 +59,11 @@ const MOCK_WP_IDS = ['wp-001', 'wp-002', 'wp-003', 'wp-004', 'wp-005', 'wp-006']
     AssemblyListItemComponent,
     WorkPackageListItemComponent,
     AssemblyFormComponent,
+    ModeSettingsDropdownComponent,
     ModusWcButtonComponent,
     ModusWcBadgeComponent,
     ModusWcIconComponent,
+    ModusWcLoaderComponent,
   ],
   templateUrl: './focus.component.html',
   styleUrls: ['./focus.component.scss'],
@@ -69,6 +74,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private router = inject(Router);
   private focusNavContext = inject(FocusNavigationContextService);
+  private navigationOrigin = inject(NavigationOriginService);
   private viewerStateMachine = inject(ViewerStateMachineService);
   private viewerIntegration = inject(ViewerIntegrationService);
   private assemblyFacade = inject(AssemblyFacade);
@@ -115,15 +121,104 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly wpAssemblyCount = computed(() => this.wpContainedAssemblies().length);
 
+  /** Group name for the drilled assembly row breadcrumb (WP › Group › Assembly). */
+  readonly drilledAssemblyGroupName = computed(() => {
+    const id = this.drilledAssemblyId();
+    if (!id) return null;
+    const asm = this.storeAssemblies().find((a) => a.id === id);
+    const gid = asm?.workPackageGroupId;
+    if (!gid) return null;
+    const wp = this.focusedWorkPackage();
+    const node = wp?.children?.find((c) => c.fabItemType === 'group' && c.id === gid);
+    return node?.name ?? null;
+  });
+
+  /** Assembly ID derived from 3D viewer selection (element overlap matching). */
+  readonly viewerSelectedAssemblyId = computed(() => {
+    const elementIds = this.selectedElementIds();
+    if (!elementIds.length) return null;
+
+    const selectedSet = new Set(elementIds);
+    let bestId: string | null = null;
+    let bestOverlap = 0;
+    for (const assembly of this.storeAssemblies()) {
+      if (!assembly.itemIds?.length) continue;
+      let overlap = 0;
+      for (const id of assembly.itemIds) {
+        if (selectedSet.has(id)) overlap++;
+      }
+      if (overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestId = assembly.id;
+      }
+    }
+    return bestId;
+  });
+
   // --- Drill-down state ---
   readonly drilledAssemblyId = signal<string | null>(null);
+
+  /** Loose Components card is highlighted in the WP Focus side panel. */
+  readonly looseComponentsPanelActive = signal(false);
+
+  /** When set, the matching group's loose-components row is highlighted (WP-level uses null). */
+  readonly looseActiveGroupId = signal<string | null>(null);
 
   // --- WP name from context (available before store data loads) ---
   readonly wpName = signal<string>('');
 
-  // --- BOM filter IDs (mapped to mock data) ---
-  readonly bomFilterAssemblyId = signal<string | null>(null);
-  readonly bomFilterWorkPackageId = signal<string | null>(null);
+  // --- BOM filter IDs ---
+
+  /**
+   * Loose-part viewer element IDs captured from the navigation context.
+   * Used as a fallback until the store's WP children are populated.
+   */
+  private readonly contextLoosePartIds = signal<string[]>([]);
+
+  /** Assembly element IDs from navigation context (fallback if store sync is late). */
+  private readonly contextAssemblyItemIds = signal<string[]>([]);
+
+  /**
+   * Full loaded-model snapshot when opening Focus (for BOM schedule); 3D may load fewer models.
+   */
+  readonly bomScheduleSnapshot = signal<{ modelId: string; modelName: string }[] | undefined>(undefined);
+
+  /**
+   * Viewer element IDs passed to the BOM panel for Revit-ID intersection.
+   *
+   * **Work-package level:** combines ALL element IDs from the WP's assemblies *and* loose parts.
+   * We cannot use `filterWorkPackageId` because the store's WP ID (`wp-{timestamp}-{rand}`)
+   * does not match the BOM schedule's `workPackageId` (`wp-hwr`, `wp-hws`, etc.).
+   *
+   * **Assembly level:** returns the drilled/focused assembly's `itemIds`.
+   */
+  readonly bomFilterElementIds = computed<string[]>(() => {
+    const level = this.focusLevel();
+
+    if (level === 'assembly') {
+      const drilled = this.drilledAssemblyId();
+      if (drilled) {
+        const asm = this.storeAssemblies().find((a) => a.id === drilled);
+        return asm?.itemIds ?? [];
+      }
+      const focused = this.focusedAssembly();
+      const storeIds = focused?.itemIds ?? [];
+      if (storeIds.length > 0) {
+        return storeIds;
+      }
+      return this.contextAssemblyItemIds();
+    }
+
+    // WP level: gather every viewer element ID belonging to this work package
+    const assemblyIds = this.wpContainedAssemblies().flatMap((a) => a.itemIds ?? []);
+
+    const wp = this.focusedWorkPackage();
+    const looseIds =
+      wp ? this.collectAllLoosePartIdsUnderWorkPackage(wp) : [];
+    const fallbackLoose = looseIds.length === 0 ? this.contextLoosePartIds() : [];
+
+    return [...assemblyIds, ...looseIds, ...fallbackLoose];
+  });
 
   // --- Assembly creation state ---
   readonly showAssemblyForm = signal(false);
@@ -135,6 +230,16 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       .filter((c): c is string => !!c)
   );
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
+
+  // --- Mode settings ---
+  readonly showModeSettings = signal(false);
+
+  readonly currentModeOverride = computed<ModeSettingsOverride>(() => {
+    const state = this.viewerStateMachine.currentState();
+    return this.viewerStateMachine.getModeOverride(state);
+  });
+
+  readonly currentStateDefaults = computed(() => VIEWER_STATE_CONFIGS[this.viewerStateMachine.currentState()]);
 
   private savedContext: FocusNavigationContext | null = null;
 
@@ -161,6 +266,16 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
         this.assemblyFacade.assignAssemblyToWorkPackage(result.assembly.id, targetWpId);
       }
     });
+
+    effect(() => {
+      const asmId = this.viewerSelectedAssemblyId();
+      if (asmId) {
+        untracked(() => {
+          this.looseComponentsPanelActive.set(false);
+          this.looseActiveGroupId.set(null);
+        });
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -176,27 +291,26 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   navigateBack(): void {
-    // Restore the focus context so the 3D viewer page reloads the model
-    // and re-enters WP/assembly focus with any assemblies created here.
-    if (this.savedContext) {
-      this.focusNavContext.setContext(this.savedContext);
-      this.router.navigate(['/viewer-3d'], { queryParams: { focusContext: 'true' } });
-    } else {
-      this.router.navigate(['/viewer-3d']);
-    }
+    this.navigationOrigin.navigateBackFromFocus(this.router);
   }
 
   // --- Drill-down navigation ---
 
   async drillIntoAssembly(assembly: IFabItem): Promise<void> {
+    this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
     this.drilledAssemblyId.set(assembly.id);
     this.focusLevel.set('assembly');
 
-    const mockIdx = Math.abs(this.hashString(assembly.id)) % MOCK_ASSEMBLY_IDS.length;
-    this.bomFilterAssemblyId.set(MOCK_ASSEMBLY_IDS[mockIdx]);
-    this.bomFilterWorkPackageId.set(null);
-
-    this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name);
+    const wp = this.focusedWorkPackage();
+    let group: { id: string; name: string } | null = null;
+    if (assembly.workPackageGroupId && wp?.children) {
+      const g = wp.children.find(
+        (c) => c.fabItemType === 'group' && c.id === assembly.workPackageGroupId
+      );
+      if (g) group = { id: g.id, name: g.name };
+    }
+    this.viewerStateMachine.setAssemblySubFocus(assembly.id, assembly.name, group);
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
     await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
@@ -205,12 +319,7 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   async backToWpLevel(): Promise<void> {
     this.drilledAssemblyId.set(null);
     this.focusLevel.set('wp');
-
-    this.bomFilterAssemblyId.set(null);
-    if (this.savedContext?.workPackageId) {
-      const mockIdx = Math.abs(this.hashString(this.savedContext.workPackageId)) % MOCK_WP_IDS.length;
-      this.bomFilterWorkPackageId.set(MOCK_WP_IDS[mockIdx]);
-    }
+    this.looseActiveGroupId.set(null);
 
     this.viewerStateMachine.clearAssemblySubFocus();
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
@@ -221,8 +330,28 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
   // --- Event handlers for reused components ---
 
   onAssemblySelected(assembly: IFabItem): void {
+    this.looseComponentsPanelActive.set(false);
+    this.looseActiveGroupId.set(null);
     if (assembly.itemIds?.length) {
       this.viewerIntegration.selectAndZoomToElements(assembly.itemIds);
+    }
+  }
+
+  onLooseComponentsClicked(event: { workPackageId: string; elementIds: string[] }): void {
+    this.looseActiveGroupId.set(null);
+    this.looseComponentsPanelActive.set(true);
+    if (event.elementIds.length > 0) {
+      void this.viewerIntegration.selectAndZoomToElements(event.elementIds);
+      this.assemblyFacade.setSelectedElements(event.elementIds);
+    }
+  }
+
+  onGroupLooseComponentsClicked(event: { workPackageId: string; groupId: string; elementIds: string[] }): void {
+    this.looseActiveGroupId.set(event.groupId);
+    this.looseComponentsPanelActive.set(true);
+    if (event.elementIds.length > 0) {
+      void this.viewerIntegration.selectAndZoomToElements(event.elementIds);
+      this.assemblyFacade.setSelectedElements(event.elementIds);
     }
   }
 
@@ -267,6 +396,56 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     if (ghostIds.length > 0) {
       await this.viewerIntegration.setElementsGhosted(ghostIds);
     }
+
+    if (this.looseComponentsPanelActive()) {
+      const loose = this.getLoosePartElementIdsForFocusedWp();
+      if (loose.length > 0) {
+        this.assemblyFacade.setSelectedElements(loose);
+        await this.viewerIntegration.selectElementsInViewer(loose);
+      }
+    }
+  }
+
+  private collectAllLoosePartIdsUnderWorkPackage(wp: IFabItem): string[] {
+    const ids: string[] = [];
+    const collect = (looseContainer: IFabItem | undefined): void => {
+      if (!looseContainer?.children) return;
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) ids.push(...lc.itemIds);
+      }
+    };
+    for (const ch of wp.children || []) {
+      if (ch.fabItemType === 'loose') collect(ch);
+      else if (ch.fabItemType === 'group') collect(ch.children?.find((c) => c.fabItemType === 'loose'));
+    }
+    return ids;
+  }
+
+  private getLoosePartElementIdsForFocusedWp(): string[] {
+    const wp = this.focusedWorkPackage();
+    const groupId = this.looseActiveGroupId();
+    if (!wp?.children) return [];
+
+    if (groupId) {
+      const g = wp.children.find((c) => c.fabItemType === 'group' && c.id === groupId);
+      const looseContainer = g?.children?.find((c) => c.fabItemType === 'loose');
+      if (!looseContainer?.children) return [];
+      const ids: string[] = [];
+      for (const lc of looseContainer.children) {
+        if (lc.itemIds) ids.push(...lc.itemIds);
+      }
+      return ids;
+    }
+
+    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+    if (!looseContainer?.children) return [];
+    const ids: string[] = [];
+    for (const lc of looseContainer.children) {
+      if (lc.fabItemType !== 'lc') continue;
+      if (lc.workPackageGroupId) continue;
+      if (lc.itemIds) ids.push(...lc.itemIds);
+    }
+    return ids;
   }
 
   async onAssemblyFormSubmitted(formData: AssemblyFormData): Promise<void> {
@@ -295,6 +474,25 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
   }
 
+  // --- Mode settings ---
+
+  toggleModeSettings(): void {
+    this.showModeSettings.update((v) => !v);
+  }
+
+  async onModeSettingsChanged(override: ModeSettingsOverride): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    this.viewerStateMachine.setModeOverride(state, override);
+
+    const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
+    const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
+    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
+  }
+
+  onModeSettingsClosed(): void {
+    this.showModeSettings.set(false);
+  }
+
   // --- Context application ---
 
   private applyContext(ctx: FocusNavigationContext): void {
@@ -305,29 +503,15 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
       this.focusLevel.set('wp');
       this.wpName.set(ctx.workPackageName ?? '');
       this.focusedWpId.set(ctx.workPackageId ?? null);
-
-      if (ctx.workPackageId) {
-        const mockIdx = Math.abs(this.hashString(ctx.workPackageId)) % MOCK_WP_IDS.length;
-        this.bomFilterWorkPackageId.set(MOCK_WP_IDS[mockIdx]);
-      }
+      this.contextLoosePartIds.set(ctx.workPackageLoosePartIds ?? []);
+      this.contextAssemblyItemIds.set([]);
     } else {
       this.focusLevel.set('assembly');
       this.focusedAssemblyId.set(ctx.assemblyId ?? null);
-
-      if (ctx.assemblyId) {
-        const mockIdx = Math.abs(this.hashString(ctx.assemblyId)) % MOCK_ASSEMBLY_IDS.length;
-        this.bomFilterAssemblyId.set(MOCK_ASSEMBLY_IDS[mockIdx]);
-      }
+      this.contextAssemblyItemIds.set(ctx.assemblyItemIds ?? []);
     }
-  }
 
-  private hashString(s: string): number {
-    let hash = 0;
-    for (let i = 0; i < s.length; i++) {
-      hash = (hash << 5) - hash + s.charCodeAt(i);
-      hash |= 0;
-    }
-    return hash;
+    this.bomScheduleSnapshot.set(ctx.bomScheduleModels);
   }
 
   // --------------- Splitter Resize Logic ---------------

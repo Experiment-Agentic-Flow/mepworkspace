@@ -4,6 +4,7 @@ export interface ViewerKeyboardHandlerContext {
   selectedElements: () => string[];
   hasLoadedModel: () => boolean;
   pathSelectionMode: () => boolean;
+  isAutoSelectionAllowed: () => boolean;
   getViewerInstance: () => unknown;
   onGrowSelection: (direction: 'forward' | 'backward') => void;
   onCancelPathSelectionMode: () => void;
@@ -77,7 +78,7 @@ export class ViewerKeyboardService {
     const selected = ctx.selectedElements();
     if (selected.length === 0) return;
 
-    if (key === 'tab') {
+    if (key === 'tab' && ctx.isAutoSelectionAllowed()) {
       event.preventDefault();
       if (event.shiftKey) ctx.onGrowSelection('backward');
       else ctx.onGrowSelection('forward');

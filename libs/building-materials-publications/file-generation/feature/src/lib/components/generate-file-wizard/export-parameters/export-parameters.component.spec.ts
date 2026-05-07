@@ -59,26 +59,36 @@ describe('ExportParametersComponent', () => {
     expect(titleElement?.textContent?.trim()).toBe(WIZARD_STEPS_TITLE.exportParameters);
   });
 
-  it('should request formats and field sets on init', () => {
+  it('should request formats and fieldSets on init', () => {
     expect(fileGenerationFacadeMock.getFormats).toHaveBeenCalled();
     expect(fileGenerationFacadeMock.getFieldSets).toHaveBeenCalled();
   });
 
-  it('should be loading when formats and field sets are not yet available', () => {
+  it('should be loading when formats and fieldSets are not yet available', () => {
     expect(component.loading()).toBe(true);
   });
 
-  it('should not be loading when formats and field sets are available', () => {
+  it('should not be loading when formats and fieldSets are available', () => {
     formatsSubject.next([mockFormat]);
     fieldSetsSubject.next([mockFieldSet]);
 
     expect(component.loading()).toBe(false);
   });
 
-  it('should not be loading when only field sets have arrived', () => {
+  it('should still be loading when only fieldSets have arrived', () => {
     fieldSetsSubject.next([mockFieldSet]);
 
-    expect(component.loading()).toBe(false);
+    expect(component.loading()).toBe(true);
+  });
+
+  it('should still be loading when only formats have arrived', () => {
+    formatsSubject.next([mockFormat]);
+
+    expect(component.loading()).toBe(true);
+  });
+
+  it('should return empty array for formatsOptions when formats are not yet available', () => {
+    expect(component.formatsOptions()).toEqual([]);
   });
 
   it('should map formats to select options', () => {
@@ -87,7 +97,11 @@ describe('ExportParametersComponent', () => {
     expect(component.formatsOptions()).toEqual([{ label: 'Format A', value: '1' }]);
   });
 
-  it('should map field sets to select options', () => {
+  it('should return empty array for fieldSetsOptions when fieldSets are not yet available', () => {
+    expect(component.fieldSetsOptions()).toEqual([]);
+  });
+
+  it('should map fieldSets to select options', () => {
     fieldSetsSubject.next([mockFieldSet]);
 
     expect(component.fieldSetsOptions()).toEqual([{ label: 'FieldSet B', value: '2' }]);
@@ -106,10 +120,10 @@ describe('ExportParametersComponent', () => {
 
   it('should emit changed field on inputChanged', () => {
     const emitSpy = jest.spyOn(component.exportParametersChanged, 'emit');
-    const mockEvent = { target: { name: 'section', value: 'A' } } as unknown as CustomEvent;
+    const mockEvent = { target: { name: 'section', value: '100' } } as unknown as CustomEvent;
 
     component.inputChanged(mockEvent);
 
-    expect(emitSpy).toHaveBeenCalledWith({ section: 'A' });
+    expect(emitSpy).toHaveBeenCalledWith({ section: '100' });
   });
 });

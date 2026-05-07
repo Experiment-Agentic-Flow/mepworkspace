@@ -127,6 +127,24 @@ describe('MepGridColumnContextMenuService', () => {
 
         expect(event.items).toEqual([]);
       });
+
+      it('should not modify items when column type is selection', () => {
+        const subject = TestBed.inject(MepGridColumnContextMenuService);
+        const event = createEvent({ column: { type: 'selection', dataField: undefined, name: undefined } });
+
+        subject.addMenuItems(event, false);
+
+        expect(event.items).toEqual([]);
+      });
+
+      it('should not modify items when column type is selection (with sort items)', () => {
+        const subject = TestBed.inject(MepGridColumnContextMenuService);
+        const event = createEvent({ column: { type: 'selection', dataField: undefined, name: undefined } });
+
+        subject.addMenuItems(event, true);
+
+        expect(event.items).toEqual([]);
+      });
     });
 
     describe('without sort menu items', () => {

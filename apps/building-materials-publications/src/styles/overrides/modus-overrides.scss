@@ -123,6 +123,7 @@ modus-wc-card .modus-wc-card {
     color: $col_neutral_gray_10;
     line-height: 24px;
     border-radius: 0;
+    min-width: 0;
   }
 }
 
@@ -199,5 +200,101 @@ modus-wc-radio {
 
   .modus-wc-radio:checked {
     background-color: $col_blue;
+  }
+}
+
+modus-wc-dropdown-menu {
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+
+  modus-wc-button {
+    display: flex;
+
+    .modus-wc-btn-borderless.modus-wc-btn-neutral:hover {
+      background-color: transparent;
+    }
+
+    .modus-wc-btn:disabled {
+      background-color: transparent;
+      opacity: 0.3;
+    }
+  }
+
+  .menu-wrapper {
+    .modus-wc-menu {
+      border-radius: 16px;
+      width: 180px;
+      min-width: 180px;
+      background: $col_neutral_white;
+      box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+
+    modus-wc-menu-item {
+      .modus-wc-menu-item {
+        &:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
+          background-color: transparent;
+        }
+
+        &.modus-wc-menu-item-selected {
+          background-color: inherit;
+          color: inherit;
+        }
+
+        .modus-wc-menu-item-content {
+          modus-wc-icon {
+            padding-right: 4px;
+          }
+        }
+      }
+    }
+  }
+}
+
+modus-wc-toast {
+  modus-wc-alert {
+    .modus-wc-alert {
+      height: 56px;
+    }
+
+    .modus-wc-alert-success,
+    .modus-wc-alert-info {
+      modus-wc-icon {
+        .modus-wc-icon {
+          font-family: 'modus-icons-solid';
+        }
+      }
+    }
+
+    modus-wc-button {
+      .modus-wc-btn.modus-wc-btn-borderless.modus-wc-btn-neutral {
+        modus-wc-icon {
+          .modus-wc-icon {
+            font-size: $font-size-18;
+          }
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  .notification-toast {
+    .notification-toast-alert {
+      .toast-message {
+        .title {
+          font-size: $font-size-16;
+          font-weight: $font-weight-semi-bold;
+        }
+
+        .message {
+          font-size: $font-size-16;
+          font-weight: $font-weight-regular;
+        }
+      }
+    }
   }
 }

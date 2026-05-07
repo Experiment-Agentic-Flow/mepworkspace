@@ -5,6 +5,7 @@
   },
   "designation": {
     "columns": {
+      "key": "[Key]",
       "name": "[Name]",
       "path": "[Folder Path]",
       "assemblyType": "[Takeoff Type]"

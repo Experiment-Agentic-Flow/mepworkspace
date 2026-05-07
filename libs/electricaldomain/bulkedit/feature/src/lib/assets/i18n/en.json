@@ -3,5 +3,18 @@
         "headerTitle": "Bulk Edit",
         "applyBtn": "Apply",
         "applyingState": "Applying"
+    },
+    "protectiveDevice": {
+        "waitingState": "Waiting for filter...",
+        "emptyState": "No protective devices found for this project.",
+        "loadingState": "Loading protective devices...",
+        "fetchingState": "Fetching data...",
+        "columns": {
+            "ownerName": "Owner Name",
+            "protectedComponentName": "Protected Component Name",
+            "ocpd": "OCPD",
+            "rcd": "RCD",
+            "afdd": "AFDD"
+        }
     }
 }

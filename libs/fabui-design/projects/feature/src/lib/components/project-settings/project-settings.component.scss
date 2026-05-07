@@ -4,17 +4,12 @@
 
 // NOTE: Modus icons font-family is set globally in styles.scss — no component-level override needed
 
-// Warning color CSS custom properties (fallback if not defined globally)
-// These will be overridden by global styles if they exist
-// Note: No Modus warning-pale token exists for background; border/icon use --modus-wc-color-warning
-:host {
-  --fab-warning-background: var(--modus-wc-color-warning-pale, #fff4e5);
-  --fab-warning-border: var(--modus-wc-color-warning, #e87722);
-  --fab-warning-text: var(--fab-color-text-primary);
-  --fab-warning-icon: var(--modus-wc-color-warning, #e87722);
-}
-
-// Dark mode handled automatically via --fab-* global variables (warning colors defined in _global-variables.scss)
+// Warning banner colors (light + dark) come from the --fab-warning-* custom
+// properties defined in apps/fabui-design/src/styles/_global-variables.scss.
+// Do NOT redeclare them on :host — a :host declaration wins over :root for
+// custom-property inheritance and would shadow the dark-mode overrides, which
+// is exactly what caused the integrations warning banner to render with
+// light-mode colors (unreadable white-on-cream text) in dark mode.
 
 // Error message styling
 .error-message {
@@ -647,6 +642,64 @@
   }
 }
 
+.danger-zone-card {
+  border: 1px solid var(--modus-wc-color-danger, #da212c);
+  border-radius: var(--fab-radius-lg);
+  background: var(--fab-color-surface-page);
+  padding: 1.5rem;
+}
+
+.danger-zone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.danger-zone-text {
+  flex: 1;
+}
+
+.danger-zone-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+}
+
+.danger-zone-body {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+  line-height: 1.5;
+}
+
+.danger-zone-warning {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--modus-wc-color-danger, #da212c);
+  font-weight: 500;
+}
+
+.danger-zone-confirmation {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--fab-color-border-default);
+}
+
+.danger-zone-confirmation-instruction {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-primary);
+}
+
+.danger-zone-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
 // Placeholder Content
 .placeholder-content {
   display: flex;
@@ -715,6 +768,15 @@
   }
 
   .settings-actions {
+    flex-direction: column;
+  }
+
+  .danger-zone-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .danger-zone-actions {
     flex-direction: column;
   }
 
@@ -2426,6 +2488,44 @@
   overflow: visible; // Allow dropdowns to overflow
 }
 
+// Tag chips: match the neutral gray pill style used on project cards.
+// FAB tokens are already theme-aware (light+dark), so no per-theme split needed.
+.project-tags-display modus-wc-chip[data-fabui-project-tag],
+.tags-display modus-wc-chip[data-fabui-project-tag] {
+  --modus-chip-bg: var(--fab-color-surface-secondary);
+  --modus-chip-color: var(--fab-color-text-primary);
+  --modus-chip-hover-bg: var(--modus-wc-color-primary-pale, #dcedf9);
+  --modus-wc-color-base-100: var(--fab-color-surface-secondary);
+  --modus-wc-color-gray-1: var(--fab-color-border-default);
+  --modus-wc-color-base-content: var(--fab-color-text-primary);
+  --modus-wc-color-primary: var(--modus-wc-color-trimble-blue, #0063a3);
+  --modus-wc-color-primary-pale: var(--modus-wc-color-primary-pale, #dcedf9);
+}
+
+// Tags settings — chip list container (wizard Step 3 parity: gap, padding, separation from input)
+.settings-section .section-content .tags-display {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+  align-content: flex-start;
+  margin-top: 1rem;
+  padding: 1rem;
+  min-height: 60px;
+  box-sizing: border-box;
+  background-color: var(--fab-color-surface-secondary);
+  border: 1px solid var(--fab-color-border-default);
+  border-radius: var(--fab-radius-md);
+}
+
+.settings-section .section-content .tags-display modus-wc-chip[data-fabui-project-tag] {
+  flex: 0 0 auto;
+}
+
+.settings-section .tags-display + .tag-counter {
+  margin-top: 0.75rem;
+}
+
 .tags-list {
   display: flex;
   flex-wrap: wrap;
@@ -2627,6 +2727,18 @@
       }
     }
 
+    &.country-dropdown {
+      .suggestion-item {
+        justify-content: space-between;
+
+        .country-code {
+          margin-left: 0.75rem;
+          font-size: 0.75rem;
+          color: var(--fab-color-text-secondary);
+        }
+      }
+    }
+
     .no-suggestions {
       padding: 0.75rem;
       font-size: 0.875rem;
@@ -2634,6 +2746,22 @@
       text-align: center;
       font-style: italic;
     }
+  }
+
+  .char-counter {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--fab-color-text-secondary);
+  }
+}
+
+.tag-counter {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary);
+
+  &.at-limit {
+    color: var(--modus-wc-color-warning, #e87722);
   }
 }
 

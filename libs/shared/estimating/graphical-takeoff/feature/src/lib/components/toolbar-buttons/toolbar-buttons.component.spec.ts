@@ -80,6 +80,39 @@ describe('ToolbarButtonsComponent', () => {
         combo$,
         description: 'description',
         callback,
+        allowIn: undefined,
+      },
+    ]);
+  });
+
+  it('should forward allowIn from keyboardShortcut to keyboardShortcutDataSource', () => {
+    const callback = jest.fn();
+    const combo$ = of('ctrl+f');
+    const dataSource: ToolbarButtonData[] = [
+      {
+        onClick: callback,
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of(''),
+        icon$: of({ svgSrc: '' }),
+        id: 'btn1',
+        dataTestId: 'test',
+        dataProductId: 'product',
+        keyboardShortcut: {
+          combo$,
+          description: 'search text',
+          allowIn: ['INPUT'],
+        },
+      },
+    ];
+    createComponent(dataSource);
+
+    expect(component.keyboardShortcutDataSource()).toEqual([
+      {
+        combo$,
+        description: 'search text',
+        callback,
+        allowIn: ['INPUT'],
       },
     ]);
   });

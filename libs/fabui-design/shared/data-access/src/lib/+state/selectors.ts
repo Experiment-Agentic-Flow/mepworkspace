@@ -16,9 +16,8 @@ const getContractTypePicklist = createSelector(getDataAccessState, (state) => st
 // The following are currently only used by the Sandbox projects component and will be dropped in the future...
 const getSampleStrings = createSelector(getDataAccessState, (state) => state.sampleStrings);
 const getProjects = createSelector(getDataAccessState, (state) => state.projects);
-const getTotalProjectCount = createSelector(getDataAccessState, (state) => state.totalProjectCount);
-const getTotalActiveProjects = createSelector(getDataAccessState, (state) => state.totalActiveProjects);
-const getTotalAvgCompletion = createSelector(getDataAccessState, (state) => state.totalAvgCompletion);
+const getPagination = createSelector(getDataAccessState, (state) => state.pagination);
+const getStats = createSelector(getDataAccessState, (state) => state.stats);
 const getUsers = createSelector(getDataAccessState, (state) => state.users);
 const getTasks = createSelector(getDataAccessState, (state) => state.tasks);
 const getLoading = createSelector(getDataAccessState, (state) => state.loading);
@@ -38,9 +37,8 @@ export const fabQuery = {
   // The following are currently only used by the Sandbox projects component and will be dropped in the future...
   getSampleStrings,
   getProjects,
-  getTotalProjectCount,
-  getTotalActiveProjects,
-  getTotalAvgCompletion,
+  getPagination,
+  getStats,
   getUsers,
   getTasks,
   getLoading,

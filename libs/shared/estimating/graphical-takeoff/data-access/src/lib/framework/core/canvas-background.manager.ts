@@ -134,8 +134,9 @@ export class CanvasBackgroundManager {
       return async () => {
         const pdfImage = await pdfImagePromise;
         if (pdfImage) {
-          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+          ActiveCanvas.removeImageObjectsFromBackgroundCanvas();
           ActiveCanvas.addImageToBackgroundCanvas(pdfImage);
+          ActiveCanvas.backgroundCanvas.sendToBack(pdfImage);
           pdfImage.setCoords();
         }
       };
@@ -171,8 +172,9 @@ export class CanvasBackgroundManager {
       return async () => {
         const pdfImage = await pdfImagePromise;
         if (pdfImage) {
-          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+          ActiveCanvas.removeImageObjectsFromBackgroundCanvas();
           ActiveCanvas.addImageToBackgroundCanvas(pdfImage);
+          ActiveCanvas.backgroundCanvas.sendToBack(pdfImage);
           pdfImage.setCoords();
         }
       };
@@ -209,7 +211,7 @@ export class CanvasBackgroundManager {
             ActiveCanvas.backgroundCanvas.requestRenderAll();
           });
         } else {
-          ActiveCanvas.removeObjectsFromBackgroundCanvas();
+          ActiveCanvas.removeImageObjectsFromBackgroundCanvas();
         }
       });
   }

@@ -31,32 +31,36 @@ export class FieldInfo implements FieldInfoBase {
   valueToTextMap: ValueToText[];
 
   constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: AlignText, width?: number, format?: string, readOnly: boolean = false) {
-      this.fieldName = fieldName;
-      this.fieldDisplayName = fieldDisplayName;
-      this.dataType = dataType;
+    this.fieldName = fieldName;
+    this.fieldDisplayName = fieldDisplayName;
+    this.dataType = dataType;
 
-      if (align === undefined)
-          align = (dataType === DataType.Number) ? "right" : "left";
+    if (align === undefined) {
+      align = (dataType === DataType.Number) ? "right" : "left";
+    }
 
-      if (width === undefined)
-          width = (dataType === DataType.Number) ? 100 : 200;
+    if (width === undefined) {
+      width = (dataType === DataType.Number) ? 100 : 200;
+    }
 
-      if (format === undefined)
-          format = (dataType === DataType.Number) ? "N" : "";
+    if (format === undefined) {
+      format = (dataType === DataType.Number) ? "N" : "";
+    }
 
-      this.align = align;
-      this.width = width;
-      this.format = format;
-      this.readOnly = readOnly;
-      this.nonEditable = false;
+    this.align = align;
+    this.width = width;
+    this.format = format;
+    this.readOnly = readOnly;
+    this.nonEditable = false;
   }
 
   static clone(fieldInfo: FieldInfo) {
-      const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
-      Object.assign(cloned, fieldInfo);
-      if (fieldInfo.valueToTextMap)
-          cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+    const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
+    Object.assign(cloned, fieldInfo);
+    if (fieldInfo.valueToTextMap) {
+      cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+    }
 
-      return cloned;
+    return cloned;
   }
 }

@@ -4,6 +4,15 @@
     <!-- Creation/Edit mode header -->
     <div class="creation-mode-header">
       <span class="creation-mode-title">{{ editingAssembly() ? 'Editing Assembly' : 'Creating Assemblies' }}</span>
+      <div class="creation-mode-tools">
+        <modus-wc-input-label label-text="Box in 3D" size="sm"></modus-wc-input-label>
+        <modus-wc-switch
+          size="sm"
+          [value]="assemblyOverlayUi.showBoundingBoxWireframe()"
+          (inputChange)="onBoundingBoxWireframeToggle($event)"
+        >
+        </modus-wc-switch>
+      </div>
     </div>
 
     @if (showSuccessToast() && lastCreatedName()) {
@@ -20,7 +29,6 @@
       [loosePartToWpMap]="loosePartToWpMap"
       [workPackages]="allWorkPackages()"
       [allAssemblies]="allAssemblies()"
-      [nextColor]="nextAssemblyColor()"
       [loading]="assemblyLoading()"
       [suggestedName]="currentPreview()?.suggestedName || ''"
       [preview]="currentPreview()"
@@ -44,26 +52,22 @@
       </div>
     }
 
-    <!-- Inline instruction alert -->
-    @if (selectedElementIds().length === 0 && !creationError() && !wpConflictWarning()) {
-      <div class="inline-alert">
-        <modus-wc-alert variant="info" alert-title="Select parts in the 3D viewer to create an assembly" icon="cursor">
-        </modus-wc-alert>
-      </div>
-    }
-
     <!-- Selection details (always visible in creation mode) -->
     <fabui-selection-section
       [selectedElementIds]="selectedElementIds()"
       [preview]="currentPreview()"
       (highlightRequested)="onHighlightSelection()"
       (clearRequested)="onClearSelection()"
-      (selectAllRequested)="onSelectAll()"
-      (deselectAllRequested)="onDeselectAll()"
-      (elementToggled)="onElementToggled($event)"
-      (addMoreToggled)="onAddMoreToggled($event)"
+      (elementRemoved)="onElementRemoved($event)"
+      (clearAllRequested)="onClearSelection()"
     >
     </fabui-selection-section>
+
+    <fabui-materials-section
+      [selectedElementIds]="selectedElementIds()"
+      [preview]="currentPreview()"
+    >
+    </fabui-materials-section>
   } @else {
     <!-- Default state: "Create New Assembly" button -->
     <div class="create-button-section">
@@ -71,27 +75,41 @@
         variant="filled"
         color="primary"
         size="md"
-        [fullWidth]="true"
+        [disabled]="!hasLoadedModels() || !allowFabricationCreate()"
         (buttonClick)="onShowCreateForm()"
       >
         <modus-wc-icon name="add" decorative size="sm"></modus-wc-icon>
         Assembly
       </modus-wc-button>
+      @if (!hasLoadedModels()) {
+        <span class="no-model-hint">Load a model to start creating assemblies</span>
+      } @else if (!allowFabricationCreate()) {
+        <span class="no-model-hint">Classify a Corsa fabrication model to create assemblies</span>
+      }
     </div>
   }
 
-  <!-- Assembly List (always visible) -->
-  <fabui-assembly-list
-    [assemblies]="allAssemblies()"
-    [activeAssemblyId]="activeAssembly()?.id || null"
-    [highlightedAssemblyId]="lastCreatedAssemblyId()"
-    [disabled]="showCreateForm()"
-    (assemblyClicked)="onAssemblyClick($event)"
-    (editRequested)="onAssemblyEdit($event)"
-    (deleteRequested)="onAssemblyDelete($event)"
-    (openInFocusRequested)="openInFocusRequested.emit($event)"
-    (showAllRequested)="onShowAllAssemblies()"
-    (colorizeAllRequested)="onColorizeAllAssemblies()"
-  >
-  </fabui-assembly-list>
+  @if (!showCreateForm() && hasLoadedModels() && allAssemblies().length === 0) {
+    <div class="loading-state">
+      <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assemblies"></modus-wc-loader>
+      <p>Loading assemblies...</p>
+    </div>
+  }
+
+  <!-- Assembly List (hidden during creation mode) -->
+  @if (!showCreateForm()) {
+    <fabui-assembly-list
+      [assemblies]="allAssemblies()"
+      [activeAssemblyId]="activeAssembly()?.id || null"
+      [highlightedAssemblyId]="lastCreatedAssemblyId()"
+      [disabled]="false"
+      (assemblyClicked)="onAssemblyClick($event)"
+      (editRequested)="onAssemblyEdit($event)"
+      (deleteRequested)="onAssemblyDelete($event)"
+      (openInFocusRequested)="openInFocusRequested.emit($event)"
+      (showAllRequested)="onShowAllAssemblies()"
+      (colorizeAllRequested)="onColorizeAllAssemblies()"
+    >
+    </fabui-assembly-list>
+  }
 </div>

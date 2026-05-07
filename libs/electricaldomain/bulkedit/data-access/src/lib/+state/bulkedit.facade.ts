@@ -3,8 +3,10 @@ import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
-import { DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
+import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Guid } from 'guid-typescript';
+import { CircuitProtectionDeviceType, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class BulkEditFacade {
@@ -35,6 +37,11 @@ export class BulkEditFacade {
   batchApplyResponseSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponse);
   batchApplyErrorSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyError);
   modifiedCableIdsSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedCableIds);
+
+  // Bulk protective devices
+  bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
+  bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
+  protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
   /**
    * Use the initialization action to perform one
@@ -85,4 +92,31 @@ export class BulkEditFacade {
   batchApplyCables(projectId: string, proposedStates: ViewCable[]): void {
     this.store.dispatch(BulkEditActions.batchApplyCables({ projectId, proposedStates }));
   }
+
+  //#region Bulk protective devices methods
+
+  getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | null): void {
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
+  }
+
+  getRowOptionsForProtectiveDevice(ownerId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
+  }
+
+  updateBulkProtectiveDeviceRow(targetRows: { ownerId: string; locationId: string }[], changes: Partial<DisplayableDeviceCombination>): void {
+    console.log('Updating bulk protective device row with changes:', changes, 'for target rows:', targetRows);
+    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ targetRows, changes }));
+  }
+
+  bulkChangeDevice(
+    projectId: string, 
+    targetRows: {ownerId: string, locationId: string}[],
+    deviceType: CircuitProtectionDeviceType, 
+    deviceDataId: DeviceDataId,
+    isAutoRating: boolean,
+    rating: number) : void{
+      this.store.dispatch(BulkEditActions.bulkChangeDevice({projectId, targetRows, deviceType, deviceDataId, isAutoRating, rating}));
+  };
+  
+  //#endregion
 }

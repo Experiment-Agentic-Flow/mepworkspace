@@ -21,8 +21,9 @@ export class EditingViewSortInfo {
   }
 
   set separatorCount(value: number) {
-    if (this.viewSortInfo)
+    if (this.viewSortInfo) {
       this.viewSortInfo.separators = (value ?? 0);
+    }
   }
 
   // get separatorChoice(): string {
@@ -30,10 +31,10 @@ export class EditingViewSortInfo {
   // }
 
   // set separatorChoice(value: string) {
-  //   let count = (value ? parseInt(value) : 0); 
+  //   let count = (value ? parseInt(value) : 0);
   //   if (this.viewSortInfo)
   //     this.viewSortInfo.separators = count;
-  // }  
+  // }
 
   constructor() { }
 

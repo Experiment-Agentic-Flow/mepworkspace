@@ -101,8 +101,7 @@ export class LcMessageProtocolProvider {
             'message' in ev.data
           ) {
             this.logger.debug('%c Handling LC WebView message', 'background: #222; color: pink', ev.data.message);
-            const message = JSON.parse(ev.data.message) as ReceivedLiveCountMessage;
-            this.livecountMessageHandler.handle(message);
+            this.livecountMessageHandler.handle(ev.data.message as ReceivedLiveCountMessage);
           }
         };
         webview.addEventListener('message', fn);

@@ -39,39 +39,37 @@ describe('Import Item Reduced', () => {
   });
 
   describe('startImport', () => {
-    it('should set id when starting the import', () => {
-      const file = new File([''], 'filename');
-      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
+    const file = new File([''], 'filename');
 
+    it('should set id when starting the import', () => {
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
       expect(result.selectedFile.id).toBeDefined();
     });
 
     it('should set file data when starting the import', () => {
-      const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
-
       expect(result.selectedFile.file).toEqual(file);
     });
 
     it('should set file progress value to 1 when starting the import', () => {
-      const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
-
       expect(result.selectedFile.progressValue).toEqual(1);
     });
 
     it('should set file estimating time remaining value to undefined when starting the import', () => {
-      const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
-
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
     });
 
     it('should set the status to awaitingUpload', () => {
-      const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
-
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingFileUpload);
+    });
+
+    it('should set column mappings when starting the import with column mappings', () => {
+      const columnMappings = { column1: 'mapping1', column2: 'mapping2' };
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file, columnMappings }));
+      expect(result.columnMappings).toEqual(columnMappings);
     });
   });
 

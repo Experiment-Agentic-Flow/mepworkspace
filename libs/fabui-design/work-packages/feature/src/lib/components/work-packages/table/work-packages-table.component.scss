@@ -1,87 +1,753 @@
-// Work Packages Table styles - uses CSS custom properties from Modus theme
-
 :host {
   display: block;
   flex: 1;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
 }
+
+// ============================================
+// DX GRID THEME OVERRIDES — match original flat table
+// ============================================
 
 ::ng-deep {
   #workPackagesGrid {
     height: 100%;
 
     .dx-datagrid {
-      background-color: var(--modus-wc-color-base-100, #fff);
+      // !important beats DevExtreme Material td backgrounds in dark mode; keep color non-important for templates.
+      background-color: var(--fab-color-surface-primary) !important;
+      color: var(--fab-color-text-primary);
+      border: none;
     }
 
-    .dx-datagrid-headers {
-      background-color: var(--modus-wc-color-base-200, #f1f1f6);
+    // Hide the built-in DX toolbar (we have our own column chooser button)
+    .dx-datagrid-header-panel {
+      display: none;
+    }
 
-      .dx-header-row {
+    // Remove all outer borders
+    .dx-datagrid-borders > .dx-datagrid-headers,
+    .dx-datagrid-borders > .dx-datagrid-rowsview,
+    .dx-datagrid-borders > .dx-datagrid-total-footer {
+      border: none;
+    }
+
+    // Header styling — matching projects table gray bar, sticky on scroll
+    .dx-datagrid-headers {
+      border-top: none !important;
+      border-left: none !important;
+      border-right: none !important;
+      background-color: var(--fab-color-surface-secondary) !important;
+      border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+      position: -webkit-sticky !important;
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 2 !important;
+
+      .dx-datagrid-table {
+        border: none !important;
+      }
+
+      .dx-row {
+        border-left: none !important;
+        border-right: none !important;
+        background-color: var(--fab-color-surface-secondary) !important;
+      }
+
+      .dx-datagrid-table .dx-row > td {
+        padding: 0.5rem 0.75rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--fab-color-text-secondary);
+        background-color: var(--fab-color-surface-secondary) !important;
+        border-bottom: none !important;
+        border-color: transparent !important;
+        white-space: nowrap;
+        overflow: visible;
+        height: auto;
+        line-height: 1.5;
+
+        .dx-datagrid-text-content {
+          background-color: transparent !important;
+          color: var(--fab-color-text-secondary);
+          white-space: nowrap;
+          overflow: visible;
+          display: inline-flex;
+          align-items: center;
+        }
+
+        .dx-column-indicators {
+          height: auto !important;
+          min-height: 0 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          padding-left: 0.25rem;
+          vertical-align: middle;
+
+          .dx-sort {
+            color: var(--modus-wc-color-primary, #0063a3);
+            opacity: 1;
+            font-size: 0.875rem;
+          }
+        }
+      }
+
+      .dx-datagrid-action {
+        cursor: pointer;
+      }
+    }
+
+    // Data row styling — matching projects table
+    .dx-datagrid-rowsview {
+      background-color: var(--fab-color-surface-primary) !important;
+
+      .dx-row {
+        border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+        background-color: var(--fab-color-surface-primary) !important;
+
+        &.dx-state-hover,
+        &:hover {
+          background-color: var(--fab-color-selection-subtle) !important;
+
+          td {
+            background-color: var(--fab-color-selection-subtle) !important;
+          }
+        }
+
         td {
-          font-weight: 600;
-          font-size: 0.75rem;
-          text-transform: uppercase;
-          letter-spacing: 0.025em;
-          color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-          padding: 0.75rem 0.5rem;
+          padding: 0.875rem 1rem;
+          font-size: 0.875rem;
+          color: var(--fab-color-text-primary);
+          vertical-align: middle;
+          background-color: var(--fab-color-surface-primary) !important;
+          border: none !important;
+
+          // DevExtreme Material CSS paints white on the cell template wrappers
+          // (.dx-template-wrapper and the div it wraps around each template output).
+          // Without this the row background shows a stack of white "pills" in dark mode.
+          > .dx-template-wrapper {
+            display: flex;
+            align-items: center;
+            min-height: 100%;
+            background-color: transparent !important;
+          }
+
+          > .dx-template-wrapper > div,
+          > .dx-template-wrapper > span,
+          > .dx-template-wrapper > a {
+            background-color: transparent !important;
+          }
+        }
+      }
+
+      .dx-row-alt {
+        background-color: var(--fab-color-row-alt) !important;
+
+        td {
+          background-color: inherit !important;
         }
       }
     }
 
-    .dx-data-row {
-      td {
-        padding: 0.75rem 0.5rem;
-        vertical-align: middle;
-        border-bottom: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
-      }
+    .dx-data-row.dx-selection td {
+      background-color: var(--fab-color-selection) !important;
 
       &:hover {
-        background-color: var(--modus-wc-color-base-200, #f1f1f6);
+        background-color: var(--fab-color-selection-strong) !important;
+      }
+    }
+
+    // Remove ALL cell borders (vertical + horizontal on headers)
+    .dx-datagrid-rowsview .dx-row td {
+      border-right: none !important;
+      border-left: none !important;
+    }
+
+    .dx-datagrid-headers .dx-header-row td {
+      border-right: none !important;
+      border-left: none !important;
+    }
+
+    // Color stripe column — zero padding, relative for absolute child
+    .col-color-stripe {
+      padding: 0 !important;
+      width: 4px !important;
+      max-width: 4px !important;
+      min-width: 4px !important;
+      position: relative !important;
+      overflow: visible !important;
+    }
+
+    // Actions column
+    .col-actions {
+      padding: 0.5rem 0.25rem !important;
+    }
+
+    // Selection column sizing
+    .dx-command-select,
+    td.dx-command-select,
+    th.dx-command-select {
+      width: 44px !important;
+      min-width: 44px !important;
+      max-width: 44px !important;
+      text-align: center !important;
+      vertical-align: middle !important;
+      padding: 0 !important;
+    }
+
+    // Modus-styled checkboxes (grid selection) — SVG-based for reliability
+    .dx-checkbox,
+    .dx-select-checkbox.dx-checkbox {
+      .dx-checkbox-icon {
+        width: 18px !important;
+        height: 18px !important;
+        border: 2px solid var(--fab-color-border-default, #b7b9c3) !important;
+        border-radius: 4px !important;
+        background-color: var(--fab-color-surface-primary) !important;
+        background-image: none !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 12px 12px !important;
+        transition: all 0.15s ease !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        color: transparent !important;
+
+        &::before,
+        &::after {
+          display: none !important;
+        }
       }
 
-      &.dx-selection {
-        background-color: rgba(0, 123, 255, 0.08);
+      &.dx-checkbox-checked .dx-checkbox-icon {
+        background-color: #0063a3 !important;
+        border-color: #0063a3 !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5L6.5 12L13 4'/%3E%3C/svg%3E") !important;
+      }
 
-        &:hover {
-          background-color: rgba(0, 123, 255, 0.12);
+      &.dx-checkbox-indeterminate .dx-checkbox-icon {
+        background-color: #0063a3 !important;
+        border-color: #0063a3 !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' d='M4 8h8'/%3E%3C/svg%3E") !important;
+      }
+
+      &.dx-state-hover:not(.dx-checkbox-checked):not(.dx-checkbox-indeterminate) {
+        .dx-checkbox-icon {
+          border-color: #0063a3 !important;
         }
       }
     }
 
+    // Row highlight animation for newly created rows
+    .dx-data-row.highlight-new td {
+      animation: row-highlight 2.5s ease-out;
+    }
+
+    // Sort icons — header only (uses font-size: 0 on the native DX node)
+    .dx-datagrid-headers {
+      .dx-sort,
+      .dx-sort-up,
+      .dx-sort-down {
+        color: transparent !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 0 !important;
+        margin-left: 0.25rem !important;
+        width: 1rem !important;
+        height: 1rem !important;
+
+        &::before {
+          display: none !important;
+        }
+      }
+
+      .dx-sort-up::after {
+        content: 'arrow_upward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
+      }
+
+      .dx-sort-down::after {
+        content: 'arrow_downward';
+        font-family: 'modus-icons';
+        font-size: 1rem;
+        color: var(--modus-wc-color-primary, #0063a3);
+        display: inline-block;
+      }
+
+      .dx-sort-indicator {
+        color: var(--modus-wc-color-primary, #0063a3) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: inline-flex !important;
+      }
+    }
+
+    // Hide header filter completely for clean look
+    .dx-header-filter-indicator {
+      display: none;
+    }
+
+    // Column resizing indicator
+    .dx-datagrid-column-separator {
+      background-color: var(--fab-color-border-default, #e0e1e9);
+    }
+
+    // Hide the default column chooser button in DX toolbar
+    .dx-datagrid-column-chooser-button {
+      display: none !important;
+    }
+
+    // Fixed columns should not have extra shadow/border
+    .dx-datagrid-rowsview .dx-row .dx-command-select {
+      border-right: none !important;
+    }
+
+    // Action icons: only visible on row hover.
+    // Uses dx-state-hover (not :hover) because the actions column is
+    // [fixed], so DX renders it in a separate overlay table. DX syncs
+    // the dx-state-hover class across both the main and fixed tables.
+    .dx-data-row {
+      .actions-cell .action-icon-btn {
+        opacity: 0;
+        transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+      }
+
+      &.dx-state-hover .actions-cell .action-icon-btn {
+        opacity: 1;
+      }
+    }
+
+    // Pager (if ever re-enabled)
     .dx-datagrid-pager {
-      padding: 0.75rem 1rem;
-      border-top: 1px solid var(--modus-wc-color-base-300, #e0e1e9);
+      padding: 0.5rem 1rem;
+      border-top: 1px solid var(--fab-color-border-default, #e0e1e9);
+    }
+
+
+    // Clean up header area borders
+    .dx-datagrid-headers .dx-datagrid-table {
+      border: none;
+    }
+  }
+
+  // ── Column Chooser overlay (rendered outside #workPackagesGrid) ──
+  .dx-datagrid-column-chooser {
+    .dx-overlay-content {
+      border-radius: 8px !important;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15) !important;
+      border: 1px solid var(--fab-color-border-default, #e0e1e9) !important;
+    }
+
+    .dx-popup-title {
+      font-size: 1rem !important;
+      font-weight: 600 !important;
+
+      .dx-closebutton {
+        width: 28px !important;
+        height: 28px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 4px !important;
+        cursor: pointer !important;
+
+        .dx-button-content {
+          padding: 0 !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+
+          .dx-icon {
+            font-size: 0 !important;
+            width: 20px !important;
+            height: 20px !important;
+            // SVG close icon — works regardless of font loading
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%236a6e79' stroke-width='2' stroke-linecap='round' d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") !important;
+            background-size: contain !important;
+            background-repeat: no-repeat !important;
+            background-position: center !important;
+
+            &::before,
+            &::after {
+              display: none !important;
+            }
+          }
+        }
+
+        &:hover {
+          background: #f1f1f6 !important;
+
+          .dx-icon {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23252a2e' stroke-width='2' stroke-linecap='round' d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") !important;
+          }
+        }
+      }
+    }
+
+    // Modus-styled checkboxes inside column chooser TreeView (SVG-based)
+    .dx-checkbox {
+      .dx-checkbox-icon {
+        width: 18px !important;
+        height: 18px !important;
+        border: 2px solid var(--fab-color-border-default, #b7b9c3) !important;
+        border-radius: 4px !important;
+        background-color: var(--fab-color-surface-primary) !important;
+        background-image: none !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+        background-size: 12px 12px !important;
+        transition: all 0.15s ease !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        color: transparent !important;
+
+        &::before,
+        &::after {
+          display: none !important;
+        }
+      }
+
+      &.dx-checkbox-checked .dx-checkbox-icon {
+        background-color: #0063a3 !important;
+        border-color: #0063a3 !important;
+        // White check SVG
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5L6.5 12L13 4'/%3E%3C/svg%3E") !important;
+      }
+
+      &.dx-checkbox-indeterminate .dx-checkbox-icon {
+        background-color: #0063a3 !important;
+        border-color: #0063a3 !important;
+        // White minus SVG
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' d='M4 8h8'/%3E%3C/svg%3E") !important;
+      }
+
+      &.dx-state-hover:not(.dx-checkbox-checked):not(.dx-checkbox-indeterminate) {
+        .dx-checkbox-icon {
+          border-color: #0063a3 !important;
+        }
+      }
+    }
+
+    // TreeView item styling
+    .dx-treeview-item {
+      font-size: 0.875rem;
+      color: var(--fab-color-text-primary, #252a2e);
+    }
+
+    // Search input
+    .dx-texteditor {
+      border-radius: 4px;
     }
   }
 }
 
-.name-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+// ============================================
+// COLOR STRIPE
+// ============================================
+
+.color-stripe {
+  width: 4px;
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  border-radius: 2px;
 }
 
-.wp-name {
+// ============================================
+// PACKAGE ID LINK
+// ============================================
+
+.package-id-link {
+  color: var(--modus-wc-color-primary, #0063a3);
   font-weight: 500;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  text-decoration: none;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
-.wp-description {
-  font-size: 0.75rem;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 220px;
+// ============================================
+// DESCRIPTION CELL
+// ============================================
+
+.wp-description-cell {
+  font-size: 0.8125rem;
+  color: var(--fab-color-text-secondary, #6a6e79);
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
 }
+
+// ============================================
+// DUE DATE CELL
+// ============================================
 
 .due-date {
-  font-size: 0.875rem;
-  color: var(--modus-wc-color-base-content, #252a2e);
+  font-size: 0.8125rem;
+  color: var(--fab-color-text-primary, #252a2e);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
 
   &.past-due {
     color: var(--modus-wc-color-error, #da212c);
     font-weight: 500;
+  }
+
+  .date-icon {
+    font-size: 0.875rem;
+  }
+}
+
+// ============================================
+// ACTIONS CELL
+// ============================================
+
+.actions-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--fab-color-text-secondary, #6a6e79);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--fab-color-surface-secondary, #f1f1f6);
+  }
+
+  &.edit:hover {
+    color: var(--modus-wc-color-primary, #0063a3);
+  }
+
+  &.delete:hover {
+    color: var(--modus-wc-color-error, #da212c);
+  }
+}
+
+// ============================================
+// EMPTY STATE OVERLAY
+// ============================================
+
+.empty-state-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 2rem;
+
+  .empty-icon {
+    color: var(--fab-color-text-secondary, #6a6e79);
+    opacity: 0.5;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--fab-color-text-primary, #252a2e);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--fab-color-text-secondary, #6a6e79);
+  }
+}
+
+// ============================================
+// SKELETON LOADING
+// ============================================
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@mixin skel-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--fab-color-surface-secondary, #f1f1f6) 25%,
+    var(--fab-color-surface-primary, #e4e4ea) 50%,
+    var(--fab-color-surface-secondary, #f1f1f6) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background-color: var(--modus-wc-color-base-100, #fff);
+  overflow: hidden;
+}
+
+.skeleton-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 40px;
+  background-color: var(--modus-wc-color-base-200, #e8eaed);
+  border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+  padding: 0 0.5rem;
+
+  .skeleton-header-cell {
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--fab-color-text-secondary, #6a6e79);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+}
+
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.875rem 0.5rem;
+  border-bottom: 1px solid var(--fab-color-border-default, #e0e1e9);
+}
+
+.skeleton-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+}
+
+// Column widths matching the grid
+.skel-checkbox { width: 44px; flex-shrink: 0; }
+.skel-stripe   { width: 4px; flex-shrink: 0; padding: 0 !important; }
+.skel-id       { flex: 1; min-width: 100px; }
+.skel-project  { flex: 1.2; min-width: 140px; }
+.skel-status   { width: 120px; flex-shrink: 0; }
+.skel-area     { width: 130px; flex-shrink: 0; }
+.skel-date     { width: 120px; flex-shrink: 0; }
+.skel-progress { width: 150px; flex-shrink: 0; }
+.skel-material { width: 140px; flex-shrink: 0; }
+.skel-tags     { flex: 1; min-width: 120px; }
+
+// Skeleton shapes
+.skel-box {
+  @include skel-shimmer;
+}
+
+.skel-check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.skel-color-bar {
+  @include skel-shimmer;
+  width: 4px;
+  height: 32px;
+  border-radius: 2px;
+}
+
+.skel-text-sm {
+  width: 72px;
+  height: 14px;
+}
+
+.skel-text-md {
+  width: 120px;
+  height: 14px;
+}
+
+.skel-text-date {
+  width: 85px;
+  height: 14px;
+}
+
+.skel-text-xs {
+  width: 32px;
+  height: 12px;
+}
+
+.skel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skel-badge {
+  width: 76px;
+  height: 24px;
+  border-radius: 12px;
+}
+
+.skel-chip {
+  width: 60px;
+  height: 22px;
+  border-radius: 4px;
+}
+
+.skel-chip-sm {
+  width: 48px;
+  height: 22px;
+  border-radius: 4px;
+}
+
+.skel-progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+}
+
+// ============================================
+// ANIMATIONS
+// ============================================
+
+@keyframes row-highlight {
+  0% {
+    background-color: var(--modus-wc-color-primary-pale, #dbeafe);
+  }
+  70% {
+    background-color: var(--modus-wc-color-primary-pale, #dbeafe);
+  }
+  100% {
+    background-color: var(--fab-color-surface-primary, transparent);
   }
 }

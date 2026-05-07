@@ -51,6 +51,7 @@ export const broadcastSetActiveTakeoff = createAction(
     itemDescription: string;
     isAssembly: boolean;
     mode: TakeoffMode;
+    isTwoStageCommit?: boolean;
   }) => ({ payload })
 );
 

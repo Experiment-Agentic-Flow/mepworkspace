@@ -7,7 +7,30 @@
     width: var(--fabui-modal-width, 800px) !important;
     max-width: var(--fabui-modal-max-width, 90vw) !important;
     max-height: var(--fabui-modal-max-height, 90vh) !important;
-    min-height: 300px;
+    min-height: min(300px, var(--fabui-modal-max-height, 90vh));
+    /* Column flex + clip so the middle scrolls and the footer stays visible */
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden;
+  }
+
+  ::ng-deep .modus-wc-modal-header {
+    flex-shrink: 0;
+  }
+
+  /* Modus sets height: 100% here, which blocks flex shrink — body must scroll instead */
+  ::ng-deep .modus-wc-modal-content {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  ::ng-deep .modus-wc-modal-action {
+    flex-shrink: 0;
+    margin-top: auto;
   }
 }
 
@@ -82,9 +105,10 @@
   }
 }
 
-// Body slot content
+// Body slot content (scrolls inside modus-wc-modal-content while footer stays pinned)
 .modal-body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
 

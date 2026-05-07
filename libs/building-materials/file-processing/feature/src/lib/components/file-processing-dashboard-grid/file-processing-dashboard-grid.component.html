@@ -4,6 +4,7 @@
     #dataGrid
     class="bm-grid file-processing-dashboard-grid"
     id="product-grid-container"
+    keyExpr="fileNo"
     noDataText="No results found"
     [columnMinWidth]="120"
     [dataSource]="files()"
@@ -12,16 +13,17 @@
     [showRowLines]="true"
     [showColumnLines]="false"
     (onCellPrepared)="onGroupCellPrepared($event)"
+    (onRowExpanded)="onRowExpanded($event)"
+    (onRowCollapsed)="onRowCollapsed($event)"
   >
     <dxo-paging [pageSize]="20" />
     <dxo-pager [showNavigationButtons]="true" [visible]="true" />
-    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true" [autoExpandAll]="false"></dxo-grouping>
+    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true"></dxo-grouping>
 
     <dxi-column
       dataField="manufacturerName"
       groupCellTemplate="manufacturerGroupTemplate"
       name="manufacturerGroup"
-      [autoExpandGroup]="true"
       [groupIndex]="0"
     />
     <div *dxTemplate="let data of 'manufacturerGroupTemplate'" class="manufacturer-group-template ml-3">
@@ -53,20 +55,16 @@
     <dxi-column caption="File Name" dataField="fileName" [minWidth]="300" />
     <dxi-column caption="Manufacturer" dataField="manufacturerName" [minWidth]="200" />
     <dxi-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
-    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="200" />
+    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
-      <div [class]="'status-cell ' + (cell.value?.toLowerCase() || '')" [id]="'file-name-' + cell.data.fileId">
+      <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
         <modus-wc-icon
           custom-class="status-icon mr-1"
           size="xs"
           [name]="cell.data | fileJobStatusIcon"
-          [variant]="cell.value === FileJobStatus.InProgress ? 'outlined' : 'solid'"
+          [variant]="cell.data | fileJobStatusVariant"
         ></modus-wc-icon>
-        <span class="status-label">{{
-          cell.value === FileJobStatus.InProgress
-            ? fileJobStepNameLabel[cell.data.activeStep]
-            : fileJobStatusLabel[cell.value]
-        }}</span>
+        <span class="status-label">{{ cell.data | fileJobStatusLabel }}</span>
       </div>
       <dx-tooltip
         class="active-step-tooltip"
@@ -140,7 +138,7 @@
         custom-class="open-btn"
         size="sm"
         [disabled]="isOpenDisabled(cell.data)"
-        (click)="openStep(cell.data)"
+        (buttonClick)="openStep(cell.data)"
       >
         <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon>Open</modus-wc-button
       >

@@ -21,6 +21,7 @@
         <div class="aseembly-item-search-toolbar">
           <mep-takeoff-toolbar
             [showAuditTrail]="false"
+            [showAssembliesTakeoff]="isSpecializedTakeoff()"
             [activeToolbarItem]="activeToolbarItem$ | async"
             (activeToolbarItemChange)="onTakeoffToolbarItemClick($event)"
           >
@@ -30,6 +31,9 @@
           @switch (activeToolbarItem$ | async) {
             @case (toolbarOptions.Favorites) {
               <ng-container [ngTemplateOutlet]="assemblyFavoriteItemSearch"></ng-container>
+            }
+            @case (toolbarOptions.Assemblies) {
+              <ng-container [ngTemplateOutlet]="assembliesSearch"></ng-container>
             }
             @case (toolbarOptions.Search) {
               <ng-container [ngTemplateOutlet]="assemblyItemSearch"></ng-container>
@@ -79,5 +83,13 @@
       (selectionChanged)="onCustomItemSelectionChanged($event)"
       [deselectRow]="shouldDeselectRow"
     ></mep-custom-item-takeoff-grid>
+  </ng-template>
+
+  <ng-template #assembliesSearch>
+    <mep-content-search
+      data-test="new-content-search"
+      [options]="assembliesContentSearchOptions"
+      (searchReady)="onAssembliesContentSearchReady($event)"
+    ></mep-content-search>
   </ng-template>
 </div>

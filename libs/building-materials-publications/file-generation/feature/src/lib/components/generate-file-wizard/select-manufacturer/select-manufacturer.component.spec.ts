@@ -1,9 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import {
-  WIZARD_STEPS_TITLE,
-  Manufacturer,
-} from '@hcworkspace/building-materials-publications/file-generation/model';
+import { WIZARD_STEPS_TITLE, Manufacturer } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
 import { SelectManufacturerComponent } from './select-manufacturer.component';
 
@@ -17,7 +14,8 @@ describe('SelectManufacturerComponent', () => {
   };
 
   const manufacturer: Manufacturer = {
-    id: '0',
+    docSelectKey: 1,
+    publicationKey: 1,
     publicationType: 'ED',
     formatName: 'Format A',
     formatId: 1,
@@ -63,8 +61,15 @@ describe('SelectManufacturerComponent', () => {
     expect(titleElement?.textContent?.trim()).toBe(WIZARD_STEPS_TITLE.manufacturer);
   });
 
-  it('should request manufacturers on init', () => {
-    expect(fileGenerationFacadeMock.getManufacturers).toHaveBeenCalled();
+  it('should request manufacturers when publicationKey input is set', () => {
+    fixture.componentRef.setInput('publicationKey', manufacturer.publicationKey);
+    fixture.detectChanges();
+
+    expect(fileGenerationFacadeMock.getManufacturers).toHaveBeenCalledWith(manufacturer.publicationKey);
+  });
+
+  it('should not request manufacturers when publicationKey input is not set', () => {
+    expect(fileGenerationFacadeMock.getManufacturers).not.toHaveBeenCalled();
   });
 
   it('should expose manufacturers from facade stream', () => {
@@ -86,5 +91,41 @@ describe('SelectManufacturerComponent', () => {
     component.manufacturerChanged({ selectedRowsData: [manufacturer] } as any);
 
     expect(emitSpy).toHaveBeenCalledWith(manufacturer);
+  });
+
+  it('should do nothing in resetFilters when dataGrid is not available', () => {
+    (component as any).dataGrid = undefined;
+
+    expect(() => component.resetFilters()).not.toThrow();
+    expect((component as any).isFilterApplied()).toBe(false);
+  });
+
+  it('should clear filters and update state in resetFilters when dataGrid is available', () => {
+    const clearFilter = jest.fn();
+    const getCombinedFilter = jest.fn().mockReturnValue(null);
+    (component as any).dataGrid = { instance: { clearFilter, getCombinedFilter } };
+
+    component.resetFilters();
+
+    expect(clearFilter).toHaveBeenCalled();
+    expect((component as any).isFilterApplied()).toBe(false);
+  });
+
+  it('should set isFilterApplied to true when a filter is active', () => {
+    const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
+    (component as any).dataGrid = { instance: { getCombinedFilter } };
+
+    (component as any).updateFilterAppliedState();
+
+    expect((component as any).isFilterApplied()).toBe(true);
+  });
+
+  it('should set isFilterApplied to false when no filter is active', () => {
+    const getCombinedFilter = jest.fn().mockReturnValue(null);
+    (component as any).dataGrid = { instance: { getCombinedFilter } };
+
+    (component as any).updateFilterAppliedState();
+
+    expect((component as any).isFilterApplied()).toBe(false);
   });
 });

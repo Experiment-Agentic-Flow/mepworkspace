@@ -18,7 +18,7 @@
   <div class="bom-list">
     @if (loading()) {
       <div class="loading-state">
-        <modus-wc-progress [value]="50" [indeterminate]="true"></modus-wc-progress>
+        <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading BOM"></modus-wc-loader>
         <p>Loading BOM...</p>
       </div>
     } @else if (error()) {

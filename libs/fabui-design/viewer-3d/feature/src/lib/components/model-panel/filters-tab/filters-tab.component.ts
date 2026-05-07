@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import {
   FilterPanelComponent,
   FilterPanelConfig,
@@ -81,12 +82,15 @@ interface ViewerPartLike extends Partial<Omit<BOMItem, 'properties'>> {
 @Component({
   selector: 'fabui-filters-tab',
   standalone: true,
-  imports: [CommonModule, FilterPanelComponent],
+  imports: [CommonModule, FilterPanelComponent, ModusWcIconComponent],
   templateUrl: './filters-tab.component.html',
   styleUrls: ['./filters-tab.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FiltersTabComponent {
+  /** When false, show the same fabrication-schedule placeholder as the BOM panel (no Corsa schedule). */
+  readonly fabricationBomAllowed = input<boolean>(true);
+
   // Inputs
   readonly bomParts = input<ViewerPartLike[]>([]); // BOM items or viewer objects
   readonly workPackages = input<IFabItem[]>([]);

@@ -82,9 +82,9 @@ describe('UnitsFacade', () => {
       dimensionWeight,
       dimensionMoney,
       convertMultiply,
-      convertDivide, 
-      unitSystemIndex,    
-      aliasCodes, 
+      convertDivide,
+      unitSystemIndex,
+      aliasCodes,
       isDeleted,
       isBaseUnit
     });
@@ -115,121 +115,136 @@ describe('UnitsFacade', () => {
     });
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }),
-          EffectsModule.forFeature([UnitsEffects])
-        ],
-        providers: [UnitsFacade, { provide: UnitConfig, useValue: { unitURI: 'http://service/units' } }]
-      })
-      class CustomFeatureModule {}
+  beforeEach(() => {
+    @NgModule({
+      imports: [
+        StoreModule.forFeature('units', unitsReducer, { initialState: initialStateUnits }),
+        EffectsModule.forFeature([UnitsEffects])
+      ],
+      providers: [UnitsFacade, { provide: UnitConfig, useValue: { unitURI: 'http://service/units' } }]
+    })
+    class CustomFeatureModule {}
 
-      @NgModule({
-        imports: [
-          HttpClientModule,
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
+    @NgModule({
+      imports: [HttpClientModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+    })
+    class RootModule {}
+    TestBed.configureTestingModule({ imports: [RootModule, RouterTestingModule] });
 
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(UnitsFacade);
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(UnitsFacade);
+  });
+
+  describe('loadAllUnitOfMeasureAndMetadata', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+
+      facade.loadAllUnitOfMeasureAndMetadata();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitOfMeasureAndMetadata());
     });
+  });
 
-    it('loadAllUnitOfMeasureAndMetadata should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('createUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.loadAllUnitOfMeasureAndMetadata();
-        expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitOfMeasureAndMetadata());
+      const unit = createUnits('Product-AAA');
+      facade.createUnit(unit);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateUnit(unit));
     });
+  });
 
-    it('createUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('editUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        const unit = createUnits('Product-AAA');
-        facade.createUnit(unit);
-        expect(dispatchSpy).toHaveBeenCalledWith(new CreateUnit(unit));
+      const unit = createUnits('Product-AAA');
+      const patch = new JsonPatch();
+      facade.editUnit(unit, patch);
+      expect(dispatchSpy).toHaveBeenCalledWith(new UnitEdit(unit, patch));
     });
+  });
 
-    it('editUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('deleteUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        const unit = createUnits('Product-AAA');
-        const patch = new JsonPatch();
-        facade.editUnit(unit, patch);
-        expect(dispatchSpy).toHaveBeenCalledWith(new UnitEdit(unit, patch));
+      facade.deleteUnit('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new DeleteUnit('2'));
     });
+  });
 
-    it('deleteUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearCreatedUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.deleteUnit('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new DeleteUnit('2'));
+      facade.clearCreatedUnit();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedUnit());
     });
+  });
 
-    it('clearCreatedUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearUpdatedUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.clearCreatedUnit();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedUnit());
+      facade.clearUpdatedUnit();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedUnit());
     });
+  });
 
-    it('clearUpdatedUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('restoreUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.clearUpdatedUnit();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedUnit());
+      facade.restoreUnit('2');
+      expect(dispatchSpy).toHaveBeenCalledWith(new RestoreUnit('2'));
     });
+  });
 
-    it('restoreUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearUnits', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.restoreUnit('2');
-        expect(dispatchSpy).toHaveBeenCalledWith(new RestoreUnit('2'));
+      facade.clearUnits();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnits());
     });
+  });
 
-    it('clearUnits should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearUnitsError', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.clearUnits();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnits());
+      facade.clearUnitsError();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitsError());
     });
+  });
 
-    it('clearUnitsError should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearDeletedUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.clearUnitsError();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitsError());
+      facade.clearDeletedUnit();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedUnit());
     });
+  });
 
-    it('clearDeletedUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+  describe('clearRestoredUnit', () => {
+    it('should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
-        facade.clearDeletedUnit();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedUnit());
-    });
-
-    it('clearRestoredUnit should dispatch appropriate action', () => {
-        const storeStub = TestBed.inject(Store);
-        const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-
-        facade.clearRestoredUnit();
-        expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredUnit());
+      facade.clearRestoredUnit();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredUnit());
     });
   });
 });

@@ -27,7 +27,7 @@
         "groundTemp": "Ground temperature",
         "ambTemp": "Ambient temperature",
         "designLength": "Design Length",
-        "cableLength": "Cable Length",
+        "cableLength": "Cable Length (m)",
         "designAllowance": "Design allowance",
         "resetDesignAllowance": "Reset design allowance",
         "setDesignAllowance": "Set design allowance",
@@ -72,7 +72,7 @@
     },
     "grouping": {
         "parallelCables": "Parallel Cables",
-        "noOfParallelCables": "Numbers of cables in parallel (per phase)",
+        "noOfParallelCables": "Number of cables in parallel (per phase)",
         "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",
         "totalNoGrpCkts": "Total number of grouped circuits",

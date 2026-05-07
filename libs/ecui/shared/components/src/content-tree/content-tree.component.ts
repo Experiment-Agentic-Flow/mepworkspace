@@ -5,8 +5,8 @@ import { ContentTreeItem } from './content-tree-item';
 // Plus some features for EsCon
 @Component({
   selector: 'twineworkspace-content-tree',
-    templateUrl: './content-tree.component.html',
-    styleUrls: ['./content-tree.component.css'],
+  templateUrl: './content-tree.component.html',
+  styleUrls: ['./content-tree.component.css'],
   standalone: false
 })
 export class ContentTreeComponent {

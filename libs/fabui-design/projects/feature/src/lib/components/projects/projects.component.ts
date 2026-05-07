@@ -18,7 +18,6 @@ import {
   Project,
   ProjectPriority,
   ProjectStatus,
-  projectNameToSlug,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { CardComponent, ModalComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { getProjectAddress, STORAGE_KEYS } from '@hcworkspace/fabui-design/shared/util';
@@ -90,7 +89,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
    * UI Flags: Granular control for each UI enhancement
    * Engineering can turn on as features are completed
    */
-  showStatsCards = true; // Show stats cards?
+  showStatsCards = false; // Show stats cards?
   showFiltersToolbar = true; // Show filters toolbar?
   showViewToggle = true; // Show view toggle?
   showAdvancedModal = true; // Show advanced modal?
@@ -459,42 +458,26 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     // Use combineLatest to ensure all data is available together
     combineLatest({
       projects: this.dataAccessFacade.projects$,
-      totalCount: this.dataAccessFacade.totalProjectCount$,
-      totalActive: this.dataAccessFacade.totalActiveProjects$,
-      totalAvg: this.dataAccessFacade.totalAvgCompletion$,
+      pagination: this.dataAccessFacade.pagination$,
+      stats: this.dataAccessFacade.stats$,
     })
       .pipe(takeUntilDestroyed())
-      .subscribe(({ projects, totalCount, totalActive, totalAvg }) => {
-        // console.log('📦 Projects + Stats updated:', {
-        //   projectCount: projects.length,
-        //   totalCount: totalCount,
-        //   totalActive: totalActive,
-        //   totalAvg: totalAvg,
-        //   currentPage: this.currentPage(),
-        //   initialLoad: this.initialLoad(),
-        // });
-
-        // Update signals
-        this.projects.set(projects);
-        this.totalProjects.set(totalCount);
-        this.totalActiveProjects.set(totalActive);
-        this.totalAvgCompletion.set(totalAvg);
+      .subscribe(({ projects, pagination, stats }) => {
+        const safeProjects = Array.isArray(projects) ? projects : [];
+        this.projects.set(safeProjects);
+        this.totalProjects.set(pagination?.totalItems ?? 0);
+        this.totalActiveProjects.set(stats?.totalActiveProjects ?? 0);
+        this.totalAvgCompletion.set(stats?.totalAvgCompletion ?? 0);
         this.applyFilters();
 
-        // Update pagination state - only clear initialLoad when we have projects
-        if (this.initialLoad() && projects.length > 0) {
+        if (this.initialLoad() && safeProjects.length > 0) {
           this.initialLoad.set(false);
           this.loading.set(false);
         }
         this.loadingMore.set(false);
 
-        // Check if there are more pages to load
-        const hasMorePages = projects.length < totalCount;
-        // console.log('🔍 Checking hasMore:', {
-        //   loadedCount: projects.length,
-        //   totalCount,
-        //   hasMorePages,
-        // });
+        const totalCount = pagination?.totalItems ?? 0;
+        const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
       });
 
@@ -965,7 +948,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getPriorityBadgeColor(priority: ProjectPriority): string {
+  getPriorityBadgeColor(priority: ProjectPriority | string | null | undefined): string {
     if (!priority) return 'secondary';
 
     switch (priority) {
@@ -1016,7 +999,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getStatusColor(status: ProjectStatus): string {
+  getStatusColor(status: ProjectStatus | string | null | undefined): string {
     switch (status) {
       case ProjectStatus.Active:
         return '#1e8e5e'; // Modus Green
@@ -1031,7 +1014,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getPriorityColor(priority: ProjectPriority): string {
+  getPriorityColor(priority: ProjectPriority | string | null | undefined): string {
     switch (priority) {
       case ProjectPriority.Critical:
         return '#da212c'; // Modus Red/Danger
@@ -1458,9 +1441,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   onSettingsClick(card: ICard): void {
     const project = this.projects().find((p) => p.id === card.id);
     if (project) {
-      const slug = projectNameToSlug(project.name);
-      // Navigate to project settings
-      this.router.navigate(['/projects', slug, 'settings']);
+      this.router.navigate(['/projects', project.id, 'settings']);
     }
   }
 
@@ -1471,9 +1452,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Navigate to project details
   onProjectClick(project: Project): void {
-    const slug = projectNameToSlug(project.name);
-    // Navigate to project details
-    this.router.navigate(['/projects', slug]);
+    this.router.navigate(['/projects', project.id]);
   }
 
   // Handle DataGrid row click

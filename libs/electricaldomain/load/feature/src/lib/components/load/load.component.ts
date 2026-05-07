@@ -121,13 +121,13 @@ export class LoadComponent {
   }
 
   initializeLoad(prjId: string, ldId: string): void {
+    this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
     this.loadFacade.fetchedLoad$.subscribe((load) => {
       console.log('%cIn onFetchedLoad$', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.load = load;
       }
-      else { 
-        this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
+      else {         
         this.gainsightHelperService.prepareGainsightWhenAccessModeExternal();
       }
     });

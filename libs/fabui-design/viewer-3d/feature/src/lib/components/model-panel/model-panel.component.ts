@@ -6,6 +6,7 @@ import {
   input,
   ViewChild,
   computed,
+  effect,
   AfterViewInit,
   OnDestroy,
   inject,
@@ -111,6 +112,19 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       };
       window.addEventListener('resize', this.resizeListener);
     }
+
+    let previousView: string | undefined;
+    effect(() => {
+      const view = this.activeView();
+      const wasAssemblyOrWP = previousView === 'assemblies' || previousView === 'workPackages';
+      const isAssemblyOrWP = view === 'assemblies' || view === 'workPackages';
+
+      if (wasAssemblyOrWP && !isAssemblyOrWP) {
+        this.colorByMode.set('default');
+        this.colorByModeChanged.emit('default');
+      }
+      previousView = view;
+    });
   }
 
   ngAfterViewInit(): void {
@@ -254,6 +268,9 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   bomDetached = output<void>(); // Emitted when BOM panel is detached
   colorByModeChanged = output<ColorByMode>(); // Emitted when color-by mode changes from within the panel
   openInFocusRequested = output<IFabItem>();
+  looseComponentsClicked = output<{ workPackageId: string; elementIds: string[] }>();
+  /** Forwarded from {@link ModelPanelContentComponent.modelIngestionChanged}. */
+  modelIngestionChanged = output<ReadonlySet<string>>();
 
   // Panel title based on active view, with item counts for assemblies/WPs
   panelTitle = computed(() => {
@@ -358,11 +375,11 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    // "Done" button — exits the current creation mode, keeps the panel open
+    // Creation mode: X to cancel and return to overview
     if (this.viewerStateMachine.isCreationMode()) {
       actions.push({
-        icon: 'check',
-        title: 'Done',
+        icon: 'close',
+        title: 'Cancel',
         action: () => this.exitCurrentMode(),
       });
     }
@@ -391,8 +408,20 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Submit the active creation form (WP or assembly).
+   * Called by the checkmark header action.
+   */
+  submitActiveForm(): void {
+    if (this.activeView() === 'workPackages') {
+      this.contentComponent?.submitWpForm();
+    } else if (this.activeView() === 'assemblies') {
+      this.contentComponent?.submitAssemblyForm();
+    }
+  }
+
+  /**
    * Exit the current creation mode, returning to the parent panel mode.
-   * Keeps the panel open. Called by the "Done" header action.
+   * Keeps the panel open. Called by the cancel (X) header action.
    */
   async exitCurrentMode(): Promise<void> {
     const sm = this.viewerStateMachine;
@@ -627,6 +656,19 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
   }
 
   /**
+   * Open the panel on the models tab and ensure the accordion section for the
+   * given classification is expanded. Called when navigating in from contexts
+   * (e.g. the project dashboard) where a specific model row needs to be visible.
+   */
+  openModelsTabAndExpand(section: 'new' | 'corsa' | 'other'): void {
+    this.activeView.set('models');
+    this.open();
+    setTimeout(() => {
+      this.contentComponent?.expandModelSectionFor(section);
+    }, 0);
+  }
+
+  /**
    * Handle color-by mode change from content component
    */
   onColorByModeChanged(mode: ColorByMode): void {
@@ -670,5 +712,15 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
 
   get tcFiles() {
     return this.contentComponent?.tcFiles ?? signal([]);
+  }
+
+  /** File ids currently in the simulated Fab ingestion window. */
+  get modelIngestionInProgress() {
+    return this.contentComponent?.modelIngestionInProgress ?? signal<ReadonlySet<string>>(new Set());
+  }
+
+  /** Duration (ms) of the simulated Fab ingestion — drives overlay progress timing. */
+  get ingestionSimulationMs(): number {
+    return this.contentComponent?.ingestionSimulationMs ?? 20000;
   }
 }

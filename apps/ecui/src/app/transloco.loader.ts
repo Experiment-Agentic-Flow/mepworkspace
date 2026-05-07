@@ -22,8 +22,7 @@ export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: TranslocoH
 const browserLang = getBrowserCultureLang();
 const availableLangs = ['en-US', 'nl'];
 
-export function getTranslocoConfig()
-{
+export function getTranslocoConfig() {
   return translocoConfig({
     reRenderOnLangChange: true,
     availableLangs: availableLangs,
