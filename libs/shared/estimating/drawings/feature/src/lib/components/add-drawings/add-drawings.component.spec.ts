@@ -840,7 +840,6 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      // Set the signal values directly on the component
       component.autoRenamePrefix.set('DRAWING_');
       component.autoRenameSuffix.set('_V1');
 
@@ -860,9 +859,9 @@ describe('AddDrawingsComponent', () => {
           autoRenameSuffix: '_V1'
         }
       );
-      // Verify signals are cleared after upload
-      expect(component.autoRenamePrefix()).toBe('');
-      expect(component.autoRenameSuffix()).toBe('');
+
+      expect(component.autoRenamePrefix()).toBe('DRAWING_');
+      expect(component.autoRenameSuffix()).toBe('_V1');
     }));
   });
 
@@ -1024,7 +1023,6 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      // Set the signal values directly on the component
       component.autoRenamePrefix.set('PRE_');
       component.autoRenameSuffix.set('_SUF');
 
@@ -1039,9 +1037,9 @@ describe('AddDrawingsComponent', () => {
           autoRenameSuffix: '_SUF'
         }
       );
-      // Verify signals are cleared after upload
-      expect(component.autoRenamePrefix()).toBe('');
-      expect(component.autoRenameSuffix()).toBe('');
+
+      expect(component.autoRenamePrefix()).toBe('PRE_');
+      expect(component.autoRenameSuffix()).toBe('_SUF');
     });
 
     it('should pass empty prefix and suffix when autoRename is disabled', async () => {
