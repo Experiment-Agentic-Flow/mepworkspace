@@ -12,7 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -912,6 +912,24 @@ describe('AutomateSearchCategoryComponent', () => {
       component.onScheduleSelectionChanged(mockSchedules);
 
       expect(component.selectedScheduleItems).toEqual([]);
+    });
+
+    it('should handle uncategorized schedules', () => {
+      const schedules = [
+        {
+          id: 'schedule-1',
+          name: 'Schedule A',
+          category: '' as ScheduleCategory, // observed in HON-36832 that uncategorized schedules have empty string as category causing this https://jira.trimble.tools/browse/HON-36832?focusedCommentId=12360024
+          designations: [{ key: 'A1' }, { key: 'A2' }],
+        },
+      ] as AISchedule[];
+
+      component.onScheduleSelectionChanged(schedules);
+
+      expect(component.selectedScheduleItems).toEqual([
+        { category: null, key: 'A1' },
+        { category: null, key: 'A2' },
+      ]);
     });
 
     it('should call setCheckedCategories after updating selectedScheduleItems', () => {
