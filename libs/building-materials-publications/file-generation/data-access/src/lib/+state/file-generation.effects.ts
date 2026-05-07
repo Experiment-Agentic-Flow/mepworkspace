@@ -193,8 +193,8 @@ export class FileGenerationEffects {
         }
 
         return timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
-          switchMap(() => from(inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id })))),
-          takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling)))
+          takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling))),
+          switchMap(() => from(inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id }))))
         );
       })
     )
