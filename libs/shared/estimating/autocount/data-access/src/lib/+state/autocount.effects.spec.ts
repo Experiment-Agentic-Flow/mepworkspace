@@ -926,6 +926,42 @@ describe('AutocountEffects', () => {
       );
     });
 
+    it('should dispatch runAIForSelectedDrawingsSuccess without calling the service when no drawings remain after filtering', () => {
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl.png',
+          symbolCategories: [PatternSymbolCategory.OutletsAndReceptacles],
+          otherCategories: ['A1'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl.png',
+          symbolCategories: [PatternSymbolCategory.SwitchesAndSensors],
+          otherCategories: [],
+        },
+      ]);
+      const scheduleItems = [{ key: 'A1', category: PatternSymbolCategory.LightingFixtures }] as AiScheduleItem[];
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawingsV2({
+          estimateId: 'estimateId',
+          drawingsUrls: [{ pngDrawingUrl: 'drawingUrl.png', pdfDrawingUrl: 'drawingUrl.pdf' }],
+          categories: [PatternSymbolCategory.OutletsAndReceptacles, PatternSymbolCategory.SwitchesAndSensors],
+          scheduleItems,
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }),
+        })
+      );
+      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawingsV2).not.toHaveBeenCalled();
+      });
+    });
+
     it('should dispatch runAIForSelectedDrawingsSuccess with empty drawings if AI is already pending for all selected work', () => {
       (autocountService.runAIForSelectedDrawingsV2 as jest.Mock).mockImplementation(() => {
         return of({ data: true });
@@ -955,14 +991,6 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith({
-          estimateId: 'estimateId',
-          drawings: [],
-          categories: [],
-          scheduleItems: [],
-        } as RunAiForDrawingsRequest);
-      });
     });
 
     it('should dispatch runAIForSelectedDrawingsSuccess with empty drawings if AI is already done for all selected work', () => {
@@ -994,14 +1022,6 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountEffects.runAIForSelectedDrawingsV2$).toSatisfyOnFlush(() => {
-        expect(autocountService.runAIForSelectedDrawingsV2).toHaveBeenCalledWith({
-          estimateId: 'estimateId',
-          drawings: [],
-          categories: [],
-          scheduleItems: [],
-        } as RunAiForDrawingsRequest);
-      });
     });
 
     it('should dispatch runAIForSelectedDrawingsFailure on error', () => {
