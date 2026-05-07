@@ -124,64 +124,57 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
       });
     });
 
-    describe('onChange handlers', () => {
-      it('should update local prefix signal when prefix changes', () => {
+    describe('prefix and suffix signals', () => {
+      it('should update prefix signal when set', () => {
         createComponent();
 
         expect(component.prefix()).toBe('');
 
-        component.onPrefixChange('TEST-PREFIX');
+        component.prefix.set('TEST-PREFIX');
 
         expect(component.prefix()).toBe('TEST-PREFIX');
       });
 
-      it('should update local suffix signal when suffix changes', () => {
+      it('should update suffix signal when set', () => {
         createComponent();
 
         expect(component.suffix()).toBe('');
 
-        component.onSuffixChange('-TEST-SUFFIX');
+        component.suffix.set('-TEST-SUFFIX');
 
         expect(component.suffix()).toBe('-TEST-SUFFIX');
       });
 
       it('should preserve leading and trailing whitespace in prefix', () => {
         createComponent();
-        component.onPrefixChange('  SPACES  ');
+        component.prefix.set('  SPACES  ');
 
         expect(component.prefix()).toBe('  SPACES  ');
       });
 
       it('should preserve leading and trailing whitespace in suffix', () => {
         createComponent();
-        component.onSuffixChange('  SPACES  ');
+        component.suffix.set('  SPACES  ');
 
         expect(component.suffix()).toBe('  SPACES  ');
       });
-    });
 
-    describe('getAutoRenameValues', () => {
-      it('should return current prefix and suffix values', () => {
+      it('should allow reading prefix and suffix values', () => {
         createComponent();
         component.prefix.set('TEST-PREFIX');
         component.suffix.set('-TEST-SUFFIX');
 
-        const result = component.getAutoRenameValues();
-
-        expect(result).toEqual({
-          prefix: 'TEST-PREFIX',
-          suffix: '-TEST-SUFFIX'
-        });
+        expect(component.prefix()).toBe('TEST-PREFIX');
+        expect(component.suffix()).toBe('-TEST-SUFFIX');
       });
-    });
 
-    describe('clear', () => {
-      it('should reset prefix and suffix to empty strings', () => {
+      it('should allow resetting prefix and suffix to empty strings', () => {
         createComponent();
         component.prefix.set('TEST-PREFIX');
         component.suffix.set('-TEST-SUFFIX');
 
-        component.clear();
+        component.prefix.set('');
+        component.suffix.set('');
 
         expect(component.prefix()).toBe('');
         expect(component.suffix()).toBe('');
@@ -199,6 +192,19 @@ describe('AddDrawingsAutoRenameCheckboxComponent', () => {
 
         expect(component.prefix()).toBe('');
         expect(component.suffix()).toBe('');
+      });
+
+      it('should not clear prefix and suffix when checked', () => {
+        createComponent();
+        component.prefix.set('TEST-PREFIX');
+        component.suffix.set('-TEST-SUFFIX');
+
+        const e = { target: { checked: true } as HTMLInputElement as EventTarget } as Event;
+        component.onAutoRenameDrawingsChange(e);
+
+        expect(drawingsFacade.setDrawingsAutoRenameCheckbox).toHaveBeenCalledWith(true);
+        expect(component.prefix()).toBe('TEST-PREFIX');
+        expect(component.suffix()).toBe('-TEST-SUFFIX');
       });
     });
   });

@@ -46,10 +46,12 @@ export class AddDrawingsWithoutConnectComponent {
 
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        this.selectedEstimateId,
-        isAutoRenameEnabled,
-        isAutoRenameEnabled ? this.autoRenamePrefix() : '',
-        isAutoRenameEnabled ? this.autoRenameSuffix() : ''
+        {
+          estimateId: this.selectedEstimateId,
+          autoRenameDrawings: isAutoRenameEnabled,
+          autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
+        }
       );
 
       this.autoRenamePrefix.set('');
