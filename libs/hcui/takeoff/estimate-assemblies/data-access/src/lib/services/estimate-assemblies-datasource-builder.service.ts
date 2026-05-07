@@ -1,142 +1,71 @@
-import { inject, Inject, Injectable } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@jsverse/transloco';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import DataSource from 'devextreme/data/data_source';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
+import { buildDxQueryParams } from '@hcworkspace/hcui/takeoff/shared/util';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
+import { LoadOptions } from 'devextreme/data';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import { firstValueFrom } from 'rxjs';
+import { featureScopeName } from '../transloco.scope';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class EstimateAssembliesDataSourceBuilderService {
-  dataSource!: DataSource;
-  selectedEstimateId: string;
-  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
-
-  constructor(
-    @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi
-  ) {
-    this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
-    });
-  }
-
-  getDataSourceConfiguration(dataSource: any) {
-    if (!this.selectedEstimateId) {
-      throw new Error('Invalid options provided: estimate id was not provided!');
-    }
-    let loadUrl: string;
-    loadUrl = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/estimate-assemblies`;
-
-    let errorHandler: (error: any) => void;
-    const options: AspNetData.Options = {
+  private dataSource!: DataSource;
+  private readonly httpClient = inject(HttpClient);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
+  /**
+   * Builds a DevExtreme `DataSource` for custom estimate line items.
+   *
+   * - Loads from `/v1/{estimateId}/assemblies`, filtered to `Catalog.EstimateAssembly`
+   * - Updates via `/v1/{estimateId}/assemblies`
+   *
+   * @returns A new `DataSource` instance. Call this once per grid initialisation.
+   */
+  getDataSource() {
+    const customStore = new CustomStore({
       key: 'id',
-      onBeforeSend: async (method: any, options: any) => {
-        errorHandler = (error) => this.onErrorHandler(method, error);
-        const accessToken = this.authenticateApi.accessToken();
-        options.headers = {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        };
-        if (method === 'update') {
-          if (options.data?.values) {
-            this.updateRequestBodyWithData(this.dataSource, options);
+      load: (dxLoadOptions: LoadOptions) => {
+        return this.loadAssemblies(this.estimatesApi.selectedEstimateId(), dxLoadOptions).catch((e) => {
+          this.toastService.error(e.message);
+          throw new Error(e.message);
+        });
+      },
+      update: (key: { itemId: string; sizeString: string }, values: Record<string, any>) => {
+        const updateField = Object.keys(values)[0];
+        const updateValue = values[updateField];
+        return this.updateAssembly(this.estimatesApi.selectedEstimateId(), key.itemId, updateField, updateValue).catch(
+          (e) => {
+            this.toastService.error(this.translocoService.translate(`${featureScopeName}.changeNotSavedMessage`));
+            throw new Error(e.message);
           }
-        }
+        );
       },
-      loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/assemblylineitem/update-estimate-assembly`,
-      onUpdated: (key, values) => {
-        // Notify audit trail only when an item is successfully updated
-        if (key) {
-          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
-        }
-        return values;
-      },
-      errorHandler: (error) => errorHandler(error),
-    };
-
-    options.loadParams = {
-      distinctBy: 'ItemId',
-      estimateId: this.selectedEstimateId,
-    };
-    const store = AspNetData.createStore(options);
-
-    dataSource = new DataSource({
-      store: store,
-      filter: this.buildFilter(),
-      reshapeOnPush: true,
     });
 
-    this.dataSource = dataSource;
-
-    return dataSource;
+    this.dataSource = new DataSource({
+      store: customStore,
+      filter: ['catalog', '=', Catalog.EstimateAssembly]
+    });
+    return this.dataSource;
   }
 
-  private updateRequestBodyWithData(dataSource: any, options: any) {
-    // Override HTTP method to POST to match backend endpoint
-    options.method = 'POST';
-    // Find the item in the current data source that matches the composite key sent in the update request125
-    let updateItem;
-    const itemsStack = [...dataSource.items()];
-    while (itemsStack.length > 0) {
-      const item = itemsStack.pop();
-      const rowKey = item.id;
-      const updateKey = this.parseKeyValues(options.data.key);
-      if (
-          updateKey.length === rowKey.length &&
-          updateKey.every((updateKeyEntry, index) => updateKeyEntry === rowKey[index])
-        ) {
-        updateItem = item;
-        break;
-      }
-    }
-    // Parse values - handle both string and object formats
-    const parsedValue = typeof options.data.values === 'string' ? JSON.parse(options.data.values) : options.data.values;
-    const propertyName = Object.keys(parsedValue)[0];
-
-    if (propertyName == 'itemDescription' && updateItem) {
-      // Create the request body object for the PATCH endpoint
-      const requestBody = {
-        itemId: updateItem.itemId,
-        itemDescription: parsedValue.itemDescription,
-        estimateId: this.selectedEstimateId,
-      };
-      // Replace options.data with the JSON string body
-      options.data = JSON.stringify(requestBody);
-    }
+  private updateAssembly(estimateId: string, itemId: string, field: string, value: any): Promise<any> {
+    const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/properties`;
+    const payload = { itemId, [field]: value };
+    return firstValueFrom(this.httpClient.put(url, payload));
   }
 
-  private parseKeyValues(key: any): string[] {
-    try {
-      // the key might be a JSON string representing an array
-      const keyArray = JSON.parse(key);
-      return Array.isArray(keyArray) ? keyArray : [key];
-    } catch {
-      // If parsing fails, it's already a plain string (the ID)
-      return [key];
-    }
-  }
-
-  private onErrorHandler(method: any, error: Error) {
-    if (method === 'update') {
-      this.toastService.error(
-        this.translocoService.translate('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage')
-      );
-    } else {
-      this.toastService.error(error.message);
-    }
-  }
-
-  private buildFilter() {
-    const filter = [['estimateId', '=', this.selectedEstimateId]];
-    return filter;
+  private loadAssemblies(estimateId: string, dxLoadOptions: LoadOptions): Promise<any> {
+    const dxParams = buildDxQueryParams(dxLoadOptions);
+    const url = `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies`;
+    return firstValueFrom(this.httpClient.get<any>(url, { params: dxParams }));
   }
 }
