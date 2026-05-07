@@ -5,7 +5,6 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
 import { CircuitProtectionDeviceType, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -42,6 +41,13 @@ export class BulkEditFacade {
   bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
+
+  // Batch apply/update for protective devices
+  batchUpdatingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingProtectiveDevices);
+  batchApplyingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingProtectiveDevices);
+  batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
+  batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
+  modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
 
   /**
    * Use the initialization action to perform one
@@ -96,7 +102,7 @@ export class BulkEditFacade {
   //#region Bulk protective devices methods
 
   getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | null): void {
-    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter: filter ?? null }));
   }
 
   getRowOptionsForProtectiveDevice(ownerId: string) {
@@ -117,6 +123,10 @@ export class BulkEditFacade {
     rating: number) : void{
       this.store.dispatch(BulkEditActions.bulkChangeDevice({projectId, targetRows, deviceType, deviceDataId, isAutoRating, rating}));
   };
+  
+  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
+  }
   
   //#endregion
 }
