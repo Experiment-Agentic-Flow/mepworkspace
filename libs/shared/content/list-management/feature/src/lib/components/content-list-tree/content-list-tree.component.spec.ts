@@ -14,7 +14,11 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DropDownButtonItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTreeListComponent } from 'devextreme-angular';
-import { DxiColumnComponent, DxoRowDraggingComponent, DxoSelectionComponent } from 'devextreme-angular/ui/nested';
+import {
+  DxiTreeListColumnComponent,
+  DxoTreeListRowDraggingComponent,
+  DxoTreeListSelectionComponent,
+} from 'devextreme-angular/ui/tree-list/nested';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -76,9 +80,9 @@ describe('ContentListTreeComponent', () => {
         MockDirective(SpinnerDirective),
         MockDirective(DxTemplateDirective),
         MockComponent(DxTreeListComponent),
-        MockComponent(DxoRowDraggingComponent),
-        MockComponent(DxoSelectionComponent),
-        MockComponent(DxiColumnComponent),
+        MockComponent(DxoTreeListRowDraggingComponent),
+        MockComponent(DxoTreeListSelectionComponent),
+        MockComponent(DxiTreeListColumnComponent),
       ],
       providers: [
         {

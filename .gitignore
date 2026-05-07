@@ -101,4 +101,7 @@ angular.json
 .angular
 .cursor/rules/nx-rules.mdc
 
+# specs artifacts
+/docs/specs
+
 

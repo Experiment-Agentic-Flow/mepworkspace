@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -17,8 +17,8 @@ import {
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { IOutputData } from 'angular-split';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-content-search',
@@ -36,9 +36,9 @@ import { IOutputData } from 'angular-split';
     SearchEffects,
     ResultFilterFacade,
     ResultFilterEffects,
-    SearchAdapterRegistryService
+    SearchAdapterRegistryService,
   ],
-  standalone: false
+  standalone: false,
 })
 export class ContentSearchComponent implements OnInit {
   @Input() options: ContentSearchOptions = new ContentSearchOptions();
@@ -53,6 +53,7 @@ export class ContentSearchComponent implements OnInit {
   maxSliderWidth = '855';
   currentSliderWidth = '285';
   localStorageName = 'mep-content-search-slider-width';
+  filterKey: string;
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -62,6 +63,7 @@ export class ContentSearchComponent implements OnInit {
     private filterEffects: SearchFilterEffects,
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
+    private searchFilterFacade: SearchFilterFacade,
     private resultFilterEffects: ResultFilterEffects,
   ) {
     this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
@@ -75,6 +77,10 @@ export class ContentSearchComponent implements OnInit {
     this.showSearchResultsToolbar$ = this.searchFacade.totalResultsCount$.pipe(
       map((totalResultsCount) => totalResultsCount > 0)
     );
+
+    this.searchFilterFacade.selectedFilterCategories$.pipe(takeUntilDestroyed()).subscribe((filters) => {
+      this.filterKey = filters.length > 0 ? filters[filters.length - 1].filterKey : null;
+    });
   }
 
   ngOnInit() {
@@ -120,6 +126,7 @@ export class ContentSearchComponent implements OnInit {
         this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItems, {
           providerKey: selectedProvider.key,
           data: selectedResults,
+          filterKey: this.filterKey,
         });
       });
   }

@@ -6,7 +6,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable, of, throwError } from 'rxjs';
+import { forkJoin, Observable, of, throwError } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
@@ -15,7 +15,11 @@ import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedCategory,
+  SpecializedItemContentType,
+  UpdateAssemblyLineItemRequest,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsUpdateGeneratorService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -23,6 +27,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { SpecializedStageService } from '../services/specialized-stage.service';
+
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
@@ -39,6 +45,8 @@ export class AssemblyTakeoffEffects {
     private toastService: MepToastService
   ) {}
 
+  private specializedStageService = inject(SpecializedStageService);
+
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
@@ -46,7 +54,7 @@ export class AssemblyTakeoffEffects {
         CoreTakeoffAction.contentLoading({
           catalog: action.catalog,
           itemId: action.itemId,
-          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.Specialized,
+          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.SpecializedBase,
         })
       )
     )
@@ -67,6 +75,43 @@ export class AssemblyTakeoffEffects {
           catchError((error) => {
             return of(CoreTakeoffAction.contentLoadingFailure({ error }));
           })
+        )
+      )
+    )
+  );
+
+  loadSpecializedStageItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblySelected),
+      filter((action) => action.assemblyCategory === AssemblyCategory.SpecializedBase),
+      filter((action) => !!action.listId),
+      switchMap((action) =>
+        forkJoin({
+          listItems: this.specializedStageService.getListItems(action.listId!),
+          assemblies: this.specializedStageService.getSeededAssemblies(action.listId!, 1, 100),
+        }).pipe(
+          map(({ listItems, assemblies }) => {
+            const contentListItems = listItems.map((item) => ({
+              id: item.id,
+              contentType: SpecializedItemContentType.Item,
+              description: item.description,
+              category:item.itemProps.itemCategory as SpecializedCategory
+            }));
+
+            const itemsFromAssemblies = (assemblies.items)
+              .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.SpecializedBase)
+              .map((assembly) => ({
+                id: assembly.assemblyId,
+                contentType: SpecializedItemContentType.Assembly,
+                description: assembly.name,
+                category: assembly.assemblyCategory as SpecializedCategory,
+              }));
+
+            return AssemblyAction.specializedStageItemsLoaded({
+              items: [...contentListItems, ...itemsFromAssemblies],
+            });
+          }),
+          catchError(() => of(AssemblyAction.specializedStageItemsLoadFailure()))
         )
       )
     )

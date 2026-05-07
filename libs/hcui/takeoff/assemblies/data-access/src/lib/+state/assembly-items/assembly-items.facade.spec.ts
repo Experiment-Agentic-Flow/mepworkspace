@@ -141,11 +141,11 @@ describe('AssemblyFacade', () => {
   describe('assemblyCategory', () => {
     it('should emit the currently takeoff context', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.Specialized);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyCategory, AssemblyCategory.SpecializedBase);
 
       const subject = TestBed.inject(AssemblyItemsFacade);
-      
-      expect(subject.assemblyCategory()).toEqual(AssemblyCategory.Specialized);
+
+      expect(subject.assemblyCategory()).toEqual(AssemblyCategory.SpecializedBase);
     });
   });
 });

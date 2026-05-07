@@ -153,12 +153,12 @@
               [disabled]="isContinueDisabled()"
             >
               <div slot="button" style="display: flex; align-items: center; gap: 8px;">
+                {{ continueButtonText() }}
                 @if (isSaving()) {
                   <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
                 } @else {
                   <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
                 }
-                {{ continueButtonText() }}
               </div>
               <div slot="menu" class="approve-confirmation">
                 <div class="approve-confirmation-title">Approve Changes</div>
@@ -188,14 +188,15 @@
               [disabled]="isContinueDisabled()"
               (buttonClick)="onContinue()"
             >
+              {{ continueButtonText() }}
               @if (isSaving()) {
                 <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
               } @else {
                 <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
               }
-              {{ continueButtonText() }}
             </modus-wc-button>
           }
+          @if (showSaveDraft()) {
           <modus-wc-dropdown-menu
             button-color="tertiary"
             button-size="xs"
@@ -213,6 +214,7 @@
               </modus-wc-menu-item>
             </div>
           </modus-wc-dropdown-menu>
+          }
         </div>
       </div>
 

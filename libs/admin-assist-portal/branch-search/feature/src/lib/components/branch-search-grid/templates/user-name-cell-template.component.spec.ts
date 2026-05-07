@@ -15,11 +15,11 @@ class MockFullNamePipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="users"
       caption="User"
       cellTemplate="userNameTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-user-name-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
