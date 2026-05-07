@@ -279,32 +279,33 @@ describe(EstimateChangeHelper.name, () => {
       expect(cm).toBeDefined();
     });
 
-  it('should work w/ Estimate DTO', () => {
-    const dto = new TrackableChangeDto();
-    dto.id = '1';
-    dto.idOfRecord = '3';
-    dto.typeIdOfRecord = TypeId.Estimate;
-    dto.changeType = ChangeType.Update;
-    dto.changeMethod = ChangeMethod.CellEdit;
-    dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
-    dto.timeStamp = new Date();
-    dto.userId = uid;
-    dto.userName = userName;
-    dto.fromValues = {
-      estimateInfo: JSON.stringify(new EstimateInfo('1'))
-    };
-    dto.toValues = {
-      estimateInfo: JSON.stringify(new EstimateInfo('1'))
-    };
-    dto.addedRecord = null;
-    dto.deletedRecord = null;
-    
-    const cm = subject.toChangeModelFromDto(estimate, dto);
-    expect(cm).toBeDefined();
-    let typeofTo = typeof dto.toValues['estimateInfo'];
-    let typeofFrom = typeof dto.fromValues['estimateInfo'];
-    expect(typeofTo).toBe('object');
-    expect(typeofFrom).toBe('object');
+    it('should work w/ Estimate DTO', () => {
+      const dto = new TrackableChangeDto();
+      dto.id = '1';
+      dto.idOfRecord = '3';
+      dto.typeIdOfRecord = TypeId.Estimate;
+      dto.changeType = ChangeType.Update;
+      dto.changeMethod = ChangeMethod.CellEdit;
+      dto.baseChangeFieldName = 'estimateInfo.sections.client.address1';
+      dto.timeStamp = new Date();
+      dto.userId = uid;
+      dto.userName = userName;
+      dto.fromValues = {
+        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.toValues = {
+        estimateInfo: JSON.stringify(new EstimateInfo('1'))
+      };
+      dto.addedRecord = null;
+      dto.deletedRecord = null;
+      
+      const cm = subject.toChangeModelFromDto(estimate, dto);
+      expect(cm).toBeDefined();
+      let typeofTo = typeof dto.toValues['estimateInfo'];
+      let typeofFrom = typeof dto.fromValues['estimateInfo'];
+      expect(typeofTo).toBe('object');
+      expect(typeofFrom).toBe('object');
+    });
   });
 
   describe('beforeUpdateItem', () => {
