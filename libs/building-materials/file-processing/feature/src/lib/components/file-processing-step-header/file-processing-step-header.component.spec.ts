@@ -14,6 +14,7 @@ import {
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 
 describe('FileProcessingStepHeaderComponent', () => {
   let component: FileProcessingStepHeaderComponent;
@@ -89,6 +90,10 @@ describe('FileProcessingStepHeaderComponent', () => {
         { provide: Router, useValue: routerStub },
         { provide: FileProcessingFacade, useValue: facadeStub },
         FileProcessingToastService,
+        {
+          provide: FileProcessingNavigationService,
+          useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
+        },
       ],
     }).compileComponents();
 
