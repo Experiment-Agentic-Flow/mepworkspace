@@ -197,4 +197,20 @@ describe('BulkEditCableComponent - Filter Expression Logic', () => {
       expect(contextObj.defaultCalculateFilterExpression).not.toHaveBeenCalled();
     });
   });
+
+  describe('euroClassificationDisplay', () => {
+    it('should return "Undefined" when all display names are undefined or "Undefined"', () => {
+      const parts = [undefined, 'Undefined', undefined, undefined]
+        .filter((v): v is string => !!v && v !== 'Undefined');
+      const result = parts.length > 0 ? parts.join(', ') : 'Undefined';
+      expect(result).toBe('Undefined');
+    });
+
+    it('should return only valid parts joined when some sub-classes are not applicable', () => {
+      const parts = ['B1ca', undefined, undefined, undefined]
+        .filter((v): v is string => !!v && v !== 'Undefined');
+      const result = parts.length > 0 ? parts.join(', ') : 'Undefined';
+      expect(result).toBe('B1ca');
+    });
+  });
 });

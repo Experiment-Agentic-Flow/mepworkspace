@@ -60,20 +60,20 @@
           [showBorders]="true"
           (onSelectionChanged)="onSelectionChanged($event)"
         >
-          <dxo-sorting mode="multiple"></dxo-sorting>
-          <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
-          <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
-          <dxo-toolbar>
-            <dxi-item
+          <dxo-data-grid-sorting mode="multiple"></dxo-data-grid-sorting>
+          <dxo-data-grid-column-chooser [enabled]="true" mode="select" height="400"> </dxo-data-grid-column-chooser>
+          <dxo-data-grid-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-data-grid-header-filter>
+          <dxo-data-grid-toolbar>
+            <dxi-data-grid-item
               cssClass="custom-column-chooser-btn"
               location="before"
               name="columnChooserButton"
               [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
-            ></dxi-item>
-            <dxi-item id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
+            ></dxi-data-grid-item>
+            <dxi-data-grid-item id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
               {{ getAlternateItemsCountText() }}
-            </dxi-item>
-            <dxi-item location="after">
+            </dxi-data-grid-item>
+            <dxi-data-grid-item location="after">
               <div class="actions-container">
                 <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
                   <img
@@ -93,55 +93,55 @@
                 >
                 </dx-button>
               </div>
-            </dxi-item>
-          </dxo-toolbar>
-          <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
-          <dxi-column
+            </dxi-data-grid-item>
+          </dxo-data-grid-toolbar>
+          <dxo-data-grid-selection mode="multiple" showCheckBoxesMode="always"></dxo-data-grid-selection>
+          <dxi-data-grid-column
             dataField="resUpc"
             [alignment]="'left'"
             caption="{{ t('upc') }}"
             [allowHeaderFiltering]="false"
             [allowSorting]="false"
             cellTemplate="customCellTemplate"
-          ></dxi-column>
-          <dxi-column
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
             dataField="resManufacturer"
             caption="{{ t('manufacturer') }}"
             [allowHeaderFiltering]="true"
             [allowSorting]="true"
             filterType="exclude"
             cellTemplate="customCellTemplate"
-          ></dxi-column>
-          <dxi-column
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
             dataField="resManufacturerCatalogCode"
             caption="{{ t('manufacturerCatalogCode') }}"
             [allowHeaderFiltering]="false"
             [allowSorting]="false"
             cellTemplate="customCellTemplate"
-          ></dxi-column>
-          <dxi-column
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
             dataField="description"
             [allowSorting]="false"
             caption="{{ t('description') }}"
             [allowHeaderFiltering]="false"
             cellTemplate="customCellTemplate"
-          ></dxi-column>
-          <dxi-column
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
             dataField="price"
             [alignment]="'left'"
             [allowSorting]="false"
             caption="{{ t('price') }}"
             [allowHeaderFiltering]="false"
             cellTemplate="customCurrencyCellTemplate"
-          ></dxi-column>
-          <dxi-column
+          ></dxi-data-grid-column>
+          <dxi-data-grid-column
             dataField="alternateSource"
             [allowSorting]="true"
             caption="{{ t('alternateSource') }}"
             [allowHeaderFiltering]="true"
             filterType="exclude"
             cellTemplate="customCellTemplate"
-          ></dxi-column>
+          ></dxi-data-grid-column>
           <div
             *dxTemplate="let cell of 'customCellTemplate'"
             [attr.data-test-row]="cell.rowIndex"

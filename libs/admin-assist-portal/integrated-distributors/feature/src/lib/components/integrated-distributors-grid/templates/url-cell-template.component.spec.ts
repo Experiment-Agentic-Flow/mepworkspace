@@ -6,10 +6,10 @@ import { UrlCellTemplateComponent } from './url-cell-template.component';
 @Component({
   template: `
     <dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-column
+      <dxi-data-grid-column
         dataField="website"
         cellTemplate="urlCellTemplate"
-      ></dxi-column>
+      ></dxi-data-grid-column>
       <mep-url-cell-template></mep-url-cell-template>
     </dx-data-grid>`,
   standalone: false
