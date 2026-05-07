@@ -89,6 +89,10 @@ export const allAutocountCategories = Object.freeze([
 export function getPatternSymbolCategory_fromScheduleCategory(
   scheduleCategory: ScheduleCategory
 ): PatternSymbolCategory {
+  if (!scheduleCategory) {
+    return null;
+  }
+
   switch (scheduleCategory) {
     case ScheduleCategory.Communications:
       return PatternSymbolCategory.Communications;
