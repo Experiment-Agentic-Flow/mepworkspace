@@ -4,7 +4,7 @@
   background: white;
   display: grid;
   // Match the main grid columns: name (24%), version (7%), status (14%), uploaded (80px), showHide (224px)
-  grid-template-columns: 27% 6% 22% 80px 224px;
+  grid-template-columns: 28% 6% 21% 99px 224px;
   align-items: center;
   column-gap: 0;
 
@@ -12,10 +12,10 @@
   border-radius: 8px;
 
   padding: 16px;
-  padding-left: 24px;
+  padding-left: 18px;
   margin-bottom: 8px;
   // Skip selection (5%) and thumbnail (12%) columns = 17% left margin
-  margin-left: 17%;
+  margin-left: 16%;
   margin-right: 16px;
 
   section {
