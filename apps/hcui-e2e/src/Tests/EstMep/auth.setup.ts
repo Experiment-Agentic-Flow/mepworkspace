@@ -67,15 +67,65 @@ function maxAgeHours(): number {
 }
 
 /**
- * Returns true if the auth file exists and was last modified within `maxHours`.
- * A fresh file means the session is still valid and login can be skipped.
+ * How many milliseconds before the token's stated expiry to treat it as stale.
+ * A 5-minute buffer avoids race conditions where the token expires mid-test.
+ */
+const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
+
+/**
+ * Reads the storageState file and returns the access token expiry Date, or
+ * null if it cannot be determined (missing file, bad JSON, no expiry field).
+ */
+function readTokenExpiry(filePath: string): Date | null {
+  try {
+    const raw = JSON.parse(fs.readFileSync(filePath, "utf-8")) as {
+      origins?: Array<{ localStorage?: Array<{ name: string; value: string }> }>;
+    };
+    for (const origin of raw.origins ?? []) {
+      const entry = (origin.localStorage ?? []).find(
+        (item) => item.name === "mepauthenticate"
+      );
+      if (!entry?.value) continue;
+      const authState = JSON.parse(entry.value) as {
+        token?: { expires?: string };
+      };
+      const expires = authState?.token?.expires;
+      if (expires) return new Date(expires);
+    }
+  } catch {
+    // Ignore — caller will treat as expired
+  }
+  return null;
+}
+
+/**
+ * Returns true if the auth file exists, was last modified within `maxHours`,
+ * AND the JWT access token it contains has not expired (with a 5-minute buffer).
  */
 function isAuthFileFresh(filePath: string, maxHours: number): boolean {
   if (!fs.existsSync(filePath)) return false;
+
   const ageHours = (Date.now() - fs.statSync(filePath).mtimeMs) / 3_600_000;
   if (ageHours >= maxHours) return false;
+
+  // Secondary check: verify the actual JWT has not expired.
+  const tokenExpiry = readTokenExpiry(filePath);
+  if (!tokenExpiry) {
+    console.warn(
+      "[auth.setup] Could not read token expiry from storageState — performing fresh login."
+    );
+    return false;
+  }
+  if (tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
+    console.log(
+      `[auth.setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
+    );
+    return false;
+  }
+
   console.log(
-    `[auth.setup] Reusing cached auth state at "${filePath}" (age: ${ageHours.toFixed(2)}h, max: ${maxHours}h).`
+    `[auth.setup] Reusing cached auth state at "${filePath}" ` +
+      `(age: ${ageHours.toFixed(2)}h, token valid until ${tokenExpiry.toISOString()}).`
   );
   return true;
 }
