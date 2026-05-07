@@ -24,6 +24,7 @@ export class DatabaseTablesResolver {
     this.labEqDbFacade.selectedDbId$.pipe(take(1)).subscribe((selectedDbId) => {
       // usually we would expect the selectedDbId to be the same as the id in the route...
       if ((selectedDbId && databaseId === selectedDbId) || ! databaseId) {
+        this.labEqDbFacade.loadAllLabEqDbs();
         this.labEqDbFacade.loadAllTrades(selectedDbId);
         this.labEqDbFacade.loadAllCrews(selectedDbId);
         this.labEqDbFacade.loadBlendedRateTable(selectedDbId);
