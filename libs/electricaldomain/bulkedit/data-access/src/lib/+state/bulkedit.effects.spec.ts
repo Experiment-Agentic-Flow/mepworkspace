@@ -7,7 +7,7 @@ import { Observable, Subscription } from 'rxjs';
 
 import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEffects } from './bulkedit.effects';
-import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { ApplyResponseForMultipleCables } from './bulkedit.models';
 
 describe('BulkEditEffects', () => {
@@ -65,6 +65,25 @@ describe('BulkEditEffects', () => {
       expect(effects.batchApplyCablesSuccess$).toBeObservable(expected);
     });
 
+    it('should dispatch emitBulkCableTriggeredEvents with empty array when eventIds is undefined', () => {
+      const response = {
+        success: true,
+        messages: [],
+        warningsByCableId: {},
+        errorsByCableId: {},
+        updatedCableIds: [],
+        failedCableIds: [],
+        eventIds: undefined as unknown as string[],
+      };
+      const action = BulkEditActions.batchApplyCablesSuccess({ response });
+      const outcome = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: [] });
+      const expected = cold('b', { b: outcome });
+
+      actions = hot('a', { a: action });
+
+      expect(effects.batchApplyCablesSuccess$).toBeObservable(expected);
+    });
+
     it('should NOT dispatch emitBulkCableTriggeredEvents on failure', () => {
       const action = BulkEditActions.batchApplyCablesFailure({ error: 'some error' });
       actions = hot('a', { a: action });
@@ -89,14 +108,15 @@ describe('BulkEditEffects', () => {
     it('should call postMessage with eventsTriggered type and eventIds', () => {
       const action = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: ['event-id-1', 'event-id-2'] });
       const postMessage = jest.spyOn(webViewService, 'postMessage');
+      const outcome = BulkEditActions.emitBulkCableTriggeredEventsSuccess();
+      const expected = cold('b', { b: outcome });
 
       actions = hot('a', { a: action });
 
-      subscription = effects.emitBulkCableTriggeredEvents$.subscribe(() => {
-        expect(postMessage).toHaveBeenCalledWith({
-          type: 'eventsTriggered',
-          data: { eventIds: action.eventIds },
-        });
+      expect(effects.emitBulkCableTriggeredEvents$).toBeObservable(expected);
+      expect(postMessage).toHaveBeenCalledWith({
+        type: 'eventsTriggered',
+        data: { eventIds: action.eventIds },
       });
     });
   });
