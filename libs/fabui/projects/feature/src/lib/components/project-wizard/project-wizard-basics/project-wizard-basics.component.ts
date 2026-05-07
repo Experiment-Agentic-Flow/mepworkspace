@@ -10,7 +10,14 @@ import {
   ProjectStatus,
   TCProject,
 } from '@hcworkspace/fabui/projects/model';
-import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
+import {
+  FabuiModusWcDate,
+  FabuiModusWcText,
+  FabuiModusWcTextarea,
+  FabuiModusWcSelect,
+} from '@hcworkspace/fabui/shared/common/ui';
+import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
+import type { IInputFeedbackProp } from '@trimble-oss/moduswebcomponents';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -41,6 +48,9 @@ type BasicsFormGroup = FormGroup<{
   projectPhoto: FormControl<string | null>;
 }>;
 
+type BasicsControlName = keyof BasicsFormGroup['controls'];
+type FeedbackMessage = { key: string; message: string };
+
 @Component({
   selector: 'fabui-project-wizard-basics',
   standalone: true,
@@ -50,6 +60,9 @@ type BasicsFormGroup = FormGroup<{
     TranslocoModule,
     ModusWcFileDropzone,
     FabuiModusWcDate,
+    FabuiModusWcText,
+    FabuiModusWcTextarea,
+    FabuiModusWcSelect,
   ],
   providers: [
     {
@@ -77,6 +90,18 @@ export class ProjectWizardBasicsComponent {
   readonly statuses = Object.values(ProjectStatus);
   readonly priorities = Object.values(ProjectPriority);
   readonly picklists = signal<Record<string, PickListItem[]>>({});
+  private readonly validationMessages: Partial<Record<BasicsControlName, FeedbackMessage[]>> = {
+    name: [
+      { key: 'required', message: 'validation.projectNameRequired' },
+      { key: 'minlength', message: 'validation.projectNameMinLength' },
+    ],
+    startDate: [{ key: 'required', message: 'validation.startDateRequired' }],
+    status: [{ key: 'required', message: 'validation.statusRequired' }],
+    priority: [{ key: 'required', message: 'validation.priorityRequired' }],
+    projectType: [{ key: 'required', message: 'validation.projectTypeRequired' }],
+    materialType: [{ key: 'required', message: 'validation.materialTypeRequired' }],
+    description: [{ key: 'required', message: 'validation.descriptionRequired' }],
+  };
   readonly form: BasicsFormGroup = this.formBuilder.group({
     name: this.formBuilder.control<string | null>(null, {
       nonNullable: true,
@@ -285,10 +310,19 @@ export class ProjectWizardBasicsComponent {
     return parts.length > 0 ? parts.join('-') : null;
   }
 
-  private buildOptions(name: PickListName, fallback: PickListItem[] = []): PickListItem[] {
+  private buildOptions(name: PickListName, fallback: PickListItem[] = []): ISelectOption[] {
     const key = name.toLowerCase();
     const items = this.picklists()[key] ?? [];
-    return items.length > 0 ? items : fallback;
+    const source = items.length > 0 ? items : fallback;
+
+    return source.flatMap((item) => {
+      const value = item.value ?? '';
+      if (!value) {
+        return [];
+      }
+
+      return [{ label: item.label ?? value, value }];
+    });
   }
 
   onPhotoChange(event: CustomEvent<FileList>): void {
@@ -368,5 +402,21 @@ export class ProjectWizardBasicsComponent {
     }
 
     return trimmed.toUpperCase();
+  }
+
+  getFeedback(controlName: BasicsControlName, t: (key: string) => string): IInputFeedbackProp | undefined {
+    const control = this.form.controls[controlName];
+    if (!control || !(control.dirty || control.touched) || !control.errors) {
+      return undefined;
+    }
+
+    const messages = this.validationMessages[controlName] ?? [];
+    for (const message of messages) {
+      if (control.hasError(message.key)) {
+        return { level: 'error', message: t(message.message) };
+      }
+    }
+
+    return { level: 'error' };
   }
 }
