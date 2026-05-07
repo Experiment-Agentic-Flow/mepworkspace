@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -128,9 +127,7 @@ export class AutocountDrawComponent {
       if (this.aiSymbolLibrary() && this.addToAILibrary) {
         const createAISymbolsRequest = {
           className: this.searchResult().name,
-          category: this.searchResult().autoDetectionCategory
-            ? this.searchResult().autoDetectionCategory
-            : ScheduleCategory.Uncategorized,
+          category: this.searchResult().category,
           drawingUrl: this.drawingsApi.selectedDrawing()?.pngPath,
           bBoxes: resultsToDraw.matches.map((match) => ({
             centerX: match.centerX,
@@ -148,7 +145,7 @@ export class AutocountDrawComponent {
             ? 'Schedule search (AI)'
             : 'Generic symbol recognition (AI)'
           : 'Manual',
-        category: this.searchResult().autoDetectionCategory || ScheduleCategory.Uncategorized,
+        category: this.searchResult().category,
         searchName: this.searchResult().name,
         numberOfDrawResults: selectedMatches.length,
       });
