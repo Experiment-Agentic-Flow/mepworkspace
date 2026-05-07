@@ -7,7 +7,7 @@
   >
     <as-split direction="horizontal" unit="pixel" (dragEnd)="onDragEnd($event)">
       <as-split-area [minSize]="minSliderWidth" [size]="currentSliderWidth" [maxSize]="maxSliderWidth">
-        <div class="side-panel" [hidden]="isResultFilterPanelOpen$ | async">
+        <div class="side-panel">
           @if (showSearchPanel$ | async) {
             <div class="search-panel">
               <mep-content-search-search-panel [options]="options.search"></mep-content-search-search-panel>

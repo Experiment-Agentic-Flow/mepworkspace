@@ -11,7 +11,6 @@ export * from './lib/models/grid-column';
 export * from './lib/models/results-component-config';
 export * from './lib/models/search-panel-component';
 export * from './lib/models/filter-panel-component';
-export * from './lib/models/result-filter-panel-component';
 export * from './lib/models/breadcrumb-panel-component';
 export * from './lib/models/results-panel-component';
 export * from './lib/models/search-component-config';
