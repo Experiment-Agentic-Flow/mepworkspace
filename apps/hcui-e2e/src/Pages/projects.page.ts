@@ -19,19 +19,34 @@ export class ProjectsPage {
   }
 
   /**
-   * Navigate directly to the projects listing page.
+   * Navigate directly to the projects listing page and wait for the grid data
+   * to be returned by the API.
+   *
+   * Registering waitForResponse before page.goto ensures the listener is in
+   * place before the Angular app fires its GET /projects XHR, avoiding the
+   * race condition that would occur if the two were called sequentially.
    *
    * @param baseUrl - The environment base URL from `envConfig.baseUrl`.
    */
   async goto(baseUrl: string): Promise<void> {
-    await this.page.goto(`${baseUrl}/projects`);
+    const projectsDataLoaded = this.page.waitForResponse(
+      (resp) =>
+        resp.url().includes("/tc/api/2.0/projects") &&
+        resp.request().method() === "GET" &&
+        resp.status() === 200
+    );
+    await Promise.all([
+      this.page.goto(`${baseUrl}/projects`),
+      projectsDataLoaded,
+    ]);
   }
 
   /**
-   * Wait for the Angular app shell and the projects grid to finish loading.
+   * Wait for the main content area to be visible — a lightweight guard that
+   * confirms Angular has bootstrapped and rendered the page shell.
+   * Call after goto() for belt-and-suspenders assurance before asserting.
    */
   async waitForGrid(): Promise<void> {
-    await this.page.waitForLoadState("networkidle");
     await this.mainContent.waitFor({ state: "visible" });
   }
 

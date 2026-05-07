@@ -105,8 +105,15 @@ export interface IEnvironmentConfiguration {
    */
   automationLogin?: boolean;
   /**
-   * Base URL for the Projects API (e.g. "https://app.stage.connect.trimble.com").
-   * Falls back to baseUrl when not set.
+   * Base URL for the Connect Projects API (e.g. "https://app.stage.connect.trimble.com").
+   * Falls back to `baseUrl` when omitted.
+   *
+   * Dev and local environments share the staging Connect API because no
+   * separate dev/local endpoint exists.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `projectsApi` fixture
+   * rejects any URL whose hostname contains "prod" to prevent accidental
+   * data mutation against production.
    */
   projectsApiBaseUrl?: string;
   users: {
