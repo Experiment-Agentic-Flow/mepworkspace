@@ -8,7 +8,7 @@ import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';
 import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
-import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 
 @Injectable()
 export class BulkEditEffects {
@@ -211,7 +211,7 @@ export class BulkEditEffects {
     this.actions$.pipe(
       ofType(BulkEditActions.batchApplyCablesSuccess),
       switchMap((action) =>
-        of(BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: action.response.eventIds }))
+        of(BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
       )
     )
   );
