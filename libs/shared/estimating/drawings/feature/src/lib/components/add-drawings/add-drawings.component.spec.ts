@@ -745,10 +745,12 @@ describe('AddDrawingsComponent', () => {
           { blob: {} as Blob, fileName: 'file_name_2.pdf', connectFileId: 'file_Id_2' },
           { blob: {} as Blob, fileName: 'file_name_3.pdf', connectFileId: 'file_Id_3' },
         ],
-        'selected_estimate_Id',
-        true,
-        '',
-        ''
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: ''
+        }
       );
       expect(console.log).not.toHaveBeenCalled();
     }));
@@ -826,7 +828,7 @@ describe('AddDrawingsComponent', () => {
       expect(console.log).toHaveBeenCalledExactlyOnceWith('error');
     }));
 
-    it('should pass prefix and suffix from autoRenameCheckbox when adding drawings from Connect', fakeAsync(() => {
+    it('should pass prefix and suffix from signals when adding drawings from Connect', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         { id: 'sub_folder_Id', nm: 'sub_folder', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'file_Id_1', nm: 'file_name_1.pdf', pid: 'sub_folder_Id', tp: FILE_TYPE },
@@ -838,10 +840,9 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      component.autoRenameCheckbox = {
-        getAutoRenameValues: jest.fn().mockReturnValue({ prefix: 'DRAWING_', suffix: '_V1' }),
-        clear: jest.fn(),
-      } as any;
+      // Set the signal values directly on the component
+      component.autoRenamePrefix.set('DRAWING_');
+      component.autoRenameSuffix.set('_V1');
 
       component.onFileSelectionChanged([
         { id: 'file_Id_1', name: 'file_name_1.pdf', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem,
@@ -852,12 +853,16 @@ describe('AddDrawingsComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: {} as Blob, fileName: 'file_name_1.pdf', connectFileId: 'file_Id_1' }],
-        'selected_estimate_Id',
-        true,
-        'DRAWING_',
-        '_V1'
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: 'DRAWING_',
+          autoRenameSuffix: '_V1'
+        }
       );
-      expect(component.autoRenameCheckbox!.clear).toHaveBeenCalled();
+      // Verify signals are cleared after upload
+      expect(component.autoRenamePrefix()).toBe('');
+      expect(component.autoRenameSuffix()).toBe('');
     }));
   });
 
@@ -889,10 +894,12 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true,
-        '',
-        ''
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: ''
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -946,10 +953,12 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true,
-        '',
-        ''
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: ''
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -981,10 +990,12 @@ describe('AddDrawingsComponent', () => {
       expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true,
-        '',
-        ''
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: ''
+        }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
       expect(component.uploadMoreEnabled).toBeTrue();
@@ -1000,7 +1011,7 @@ describe('AddDrawingsComponent', () => {
       expect(component.filesToUpload).toEqual([]);
     });
 
-    it('should pass prefix and suffix values from autoRenameCheckbox when uploading', async () => {
+    it('should pass prefix and suffix values from signals when uploading', async () => {
       const fileContent = 'mock content';
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
@@ -1013,21 +1024,24 @@ describe('AddDrawingsComponent', () => {
 
       createComponent();
 
-      component.autoRenameCheckbox = {
-        getAutoRenameValues: jest.fn().mockReturnValue({ prefix: 'PRE_', suffix: '_SUF' }),
-        clear: jest.fn(),
-      } as any;
+      // Set the signal values directly on the component
+      component.autoRenamePrefix.set('PRE_');
+      component.autoRenameSuffix.set('_SUF');
 
       await component.onFileUploaded(mockFile);
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        true,
-        'PRE_',
-        '_SUF'
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: 'PRE_',
+          autoRenameSuffix: '_SUF'
+        }
       );
-      expect(component.autoRenameCheckbox!.clear).toHaveBeenCalled();
+      // Verify signals are cleared after upload
+      expect(component.autoRenamePrefix()).toBe('');
+      expect(component.autoRenameSuffix()).toBe('');
     });
 
     it('should pass empty prefix and suffix when autoRename is disabled', async () => {
@@ -1046,10 +1060,10 @@ describe('AddDrawingsComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
-        'selected_estimate_Id',
-        false,
-        '',
-        ''
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: false
+        }
       );
     });
   });

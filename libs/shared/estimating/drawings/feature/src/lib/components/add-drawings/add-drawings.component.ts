@@ -167,10 +167,12 @@ export class AddDrawingsComponent implements OnDestroy {
 
               this.drawingsFacade.uploadDrawings(
                 files,
-                this.selectedEstimateId,
-                isAutoRenameEnabled,
-                isAutoRenameEnabled ? this.autoRenamePrefix() : '',
-                isAutoRenameEnabled ? this.autoRenameSuffix() : ''
+                {
+                  estimateId: this.selectedEstimateId,
+                  autoRenameDrawings: isAutoRenameEnabled,
+                  autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+                  autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
+                }
               );
 
               this.autoRenamePrefix.set('');
@@ -202,10 +204,12 @@ export class AddDrawingsComponent implements OnDestroy {
             connectFileId: connectFileIdPromise,
           },
         ],
-        this.selectedEstimateId,
-        isAutoRenameEnabled,
-        isAutoRenameEnabled ? this.autoRenamePrefix() : '',
-        isAutoRenameEnabled ? this.autoRenameSuffix() : ''
+        {
+          estimateId: this.selectedEstimateId,
+          autoRenameDrawings: isAutoRenameEnabled,
+          autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
+        }
       );
 
       this.autoRenamePrefix.set('');
