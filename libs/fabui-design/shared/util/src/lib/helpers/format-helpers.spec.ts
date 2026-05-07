@@ -61,6 +61,23 @@ describe('getProjectAddress', () => {
     expect(result).toBe('No location specified');
   });
 
+  it('should prefer jobsiteAddress over flat shipping fields when present', () => {
+    const project: Partial<Project> = {
+      jobsiteAddress: {
+        addressLine1: '99 Site Rd',
+        city: 'Denver',
+        stateProvince: 'CO',
+      },
+      shippingStreetAddress: '123 Main St',
+      shippingCity: 'New York',
+      shippingProvinceState: 'NY',
+    };
+
+    const result = getProjectAddress(project as Project);
+
+    expect(result).toBe('99 Site Rd, Denver, CO');
+  });
+
   it('should prioritize shipping fields over location when both are provided', () => {
     const project: Partial<Project> = {
       shippingStreetAddress: '321 Elm St',

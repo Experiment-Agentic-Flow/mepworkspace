@@ -754,6 +754,44 @@ describe('AnnotationStyleInputsComponent', () => {
         selectedAnnotationIds: ['id_1'],
       });
     }));
+
+    it('should not show different values for linePattern when line and triangle have same baseStrokeDashArray', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_circle',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.arrow,
+            opacity: 1,
+            strokeWidth: 2,
+            groupId: 'gid1',
+          },
+          {
+            id: 'id_line',
+            type: AnnotationType.line,
+            groupType: AnnotationGroupType.arrow,
+            opacity: 1,
+            strokeWidth: 2,
+            baseStrokeDashArray: [10, 3],
+            groupId: 'gid1',
+          },
+          {
+            id: 'id_triangle',
+            type: AnnotationType.triangle,
+            groupType: AnnotationGroupType.arrow,
+            opacity: 1,
+            strokeWidth: 2,
+            baseStrokeDashArray: [10, 3],
+            groupId: 'gid1',
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_circle', 'id_line', 'id_triangle']);
+
+      createComponent();
+
+      expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(1);
+    });
   });
 
   describe('canApplyPointAngle$', () => {

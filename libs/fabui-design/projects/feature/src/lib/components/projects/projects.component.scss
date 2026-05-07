@@ -523,9 +523,14 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); // Cards adapt to available space
+  // Use min(340px, 100%) so the track min never exceeds the container width on
+  // narrow layouts. Combined with `min-width: 0` on grid items (.enhanced-card),
+  // this prevents a single long tag/word inside a card from inflating the
+  // track's intrinsic min-content and collapsing `auto-fill` to 1 column.
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 1.5rem;
   width: 100%; // Ensure grid fills container width
+  min-width: 0; // Let the grid shrink below its intrinsic content width
   box-sizing: border-box; // Include any borders/padding in width calculation
 
   &.list-view {
@@ -830,7 +835,6 @@ $transition-easing: var(--fab-motion-ease-standard, ease-out);
     z-index: 2;
     font-weight: 600;
     font-size: 0.75rem;
-    color: white;
     padding: 0.25rem 0.625rem;
     border-radius: var(--fab-radius-sm);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);

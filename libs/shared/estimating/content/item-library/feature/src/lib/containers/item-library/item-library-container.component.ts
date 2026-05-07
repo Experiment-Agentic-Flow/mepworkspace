@@ -1,6 +1,6 @@
 import { Component, computed, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListOptions, createContentListOptions, ImportOption } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/content/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -22,6 +22,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
+  importOptionSelected: ImportOption;
   activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
@@ -73,8 +74,9 @@ export class ItemLibraryContainerComponent {
     return this.contentListOptions.listItemOptions.canComponentDeactivate?.() ?? true;
   }
 
-  openPopup() {
+  openPopup(importOptionSelected: ImportOption) {
     this.isImportItemsPopupVisible = true;
+    this.importOptionSelected = importOptionSelected;
   }
 
   onImportPopupHiding() {

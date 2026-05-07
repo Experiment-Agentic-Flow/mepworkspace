@@ -17,9 +17,9 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Blaze                  alexandra_runceanu@trimble.com andrew_rutter@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers          gayathri_manivannan@trimble.com vijayabaskar_e@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                 mallikarjuna_dronadula@trimble.com nitin_jambhale@trimble.com dhiraj_patil@trimble.com divya_g@trimble.com
-@@@Fireflies              anastasiia_derkach@trimble.com marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com
+@@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com tunde_czoguly@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com andrei_tabacaru@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com austin_greer@trimble.com stefan_cristea@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
-@@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com
+@@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 
@@ -107,13 +107,12 @@ libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
 libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/takeoff/typicals/                                 @@Quantum
+libs/hcui/takeoff/typicals/                         @@Quantum
 libs/hcui/wbs/                                      @@Quantum
 
 libs/livecount/                                     @@PinkPanther @@BlackPanthers @@Phoenix
 libs/livecount/connect-viewer/                      @@BlackPanthers
 libs/livecount/jobs/                                @@PinkPanther
-libs/livecount/mep-grid-views/                      @@BlackPanthers
 libs/livecount/message/                             @@PinkPanther
 libs/livecount/models/                              @@BlackPanthers
 libs/livecount/projects/                            @@PinkPanther
@@ -138,9 +137,10 @@ libs/shared/estimating/autorename/                  @@Willow
 libs/shared/estimating/custom-assemblies/           @@Beethoven
 libs/shared/estimating/drawing-compare/             @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
+libs/shared/estimating/grid-views/                  @@BlackPanthers
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
-libs/shared/estimating/user-company-settings/  @@PinkPanther
+libs/shared/estimating/user-company-settings/       @@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
 libs/shared/estimating/measurements/                @@PinkPanther
@@ -160,7 +160,7 @@ libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoeni
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/              @@Quantum
 
-libs/shared/user-profile/                          @@Beethoven
+libs/shared/user-profile/                           @@Beethoven
 
 libs/shared/user-interface/                         @@EstimationMepGroup
 libs/shared/user-interface/icons/                   @@PinkPanther
@@ -178,3 +178,6 @@ libs/spdui/                                         @@Atom
 
 package.json                                        @@CoreDependenciesGroup
 package-lock.json                                   @@CoreDependenciesGroup
+
+AGENTS.md                                           @@CoreDependenciesGroup
+.github/                                            @@CoreDependenciesGroup

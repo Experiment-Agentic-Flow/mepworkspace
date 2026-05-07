@@ -1,6 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedStageItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
@@ -15,10 +15,14 @@ export class AssemblyFacade {
   previewAssemblyItems: Signal<AssemblyItem[]>;
   previewTotalPrice: Signal<number>;
   previewTotalLabor: Signal<number>;
+  assemblyType: Signal<AssemblyType>;
   assemblyType$: Observable<AssemblyType>;
   assemblyCatalog: Signal<string>;
+  assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
+  specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
+  specializedWiringItems: Signal<SpecializedStageItem[]>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -34,14 +38,18 @@ export class AssemblyFacade {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyParallelRuns = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyParallelRuns);
+    this.assemblyType = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCatalog);
+    this.assemblyKey$ = this.store.select(AssemblyTakeoffQuery.getAssemblyKey);
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
     this.hasUnsavedChanges$ = this.store.select(AssemblyTakeoffQuery.getHasUnsavedChanges);
     this.isAssemblyDefinitionChanged$ = this.store.select(AssemblyTakeoffQuery.getIsAssemblyDefinitionChanged);
     this.specializedAssemblyDescription = this.store.selectSignal(
       AssemblyTakeoffQuery.getSpecializedAssemblyDescription
     );
+    this.specializedAccessoriesItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAccessoriesItems);
+    this.specializedWiringItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedWiringItems);
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
     this.previewTotalPrice = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalPrice);
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
@@ -51,9 +59,10 @@ export class AssemblyFacade {
     catalog: string,
     itemId: string,
     assemblyName: string,
-    assemblyCategory: AssemblyCategory
+    assemblyCategory: AssemblyCategory,
+    listId?: string
   ) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory }));
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory, listId }));
   }
 
   countChanged(count: number) {

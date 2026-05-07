@@ -43,7 +43,7 @@ export class TestHelper {
         result.push(id);
       }
     });
-    
+
     return result;
   }
 

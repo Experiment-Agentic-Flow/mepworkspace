@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AISymbol,
+  AISymbolsPatch,
   AutocountAICategory,
   AutocountContext,
   AutocountContextType,
@@ -34,19 +35,6 @@ describe('AutocountApiService', () => {
     it('should be activeContext$ from AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       expect(api.activeContext$).toBe(autocountFacade.activeContext$);
-    });
-  });
-
-  describe('runAIForSelectedDrawings', () => {
-    it('should call runAIForSelectedDrawings on AutocountFacade', () => {
-      const api = TestBed.inject(AutocountApiService);
-      const estimateId = 'estimateId';
-      const drawingsUrl = ['drawingsPngPath'];
-      const categories = ['categories1'];
-
-      api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
-
-      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
     });
   });
 
@@ -196,6 +184,28 @@ describe('AutocountApiService', () => {
       const symbolIds = ['symbolId1', 'symbolId2'];
       api.deleteAISymbols(symbolIds);
       expect(autocountFacade.deleteAISymbols).toHaveBeenCalledWith(symbolIds);
+    });
+  });
+
+  describe('patchAISymbols', () => {
+    it('should call patchAISymbols on AutocountFacade with aiSymbolsPatch', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const aiSymbolsPatch: AISymbolsPatch = {
+        symbolsIds: ['symbolId1', 'symbolId2'],
+        category: AutocountAICategory.FireAlarm,
+      };
+
+      api.patchAISymbols(aiSymbolsPatch);
+
+      expect(autocountFacade.patchAISymbols).toHaveBeenCalledWith(aiSymbolsPatch);
+    });
+  });
+
+  describe('loadAISymbolCategories', () => {
+    it('should call loadAISymbolCategories on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      api.loadAISymbolCategories();
+      expect(autocountFacade.loadAISymbolCategories).toHaveBeenCalled();
     });
   });
 });

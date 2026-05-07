@@ -1,6 +1,6 @@
 <div class="select-publication-type-container">
   <h2 class="select-publication-type-title">{{ title }}</h2>
-  <div class="select-publication-type-content" [mepSpinner]="loading()" mepSpinnerSize="large">
+  <div class="select-publication-type-content" [mepSpinner]="loading()" mepSpinnerSize="medium">
     @if (!loading() && publicationTypes()) {
       <div class="publication-types-radio-buttons">
         @for (publicationType of publicationTypes(); track publicationType.publicationKey) {

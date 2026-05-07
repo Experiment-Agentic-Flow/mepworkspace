@@ -72,6 +72,13 @@ export class ConnectivityIndexService {
 
   readonly isIndexReady = computed(() => this._indexStats() !== null);
 
+  /**
+   * Size of {@link uniqueIdToEntityId} (Revit "Element Unique ID" → viewer entity index).
+   * Reactive signal so UI can show when BOM→3D selection mapping is available.
+   */
+  private readonly _elementIdMappingCount = signal(0);
+  readonly elementIdMappingCount = this._elementIdMappingCount.asReadonly();
+
   // ============================================
   // PROPERTY CACHES (Exposed for sub-services)
   // ============================================
@@ -167,6 +174,11 @@ export class ConnectivityIndexService {
     this.indexModelId = '';
     this._indexStats.set(null);
     this._modelQuality.set(null);
+    this._elementIdMappingCount.set(0);
+  }
+
+  private refreshElementIdMappingCount(): void {
+    this._elementIdMappingCount.set(this.uniqueIdToEntityId.size);
   }
 
   isIndexBuiltForModel(modelId: string): boolean {
@@ -199,6 +211,41 @@ export class ConnectivityIndexService {
     return this.spoolTagToEntities.size > 0;
   }
 
+  private static readonly NON_RENDERABLE_CATEGORIES = new Set([
+    'rooms',
+    'spaces',
+    'mep spaces',
+    'areas',
+    'mass',
+  ]);
+
+  /**
+   * Best-effort check whether an entity represents visible 3D geometry.
+   *
+   * Uses a cascade of signals (bounds → category deny-list → MEP domain)
+   * because the iframe path often delivers no bounding-box data at all.
+   */
+  entityHasGeometry(entityId: number): boolean {
+    if (this.boundingBoxCache.has(entityId) && !this.computedBoundingBoxes.has(entityId)) {
+      return true;
+    }
+
+    const category = this.categoryCache.get(entityId);
+    if (category && ConnectivityIndexService.NON_RENDERABLE_CATEGORIES.has(category.toLowerCase())) {
+      return false;
+    }
+
+    if (this.domainCache.has(entityId)) {
+      return true;
+    }
+
+    if (category) {
+      return true;
+    }
+
+    return true;
+  }
+
   getSpoolIndexModelId(): string {
     return this.spoolIndexModelId || this.indexModelId;
   }
@@ -214,12 +261,22 @@ export class ConnectivityIndexService {
     this.spoolTagCache.clear();
     this.spoolTagToEntities.clear();
     this.spoolIndexModelId = modelId;
+    if (!this.indexModelId) {
+      this.indexModelId = modelId;
+    }
 
     for (const entity of entities) {
       if (!entity.properties || entity.properties.length === 0) continue;
       const domain = this.extractDomain(entity.properties);
       if (domain !== DomainType.None) {
         this.domainCache.set(entity.entityId, domain);
+      }
+      const category = this.extractCategory(entity.properties);
+      if (category) {
+        this.categoryCache.set(entity.entityId, category);
+      }
+      if (entity.bounds?.min && entity.bounds?.max) {
+        this.boundingBoxCache.set(entity.entityId, { min: entity.bounds.min, max: entity.bounds.max });
       }
       const spoolTag = this.extractSpoolTag(entity.properties);
       if (spoolTag) {
@@ -229,7 +286,16 @@ export class ConnectivityIndexService {
         }
         this.spoolTagToEntities.get(spoolTag)!.add(entity.entityId);
       }
+      const uniqueId = this.extractElementUniqueId(entity.properties);
+      if (uniqueId) {
+        this.uniqueIdToEntityId.set(uniqueId, entity.entityId);
+        const dash = uniqueId.lastIndexOf('-');
+        if (dash >= 0) {
+          this.uniqueIdToEntityId.set(uniqueId.slice(dash + 1), entity.entityId);
+        }
+      }
     }
+    this.refreshElementIdMappingCount();
   }
 
   // ============================================
@@ -244,17 +310,60 @@ export class ConnectivityIndexService {
     return null;
   }
 
+  /**
+   * Map schedule/BOM element ids (Revit "Element Unique ID" strings or `modelId-entityId`) to
+   * viewer selection ids `indexModelId-entityId`. Required because full BOM rows use Revit ids
+   * like `docGuid-hexId` which do not match {@link parseElementId}'s decimal-only suffix rule.
+   */
+  toViewerElementIds(externalIds: string[]): string[] {
+    const modelId = this.indexModelId || this.spoolIndexModelId;
+    const out: string[] = [];
+    const seen = new Set<string>();
+    const canResolveUnique =
+      !!modelId && (this.indexBuilt || this.uniqueIdToEntityId.size > 0);
+
+    for (const id of externalIds) {
+      if (!id?.trim()) continue;
+      const parsed = this.parseElementId(id);
+      if (parsed) {
+        const canon = `${parsed.modelId}-${parsed.entityId}`;
+        if (!seen.has(canon)) {
+          seen.add(canon);
+          out.push(canon);
+        }
+        continue;
+      }
+      if (canResolveUnique) {
+        let eid = this.uniqueIdToEntityId.get(id);
+        if (eid === undefined) {
+          const dash = id.lastIndexOf('-');
+          if (dash >= 0) {
+            eid = this.uniqueIdToEntityId.get(id.slice(dash + 1));
+          }
+        }
+        if (eid !== undefined) {
+          const canon = `${modelId}-${eid}`;
+          if (!seen.has(canon)) {
+            seen.add(canon);
+            out.push(canon);
+          }
+        }
+      }
+    }
+    return out;
+  }
+
   // ============================================
   // PROPERTY EXTRACTION
   // ============================================
 
   extractElementUniqueId(propertySets: any[]): string | null {
+    /** Revit fabrication exports sometimes put Element Unique ID outside the `Data` pset (e.g. IFC-style sets). */
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (const prop of pset.properties) {
-          if (prop.name === 'Element Unique ID' && prop.value && prop.value !== 'N/A') {
-            return prop.value;
-          }
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        if (prop.name === 'Element Unique ID' && prop.value && prop.value !== 'N/A') {
+          return prop.value;
         }
       }
     }
@@ -264,11 +373,10 @@ export class ConnectivityIndexService {
   extractConnectionIds(propertySets: any[]): string[] {
     const connectedIds: string[] = [];
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (const prop of pset.properties) {
-          if (prop.name.startsWith('Connection connected object ID-') && prop.value && prop.value !== 'N/A') {
-            connectedIds.push(prop.value);
-          }
+      if (!Array.isArray(pset?.properties)) continue;
+      for (const prop of pset.properties) {
+        if (prop.name.startsWith('Connection connected object ID-') && prop.value && prop.value !== 'N/A') {
+          connectedIds.push(prop.value);
         }
       }
     }
@@ -281,40 +389,41 @@ export class ConnectivityIndexService {
     parseConnectionDirection: (v: string) => XYZ | null
   ): ParsedConnection[] {
     const connections: ParsedConnection[] = [];
+    const seenIndices = new Set<number>();
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        for (let i = 1; i <= 4; i++) {
-          const pointProp = pset.properties.find((p: any) => p.name === `Connection Point-${i}`);
-          const dirProp = pset.properties.find((p: any) => p.name === `Connection Direction-${i}`);
-          const sizeProp = pset.properties.find((p: any) => p.name === `Connection Size-${i}`);
-          const connIdProp = pset.properties.find((p: any) => p.name === `Connection connected object ID-${i}`);
+      if (!Array.isArray(pset?.properties)) continue;
+      for (let i = 1; i <= 4; i++) {
+        if (seenIndices.has(i)) continue;
+        const pointProp = pset.properties.find((p: any) => p.name === `Connection Point-${i}`);
+        const dirProp = pset.properties.find((p: any) => p.name === `Connection Direction-${i}`);
+        const sizeProp = pset.properties.find((p: any) => p.name === `Connection Size-${i}`);
+        const connIdProp = pset.properties.find((p: any) => p.name === `Connection connected object ID-${i}`);
 
-          if (pointProp?.value && pointProp.value !== 'N/A') {
-            connections.push({
-              index: i,
-              point: parseConnectionPoint(pointProp?.value),
-              direction: parseConnectionDirection(dirProp?.value),
-              size: sizeProp?.value && sizeProp.value !== 'N/A' ? parseFloat(sizeProp.value) : null,
-              connectedId: connIdProp?.value && connIdProp.value !== 'N/A' ? connIdProp.value : null,
-            });
-          }
+        if (pointProp?.value && pointProp.value !== 'N/A') {
+          connections.push({
+            index: i,
+            point: parseConnectionPoint(pointProp?.value),
+            direction: parseConnectionDirection(dirProp?.value),
+            size: sizeProp?.value && sizeProp.value !== 'N/A' ? parseFloat(sizeProp.value) : null,
+            connectedId: connIdProp?.value && connIdProp.value !== 'N/A' ? connIdProp.value : null,
+          });
+          seenIndices.add(i);
         }
-        break;
       }
     }
+    connections.sort((a, b) => a.index - b.index);
     return connections;
   }
 
   extractDomain(propertySets: any[]): DomainType {
     for (const pset of propertySets) {
-      if (pset.name === 'Data' && Array.isArray(pset.properties)) {
-        const domainProp = pset.properties.find((p: any) => p.name === 'Domain');
-        if (domainProp?.value) {
-          const val = domainProp.value.toLowerCase();
-          if (val === 'pipe' || val.includes('pipe')) return DomainType.Pipe;
-          if (val === 'duct' || val.includes('duct')) return DomainType.Duct;
-          if (val === 'electrical' || val.includes('electrical')) return DomainType.Electrical;
-        }
+      if (!Array.isArray(pset?.properties)) continue;
+      const domainProp = pset.properties.find((p: any) => p.name === 'Domain');
+      if (domainProp?.value) {
+        const val = domainProp.value.toLowerCase();
+        if (val === 'pipe' || val.includes('pipe')) return DomainType.Pipe;
+        if (val === 'duct' || val.includes('duct')) return DomainType.Duct;
+        if (val === 'electrical' || val.includes('electrical')) return DomainType.Electrical;
       }
     }
     return DomainType.None;
@@ -657,6 +766,21 @@ export class ConnectivityIndexService {
     let consecutiveEmptyBatches = 0;
     const maxConsecutiveEmptyBatches = 10;
 
+    // TrimbimWorker.getProperties iterates property-set IDs from loadPropertyIndex()[entityId].
+    // Out-of-range entity indices yield undefined and throw "is not iterable" inside the worker.
+    // Entity indices are 0 .. getEntitiesLength() - 1 (see TrimbimWorker getPropertySetIdsFromEntity).
+    let entityUpperExclusive = maxEntityId;
+    try {
+      if (typeof model.getEntitiesLength === 'function') {
+        const len = await model.getEntitiesLength();
+        if (typeof len === 'number' && Number.isFinite(len) && len >= 0) {
+          entityUpperExclusive = Math.min(maxEntityId, Math.max(0, Math.floor(len)));
+        }
+      }
+    } catch {
+      /* keep maxEntityId */
+    }
+
     const computeBbox = (props: any[]): BoundingBox | null => {
       const result = this.boundingBoxService.computeBoundingBoxFromProperties(props);
       if (result.isIfcModel) this.isIfcModel = true;
@@ -687,8 +811,8 @@ export class ConnectivityIndexService {
       return null;
     };
 
-    for (let batchStart = 1; batchStart <= maxEntityId; batchStart += batchSize) {
-      const batchEnd = Math.min(batchStart + batchSize - 1, maxEntityId);
+    for (let batchStart = 0; batchStart < entityUpperExclusive; batchStart += batchSize) {
+      const batchEnd = Math.min(batchStart + batchSize - 1, entityUpperExclusive - 1);
       for (let entityId = batchStart; entityId <= batchEnd; entityId++) {
         let props: any[] | null = null;
         try {
@@ -783,7 +907,22 @@ export class ConnectivityIndexService {
 
           let uniqueId = this.extractElementUniqueId(props);
           if (!uniqueId) uniqueId = `${modelId}-entity-${entityId}`;
+
+          // Store under both raw form and brace-stripped form so that connection-ID lookups
+          // succeed regardless of whether Revit GUID braces ({…}) are present or absent.
           this.uniqueIdToEntityId.set(uniqueId, entityId);
+          const uniqueIdNoBraces = uniqueId.replace(/[{}]/g, '');
+          if (uniqueIdNoBraces !== uniqueId) {
+            this.uniqueIdToEntityId.set(uniqueIdNoBraces, entityId);
+          }
+
+          if (uniqueId !== `${modelId}-entity-${entityId}`) {
+            // Also store the suffix after the last '-' for partial lookups.
+            const _dash = uniqueId.lastIndexOf('-');
+            if (_dash >= 0) {
+              this.uniqueIdToEntityId.set(uniqueId.slice(_dash + 1), entityId);
+            }
+          }
           this.entityIdToUniqueId.set(entityId, uniqueId);
 
           const connectionIds = this.extractConnectionIds(props);
@@ -813,7 +952,7 @@ export class ConnectivityIndexService {
         }
       }
 
-      if (batchStart + batchSize <= maxEntityId) await new Promise((r) => setTimeout(r, 5));
+      if (batchStart + batchSize < entityUpperExclusive) await new Promise((r) => setTimeout(r, 5));
 
       const validInBatch = Array.from({ length: batchEnd - batchStart + 1 }, (_, i) => batchStart + i).filter((id) =>
         this.validEntityIds.has(id)
@@ -869,6 +1008,8 @@ export class ConnectivityIndexService {
     }
 
     this.indexBuilt = true;
+    this.refreshElementIdMappingCount();
+
     const elapsed = Date.now() - startTime;
     let fittingsCount = 0;
     for (const [, isFitting] of this.fittingCache) if (isFitting) fittingsCount++;

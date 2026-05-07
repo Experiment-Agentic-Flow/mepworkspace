@@ -1,0 +1,139 @@
+:host {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 40px;
+  align-self: stretch;
+  position: relative;
+  z-index: 4;
+  overflow: visible;
+}
+
+.projects-toolbar-panel {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+  width: auto;
+  flex: 0 0 auto;
+  align-items: stretch;
+  position: relative;
+  overflow: visible;
+}
+
+.projects-toolbar-panel__rail {
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px ;
+  height: 100%;
+  background-color: var(--fab-color-surface-primary);
+  border-left: 1px solid var(--fab-color-border-default);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  z-index: 2;
+}
+
+/* Toolbar should be narrow and pinned in the right rail */
+::ng-deep .projects-toolbar-panel__rail fabui-toolbar {
+  width: 100%;
+  min-width: 32px;
+  height: 100%;
+}
+
+/* Panel should expand horizontally when open */
+::ng-deep fabui-panel {
+  flex: 0 0 auto;
+  height: 100%;
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+}
+
+.projects-toolbar-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--fab-color-surface-primary);
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid var(--fab-color-border-default);
+
+  h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--fab-color-text-primary);
+  }
+}
+
+.projects-toolbar-panel__close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--fab-color-interactive-primary);
+  font-size: 16px;
+  line-height: 1;
+
+  &:hover {
+    color: var(--fab-color-interactive-hover);
+    background: var(--fab-color-interactive-pale);
+  }
+}
+
+.projects-toolbar-panel__body {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.projects-toolbar-panel__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 1rem;
+  min-height: 120px;
+  font-size: 0.875rem;
+  color: var(--fab-color-text-secondary);
+}
+
+.projects-toolbar-panel__error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  min-height: 160px;
+  text-align: center;
+  color: var(--fab-color-text-secondary);
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+.projects-toolbar-panel__retry {
+  border: 1px solid var(--fab-color-interactive-primary);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fab-color-interactive-primary);
+  font-size: 0.875rem;
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fab-color-selection-subtle);
+  }
+}

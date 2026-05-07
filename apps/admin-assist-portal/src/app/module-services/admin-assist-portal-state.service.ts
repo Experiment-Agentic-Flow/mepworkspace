@@ -5,6 +5,7 @@ import { AdminAssistFacade } from '../+state/admin-assist/admin-assist.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as env from '../../environments/environment';
 import { SearchDistributorBranches } from '../models/admin-assist-service/requests/search-distributor-branches.model';
+import { ExtractReport } from '../models/admin-assist-service/requests/extract-report.model';
 import { CompanySearchResults } from '../models/admin-assist-service/responses/company-search-results.model';
 import { CompanySummary } from '../models/admin-assist-service/responses/company-summary.model';
 import { LoginOrchestrationFacade } from '../+state/login-orchestration/login-orchestration.facade';
@@ -17,6 +18,8 @@ import { DistributorErpRegistration } from '../models/erp-registration-service/r
 import { DistributorOnboardingFacade } from '../+state/distributor-onboarding/distributor-onboarding.facade';
 import { CreateIntegration } from '../models/distributor-onboarding-service/requests/create-integration.model';
 import { UserProfile } from '../models/admin-assist-service/responses/user-profile.model';
+import { IntegratedDistributor } from '../models/admin-assist-service/responses/integrated-distributor.model';
+import { IntegratedDistributorsFilters } from '../models/admin-assist-service/responses/integrated-distributors-filter.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminAssistPortalStateService {
@@ -37,6 +40,8 @@ export class AdminAssistPortalStateService {
     distributorErpRegistration$: Observable<DistributorErpRegistration>;
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
+    integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
+    isExtractReportFailure$: Observable<void>;
 
     constructor(
       private spinnerFacade: SpinnerFacade,
@@ -53,10 +58,12 @@ export class AdminAssistPortalStateService {
         this.distributorSummary$ = this.adminAssistFacade.distributorSummary$;
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
+        this.integratedDistributorsResults$ = this.adminAssistFacade.filteredIntegratedDistributors$;
         this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
         this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;
         this.isSearchDistributorBranchesFailure$ = this.adminAssistFacade.isSearchDistributorBranchesFailure$;
+        this.isExtractReportFailure$ = this.adminAssistFacade.isExtractReportFailure$;
         this.isLoadDistributorErpRegistrationFailure$ = this.erpRegistrationFacade.isLoadDistributorErpRegistrationFailure$;
         this.isCreateIntegrationFailure$ = this.distributorOnboardingFacade.isCreateIntegrationFailure$;
         this.isCreateIntegrationSuccess$ = this.distributorOnboardingFacade.isCreateIntegrationSuccess$;
@@ -100,6 +107,14 @@ export class AdminAssistPortalStateService {
 
     searchDistributorBranches(request: SearchDistributorBranches) {
       this.adminAssistFacade.searchDistributorBranches(request);
+    }
+
+    extractReport(request: ExtractReport) {
+      this.adminAssistFacade.extractReport(request);
+    }
+
+    filterIntegratedDistributors(filters: IntegratedDistributorsFilters | null) {
+      this.adminAssistFacade.filterIntegratedDistributors(filters);
     }
 
     getDistributorErpRegistration(distributorId: string) {

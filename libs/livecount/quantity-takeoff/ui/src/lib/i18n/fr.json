@@ -3,6 +3,7 @@
       "managePropertiesHeader": "Gérer les propriétés et les colonnes",
       "description": "Activez et désactivez les propriétés, ou réorganisez et masquez les colonnes. Les propriétés actives sont représentées par des colonnes dans votre gestionnaire de métrés.",
       "activeSectionHeader": "Actif",
+      "addCustomPropertyButton": "Ajouter une propriété personnalisée",
       "inactiveSectionHeader": "Inactif",
       "activeSectionDescription": "Réorganisez les colonnes de propriété et masquez toute colonne de la vue.",
       "cancel": "Annuler",
@@ -16,6 +17,17 @@
       "models": "Modèles",
       "all": "Tous",
       "selectAll": "Sélectionner tout"
+    },
+    "inlineCustomProperty": {
+      "propertyName": "Nom de la propriété",
+      "type": "Type",
+      "descriptive": "Descriptive",
+      "count": "Compter",
+      "length": "Longueur",
+      "area": "Zone",
+      "volume": "Volume",
+      "cancel": "Annuler",
+      "confirm": "Confirmer"
     },
     "filterDropdown": {
     "selectAll": "Sélectionner tout",

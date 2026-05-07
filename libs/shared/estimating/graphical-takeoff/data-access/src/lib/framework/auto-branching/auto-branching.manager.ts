@@ -7,6 +7,8 @@ import {
   PathwayAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Point } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { verticalLength } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { LengthTakeoffProcessor } from '../length-takeoff/length-takeoff.processor';
 import { AutoBranchingProcessor } from './auto-branching.processor';
@@ -22,6 +24,7 @@ export type AutoBranchingRoutesInfo = {
   endpointCoords: Point;
   pointer: Point;
   defaultRouteType: { pathwayId: string } | 'orthogonal' | 'direct' | 'mix';
+  lastPointAdder?: number;
 };
 
 @Injectable({
@@ -32,6 +35,7 @@ export class AutoBranchingManager {
   readonly autoBranchingProcessor = inject(AutoBranchingProcessor);
   readonly lengthTakeoffProcessor = inject(LengthTakeoffProcessor);
   readonly sharedGraphicalTakeoffFacade = inject(SharedGraphicalTakeoffFacade);
+  readonly sharedUserCompanySettingsApi = inject(SharedUserCompanySettingsApi);
 
   /*
    * Connect multiple start points to a single endpoint using auto-branching logic
@@ -52,7 +56,12 @@ export class AutoBranchingManager {
       avoidanceAreas
     );
 
-    this.lengthTakeoffProcessor.createGroup(smallestDistanceRoutes.map((x) => x.points));
+    const lastPointAdder = this.getLastPointAdder(endpointId);
+
+    this.lengthTakeoffProcessor.createGroup(
+      smallestDistanceRoutes.map((x) => x.points),
+      { lastPointAdder }
+    );
 
     if (pointer) {
       this.sharedGraphicalTakeoffFacade.setAutoBranchingRoutesInfo({
@@ -60,6 +69,7 @@ export class AutoBranchingManager {
         endpointCoords,
         pointer,
         defaultRouteType: this.readRouteType(smallestDistanceRoutes),
+        lastPointAdder,
       });
     } else {
       this.lengthTakeoffProcessor.saveAnyPendingGroups();
@@ -154,5 +164,24 @@ export class AutoBranchingManager {
     });
 
     return segments;
+  }
+
+  private getLastPointAdder(endpointId: string): number | undefined {
+    if (this.sharedUserCompanySettingsApi.canvasSettings().verticalLength !== verticalLength.adder) {
+      return undefined;
+    }
+
+    for (const group of this.annotationsApi.annotationGroups()) {
+      for (const annotation of group.annotations) {
+        if (
+          annotation.id === endpointId &&
+          (annotation.groupType === AnnotationGroupType.manualCountTakeoff ||
+            annotation.groupType === AnnotationGroupType.autoCountTakeoff)
+        ) {
+          return annotation.endPoint?.adder;
+        }
+      }
+    }
+    return undefined;
   }
 }

@@ -6,6 +6,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CustomerResolverService } from '@hcworkspace/shared/platform/mep-license/feature';
 import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { canActivateApiErrorForAuthCallback } from './guards/auth-callback-error.guard';
 import { canActivateDetachedBom } from './guards/detached-bom-auth.guard';
 import { canDeactivateDetachedBomStay } from './guards/detached-bom-stay.guard';
 import { canActivateDetachedLoginRedirect } from './guards/detached-login-redirect.guard';
@@ -13,13 +14,13 @@ import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 
-//---
 import {
   ProjectDetailsPageComponent,
   ProjectEditorPageComponent,
   ProjectListPageComponent,
   ProjectWizardPageComponent,
 } from '@hcworkspace/fabui/projects/feature';
+import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
 import {
   DetachedBOMPanelComponent,
   //Viewer3DPageComponent,
@@ -109,6 +110,7 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'apiError',
+    canActivate: [canActivateApiErrorForAuthCallback],
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
@@ -140,6 +142,42 @@ export const appRoutes: Route[] = [
     path: 'projects',
     loadComponent: () => ProjectListPageComponent,
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
+    },
+  },
+  {
+    path: 'projects/:projectId/work-packages',
+    loadComponent: () =>
+      import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    title: 'Work Packages',
+    providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -231,6 +269,21 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+    },
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
+    canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: false,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: true,
+      menuType: menuType.home,
     },
   },
   {

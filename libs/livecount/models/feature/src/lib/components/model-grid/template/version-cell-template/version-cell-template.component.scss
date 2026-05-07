@@ -10,8 +10,11 @@
 .version-cell-inner {
   display: flex;
   align-items: center;
+  text-align: left;
   width: 100%;
   height: 100%;
+  padding-left: 5px;
+  gap: 25px;
 }
 
 .version-number-label {
@@ -19,10 +22,10 @@
   line-height: 1;
   color: inherit;
   white-space: nowrap;
-  flex: 1;
 }
 
-.version-add-icon-button {
+.version-add-icon-button,
+.new-version-available-button {
   width: 22px;
   height: 22px;
   padding: 0;
@@ -31,19 +34,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  outline: none;
+}
+
+.version-add-icon-button {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
-  outline: none;
 }
 
 .version-add-icon-button.row-hovered {
   opacity: 1;
   pointer-events: auto;
-}
-
-.version-add-icon-image {
-  width: 22px;
-  height: 22px;
-  display: block;
 }

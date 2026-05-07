@@ -3,6 +3,8 @@ using MEP.automation.core.Configuration;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using System;
+using System.Linq;
+using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Helper
 {
@@ -13,10 +15,12 @@ namespace liveCount_e2e.Helper
   public class LiveCountWebDriverManager
   {
     private readonly WebDriverManager _webDriverManager;
+    private readonly ScenarioContext _scenarioContext;
 
-    public LiveCountWebDriverManager(WebDriverManager webDriverManager)
+    public LiveCountWebDriverManager(WebDriverManager webDriverManager, ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
+      _scenarioContext = scenarioContext;
     }
 
     // Expose WebDriver property to match WebDriverManager interface
@@ -105,7 +109,13 @@ namespace liveCount_e2e.Helper
       }
 
       webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
-      webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
+      string startingUrl = env.BaseUrl;
+      if (_scenarioContext != null && _scenarioContext.ScenarioInfo.Tags.Contains("LCStudio"))
+      {
+        startingUrl = env.LCStudioUrl;
+      }
+
+      webDriver.Navigate().GoToUrl(startingUrl + "/login?automation=true");
 
       if (!WebDriverManager.WebDriverLoginStatus.ContainsKey(driverKey))
       {

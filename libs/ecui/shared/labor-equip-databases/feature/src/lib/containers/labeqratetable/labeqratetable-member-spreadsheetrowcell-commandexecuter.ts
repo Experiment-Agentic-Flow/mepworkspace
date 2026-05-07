@@ -6,7 +6,7 @@ import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreads
 import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSelection } from  "@hcworkspace/ecui/ui-common";;
+import { ViewSelection } from "@hcworkspace/ecui/ui-common";;
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
@@ -44,22 +44,22 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     const viewState = this.viewState;
     const selection = viewState.getSelection();
     if (selection.ranges.length) {
-        const row = selection.ranges[0].row1;
-        const column = selection.ranges[0].column1;
-        viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(row, column));
-    }        
+      const row = selection.ranges[0].row1;
+      const column = selection.ranges[0].column1;
+      viewState.refreshGrid(ViewTableRowsChangedReason.refresh, (rows: ViewRow[]) => viewState.setSelectionToCell(row, column));
+    }
     return true;
-}
+  }
 
   public queryRefresh(state: CommandState, arg?: any): boolean {
-      return true;
+    return true;
   }
 
   public executeFilldown(arg?: any): boolean {
     if (!this.queryFilldown(undefined)) {
       return false;
     }
-    
+
     this.viewState.filldown();
 
     return true;
@@ -67,8 +67,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
 
   public queryFilldown(state: CommandState | undefined, arg?: any): boolean {
     const allow = this.viewState.queryFilldown(false);
-    if (state) 
+    if (state) {
       state.isDisabled = !allow;
+    }
 
     return allow;
   }
@@ -106,8 +107,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       }
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canDelete;
+    }
 
     return canDelete;
   }
@@ -119,7 +121,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
-      if (!cells || !cells.length || !cells[0]) return canCut;
+      if (!cells || !cells.length || !cells[0]) {
+        return canCut;
+      }
 
       if (state) {
         //ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
@@ -132,8 +136,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       }
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canCut;
+    }
 
     return canCut;
   }
@@ -227,7 +232,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     if (selection.isSingleCell) {
       const cells = this.viewState.getSelectedCellIndexes();
       // Select a cell and double click a row header then cells will be undef
-      if (!cells || !cells.length || !cells[0]) return canCopy;
+      if (!cells || !cells.length || !cells[0]) {
+        return canCopy;
+      }
 
       if (state) {
         //ToolbarHelper.updateCellOverrides(this.translation, state, selection.isSingleCell);
@@ -237,8 +244,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       canCopy = row && ViewRow.isDataItemRow(row);
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canCopy;
+    }
 
     return canCopy;
   }
@@ -286,13 +294,14 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   }
 
   public executeClipboardPasteInsert(arg?: any): boolean {
-      return false;
+    return false;
   }
 
   public queryClipboardPasteInsert(state: CommandState | undefined, arg?: any): boolean {
     const allow = false
-    if (state) 
+    if (state) {
       state.isDisabled = !allow;
+    }
 
     return allow;
   }
@@ -301,17 +310,19 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   public checkAndPasteValueToCell(laborRateTable: LabEqRateTable, entryOrString: SpreadsheetClipboardCell | string): boolean {
     const selection = this.viewState.getSelection();
     const row = this.viewState.getRowAtIndex(selection.ranges[0].row1);
-    const entity = row ? row.dataItem as LabEqRateTableMemberRow : undefined;
+    const entity = ViewRow.isDataItemRow(row) ? row.dataItem as LabEqRateTableMemberRow : undefined;
     const columnInfo = this.viewState.columns[selection.ranges[0].column1];
     let entry: SpreadsheetClipboardCell;
 
     if (typeof entryOrString === 'string') {
       let value: string | number | boolean | Date = entryOrString;
-      if (columnInfo.dataType === DataType.Number)
+      if (columnInfo.dataType === DataType.Number) {
         value = FormatParse.parseFloatFromFormat(entryOrString, columnInfo.format);
-      else if (columnInfo.dataType === DataType.Date) value = FormatParse.parseDate(entryOrString, columnInfo.format);
-      else if (columnInfo.dataType === DataType.Boolean)
+      } else if (columnInfo.dataType === DataType.Date) {
+        value = FormatParse.parseDate(entryOrString, columnInfo.format);
+      } else if (columnInfo.dataType === DataType.Boolean) {
         value = FormatParse.parseBoolean(entryOrString, columnInfo.format);
+      }
 
       entry = SpreadsheetClipboard.createCellDataEntry(
         selection.ranges[0].row1,
@@ -368,27 +379,31 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
   }
 
   canPasteEntity(entity: LabEqRateTableMemberRow, viewRecTypeId: string): boolean {
-    if (!(entity instanceof LabEqRateTableMemberRow) || viewRecTypeId !== entity.typeId)
-        return false;
+    if (!(entity instanceof LabEqRateTableMemberRow) || viewRecTypeId !== entity.typeId) {
+      return false;
+    }
     return true;
   }
 
 
   public queryClipboardPaste(state: CommandState, arg?: any): boolean {
     // assume disabled
-    if (state) 
+    if (state) {
       state.isDisabled = true;
+    }
 
-    if (this.clipboard.isEmpty) 
+    if (this.clipboard.isEmpty) {
       return false;
+    }
 
     let canPaste = false;
     const viewState = this.viewState;
     const selection = viewState.getSelection();
     const range = selection.ranges[0];
 
-    if (!range) 
+    if (!range) {
       return false;
+    }
 
     const col = viewState.getColumnAtIndex(range.column1);
     const row = viewState.getRowAtIndex(range.row1);
@@ -407,8 +422,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       }
     }
 
-    if (state) 
+    if (state) {
       state.isDisabled = !canPaste;
+    }
 
     return canPaste;
   }
@@ -418,8 +434,9 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     const laEqRateTable = vrm.viewRecParent as LabEqRateTable;
 
     let canPaste = false;
-    if (!cells) 
-        return canPaste;
+    if (!cells) {
+      return canPaste;
+    }
 
     if (state) {
       //ToolbarHelper.updateCellOverrides(this.translation, state, cells.length <= 1);
@@ -435,10 +452,10 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         row &&
         ViewRow.isDataItemRow(row) &&
         selection.isSingleCell &&
-        range && 
+        range &&
         range.column1 !== -1 &&
         col.dataType === copiedCell.dataType &&
-        row.dataItem instanceof LabEqRateTableMemberRow &&         
+        row.dataItem instanceof LabEqRateTableMemberRow &&
         row.dataItem.fieldChangeAllowed(fieldName, ChangeMethod.CellPaste);
 
       if (canPaste && row.dataItem instanceof LabEqRateTableMemberRow) {

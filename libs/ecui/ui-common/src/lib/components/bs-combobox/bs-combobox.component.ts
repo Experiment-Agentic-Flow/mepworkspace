@@ -19,6 +19,7 @@ import { TextInputErrorComponent } from '../textinput/text-input-error/textinput
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
+//
 @Component({
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
@@ -51,8 +52,8 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Input() showNoDataFound = false;
   @Input() noDataFoundMessage: string;
   @Input() usedByFlexGrid = false;
-  @Input() hierarchySeparatorChar: string = "@"; // @ works fine as a separator for GUIDS but could be a problem with other keys 
-  
+  @Input() hierarchySeparatorChar: string = "@"; // @ works fine as a separator for GUIDS but could be a problem with other keys
+
   @Input() editable = false;
   @Input("text") set set_text(value: string) {
     this.editText = value;
@@ -65,10 +66,11 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   @Output() focus = new EventEmitter();
   @Output() OnValidateSelectedValue = new EventEmitter<any>();
   private skipBlur = false;
-  public _selectedSourceItem: any;  // Why this in addition to _selectedItem???
+  public _selectedSourceItem: any; // Why this in addition to _selectedItem???
   public _selectedItem: any;
   public _selectedValue: string;
   public _childSelectedItem: any;
+  private originalSelectedItem: any;
 
   get selectedItem() {
     return this._selectedItem;
@@ -82,7 +84,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     return this._childSelectedItem;
   }
   get selectedText() {
-    const selected = this._selectedItem.text + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
+    const selected = (this._selectedItem ? this._selectedItem.text : '') + (this._childSelectedItem ? ' (' + this._childSelectedItem.text + ')' : '');
     return selected;
   }
 
@@ -104,13 +106,13 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
   // May follow simple-text-input's
   get borderBottom() {
-    //console.log("BsComboBoxComponent borderBottom called");    
-    if (this.hasError) 
-        return '2px solid #E72B2D';
-    else if (this.focused) 
-        return '2px solid #009AD9';
-    else if (!this.isCssNoBorder) 
-        return '1px solid #EAEAEF';
+    if (this.hasError) {
+      return '2px solid #E72B2D';
+    } else if (this.focused) {
+      return '2px solid #009AD9';
+    } else if (!this.isCssNoBorder) {
+      return '1px solid #EAEAEF';
+    }
 
     return 'none';
   }
@@ -126,7 +128,9 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   }
 
   get color() {
-    if (this.disabled) return '#9D9DA6';
+    if (this.disabled) {
+      return '#9D9DA6';
+    }
 
     return '#363545';
   }
@@ -138,6 +142,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   ngOnInit() {
     this.iconClass = 'combo-icon';
     this.useTemplate = this.itemTemplate !== undefined;
+    this.originalSelectedItem = this._selectedItem;
   //  this._selectedItem = undefined;
     //this.editText = "";
     //DW: TEST
@@ -154,8 +159,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
           this.textPath,
           this.keyPath
         );
-      }
-      else {
+      } else {
         //event.stopPropagation();
         this.items = HierarchicalItem.sourceToHierachichalItems(
           this.itemsSource,
@@ -182,17 +186,26 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     //this.changeDetectionRef.detectChanges();
   }
 
-  inputKeyDown(event: KeyboardEvent) {
+  buttonKeyDown(event: KeyboardEvent) {
     switch (event.key) {
+      case KeyboardEventKey.Enter:
+        event.stopPropagation();
+        event.preventDefault();
+        if (!this.editable) {
+          this.skipBlur = true;
+          this.toggleExpandCollapse();
+        }
+        break;
       case KeyboardEventKey.ArrowDown:
         // Fix MEPTW-2147
         // In the future, look at SimpleTextInputWithAutoSuggestOptionsComponent and see if we can simplify or combine combos
-        if (!this.editable)
-        {
-          setTimeout(() => {
-            this.skipBlur = true;
-            this.focusFirstChoice();
-          }, 1);
+        if (!this.editable) {
+          event.stopPropagation();
+          event.preventDefault();
+          const list = document.getElementById(this.id + "List");
+          if (list && !list.classList.contains('show')) {
+            this.expand();
+          }
         }
         break;
     }
@@ -210,21 +223,21 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
 
       case KeyboardEventKey.ArrowUp:
         // Fix MEPTW-2147
-        if (!this.editable)
+        if (!this.editable) {
           this.collapse();
+        }
         return;
 
       case KeyboardEventKey.ArrowDown:
-        if (!this.editable)
-        {
+        if (!this.editable) {
           cancel = true;
           focusfirst = true;
         } else {
           const suggestion = document.getElementById(this.id + "Suggestion" + "0");
           if (suggestion) {
-              suggestion.focus();
+            suggestion.focus();
           }
-      }
+        }
         break;
 
       case KeyboardEventKey.ArrowLeft:
@@ -255,35 +268,32 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       event.stopPropagation();
     }
 
-    if (!this.editable)
+    if (!this.editable) {
       this.expand();
+    }
 
     if (focusfirst) {
-      setTimeout(() => {
-        this.skipBlur = true;
-        this.focusFirstChoice();
-      }, 1);
+      this.skipBlur = true;
+      this.focusFirstChoice();
     }
   }
 
   itemClicked(item: any, event: MouseEvent) {
-    if(this.usedByFlexGrid && event) {
-       event.stopPropagation();
+    if (this.usedByFlexGrid && event) {
+      event.stopPropagation();
     }
     let selectedItem = this.items.find(x => x.key === item.key);
 
     if (selectedItem) {
       this._selectedItem = selectedItem;
       this._childSelectedItem = undefined;
-    }
-    else {
+    } else {
       selectedItem = this.items.find(x => x.childList?.indexOf(item) > -1);
 
       if (selectedItem) {
         this._selectedItem = selectedItem;
         this._childSelectedItem = item;
-      }
-      else {
+      } else {
         this._selectedItem = undefined;
         this._childSelectedItem = undefined;
       }
@@ -296,45 +306,56 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     //collapse the dropdown list
     const combobox = document.getElementById(this.id);
     if (combobox) {
-      //remove focus from the dropdown list by setting focus to the combobox
-      combobox.focus();
-      //then can collapse the list
       this.collapse();
       // realy should put the focus on the text
-      const textInput = document.getElementById(this.id + "TextInput") as HTMLInputElement;
-      if (textInput && ! textInput.disabled)
-        textInput.focus();
+      if (this.editable) {
+        const textInput = document.getElementById(this.id + "TextInput") as HTMLInputElement;
+        if (textInput && ! textInput.disabled) {
+          textInput.focus();
+        }
+      } else {
+        const button = document.getElementById(this.id + "Button") as HTMLInputElement;
+        if (button) {
+          button.focus();
+        }
+      }
     }
-  }
-
-  itemBlur() {
-    if (!this.editable)
-      this.collapse();
   }
 
   onClickEditableText(event: MouseEvent) {
     this.focused = true;
-    this.skipBlur = true;
-    if ( ! this.editable)
+    if ( ! this.editable) {
       this.expand();
-    setTimeout(() => {
-      const input = document.getElementById(this.id + "TextInput");
-      if (input) {
-        input.focus();
-      }
-    }, 1);
+    }
+    const input = document.getElementById(this.id + "TextInput");
+    if (input) {
+      input.focus();
+    }
+  }
+
+  onButtonMouseDown(event: MouseEvent) {
+    if (this.focused) {
+      this.skipBlur = true;
+    }
   }
 
   onClickRightIcon(event: MouseEvent) {
+    if (this.disabled) {
+      return;
+    }
+
+    event.stopPropagation();
+
     this.focused = true;
-    this.skipBlur = true;
-    this.expand();
-    setTimeout(() => {
+
+    this.toggleExpandCollapse();
+
+    if (this.editable) {
       const input = document.getElementById(this.id + "TextInput");
       if (input) {
         input.focus();
       }
-    }, 1);
+    }
   }
 
   toggleExpandCollapse() {
@@ -342,72 +363,101 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     if (list) {
       if (!list.classList.contains('show')) {
         list.classList.add('show');
-      }
-      else {
+        this.focused = true;
+        let text = this.selectedText;
+        list.querySelectorAll('.dropdown-Row').forEach(row => {
+          if (row.textContent.includes(text)) {
+            const choice = row as HTMLElement;
+            if (choice) {
+              this.skipBlur = true;
+              choice.focus();
+            }
+          }
+        });
+      } else {
         list.classList.remove('show');
       }
     }
   }
 
   onKeyDownItem(event: KeyboardEvent, item: any) {
-    if (event.key === KeyboardEventKey.ArrowDown && this.editable) {
-        let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
-        if (index < this.visibleItems.length - 1) {
-            //move down
-            ++index;
-            const suggestion = document.getElementById(this.id + "Suggestion" + index);
-            if (suggestion) {
-                suggestion.focus();
-            }
+    if (event.key === KeyboardEventKey.ArrowDown) {
+      let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
+      if (index < this.visibleItems.length - 1) {
+        //move down
+        ++index;
+        const suggestion = document.getElementById(this.id + "Suggestion" + index);
+        if (suggestion) {
+          this.skipBlur = true;
+          suggestion.focus();
+          this._selectedItem = this.visibleItems[index];
         }
-    }
-    else if (event.key === KeyboardEventKey.ArrowUp && this.editable) {
-        let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
-        if (index > 0) {
-            //move up
-            --index;
-            const suggestion = document.getElementById(this.id + "Suggestion" + index);
-            if (suggestion) {
-                suggestion.focus();
-            }
+      }
+    } else if (event.key === KeyboardEventKey.ArrowUp) {
+      let index = this.visibleItems.findIndex((suggestion) => suggestion.text === item.text);
+      if (index > 0) {
+        //move up
+        --index;
+        const suggestion = document.getElementById(this.id + "Suggestion" + index);
+        if (suggestion) {
+          this.skipBlur = true;
+          suggestion.focus();
+          this._selectedItem = this.visibleItems[index];
         }
+      }
+    } else if (event.key === KeyboardEventKey.Tab || event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (this.onItem) {
+        this.onItem.next(item.key);
+      }
+      this.skipBlur = false;
+      this.collapse();
+      if (event.key !== KeyboardEventKey.Tab) {
+        const combobox = document.getElementById(this.id + "Button") as HTMLElement;
+        if (combobox) {
+          combobox.focus();
+        }
+      }
+    } else if (event.key === KeyboardEventKey.Escape) {
+      this._selectedItem = this.originalSelectedItem;
+      this.collapse();
     }
-}
+  }
 
   expand() {
-    setTimeout(() => {
     const list = document.getElementById(this.id + "List");
     if (list) {
       if (!list.classList.contains('show')) {
         list.classList.add('show');
+        let text = this.selectedText;
+        list.querySelectorAll('.dropdown-Row').forEach(row => {
+          if (row.textContent.includes(text)) {
+            const choice = row as HTMLElement;
+            if (choice) {
+              this.skipBlur = true;
+              choice.focus();
+            }
+          }
+        });
       }
     }
-   }, 200);
   }
 
   collapse() {
-    //have to use timeout or it breaks the selection mechanism
-    setTimeout(() => {
-      const list = document.getElementById(this.id + "List");
-      if (list && !list.contains(document.activeElement)) {
-        if (list.classList.contains('show')) {
-          list.classList.remove('show');
-        }
-      }
-    }, 200);
+    const list = document.getElementById(this.id + "List");
+    if (list?.classList.contains('show')) {
+      list.classList.remove('show');
+    }
   }
 
   onBlurEditableText(e: FocusEvent) {
     if (this.skipBlur) {
-      //console.log("skipping collapse");
       this.skipBlur = false;
       return;
     }
 
-    //console.log("collapsing due to blur");
-    // Fix MEPTW-2147
-    if (!this.editable)
-      this.collapse();
+    this.collapse();
   }
 
   onFocusEditableText(e: FocusEvent) {
@@ -427,29 +477,47 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
     }
   }
 
-  onKeyUpChoice(event: KeyboardEvent, item: BsBaseItem) {
-    super.onKeyUp(event, item);
-  }
-
   onFocusOut(event: FocusEvent) {
     this.validateSelectedValue();
     if (this.selectedItem !== undefined) {
       this.dropDownErrorCode = undefined;
       this.dropDownErrorArgs = undefined;
     }
-    if ((!event || !event.relatedTarget || !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement))) {
+    // if ((!event || !event.relatedTarget || !document.getElementById(this.id).contains(event.relatedTarget as HTMLElement))) {
+    if (!this.skipBlur) {
       this.focused = false;
       this.focusout.emit();
-    } else {
-      this.focused = true;
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
     }
   }
 
+  onItemFocus(event: FocusEvent) {
+    event.stopPropagation();
+    event.preventDefault();
+    this.skipBlur = false;
+  }
+
+  onItemBlur(event: FocusEvent) {
+    this.validateSelectedValue();
+    if (this.selectedItem !== undefined) {
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
+    }
+
+    if (!this.skipBlur && this.focused) {
+      this.collapse();
+      this.focused = false;
+    }
+
+    this.skipBlur = false;
+  }
+
   onFocus(event: FocusEvent) {
+    if (this.skipBlur) {
+      this.focused = false;
+      this.skipBlur = false;
+      return;
+    }
+
     this.focused = true;
 
     event.stopPropagation();
@@ -472,17 +540,16 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       const selectedItem = this.items.find(i => i.key === key);
 
       if (selectedItem) {
-        this._selectedItem = { ...selectedItem };
+        this._selectedItem = selectedItem;
       }
     }
-    //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
       this.assignSelectedItem(value);
     } else {
-        this._selectedItem = undefined;
+      this._selectedItem = undefined;
     }
   }
 
@@ -491,13 +558,13 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       const selected = value.split(this.hierarchySeparatorChar);
       this._selectedItem = this.items.find(x => x.key === selected[0]);
       const childList: any[] = [];
-      this.items.forEach(item => { 
-        if (item.childList && item.childList.length > 0) { 
-          childList.push(...item.childList); 
-        } });
+      this.items.forEach(item => {
+        if (item.childList && item.childList.length > 0) {
+          childList.push(...item.childList);
+        }
+      });
       this._childSelectedItem = childList.find(x => x.key === value);
-    }
-    else {
+    } else {
       this._selectedItem = this.items.find(x => x.key === value);
     }
   }

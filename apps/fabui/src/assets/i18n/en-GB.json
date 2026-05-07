@@ -6,6 +6,7 @@
   },
   "menu": {
     "projects": "Projects",
+    "workPackages": "Work Packages",
     "settings": "Settings",
     "home": "Home",
     "sandbox": "Sandbox",

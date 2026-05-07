@@ -32,6 +32,7 @@ export type FabItemType =
   | 'assembly' // Assembly assembly
   | 'uwp' // Unassigned Work Package (transient)
   | 'wp' // Work Package
+  | 'group' // Named grouping of assemblies + loose parts under a work package
   | 'loose' // Loose Components container
   | 'lc'; // Loose Component item
 
@@ -163,6 +164,7 @@ export interface IFabItem {
   isTagged?: true | false | 'some';
   tagHangers?: boolean;
   fabDataAssembly?: FabDataAssembly;
+  materials?: string[];
 
   // Work package-specific data
   workPackageColor?: string; // Display color for work package colorization
@@ -174,6 +176,8 @@ export interface IFabItem {
 
   // Work package association
   workPackageId?: string;
+  /** When set, this assembly or loose-component row belongs to a WP group (see fabItemType "group"). */
+  workPackageGroupId?: string;
   startDate?: Date; // Fabrication start date (work packages)
   deliveryDate?: Date; // End / need-by date (work packages)
   createdBy?: string;
@@ -259,6 +263,12 @@ export interface WorkPackageCreateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
+  tags?: string[];
+  workshopSlug?: string;
+  workAreaSlug?: string;
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**
@@ -271,6 +281,23 @@ export interface WorkPackageUpdateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+}
+
+/**
+ * Create a named group under a work package (viewer / fabrication state).
+ * Assemblies must already belong to the work package; loose element IDs must exist on the WP's ungrouped loose list.
+ */
+export interface WorkPackageGroupCreateRequest {
+  workPackageId: string;
+  name: string;
+  assemblyIds: string[];
+  elementIds: string[];
+}
+
+export interface WorkPackageGroupUpdateRequest {
+  workPackageId: string;
+  groupId: string;
+  name: string;
 }
 
 // ============================================
@@ -326,6 +353,9 @@ export const ASSEMBLY_COLORS: string[] = [
   '#D35400', // 29  Pumpkin          ← WP-002
   '#2C3E8C', // 30  Midnight Blue    ← WP-001
 ];
+
+/** Neutral secondary tone for loose (non-assembly) parts in WP Focus assembly coloring — Modus gray-6 */
+export const LOOSE_COMPONENTS_COLOR = '#90939F';
 
 /**
  * Status colors for visual workflow indication

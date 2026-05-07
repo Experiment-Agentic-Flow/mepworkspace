@@ -228,6 +228,18 @@ fabui-fab-viewer-iframe {
   box-shadow: var(--fab-shadow-md);
 }
 
+.viewer-back-toolbar {
+  pointer-events: auto;
+  flex-direction: row;
+  align-items: center;
+  // vs .custom-toolbar-left — nudge down to align with main viewer toolbar
+  top: 1rem;
+  // Outlined primary button: no extra card chrome (matches empty-state CTA styling)
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
 // Legacy class for backwards compatibility
 .custom-toolbar-layers {
   position: absolute;
@@ -280,22 +292,6 @@ fabui-fab-viewer-iframe {
   i {
     font-size: 1.5rem;
     line-height: 1;
-  }
-}
-
-// Feature disabled message
-.feature-disabled-message {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  background-color: var(--fab-color-surface-page);
-
-  p {
-    font-size: 1.125rem;
-    color: var(--fab-color-text-secondary);
-    text-align: center;
   }
 }
 
@@ -542,6 +538,117 @@ fabui-fab-viewer-iframe {
       font-size: 0.75rem;
       min-width: 36px;
     }
+  }
+}
+
+// ============================================
+// Fab ingestion overlay (simulated background processing)
+// ============================================
+
+.viewer-ingesting-overlay {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(480px, calc(100% - 160px));
+  pointer-events: none; // Container is transparent to clicks; cards opt back in.
+}
+
+.viewer-ingesting-card {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--fab-radius-lg);
+  background-color: var(--fab-color-surface-primary);
+  box-shadow: var(--fab-shadow-lg);
+  border: 1px solid var(--fab-color-border-default);
+  border-left: 3px solid var(--modus-highlight-blue-color, #0063a3);
+}
+
+.viewer-ingesting-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewer-ingesting-card__icon {
+  color: var(--modus-highlight-blue-color, #0063a3);
+  animation: ingest-spin 1.8s linear infinite;
+  flex: 0 0 auto;
+}
+
+.viewer-ingesting-card__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viewer-ingesting-card__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fab-color-text-primary);
+  line-height: 1.2;
+}
+
+.viewer-ingesting-card__subtitle {
+  font-size: 0.75rem;
+  color: var(--fab-color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-ingesting-card__hide {
+  flex: 0 0 auto;
+}
+
+.viewer-ingesting-card__bar {
+  --ingest-duration: 20000ms;
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--modus-gray-2, #e0e1e9);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.viewer-ingesting-card__bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--modus-highlight-blue-color, #0063a3);
+  border-radius: inherit;
+  animation: ingest-progress var(--ingest-duration) linear forwards;
+}
+
+.viewer-ingesting-card__hint {
+  font-size: 0.75rem;
+  color: var(--fab-color-text-tertiary);
+}
+
+@keyframes ingest-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes ingest-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-ingesting-card__icon { animation: none; }
+  .viewer-ingesting-card__bar-fill {
+    animation: none;
+    width: 60%;
   }
 }
 

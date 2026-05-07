@@ -51,6 +51,7 @@ describe('WindowDrawingReducer', () => {
         itemDescription: 'description',
         isAssembly: true,
         mode: TakeoffMode.Add,
+        isTwoStageCommit: true,
       })
     );
 
@@ -60,6 +61,7 @@ describe('WindowDrawingReducer', () => {
       itemDescription: 'description',
       isAssembly: true,
       mode: TakeoffMode.Add,
+      isTwoStageCommit: true,
     });
   });
 

@@ -17,10 +17,10 @@ import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   imports: [CommonModule, HttpClientModule, StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, { initialState: costlibrariesInitialState }),
-    EffectsModule.forFeature([CostLibrariesEffects]), 
+    EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer),
     EffectsModule.forFeature([AssembliesEffects])],
-    providers: [CostLibrariesFacade, AssembliesFacade]
+  providers: [CostLibrariesFacade, AssembliesFacade]
 
 })
 export class SharedCostLibraryDataAccessModule {

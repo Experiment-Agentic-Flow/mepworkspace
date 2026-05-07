@@ -7,6 +7,7 @@
     "name": "Name",
     "version": "Version",
     "addNewVersionTooltip": "Add new version",
+    "newVersionAvailableTooltip": "New version available",
     "status": "Status",
     "selectNewVersion": {
       "title": "Select new version",
@@ -46,7 +47,8 @@
       "processingModel": "Processing 3D model"
     },
     "addModelSuccessMessage": "Model successfully added",
-    "addModelFailureMessage": "Failed to add model"
+    "addModelFailureMessage": "Failed to add model",
+    "addedLabel": "Added"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
