@@ -182,6 +182,7 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-import": "2.32.0",
     "eslint-plugin-jsdoc": "61.4.1",
+    "eslint-plugin-playwright": "2.10.2",
     "eslint-plugin-prefer-arrow": "1.2.3",
     "html-dnd": "1.2.1",
     "jasmine": "4.2.1",
