@@ -3,7 +3,7 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableSizeOptions, ComplianceRule, euroClassification, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
@@ -190,7 +190,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       //Euro Classification
       euroClassification: cable.euroClassification ?? null,
-      euroClassificationDisplay: `${cable.euroClassificationDisplayName?.euroClassDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.smokeProductionDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.flamingDropletsDisplayName ?? ''} , ${cable.euroClassificationDisplayName?.acidityDisplayName ?? ''}`,
+  
+      euroClassificationDisplay: (() => {
+        const dpNameParts = [
+          cable.euroClassificationDisplayName?.euroClassDisplayName,
+          cable.euroClassificationDisplayName?.smokeProductionDisplayName,
+          cable.euroClassificationDisplayName?.flamingDropletsDisplayName,
+          cable.euroClassificationDisplayName?.acidityDisplayName,
+        ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== 'Undefined')
+        return dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
+      })(),
+  
 
       length: cable.cableLength?.length ?? null,
       
@@ -1456,9 +1466,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   }
 
   private resolveEuroClassificationDisplayText(rowData: any): string | null {
-    if (!rowData) return null;
-    const desc = rowData.euroClassificationDisplay || '';
-    return desc ? desc : null;
+    
+    if (!rowData) return '';
+    return rowData.euroClassificationDisplay || '';
   }
 
   /**
