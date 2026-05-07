@@ -73,15 +73,12 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       });
     });
 
-    // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
       if (currentDb && idAndType.databaseId == currentDb.id) {
         this.setDatabase(currentDb);
       } else {
-        // This doesn't work when refreshing the page because the databases have not been loaded.
-        // We might need to move this logic to the resolver or add additional logic to wait for databases to be loaded before setting selected database based on url.
         this.labEqDbsFacade.databases$.pipe(take(1)).subscribe(databases => {
           if (databases) {
             let database = databases.find(db => db.id === idAndType.databaseId);
