@@ -7,10 +7,10 @@ import { DatePipe } from '@angular/common';
 @Component({
   template: `
     <dx-data-grid id="gridContainer" [dataSource]="dataSource">
-      <dxi-column
+      <dxi-data-grid-column
         dataField="lastProcessed"
         cellTemplate="dateTimeCellTemplate"
-      ></dxi-column>
+      ></dxi-data-grid-column>
       <mep-date-time-cell-template></mep-date-time-cell-template>
     </dx-data-grid>`,
   standalone: false
