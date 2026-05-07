@@ -203,5 +203,17 @@ export class BulkEditEffects {
     )
   );
 
+  batchApplyProtectiveDevices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevices),
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyProtectiveDevices(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyProtectiveDevicesFailure({ error })))
+        )
+      )
+    )
+  );
+
   //#endregion
 }
