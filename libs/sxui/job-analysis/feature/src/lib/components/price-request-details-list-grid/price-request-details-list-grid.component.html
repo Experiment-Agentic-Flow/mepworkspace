@@ -23,34 +23,34 @@
       (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
-      <dxo-filter-row [visible]="true"></dxo-filter-row>
-      <dxo-paging [enabled]="true" [pageSize]="allowedPageSizes[0]" [pageIndex]="0"></dxo-paging>
-      <dxo-pager
+      <dxo-tree-list-filter-row [visible]="true"></dxo-tree-list-filter-row>
+      <dxo-tree-list-paging [enabled]="true" [pageSize]="allowedPageSizes[0]" [pageIndex]="0"></dxo-tree-list-paging>
+      <dxo-tree-list-pager
         [showPageSizeSelector]="true"
         [allowedPageSizes]="allowedPageSizes"
         [showNavigationButtons]="true"
-      ></dxo-pager>
-      <dxo-sorting mode="multiple"></dxo-sorting>
-      <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
-      <dxo-scrolling mode="Standard"></dxo-scrolling>
-      <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
-      <dxo-toolbar>
-        <dxi-item
+      ></dxo-tree-list-pager>
+      <dxo-tree-list-sorting mode="multiple"></dxo-tree-list-sorting>
+      <dxo-tree-list-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-tree-list-header-filter>
+      <dxo-tree-list-scrolling mode="Standard"></dxo-tree-list-scrolling>
+      <dxo-tree-list-column-chooser [enabled]="true" mode="select" height="400"> </dxo-tree-list-column-chooser>
+      <dxo-tree-list-toolbar>
+        <dxi-tree-list-item
           cssClass="custom-column-chooser-btn"
           location="left"
           name="columnChooserButton"
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
-        ></dxi-item>
-        <dxi-item id="priceRequestDetailsListCount" location="before" cssClass="list-count" name="listCount">
+        ></dxi-tree-list-item>
+        <dxi-tree-list-item id="priceRequestDetailsListCount" location="before" cssClass="list-count" name="listCount">
           {{ parentRowsCount }}
-        </dxi-item>
-        <dxi-item location="after">
+        </dxi-tree-list-item>
+        <dxi-tree-list-item location="after">
           <mep-job-analysis-export-button></mep-job-analysis-export-button>
           <mep-job-analysis-import-button></mep-job-analysis-import-button>
-        </dxi-item>
-      </dxo-toolbar>
-      <dxi-column caption="{{ t('request') }}">
-        <dxi-column
+        </dxi-tree-list-item>
+      </dxo-tree-list-toolbar>
+      <dxi-tree-list-column caption="{{ t('request') }}">
+        <dxi-tree-list-column
           dataField="qty"
           caption="{{ t('qty') }}"
           [allowHeaderFiltering]="true"
@@ -62,8 +62,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="reqUpc"
           caption="{{ t('upc') }}"
           [allowHeaderFiltering]="true"
@@ -74,8 +74,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="reqManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
@@ -85,8 +85,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="reqManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
           [allowHeaderFiltering]="true"
@@ -96,10 +96,10 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-      </dxi-column>
-      <dxi-column caption="{{ t('response') }}">
-        <dxi-column
+        ></dxi-tree-list-column>
+      </dxi-tree-list-column>
+      <dxi-tree-list-column caption="{{ t('response') }}">
+        <dxi-tree-list-column
           #altColumn
           dataField="alt"
           caption="{{ t('alt') }}"
@@ -111,8 +111,8 @@
           cssClass="alt-column"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="resUpc"
           caption="{{ t('upc') }}"
           [allowHeaderFiltering]="true"
@@ -122,8 +122,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="resManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
@@ -133,8 +133,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="resManufacturerCatalogCode"
           caption="{{ t('manufacturerCatalogCode') }}"
           [allowHeaderFiltering]="true"
@@ -144,8 +144,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="description"
           caption="{{ t('description') }}"
           filterType="exclude"
@@ -155,8 +155,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="price"
           caption="{{ t('price') }}"
           filterType="exclude"
@@ -166,8 +166,8 @@
           cellTemplate="customCurrencyCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="uom"
           caption="{{ t('uom') }}"
           filterType="exclude"
@@ -177,8 +177,8 @@
           cellTemplate="customCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="matchStatus"
           caption="{{ t('matchStatus') }}"
           filterType="exclude"
@@ -189,8 +189,8 @@
           cssClass="match-status-column"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="responseStatus"
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
@@ -201,8 +201,8 @@
           cellTemplate="responseStatusCellTemplate"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="true"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-tree-list-column>
+        <dxi-tree-list-column
           dataField="actions"
           caption="{{ t('actions') }}"
           filterType="exclude"
@@ -214,8 +214,8 @@
           cssClass="actions-column"
           headerCellTemplate="headerCustomCellTemplate"
           [allowFiltering]="false"
-        ></dxi-column>
-      </dxi-column>
+        ></dxi-tree-list-column>
+      </dxi-tree-list-column>
       <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
         {{ cell.column.caption }}
       </div>

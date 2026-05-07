@@ -69,16 +69,16 @@
       [deferRendering]="true"
       [selectedIndex]="currentStepIndex"
     >
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-select-publication-type
             [selectedValue]="wizardModel().publicationType"
             (publicationTypeSelected)="handlePublicationTypeSelected($event)"
           ></mep-select-publication-type>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
 
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-select-manufacturer
             [selectedValue]="wizardModel().manufacturer"
@@ -86,16 +86,16 @@
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
 
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-export-parameters
             [value]="wizardModel().exportParameters"
             (exportParametersChanged)="handleExportParametersChanged($event)"
           ></mep-export-parameters>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
     </dx-multi-view>
   </div>
 </div>

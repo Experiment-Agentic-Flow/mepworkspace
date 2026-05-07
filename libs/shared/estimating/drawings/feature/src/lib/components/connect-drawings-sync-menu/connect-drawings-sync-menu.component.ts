@@ -22,14 +22,14 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
       [position]="{ my: 'right top', at: 'right bottom', offset: '0 2' }"
       showEvent="click"
     >
-      <dxi-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="inProgress()">
+      <dxi-context-menu-item [onClick]="syncDrawingsNameToTrimbleConnect" [disabled]="inProgress()">
         <div class="menu-item" data-test-id="syncDrawingsNameToTrimbleConnect">
           <div class="icon drawings"></div>
           <span>{{ t('syncDrawingsNameToTrimbleConnect') }}</span>
         </div>
-      </dxi-item>
+      </dxi-context-menu-item>
 
-      <dxi-item [onClick]="uploadIndividualDrawingsToTrimbleConnect" [disabled]="inProgress()">
+      <dxi-context-menu-item [onClick]="uploadIndividualDrawingsToTrimbleConnect" [disabled]="inProgress()">
         <div class="menu-item" data-test-id="uploadIndividualDrawingsToConnect">
           <div class="icon multiple-drawing-upload"></div>
 
@@ -42,14 +42,14 @@ import { ExportDrawingsComponent } from '../export-drawings/export-drawings.comp
             {{ t('importingMultiPagePdfsResultsInSeparateDrawings') }}
           </div>
         </dx-tooltip>
-      </dxi-item>
+      </dxi-context-menu-item>
 
-      <dxi-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
+      <dxi-context-menu-item [onClick]="publishWithAnnotationsToTrimbleConnect" [disabled]="!hasSelectedDrawings()">
         <div class="menu-item" data-test-id="publishWithAnnotationsToConnect">
           <div class="icon annotation"></div>
           <span>{{ t('publishWithAnnotationsToTrimbleConnect') }}</span>
         </div>
-      </dxi-item>
+      </dxi-context-menu-item>
     </dx-context-menu>
 
     @if (showPublishDialog()) {
