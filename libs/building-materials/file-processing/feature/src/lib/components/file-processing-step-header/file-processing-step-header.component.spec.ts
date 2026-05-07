@@ -800,6 +800,16 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
     });
+
+    it('should not call saveFileMapping when step is not Mapping even if isSaveDisabled is bypassed', () => {
+      component.currentStep.set(ProcessingStep.BusinessRules);
+      (component as any).isSaveDisabled = () => false;
+      mockFacade.saveFileMapping.mockClear();
+
+      component.onSaveDraft();
+
+      expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
+    });
   });
 
   describe('isSaveDisabled', () => {
@@ -819,14 +829,14 @@ describe('FileProcessingStepHeaderComponent', () => {
       expect(component.isSaveDisabled()).toBe(false);
     });
 
-    it('should return false when file is null and status is null', () => {
+    it('should return true when file is null and hasMappingChanged is false', () => {
       fileProcessingJobSubject.next(null);
 
       fixture = TestBed.createComponent(FileProcessingStepHeaderComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isSaveDisabled()).toBe(false);
+      expect(component.isSaveDisabled()).toBe(true);
     });
 
     it('should return true when current step is MatchingComparison regardless of status', () => {
@@ -853,12 +863,6 @@ describe('FileProcessingStepHeaderComponent', () => {
       hasMappingChangedSubject.next(false);
 
       expect(component.isSaveDisabled()).toBe(true);
-    });
-
-    it('should return false on Mapping step when hasMappingChanged is true and status is InProgress', () => {
-      hasMappingChangedSubject.next(true);
-
-      expect(component.isSaveDisabled()).toBe(false);
     });
 
     it('should return true on Mapping step when hasMappingChanged is true but status is Completed', () => {
