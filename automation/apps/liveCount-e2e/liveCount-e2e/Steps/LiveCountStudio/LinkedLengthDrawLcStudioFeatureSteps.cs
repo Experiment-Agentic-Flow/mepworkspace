@@ -19,7 +19,7 @@ using TechTalk.SpecFlow;
 namespace liveCount_e2e.Steps.LiveCountStudio
 {
   [Binding]
-    public class LinkedAnnotationDrawLcStudioFeatureSteps
+    public class LinkedLengthDrawLcStudioFeatureSteps
     {
 
     private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
@@ -52,7 +52,7 @@ namespace liveCount_e2e.Steps.LiveCountStudio
     private By _byActualSizeButton = By.CssSelector("#canvasNavigationToolbar button[data-test-id='canvasToolZoomActualSize']");
 
 
-    public LinkedAnnotationDrawLcStudioFeatureSteps
+    public LinkedLengthDrawLcStudioFeatureSteps
     (
     LiveCountStudioHelper liveCountStudioHelper,
     LiveCountStudioPage liveCountStudioPage,

@@ -15,11 +15,11 @@ class MockAddressFormatPipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="addresses"
       caption="Address"
       cellTemplate="addressTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-address-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

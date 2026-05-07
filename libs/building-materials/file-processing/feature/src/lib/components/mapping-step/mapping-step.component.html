@@ -12,25 +12,25 @@
         [showColumnLines]="false"
         [showRowLines]="true"
       >
-        <dxo-paging [enabled]="false"></dxo-paging>
-        <dxi-column
+        <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+        <dxi-data-grid-column
           caption="Source File Field"
           cellTemplate="sourceFieldCellTemplate"
           dataField="sourceField"
           [minWidth]="280"
-        ></dxi-column>
+        ></dxi-data-grid-column>
 
-        <dxi-column
+        <dxi-data-grid-column
           caption="EDMS Target Field"
           cellTemplate="targetFieldsCellTemplate"
           dataField="targetFields"
           [minWidth]="600"
         >
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column caption="Status" cellTemplate="statusCellTemplate" [calculateCellValue]="getStatus"></dxi-column>
+        <dxi-data-grid-column caption="Status" cellTemplate="statusCellTemplate" [calculateCellValue]="getStatus"></dxi-data-grid-column>
 
-        <dxi-column caption="Mapped by" cellTemplate="originCellTemplate" dataField="origin"></dxi-column>
+        <dxi-data-grid-column caption="Mapped by" cellTemplate="originCellTemplate" dataField="origin"></dxi-data-grid-column>
 
         <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'"  class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
           <div class="source-field-name">{{ cellData.data.sourceField }}</div>
@@ -69,6 +69,7 @@
               [showDropDownButton]="true"
               [showSelectionControls]="false"
               [value]="cellData.data.targetFields"
+              [dropDownOptions]="{ showScrollbar: 'always' }"
               (onValueChanged)="onTargetFieldsChanged(cellData.rowIndex, $event.value)"
             >
               <div *dxTemplate="let group of 'customGroupTemplate'">
