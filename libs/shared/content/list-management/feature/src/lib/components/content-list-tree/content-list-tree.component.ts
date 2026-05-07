@@ -100,6 +100,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private scopeService: ScopeService
   ) {
     this.onAdd = this.onAdd.bind(this);
+    this.onReorder = this.onReorder.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
     this.importDropdownButtonText = this.translocoService.translate(
@@ -245,6 +246,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onAdd(e: DxTreeListTypes.RowDraggingChangeEvent) {
+    this.handleDragAndDrop(e);
+  }
+
+  onReorder(e: DxTreeListTypes.RowDraggingChangeEvent) {
+    this.handleDragAndDrop(e);
+  }
+
+  private handleDragAndDrop(e: DxTreeListTypes.RowDraggingChangeEvent) {
     const itemToMove = e.itemData as ContentList;
     const visibleRows = e.component.getVisibleRows();
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
@@ -264,7 +273,12 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.handleMove(e, itemToMove);
+    // DevExtreme 25.2: when dragging downward, toIndex now references the row
+    // above the drop position instead of below it. Increment to restore the
+    // previous behavior expected by handleMove.
+    const adjustedToIndex = e.fromIndex < e.toIndex ? e.toIndex + 1 : e.toIndex;
+
+    this.handleMove(e, itemToMove, adjustedToIndex);
   }
 
   private handleDropInsideItem(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
@@ -285,9 +299,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.contentListFacade.listMoved(itemToMove.id, null, null, destinationListId);
   }
 
-  private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
-    const lowerBoundKey = e.component.getKeyByRowIndex(e.toIndex - 1);
-    const upperBoundKey = e.component.getKeyByRowIndex(e.toIndex);
+  private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList, adjustedToIndex: number) {
+    const lowerBoundKey = e.component.getKeyByRowIndex(adjustedToIndex - 1);
+    const upperBoundKey = e.component.getKeyByRowIndex(adjustedToIndex);
     const lowerBoundList = e.component.getNodeByKey(lowerBoundKey);
     const upperBoundList = e.component.getNodeByKey(upperBoundKey);
 

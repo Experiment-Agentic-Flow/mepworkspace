@@ -16,11 +16,11 @@
     (onRowExpanded)="onRowExpanded($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
   >
-    <dxo-paging [pageSize]="20" />
-    <dxo-pager [showNavigationButtons]="true" [visible]="true" />
-    <dxo-grouping expandMode="rowClick" [allowCollapsing]="true"></dxo-grouping>
+    <dxo-data-grid-paging [pageSize]="20" />
+    <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="true" />
+    <dxo-data-grid-grouping expandMode="rowClick" [allowCollapsing]="true"></dxo-data-grid-grouping>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="manufacturerName"
       groupCellTemplate="manufacturerGroupTemplate"
       name="manufacturerGroup"
@@ -32,8 +32,8 @@
       </div>
     </div>
 
-    <dxo-summary>
-      <dxi-group-item
+    <dxo-data-grid-summary>
+      <dxi-data-grid-group-item
         column="manufacturerUccNumber"
         cssClass="ucc-summary"
         displayFormat="{0}"
@@ -41,7 +41,7 @@
         [alignByColumn]="true"
         [showInGroupFooter]="false"
       />
-      <dxi-group-item
+      <dxi-data-grid-group-item
         column="updatedAt"
         displayFormat="{0}"
         summaryType="max"
@@ -49,13 +49,13 @@
         [alignByColumn]="true"
         [showInGroupFooter]="false"
       />
-    </dxo-summary>
+    </dxo-data-grid-summary>
 
-    <dxi-column alignment="left" caption="Job No" dataField="fileNo" [minWidth]="80" />
-    <dxi-column caption="File Name" dataField="fileName" [minWidth]="300" />
-    <dxi-column caption="Manufacturer" dataField="manufacturerName" [minWidth]="200" />
-    <dxi-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
-    <dxi-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
+    <dxi-data-grid-column alignment="left" caption="Job No" dataField="fileNo" [minWidth]="80" />
+    <dxi-data-grid-column caption="File Name" dataField="fileName" [minWidth]="300" />
+    <dxi-data-grid-column caption="Manufacturer" dataField="manufacturerName" [minWidth]="200" />
+    <dxi-data-grid-column alignment="left" caption="UCC" dataField="manufacturerUccNumber" />
+    <dxi-data-grid-column caption="Status" cellTemplate="statusTemplate" dataField="status" [minWidth]="250" />
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div [class]="'status-cell ' + (cell.data | fileJobStatusClass)" [id]="'file-name-' + cell.data.fileId">
         <modus-wc-icon
@@ -90,7 +90,7 @@
         </div>
       </dx-tooltip>
     </div>
-    <dxi-column caption="Priority" cellTemplate="priorityTemplate" dataField="priority" />
+    <dxi-data-grid-column caption="Priority" cellTemplate="priorityTemplate" dataField="priority" />
     <div *dxTemplate="let cell of 'priorityTemplate'">
       @if (cell.value) {
         <div [class]="'priority-cell ' + (cell.value.toLowerCase() || '')">
@@ -103,26 +103,26 @@
         </div>
       }
     </div>
-    <dxi-column
+    <dxi-data-grid-column
       caption="Price Effective Date"
       dataField="priceEffectiveAt"
       dataType="date"
       format="MM/dd/yyyy"
       [minWidth]="200"
     />
-    <dxi-column caption="Assign to" dataField="assignedTo" />
-    <dxi-column
+    <dxi-data-grid-column caption="Assign to" dataField="assignedTo" />
+    <dxi-data-grid-column
       caption="Last Modified Date"
       dataField="updatedAt"
       dataType="date"
       format="MM/dd/yyyy"
       [minWidth]="200"
     />
-    <dxi-column caption="Uploaded By" dataField="uploadedBy" />
-    <dxi-column caption="Uploaded Date" dataField="uploadedAt" dataType="date" format="MM/dd/yyyy" />
-    <dxi-column caption="Country" dataField="countries" [minWidth]="80" />
-    <dxi-column caption="Currency" dataField="currency" [minWidth]="80" />
-    <dxi-column
+    <dxi-data-grid-column caption="Uploaded By" dataField="uploadedBy" />
+    <dxi-data-grid-column caption="Uploaded Date" dataField="uploadedAt" dataType="date" format="MM/dd/yyyy" />
+    <dxi-data-grid-column caption="Country" dataField="countries" [minWidth]="80" />
+    <dxi-data-grid-column caption="Currency" dataField="currency" [minWidth]="80" />
+    <dxi-data-grid-column
       caption=""
       cellTemplate="actionsTemplate"
       fixedPosition="right"
