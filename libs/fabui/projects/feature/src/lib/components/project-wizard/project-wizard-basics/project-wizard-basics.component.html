@@ -4,7 +4,7 @@
       <legend class="wizard-step-form__legend">Project Photo</legend>
       <div class="wizard-step-form__grid photo-grid">
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
+          <div class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
             <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
               @if (form.get('projectPhoto')?.value; as photoUrl) {
@@ -24,7 +24,7 @@
               >
               </modus-wc-file-dropzone>
             </div>
-          </label>
+          </div>
         </div>
         @if (form.get('projectPhoto')?.value) {
         <div class="wizard-step-form__field-group photo-action-group">
@@ -44,19 +44,6 @@
     <fieldset class="wizard-step-form__fieldset">
       <legend class="wizard-step-form__legend">Project Color</legend>
       <div class="wizard-step-form__grid">
-        <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">Project Color</span>
-            <input
-              id="projectColor"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-              type="text"
-              disabled
-              [style.background-color]="form.get('color')?.value"
-              [style.color]="isLightColor(form.get('color')?.value ?? '#FFFFFF') ? '#000' : '#fff'"
-            />
-          </label>
-        </div>
         <div class="wizard-step-form__field-group">
           <div class="wizard-step-form__field">
             <span class="wizard-step-form__label" [style.display]="'none'">Quick Picks</span>
@@ -87,56 +74,58 @@
       <legend class="wizard-step-form__legend">{{ t('projectIdentification') }}</legend>
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectName') }} <span class="input-required">*</span></span>
-            <input
-              type="text"
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-text
               formControlName="name"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
               [placeholder]="t('projectNamePlaceholder')"
-            />
-          </label>
+              [label]="t('projectName')"
+              [feedback]="getFeedback('name', t)"
+            ></fabui-modus-wc-text>
+          </div>
         </div>
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('prefix') }}</span>
-            <input
-              type="text"
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-text
               formControlName="prefix"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [bordered]="true"
+              [size]="'md'"
               [placeholder]="t('prefixPlaceholder')"
-            />
-          </label>
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('sequence') }}</span>
-            <input
-              type="text"
+              [label]="t('prefix')"
+            ></fabui-modus-wc-text>
+          </div>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-text
               formControlName="sequence"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [bordered]="true"
+              [size]="'md'"
               [placeholder]="t('sequencePlaceholder')"
-            />
-          </label>
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('suffix') }}</span>
-            <input
-              type="text"
+              [label]="t('sequence')"
+            ></fabui-modus-wc-text>
+          </div>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-text
               formControlName="suffix"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [bordered]="true"
+              [size]="'md'"
               [placeholder]="t('suffixPlaceholder')"
-            />
-          </label>
+              [label]="t('suffix')"
+            ></fabui-modus-wc-text>
+          </div>
         </div>
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectNumber') }}</span>
-            <input
-              type="text"
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-text
               formControlName="number"
-              readonly
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+              [bordered]="false"
+              [size]="'md'"
               [placeholder]="t('projectNumberPlaceholder')"
-            />
-          </label>
+              [customClass]="'project-number-input'"
+              [label]="t('projectNumber')"
+            ></fabui-modus-wc-text>
+          </div>
         </div>
       </div>
     </fieldset>
@@ -144,42 +133,49 @@
       <legend class="wizard-step-form__legend">{{ t('timelineStatus') }}</legend>
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('startDate') }} <span class="input-required">*</span></span>
-            <fabui-modus-wc-date formControlName="startDate" [bordered]="true"></fabui-modus-wc-date>
-          </label>
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('estimatedCompletion') }}</span>
-            <fabui-modus-wc-date formControlName="estimatedCompletion" [bordered]="true" [min]="form.controls.startDate.value ?? undefined"></fabui-modus-wc-date>
-          </label>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-date
+              formControlName="startDate"
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('startDate')"
+              [feedback]="getFeedback('startDate', t)"
+            ></fabui-modus-wc-date>
+          </div>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-date
+              formControlName="estimatedCompletion"
+              [bordered]="true"
+              [size]="'md'"
+              [label]="t('estimatedCompletion')"
+              [min]="form.controls.startDate.value ?? undefined"
+            ></fabui-modus-wc-date>
+          </div>
         </div>
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('status') }} <span class="input-required">*</span></span>
-            <select
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-select
               formControlName="status"
-              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
-            >
-              <option value="">{{ t('selectPlaceholder') }}</option>
-              @for (status of statusOptions(); track status.value) {
-                <option [value]="status.value">{{ status.label ?? t('projects.status.' + status.value) }}</option>
-              }
-            </select>
-          </label>
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('priority') }} <span class="input-required">*</span></span>
-            <select
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('status')"
+              [options]="statusOptions()"
+              [feedback]="getFeedback('status', t)"
+            ></fabui-modus-wc-select>
+          </div>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-select
               formControlName="priority"
-              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
-            >
-              <option value="">{{ t('selectPlaceholder') }}</option>
-              @for (priority of priorityOptions(); track priority.value) {
-                <option [value]="priority.value">
-                  {{ priority.label ?? t('projects.priority.' + priority.value) }}
-                </option>
-              }
-            </select>
-          </label>
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('priority')"
+              [options]="priorityOptions()"
+              [feedback]="getFeedback('priority', t)"
+            ></fabui-modus-wc-select>
+          </div>
         </div>
       </div>
     </fieldset>
@@ -187,45 +183,38 @@
       <legend class="wizard-step-form__legend">{{ t('classification') }}</legend>
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectType') }} <span class="input-required">*</span></span>
-            <select
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-select
               formControlName="projectType"
-              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
-            >
-              <option value="">{{ t('selectPlaceholder') }}</option>
-              @for (projectType of projectTypeOptions(); track projectType.value) {
-                <option [value]="projectType.value">{{ projectType.label ?? projectType.value }}</option>
-              }
-            </select>
-          </label>
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label"
-              >{{ t('primaryMaterial') }} <span class="input-required">*</span></span
-            >
-            <select
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('projectType')"
+              [options]="projectTypeOptions()"
+              [feedback]="getFeedback('projectType', t)"
+            ></fabui-modus-wc-select>
+          </div>
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-select
               formControlName="materialType"
-              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
-            >
-              <option value="">{{ t('selectPlaceholder') }}</option>
-              @for (materialType of materialTypeOptions(); track materialType.value) {
-                <option [value]="materialType.value">{{ materialType.label ?? materialType.value }}</option>
-              }
-            </select>
-          </label>
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('primaryMaterial')"
+              [options]="materialTypeOptions()"
+              [feedback]="getFeedback('materialType', t)"
+            ></fabui-modus-wc-select>
+          </div>
           <!-- keep hidden for now as per requirements in FAB-234, remove when ready -->
-          <label class="wizard-step-form__field" [style.display]="'none'">
-            <span class="wizard-step-form__label">{{ t('assignedShop') }}</span>
-            <select
+          <div class="wizard-step-form__field" [style.display]="'none'">
+            <fabui-modus-wc-select
               formControlName="assignedShop"
-              class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md"
-            >
-              <option value="">{{ t('selectPlaceholder') }}</option>
-              @for (shop of shopOptions(); track shop.value) {
-                <option [value]="shop.value">{{ shop.label ?? shop.value }}</option>
-              }
-            </select>
-          </label>
+              [bordered]="true"
+              [size]="'md'"
+              [label]="t('assignedShop')"
+              [options]="shopOptions()"
+            ></fabui-modus-wc-select>
+          </div>
         </div>
       </div>
     </fieldset>
@@ -233,15 +222,18 @@
       <legend class="wizard-step-form__legend">{{ t('description') }}</legend>
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
-          <label class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('description') }} <span class="input-required">*</span></span>
-            <textarea
+          <div class="wizard-step-form__field">
+            <fabui-modus-wc-textarea
               formControlName="description"
-              rows="4"
+              [bordered]="true"
+              [size]="'md'"
+              [required]="true"
+              [label]="t('description')"
               [placeholder]="t('descriptionPlaceholder')"
-              class="modus-wc-textarea modus-wc-w-full modus-wc-textarea-bordered modus-wc-textarea-md"
-            ></textarea>
-          </label>
+              [rows]="4"
+              [feedback]="getFeedback('description', t)"
+            ></fabui-modus-wc-textarea>
+          </div>
         </div>
       </div>
     </fieldset>

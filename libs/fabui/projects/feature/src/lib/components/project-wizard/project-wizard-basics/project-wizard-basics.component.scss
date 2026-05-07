@@ -10,9 +10,13 @@
 
 .wizard-step-form__col1 {
   min-width: 16rem;
+  max-width: 20rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  @media (max-width: 1200px) {
+    max-width: none;
+  }
 }
 
 .wizard-step-form__col2 {
@@ -195,7 +199,14 @@
 }
 
 // Number (readonly) input
-[formControlName='number'] {
+/*
+[formControlName='number'] ::ng-deep .modus-wc-input {
   font-weight: 600;
-  color: var(--fab-color-interactive-primary);
+  color: var(--fab-color-interactive-primary) !important;
+}
+*/
+
+::ng-deep .project-number-input {
+  font-weight: 600;
+  color: var(--fab-color-interactive-primary) !important;
 }

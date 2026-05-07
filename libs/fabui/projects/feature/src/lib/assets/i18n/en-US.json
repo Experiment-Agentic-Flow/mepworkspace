@@ -269,7 +269,17 @@
         "status": "Status",
         "suffix": "Suffix",
         "suffixPlaceholder": "NY",
-        "timelineStatus": "Timeline & Status"
+        "timelineStatus": "Timeline & Status",
+        "validation": {
+          "projectNameRequired": "Project name is required",
+          "projectNameMinLength": "Project name must be at least 2 characters",
+          "startDateRequired": "Start date is required",
+          "statusRequired": "Status is required",
+          "priorityRequired": "Priority is required",
+          "projectTypeRequired": "Project type is required",
+          "materialTypeRequired": "Primary material is required",
+          "descriptionRequired": "Description is required"
+        }
       },
       "home": {
         "connectExistingDescription": "Link to Project Sight or Trimble Connect.",
