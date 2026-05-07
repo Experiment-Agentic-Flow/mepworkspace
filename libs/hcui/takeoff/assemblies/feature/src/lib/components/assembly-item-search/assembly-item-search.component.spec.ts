@@ -507,7 +507,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           },
         },
       };
-      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.Specialized);
+      itemsFacadeStub.assemblyCategory = signal(AssemblyCategory.SpecializedBase);
 
       component.onAssembliesContentSearchReady(contentSearchOptions);
 

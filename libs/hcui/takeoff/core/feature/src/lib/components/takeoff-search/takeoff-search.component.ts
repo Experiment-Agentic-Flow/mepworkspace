@@ -13,7 +13,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
   @Input() providerIdentifier: string; // Optional identifier for the provider, used for remembering last used provider
-  @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
+  @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any; filterKey: string }>();
   @Input() pageSize: number;
   contentSearchOptions = new ContentSearchOptions();
 
@@ -40,7 +40,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.takeoffClicked.emit({ providerKey: e.providerKey, item: e.data[0] });
+      this.takeoffClicked.emit({ providerKey: e.providerKey, item: e.data[0], filterKey: e.filterKey });
     });
   }
 }
