@@ -118,5 +118,4 @@ export const loadFieldSetsFailure = createAction(
   props<{ error: string }>()
 );
 
-export const startExportPolling = createAction('[FileGeneration Page] Start Export Polling');
 export const stopExportPolling = createAction('[FileGeneration Page] Stop Export Polling');

@@ -71,7 +71,7 @@ export class FilesDashboardComponent implements OnInit {
       const isFailedToDownloadFile = this.isFailedToDownloadFile();
       const downloadingFileName = this.downloadingFileName();
 
-      if (isFailedToDownloadFile) {
+      if (isFailedToDownloadFile && downloadingFileName) {
         this.notificationsManager.showError(downloadingFileName, 'download failed.');
       }
     });
