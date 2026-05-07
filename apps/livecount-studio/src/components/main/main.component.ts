@@ -86,6 +86,15 @@ export class MainComponent {
   });
 
   readonly jobId = storedSignal('jobId', '');
+  readonly jobIndustry = storedSignal('jobIndustry', 'Electrical');
+  readonly jobIndustries = Object.freeze([
+    'Mechanical',
+    'Electrical',
+    'ICT',
+    'SheetMetal',
+    'SpecialtyConstruction',
+    'GeneralConstruction',
+  ]);
 
   readonly modelId = signal('');
 
@@ -125,14 +134,16 @@ export class MainComponent {
   }
 
   setJobActive() {
-    const jobId = this.jobId();
-    if (!jobId) {
-      return;
-    }
-
     this.messageApi.sendMessage({
       action: 'setJobActive',
       actionParams: { id: this.jobId() },
+    });
+  }
+
+  updateJob(props: { industry?: string }) {
+    this.messageApi.sendMessage({
+      action: 'updateJob',
+      actionParams: { id: this.jobId(), ...props },
     });
   }
 
