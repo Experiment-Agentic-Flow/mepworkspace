@@ -5,24 +5,7 @@
       (mouseenter)="toggleFilterTooltipVisibility()"
       (mouseleave)="toggleFilterTooltipVisibility()"
     >
-      @if ((isFilterIconVisible || isResultFilterApplied) && options.resultsFilterIcon.isVisible) {
-        <button
-          id="filterSearch"
-          type="button"
-          class="btn btn-light"
-          [class.filter-panel-open]="isResultFilteringActive"
-          [class.result-filter-applied]="isResultFilterApplied"
-          (click)="onFilterIconClick()"
-        >
-          <i class="ticons ticons-filter"></i>
-        </button>
-      }
-    </div>
-    <dx-tooltip [visible]="isFilterTooltipVisible" target="#filterSearchContainer" position="bottom">
-      <div *dxTemplate="let data of 'content'">
-        <p>{{ t('filterIconTooltip') }}</p>
-      </div>
-    </dx-tooltip>
+      
     @if (showSelectedSearchResultsCount) {
       <div id="showSelectedSearchResultsCount" class="show-selected-search-results-count">
         {{ selectedSearchResultsCount }} {{ t('itemsSelected') }}

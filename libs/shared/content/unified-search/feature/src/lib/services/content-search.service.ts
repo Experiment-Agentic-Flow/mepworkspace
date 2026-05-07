@@ -114,7 +114,7 @@ export class ContentSearchService {
     this.componentRegistryService.registerComponent(
       providerId,
       ContentPanelComponentKey.resultFilter,
-      searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent
+      ResultFilterComponent
     );
 
     return providerId;
