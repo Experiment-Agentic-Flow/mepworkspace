@@ -18,16 +18,16 @@
       [allowColumnResizing]="true"
       [columnAutoWidth]="true"
     >
-      <dxo-load-panel [enabled]="false"></dxo-load-panel>
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-        <dxo-texts confirmDeleteMessage=""></dxo-texts>
-      </dxo-editing>
+      <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
+      <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-data-grid-filter-row>
+      <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+      <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-data-grid-texts confirmDeleteMessage=""></dxo-data-grid-texts>
+      </dxo-data-grid-editing>
 
       <!--Column Definitions-->
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="description"
         headerCellTemplate="descriptionHeader"
         cellTemplate="descriptionCell"
@@ -36,11 +36,11 @@
         width="200"
         [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }"
       >
-        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
-        </dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+        </dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="hours"
         headerCellTemplate="hoursHeader"
         cellTemplate="defaultCell"
@@ -49,20 +49,20 @@
         [width]="70"
         [editorOptions]="{ step: 0 }"
       >
-        <dxi-validation-rule
+        <dxi-data-grid-validation-rule
           type="range"
           min="0.000"
           max="10000.000"
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule
+        ></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule
           type="required"
           message="{{ t('laborTab.indirectLaborTab.hoursRequired') }}"
-        ></dxi-validation-rule>
-      </dxi-column>
+        ></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="cost"
         headerCellTemplate="costHeader"
         cellTemplate="precisionTwoCell"
@@ -72,20 +72,20 @@
         [allowSearch]="false"
         [editorOptions]="{ step: 0 }"
       >
-        <dxi-validation-rule
+        <dxi-data-grid-validation-rule
           type="range"
           min="0.00"
           max="1000000000.00"
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.costMessage') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule
+        ></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule
           type="required"
           message="{{ t('laborTab.indirectLaborTab.costRequired') }}"
-        ></dxi-validation-rule>
-      </dxi-column>
+        ></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="burden"
         headerCellTemplate="burdenHeader"
         cellTemplate="defaultCell"
@@ -94,17 +94,17 @@
         [cssClass]="'editable-cell'"
         [editorOptions]="{ step: 0 }"
       >
-        <dxi-validation-rule
+        <dxi-data-grid-validation-rule
           type="range"
           min="0.000"
           max="100.000"
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.burdenMessage') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-validation-rule>
-      </dxi-column>
+        ></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="fringe"
         headerCellTemplate="fringeHeader"
         cellTemplate="precisionTwoCell"
@@ -113,35 +113,35 @@
         [cssClass]="'editable-cell'"
         [editorOptions]="{ step: 0 }"
       >
-        <dxi-validation-rule
+        <dxi-data-grid-validation-rule
           type="range"
           min="0.00"
           max="1000000000.00"
           [ignoreEmptyValue]="false"
           message="{{ t('laborTab.fringeMessage') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-validation-rule>
-      </dxi-column>
+        ></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="hourlyCost"
         headerCellTemplate="hourlyCostHeader"
         cellTemplate="precisionTwoCell"
         width="115"
         [allowEditing]="false"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="total"
         headerCellTemplate="totalHeader"
         cellTemplate="totalCell"
         [allowEditing]="false"
         alignment="right"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         caption=""
         [allowFiltering]="false"
         [allowSorting]="false"
@@ -160,7 +160,7 @@
             <i class="ticons ticons-trash_outline" id="deleteIndirectLaborImage"></i>
           </span>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!--Column Header Templates-->
 

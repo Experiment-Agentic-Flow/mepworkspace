@@ -22,7 +22,7 @@ import { TranslocoService } from '@jsverse/transloco';
         (onItemClick)="onItemClick()"
         [attr.data-test-field]="'actionButton'"
       >
-        <dxo-drop-down-options [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"></dxo-drop-down-options>
+        <dxo-drop-down-button-drop-down-options [wrapperAttr]="{ id: 'quotesAndOrdersActionOptionsWrapper' }"></dxo-drop-down-button-drop-down-options>
         <div *dxTemplate="let item of 'dataItems'" class="quotes-and-orders-action-btn-options">
           <div class="fx-layout-row">
             <div class="item-icon">

@@ -3,6 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import {
   DevextremeTestDoublesModule,
   DxiColumnTestDoubleComponent,
+  DxiDataGridColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
 import { BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -44,8 +45,10 @@ describe('BreakglobalComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale(),
-        provideZoneChangeDetection()
+      providers: [
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        provideTranslocoLocale(),
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -132,8 +135,8 @@ describe('BreakglobalComponent', () => {
 
     const globalFactorColumn = fixture.debugElement
       .query(By.css('#gridContainerGlobalFactor'))
-      .queryAll(By.directive(DxiColumnTestDoubleComponent))
-      .map((e) => e.injector.get(DxiColumnTestDoubleComponent))
+      .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+      .map((e) => e.injector.get(DxiDataGridColumnTestDoubleComponent))
       .find((c) => c.dataField === 'globalFactor');
 
     expect(globalFactorColumn.cssClass).toBe('editable-cell');

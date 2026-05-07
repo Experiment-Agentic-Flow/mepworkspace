@@ -6,11 +6,11 @@ import { SupplierPriceCellTemplateComponent } from './supplier-price-cell-templa
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="supplierPrice"
       caption="Supplier Price"
       cellTemplate="supplierPriceCellTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-supplier-price-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

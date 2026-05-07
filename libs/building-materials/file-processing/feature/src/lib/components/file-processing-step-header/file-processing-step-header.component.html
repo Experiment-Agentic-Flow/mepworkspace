@@ -153,12 +153,12 @@
               [disabled]="isContinueDisabled()"
             >
               <div slot="button" style="display: flex; align-items: center; gap: 8px">
+                {{ continueButton().text }}
                 @if (isSaving()) {
                   <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
                 } @else {
                   <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
                 }
-                {{ continueButton().text }}
               </div>
               <div slot="menu" class="approve-confirmation">
                 <div class="approve-confirmation-title">Approve Changes</div>
@@ -188,31 +188,33 @@
               [disabled]="isContinueDisabled()"
               (buttonClick)="onContinue()"
             >
+              {{ continueButton().text }}
               @if (isSaving()) {
                 <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
               } @else {
                 <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
               }
-              {{ continueButton().text }}
             </modus-wc-button>
           }
-          <modus-wc-dropdown-menu
-            button-color="tertiary"
-            button-size="xs"
-            button-variant="borderless"
-            custom-class="options-dropdown"
-            menu-placement="bottom-start"
-            menu-size="md"
-          >
-            <div slot="button">
-              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
-            </div>
-            <div slot="menu">
-              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
-              </modus-wc-menu-item>
-            </div>
-          </modus-wc-dropdown-menu>
+          @if (showSaveDraft()) {
+            <modus-wc-dropdown-menu
+              button-color="tertiary"
+              button-size="xs"
+              button-variant="borderless"
+              custom-class="options-dropdown"
+              menu-placement="bottom-start"
+              menu-size="md"
+            >
+              <div slot="button">
+                <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+              </div>
+              <div slot="menu">
+                <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                  <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
+                </modus-wc-menu-item>
+              </div>
+            </modus-wc-dropdown-menu>
+          }
         </div>
       </div>
 

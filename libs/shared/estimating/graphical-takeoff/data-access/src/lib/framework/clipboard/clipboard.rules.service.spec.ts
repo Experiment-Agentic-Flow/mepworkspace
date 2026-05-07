@@ -102,10 +102,13 @@ describe('ClipboardRulesService', () => {
         MiscFabricGroupType.polygonCircle,
         AnnotationGroupType.polygonWorkspace,
         MiscFabricGroupType.polygonWorkspaceCircle,
+        MiscFabricGroupType.avoidanceAreaCircle,
         AnnotationGroupType.rectangle,
         AnnotationGroupType.rectangularWorkspace,
         AnnotationGroupType.autoCountTakeoff,
         AnnotationGroupType.note,
+        AnnotationGroupType.pathway,
+        AnnotationGroupType.avoidanceArea,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
