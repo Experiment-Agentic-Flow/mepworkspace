@@ -1,10 +1,11 @@
 import { I18nPluralPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import { Export } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Export, ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { NotificationsManagerService } from '../../services';
 import { FilesGridComponent } from '../files-grid/files-grid.component';
 import { GenerateFileButtonComponent } from '../generate-file-button/generate-file-button.component';
 
@@ -18,6 +19,7 @@ import { GenerateFileButtonComponent } from '../generate-file-button/generate-fi
 export class FilesDashboardComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
+  private readonly notificationsManager = inject(NotificationsManagerService);
 
   readonly exportFiles = toSignal<Export[]>(this.fileGenerationFacade.getExports$, {
     initialValue: null,
@@ -25,7 +27,55 @@ export class FilesDashboardComponent implements OnInit {
   readonly totalFileItems = computed(() => this.exportFiles()?.length ?? 0);
   readonly loading = computed(() => !this.exportFiles());
 
+  readonly isFailedToDownloadFile = toSignal(this.fileGenerationFacade.isFailedToDownloadFile$, {
+    initialValue: false,
+  });
+  readonly downloadingFileName = toSignal(this.fileGenerationFacade.selectedDownloadingFileName$, {
+    initialValue: null,
+  });
+  readonly deletedFileName = toSignal(this.fileGenerationFacade.deletedExportFileName$, { initialValue: null });
+  readonly lastProcessedExport = toSignal(this.fileGenerationFacade.lastProcessedExport$, {
+    initialValue: null,
+  });
+
   protected readonly totalItemsMessageMapping: Record<string, string> = { '=1': '# file', other: '# files' };
+
+  constructor() {
+    effect(() => {
+      const exportData = this.lastProcessedExport();
+
+      if (exportData) {
+        switch (exportData.status) {
+          case ExportFileStatus.InProgress:
+            this.notificationsManager.showInfo(null, 'Generating file. Please wait.');
+            break;
+          case ExportFileStatus.Ready:
+            this.notificationsManager.showSuccess(exportData.fileName, 'file was generated.');
+            break;
+          case ExportFileStatus.Failed:
+            this.notificationsManager.showError(exportData.fileName, 'file generation failed.');
+            break;
+        }
+      }
+    });
+
+    effect(() => {
+      const deletedFileName = this.deletedFileName();
+
+      if (deletedFileName) {
+        this.notificationsManager.showSuccess(deletedFileName, 'was successfully deleted.');
+      }
+    });
+
+    effect(() => {
+      const isFailedToDownloadFile = this.isFailedToDownloadFile();
+      const downloadingFileName = this.downloadingFileName();
+
+      if (isFailedToDownloadFile) {
+        this.notificationsManager.showError(downloadingFileName, 'download failed.');
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.fileGenerationFacade.getExports();

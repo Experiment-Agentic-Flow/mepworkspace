@@ -38,6 +38,10 @@ export const loadExportsFailure = createAction(
   props<{ error: string }>()
 );
 
+export const loadExport = createAction('[FileGeneration Page] Load Export', props<{ exportId: string }>());
+export const loadExportSuccess = createAction('[FileGeneration Page] Load Export Success', props<{ export: Export }>());
+export const loadExportFailure = createAction('[FileGeneration Page] Load Export Failure', props<{ error: string }>());
+
 export const createExport = createAction(
   '[FileGeneration Page] Create Export',
   props<{ exportData: ExportParameters }>()
@@ -113,3 +117,6 @@ export const loadFieldSetsFailure = createAction(
   '[FileGeneration Page] Load FieldSets Failure',
   props<{ error: string }>()
 );
+
+export const startExportPolling = createAction('[FileGeneration Page] Start Export Polling');
+export const stopExportPolling = createAction('[FileGeneration Page] Stop Export Polling');
