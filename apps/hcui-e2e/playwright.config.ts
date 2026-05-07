@@ -3,45 +3,38 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { config } from 'dotenv';
-import { resolve } from 'path';
-
-// Use __dirname so dotenv always finds .env relative to this config file,
-// regardless of the working directory VS Code's Playwright extension uses.
-config({ path: resolve(__dirname, '.env') });
+import { join } from 'path';
+import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
 
 /**
  * Playwright configuration for hcui-e2e.
  *
- * Environments are selected via the HCUI_BASE_URL environment variable.
- * If unset, defaults to localhost:4200 with webServer auto-start.
+ * To switch environments, change "executionEnvironment" in config/app-execution-env.json.
+ * Each environment JSON (DevEnv.json, StgEnv.json, LocalEnv.json) contains the correct
+ * BaseUrl and credential keys for that environment — no environment variables are required.
  *
- * Run all tests:           npx playwright test
- * Run headed:              npx playwright test --headed
- * Run with UI mode:        npx playwright test --ui
- * Run specific file:       npx playwright test src/tests/app-basic.spec.ts
- * View HTML report:        npx playwright show-report
+ * Run all tests:        npx playwright test
+ * Run headed:           npx playwright test --headed
+ * Run with UI mode:     npx playwright test --ui
+ * Run specific file:    npx playwright test src/Tests/Login/Login.spec.ts
+ * View HTML report:     npx playwright show-report
  */
 
-const baseURL = process.env['HCUI_BASE_URL'] ?? 'http://localhost:4200';
-const isCI = !!process.env['CI'];
-const isRemote = !!process.env['HCUI_BASE_URL'];
-const automationLogin = process.env['AUTOMATION_LOGIN'] === 'true';
+// Single source of truth for the base URL — always read from the active env JSON.
+const baseURL = ConfigurationHelper.environmentConfiguration.baseUrl;
 
-// Guard: AUTOMATION_LOGIN requires an explicit HCUI_BASE_URL so the bypass
-// flag can never fire against an unintended environment.
-if (automationLogin && !isRemote) {
-  throw new Error(
-    'AUTOMATION_LOGIN=true requires HCUI_BASE_URL to be set. ' +
-      'Set HCUI_BASE_URL to the target environment URL before enabling the automation bypass.',
-  );
-}
+const isCI = !!process.env['CI'];
+// Only start the local dev server when targeting localhost.
+const isLocalhost = baseURL.includes('localhost') || baseURL.includes('127.0.0.1');
 
 export default defineConfig({
-  testDir: './src/tests',
+  testDir: './src/Tests',
 
-  /** Run test files in parallel. */
-  fullyParallel: true,
+  // Resolve Azure App Config credentials once before any worker starts.
+  globalSetup: require.resolve('./global-setup'),
+
+  /** Run tests sequentially for now. Enable fullyParallel once the suite grows and tests are validated as fully independent. */
+  fullyParallel: false,
 
   /** Fail the build on CI if test.only is left in source. */
   forbidOnly: isCI,
@@ -59,7 +52,6 @@ export default defineConfig({
 
   use: {
     baseURL,
-    automationLogin,
 
     /** Collect a trace on the first retry of a failed test for debugging. */
     trace: 'on-first-retry',
@@ -76,21 +68,41 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
     },
+
+    // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json
+    {
+      name: 'EstMep-setup',
+      testMatch: /EstMep[\\/]auth\.setup\.ts/,
+      timeout: 90000,
+    },
+
+    // EstMep tests — run after auth setup, reuse stored session
+    {
+      name: 'EstMep-ProjectOwner',
+      testMatch: /EstMep[\\/].*\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        storageState: join(__dirname, '.auth', 'ProjectOwner.json'),
+      },
+      dependencies: ['EstMep-setup'],
+    },
   ],
 
   /**
-   * Only start the local dev server when no HCUI_BASE_URL is provided.
-   * When targeting a deployed environment, skip the webServer entirely.
+   * Only start the local dev server when the resolved base URL is localhost.
+   * When targeting any deployed environment (dev, stg, prod) the web server
+   * is skipped automatically — no env vars required.
    * On CI, the server is expected to be running separately.
    */
-  ...(isRemote
-    ? {}
-    : {
+  ...(isLocalhost
+    ? {
         webServer: {
           command: 'nx run hcui:serve',
           url: baseURL,
           reuseExistingServer: !isCI,
           timeout: 240_000,
         },
-      }),
+      }
+    : {}),
 });

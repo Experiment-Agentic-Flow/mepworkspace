@@ -15,6 +15,17 @@
     "searchPlaceholder": "Zoeken",
     "noItemsToDisplay": "Er zijn geen items om weer te geven. Wis de filters."
   },
+  "inlineCustomProperty": {
+    "propertyName": "Eigenschapsnaam",
+    "type": "Type",
+    "descriptive": "Beschrijvend",
+    "count": "Aantal",
+    "length": "Lengte",
+    "area": "Gebied",
+    "volume": "Volume",
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen"
+  },
   "filterDropdown": {
     "selectAll": "Alles selecteren",
     "apply": "Toepassen",

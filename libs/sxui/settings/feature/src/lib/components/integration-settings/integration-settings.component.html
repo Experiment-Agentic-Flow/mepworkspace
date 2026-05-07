@@ -375,12 +375,12 @@
     </div>
   </div>
   <dx-toolbar id="toolbarContainer">
-    <dxi-item location="after">
+    <dxi-toolbar-item location="after">
       <button id="integrationSettingsCancelBtn" class="theme-button-secondary" (click)="onCancelIntergrationSettings()">
         {{ t('cancel') }}
       </button>
-    </dxi-item>
-    <dxi-item location="after">
+    </dxi-toolbar-item>
+    <dxi-toolbar-item location="after">
       <button
         id="integrationSettingsSaveBtn"
         class="theme-button-primary"
@@ -389,7 +389,7 @@
       >
         {{ t('save') }}
       </button>
-    </dxi-item>
+    </dxi-toolbar-item>
   </dx-toolbar>
 
   @if (isDisablePricingPopUpVisible) {

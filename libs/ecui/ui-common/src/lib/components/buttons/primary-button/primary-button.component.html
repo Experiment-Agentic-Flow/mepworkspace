@@ -1,5 +1,6 @@
 <button class="primary-button centerVertical d-flex flex-row"
   [attr.data-test-field]="dataTestField"
+  [attr.data-product-id]="id ? id + 'Button' : null"
   [ngClass]="[(isButtonMedium)? 'text-button-medium' : 'text-button', (isColorChanged)? 'primary-button-small' : 'text-button']"
   id="{{id}}Button" [disabled]="disabled" [title]="title" [style.width]="width" [style.height]="height"
   [style.border-radius]="borderRadius" [style.padding-left]="padding" [style.padding-right]="padding"
