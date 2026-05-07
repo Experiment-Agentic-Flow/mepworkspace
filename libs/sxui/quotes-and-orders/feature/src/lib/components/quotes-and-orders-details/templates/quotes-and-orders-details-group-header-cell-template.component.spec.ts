@@ -6,7 +6,7 @@ import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [caption]="caption" [name]="name" headerCellTemplate="customGroupHeaderCellTemplate"></dxi-column>
+    <dxi-data-grid-column [caption]="caption" [name]="name" headerCellTemplate="customGroupHeaderCellTemplate"></dxi-data-grid-column>
     <mep-quotes-and-orders-details-group-header-custom-cell-template></mep-quotes-and-orders-details-group-header-custom-cell-template>
   </dx-data-grid>`,
   standalone: false

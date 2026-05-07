@@ -9,7 +9,7 @@
       [showBorders]="false"
       [disabled]="isDownloading"
     >
-      <dxi-column
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
@@ -38,8 +38,8 @@
             <div class="fileName" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileType"
@@ -53,8 +53,8 @@
             <span>{{ mkc.data.fileType | uppercase }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="add"
@@ -129,8 +129,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="download"
@@ -205,7 +205,7 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
     </dx-data-grid>
   </div>
 </div>

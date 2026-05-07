@@ -28,10 +28,10 @@
       [showBorders]="false"
       (onContentReady)="onContentReady($event)"
     >
-      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
-      <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
-      <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true"> </dxo-scrolling>
-      <dxi-column
+      <dxo-data-grid-header-filter [visible]="true" height="auto"></dxo-data-grid-header-filter>
+      <dxo-data-grid-search-panel [visible]="true" placeholder="Search"></dxo-data-grid-search-panel>
+      <dxo-data-grid-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true"> </dxo-data-grid-scrolling>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="status"
@@ -47,8 +47,8 @@
             <span>{{ formatStatusText(mkc.data.status) }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         [format]="'MM/dd/yyyy'"
@@ -64,8 +64,8 @@
             <span>{{ mkc.data.submissionDate | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="manufacturer"
@@ -103,8 +103,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="userEmail"
@@ -141,8 +141,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="issueTypes"
@@ -153,7 +153,7 @@
         alignment="left"
         [width]="200"
       >
-        <dxo-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()"></dxo-header-filter>
+        <dxo-data-grid-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()"></dxo-data-grid-header-filter>
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
             <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>
@@ -177,8 +177,8 @@
             </div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="description"
@@ -216,8 +216,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
+      </dxi-data-grid-column>
+      <dxo-data-grid-pager [showNavigationButtons]="true"></dxo-data-grid-pager>
     </dx-data-grid>
   </div>
 </div>
