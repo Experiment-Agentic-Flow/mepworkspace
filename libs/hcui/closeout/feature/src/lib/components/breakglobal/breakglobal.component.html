@@ -14,13 +14,13 @@
       [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)"
     >
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"> </dxo-filter-row>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter"> </dxo-data-grid-filter-row>
+      <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+      <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-data-grid-editing>
 
       <!-- Column Definitions-->
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="initialHours"
         headerCellTemplate="initialHoursHeader"
         cellTemplate="initHrs"
@@ -37,9 +37,9 @@
             {{ mkc.data.initialHours | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
           </label>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="globalFactor"
         headerCellTemplate="globalFactorHeader"
         cellTemplate="defaultCell"
@@ -48,17 +48,17 @@
         [width]="currentColumnWidths.globalFactor"
         [editorOptions]="{ step: 0, format: '#,##0.###' }"
       >
-        <dxi-validation-rule
+        <dxi-data-grid-validation-rule
           type="range"
           min="0.000"
           max="10000.000"
           ignoreEmptyValue="false"
           message="{{ t('factorGrids.validationMessage') }}"
-        ></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
-      </dxi-column>
+        ></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="globalAdjHoursDisplay"
         headerCellTemplate="globalAdjHoursDisplayHeader"
         cellTemplate="globalAdjHrs"
@@ -73,16 +73,16 @@
         >
           <label> {{ mkc.data.globalAdjHoursDisplay | signedDecimal }} </label>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="totalGlobalHours"
         headerCellTemplate="totalGlobalHoursHeader"
         cellTemplate="defaultCell"
         [allowEditing]="false"
         [width]="currentColumnWidths.totalGlobalHours"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">

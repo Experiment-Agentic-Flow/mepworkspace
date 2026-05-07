@@ -16,25 +16,25 @@
     [dataSource]="table.distributionDimensionsList"
     (onContextMenuPreparing)="menuItems($event)"
   >
-    <dxo-scrolling mode="infinite"></dxo-scrolling>
-    <dxo-editing mode="row" [confirmDelete]="false"> </dxo-editing>
-    <dxo-selection mode="single"> <!-- "multiple" | "none" --> </dxo-selection>
-    <dxi-column
+    <dxo-data-grid-scrolling mode="infinite"></dxo-data-grid-scrolling>
+    <dxo-data-grid-editing mode="row" [confirmDelete]="false"> </dxo-data-grid-editing>
+    <dxo-data-grid-selection mode="single"> <!-- "multiple" | "none" --> </dxo-data-grid-selection>
+    <dxi-data-grid-column
       sortOrder="asc"
       [allowSorting]="false"
       cssClass="header-text-diameter"
       dataField="diameter"
       [caption]="'distribution.diameter' | transloco"
     >
-      <dxo-format type="fixedPoint" [precision]="2"> </dxo-format>
-    </dxi-column>
-    <dxi-column
+      <dxo-data-grid-format type="fixedPoint" [precision]="2"> </dxo-data-grid-format>
+    </dxi-data-grid-column>
+    <dxi-data-grid-column
       [allowSorting]="false"
       cssClass="header-text"
       dataField="maxHangersDistance"
       [caption]="'distribution.maximumSpacing' | transloco"
     >
-      <dxo-format type="fixedPoint" [precision]="2"> </dxo-format>
-    </dxi-column>
+      <dxo-data-grid-format type="fixedPoint" [precision]="2"> </dxo-data-grid-format>
+    </dxi-data-grid-column>
   </dx-data-grid>
 </div>
