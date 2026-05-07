@@ -446,7 +446,12 @@ describe('DrawingsFacade', () => {
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
 
-      const result = subject.uploadDrawings(files, 'estimate-id', true, undefined, undefined);
+      const result = subject.uploadDrawings(files, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined
+      });
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
@@ -470,7 +475,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -479,8 +487,8 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
         runTitleBlockExtraction: true,
-        autoRenamePrefix: '',
-        autoRenameSuffix: '',
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
       });
     });
 
@@ -500,7 +508,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -509,8 +520,8 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
         runTitleBlockExtraction: true,
-        autoRenamePrefix: '',
-        autoRenameSuffix: '',
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
       });
     });
 
@@ -530,7 +541,10 @@ describe('DrawingsFacade', () => {
         return;
       });
 
-      await subject.uploadDrawings([], 'estimate-id', true);
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true
+      });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
         estimateId: 'estimate-id',
@@ -539,8 +553,138 @@ describe('DrawingsFacade', () => {
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
         runTitleBlockExtraction: true,
-        autoRenamePrefix: '',
-        autoRenameSuffix: '',
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+      });
+    });
+
+    it('should pass prefix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'REV-A '
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: undefined,
+      });
+    });
+
+    it('should pass suffix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenameSuffix: ' -DRAFT'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: ' -DRAFT',
+      });
+    });
+
+    it('should pass both prefix and suffix when provided with auto-rename enabled', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.MetricScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'PROJECT_',
+        autoRenameSuffix: '_V2'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
+        runTitleBlockExtraction: true,
+        autoRenamePrefix: 'PROJECT_',
+        autoRenameSuffix: '_V2',
+      });
+    });
+
+    it('should pass undefined for prefix/suffix when auto-rename is disabled even if values provided', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        autoRenamePrefix: 'SHOULD_BE_IGNORED',
+        autoRenameSuffix: '_ALSO_IGNORED'
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
       });
     });
   });
@@ -1387,7 +1531,12 @@ describe('DrawingsFacade', () => {
 
       subject.saveDocumentToConvert = jest.fn();
 
-      await subject.uploadDrawings(mockFiles, 'estimate-id', true, 'REV-A ', ' -DRAFT');
+      await subject.uploadDrawings(mockFiles, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: true,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT'
+      });
 
       // Execute the callback
       await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');
@@ -1421,7 +1570,12 @@ describe('DrawingsFacade', () => {
 
       subject.saveDocumentToConvert = jest.fn();
 
-      await subject.uploadDrawings(mockFiles, 'estimate-id', false, 'REV-A ', ' -DRAFT');
+      await subject.uploadDrawings(mockFiles, {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        autoRenamePrefix: 'REV-A ',
+        autoRenameSuffix: ' -DRAFT'
+      });
 
       // Execute the callback
       await uploadCallbacks[0]('test.pdf', 'doc-id-1', 'connect-id-1');

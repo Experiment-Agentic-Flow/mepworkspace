@@ -42,8 +42,8 @@
             type="text"
             id="autoRenamePrefix"
             class="prefix-suffix-input"
-            [ngModel]="prefix()"
-            (ngModelChange)="onPrefixChange($event)"
+            [value]="prefix()"
+            (input)="prefix.set($any($event.target).value)"
             [attr.aria-label]="t('takeoff.drawingPopup.prefix')"
           />
         </div>
@@ -55,8 +55,8 @@
             type="text"
             id="autoRenameSuffix"
             class="prefix-suffix-input"
-            [ngModel]="suffix()"
-            (ngModelChange)="onSuffixChange($event)"
+            [value]="suffix()"
+            (input)="suffix.set($any($event.target).value)"
             [attr.aria-label]="t('takeoff.drawingPopup.suffix')"
           />
         </div>
@@ -66,13 +66,7 @@
         <div class="preview-section">
           <span class="preview-label">{{ t('takeoff.drawingPopup.previewLabel') }}</span>
           <div class="preview-container" aria-live="polite">
-            <span class="preview-text">
-              0.00 - @if (prefix().length > 0) {
-                <b>{{ prefix() }}</b>
-              }[{{ t('takeoff.drawingPopup.drawingNamePreview') }}]@if (suffix().length > 0) {
-                <b>{{ suffix() }}</b>
-              }
-            </span>
+            <span class="preview-text">0.00 - @if (prefix().length > 0) {<b>{{ prefix() }}</b>}[{{ t('takeoff.drawingPopup.drawingNamePreview') }}]@if (suffix().length > 0) {<b>{{ suffix() }}</b>}</span>
           </div>
         </div>
       }
