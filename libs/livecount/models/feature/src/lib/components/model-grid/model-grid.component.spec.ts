@@ -182,6 +182,32 @@ describe('ModelGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    // Helper to create test models
+    const createTestModels = (ids: string[]): Model3D[] => {
+      return ids.map(
+        (id) =>
+          ({
+            id,
+            estimateId: '',
+            customerId: '',
+            status: '',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectVersionId: '',
+              connectFileId: '',
+              name: `Test Model ${id}`,
+              versionNumber: 1,
+              isModelConverted: false,
+              uploadedAt: '',
+              thumbnailPath: '',
+            },
+            versions: [],
+            newestAvailableVersion: null,
+          }) as Model3D
+      );
+    };
     it('should set selectedEstimateId from estimatesApi', () => {
       const testEstimateId = 'test-estimate-id';
       estimatesApi.selectedEstimateId$ = of(testEstimateId);
@@ -220,6 +246,8 @@ describe('ModelGridComponent', () => {
             thumbnailPath: '',
           },
           versions: [],
+          newestAvailableVersion: null,
+          expanded: false,
         } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
@@ -229,6 +257,27 @@ describe('ModelGridComponent', () => {
       expect(component.models).not.toBe(testModels); // Different reference
       expect(component.models[0]).not.toBe(testModels[0]); // Different object reference
       expect(component.models).toEqual(testModels); // Same content
+    });
+
+    it('should set expanded property to false when model id is not in expandedRows', () => {
+       modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
+
+       createComponent();
+
+       expect(component.models[0].expanded).toBe(false);
+       expect(component.models[1].expanded).toBe(false);
+    });
+
+    it('should set expanded property to true when model id is in expandedRows', () => {
+      modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
+
+      const fixture = TestBed.createComponent(ModelGridComponent);
+      const component = fixture.componentInstance;
+      component.expandedRows = ['test1'];
+      fixture.detectChanges();
+
+      expect(component.models[0].expanded).toBe(true);
+      expect(component.models[1].expanded).toBe(false);
     });
   });
 
@@ -600,6 +649,168 @@ describe('ModelGridComponent', () => {
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('name');
+    });
+
+    it('should not expand row when clicking previousVersions column if model has no previous versions', () => {
+      createComponent();
+
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [], // No previous versions
+            expanded: false,
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.component.expandRow).not.toHaveBeenCalled();
+      expect(component.expandedRows).toEqual([]);
+    });
+
+    it('should expand row when clicking previousVersions column if model has previous versions and is not expanded', () => {
+      createComponent();
+      component.expandedRows = [];
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
+            expanded: false,
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.row.data.expanded).toBe(true);
+      expect(mockEvent.component.expandRow).toHaveBeenCalledWith('model1');
+      expect(component.expandedRows).toContain('model1');
+      expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
+    });
+
+    it('should collapse row when clicking previousVersions column if model is already expanded', () => {
+      createComponent();
+      component.expandedRows = ['model1'];
+
+      const mockEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model1',
+            versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
+            expanded: true, // Already expanded
+          },
+          rowIndex: 0,
+        },
+        component: {
+          expandRow: jest.fn(),
+          collapseRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model1'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(mockEvent);
+
+      expect(mockEvent.row.data.expanded).toBe(false);
+      expect(mockEvent.component.collapseRow).toHaveBeenCalledWith('model1');
+      expect(component.expandedRows).not.toContain('model1');
+      expect(mockEvent.component.expandRow).not.toHaveBeenCalled();
+    });
+
+    it('should handle expand/collapse toggle for multiple models independently', () => {
+      createComponent();
+      component.expandedRows = ['model1'];
+
+      // Expand model2
+      const expandEvent = <any>{
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: {
+          data: {
+            id: 'model2',
+            versions: [{ versionNumber: 1 }],
+            expanded: false,
+          },
+          rowIndex: 1,
+        },
+        component: {
+          expandRow: jest.fn(),
+          getKeyByRowIndex: jest.fn(() => 'model2'),
+          getRowElement: jest.fn(() => [{ classList: { add: jest.fn() } }]),
+        },
+      };
+
+      component.onCellClick(expandEvent);
+
+      expect(component.expandedRows).toEqual(['model1', 'model2']);
+      expect(expandEvent.row.data.expanded).toBe(true);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add row-expanded class when row data has expanded set to true', () => {
+      createComponent();
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        row: {
+          data: { expanded: true, id: 'model1' },
+          rowIndex: 0,
+        },
+        component: {
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellPrepared(mockEvent);
+
+      expect(mockEvent.component.getRowElement).toHaveBeenCalledWith(0);
+      expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
+    });
+
+    it('should not add row-expanded class when row data has expanded set to false', () => {
+      createComponent();
+
+      const mockRowElement = { classList: { add: jest.fn() } };
+      const mockEvent = <any>{
+        row: {
+          data: { expanded: false, id: 'model1' },
+          rowIndex: 0,
+        },
+        component: {
+          getRowElement: jest.fn(() => [mockRowElement]),
+        },
+      };
+
+      component.onCellPrepared(mockEvent);
+
+      expect(mockEvent.component.getRowElement).not.toHaveBeenCalled();
+      expect(mockRowElement.classList.add).not.toHaveBeenCalled();
     });
   });
 

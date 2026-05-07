@@ -71,7 +71,17 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '20%',
+          width: '8%',
+        },
+      },
+      {
+        propertyName: 'showHidePreviousVersions',
+        expected: {
+          dataField: 'previousVersions',
+          caption: '',
+          cssClass: 'read-only-cell',
+          width: '30%',
+          allowResizing: false,
         },
       },
     ];

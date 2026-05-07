@@ -9,5 +9,4 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 })
 export class ShowHidePreviousVersionsCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-  @Input() isGroupingApplied: boolean;
 }
