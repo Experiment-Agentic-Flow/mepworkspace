@@ -1,11 +1,5 @@
 <div id="action-panel-view" *transloco="let t; read: 'contentSearch.actionPanel'">
-  <div class="action-items">
-    <div
-      id="filterSearchContainer"
-      (mouseenter)="toggleFilterTooltipVisibility()"
-      (mouseleave)="toggleFilterTooltipVisibility()"
-    >
-      
+  <div class="action-items">    
     @if (showSelectedSearchResultsCount) {
       <div id="showSelectedSearchResultsCount" class="show-selected-search-results-count">
         {{ selectedSearchResultsCount }} {{ t('itemsSelected') }}
