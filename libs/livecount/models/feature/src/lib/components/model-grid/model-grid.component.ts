@@ -313,16 +313,20 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.modelsFacade.selectedModel(model.activeVersion.connectFileId);
       this.router.navigate(['/quantity-takeoff']);
     } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
-      if (e.row.data.previousVersions.expanded) {
-        e.row.data.previousVersions.expanded = false;
-        this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
-        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
-      } else if (e.row.data.previousVersions.hasPreviousVersions) {
-        e.row.data.previousVersions.expanded = true;
-        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
-        const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
-        this.expandedRows.push(e.row.data.id);
-        selectedRow.classList.add('row-expanded');
+      if (e.row.data.previousVersions.hasPreviousVersions) {
+        if (e.row.data.previousVersions.expanded) {
+          // Collapse the row
+          e.row.data.previousVersions.expanded = false;
+          this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
+          e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        } else {
+          // Expand the row
+          e.row.data.previousVersions.expanded = true;
+          e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+          const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+          this.expandedRows.push(e.row.data.id);
+          selectedRow.classList.add('row-expanded');
+        }
       }
     }
   }
