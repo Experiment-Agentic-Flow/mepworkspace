@@ -18,7 +18,6 @@ import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../unified-search-flags';
 import { IOutputData } from 'angular-split';
 
 @Component({
@@ -56,8 +55,6 @@ export class ContentSearchComponent implements OnInit {
   currentSliderWidth = '285';
   localStorageName = 'mep-content-search-slider-width';
 
-  readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
-
   constructor(
     private contentSearchService: ContentSearchService,
     private eventPublisherService: EventPublisherService,
@@ -68,7 +65,6 @@ export class ContentSearchComponent implements OnInit {
     private searchFacade: SearchFacade,
     private resultFilterFacade: ResultFilterFacade,
     private resultFilterEffects: ResultFilterEffects,
-    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
@@ -98,7 +94,6 @@ export class ContentSearchComponent implements OnInit {
     }
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
-    this.options.actions.resultsFilterIcon.isVisible = !this.newTopazResultsFilterEnabled();
   }
 
   ngAfterViewInit() {
