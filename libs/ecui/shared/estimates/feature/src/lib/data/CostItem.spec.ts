@@ -52,44 +52,45 @@ describe('CostItem', () => {
     });
   });
 
-    describe ('toDto', () => {
-      it('should not copy over grossTotal and grossUnitCost', () => {
-        subject = new CostItem('est-id', 'item-id');
-        subject.grossUnitCost = 10;
-        subject.grossTotal = 100;
-        const dto = subject.toDto();
-
-        const grossTotal: number = dto[CostItem.nameof("grossTotal")];
-        const grossUnitCost: number = dto[CostItem.nameof("grossUnitCost")];
-        expect(grossTotal).toBeUndefined();
-        expect(grossUnitCost).toBeUndefined();
-      });
-
-      it('to dto', () => {
-          subject = new CostItem('est-id', 'item-id');
-          subject.conversion = 88;
-          let dto = subject.toDto(true);
-
-          dto = subject.toDto();
-
-          const dtoExpected: number = dto[CostItem.nameof("conversion")];
-          expect(subject.conversion).toEqual(dtoExpected);
-      });
-    });
-
-  it('from dto replace', () => {
-    subject = new CostItem('est-id', 'item-id');
-    expect(subject.getDefaultDescriptionOrName()).toBeUndefined();
-    expect(subject.uniqueCollisionOnFieldChange('','')).toBeFalsy();
-
+  describe ('toDto', () => {
+    it('should not copy over grossTotal and grossUnitCost', () => {
+      subject = new CostItem('est-id', 'item-id');
+      subject.grossUnitCost = 10;
+      subject.grossTotal = 100;
       const dto = subject.toDto();
 
-      subject.conversion = 88;
-      dto[CostItem.nameof("conversion")] = 22;
-
-      subject.fromDto(dto, false);
-      expect(subject.conversion).toEqual(22);
+      const grossTotal: number = dto[CostItem.nameof("grossTotal")];
+      const grossUnitCost: number = dto[CostItem.nameof("grossUnitCost")];
+      expect(grossTotal).toBeUndefined();
+      expect(grossUnitCost).toBeUndefined();
     });
+
+    it('to dto', () => {
+        subject = new CostItem('est-id', 'item-id');
+        subject.conversion = 88;
+        let dto = subject.toDto(true);
+
+        dto = subject.toDto();
+
+        const dtoExpected: number = dto[CostItem.nameof("conversion")];
+        expect(subject.conversion).toEqual(dtoExpected);
+    });
+  });
+
+  describe ('fromDto', () => {  
+    it('from dto replace', () => {
+      subject = new CostItem('est-id', 'item-id');
+      expect(subject.getDefaultDescriptionOrName()).toBeUndefined();
+      expect(subject.uniqueCollisionOnFieldChange('','')).toBeFalsy();
+
+        const dto = subject.toDto();
+
+        subject.conversion = 88;
+        dto[CostItem.nameof("conversion")] = 22;
+
+        subject.fromDto(dto, false);
+        expect(subject.conversion).toEqual(22);
+      });
 
     it('from dto undefined', () => {
       subject = new CostItem('est-id', 'item-id');
