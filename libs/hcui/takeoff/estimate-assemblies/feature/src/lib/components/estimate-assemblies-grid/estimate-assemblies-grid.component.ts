@@ -3,6 +3,7 @@ import {
   effect,
   EventEmitter,
   HostListener,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -13,7 +14,7 @@ import {
 } from '@angular/core';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
-  EstimateAssembliesDataSourceBuilderService,
+  EstimateAssembliesDataSourceBuilderService as EstimateAssembliesDatasourceBuilderService,
   EstimateAssembliesGridFacade,
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -31,7 +32,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
   selector: 'mep-estimate-assemblies-takeoff-grid',
   templateUrl: './estimate-assemblies-grid.component.html',
   styleUrls: ['./estimate-assemblies-grid.component.scss'],
-  providers: [EstimateAssembliesGridFacade],
+  providers: [EstimateAssembliesGridFacade, EstimateAssembliesDatasourceBuilderService],
   standalone: false,
 })
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
@@ -52,12 +53,12 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+  private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
 
   constructor(
     private columnDefinitions: EstimateAssembliesGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
@@ -84,7 +85,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.dataSource = this.estimateAssembliesDataSourceBuilderService.getDataSourceConfiguration(this.dataSource);
+    this.dataSource = this.datasourceBuilder.getDataSource();
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
