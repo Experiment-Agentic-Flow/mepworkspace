@@ -740,6 +740,8 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('onSaveDraft()', () => {
     it('should call saveFileMapping when current step is Mapping and status is not Completed', () => {
+      hasMappingChangedSubject.next(true);
+
       component.onSaveDraft();
 
       expect(mockFacade.saveFileMapping).toHaveBeenCalled();
@@ -765,6 +767,39 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
     });
+
+    it('should not call saveFileMapping on MatchingComparison step (disabled)', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+
+      component.onSaveDraft();
+
+      expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
+    });
+
+    it('should not call saveFileMapping on BusinessRules step (disabled)', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.BusinessRules);
+
+      component.onSaveDraft();
+
+      expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
+    });
+
+    it('should not call saveFileMapping on Mapping step when hasMappingChanged is false', () => {
+      hasMappingChangedSubject.next(false);
+      mockFacade.saveFileMapping.mockClear();
+
+      component.onSaveDraft();
+
+      expect(mockFacade.saveFileMapping).not.toHaveBeenCalled();
+    });
   });
 
   describe('isSaveDisabled', () => {
@@ -778,7 +813,9 @@ describe('FileProcessingStepHeaderComponent', () => {
       expect(component.isSaveDisabled()).toBe(true);
     });
 
-    it('should return false when current step status is InProgress', () => {
+    it('should return false when current step status is InProgress and hasMappingChanged is true', () => {
+      hasMappingChangedSubject.next(true);
+
       expect(component.isSaveDisabled()).toBe(false);
     });
 
@@ -790,6 +827,73 @@ describe('FileProcessingStepHeaderComponent', () => {
       fixture.detectChanges();
 
       expect(component.isSaveDisabled()).toBe(false);
+    });
+
+    it('should return true when current step is MatchingComparison regardless of status', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when current step is BusinessRules regardless of status', () => {
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      component.currentStep.set(ProcessingStep.BusinessRules);
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true on Mapping step when hasMappingChanged is false', () => {
+      hasMappingChangedSubject.next(false);
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return false on Mapping step when hasMappingChanged is true and status is InProgress', () => {
+      hasMappingChangedSubject.next(true);
+
+      expect(component.isSaveDisabled()).toBe(false);
+    });
+
+    it('should return true on Mapping step when hasMappingChanged is true but status is Completed', () => {
+      hasMappingChangedSubject.next(true);
+      fileProcessingJobSubject.next({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.Completed }],
+      } as FileJob);
+      fixture.detectChanges();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+  });
+
+  describe('showSaveDraft', () => {
+    it('should return true on Mapping step', () => {
+      expect(component.showSaveDraft()).toBe(true);
+    });
+
+    it('should return true on BusinessRules step', () => {
+      component.currentStep.set(ProcessingStep.BusinessRules);
+
+      expect(component.showSaveDraft()).toBe(true);
+    });
+
+    it('should return true on MatchingComparison step', () => {
+      component.currentStep.set(ProcessingStep.MatchingComparison);
+
+      expect(component.showSaveDraft()).toBe(true);
+    });
+
+    it('should return false on RawDataTransformation step', () => {
+      component.currentStep.set(ProcessingStep.RawDataTransformation);
+
+      expect(component.showSaveDraft()).toBe(false);
     });
   });
 
