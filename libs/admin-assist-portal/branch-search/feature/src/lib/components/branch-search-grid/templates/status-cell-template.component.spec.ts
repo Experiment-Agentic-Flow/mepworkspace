@@ -15,11 +15,11 @@ class MockCompanyStatusBadgePipe implements PipeTransform {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="companyStatus"
       caption="Status"
       cellTemplate="statusTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-status-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

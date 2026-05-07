@@ -12,7 +12,8 @@
 }
 
 @mixin themeInputText {
-  @include font.smallBody;
+  font-weight: 400;
+  font-size: font.$font-size-14;
   color: colors.$col_neutral_gray_8;
   padding: 8px;
 }

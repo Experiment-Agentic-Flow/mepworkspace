@@ -8,6 +8,8 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SharedContentListManagementDataAccessModule } from '@hcworkspace/shared/content/list-management/data-access';
+import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -34,6 +36,8 @@ import { AssemblyTotalPricingAndLaborComponent } from './components/assembly-tot
     ReactiveFormsModule,
     TranslocoModule,
     SharedContentUnifiedSearchFeatureModule,
+    SharedContentListManagementDataAccessModule,
+    SharedContentProviderAssemblyLibraryAssembliesDataAccessModule,
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,

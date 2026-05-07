@@ -76,7 +76,8 @@ export class AnnotationColorComponent implements OnInit, OnDestroy {
 
         this.selectedAnnotationIds = selectedAnnotationIds;
 
-        const value = selectedAnnotations[0]?.[this.annotationProperty] as string;
+        const annotation = selectedAnnotations.find((a) => this.annotationProperty in a);
+        const value = annotation?.[this.annotationProperty] as string;
 
         if (value) {
           this.annotationColor = value;
