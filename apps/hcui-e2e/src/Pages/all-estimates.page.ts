@@ -31,11 +31,16 @@ export class AllEstimatesPage extends BasePage {
   }
 
   /**
-   * All Estimates is reached via login redirect, not direct navigation.
-   * Call loginToSite() from your test or auth.setup.ts to land here.
-   * This stub satisfies the BasePage contract for future direct-navigation use.
+   * AllEstimatesPage is not reachable via direct navigation.
+   * The Cognito login redirect lands here automatically after a successful
+   * authentication. Call loginToSite() from your test or auth.setup.ts instead.
+   *
+   * @throws {Error} Always — enforces the navigation contract at runtime.
    */
   async goto(): Promise<void> {
-    await this.page.goto('/estimates');
+    throw new Error(
+      'AllEstimatesPage is not reachable via direct navigation. ' +
+        'Call loginToSite() from your test or auth.setup.ts instead.',
+    );
   }
 }
