@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import {
   FileMapping,
   ConfidenceLevel,
@@ -13,6 +13,8 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { MappingStepComponent } from './mapping-step.component';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
@@ -54,10 +56,17 @@ describe('MappingStepComponent', () => {
       originalFileMapping$: originalFileMapping$.asObservable(),
       fileMapping$: fileMapping$.asObservable(),
       targetFields$: targetFields$.asObservable(),
+      mappingStatusCounts$: new BehaviorSubject({ mapped: 0, unmapped: 0, ignored: 0 }).asObservable(),
+      unmappedRequiredFields$: new BehaviorSubject([]).asObservable(),
+      saveFileMappingSuccess$: EMPTY,
+      saveFileMappingFailure$: EMPTY,
+      confirmSaveFileMappingFailure$: EMPTY,
       getTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
       clearFileMapping: jest.fn(),
       updateMappingRow: jest.fn(),
+      saveFileMapping: jest.fn(),
+      saveAndConfirmFileMapping: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -65,6 +74,9 @@ describe('MappingStepComponent', () => {
       providers: [
         { provide: FileProcessingFacade, useValue: mockFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        StepStrategyRegistryService,
+        FileProcessingToastService,
       ],
     }).compileComponents();
 
@@ -103,6 +115,11 @@ describe('MappingStepComponent', () => {
         originalFileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
         fileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
+        mappingStatusCounts$: new BehaviorSubject({ mapped: 0, unmapped: 0, ignored: 0 }).asObservable(),
+        unmappedRequiredFields$: new BehaviorSubject([]).asObservable(),
+        saveFileMappingSuccess$: EMPTY,
+        saveFileMappingFailure$: EMPTY,
+        confirmSaveFileMappingFailure$: EMPTY,
         getTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
         clearFileMapping: jest.fn(),
@@ -115,6 +132,9 @@ describe('MappingStepComponent', () => {
         providers: [
           { provide: FileProcessingFacade, useValue: noParentFacade },
           { provide: ActivatedRoute, useValue: { parent: null } },
+          { provide: Router, useValue: { navigate: jest.fn() } },
+          StepStrategyRegistryService,
+          FileProcessingToastService,
         ],
       }).compileComponents();
 
@@ -400,7 +420,11 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'ExtraTag', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai, ignored: false });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
+        targetFields: ['TagA'],
+        origin: MappingOrigin.Ai,
+        ignored: false,
+      });
     });
   });
 
@@ -554,7 +578,10 @@ describe('MappingStepComponent', () => {
 
         component.onTargetFieldsChanged(0, []);
 
-        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null, ignored: false }));
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: null, ignored: false })
+        );
       });
 
       it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {

@@ -1,4 +1,15 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  effect,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
 import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
@@ -7,12 +18,17 @@ import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/u
 import {
   ComparisonProductStatus,
   COMPARISON_PRODUCT_STATUS_LABEL,
+  FileJobStatus,
   GetComparisonResultsResponseAttribute,
+  ToastNotificationType,
+  FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { firstValueFrom, map, race } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -29,9 +45,13 @@ interface ComparisonGridRow {
   styleUrls: ['./matching-comparison-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MatchingComparisonStepComponent {
+export class MatchingComparisonStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly registry = inject(StepStrategyRegistryService);
+  private readonly toastService = inject(FileProcessingToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   private previousSelectedRowIndex: number | null = null;
 
@@ -45,6 +65,23 @@ export class MatchingComparisonStepComponent {
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
   });
+
+  readonly isSaving = signal(false);
+  private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
+
+  readonly isContinueDisabled = computed(
+    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed
+  );
+  readonly hasDraftSave = signal(false);
+
+  onContinue(): void {
+    const fileId = this.fileId();
+    if (fileId) {
+      this.isSaving.set(true);
+      this.fileProcessingFacade.confirmComparison(fileId);
+    }
+  }
+
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
@@ -119,6 +156,25 @@ export class MatchingComparisonStepComponent {
       );
     },
   });
+
+  ngOnInit(): void {
+    this.registry.register(this);
+
+    this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.fileProcessingFacade.dispatchComparisonApproved();
+      this.router.navigate(['/file-processing/dashboard']);
+    });
+
+    this.fileProcessingFacade.confirmComparisonFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.toastService.show({ message: 'Something went wrong.', type: ToastNotificationType.Error });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.registry.clear();
+  }
 
   constructor() {
     effect(() => {
