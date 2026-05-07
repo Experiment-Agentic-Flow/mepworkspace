@@ -29,6 +29,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FileStatusPopupContentComponent } from '../file-status-popup-content/file-status-popup-content.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -44,6 +45,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly registry = inject(StepStrategyRegistryService);
   readonly toastService = inject(FileProcessingToastService);
+  private readonly navigationService = inject(FileProcessingNavigationService);
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -91,6 +93,17 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     return step?.status;
   });
   readonly isSaveDisabled = computed(() => this.currentStepStatus() === FileJobStepStatus.Completed);
+
+  readonly currentStepStatusClass = computed(() => {
+    const status = this.currentStepStatus();
+    return status ? status.toLowerCase() : '';
+  });
+
+  readonly showSaveDraft = computed(() => {
+    const step = this.currentStep();
+    // TODO: also hide during Ingestion step when it's ready
+    return step !== ProcessingStep.RawDataTransformation;
+  });
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -162,6 +175,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   onDiscard(): void {
     this.closeDiscardDropdown();
+    this.navigationService.setSkipGuard();
     this.router.navigate(['/file-processing/dashboard']);
   }
 
@@ -201,6 +215,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   private navigateToStep(step: ProcessingStep): void {
     this.currentStep.set(step);
+    this.navigationService.setSkipGuard();
     this.router.navigate([step], { relativeTo: this.route });
   }
 

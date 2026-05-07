@@ -92,6 +92,7 @@ export class SearchTextPopupComponent {
         this.searchResultsTotal.set(null);
         this.currentResultIndex.set(1);
         this.searchResultMatches.set([]);
+        this.resetAllDrawingsSearch();
       }
     });
 

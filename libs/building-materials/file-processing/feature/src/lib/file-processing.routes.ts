@@ -1,4 +1,5 @@
 import { Route } from '@angular/router';
+import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { FileProcessingStepHeaderComponent } from './components/file-processing-step-header/file-processing-step-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
@@ -16,6 +17,7 @@ import {
 import { importProvidersFrom } from '@angular/core';
 import { FileProcessingToastService } from './services/file-processing-toast.service';
 import { StepStrategyRegistryService } from './services/step-strategy-registry.service';
+import { FileProcessingNavigationService } from './services/file-processing-navigation.service';
 
 export const fileProcessingRoutes: Route[] = [
   {
@@ -24,6 +26,7 @@ export const fileProcessingRoutes: Route[] = [
       FileProcessingFacade,
       FileProcessingToastService,
       StepStrategyRegistryService,
+      FileProcessingNavigationService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
         EffectsModule.forFeature([FileProcessingEffects])
@@ -44,6 +47,7 @@ export const fileProcessingRoutes: Route[] = [
           {
             path: 'mapping',
             component: MappingStepComponent,
+            canDeactivate: [canDeactivate],
           },
           {
             path: 'business-rules',

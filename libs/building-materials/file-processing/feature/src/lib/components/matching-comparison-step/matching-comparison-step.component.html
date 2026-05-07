@@ -17,17 +17,17 @@
       (onRowClick)="onRowClick($event)"
       (onRowPrepared)="onRowPrepared($event)"
     >
-      <dxo-sorting mode="none" />
+      <dxo-data-grid-sorting mode="none" />
 
-      <dxi-column
+      <dxi-data-grid-column
         caption="Status"
         dataField="status"
         [width]="160"
         cellTemplate="statusCellTemplate"
-      ></dxi-column>
+      ></dxi-data-grid-column>
 
       @for (col of dynamicColumns(); track col.dataField) {
-        <dxi-column [caption]="col.caption" [dataField]="col.dataField"></dxi-column>
+        <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField"></dxi-data-grid-column>
       }
 
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
@@ -37,8 +37,8 @@
         }
       </div>
 
-      <dxo-paging [pageSize]="pageSize" />
-      <dxo-pager [showNavigationButtons]="true" [visible]="true" />
+      <dxo-data-grid-paging [pageSize]="pageSize" />
+      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="true" />
     </dx-data-grid>
   </div>
 
@@ -87,20 +87,20 @@
         [showColumnLines]="false"
         [showRowLines]="true"
       >
-        <dxo-sorting mode="none" />
-        <dxi-column caption="Column" dataField="column" [width]="130"></dxi-column>
-        <dxi-column
+        <dxo-data-grid-sorting mode="none" />
+        <dxi-data-grid-column caption="Column" dataField="column" [width]="130"></dxi-data-grid-column>
+        <dxi-data-grid-column
           caption="Before"
           dataField="before"
           [width]="200"
           cellTemplate="beforeCellTemplate"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-data-grid-column>
+        <dxi-data-grid-column
           caption="After"
           dataField="after"
           [width]="200"
           cellTemplate="afterCellTemplate"
-        ></dxi-column>
+        ></dxi-data-grid-column>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
           @if (cell.value) {
@@ -127,7 +127,7 @@
           }
         </div>
 
-        <dxo-paging [enabled]="false" />
+        <dxo-data-grid-paging [enabled]="false" />
       </dx-data-grid>
     </div>
   </modus-wc-utility-panel>

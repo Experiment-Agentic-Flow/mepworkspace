@@ -3,12 +3,15 @@ import {
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
   DestroyRef,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { DxDataGridModule, DxTagBoxModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
@@ -36,13 +39,14 @@ import { FileProcessingToastService } from '../../services/file-processing-toast
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MappingStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
+export class MappingStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy, CanComponentDeactivate {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly registry = inject(StepStrategyRegistryService);
   private readonly toastService = inject(FileProcessingToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly navigationService = inject(FileProcessingNavigationService);
 
   private readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -68,6 +72,8 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.fileProcessingFacade.saveFileMapping();
   }
 
+  private readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
+
   private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
   readonly mappingRows = computed(() =>
@@ -91,9 +97,26 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     );
   });
 
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasMappingChanged()) {
+      event.preventDefault();
+    }
+  }
+
+  canDeactivate(): boolean {
+    if (this.navigationService.skipGuard()) {
+      return true;
+    }
+    if (!this.hasMappingChanged()) {
+      return true;
+    }
+    return window.confirm('You have unsaved changes. Are you sure you want to leave?');
+  }
+
   ngOnInit(): void {
     this.registry.register(this);
-
+    this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields();
     this.fileProcessingFacade.getFileMapping(fileId);

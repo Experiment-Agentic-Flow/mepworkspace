@@ -5,4 +5,6 @@ export const getImportItemsState = createFeatureSelector<ImportItemsState>(IMPOR
 
 export const getSelectedFile = createSelector(getImportItemsState, (state: ImportItemsState) => state.selectedFile);
 
+export const getColumnMappings = createSelector(getImportItemsState, (state: ImportItemsState) => state.columnMappings);
+
 export const getImportStatus = createSelector(getSelectedFile, (selectedFile) => selectedFile?.importStatus);
