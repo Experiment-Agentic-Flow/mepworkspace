@@ -536,7 +536,13 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
 
     const firstValue = this.getDeepValueByKeys(selectedAnnotations[0], keys);
 
-    return selectedAnnotations.some((annotation) => this.getDeepValueByKeys(annotation, keys) !== firstValue);
+    return selectedAnnotations.some((annotation) => {
+      const value = this.getDeepValueByKeys(annotation, keys);
+      if (Array.isArray(firstValue) && Array.isArray(value)) {
+        return firstValue.length !== value.length || firstValue.some((v, i) => v !== value[i]);
+      }
+      return value !== firstValue;
+    });
   }
 
   private getDeepValueByKeys(annotation: Annotation, keys: string[]): any {

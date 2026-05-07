@@ -12,6 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { TranslocoService } from '@jsverse/transloco';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 export class SpecializedAssembliesSearchAdapter implements ContentSearchAdapter {
   cachedLengthCountSearchResults: LengthCountAssemblyDetail[] = [];
@@ -44,19 +45,20 @@ export class SpecializedAssembliesSearchAdapter implements ContentSearchAdapter 
       lastFilter?.filterKey,
       pagedSearchParams.pageNumber,
       pagedSearchParams.pageSize,
-      this.orderBy,
+      this.orderBy
     );
 
     return result.pipe(
-      tap((response) => (this.cachedLengthCountSearchResults = [...response.items])),
-      map((response) => {
-        const assemblyLibrarySearchResults: PagedSearchResults = {
-          totalCount: response.totalItems,
-          data: response.items.map((assembly) => ({ ...assembly, id: assembly.assemblyId, hasDetails: true })),
-        };
-
-        return assemblyLibrarySearchResults;
+      map((response) =>
+        response.items.filter((assembly) => assembly.assemblyCategory === AssemblyCategory.SpecializedBase)
+      ),
+      tap((specializedAssemblies) => {
+        this.cachedLengthCountSearchResults = [...specializedAssemblies];
       }),
+      map((specializedAssemblies) => ({
+        totalCount: specializedAssemblies.length,
+        data: specializedAssemblies.map((assembly) => ({ ...assembly, id: assembly.assemblyId, hasDetails: true })),
+      })),
       catchError((error) => {
         this.toastService.error('', 'toastError', 5000, [
           this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
@@ -68,46 +70,42 @@ export class SpecializedAssembliesSearchAdapter implements ContentSearchAdapter 
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService
-      .getRootFolders([this.categoryId], this.orderBy)
-      .pipe(
-        map((folders) =>
-          folders.map(
-            (folder) =>
-              ({
-                id: Guid.create().toString(),
-                filterHeading: folder.description,
-                filterKey: folder.id,
-                hasChildren: folder.hasChildren,
-              }) as SearchFilterCategory
-          )
+    return this.assemblyLibrarySearchService.getRootFolders([this.categoryId], this.orderBy).pipe(
+      map((folders) =>
+        folders.map(
+          (folder) =>
+            ({
+              id: Guid.create().toString(),
+              filterHeading: folder.description,
+              filterKey: folder.id,
+              hasChildren: folder.hasChildren,
+            }) as SearchFilterCategory
         )
-      );
+      )
+    );
   }
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService
-      .getFoldersByParentId(categoryKey, [this.categoryId], this.orderBy)
-      .pipe(
-        map((folders) =>
-          folders.map(
-            (folder) =>
-              ({
-                id: Guid.create().toString(),
-                filterHeading: folder.description,
-                filterKey: folder.id,
-                hasChildren: folder.hasChildren,
-              }) as SearchFilterCategory
-          )
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey, [this.categoryId], this.orderBy).pipe(
+      map((folders) =>
+        folders.map(
+          (folder) =>
+            ({
+              id: Guid.create().toString(),
+              filterHeading: folder.description,
+              filterKey: folder.id,
+              hasChildren: folder.hasChildren,
+            }) as SearchFilterCategory
         )
-      );
+      )
+    );
   }
 
   loadResultDetails(itemId: string): Observable<{ id: any }[]> {
     return this.assemblyLibrarySearchService.getAssemblySeededDetails(itemId).pipe(
       map((assembly) => {
         // add unique identifier to each item to avoid issues with grids requiring unique keys
-        return assembly.items.map(item => ({ ...item, id: Guid.create().toString() }));
+        return assembly.items.map((item) => ({ ...item, id: Guid.create().toString() }));
       })
     );
   }
