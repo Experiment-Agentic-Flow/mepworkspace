@@ -24,7 +24,7 @@ export const CONTENT_BASE_URI = new InjectionToken<string>('CONTENT_BASE_URI', {
     const uriFactory = inject(OVERRIDDEN_TRIMBLE_CLOUD_API_URI_FACTORY);
     const env = inject(ENVIRONMENT_TYPE);
     const buildingDataApiURI = uriFactory(env);
-    const sourcingPath = env === 'dev' ? 'publications-dev' : 'publications';
+    const sourcingPath = env === 'dev' ? 'publications-dev' : env === 'stg' ? 'publications-stage' : 'publications';
 
     return `${serviceHostOverrideURI || buildingDataApiURI}/building-materials/${sourcingPath}/v1`;
   },
