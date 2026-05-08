@@ -230,4 +230,17 @@ export class BulkEditEffects {
       })
     )
   );
+
+  
+  getBulkLoads$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getBulkLoads),
+      switchMap((action) =>
+        this.bulkEditService.getBulkLoads(action.projectId, action.loadIds).pipe(
+          map((loads) => BulkEditActions.getBulkLoadsSuccess({ loads })),
+          catchError((error) => of(BulkEditActions.getBulkLoadsFailure({ error })))
+        )
+      )
+    )
+  );
 }

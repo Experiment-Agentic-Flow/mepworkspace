@@ -5,7 +5,6 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
 import { CircuitProtectionDeviceType, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -42,6 +41,10 @@ export class BulkEditFacade {
   bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
+
+  // Bulk loads
+  bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
+  bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
 
   /**
    * Use the initialization action to perform one
@@ -119,4 +122,9 @@ export class BulkEditFacade {
   };
   
   //#endregion
+
+  getBulkLoads(projectId: string, loadIds?: string[]) {
+    this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
+  }
+
 }
