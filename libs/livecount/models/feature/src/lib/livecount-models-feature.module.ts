@@ -52,13 +52,13 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxTooltipModule,
     VersionCellTemplateComponent,
     ManageModelsComponent,
+    PreviousVersionsComponent,
   ],
   declarations: [
     ModelsContainerComponent,
     ModelGridComponent,
     ThumbnailCellTemplateComponent,
     ShowHidePreviousVersionsCellTemplateComponent,
-    PreviousVersionsComponent,
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
