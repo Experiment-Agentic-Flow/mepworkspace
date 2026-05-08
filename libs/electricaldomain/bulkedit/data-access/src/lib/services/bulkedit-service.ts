@@ -4,11 +4,12 @@ import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
 import { DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
-import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
+import { DisplayableViewCable, DisplayableViewLoad, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
+const LOAD_ENDPOINT = 'load';
 const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
 
 @Injectable({
@@ -23,11 +24,10 @@ export class BulkEditService{
   ) {}
 
   getBulkCables(projectId: string, cableIds?: string[]): Observable<DisplayableViewCable[]> {
-    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetBulkCables URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/getCables/${projectId}`;
     console.log(url);
-    return this.httpClient.post<DisplayableViewCable[]>(url, cableIds ?? [], { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<DisplayableViewCable[]>(url, cableIds ?? [], { headers: { 'Accept-Language': this.activeLang } });
   }
 
   /**
@@ -35,11 +35,10 @@ export class BulkEditService{
    * Same endpoint as CableService.getCableOptionsWithCurrentState — POSTs the ViewCable body.
    */
   getCableOptionsWithCurrentState(projectId: string, cableId: string, currentState: ViewCable): Observable<CableEntity> {
-    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetCableOptionsWithCurrentState URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/${projectId}/${cableId}`;
     console.log(url);
-    return this.httpClient.post<CableEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<CableEntity>(url, currentState, { headers: { 'Accept-Language': this.activeLang } });
   }
 
   /**
@@ -47,11 +46,10 @@ export class BulkEditService{
    * PATCH cable/batchupdate/{projectId}
    */
   batchUpdateCables(projectId: string, request: BatchUpdateCablesRequest): Observable<BatchUpdateCablesResponse> {
-    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cBatchUpdateCables URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchupdate/${projectId}`;
     console.log(url);
-    return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': this.activeLang } });
   }
 
   /**
@@ -59,11 +57,10 @@ export class BulkEditService{
    * POST cable/batchapply/{projectId}
    */
   batchApplyCables(projectId: string, proposedStates: ViewCable[]): Observable<ApplyResponseForMultipleCables> {
-    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cBatchApplyCables URL:', 'background: black; color: Orange');
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchapply/${projectId}`;
     console.log(url);
-    return this.httpClient.post<ApplyResponseForMultipleCables>(url, proposedStates, { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<ApplyResponseForMultipleCables>(url, proposedStates, { headers: { 'Accept-Language': this.activeLang } });
   }
 
   /**
@@ -73,11 +70,10 @@ export class BulkEditService{
    * @returns An observable of displayable device combinations.
    */
   getBulkProtectiveDevices(projectId: string, filter: DeviceOwnershipFilter[] | null): Observable<DisplayableDeviceCombination[]> {
-    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetBulkProtectiveDevices URL:', 'background: black; color: Orange');
     const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/getProtectiveDevices/${projectId}`;
     console.log(url);
-    return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
+    return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': this.activeLang } });
   }
 
   getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DisplayableDeviceCombination) : Observable<DeviceCombinationEntity> {
@@ -86,4 +82,17 @@ export class BulkEditService{
     console.log(url);
     return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
   }
+
+    getBulkLoads(projectId: string, loadIds?: string[]): Observable<DisplayableViewLoad[]> {
+      const params = (loadIds ?? []).map(id => `loadIds=${encodeURIComponent(id)}`).join('&');
+      const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/getLoads/${projectId}${params ? '?' + params : ''}`;
+      console.log('%cGetBulkLoads URL:', 'background: black; color: Orange');
+      console.log(url);
+      return this.httpClient.get<DisplayableViewLoad[]>(url, { headers: { 'Accept-Language': this.activeLang } });
+  }
+
+    private get activeLang(): string {
+     return this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang()
+  }
+
 }

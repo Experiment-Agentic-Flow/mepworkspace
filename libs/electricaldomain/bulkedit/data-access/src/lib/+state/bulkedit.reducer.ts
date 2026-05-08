@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -47,6 +47,11 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
   bulkChangingDevices: boolean;
+
+  // Bulk loads
+  bulkLoads: DisplayableViewLoad[];
+  bulkLoadsLoaded: boolean;
+  bulkLoadsError?: string | null;
 }
 
 export interface BulkEditPartialState {
@@ -71,6 +76,9 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkProtectiveDevicesError: null,
   protectiveDeviceRowOptions: {},
   bulkChangingDevices: false,
+  bulkLoads: [],
+  bulkLoadsLoaded: false,
+  bulkLoadsError: null,
 });
 
 const reducer = createReducer(
@@ -291,6 +299,23 @@ on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, de
   })),
 
   //#endregion
+
+  // Bulk loads
+  on(BulkEditActions.getBulkLoads, (state) => ({
+    ...state,
+    bulkLoadsLoaded: false,
+    bulkLoadsError: null,
+  })),
+  on(BulkEditActions.getBulkLoadsSuccess, (state, { loads }) => ({
+    ...state,
+    bulkLoads: loads,
+    bulkLoadsLoaded: true,
+  })),
+  on(BulkEditActions.getBulkLoadsFailure, (state, { error }) => ({
+    ...state,
+    bulkLoadsLoaded: true,
+    bulkLoadsError: error,
+  })),
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {

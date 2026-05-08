@@ -1,4 +1,5 @@
 import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -392,3 +393,9 @@ export interface DeviceOwnershipFilter {
 }
 
 //#endregion
+
+
+/** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
+export interface DisplayableViewLoad extends ViewLoad {
+//todo: add the properties 
+}
