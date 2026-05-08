@@ -1,0 +1,28 @@
+{
+  "_warning": "DO NOT commit real credentials. For local execution, set executionEnvironment to 'LocalEnv.json' in config/app-execution-env.json. You may temporarily set UserName/Password to real values for local runs without Azure access — run 'git restore config/environments/LocalEnv.json' to discard before pushing.",
+  "Environment": "local",
+  "BaseUrl": "http://localhost:4200",
+  "Region": null,
+  "ProductName": "EstimationMep",
+  "ComponentName": "EstimationMep",
+  "LinuxLogFolder": null,
+  "MongoDbSettings": {
+    "DatabaseName": ""
+  },
+  "MepAuthorizationSettings": {
+    "TransformClaims": true
+  },
+  "AutomationLogin": true,
+  "Users": {
+    "UserList": [
+      {
+        "CompanyName": "ProjectOwner",
+        "CredentialsKey": "E2E:TestUserPassword",
+        "Password": "",
+        "RegionIndustryId": "ProjectOwner",
+        "UserAccountType": "automation",
+        "UserName": "E2E:TestUserUserName"
+      }
+    ]
+  }
+}

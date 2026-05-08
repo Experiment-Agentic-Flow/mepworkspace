@@ -123,7 +123,18 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const status = this.currentStepStatus();
     return status ? status.toLowerCase() : '';
   });
-  readonly isSaveDisabled = computed(() => this.currentStepStatus() === FileJobStepStatus.Completed);
+  readonly isSaveDisabled = computed(
+    () =>
+      this.currentStepStatus() === FileJobStepStatus.Completed ||
+      this.currentStep() === ProcessingStep.MatchingComparison ||
+      this.currentStep() === ProcessingStep.BusinessRules ||
+      (this.currentStep() === ProcessingStep.Mapping && !this.hasMappingChanged())
+  );
+  readonly showSaveDraft = computed(() => {
+    const step = this.currentStep();
+    // TODO: also hide during Ingestion step when it's ready
+    return step !== ProcessingStep.RawDataTransformation;
+  });
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;

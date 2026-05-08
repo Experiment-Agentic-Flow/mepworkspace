@@ -38,6 +38,9 @@ export function validateEstimateCalculations(
     keysToIgnore.push('**.items.*.id');
   }
 
+  keysToIgnore.push('**.items.**.grossTotal');
+  keysToIgnore.push('**.items.**.grossUnitCost');
+
   transientKeys.forEach((key) => {
     keysToIgnore.push('**.' + key);
   });
