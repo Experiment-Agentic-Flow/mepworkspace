@@ -43,6 +43,7 @@ apps/fmsconnect/                                    @@A-Team
 apps/hangers-e2e/                                   @@Pulsar
 apps/hangers/                                       @@Pulsar
 apps/hcui/                                          @@EstimationMepGroup
+apps/hcui-e2e/                                      @@EstimationQAGroup
 apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
 apps/livecount/                                     @@PinkPanther
 apps/livecount-studio/                              @@PinkPanther
