@@ -31,7 +31,7 @@ function findAndMapUrls(sourceText, sourceName, urlSources, pattern, docType) {
 
 /**
  * Detect all Google Docs/Presentations URLs in Jira ticket data
- * @param {Object} jiraIssue - Jira issue object from mcp_atlassian tool
+ * @param {Object} jiraIssue - Jira issue object from eTools tool
  * @returns {Object} { urls: Array, sources: Object } deduplicated URLs with their sources
  */
 function detectGoogleDocUrls(jiraIssue) {
