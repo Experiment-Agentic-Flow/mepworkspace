@@ -51,8 +51,8 @@ export class CustomCpcEditorComponent implements OnInit {
   cpc: Cpc = {};
   cpcOpts: CpcOptions = {};
 
-  private bulkEditFacade = inject(BulkEditFacade);
-  private cableFacade = inject(CableFacade);
+  private readonly bulkEditFacade = inject(BulkEditFacade);
+  private readonly cableFacade = inject(CableFacade);
 
   showPopup = false;
   value: string;
@@ -101,25 +101,14 @@ export class CustomCpcEditorComponent implements OnInit {
     this.cellInfoIp().component?.cancelEditData(); // Manually cancel the edit and close the popup
   }
 
-  getCpcOptions(): void {
-    let cableId = this.selectedCableId();
-    const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
-
-    if (options) {
-      this.cpcOpts = options.options.cpc;
-    } else {
-      this.bulkEditFacade.getRowOptionsForCable(cableId);
-    }
-  }
-
   //#region Common
-  isSepIntError(): boolean {
+  private isSepIntError(): boolean {
     const result = this.cableFacade.isSepAndIntChecked(this.cpc, this.cpcOpts);
     this.isSepAndIntChecked.set(result);
     return result;
   }
 
-  areNoneCheckedError(): boolean {
+  private areNoneCheckedError(): boolean {
     const result = this.cableFacade.areNoneChecked(this.cpc, this.cpcOpts);
     this.areNoneCheckedVar.set(result);
     return result;
@@ -134,7 +123,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Separate CPC specific methods
   updateSeparateCpcIsUsed(checked: boolean) {    
-    this.showPopup = true;
     if(this.cpc?.separateConductor == null) {
       return;
     }
@@ -143,7 +131,6 @@ export class CustomCpcEditorComponent implements OnInit {
   }
 
   onUpdateSeparateCpcIsAuto(isAuto: boolean) {
-    this.showPopup = true;
     if(this.cpc?.separateConductor == null) {
       return;
     }
@@ -177,7 +164,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Integral CPC specific methods
   updateIntegralCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.integralConductor == null) {
       return;
     }
@@ -188,7 +174,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Sheathed CPC specific methods
   updateSheathedCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.sheathedConductor == null) {
       return;
     }
@@ -199,7 +184,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Armoured CPC specific methods
   updateArmouredCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.armouredConductor == null) {
       return;
     }
@@ -210,7 +194,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Metallic Conduit CPC specific methods
   updateMetallicConduitCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.metallicConduit == null) {
       return;
     }
@@ -221,7 +204,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Metallic Trunking CPC specific methods
   updateMetallicTrunkingCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.metallicTrunking == null) {
       return;
     }
@@ -233,7 +215,6 @@ export class CustomCpcEditorComponent implements OnInit {
 
   //#region Earth CPC specific methods
   updateEarthCpc(isChecked: boolean): void {
-    this.showPopup = true;
     if(this.cpc?.earthConductor == null) {
       return;
     }
