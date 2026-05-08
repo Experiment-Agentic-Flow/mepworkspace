@@ -1,4 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { SettingsDataAccessConfig } from '../config/settings.config';
 import { GeneralContractorService } from './general-contractor.service';
 
 describe('GeneralContractorService', () => {
@@ -6,7 +9,12 @@ describe('GeneralContractorService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [GeneralContractorService],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        GeneralContractorService,
+        { provide: SettingsDataAccessConfig, useValue: { corsaApiUrl: 'http://api.test' } as SettingsDataAccessConfig },
+      ],
     });
 
     subject = TestBed.inject(GeneralContractorService);
@@ -73,5 +81,37 @@ describe('GeneralContractorService', () => {
 
     // Assert
     expect(result).toEqual({ id: 'mock-alpha-mechanical', name: 'Alpha Mechanical' });
+  });
+
+  describe('when useMockData is false', () => {
+    beforeEach(() => {
+      Object.defineProperty(subject, 'useMockData', { value: false });
+    });
+
+    it('should return an empty array from searchGeneralContractors when useMockData is false', () => {
+      // Arrange
+      let result: { id: string; name: string }[] | undefined;
+
+      // Act
+      subject.searchGeneralContractors('Alpha').subscribe((items) => {
+        result = items;
+      });
+
+      // Assert
+      expect(result).toEqual([]);
+    });
+
+    it('should return a placeholder object from createGeneralContractor when useMockData is false', () => {
+      // Arrange
+      let result: { id: string; name: string } | undefined;
+
+      // Act
+      subject.createGeneralContractor('Beta Plumbing').subscribe((item) => {
+        result = item;
+      });
+
+      // Assert
+      expect(result).toEqual({ id: 'mock-beta-plumbing', name: 'Beta Plumbing' });
+    });
   });
 });
