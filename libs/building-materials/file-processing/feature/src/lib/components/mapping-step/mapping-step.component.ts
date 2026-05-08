@@ -1,5 +1,7 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { DxDataGridModule, DxTagBoxModule } from 'devextreme-angular';
 import {
   IGNORE_TARGET_FIELD,
@@ -23,18 +25,19 @@ import { SampleValuesOverflowDirective } from '../../directives/sample-values-ov
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MappingStepComponent implements OnInit, OnDestroy {
+export class MappingStepComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly navigationService = inject(FileProcessingNavigationService);
+
+  private readonly hasMappingChanged = toSignal(this.fileProcessingFacade.hasMappingChanged$, { initialValue: false });
 
   private readonly originalFileMapping = toSignal(this.fileProcessingFacade.originalFileMapping$);
   private readonly fileMapping = toSignal(this.fileProcessingFacade.fileMapping$);
   readonly mappingRows = computed(() =>
     (this.fileMapping()?.mappings ?? []).map((row) => ({
       ...row,
-      targetFields: row.ignored
-        ? [IGNORE_TARGET_FIELD.name]
-        : row.targetFields,
+      targetFields: row.ignored ? [IGNORE_TARGET_FIELD.name] : row.targetFields,
     }))
   );
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
@@ -52,7 +55,25 @@ export class MappingStepComponent implements OnInit, OnDestroy {
     );
   });
 
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasMappingChanged()) {
+      event.preventDefault();
+    }
+  }
+
+  canDeactivate(): boolean {
+    if (this.navigationService.skipGuard()) {
+      return true;
+    }
+    if (!this.hasMappingChanged()) {
+      return true;
+    }
+    return window.confirm('You have unsaved changes. Are you sure you want to leave?');
+  }
+
   ngOnInit(): void {
+    this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields();
     this.fileProcessingFacade.getFileMapping(fileId);

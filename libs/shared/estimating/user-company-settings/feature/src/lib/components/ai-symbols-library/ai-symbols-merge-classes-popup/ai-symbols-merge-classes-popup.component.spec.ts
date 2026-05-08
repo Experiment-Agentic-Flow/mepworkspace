@@ -3,8 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISymbolClass } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { AiSymbolsMergeClassesPopupComponent } from './ai-symbols-merge-classes-popup.component';
+import { DxPopupModule } from 'devextreme-angular';
 
 describe('AiSymbolsMergeClassesPopupComponent', () => {
   let component: AiSymbolsMergeClassesPopupComponent;
@@ -42,6 +43,7 @@ describe('AiSymbolsMergeClassesPopupComponent', () => {
           },
         }),
         AiSymbolsMergeClassesPopupComponent,
+        MockModule(DxPopupModule),
       ],
       providers: [{ provide: AutocountApi, useValue: autocountApi }, provideZoneChangeDetection()],
     }).compileComponents();
