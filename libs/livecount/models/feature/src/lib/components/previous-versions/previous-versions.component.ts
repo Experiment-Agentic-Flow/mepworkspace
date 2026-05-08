@@ -1,5 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
@@ -7,7 +9,8 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
   selector: 'mep-previous-versions',
   templateUrl: './previous-versions.component.html',
   styleUrls: ['./previous-versions.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [TranslocoDirective, DatePipe],
 })
 export class PreviousVersionsComponent {
   private readonly modelsFacade = inject(ModelsFacade);
