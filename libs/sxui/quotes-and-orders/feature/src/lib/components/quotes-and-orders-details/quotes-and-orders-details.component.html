@@ -251,18 +251,18 @@
           [enabled]="false"
           (onCellPrepared)="onCellPrepared($event)"
         >
-          <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true" [allowAdding]="true"> </dxo-editing>
-          <dxo-toolbar>
-            <dxi-item id="quotesAndOrdersDetailsListCount" location="before" cssClass="list-count" name="listCount">
+          <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true" [allowAdding]="true"> </dxo-data-grid-editing>
+          <dxo-data-grid-toolbar>
+            <dxi-data-grid-item id="quotesAndOrdersDetailsListCount" location="before" cssClass="list-count" name="listCount">
               {{ ordersDetailsListDataSource.totalCount() }} {{ t('lines') }}
-            </dxi-item>
-          </dxo-toolbar>
-          <dxi-column
+            </dxi-data-grid-item>
+          </dxo-data-grid-toolbar>
+          <dxi-data-grid-column
             name="groupHeaderBomRequest"
             caption="{{ t('bomRequest') }}"
             headerCellTemplate="customGroupHeaderCellTemplate"
           >
-            <dxi-column
+            <dxi-data-grid-column
               dataField="manufacturer"
               data-test-field="manufacturer"
               caption="{{ t('manufacturer') }}"
@@ -271,8 +271,8 @@
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="catalogNumber"
               data-test-field="catalogNumber"
               caption="{{ t('catalogNumber') }}"
@@ -281,8 +281,8 @@
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="upc"
               data-test-field="upc"
               caption="{{ t('upc') }}"
@@ -291,8 +291,8 @@
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="description"
               data-test-field="description"
               caption="{{ t('description') }}"
@@ -302,8 +302,8 @@
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
             >
-            </dxi-column>
-            <dxi-column
+            </dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="requestQty"
               data-test-field="requestQty"
               alignment="right"
@@ -314,8 +314,8 @@
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
               cssClass="right-justify-header"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="requestUom"
               data-test-field="requestUom"
               caption="{{ t('uom') }}"
@@ -324,8 +324,8 @@
               [allowEditing]="false"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="requestPrice"
               data-test-field="requestPrice"
               alignment="right"
@@ -336,14 +336,14 @@
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
               cssClass="right-justify-header"
-            ></dxi-column>
-          </dxi-column>
-          <dxi-column
+            ></dxi-data-grid-column>
+          </dxi-data-grid-column>
+          <dxi-data-grid-column
             name="groupHeaderResponse"
             caption="{{ t('response') }}"
             headerCellTemplate="customGroupHeaderCellTemplate"
           >
-            <dxi-column
+            <dxi-data-grid-column
               dataField="responseQty"
               data-test-field="responseQty"
               alignment="right"
@@ -354,8 +354,8 @@
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
               cssClass="right-justify-header"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="responseUom"
               data-test-field="responseUom"
               caption="{{ t('uom') }}"
@@ -364,8 +364,8 @@
               [allowEditing]="true"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="responsePrice"
               data-test-field="responsePrice"
               alignment="right"
@@ -377,8 +377,8 @@
               headerCellTemplate="headerCustomCellTemplate"
               cssClass="right-justify-header"
             >
-            </dxi-column>
-            <dxi-column
+            </dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="availableDate"
               data-test-field="availableDate"
               caption="{{ t('availableDate') }}"
@@ -387,8 +387,8 @@
               [allowEditing]="true"
               cellTemplate="dateTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="distributorUpc"
               data-test-field="distributorUpc"
               caption="{{ t('distributorUpc') }}"
@@ -397,10 +397,10 @@
               [allowEditing]="true"
               cellTemplate="customCellTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-          </dxi-column>
-          <dxo-summary>
-            <dxi-total-item
+            ></dxi-data-grid-column>
+          </dxi-data-grid-column>
+          <dxo-data-grid-summary>
+            <dxi-data-grid-total-item
               id="totalResponsePrice"
               name="totalResponsePrice"
               column="responsePrice"
@@ -410,13 +410,13 @@
               [alignByColumn]="true"
               cssClass="column-total-items"
             >
-            </dxi-total-item>
-          </dxo-summary>
+            </dxi-data-grid-total-item>
+          </dxo-data-grid-summary>
           <mep-quotes-and-orders-details-custom-cell-template></mep-quotes-and-orders-details-custom-cell-template>
           <mep-quotes-and-orders-details-date-cell-template></mep-quotes-and-orders-details-date-cell-template>
           <mep-quotes-and-orders-details-header-custom-cell-template></mep-quotes-and-orders-details-header-custom-cell-template>
           <mep-quotes-and-orders-details-group-header-custom-cell-template></mep-quotes-and-orders-details-group-header-custom-cell-template>
-          <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+          <dxo-data-grid-scrolling columnRenderingMode="standard"></dxo-data-grid-scrolling>
         </dx-data-grid>
       </div>
       <div id="ordersAndQuoteDetailsTotalFooter">

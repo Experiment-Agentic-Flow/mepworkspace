@@ -1,13 +1,13 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { AssemblyEditorShellComponent } from '../../assembly-editor-shell/assembly-editor-shell.component';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { distinctUntilChanged, filter, tap } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { distinctUntilChanged, filter } from 'rxjs';
 
 @Component({
   selector: 'mep-base-assembly',
@@ -24,7 +24,7 @@ import { distinctUntilChanged, filter, tap } from 'rxjs';
 export class BaseAssemblyComponent {
   assemblyFacade = inject(AssemblyFacade);
   takeoffForm = input<FormGroup>();
-  readonly specializedAssemblyCategory = AssemblyCategory.Specialized;
+  readonly specializedAssemblyCategory = AssemblyCategory.SpecializedBase;
   readonly isLengthDisabled = computed(() => this.assemblyFacade.assemblyType() === AssemblyType.Count);
   readonly isCountDisabled = computed(() => this.assemblyFacade.assemblyType() == AssemblyType.Length);
   readonly parallelRunsControl = new FormControl<number>(1);

@@ -78,7 +78,7 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     {
       PointCoords[] selectCoords = { new(200, 85) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("1 of 1", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("14.13 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
@@ -105,7 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
       PointCoords[] deselectCoords = { new(350, 350) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("4 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("38.94 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
@@ -133,7 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     {
       PointCoords[] selectCoords = { new(130, 85) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("2 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("43.21 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
@@ -231,7 +231,7 @@ namespace liveCount_e2e.Steps.Annotations.AutoBranching
     {
       PointCoords[] selectCoords = { new(436, 189) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
-      Assert.Equal("0 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("1 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("1 of 1", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("30.62 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }

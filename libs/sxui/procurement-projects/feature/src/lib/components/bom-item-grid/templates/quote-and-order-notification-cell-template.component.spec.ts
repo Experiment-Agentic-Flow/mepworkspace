@@ -13,7 +13,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="orders" caption="Order #" cellTemplate="quoteAndOrderNotificationCellTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="orders" caption="Order #" cellTemplate="quoteAndOrderNotificationCellTemplate"></dxi-data-grid-column>
     <mep-quote-and-order-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

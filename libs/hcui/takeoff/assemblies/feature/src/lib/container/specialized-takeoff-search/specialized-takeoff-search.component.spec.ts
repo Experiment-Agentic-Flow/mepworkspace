@@ -71,6 +71,7 @@ describe('SpecializedTakeoffSearchComponent', () => {
       const mockTakeoffItem = {
         providerKey: 'specialized_key',
         item: { id: 'item-99', name: 'Test Assembly' },
+        filterKey: 'filter-1',
       };
       createComponent();
       const searchComponent = getTakeoffSearchComponent();
@@ -82,7 +83,8 @@ describe('SpecializedTakeoffSearchComponent', () => {
         mockTakeoffItem.providerKey,
         mockTakeoffItem.item.id,
         mockTakeoffItem.item.name,
-        AssemblyCategory.Specialized
+        AssemblyCategory.SpecializedBase,
+        mockTakeoffItem.filterKey
       );
     });
   });
@@ -99,7 +101,7 @@ describe('SpecializedTakeoffSearchComponent', () => {
       createComponent();
       const searchComponent = getTakeoffSearchComponent();
 
-      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' } });
+      searchComponent.takeoffClicked.emit({ providerKey: 'key', item: { id: '1', name: 'Assembly' }, filterKey: 'f-1' });
       fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(SpecializedTakeoffPanelComponent));

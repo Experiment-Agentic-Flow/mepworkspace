@@ -65,13 +65,32 @@ describe('FileActionsMenuComponent', () => {
     expect(component.actions().map((action) => action.value)).toEqual([]);
   });
 
-  it('should emit selected action when itemSelected is called', () => {
+  it('should show confirmation modal when delete action is selected', () => {
     const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
     component.dropdownElement = undefined as unknown as typeof component.dropdownElement;
 
     component.itemSelected(ExportFileActions.Delete);
 
+    expect(component.isShowConfirmationModal).toBe(true);
+    expect(emitSpy).not.toHaveBeenCalled();
+  });
+
+  it('should emit delete action when delete is confirmed', () => {
+    const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
+
+    component.confirmDeleteFile(true);
+
+    expect(component.isShowConfirmationModal).toBe(false);
     expect(emitSpy).toHaveBeenCalledWith(ExportFileActions.Delete);
+  });
+
+  it('should not emit when delete is not confirmed', () => {
+    const emitSpy = jest.spyOn(component.menuItemSelected, 'emit');
+
+    component.confirmDeleteFile(false);
+
+    expect(component.isShowConfirmationModal).toBe(false);
+    expect(emitSpy).not.toHaveBeenCalled();
   });
 
   it('should close dropdown when itemSelected is called and dropdownElement is available', () => {

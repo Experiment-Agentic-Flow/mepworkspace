@@ -3,19 +3,21 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
-import { firstValueFrom, Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of, Subscription } from 'rxjs';
 
 import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditService } from '../services/bulkedit-service';
 import { ApplyResponseForMultipleProtectiveDevices, DisplayableDeviceCombination } from './bulkedit.models';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { ApplyResponseForMultipleCables } from './bulkedit.models';
 
 describe('BulkEditEffects', () => {
   let actions: Observable<Action>;
   let effects: BulkEditEffects;
   let bulkEditServiceMock: jest.Mocked<Pick<BulkEditService, 'batchApplyProtectiveDevices'>>;
   let webViewServiceMock: jest.Mocked<Pick<WebViewService, 'postMessage'>>;
+  let subscription: Subscription;
 
   const createApplyResponse = (overrides: Partial<ApplyResponseForMultipleProtectiveDevices> = {}): ApplyResponseForMultipleProtectiveDevices => ({
     success: true,
@@ -51,6 +53,11 @@ describe('BulkEditEffects', () => {
     });
 
     effects = TestBed.inject(BulkEditEffects);
+    webViewServiceMock = TestBed.inject(WebViewService) as jest.Mocked<WebViewService>;
+  });
+
+  afterEach(() => {
+    subscription?.unsubscribe();
   });
   
   it('should work', () => {
@@ -58,7 +65,86 @@ describe('BulkEditEffects', () => {
 
     const expected = hot('-a-|', { a: BulkEditActions.loadBulkEditSuccess({ bulkEdit: [] }) });
 
-    expect(effects.init$).toBeObservable(expected);
+      expect(effects.init$).toBeObservable(expected);
+  });
+
+  describe('batchApplyCablesSuccess$', () => {
+    it('should dispatch emitBulkCableTriggeredEvents with eventIds on success', () => {
+      const response: ApplyResponseForMultipleCables = {
+        success: true,
+        messages: [],
+        warningsByCableId: {},
+        errorsByCableId: {},
+        updatedCableIds: ['cable-1'],
+        failedCableIds: [],
+        eventIds: ['event-id-1', 'event-id-2'],
+      };
+      const action = BulkEditActions.batchApplyCablesSuccess({ response });
+      const outcome = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: response.eventIds });
+      const expected = cold('b', { b: outcome });
+
+      actions = hot('a', { a: action });
+
+      expect(effects.batchApplyCablesSuccess$).toBeObservable(expected);
+    });
+
+    it('should dispatch emitBulkCableTriggeredEvents with empty array when eventIds is undefined', () => {
+      const response = {
+        success: true,
+        messages: [],
+        warningsByCableId: {},
+        errorsByCableId: {},
+        updatedCableIds: [],
+        failedCableIds: [],
+        eventIds: undefined as unknown as string[],
+      };
+      const action = BulkEditActions.batchApplyCablesSuccess({ response });
+      const outcome = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: [] });
+      const expected = cold('b', { b: outcome });
+
+      actions = hot('a', { a: action });
+
+      expect(effects.batchApplyCablesSuccess$).toBeObservable(expected);
+    });
+
+    it('should NOT dispatch emitBulkCableTriggeredEvents on failure', () => {
+      const action = BulkEditActions.batchApplyCablesFailure({ error: 'some error' });
+      actions = hot('a', { a: action });
+
+      // batchApplyCablesSuccess$ only listens to batchApplyCablesSuccess, so it should produce nothing
+      const expected = hot('-');
+      expect(effects.batchApplyCablesSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('emitBulkCableTriggeredEvents$', () => {
+    it('should dispatch emitBulkCableTriggeredEventsSuccess', () => {
+      const action = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: ['event-id-1'] });
+      const outcome = BulkEditActions.emitBulkCableTriggeredEventsSuccess();
+      const expected = cold('b', { b: outcome });
+
+      actions = hot('a', { a: action });
+
+      expect(effects.emitBulkCableTriggeredEvents$).toBeObservable(expected);
+    });
+
+    it('should call postMessage with eventsTriggered type and eventIds', () => {
+      const action = BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: ['event-id-1', 'event-id-2'] });
+      const outcome = BulkEditActions.emitBulkCableTriggeredEventsSuccess();
+      const expected = cold('b', { b: outcome });
+      const postMessage = jest.spyOn(webViewServiceMock, 'postMessage');
+      const webViewMessage = {
+        type: 'eventsTriggered',
+        data: { eventIds: action.eventIds },
+      };
+
+      actions = hot('a', { a: action });
+
+      expect(effects.emitBulkCableTriggeredEvents$).toBeObservable(expected);
+      subscription = effects.emitBulkCableTriggeredEvents$.subscribe(() => {
+        expect(postMessage).toHaveBeenCalledWith(webViewMessage);
+      });
+    });
   });
 
   describe('batchApplyProtectiveDevices$', () => {
@@ -102,6 +188,7 @@ describe('BulkEditEffects', () => {
       expect(effects.batchApplyProtectiveDevices$).toBeObservable(expected);
     });
 
+  
     it('should call batchApplyProtectiveDevices with the correct projectId and proposedStates', async () => {
       // Arrange
       const response = createApplyResponse();
@@ -115,6 +202,8 @@ describe('BulkEditEffects', () => {
       expect(bulkEditServiceMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(projectId, proposedStates);
     });
   });
+
+  
 
   describe('batchApplyProtectiveDevicesSuccess$', () => {
     it('should dispatch emitProtectiveDeviceTriggeredEvents with eventIds from the apply response', () => {
