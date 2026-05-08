@@ -5,7 +5,7 @@ import {
   AiScheduleItem,
   AISymbol,
   AISymbolsPatch,
-  AutocountAICategory,
+  PatternSymbolCategory,
   AutocountContext,
   MatchSelection,
   PatternSearchArea,
@@ -42,7 +42,7 @@ export abstract class AutocountApi {
 
   readonly AISymbols: Signal<AISymbol[]>;
 
-  readonly AISymbolCategories: Signal<AutocountAICategory[]>;
+  readonly AISymbolCategories: Signal<PatternSymbolCategory[]>;
 
   readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
 
@@ -68,7 +68,7 @@ export abstract class AutocountApi {
   abstract runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
-    categories: string[],
+    categories: PatternSymbolCategory[],
     scheduleItems: AiScheduleItem[]
   ): void;
 
