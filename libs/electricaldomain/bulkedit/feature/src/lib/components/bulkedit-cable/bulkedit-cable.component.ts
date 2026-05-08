@@ -473,7 +473,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             },
             validationRules: [
               {
-                // Value must be between the defined bounds
                 type: 'custom',
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalSettingsAvailable) return true;
