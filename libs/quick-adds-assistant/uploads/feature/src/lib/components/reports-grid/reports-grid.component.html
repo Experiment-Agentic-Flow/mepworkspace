@@ -22,9 +22,9 @@
       (onSelectionChanged)="onSelectionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
-      <dxo-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-pager>
-      <dxo-selection mode="multiple" [showCheckBoxesMode]="'always'"> </dxo-selection>
-      <dxi-column
+      <dxo-data-grid-pager [showPageSizeSelector]="false" [showInfo]="false" [allowedPageSizes]="[15]"></dxo-data-grid-pager>
+      <dxo-data-grid-selection mode="multiple" [showCheckBoxesMode]="'always'"> </dxo-data-grid-selection>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileNames"
@@ -54,8 +54,8 @@
             }
           }
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="uploadedAt"
@@ -70,8 +70,8 @@
             <span>{{ mkc.data.uploadedAt | date: 'MM/dd/yyyy' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="status"
@@ -101,8 +101,8 @@
             </div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="isTrainingData"
@@ -117,8 +117,8 @@
             <span>{{ mkc.data.isTrainingData ? 'Yes' : 'No' }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="action"
@@ -215,7 +215,7 @@
             </div>
           </dx-context-menu>
         </ng-template>
-      </dxi-column>
+      </dxi-data-grid-column>
     </dx-data-grid>
   </div>
   <mep-confirmation-popup

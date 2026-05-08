@@ -221,6 +221,15 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.downloadFile({ exportId, fileName }));
     });
 
+    it('should dispatch deleteExport action when deleteExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+
+      facade.deleteExport(exportId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.deleteExport({ exportId }));
+    });
+
     it('should handle loadFileGenerationFailure action', async () => {
       store.dispatch(FileGenerationActions.loadFileGenerationFailure({ error: 'Test error' }));
 

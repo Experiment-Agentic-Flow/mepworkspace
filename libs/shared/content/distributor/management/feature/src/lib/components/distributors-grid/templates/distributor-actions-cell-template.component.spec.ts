@@ -10,7 +10,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="actions" cellTemplate="actionsTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="actions" cellTemplate="actionsTemplate"></dxi-data-grid-column>
     <mep-actions-template></mep-actions-template>
   </dx-data-grid>`,
   standalone: false

@@ -243,4 +243,28 @@ export class BulkEditEffects {
   );
 
   //#endregion
+
+  batchApplyCablesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyCablesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkCableTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkCableTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkCableTriggeredEventsSuccess());
+      })
+    )
+  );
 }

@@ -9,7 +9,7 @@ import { Guid } from 'guid-typescript';
 export class TrimbleAssemblySearchAdapter extends BaseAssemblySearchAdapter {
   private readonly trimbleAssembliesCategoryId = 'Estimating:TrimbleAssemblies';
   private region: string;
-  
+
   constructor(
     assemblyLibrarySearchService: AssemblyLibrarySearchService,
     toastService: MepToastService,

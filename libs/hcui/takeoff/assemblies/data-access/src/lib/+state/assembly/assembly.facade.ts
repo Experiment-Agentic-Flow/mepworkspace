@@ -1,6 +1,6 @@
 import { Injectable, Signal } from '@angular/core';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyItem, SpecializedStageItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
@@ -21,6 +21,8 @@ export class AssemblyFacade {
   assemblyKey$: Observable<string>;
   isAllAbsoluteAssembly$: Observable<boolean>;
   specializedAssemblyDescription: Signal<string>;
+  specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
+  specializedWiringItems: Signal<SpecializedStageItem[]>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -46,6 +48,8 @@ export class AssemblyFacade {
     this.specializedAssemblyDescription = this.store.selectSignal(
       AssemblyTakeoffQuery.getSpecializedAssemblyDescription
     );
+    this.specializedAccessoriesItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedAccessoriesItems);
+    this.specializedWiringItems = this.store.selectSignal(AssemblyTakeoffQuery.getSpecializedWiringItems);
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
     this.previewTotalPrice = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalPrice);
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
@@ -55,9 +59,10 @@ export class AssemblyFacade {
     catalog: string,
     itemId: string,
     assemblyName: string,
-    assemblyCategory: AssemblyCategory
+    assemblyCategory: AssemblyCategory,
+    listId?: string
   ) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory }));
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory, listId }));
   }
 
   countChanged(count: number) {

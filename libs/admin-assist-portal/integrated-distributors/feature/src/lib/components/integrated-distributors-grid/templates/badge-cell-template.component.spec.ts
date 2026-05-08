@@ -21,10 +21,10 @@ class MockTranslocoDirective {
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="isIntegrated"
       cellTemplate="badgeCellTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-badge-cell-template></mep-badge-cell-template>
   </dx-data-grid>`,
   standalone: false

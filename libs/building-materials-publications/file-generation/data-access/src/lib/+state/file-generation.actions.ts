@@ -51,7 +51,20 @@ export const createExportFailure = createAction(
   props<{ error: string }>()
 );
 
-export const downloadFile = createAction('[FileGeneration Page] Download File', props<{ exportId: string, fileName: string }>());
+export const deleteExport = createAction('[FileGeneration Page] Delete Export', props<{ exportId: string }>());
+export const deleteExportSuccess = createAction(
+  '[FileGeneration Page] Delete Export Success',
+  props<{ exportId: string }>()
+);
+export const deleteExportFailure = createAction(
+  '[FileGeneration Page] Delete Export Failure',
+  props<{ error: string }>()
+);
+
+export const downloadFile = createAction(
+  '[FileGeneration Page] Download File',
+  props<{ exportId: string; fileName: string }>()
+);
 export const downloadFileSuccess = createAction('[FileGeneration Page] Download File Success');
 export const downloadFileFailure = createAction(
   '[FileGeneration Page] Download File Failure',

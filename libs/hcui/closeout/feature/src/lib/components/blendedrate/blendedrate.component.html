@@ -7,12 +7,12 @@
     [allowColumnResizing]="true"
     (onEditorPreparing)="onEditorPreparing($event)"
   >
-    <dxo-filter-row [visible]="false"></dxo-filter-row>
-    <dxo-scrolling mode="virtual"></dxo-scrolling>
-    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+    <dxo-data-grid-filter-row [visible]="false"></dxo-data-grid-filter-row>
+    <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+    <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-data-grid-editing>
 
     <!-- Column Definitions-->
-    <dxi-column
+    <dxi-data-grid-column
       dataField="cost"
       headerCellTemplate="costHeader"
       cellTemplate="precisionTwoCell"
@@ -21,9 +21,9 @@
       [setCellValue]="ensureValidCost"
       [alignment]="isUkLicense ? 'left' : undefined"
     >
-    </dxi-column>
+    </dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="burden"
       headerCellTemplate="burdenHeader"
       cellTemplate="percentCell"
@@ -32,16 +32,16 @@
       [setCellValue]="ensureValidBurden"
       [visible]="!isUkLicense"
     >
-      <dxi-validation-rule
+      <dxi-data-grid-validation-rule
         type="range"
         min="0.000"
         max="100.000"
         ignoreEmptyValue="false"
         message="{{ t('laborTab.burdenMessage') }}"
-      ></dxi-validation-rule>
-    </dxi-column>
+      ></dxi-data-grid-validation-rule>
+    </dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="fringe"
       headerCellTemplate="globalAdjHoursDisplayHeader"
       cellTemplate="precisionTwoCell"
@@ -50,9 +50,9 @@
       [setCellValue]="ensureValidFringe"
       [visible]="!isUkLicense"
     >
-    </dxi-column>
+    </dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="total"
       headerCellTemplate="totalGlobalHoursHeader"
       cellTemplate="totalCell"
@@ -60,7 +60,7 @@
       [visible]="!isUkLicense"
     >
       <!-- <dxo-format type="fixedPoint" [precision]="2"></dxo-format> -->
-    </dxi-column>
+    </dxi-data-grid-column>
 
     <!-- Column Header Templates-->
     <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">

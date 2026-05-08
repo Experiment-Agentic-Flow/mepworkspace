@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="dateTemplate"></dxi-column>
+    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="dateTemplate"></dxi-data-grid-column>
     <mep-quotes-and-orders-details-date-cell-template></mep-quotes-and-orders-details-date-cell-template>
   </dx-data-grid>`,
   standalone: false

@@ -7,11 +7,11 @@ import { EmailAddressCellTemplateComponent } from './email-address-cell-template
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="users"
       caption="Email"
       cellTemplate="emailAddressTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-email-address-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
