@@ -1,7 +1,7 @@
 ---
 name: Specs Workflow Orchestrator
 description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to committed Spec file
-tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*', 'web/fetch']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'nx-mcp-server/*', 'web/fetch']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
@@ -219,7 +219,7 @@ validation:
 **Agent**: `specs-writer` (polymorphic: auto-detects Story/Epic/Spike from Technical Context)
 
 **Action**:
-1. Pass Requirement Brief, Technical Context, and workflow state to selected Specs Writer
+1. Pass Requirement Brief, Technical Context, and required workflow flags to Specs Writer. MUST explicitly embed `backendValidationOverride: true|false` in the subagent prompt — the Specs Writer runs as a stateless subagent and cannot read in-memory state directly.
 2. Specs Writer creates file using `create_file` tool
 3. Verify file creation succeeded
 4. Update workflow state: `currentStep: validate`
@@ -237,16 +237,27 @@ artifacts:
 
 ### Step 4: Reviewer Validation (VALIDATE)
 
-**Agent**: `angular-reviewer`
+**Agent**: `angular-reviewer` — invoked in **Spec Review Mode** (not code-diff mode)
 
 **Action**:
-1. Pass Spec file path to Angular Reviewer
+1. Invoke Angular Reviewer with the spec file path and explicit instruction to run in Spec Review Mode. The subagent prompt MUST specify the input is a spec document, not a code diff:
+   ```typescript
+   const reviewResult = await runSubagent({
+     agentName: "Angular Reviewer",
+     description: "Spec Quality Review",
+     prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
+              Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
+              Read the file and apply the Spec Review Checklist from your instructions.
+              Return: qualityBucket (proceed|iterate|abort), qualityScore (0-100),
+              failed gates, and recommendations.`
+   });
+   ```
 2. Receive `qualityScore`, `qualityBucket`, and validation report
 3. Apply transition decision from `qualityBucket`:
   - `proceed` → Continue to COMMIT
-  - `iterate` → Allow up to 2 improvement cycles (return to GENERATE)
+  - `iterate` → Increment `iterationCount`; if `iterationCount < 2` return to GENERATE with reviewer feedback; if `iterationCount >= 2` proceed with warning
   - `abort` → Return with HARD STOP
-4. Scoring and threshold policy is owned by `.github/skills/specs-validation/SKILL.md` and Angular Reviewer instructions.
+4. Scoring and threshold policy is owned by `.github/skills/specs-validation/SKILL.md` and the Angular Reviewer's Spec Review Mode section.
 5. Update workflow state: `currentStep: commit`
 
 **State Update**:
@@ -255,6 +266,8 @@ currentStep: commit
 previousStep: validate
 validation:
   qualityScore: {score}
+  qualityBucket: proceed | iterate | abort
+  iterationCount: {incremented if iterate}
   gatesPassed: [{list}]
   gatesFailed: [{list}]
 ```
@@ -385,7 +398,7 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 **CRITICAL**: This orchestrator and all agents in the Specs workflow are **READ-ONLY** for Jira operations.
 
 **Allowed Jira Operations**:
-- ✅ Read Jira issue metadata (`jira_get_issue`, `jira_search`)
+- ✅ Read Jira issue metadata (`jira_get-issue`, `jira_search-issues`)
 - ✅ Extract issue details for Requirement Brief (Jira Analyst only)
 - ✅ Fetch linked issues and epic children (Jira Analyst only)
 
@@ -449,10 +462,35 @@ const technicalContext = await runSubagent({
     Return Technical Context with:
     - backendServicesRequired declaration
     - Backend Service Dependencies (if required)
-    - Plan Agent output
+    - Implementation Plan
     - Feasibility analysis
   `
 });
+```
+
+### Example: Invoke Specs Writer
+
+```typescript
+const specResult = await runSubagent({
+  agentName: "Specs Writer",
+  description: "Spec Generation",
+  prompt: `
+    Requirement Brief (path: docs/specs/${jiraKey}/BRIEF-${jiraKey}.md):
+    ${requirementBrief}
+
+    Technical Context (path: docs/specs/${jiraKey}/CONTEXT-${jiraKey}.md):
+    ${technicalContext}
+
+    Workflow flags:
+    - backendValidationOverride: ${workflowState.validation.backendValidationOverride}
+    - backendValidationDecision: ${workflowState.validation.backendValidationDecision}
+    - issueType: ${workflowState.ticket.issueType}
+
+    Follow specs-writer.agent.md guidelines.
+    Create the Spec file and return validation summary with filename and size.
+  `
+});
+```
 ```
 
 ## Artifact Management
@@ -624,6 +662,8 @@ validation:
   
   # Spec Quality (from VALIDATE step)
   qualityScore: {0-100 | null}  # Overall spec quality
+  qualityBucket: proceed | iterate | abort | null  # Reviewer decision
+  iterationCount: {0-2 | null}  # Number of iterate cycles used (max 2)
   gatesPassed: [list-of-passed-gates | null]  # Passed spec validation gates
   gatesFailed: [list-of-failed-gates | null]  # Failed spec validation gates
 
@@ -676,6 +716,8 @@ validation:
   failedImportantGates: null
   warnings: null
   qualityScore: null
+  qualityBucket: null
+  iterationCount: 0
   gatesPassed: []
   gatesFailed: []
 errors:

@@ -18,7 +18,7 @@ This skill is the single source of truth for validation logic across the Specs w
 
 ### Critical Gates (MUST PASS - blocking)
 
-- File `CONTEXT-{JIRA_KEY}.md` exists in repository root (no subdirectories)
+- File `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` exists at the expected artifact path
 - File size > 1KB (substantive analysis)
 - Contains `Backend services required: Yes|No` declaration prominently
 - Contains at least 2 concrete file paths with no `{placeholder}` syntax

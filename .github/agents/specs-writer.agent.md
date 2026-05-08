@@ -43,7 +43,11 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 0.  **Issue Type Detection (AUTO)**: Extract `issueType` from Technical Context, determine output filename:
   - Resolve filename from `.github/skills/specs-workflow-routing/SKILL.md`
 
-0.5. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`. If backend work is required, ensure the Technical Context carries real Swagger/OpenAPI URLs inside Backend Service Dependencies; abort and return remediation steps if the declaration or Swagger evidence is missing.
+0.5. **Pre-flight**: Verify the Technical Context contains an explicit line `Backend services required: Yes/No`.
+  - If backend work is **not** required: proceed normally.
+  - If backend work is **required** AND the Technical Context carries real Swagger/OpenAPI URLs in its Backend Service Dependencies section: proceed normally.
+  - If backend work is **required** AND Swagger evidence is missing BUT the invocation prompt carries `backendValidationOverride: true` (set by orchestrator when user chose "continue" during the RESEARCH step): proceed with a prominent warning banner in the generated Spec (e.g. `> ⚠️ Backend validation was skipped — API contracts require manual review before implementation.`). Do **not** abort.
+  - If backend work is **required** AND Swagger evidence is missing AND `backendValidationOverride` is absent or `false` in the invocation prompt: abort and return remediation steps.
 
 1.  **Load Templates**: Read `.github/skills/specs-generation/SKILL.md` to understand all section structures, especially the enhanced **Implementation Plan** with concrete code examples. This skill contains patterns you'll populate with real values from Technical Context.
 
@@ -104,7 +108,8 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Error Handling & Rules
 - If required inputs are missing, abort and report error.
-- If backend declaration or Swagger URLs (when backend work exists) are missing, abort with remediation steps instead of producing a Spec.
+- If backend declaration is missing, abort with remediation steps instead of producing a Spec.
+- If Swagger URLs are missing when backend work is required: abort with remediation steps **unless** `backendValidationOverride: true` was passed in the invocation prompt by the Orchestrator (user explicitly chose to continue during RESEARCH), in which case proceed and include a warning banner in the Spec.
 - If validation fails, return missing sections and remediation steps.
 - **If file creation fails**: STOP workflow, do NOT proceed to Git Operator, report error with path and cause
 - **If file validation fails**: STOP workflow, verify file exists and is not empty before proceeding

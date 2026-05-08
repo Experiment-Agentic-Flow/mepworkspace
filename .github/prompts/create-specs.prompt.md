@@ -1,6 +1,6 @@
 ---
 agent: 'Specs Workflow Orchestrator'
-tools: ['agent', 'read/readFile', 'edit/createFile', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*', 'execute']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'etools/jira_get-issue', 'nx-mcp-server/*', 'execute']
 description: 'Generate implementation-ready Specs from Jira tickets using the multi-agent orchestrator'
 ---
 
