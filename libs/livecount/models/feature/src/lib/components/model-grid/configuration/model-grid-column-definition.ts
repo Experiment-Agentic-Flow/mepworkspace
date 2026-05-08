@@ -98,7 +98,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '8%',
+      width: '25%',
       allowSorting: true,
     });
   }
@@ -108,7 +108,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',
-      width: '30%',
+      width: '13%',
       allowResizing: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',

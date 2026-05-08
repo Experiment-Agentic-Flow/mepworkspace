@@ -1,10 +1,6 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.show-hide-container {
-  display: flex;
-}
-
-.show-hide {
+.previous-versions-toggle {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -20,7 +16,7 @@
   &:hover {
     cursor: pointer;
 
-    .show-hide-text {
+    .toggle-label {
       text-decoration: underline;
     }
   }

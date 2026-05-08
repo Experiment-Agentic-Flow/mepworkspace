@@ -3,18 +3,13 @@
 .row {
   background: white;
   display: grid;
-  // Match the main grid columns: name (24%), version (7%), status (14%), uploaded (80px), showHide (224px)
-  grid-template-columns: 28% 6% 21% 99px 224px;
+  grid-template-columns: 27fr 8fr 13fr 22fr 32fr;
   align-items: center;
-  column-gap: 0;
-
   border: 1px solid #b7b9c3;
   border-radius: 8px;
-
-  padding: 16px;
-  padding-left: 18px;
+  padding: 16px 0px;
+  padding-left: 23px;
   margin-bottom: 8px;
-  // Skip selection (5%) and thumbnail (12%) columns = 17% left margin
   margin-left: 16%;
   margin-right: 16px;
 
@@ -23,7 +18,7 @@
   }
 
   input {
-    padding: 8px;
+    padding: 8px 0px;
     border-color: transparent;
     width: 100%;
     box-sizing: border-box;
@@ -35,10 +30,12 @@
 
   input[name='versionText'] {
     grid-column: 2; // Version column
+    padding-left: 2px;
   }
 
   .uploadedDate {
     grid-column: 4; // Uploaded column (skip status at column 3)
+    padding-left: 2px;
   }
 
   .center-align {
