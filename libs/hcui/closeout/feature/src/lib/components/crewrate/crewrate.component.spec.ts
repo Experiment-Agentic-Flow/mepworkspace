@@ -1,19 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { CrewrateComponent } from './crewrate.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
-import { of } from 'rxjs';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import {
+  CloseoutFacade,
+  LaborCrewItemModel,
+  LaborPayloadModel,
+  LaborRateType,
+} from '@hcworkspace/hcui/closeout/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DevextremeTestDoublesModule,
-  DxiColumnTestDoubleComponent,
+  DxiDataGridColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { By } from '@angular/platform-browser';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
+import { CrewrateComponent } from './crewrate.component';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -47,17 +51,16 @@ describe('CrewrateComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
 
-    featureFlagsApi = MockService(FeatureFlagsApi,{
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       isUkLicenseFlag$: of(true),
     });
-    
 
     TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
       imports: [
         DevextremeTestDoublesModule,
@@ -197,10 +200,10 @@ describe('CrewrateComponent', () => {
 
   describe('check columns', () => {
     describe('UK License', () => {
-      it('shoud check no. of visible columns', () => {
+      it('should check no. of visible columns', () => {
         const columns = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .filter((c) => c.visible !== false);
 
         expect(columns.length).toEqual(4);
@@ -208,8 +211,8 @@ describe('CrewrateComponent', () => {
 
       it('should hide "Burden" column', () => {
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'burden');
 
         expect(column.visible).toBeFalsy();
@@ -217,8 +220,8 @@ describe('CrewrateComponent', () => {
 
       it('should hide "Fringe" column', () => {
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'fringe');
 
         expect(column.visible).toBeFalsy();
@@ -226,8 +229,8 @@ describe('CrewrateComponent', () => {
 
       it('should hide "Total" column', () => {
         const column = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .find((c) => c.dataField === 'total');
 
         expect(column.visible).toBeFalsy();
@@ -243,8 +246,8 @@ describe('CrewrateComponent', () => {
         fixture.detectChanges();
 
         const columns = fixture.debugElement
-          .queryAll(By.directive(DxiColumnTestDoubleComponent))
-          .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+          .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+          .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
           .filter((c) => c.visible !== false);
 
         expect(columns.length).toEqual(7);

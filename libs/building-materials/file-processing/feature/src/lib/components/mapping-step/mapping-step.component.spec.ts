@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { MappingStepComponent } from './mapping-step.component';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
@@ -35,7 +36,9 @@ describe('MappingStepComponent', () => {
   let originalFileMapping$: BehaviorSubject<FileMapping | null>;
   let fileMapping$: BehaviorSubject<FileMapping | null>;
   let targetFields$: BehaviorSubject<TargetField[]>;
+  let hasMappingChanged$: BehaviorSubject<boolean>;
   let mockFacade: Partial<FileProcessingFacade>;
+  let mockNavigationService: jest.Mocked<FileProcessingNavigationService>;
 
   const mockActivatedRoute = {
     parent: {
@@ -49,22 +52,31 @@ describe('MappingStepComponent', () => {
     originalFileMapping$ = new BehaviorSubject<FileMapping | null>(null);
     fileMapping$ = new BehaviorSubject<FileMapping | null>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
+    hasMappingChanged$ = new BehaviorSubject<boolean>(false);
 
     mockFacade = {
       originalFileMapping$: originalFileMapping$.asObservable(),
       fileMapping$: fileMapping$.asObservable(),
       targetFields$: targetFields$.asObservable(),
+      hasMappingChanged$: hasMappingChanged$.asObservable(),
       getTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
       clearFileMapping: jest.fn(),
       updateMappingRow: jest.fn(),
     };
 
+    mockNavigationService = {
+      skipGuard: jest.fn().mockReturnValue(false),
+      setSkipGuard: jest.fn(),
+      resetSkipGuard: jest.fn(),
+    } as unknown as jest.Mocked<FileProcessingNavigationService>;
+
     await TestBed.configureTestingModule({
       imports: [MappingStepComponent],
       providers: [
         { provide: FileProcessingFacade, useValue: mockFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: FileProcessingNavigationService, useValue: mockNavigationService },
       ],
     }).compileComponents();
 
@@ -85,6 +97,101 @@ describe('MappingStepComponent', () => {
     it('should call getFileMapping with fileId from route', () => {
       expect(mockFacade.getFileMapping).toHaveBeenCalledWith('sampleFileId');
     });
+
+    it('should call resetSkipGuard on the navigation service', () => {
+      expect(mockNavigationService.resetSkipGuard).toHaveBeenCalled();
+    });
+  });
+
+  describe('canDeactivate()', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('should return true when skipGuard returns true', () => {
+      mockNavigationService.skipGuard.mockReturnValue(true);
+
+      expect(component.canDeactivate()).toBe(true);
+    });
+
+    it('should return true when skipGuard is false and mapping has not changed', () => {
+      mockNavigationService.skipGuard.mockReturnValue(false);
+      hasMappingChanged$.next(false);
+      fixture.detectChanges();
+
+      expect(component.canDeactivate()).toBe(true);
+    });
+
+    it('should return true when user confirms the dialog', () => {
+      mockNavigationService.skipGuard.mockReturnValue(false);
+      hasMappingChanged$.next(true);
+      fixture.detectChanges();
+      jest.spyOn(window, 'confirm').mockReturnValue(true);
+
+      expect(component.canDeactivate()).toBe(true);
+    });
+
+    it('should return false when user cancels the dialog', () => {
+      mockNavigationService.skipGuard.mockReturnValue(false);
+      hasMappingChanged$.next(true);
+      fixture.detectChanges();
+      jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+      expect(component.canDeactivate()).toBe(false);
+    });
+
+    it('should show confirm dialog only when mapping has changed and skipGuard is false', () => {
+      mockNavigationService.skipGuard.mockReturnValue(false);
+      hasMappingChanged$.next(true);
+      fixture.detectChanges();
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(true);
+
+      component.canDeactivate();
+
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not show confirm dialog when skipGuard returns true', () => {
+      mockNavigationService.skipGuard.mockReturnValue(true);
+      hasMappingChanged$.next(true);
+      fixture.detectChanges();
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+      component.canDeactivate();
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not show confirm dialog when mapping has not changed', () => {
+      mockNavigationService.skipGuard.mockReturnValue(false);
+      hasMappingChanged$.next(false);
+      fixture.detectChanges();
+      const confirmSpy = jest.spyOn(window, 'confirm').mockReturnValue(false);
+
+      component.canDeactivate();
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onBeforeUnload()', () => {
+    it('should call preventDefault when mapping has changed', () => {
+      hasMappingChanged$.next(true);
+      fixture.detectChanges();
+      const event = { preventDefault: jest.fn() } as unknown as BeforeUnloadEvent;
+
+      component.onBeforeUnload(event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should not call preventDefault when mapping has not changed', () => {
+      hasMappingChanged$.next(false);
+      fixture.detectChanges();
+      const event = { preventDefault: jest.fn() } as unknown as BeforeUnloadEvent;
+
+      component.onBeforeUnload(event);
+
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    });
   });
 
   describe('ngOnDestroy()', () => {
@@ -103,6 +210,7 @@ describe('MappingStepComponent', () => {
         originalFileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
         fileMapping$: new BehaviorSubject<FileMapping | null>(null).asObservable(),
         targetFields$: new BehaviorSubject<TargetField[]>([]).asObservable(),
+        hasMappingChanged$: new BehaviorSubject<boolean>(false).asObservable(),
         getTargetFields: jest.fn(),
         getFileMapping: jest.fn(),
         clearFileMapping: jest.fn(),
@@ -115,6 +223,14 @@ describe('MappingStepComponent', () => {
         providers: [
           { provide: FileProcessingFacade, useValue: noParentFacade },
           { provide: ActivatedRoute, useValue: { parent: null } },
+          {
+            provide: FileProcessingNavigationService,
+            useValue: {
+              skipGuard: jest.fn().mockReturnValue(false),
+              setSkipGuard: jest.fn(),
+              resetSkipGuard: jest.fn(),
+            },
+          },
         ],
       }).compileComponents();
 
@@ -400,7 +516,11 @@ describe('MappingStepComponent', () => {
 
       component.removeTag(0, 'ExtraTag', event);
 
-      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, { targetFields: ['TagA'], origin: MappingOrigin.Ai, ignored: false });
+      expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, {
+        targetFields: ['TagA'],
+        origin: MappingOrigin.Ai,
+        ignored: false,
+      });
     });
   });
 
@@ -554,7 +674,10 @@ describe('MappingStepComponent', () => {
 
         component.onTargetFieldsChanged(0, []);
 
-        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(0, expect.objectContaining({ origin: null, ignored: false }));
+        expect(mockFacade.updateMappingRow).toHaveBeenCalledWith(
+          0,
+          expect.objectContaining({ origin: null, ignored: false })
+        );
       });
 
       it('should dispatch updateMappingRow with Manual origin when originalFileMapping has no row for the given index', () => {

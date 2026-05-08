@@ -1,0 +1,13 @@
+<dx-tree-list
+  #stageTreeList
+  id="specializedTakeoffStageItemsTree"
+  data-test-tree="stage-items"
+  [dataSource]="stageItems()"
+  keyExpr="id"
+  [showColumnHeaders]="false"
+  [height]="'100%'"
+>
+  <dxi-tree-list-column dataField="description" [visible]="true"></dxi-tree-list-column>
+  <dxo-tree-list-load-panel [enabled]="false"> </dxo-tree-list-load-panel>
+  <dxo-tree-list-selection [mode]="'single'"></dxo-tree-list-selection>
+</dx-tree-list>

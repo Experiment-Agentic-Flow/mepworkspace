@@ -1,11 +1,10 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
 import { Subject } from 'rxjs';
 import { debounceTime, map, takeUntil } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
 @Component({
   selector: 'mep-autocount-review-on-drawing-bottom-panel',
@@ -14,8 +13,9 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   standalone: false,
 })
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
-  @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
   primarySearchId: string;
+  subSearchId: string;
+  drawingRotation: number;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
@@ -31,9 +31,9 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   ) {}
 
   init(searchId: string, subSearchId: string, rotation: number) {
-    this.autoDrawComponent.init(searchId, subSearchId, rotation);
-
     this.primarySearchId = searchId;
+    this.subSearchId = subSearchId;
+    this.drawingRotation = rotation;
 
     this.autocountFacade.remainingSelectionCount$
       .pipe(takeUntil(this.unsubscribe$))

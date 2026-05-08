@@ -9,7 +9,7 @@ import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-d
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-column dataField="statusDate" caption="Status Date" cellTemplate="statusDateTemplate"></dxi-column>
+  <dxi-data-grid-column dataField="statusDate" caption="Status Date" cellTemplate="statusDateTemplate"></dxi-data-grid-column>
   <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
 </dx-data-grid>`,
   standalone: false
