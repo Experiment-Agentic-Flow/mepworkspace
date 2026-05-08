@@ -13,7 +13,7 @@
     </mep-manage-models>
   }
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions">
-    <mep-previous-models 
+    <mep-previous-versions 
       *mepTemplate="let itemData of 'previousVersionsTemplate'" 
       [activeModelId]="itemData.key"
     />

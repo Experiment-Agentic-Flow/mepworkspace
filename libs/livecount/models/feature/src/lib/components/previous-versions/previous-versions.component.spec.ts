@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ComponentRef, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
-import { PreviousModelsComponent } from './previous-models.component';
+import { PreviousVersionsComponent } from './previous-versions.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -29,16 +29,16 @@ const makeModel = (overrides: Partial<Model3D> = {}): Model3D => ({
   ...overrides,
 });
 
-describe('PreviousModelsComponent', () => {
-  let fixture: ComponentFixture<PreviousModelsComponent>;
-  let component: PreviousModelsComponent;
-  let componentRef: ComponentRef<PreviousModelsComponent>;
+describe('PreviousVersionsComponent', () => {
+  let fixture: ComponentFixture<PreviousVersionsComponent>;
+  let component: PreviousVersionsComponent;
+  let componentRef: ComponentRef<PreviousVersionsComponent>;
   let modelsFacade: ModelsFacade;
 
   function createComponent(models: Model3D[], activeModelId = 'model-1') {
     modelsFacade.models$ = of(models);
 
-    fixture = TestBed.createComponent(PreviousModelsComponent);
+    fixture = TestBed.createComponent(PreviousVersionsComponent);
     componentRef = fixture.componentRef;
     component = fixture.componentInstance;
     componentRef.setInput('activeModelId', activeModelId);
@@ -57,7 +57,7 @@ describe('PreviousModelsComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      declarations: [PreviousModelsComponent],
+      declarations: [PreviousVersionsComponent],
       providers: [
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         provideZoneChangeDetection(),

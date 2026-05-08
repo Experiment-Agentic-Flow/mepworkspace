@@ -4,12 +4,12 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 @Component({
-  selector: 'mep-previous-models',
-  templateUrl: './previous-models.component.html',
-  styleUrls: ['./previous-models.component.scss'],
+  selector: 'mep-previous-versions',
+  templateUrl: './previous-versions.component.html',
+  styleUrls: ['./previous-versions.component.scss'],
   standalone: false,
 })
-export class PreviousModelsComponent {
+export class PreviousVersionsComponent {
   private readonly modelsFacade = inject(ModelsFacade);
 
   readonly activeModelId = input.required<string>();
