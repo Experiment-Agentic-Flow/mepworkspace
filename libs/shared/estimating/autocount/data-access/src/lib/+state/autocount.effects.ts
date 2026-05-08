@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AiDrawing,
   AiScheduleItem,
   AutocountContextType,
+  PatternSymbolCategory,
   RepeatSearchSource,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -11,7 +13,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { AISymbolService } from '../services/ai-symbol.service';
-import { AutocountService } from '../services/autocount.service';
+import { AutocountService, RunAiForDrawingsRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 
@@ -368,79 +370,53 @@ export class AutocountEffects {
       ofType(AutocountActions.runAIForSelectedDrawingsV2),
       withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
       concatMap(([action, pendingAIDetection, doneAIDetections]) => {
-        const filteredDrawings: {
-          drawingUrl: string;
-          pdfDrawingUrl: string;
-          categories: string[];
-          scheduleItems: AiScheduleItem[];
-        }[] = [];
+        const existingDetections = pendingAIDetection.concat(doneAIDetections);
 
-        action.drawingsUrls.forEach((drawingUrl) => {
-          const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
-          const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl.pngDrawingUrl);
+        const finalDrawings = new Set<AiDrawing>();
+        const finalCategories = new Set<PatternSymbolCategory>();
+        const finalScheduleItems = new Set<AiScheduleItem>();
 
-          if (!existPendingAIDetection && !existDoneAIDetection) {
-            filteredDrawings.push({
-              drawingUrl: drawingUrl.pngDrawingUrl,
-              pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
-              categories: action.categories,
-              scheduleItems: action.scheduleItems,
-            });
-          } else {
-            let added = false;
+        action.drawingsUrls.forEach((drawing) => {
+          const existingDetectionsForDrawing = existingDetections.filter(
+            (detection) => detection.drawingUrl === drawing.pngDrawingUrl
+          );
 
-            if (existPendingAIDetection) {
-              const differentCategories = action.categories.filter(
-                (category) => !existPendingAIDetection.categories?.includes(category)
-              );
-
-              const differentSchedules = action.scheduleItems.filter(
-                (scheduleItem) => !existPendingAIDetection.categories.includes(scheduleItem.key)
-              );
-
-              if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({
-                  drawingUrl: drawingUrl.pngDrawingUrl,
-                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
-                  categories: differentCategories,
-                  scheduleItems: differentSchedules,
-                });
-                added = true;
-              }
+          action.categories.forEach((category) => {
+            if (!existingDetectionsForDrawing.some((detection) => detection.symbolCategories.includes(category))) {
+              finalCategories.add(category);
+              finalDrawings.add(drawing);
             }
-
-            if (!added && existDoneAIDetection) {
-              const differentCategories = action.categories.filter(
-                (category) => !existDoneAIDetection.categories.includes(category)
-              );
-
-              const differentSchedules = action.scheduleItems.filter(
-                (scheduleItem) => !existDoneAIDetection.categories.includes(scheduleItem.key)
-              );
-
-              if (differentCategories.length > 0 || differentSchedules.length > 0) {
-                filteredDrawings.push({
-                  drawingUrl: drawingUrl.pngDrawingUrl,
-                  pdfDrawingUrl: drawingUrl.pdfDrawingUrl,
-                  categories: differentCategories,
-                  scheduleItems: differentSchedules,
-                });
-              }
+          });
+          action.scheduleItems.forEach((scheduleItem) => {
+            if (
+              !existingDetectionsForDrawing.some((detection) => detection.otherCategories.includes(scheduleItem.key))
+            ) {
+              finalScheduleItems.add(scheduleItem);
+              finalDrawings.add(drawing);
             }
-          }
+          });
         });
 
-        if (filteredDrawings.length === 0) {
+        if (finalDrawings.size < 1) {
           return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
         }
 
-        return this.autocountService.runAIForSelectedDrawingsV2(action.estimateId, filteredDrawings).pipe(
+        const request: RunAiForDrawingsRequest = {
+          estimateId: action.estimateId,
+          drawings: [...finalDrawings].map((d) => ({ drawingUrl: d.pngDrawingUrl, pdfDrawingUrl: d.pdfDrawingUrl })),
+          categories: [...finalCategories],
+          scheduleItems: [...finalScheduleItems],
+        };
+
+        return this.autocountService.runAIForSelectedDrawingsV2(request).pipe(
           map((result) => {
             if (result.data) {
               return AutocountActions.runAIForSelectedDrawingsSuccess({
-                drawings: filteredDrawings.map((d) => {
-                  return { drawingUrl: d.drawingUrl, categories: d.categories, scheduleItems: d.scheduleItems };
-                }),
+                drawings: [...finalDrawings].map((d) => ({
+                  drawingUrl: d.pngDrawingUrl,
+                  symbolCategories: [...finalCategories],
+                  otherCategories: [...finalScheduleItems].map((item) => item.key),
+                })),
               });
             } else {
               return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });

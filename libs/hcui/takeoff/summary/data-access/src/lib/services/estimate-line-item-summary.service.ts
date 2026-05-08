@@ -93,7 +93,7 @@ export class EstimateLineItemSummaryService {
         options.cache = true;
 
         if (method === 'load' && groupKeys().length > 0) {
-          options.url = `${options.url}?rollUpKeys=${groupKeys().join(',')}`;
+          options.url = `${options.url}?${groupKeys().map(key => `rollUpKeys=${encodeURIComponent(key)}`).join('&')}`;
         }
 
         if (method === 'update' && options.data?.values) {
