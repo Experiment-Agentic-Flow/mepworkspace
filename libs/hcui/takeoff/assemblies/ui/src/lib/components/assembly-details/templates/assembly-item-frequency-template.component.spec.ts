@@ -10,7 +10,7 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="frequency" caption="Frequency" cellTemplate="itemFrequencyCellTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="frequency" caption="Frequency" cellTemplate="itemFrequencyCellTemplate"></dxi-data-grid-column>
     <mep-assembly-item-frequency-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

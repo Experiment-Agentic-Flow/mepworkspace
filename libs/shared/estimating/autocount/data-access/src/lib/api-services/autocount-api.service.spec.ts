@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import {
   AISymbol,
   AISymbolsPatch,
-  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
+  PatternSymbolCategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -38,26 +38,13 @@ describe('AutocountApiService', () => {
     });
   });
 
-  describe('runAIForSelectedDrawings', () => {
-    it('should call runAIForSelectedDrawings on AutocountFacade', () => {
-      const api = TestBed.inject(AutocountApiService);
-      const estimateId = 'estimateId';
-      const drawingsUrl = ['drawingsPngPath'];
-      const categories = ['categories1'];
-
-      api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
-
-      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
-    });
-  });
-
   describe('runAIForSelectedDrawingsV2', () => {
     it('should call runAIForSelectedDrawingsV2 on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
       const drawingsUrls = [{ pngDrawingUrl: 'drawingsPngPath', pdfDrawingUrl: 'pdfDrawingPath' }];
       const categories = ['categories1'];
-      const scheduleItems = [{ key: 'schedule1', category: 'category1' }];
+      const scheduleItems = [{ key: 'schedule1', category: PatternSymbolCategory.LightingFixtures }];
 
       api.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
 
@@ -172,8 +159,8 @@ describe('AutocountApiService', () => {
   describe('AISymbols', () => {
     it('should be AISymbols from AutocountFacade', () => {
       const AISymbols: AISymbol[] = [
-        { id: 'symbol1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-        { id: 'symbol2', name: 'symbol2', category: AutocountAICategory.FireAlarm, iconUrl: 'iconUrl2' },
+        { id: 'symbol1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+        { id: 'symbol2', name: 'symbol2', category: PatternSymbolCategory.FireAlarm, iconUrl: 'iconUrl2' },
       ];
 
       jest.spyOn(autocountFacade, 'AISymbols').mockImplementation(signal(AISymbols));
@@ -205,7 +192,7 @@ describe('AutocountApiService', () => {
       const api = TestBed.inject(AutocountApiService);
       const aiSymbolsPatch: AISymbolsPatch = {
         symbolsIds: ['symbolId1', 'symbolId2'],
-        category: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       };
 
       api.patchAISymbols(aiSymbolsPatch);

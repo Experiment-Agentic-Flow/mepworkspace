@@ -6,7 +6,7 @@ import { ContentListFacade } from '@hcworkspace/shared/content/list-management/d
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { DxiPopupToolbarItemComponent } from 'devextreme-angular/ui/popup';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
@@ -35,7 +35,7 @@ describe('ManageContentListComponent', () => {
       providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade },
         provideZoneChangeDetection()
       ],
-      declarations: [ManageContentListComponent, MockComponent(DxiToolbarItemComponent)],
+      declarations: [ManageContentListComponent, MockComponent(DxiPopupToolbarItemComponent)],
     }).compileComponents();
   }));
 
