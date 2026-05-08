@@ -148,6 +148,7 @@
     "eslint-plugin-cypress":                           @@CoreDependenciesGroup,
     "eslint-plugin-import":                            @@CoreDependenciesGroup,
     "eslint-plugin-jsdoc":                             @@CoreDependenciesGroup,
+    "eslint-plugin-playwright":                        @@Alpha,
     "eslint-plugin-prefer-arrow":                      @@CoreDependenciesGroup,
     "html-dnd":                                        @@CoreDependenciesGroup,
     "jasmine":                                         @@CoreDependenciesGroup,
