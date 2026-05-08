@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BidBreakdownFacade } from '@hcworkspace/hcui/bid-breakdowns/data-access';
@@ -29,7 +29,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
       id: 'bid-1',
       estimateId: 'est-1',
       name: 'Test Item 1',
-      groupedBy: ['Phase'],
+      groupedBy: [{ fieldName: 'Phase', categoryId: null, isWBSGrouping: true, order: 0 }],
       roundTotal: 1000,
       autoAllocationMethod: 'Labour',
     },
@@ -37,7 +37,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
       id: 'bid-2',
       estimateId: 'est-1',
       name: 'Test Item 2',
-      groupedBy: ['Material'],
+      groupedBy: [{ fieldName: 'Material', categoryId: null, isWBSGrouping: true, order: 0 }],
       roundTotal: 0,
       autoAllocationMethod: 'Material',
     },
@@ -61,7 +61,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
     bidBreakdownGridConfig.getGridOptions = jest.fn().mockReturnValue({
       dataSource: [],
       stateStoring: { enabled: true, type: 'localStorage' as const, storageKey: 'test-key' },
-    } as MEPGridOptions);
+    } as unknown as MEPGridOptions);
 
     bidBreakdownFacade = MockService(BidBreakdownFacade, {
       bidBreakdownDefinitions: signal(mockBidBreakdownData),
@@ -117,7 +117,27 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
     });
 
     it('should set per-user storageKey with userId', () => {
-      expect(component.gridOptions.stateStoring.storageKey).toBe('bid-breakdown-definitions-grid-user-state-test-user-123');
+      expect(component.gridOptions.stateStoring!.storageKey).toBe(
+        'bid-breakdown-definitions-grid-user-state-test-user-123'
+      );
+    });
+
+    it('should not throw and not set storageKey when stateStoring is null', () => {
+      bidBreakdownGridConfig.getGridOptions = jest.fn().mockReturnValue({
+        dataSource: [],
+        stateStoring: null,
+      } as unknown as MEPGridOptions);
+      expect(() => createFixture()).not.toThrow();
+      expect(component.gridOptions.stateStoring).toBeNull();
+    });
+
+    it('should not throw and not set storageKey when stateStoring is undefined', () => {
+      bidBreakdownGridConfig.getGridOptions = jest.fn().mockReturnValue({
+        dataSource: [],
+        stateStoring: undefined,
+      } as unknown as MEPGridOptions);
+      expect(() => createFixture()).not.toThrow();
+      expect(component.gridOptions.stateStoring).toBeUndefined();
     });
 
     it('should set dataSource to transformed view data after input change', () => {
@@ -135,7 +155,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
         id: 'bid-1',
         estimateId: 'est-1',
         name: 'Test Item 1',
-        groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
+        fieldName: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
         roundTotal: 1000,
         autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.labour',
         unallocatedCost: 0,
@@ -146,7 +166,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
         id: 'bid-2',
         estimateId: 'est-1',
         name: 'Test Item 2',
-        groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
+        fieldName: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Material',
         roundTotal: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.noRounding',
         autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.material',
         unallocatedCost: 0,
@@ -178,7 +198,10 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
           id: 'bid-multi',
           estimateId: 'est-1',
           name: 'Multi Group Item',
-          groupedBy: ['Phase', 'Work Area'],
+          groupedBy: [
+            { fieldName: 'Phase', categoryId: null, isWBSGrouping: true, order: 0 },
+            { fieldName: 'Work Area', categoryId: null, isWBSGrouping: true, order: 1 },
+          ],
           roundTotal: 500,
           autoAllocationMethod: 'Labour',
         },
@@ -188,7 +211,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
       fixture.detectChanges();
 
       const dataSource = component.gridOptions.dataSource as BidBreakdownDefinitionView[];
-      expect(dataSource[0].groupedBy).toBe(
+      expect(dataSource[0].fieldName).toBe(
         'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase > bidBreakdownFeature.bidBreakdownDefinitionsGrid.Work Area'
       );
     });
@@ -203,7 +226,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
           id: 'bid-3',
           estimateId: 'est-2',
           name: 'Test Item 3',
-          groupedBy: ['Work Area'],
+          groupedBy: [{ fieldName: 'Work Area', categoryId: null, isWBSGrouping: true, order: 0 }],
           roundTotal: 1125,
           autoAllocationMethod: 'None',
         },
@@ -221,7 +244,7 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
       id: 'bid-1',
       estimateId: 'est-1',
       name: 'Test Item 1',
-      groupedBy: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
+      fieldName: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Phase',
       roundTotal: 1000,
       autoAllocationMethod: 'bidBreakdownFeature.bidBreakdownDefinitionsGrid.Labor',
       unallocatedCost: 0,
@@ -233,15 +256,24 @@ describe('BidBreakdownDefinitionsGridComponent', () => {
     });
 
     it('should select the matching original definition on facade when row is double clicked', () => {
-      component.gridOptions.onRowDblClick({ data: mockView } as RowDblClickEvent<BidBreakdownDefinitionView>);
+      component.gridOptions.onRowDblClick!({ data: mockView } as RowDblClickEvent<BidBreakdownDefinitionView>);
 
       expect(bidBreakdownFacade.selectBidBreakdownDefinition).toHaveBeenCalledWith(mockBidBreakdownData[0]);
     });
 
     it('should navigate to bid-breakdown-view when row is double clicked', () => {
-      component.gridOptions.onRowDblClick({ data: mockView } as RowDblClickEvent<BidBreakdownDefinitionView>);
+      component.gridOptions.onRowDblClick!({ data: mockView } as RowDblClickEvent<BidBreakdownDefinitionView>);
 
       expect(routerMock.navigate).toHaveBeenCalledWith(['/bid-breakdown-view']);
+    });
+
+    it('should not select or navigate when no matching definition is found', () => {
+      const unknownView: BidBreakdownDefinitionView = { ...mockView, id: 'non-existent-id' };
+
+      component.gridOptions.onRowDblClick!({ data: unknownView } as RowDblClickEvent<BidBreakdownDefinitionView>);
+
+      expect(bidBreakdownFacade.selectBidBreakdownDefinition).not.toHaveBeenCalled();
+      expect(routerMock.navigate).not.toHaveBeenCalled();
     });
   });
 });
