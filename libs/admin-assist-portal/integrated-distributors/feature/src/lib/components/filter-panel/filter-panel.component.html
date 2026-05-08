@@ -1,0 +1,147 @@
+<ng-container *transloco="let t; read: 'integratedDistributors.filterPanel'">
+  <mep-slider-panel
+    id="filterPanel"
+    [canTrapFocus]="true"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="'382px'"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [showMepBusy]="false"
+    (close)="onPanelCloseClicked()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+    </ng-template>
+
+    @if (isOpen) {
+      <ng-template #panelContent>
+        <div class="panel-container" [formGroup]="filterForm">
+          <div formArrayName="activeFilters">
+            @for (filter of activeFilters.controls; track $index; let isLast = $last) {
+              <div class="flex-column" [formGroupName]="$index">
+                <div class="space-between">
+                  <label class="filter-label">{{ t('filterByLabel') }}</label>
+                  <modus-wc-button shape="rectangle" color="tertiary" size="sm" variant="borderless" (click)="removeFilter($index)">
+                    <modus-wc-icon decorative="" name="delete" size="sm" variant="borderless"></modus-wc-icon>
+                  </modus-wc-button>
+                </div>
+
+                <dx-select-box
+                  id="id"
+                  formControlName="id"
+                  [dataSource]="filterOptions | availableFilters:activeFilters"
+                  valueExpr="id"
+                  displayExpr="label"
+                  (onValueChanged)="resetValue($index)"
+                  [placeholder]="t('filterByPlaceholder')"
+                  [value]="filter.get('id')?.value"
+                  [searchEnabled]="false">
+                </dx-select-box>
+
+                @if (filter.get('id')?.value) {
+                  <div class="padding-top">
+                    @switch (filter.get('id')?.value | filterType) {
+                      @case ('string') {
+                        <modus-wc-text-input
+                          input-id="value"
+                          name="value"
+                          [label]="t('containsLabel')"
+                          bordered="true"0
+                          inputmode="text"
+                          size="md"
+                          type="text"
+                          [value]="activeFilters.at($index).get('value')?.value"
+                          (inputChange)="filter.get('value')?.setValue($event.target.value)">
+                        </modus-wc-text-input>
+                      }
+
+                      @case ('number') {
+                        <modus-wc-number-input
+                          inputmode="numeric"
+                          label="Label"
+                          size="md"
+                          min="0"
+                          type="number"
+                          bordered="true"
+                          class="half-width"
+                          inputmode="numeric"
+                          custom-class="custom-outline"
+                          [label]="t('countLabel')"
+                          [placeholder]="t('countPlaceholder')"
+                          [value]="filter.get('value')?.value"
+                          (inputChange)="filter.get('value')?.setValue($event.target.value)">
+                        </modus-wc-number-input>
+                      }
+
+                      @case ('boolean') {
+                        <label class="filter-label padding-bottom">{{ t('equalsLabel') }}</label>
+                        <div class="flex-row gap-25">
+                          <modus-wc-radio
+                            [label]="t('yesLabel')"
+                            [name]="'radio-group-' + $index"
+                            input-id="value"
+                            size="md"
+                            custom-class="radio-button"
+                            [value]="filter.get('value')?.value === true"
+                            (inputChange)="filter.get('value')?.setValue(true)">
+                          </modus-wc-radio>
+
+                          <modus-wc-radio
+                            [label]="t('noLabel')"
+                            [name]="'radio-group-' + $index"
+                            input-id="value"
+                            size="md"
+                            custom-class="radio-button"
+                            [value]="filter.get('value')?.value === false || filter.get('value')?.value === null"
+                            (inputChange)="filter.get('value')?.setValue(false)">
+                          </modus-wc-radio>
+                        </div>
+                      }
+
+                      @case ('date') {
+                        <modus-wc-date
+                          [label]="t('dateLabel')"
+                          custom-class=""
+                          format="MMM DD, YYYY"
+                          size="md"
+                          bordered="true"
+                          custom-class="custom-outline"
+                          [value]="filter.get('value')?.value"
+                          (inputChange)="filter.get('value')?.setValue($event.target.value)">
+                        </modus-wc-date>
+                      }
+                    }
+                  </div>
+                }
+
+                @if (!isLast || (activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== null && activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== "")) {
+                  <hr class="filter-divider"/>
+                }
+              </div>
+            }
+          </div>
+
+          @if (activeFilters.length === 0 || (activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== null && activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== "")) {
+            <modus-wc-button shape="rectangle" size="sm" full-width="true" custom-class="add-filter-button" (click)="addFilter()">
+              <modus-wc-icon decorative="" name="add" size="xs"></modus-wc-icon>
+              {{t('addFilterBtn')}}
+            </modus-wc-button>
+          }
+        </div>
+      </ng-template>
+    }
+
+    <ng-template #panelFooter>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="borderless" (click)="onResetClick()">
+        {{t('resetBtn')}}
+      </modus-wc-button>
+      <modus-wc-button color="primary" shape="rectangle" size="sm" variant="filled" (click)="onSubmitClick()">
+        {{t('submitBtn')}}
+      </modus-wc-button>
+    </ng-template>
+  </mep-slider-panel>
+</ng-container>

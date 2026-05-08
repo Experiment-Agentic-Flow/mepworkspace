@@ -37,5 +37,20 @@
     "excelFileTitle": "Integrated Distributors Export",
     "cellTrue": "Yes",
     "cellFalse": "No"
+  },
+  "filterPanel": {
+    "title": "Filters",
+    "filterByLabel": "Filter by",
+    "filterByPlaceholder": "Select a filter",
+    "containsLabel": "Contains",
+    "countLabel": "Count",
+    "countPlaceholder": "Enter a number",
+    "equalsLabel": "Equals",
+    "yesLabel": "Yes",
+    "noLabel": "No",
+    "dateLabel": "Selct Date",
+    "addFilterBtn": "Add Filter",
+    "resetBtn": "Reset to Default",
+    "submitBtn": "Submit"
   }
 }

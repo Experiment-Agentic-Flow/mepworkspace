@@ -29,8 +29,8 @@
             <modus-wc-icon slot="custom-icon" name="search" size="sm"></modus-wc-icon>
         </modus-wc-text-input>
 
-        <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-button" color="tertiary" variant="outlined">
-          <modus-wc-icon decorative="" name="filter" size="xs"></modus-wc-icon>
+        <modus-wc-button id="filters" aria-label="Filters" size="sm" class="filter-button" color="tertiary" variant="outlined" (click)="onFiltersClick()">
+          <modus-wc-icon decorative="" name="filter" size="xs" variant="solid"></modus-wc-icon>
           {{ t('filterBtn') }}
           <modus-wc-icon decorative="" name="toggle_right_panel" size="xs"></modus-wc-icon>
         </modus-wc-button>
@@ -108,3 +108,5 @@
     <mep-integrated-distributors-grid #integratedDistributorshGrid class="mep-grid-container"></mep-integrated-distributors-grid>
   </div>
 </div>
+
+<mep-filter-panel [openModalEvent]="openFilterPanelEvent"></mep-filter-panel>
