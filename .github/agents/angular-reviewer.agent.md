@@ -241,7 +241,7 @@ qualityScore = 100
 
 | Score Range | `qualityBucket` | Action |
 |-------------|-----------------|--------|
-| 70 – 100    | `proceed`        | Continue to COMMIT |
+| 70 – 100    | `proceed`        | Continue to COMPLETE |
 | 40 – 69     | `iterate`        | Return to Specs Writer for revision (max 2 cycles) |
 | 0 – 39      | `abort`          | Hard stop — requires human review |
 
