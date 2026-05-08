@@ -24,3 +24,10 @@
 //     border-color: #444444;
 //   }
 // }
+
+:host {
+  //--- fix input height bug
+  modus-wc-date ::ng-deep .date-input-container .modus-wc-date-input {
+    height: 0;
+  }
+}

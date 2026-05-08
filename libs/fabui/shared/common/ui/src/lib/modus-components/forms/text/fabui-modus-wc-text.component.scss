@@ -22,3 +22,10 @@
 //     width: 100%;
 //   }
 // }
+
+:host {
+  //--- fix input width bug
+  modus-wc-text-input ::ng-deep .modus-wc-text-input input {
+    width: 100%;
+  }
+}
