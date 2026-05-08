@@ -5,7 +5,7 @@ export interface BidBreakdownDefinition {
   id: string;
   estimateId: string;
   name: string;
-  groupedBy: string[];
+  groupedBy: BidBreakdownGroupBy[];
   // 0 means no rounding
   roundTotal: number;
   autoAllocationMethod: AllocationMethod;
@@ -15,8 +15,15 @@ export interface BidBreakdownDefinitionView {
   id: string;
   estimateId: string;
   name: string;
-  groupedBy: string;
+  fieldName: string;
   roundTotal: string | number;
   autoAllocationMethod: string;
   unallocatedCost: number;
+}
+
+export interface BidBreakdownGroupBy {
+  fieldName: string;
+  categoryId: string | null;
+  isWBSGrouping: boolean;
+  order: number;
 }
