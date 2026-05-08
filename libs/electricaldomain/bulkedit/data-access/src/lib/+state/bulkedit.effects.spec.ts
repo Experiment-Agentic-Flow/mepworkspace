@@ -9,11 +9,13 @@ import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditService } from '../services/bulkedit-service';
 import { ApplyResponseForMultipleProtectiveDevices, DisplayableDeviceCombination } from './bulkedit.models';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 describe('BulkEditEffects', () => {
   let actions: Observable<Action>;
   let effects: BulkEditEffects;
   let bulkEditServiceMock: jest.Mocked<Pick<BulkEditService, 'batchApplyProtectiveDevices'>>;
+  let webViewServiceMock: jest.Mocked<Pick<WebViewService, 'postMessage'>>;
 
   const createApplyResponse = (overrides: Partial<ApplyResponseForMultipleProtectiveDevices> = {}): ApplyResponseForMultipleProtectiveDevices => ({
     success: true,
@@ -33,6 +35,10 @@ describe('BulkEditEffects', () => {
       batchApplyProtectiveDevices: jest.fn(),
     };
 
+    webViewServiceMock = {
+      postMessage: jest.fn(),
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -40,6 +46,7 @@ describe('BulkEditEffects', () => {
         provideMockActions(() => actions),
         provideMockStore(),
         { provide: BulkEditService, useValue: bulkEditServiceMock },
+        { provide: WebViewService, useValue: webViewServiceMock },
       ],
     });
 
@@ -106,6 +113,46 @@ describe('BulkEditEffects', () => {
 
       // Assert
       expect(bulkEditServiceMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(projectId, proposedStates);
+    });
+  });
+
+  describe('batchApplyProtectiveDevicesSuccess$', () => {
+    it('should dispatch emitProtectiveDeviceTriggeredEvents with eventIds from the apply response', () => {
+      const response = createApplyResponse({ eventIds: ['evt-1', 'evt-2'] });
+      actions = hot('-a-', { a: BulkEditActions.batchApplyProtectiveDevicesSuccess({ response }) });
+
+      const expected = hot('-b-', {
+        b: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: response.eventIds }),
+      });
+
+      expect(effects.batchApplyProtectiveDevicesSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('emitProtectiveDeviceTriggeredEvents$', () => {
+    it('should post the eventsTriggered webview message and dispatch success', async () => {
+      const eventIds = ['evt-1', 'evt-2'];
+      actions = of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds }));
+
+      await firstValueFrom(effects.emitProtectiveDeviceTriggeredEvents$);
+
+      expect(webViewServiceMock.postMessage).toHaveBeenCalledWith({
+        type: 'eventsTriggered',
+        data: {
+          eventIds,
+        },
+      });
+    });
+
+    it('should dispatch emitProtectiveDeviceTriggeredEventsSuccess', () => {
+      const eventIds = ['evt-1'];
+      actions = hot('-a-', { a: BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds }) });
+
+      const expected = hot('-b-', {
+        b: BulkEditActions.emitProtectiveDeviceTriggeredEventsSuccess(),
+      });
+
+      expect(effects.emitProtectiveDeviceTriggeredEvents$).toBeObservable(expected);
     });
   });
 });
