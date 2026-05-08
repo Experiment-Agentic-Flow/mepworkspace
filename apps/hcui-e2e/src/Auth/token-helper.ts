@@ -106,6 +106,36 @@ const PROJECTS_STATE_KEY = "projects";
  * @throws If the file does not exist, the key is absent, or `connectLicenseId`
  *   cannot be found within the parsed value.
  */
+/**
+ * Reads a Playwright storageState JSON file and returns the access token expiry
+ * Date parsed from the `mepauthenticate` localStorage entry (`token.expires`).
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file.
+ * @returns The expiry Date, or null if it cannot be determined (missing file,
+ *   bad JSON, or no expiry field present).
+ */
+export function readTokenExpiry(storageStatePath: string): Date | null {
+  let state: StorageState;
+  try {
+    state = readStorageState(storageStatePath);
+  } catch {
+    return null;
+  }
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === AUTH_STATE_KEY
+    );
+    if (!entry?.value) continue;
+    try {
+      const parsed = JSON.parse(entry.value) as { token?: { expires?: string } };
+      if (parsed?.token?.expires) return new Date(parsed.token.expires);
+    } catch {
+      // ignore — treat as expired
+    }
+  }
+  return null;
+}
+
 export function readConnectLicenseId(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
