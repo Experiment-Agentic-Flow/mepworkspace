@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, euroClassification, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -211,6 +211,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       temperature: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? cable.cableThermalSettings?.temperature ?? null 
         : null,
+      temperatureValidation: cable.cableThermalSettingsDisplayName?.temperatureValidation ?? null,
 
       // Composite size value for the dropdown: "auto" or "id:{sizeId}"
       sizeValue: this.encodeCableSizeValue(cable),
@@ -226,6 +227,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ? cable.inGroundProperties?.depthOfLay ?? null
         : null,
       depthOfLayAvailable: cable.displayableInGroundProperties?.depthOfLayAvailable ?? false,
+      depthOfLayValidation: cable.displayableInGroundProperties?.depthOfLayValidation ?? null,
       soilThermalResistivityValue: (cable.displayableInGroundProperties?.soilThermalResistivitySelOptionsAvailable ?? false)
         ? (cable.inGroundProperties?.soilThermalResistivity ?? null)
         : null,
@@ -418,7 +420,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => {
           if (!rowData?.depthOfLayAvailable) return '';
           return rowData.depthOfLay != null ? rowData.depthOfLay : '';
-        }
+        },
+        validationRules: [
+          {
+            type: 'custom',
+            validationCallback: (options: { data: any; value: any; rule: any }) => {
+              if (!options.data?.depthOfLayAvailable) return true;
+              const validation = options.data?.depthOfLayValidation as NumberValidation | null;
+              return this.validateNumber(options.value, validation, 'Depth of Lay', options.rule);
+            }
+          },
+        ],
       },
       {
         dataField: 'soilThermalResistivityValue',
@@ -459,6 +471,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
               if (!rowData?.isThermalSettingsAvailable) return '';
               return rowData.temperature != null ? rowData.temperature : '';
             },
+            validationRules: [
+              {
+                // Value must be between the defined bounds
+                type: 'custom',
+                validationCallback: (options: { data: any; value: any; rule: any }) => {
+                  if (!options.data?.isThermalSettingsAvailable) return true;
+                  const validation = options.data?.temperatureValidation as NumberValidation | null;
+                  return this.validateNumber(options.value, validation, 'Temperature', options.rule);
+                }
+              },
+            ],
           },
       //   ]
       // },
@@ -762,7 +785,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
 
     this.gridOptions.width = this.gridOptions.columns
-    .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
+      .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
 
     const projectId = this.projectId;
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 
@@ -775,11 +798,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     this.applyService.register(() => this.applyCableChanges());
   }
 
-   ngOnDestroy(): void {
+  ngOnDestroy(): void {
     this.applyService.unregister();
   }
 
-   /**
+  /**
    * Fires on every selection changed (e.g. selecting a row via the checkbox from the first column)
    * 
    * Note: This is blocked when a update/apply batch operation is in progress.
@@ -1425,6 +1448,80 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         patch
       );
     }
+  }
+
+  //
+  // Validation
+  //
+
+  /**
+   * Callback function that is called whenever validation errors change in the grid.
+   */
+  onValidationErrorsChanged(hasErrors: boolean): void {
+    this.bulkEditFacade.setValidationErrors(hasErrors);
+  }
+  
+  /**
+   * Validates the value as a number.
+   * Returns true if the value is valid, false otherwise.
+   * If validation fails, the rule.message is set to a user-friendly error message indicating the expected range.
+   */
+  private validateNumber(
+    value: any,
+    validation: NumberValidation | null | undefined,
+    propertyName: string,
+    rule: { message: string }
+  ): boolean {
+    if (!validation) return true;
+
+    if (value === undefined || value === null || value === '') {
+      rule.message = `${propertyName} is required.`;
+      return false;
+    }
+
+    if (isNaN(value)) {
+      rule.message = `${propertyName} must be a valid number.`;
+      return false;
+    }
+
+    const numericValue = Number(value);
+
+    if (validation.mustBeInteger && !Number.isInteger(numericValue)) {
+      rule.message = `${propertyName} must be a whole number.`;
+      return false;
+    }
+
+    const { minValue, maxValue, minValueInclusive, maxValueInclusive } = validation;
+
+    if (minValue != null && maxValue != null) {
+      const minOp = minValueInclusive ? '≤' : '<';
+      const maxOp = maxValueInclusive ? '≤' : '<';
+      const minOk = minValueInclusive ? numericValue >= minValue : numericValue > minValue;
+      const maxOk = maxValueInclusive ? numericValue <= maxValue : numericValue < maxValue;
+      if (!minOk || !maxOk) {
+        rule.message = `${minValue} ${minOp} ${propertyName} ${maxOp} ${maxValue}`;
+        return false;
+      }
+      return true;
+    }
+
+    if (minValue != null) {
+      const minOk = minValueInclusive ? numericValue >= minValue : numericValue > minValue;
+      if (!minOk) {
+        rule.message = `${propertyName} ${minValueInclusive ? '≥' : '>'} ${minValue}.`;
+        return false;
+      }
+    }
+
+    if (maxValue != null) {
+      const maxOk = maxValueInclusive ? numericValue <= maxValue : numericValue < maxValue;
+      if (!maxOk) {
+        rule.message = `${propertyName} ${maxValueInclusive ? '≤' : '<'} ${maxValue}.`;
+        return false;
+      }
+    }
+
+    return true;
   }
 
   //
