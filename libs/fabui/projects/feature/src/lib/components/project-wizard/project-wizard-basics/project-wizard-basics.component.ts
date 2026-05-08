@@ -315,14 +315,15 @@ export class ProjectWizardBasicsComponent {
     const items = this.picklists()[key] ?? [];
     const source = items.length > 0 ? items : fallback;
 
-    return source.flatMap((item) => {
+    const emptyOption: ISelectOption = { label: '', value: '' };
+    return [emptyOption, ...source.flatMap((item) => {
       const value = item.value ?? '';
       if (!value) {
         return [];
       }
 
       return [{ label: item.label ?? value, value }];
-    });
+    })];
   }
 
   markAllAsTouched(): void {
