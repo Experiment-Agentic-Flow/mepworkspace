@@ -7,7 +7,7 @@
 }
 
 #autoCountOptions {
-  flex: 1.5 1;
+  flex: auto;
   display: flex;
   align-items: flex-end;
   gap: $spacing-03;
@@ -22,21 +22,16 @@
       margin: 7px;
     }
 
-    #confidenceLabel {
-      font-weight: $font-weight-bold;
-      font-style: $sans-serif;
-    }
-
     #confidenceLabel,
     #layerLabel,
     #styleLabel {
-      font-size: $font-size-12;
+      @include h6text;
+      margin: 0 0 2px 0;
     }
   }
 }
 
 #autoCountSearchResultButtons {
-  flex: 1;
   display: flex;
   justify-content: flex-end;
   align-items: center;

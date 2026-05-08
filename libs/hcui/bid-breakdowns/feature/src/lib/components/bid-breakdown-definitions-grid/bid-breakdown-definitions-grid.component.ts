@@ -31,7 +31,9 @@ export class BidBreakdownDefinitionsGridComponent {
 
   constructor() {
     this.gridOptions = this.gridConfig.getGridOptions();
-    this.gridOptions.stateStoring.storageKey = `bid-breakdown-definitions-grid-user-state-${this.authenticateApi.userId()}`;
+    if (this.gridOptions.stateStoring) {
+      this.gridOptions.stateStoring.storageKey = `bid-breakdown-definitions-grid-user-state-${this.authenticateApi.userId()}`;
+    }
     this.gridOptions.onRowDblClick = this.onRowDblClick;
 
     effect(() => {
@@ -46,8 +48,10 @@ export class BidBreakdownDefinitionsGridComponent {
       id: definition.id,
       estimateId: definition.estimateId,
       name: definition.name,
-      groupedBy: definition.groupedBy
-        .map((group) => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownDefinitionsGrid.${group}`))
+      fieldName: definition.groupedBy
+        .map((group) =>
+          this.translocoService.translate(`bidBreakdownFeature.bidBreakdownDefinitionsGrid.${group.fieldName}`)
+        )
         .join(' > '),
       roundTotal:
         definition.roundTotal === 0
@@ -62,7 +66,9 @@ export class BidBreakdownDefinitionsGridComponent {
 
   private readonly onRowDblClick = (e: RowDblClickEvent<BidBreakdownDefinitionView>) => {
     const selectedBidBreakdownDefinition = this.data().find((definition) => definition.id === e.data.id);
-    this.bidBreakdownFacade.selectBidBreakdownDefinition(selectedBidBreakdownDefinition);
-    this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.VIEW}`]);
+    if (selectedBidBreakdownDefinition) {
+      this.bidBreakdownFacade.selectBidBreakdownDefinition(selectedBidBreakdownDefinition);
+      this.router.navigate([`/${BID_BREAKDOWN_ROUTE_PATHS.VIEW}`]);
+    }
   };
 }
