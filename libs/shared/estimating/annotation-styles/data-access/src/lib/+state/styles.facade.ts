@@ -19,6 +19,7 @@ export class StylesFacade {
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
   activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
+  activeStyleId = toSignal(this.activeStyleId$);
   selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
 
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);

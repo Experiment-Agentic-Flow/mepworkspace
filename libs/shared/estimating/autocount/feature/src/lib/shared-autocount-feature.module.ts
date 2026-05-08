@@ -22,6 +22,7 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
+import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
@@ -54,6 +55,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
+    AutoCountEditableCategoryComponent,
     AutoCountEditableNameComponent,
     DrawingFullNamePipe,
   ],
