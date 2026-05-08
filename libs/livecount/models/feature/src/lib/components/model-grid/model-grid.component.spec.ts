@@ -247,7 +247,7 @@ describe('ModelGridComponent', () => {
           },
           versions: [],
           newestAvailableVersion: null,
-          expanded: false,
+          isVersionsRowExpanded: false,
         } as Model3D,
       ];
       modelsFacade.models$ = of(testModels);
@@ -264,8 +264,8 @@ describe('ModelGridComponent', () => {
 
        createComponent();
 
-       expect(component.models[0].expanded).toBe(false);
-       expect(component.models[1].expanded).toBe(false);
+       expect(component.models[0].isVersionsRowExpanded).toBe(false);
+       expect(component.models[1].isVersionsRowExpanded).toBe(false);
     });
 
     it('should set expanded property to true when model id is in expandedRows', () => {
@@ -276,8 +276,8 @@ describe('ModelGridComponent', () => {
       component.expandedRows = ['test1'];
       fixture.detectChanges();
 
-      expect(component.models[0].expanded).toBe(true);
-      expect(component.models[1].expanded).toBe(false);
+      expect(component.models[0].isVersionsRowExpanded).toBe(true);
+      expect(component.models[1].isVersionsRowExpanded).toBe(false);
     });
   });
 

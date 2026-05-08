@@ -42,7 +42,7 @@ export interface Model3D {
 }
 
 export interface Model3DWithVersionsExpansionState extends Model3D {
-  expanded: boolean;
+  isVersionsRowExpanded: boolean;
 }
 
 export enum StatusType {

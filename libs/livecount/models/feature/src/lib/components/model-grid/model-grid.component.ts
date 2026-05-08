@@ -82,7 +82,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
         models?.map((model) => ({
           ...model,
           activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
-          expanded: this.expandedRows.includes(model.id),
+          isVersionsRowExpanded: this.expandedRows.includes(model.id),
         } as Model3DWithVersionsExpansionState)) ?? [];
 
       // Update grid data source
