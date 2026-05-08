@@ -7,7 +7,7 @@ import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quant
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate"> </dxi-column>
+    <dxi-data-grid-column dataField="quantity" caption="Quantity" cellTemplate="itemQuantityCellTemplate"> </dxi-data-grid-column>
     <mep-assembly-quantity-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

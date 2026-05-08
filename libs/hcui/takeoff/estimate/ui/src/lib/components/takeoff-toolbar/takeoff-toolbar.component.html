@@ -1,46 +1,46 @@
 <div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
   <dx-toolbar class="takeoff-dx-toolbar">
     @if (showAuditTrail) {
-      <dxi-item [template]="'auditTrailTemplate'" location="before"></dxi-item>
+      <dxi-toolbar-item [template]="'auditTrailTemplate'" location="before"></dxi-toolbar-item>
     }
     @if (showFavoritesTakeoff) {
-      <dxi-item [template]="'favoritesTakeoffTemplate'" location="before" id="favoritesTakeoffBtn"></dxi-item>
+      <dxi-toolbar-item [template]="'favoritesTakeoffTemplate'" location="before" id="favoritesTakeoffBtn"></dxi-toolbar-item>
     }
     @if (showSpecializedTakeoff) {
-      <dxi-item [template]="'specializedTakeoffTemplate'" location="before" id="specializedTakeoffBtn"></dxi-item>
+      <dxi-toolbar-item [template]="'specializedTakeoffTemplate'" location="before" id="specializedTakeoffBtn"></dxi-toolbar-item>
     }
     @if (showHvacTakeoff) {
-      <dxi-item [template]="'hvacTemplate'" location="before"></dxi-item>
+      <dxi-toolbar-item [template]="'hvacTemplate'" location="before"></dxi-toolbar-item>
     }
     @if (showAssembliesTakeoff) {
-      <dxi-item [template]="'assembliesTakeoffTemplate'" location="before" id="assembliesTakeoffBtn"></dxi-item>
+      <dxi-toolbar-item [template]="'assembliesTakeoffTemplate'" location="before" id="assembliesTakeoffBtn"></dxi-toolbar-item>
     }
     @if (showDesignationsTakeoff) {
-      <dxi-item [template]="'designationsTakeoffTemplate'" location="before" id="designationsTakeoffBtn"></dxi-item>
+      <dxi-toolbar-item [template]="'designationsTakeoffTemplate'" location="before" id="designationsTakeoffBtn"></dxi-toolbar-item>
     }
     @if (showSearchTemplate) {
-      <dxi-item [template]="'searchTemplate'" location="before"></dxi-item>
+      <dxi-toolbar-item [template]="'searchTemplate'" location="before"></dxi-toolbar-item>
     }
     @if (showCustomItemTemplate) {
-      <dxi-item [template]="'customItemTemplate'" location="before"></dxi-item>
+      <dxi-toolbar-item [template]="'customItemTemplate'" location="before"></dxi-toolbar-item>
     }
     @if (showEstimateAssembliesTakeoff) {
-      <dxi-item
+      <dxi-toolbar-item
         [template]="'estimateAssembliesTakeoffTemplate'"
         location="before"
         id="estimateAssembliesTakeoffBtn"
-      ></dxi-item>
+      ></dxi-toolbar-item>
     }
     @if (showRecommendedTakeoff) {
-      <dxi-item [template]="'recommendedTakeoffTemplate'" location="before" id="recommendedTakeoffBtn"></dxi-item>
+      <dxi-toolbar-item [template]="'recommendedTakeoffTemplate'" location="before" id="recommendedTakeoffBtn"></dxi-toolbar-item>
     }
     @if (showNextButton) {
-      <dxi-item [template]="'nextButtonTemplate'" location="after"></dxi-item>
+      <dxi-toolbar-item [template]="'nextButtonTemplate'" location="after"></dxi-toolbar-item>
     }
     @if (allowCombinePrimaryDrawing) {
-      <dxi-item [template]="'combinePrimaryDrawingButtonTemplate'" location="after"></dxi-item>
+      <dxi-toolbar-item [template]="'combinePrimaryDrawingButtonTemplate'" location="after"></dxi-toolbar-item>
     }
-    <dxi-item [template]="'expandCollapseButtonTemplate'" location="after"></dxi-item>
+    <dxi-toolbar-item [template]="'expandCollapseButtonTemplate'" location="after"></dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'favoritesTakeoffTemplate'">
       <a

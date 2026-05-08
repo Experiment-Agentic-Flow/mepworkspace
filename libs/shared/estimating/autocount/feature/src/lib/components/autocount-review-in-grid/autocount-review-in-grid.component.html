@@ -74,6 +74,8 @@
             (click)="deleteSelectedMatches()"
           ></button>
         </div>
+
+        <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
       </div>
     </div>
     <button
@@ -86,5 +88,10 @@
     </button>
   </div>
 
-  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
+  <mep-autocount-draw
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    (close)="onClose()"
+  />
 </div>

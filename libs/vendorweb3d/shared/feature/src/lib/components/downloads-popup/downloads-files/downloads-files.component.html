@@ -31,8 +31,8 @@
       (onCellPrepared)="onCellPrepared($event)"
       [disabled]="isDownloading"
     >
-      <dxo-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection>
-      <dxi-column
+      <dxo-data-grid-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-data-grid-selection>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
@@ -65,8 +65,8 @@
             <div class="file-name" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileType"
@@ -83,8 +83,8 @@
             }}</span>
           </div>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="remove"
@@ -114,8 +114,8 @@
             <div *dxTemplate="let data = data of 'content'">Delete</div>
           </dx-tooltip>
         </div>
-      </dxi-column>
-      <dxi-column
+      </dxi-data-grid-column>
+      <dxi-data-grid-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="download"
@@ -147,8 +147,8 @@
             </dx-tooltip>
           }
         </div>
-      </dxi-column>
-      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
+      </dxi-data-grid-column>
+      <dxo-data-grid-pager [showNavigationButtons]="true"></dxo-data-grid-pager>
     </dx-data-grid>
   </div>
   <div class="toast-container">

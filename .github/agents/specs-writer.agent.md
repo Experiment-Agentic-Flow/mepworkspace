@@ -71,7 +71,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 6.  **REQUIRED: Create Spec File**:
   - **Tool**: MUST use `create_file` tool (not manual instructions)
   - **Filename**: Determined by issue type (see step 0)
-  - **Location**: Repository root (path: `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`)
+  - **Location**: `docs/specs/{JIRA_KEY}/` (path: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`)
   - **Content**: Complete Spec document from steps 1-5
   - **Example**:
     ```typescript
@@ -111,7 +111,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## Output Format
 - Markdown Spec file (MUST be created using create_file tool)
-- File location: repository root, filename from routing matrix
+- File location: `docs/specs/{JIRA_KEY}/`, filename from routing matrix
 - Validation summary (file created, size, sections included)
 
 **Success Output Example**:

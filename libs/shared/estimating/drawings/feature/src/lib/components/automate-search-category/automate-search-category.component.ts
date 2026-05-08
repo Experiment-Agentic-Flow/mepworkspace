@@ -15,22 +15,22 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AiDrawing,
   AiScheduleItem,
-  AutocountAICategory,
-  orderedElectricalAutocountAiCategories,
-  orderedMechanicalSheetMetalAutocountAiCategories,
+  getAutoCountCategoriesByIndustry,
+  getPatternSymbolCategory_fromScheduleCategory,
+  PatternSymbolCategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
+// TODO: move to autocount-feature
 @Component({
   selector: 'mep-automate-search-category',
   templateUrl: './automate-search-category.component.html',
@@ -46,84 +46,44 @@ export class AutomateSearchCategoryComponent {
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
   readonly trimbleCategories = computed(() => {
-    const categories: { id: AutocountAICategory; name: string; checked: boolean }[] = [];
+    const categories: PatternSymbolCategory[] = [];
 
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
-      categories.push({
-        id: AutocountAICategory.OutletsAndReceptacles,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.outletsAndReceptacles`),
-        checked:
-          this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() ||
-          this.sharedGraphicalTakeoffFeatures.aiTakeoffAll(),
-      });
+      categories.push(PatternSymbolCategory.OutletsAndReceptacles);
     }
 
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
-      categories.push({
-        id: AutocountAICategory.SwitchesAndSensors,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.switchesAndSensors`),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.LightingFixtures,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.lightingFixtures`),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.FireAlarm,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.fireAlarm`),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.Communications,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.communications`),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.MotorsAndControls,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.motorsAndControls`),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.MotorizedAndHVACEquipment,
-        name: this.translocoService.translate(
-          `${featureScopeName}.runAIOnDrawings.categories.motorizedAndHVACEquipment`
-        ),
-        checked: true,
-      });
-      categories.push({
-        id: AutocountAICategory.PowerDistributionEquipment,
-        name: this.translocoService.translate(
-          `${featureScopeName}.runAIOnDrawings.categories.powerDistributionEquipment`
-        ),
-        checked: true,
-      });
+      categories.push(
+        PatternSymbolCategory.SwitchesAndSensors,
+        PatternSymbolCategory.LightingFixtures,
+        PatternSymbolCategory.FireAlarm,
+        PatternSymbolCategory.Communications,
+        PatternSymbolCategory.MotorsAndControls,
+        PatternSymbolCategory.MotorizedAndHvacEquipment,
+        PatternSymbolCategory.PowerDistributionEquipment
+      );
     }
 
     return categories;
   });
 
-  readonly companyCategories = this.autocountApi.AISymbolCategories;
-
   readonly categories = computed(() => {
-    const defaultCategories = this.trimbleCategories();
-    const companyCategories = this.companyCategories().map((catName) => ({
-      id: catName,
-      name: this.translateCategoryName(catName),
-      checked: true,
-    }));
+    const supportedCategories = [...this.trimbleCategories(), ...this.autocountApi.AISymbolCategories()];
+
     const industry = this.estimatesApi.selectedEstimateIndustry();
+    const allIndustryCategories = getAutoCountCategoriesByIndustry(industry);
 
-    const orderedCategories =
-      industry === Industry.Electrical
-        ? orderedElectricalAutocountAiCategories
-        : orderedMechanicalSheetMetalAutocountAiCategories;
+    return [...allIndustryCategories, null /* uncategorized */]
+      .map((category) => {
+        if (!supportedCategories.includes(category)) {
+          return undefined;
+        }
 
-    return orderedCategories
-      .map((categoryId) => {
-        const category =
-          defaultCategories.find((c) => c.id === categoryId) || companyCategories.find((c) => c.id === categoryId);
-        return category;
+        return {
+          id: category,
+          name: this.translateCategoryName(category),
+          checked: true,
+        };
       })
       .filter(Boolean);
   });
@@ -233,7 +193,7 @@ export class AutomateSearchCategoryComponent {
     }
 
     const selectedScheduleItems = this.selectedScheduleItems.map((item) => {
-      return { key: item.key, category: item.category || ScheduleCategory.Uncategorized };
+      return { key: item.key, category: item.category };
     });
 
     this.autocountApi.runAIForSelectedDrawingsV2(
@@ -308,7 +268,7 @@ export class AutomateSearchCategoryComponent {
       schedule.designations.forEach((designation) => {
         this.selectedScheduleItems.push({
           key: designation.key,
-          category: schedule.category,
+          category: getPatternSymbolCategory_fromScheduleCategory(schedule.category),
         });
       });
     });
@@ -325,45 +285,7 @@ export class AutomateSearchCategoryComponent {
     this.isLoaded.set(false);
   }
 
-  private translateCategoryName(categoryRaw: string): string {
-    const translationMap: Record<string, string> = {
-      // Electrical
-      [AutocountAICategory.OutletsAndReceptacles]: 'outletsAndReceptacles',
-      [AutocountAICategory.SwitchesAndSensors]: 'switchesAndSensors',
-      [AutocountAICategory.LightingFixtures]: 'lightingFixtures',
-      [AutocountAICategory.FireAlarm]: 'fireAlarm',
-      [AutocountAICategory.Communications]: 'communications',
-      [AutocountAICategory.MotorsAndControls]: 'motorsAndControls',
-      [AutocountAICategory.MotorizedAndHVACEquipment]: 'motorizedAndHVACEquipment',
-      [AutocountAICategory.PowerDistributionEquipment]: 'powerDistributionEquipment',
-      [AutocountAICategory.ConduitsAndRaceways]: 'conduitsAndRaceways',
-      [AutocountAICategory.Security]: 'security',
-
-      // Mechanical
-      [AutocountAICategory.Pipes]: 'pipes',
-      [AutocountAICategory.PipeFittings]: 'pipeFittings',
-      [AutocountAICategory.Ducts]: 'ducts',
-      [AutocountAICategory.DuctFittings]: 'ductFittings',
-      [AutocountAICategory.Valves]: 'valves',
-      [AutocountAICategory.Dampers]: 'dampers',
-      [AutocountAICategory.TrapsAndDrains]: 'trapsAndDrains',
-      [AutocountAICategory.ControlsAndSensors]: 'controlsAndSensors',
-      [AutocountAICategory.PlumbingFixtures]: 'plumbingFixtures',
-      [AutocountAICategory.TerminalUnits]: 'terminalUnits',
-      [AutocountAICategory.FireProtectionSystems]: 'fireProtectionSystems',
-      [AutocountAICategory.MechanicalEquipment]: 'mechanicalEquipment',
-      [AutocountAICategory.TanksAndStorage]: 'tanksAndStorage',
-      [AutocountAICategory.Insulation]: 'insulation',
-
-      // Shared
-      [AutocountAICategory.Uncategorized]: 'uncategorized',
-    };
-
-    const translationKey = translationMap[categoryRaw];
-    if (translationKey) {
-      return this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.${translationKey}`);
-    }
-
-    return categoryRaw;
+  private translateCategoryName(category: PatternSymbolCategory): string {
+    return this.translocoService.translate(category ? `autoCount.categories.${category}` : `autoCount.uncategorized`);
   }
 }
