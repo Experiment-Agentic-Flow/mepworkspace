@@ -14,7 +14,7 @@
     (onShowing)="onShowing()"
     [wrapperAttr]="{ class: 'manage-project-dialog' }"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button
         id="closeProjectPopup"
         type="button"
@@ -23,7 +23,7 @@
       >
         <i class="ticons ticons-content_close"></i>
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div
       id="projectPopupContent"
@@ -31,18 +31,18 @@
       [mepSpinner]="showSpinner"
       mepSpinnerSize="medium"
     >
-      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
+      <dx-scroll-view [height]="'auto'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="'always'">
         <form
           [formGroup]="projectForm"
           id="projectForm"
           name="projectForm"
-          (ngSubmit)="isNewProject ? onCreateEvent($event) : onUpdateEvent($event)"
+          (ngSubmit)="isNewProject ? onCreateEvent() : onUpdateEvent()"
         >
           <input type="hidden" name="id" formControlName="id" />
           <div class="row">
             <div>
               @if (isProjectAddressVisible) {
-                <modus-tabs [tabs]="tabs" full-width="true" (tabChange)="onTabChange($event)"></modus-tabs>
+                <modus-tabs [tabs]="tabs" full-width="true" (tabChange)="onTabChange()"></modus-tabs>
               }
               <div [ngClass]="{ 'hidden-data': isAddressActive }">
                 <div class="project-details-container">
@@ -212,7 +212,7 @@
       </dx-scroll-view>
     </div>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button
         class="theme-button-secondary"
         id="btnCancelProject"
@@ -220,12 +220,12 @@
       >
         {{ t('projects.cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateProject" form="projectForm" type="submit">
         {{ isNewProject ? t('projects.create') : t('projects.save') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

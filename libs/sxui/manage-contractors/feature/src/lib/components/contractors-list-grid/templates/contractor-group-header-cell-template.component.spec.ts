@@ -6,7 +6,7 @@ import { ContractorGroupHeaderCustomCellTemplateComponent } from './contractor-g
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [caption]="caption" [name]="name" headerCellTemplate="customGroupHeaderCellTemplate"></dxi-column>
+    <dxi-data-grid-column [caption]="caption" [name]="name" headerCellTemplate="customGroupHeaderCellTemplate"></dxi-data-grid-column>
     <mep-contractor-group-header-custom-cell-template></mep-contractor-group-header-custom-cell-template>
   </dx-data-grid>`,
   standalone: false

@@ -13,7 +13,7 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="unitPrice" caption="Unit Price" cellTemplate="summaryNotificationTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="unitPrice" caption="Unit Price" cellTemplate="summaryNotificationTemplate"></dxi-data-grid-column>
     <mep-summary-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"
