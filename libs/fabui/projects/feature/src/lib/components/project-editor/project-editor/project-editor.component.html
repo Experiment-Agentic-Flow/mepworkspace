@@ -94,7 +94,7 @@
         [variant]="'filled'"
         [color]="'primary'"
         full-width="true"
-        [disabled]="!canSave() || loading()"
+        [disabled]="loading()"
         (click)="saveProject()"
       >
         <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->

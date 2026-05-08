@@ -325,6 +325,11 @@ export class ProjectWizardBasicsComponent {
     });
   }
 
+  markAllAsTouched(): void {
+    this.form.markAllAsTouched();
+    this.validityChange.emit(this.form.valid);
+  }
+
   onPhotoChange(event: CustomEvent<FileList>): void {
     const files = event.detail;
     const file = files?.item(0) ?? null;

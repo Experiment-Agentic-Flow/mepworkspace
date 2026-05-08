@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, WritableSignal } from '@angular/core';
+import { Component, computed, effect, inject, signal, ViewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, UrlTree } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -88,6 +88,8 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 })
 export class ProjectWizardComponent {
   readonly steps = WIZARD_STEPS;
+
+  @ViewChild(ProjectWizardBasicsComponent) basicsComponent?: ProjectWizardBasicsComponent;
 
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly router = inject(Router);
@@ -199,7 +201,11 @@ export class ProjectWizardComponent {
   }
 
   next(): void {
+    const currentStepIdEarly = this.currentStep().id;
     if (!this.canAdvance()) {
+      if (currentStepIdEarly === 'basics') {
+        this.basicsComponent?.markAllAsTouched();
+      }
       return;
     }
     if (this.loading()) {
