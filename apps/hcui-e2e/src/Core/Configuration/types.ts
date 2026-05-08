@@ -57,7 +57,7 @@ export interface IMepAuthorizationSettings {
  * Request body sent to POST /tc/api/2.0/projects.
  */
 export interface ICreateProjectRequest {
-  id: null;
+  id: string | null;
   name: string;
   description: string;
   startDate: string;

@@ -38,16 +38,10 @@
  */
 
 import * as fs from "fs";
-import * as path from "path";
 import { test as setup } from "../../Core/Configuration/fixtures";
 import { loginToSite } from "../../Auth/login-helper";
-
-/**
- * Absolute path to the saved Cognito session file.
- * Using path.resolve ensures the path is correct regardless of the working
- * directory the test runner is invoked from (e.g. VS Code test explorer vs CLI).
- */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from "../../Auth/constants";
+import { readTokenExpiry } from "../../Auth/token-helper";
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -71,32 +65,6 @@ function maxAgeHours(): number {
  * A 5-minute buffer avoids race conditions where the token expires mid-test.
  */
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
-
-/**
- * Reads the storageState file and returns the access token expiry Date, or
- * null if it cannot be determined (missing file, bad JSON, no expiry field).
- */
-function readTokenExpiry(filePath: string): Date | null {
-  try {
-    const raw = JSON.parse(fs.readFileSync(filePath, "utf-8")) as {
-      origins?: Array<{ localStorage?: Array<{ name: string; value: string }> }>;
-    };
-    for (const origin of raw.origins ?? []) {
-      const entry = (origin.localStorage ?? []).find(
-        (item) => item.name === "mepauthenticate"
-      );
-      if (!entry?.value) continue;
-      const authState = JSON.parse(entry.value) as {
-        token?: { expires?: string };
-      };
-      const expires = authState?.token?.expires;
-      if (expires) return new Date(expires);
-    }
-  } catch {
-    // Ignore — caller will treat as expired
-  }
-  return null;
-}
 
 /**
  * Returns true if the auth file exists, was last modified within `maxHours`,

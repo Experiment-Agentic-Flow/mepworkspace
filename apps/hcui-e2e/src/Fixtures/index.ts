@@ -5,17 +5,11 @@
 // Extend the Core credential fixtures so homePage can depend on envConfig,
 // making the fixture dependency graph explicit and removing the direct coupling
 // to ConfigurationHelper at the Fixtures layer.
-import * as path from "path";
 import { test as base, expect } from '../Core/Configuration/fixtures';
 import { HomePage } from '../Pages/home.page';
 import { Projects } from '../APIs/Projects/Projects';
 import { extractBearerToken } from '../Auth/token-helper';
-
-/**
- * Absolute path to the saved Cognito session file.
- * Must match the path used in src/Tests/EstMep/auth.setup.ts.
- */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from '../Auth/constants';
 
 /**
  * Type declaration for all custom page-object fixtures available in tests.
@@ -47,13 +41,16 @@ export const test = base.extend<AppFixtures>({
     const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
 
-    // Safety guard: refuse to run destructive API calls (POST/DELETE) against
-    // any hostname that looks like a production environment. This prevents
-    // accidental data mutation if a ProdEnv.json is ever added and seeded from
-    // StgEnv.json without removing ProjectsApiBaseUrl.
-    if (/prod/i.test(apiBaseUrl)) {
+    // Safety guard: only allow known non-production hostnames.
+    // An allowlist approach ensures any unrecognised hostname (including future
+    // prod URLs that may not contain the word "prod") is blocked by default,
+    // preventing accidental POST/DELETE calls against real production data.
+    const ALLOWED_HOSTS = /\.stage\.|\.dev\.|localhost|\.stg\.|\.test\./i;
+    const hostname = new URL(apiBaseUrl).hostname;
+    if (!ALLOWED_HOSTS.test(hostname)) {
       throw new Error(
-        `[projectsApi fixture] Refusing to run against a production API URL: "${apiBaseUrl}". ` +
+        `[projectsApi fixture] Hostname "${hostname}" is not a recognised non-production host. ` +
+          `Only dev, stage, and localhost URLs are permitted. ` +
           `Remove ProjectsApiBaseUrl from the active environment JSON or target a non-production environment.`
       );
     }

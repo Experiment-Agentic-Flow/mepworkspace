@@ -1,12 +1,8 @@
-import * as path from "path";
 import { test, expect } from "../../Fixtures/index";
-import type { BrowserContext, Page } from "@playwright/test";
 import type { ICreateProjectRequest } from "../../Core/Configuration/types";
 import { readConnectLicenseId } from "../../Auth/token-helper";
 import { ProjectsPage } from "../../Pages/projects.page";
-
-/** Path to the saved Cognito session — must match auth.setup.ts. */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from "../../Auth/constants";
 
 /**
  * Phase 3 — API-Driven State & Lifecycle: Project CRUD
@@ -32,6 +28,10 @@ const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
  */
 let PROJECT_PAYLOAD: ICreateProjectRequest;
 
+/** Short alphanumeric ID unique to this worker invocation, used to avoid
+ *  name collisions between parallel CI workers seeding projects simultaneously. */
+const RUN_ID = Date.now().toString(36);
+
 test.beforeAll(() => {
   // Resolve licenseId here, not at module scope, so the auth file is only read
   // after auth.setup.ts has guaranteed it exists.
@@ -41,7 +41,7 @@ test.beforeAll(() => {
   oneYearFromToday.setFullYear(oneYearFromToday.getFullYear() + 1);
   PROJECT_PAYLOAD = {
     id: null,
-    name: "E2E Test Project",
+    name: `E2E Test Project ${RUN_ID}`,
     description: "Created by automated e2e test — safe to delete",
     startDate: today.toISOString(),
     endDate: oneYearFromToday.toISOString(),
@@ -74,7 +74,7 @@ test.describe("Project lifecycle (API)", () => {
     const project = await projectsApi.getProject(projectId!);
 
     expect(project.id).toBe(projectId);
-    expect(project.name).toBe(PROJECT_PAYLOAD.name);
+    expect(project.name).toContain("E2E Test Project");
     expect(project.description).toBe(PROJECT_PAYLOAD.description);
     // The API nests license details; confirm the connect licenseId is reflected.
     expect(project.license).toBeDefined();
@@ -93,25 +93,6 @@ test.describe("Project grid listing (API seed + UI)", () => {
   // Separate tracking variable so this describe block's cleanup is independent
   // from the API-only describe block above.
   let uiProjectId: string | undefined;
-
-  // ── Shared browser state ────────────────────────────────────────────────────
-  // Scoped to this describe block — the API-only block above needs no browser.
-  // `browser` is a worker-scoped fixture — safe to inject in beforeAll/afterAll.
-  let _sharedContext: BrowserContext;
-  let _sharedPage: Page;
-
-  test.beforeAll(async ({ browser }) => {
-    _sharedContext = await browser.newContext({
-      storageState: AUTH_FILE,
-      viewport: { width: 1920, height: 1080 },
-    });
-    _sharedPage = await _sharedContext.newPage();
-  });
-
-  test.afterAll(async () => {
-    await _sharedContext?.close();
-  });
-  // ───────────────────────────────────────────────────────────────────────────
 
   // Allow time for Cognito login + Angular bootstrap + page navigation.
   test.setTimeout(120_000);
@@ -137,13 +118,13 @@ test.describe("Project grid listing (API seed + UI)", () => {
   });
 
   test("seeded project is visible in the projects grid", async ({
-    envConfig,
+    page,
     projectsApi,
   }) => {
-    // _sharedPage already carries the authenticated storageState loaded in
-    // beforeAll — navigate directly to /projects, no login step required.
-    const projectsPage = new ProjectsPage(_sharedPage);
-    await projectsPage.goto(envConfig.baseUrl);
+    // `page` already carries the authenticated storageState injected by the
+    // EstMep-ProjectOwner Playwright project — no manual context setup needed.
+    const projectsPage = new ProjectsPage(page);
+    await projectsPage.goto();
     await projectsPage.waitForGrid();
 
     // ── 3. Assert the seeded project appears in the grid ─────────────────────
@@ -160,7 +141,7 @@ test.describe("Project grid listing (API seed + UI)", () => {
 
     // ── 4. Also verify the project via API to confirm data integrity ──────────
     const project = await projectsApi.getProject(uiProjectId!);
-    expect(project.name).toBe(PROJECT_PAYLOAD.name);
+    expect(project.name).toContain("E2E Test Project");
     expect(project.description).toBe(PROJECT_PAYLOAD.description);
     expect(project.startDate.slice(0, 10)).toBe(PROJECT_PAYLOAD.startDate.slice(0, 10));
     expect(project.endDate.slice(0, 10)).toBe(PROJECT_PAYLOAD.endDate.slice(0, 10));

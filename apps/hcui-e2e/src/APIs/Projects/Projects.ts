@@ -44,8 +44,13 @@ export class Projects {
   private async assertOk(response: APIResponse, context: string): Promise<APIResponse> {
     if (!response.ok()) {
       const body = await response.text().catch(() => "<unreadable body>");
+      const hint =
+        response.status() === 401
+          ? "\n[Hint] Bearer token has expired or the session was invalidated server-side. " +
+            "Delete .auth/ProjectOwner.json and re-run, or set PLAYWRIGHT_FORCE_REAUTH=1."
+          : "";
       throw new Error(
-        `[Projects API] ${context} failed with status ${response.status()}: ${body}`
+        `[Projects API] ${context} failed with status ${response.status()}: ${body}${hint}`
       );
     }
     return response;
