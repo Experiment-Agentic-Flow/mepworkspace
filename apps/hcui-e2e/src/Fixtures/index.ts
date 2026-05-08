@@ -5,17 +5,11 @@
 // Extend the Core credential fixtures so homePage can depend on envConfig,
 // making the fixture dependency graph explicit and removing the direct coupling
 // to ConfigurationHelper at the Fixtures layer.
-import * as path from "path";
 import { test as base, expect } from '../Core/Configuration/fixtures';
 import { HomePage } from '../Pages/home.page';
 import { Projects } from '../APIs/Projects/Projects';
 import { extractBearerToken } from '../Auth/token-helper';
-
-/**
- * Absolute path to the saved Cognito session file.
- * Must match the path used in src/Tests/EstMep/auth.setup.ts.
- */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from '../Auth/constants';
 
 /**
  * Type declaration for all custom page-object fixtures available in tests.

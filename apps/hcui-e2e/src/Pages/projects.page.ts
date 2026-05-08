@@ -26,9 +26,9 @@ export class ProjectsPage {
    * place before the Angular app fires its GET /projects XHR, avoiding the
    * race condition that would occur if the two were called sequentially.
    *
-   * @param baseUrl - The environment base URL from `envConfig.baseUrl`.
+   * Relies on the `baseURL` set in playwright.config.ts for the active project.
    */
-  async goto(baseUrl: string): Promise<void> {
+  async goto(): Promise<void> {
     const projectsDataLoaded = this.page.waitForResponse(
       (resp) =>
         resp.url().includes("/tc/api/2.0/projects") &&
@@ -36,7 +36,7 @@ export class ProjectsPage {
         resp.status() === 200
     );
     await Promise.all([
-      this.page.goto(`${baseUrl}/projects`),
+      this.page.goto("/projects"),
       projectsDataLoaded,
     ]);
   }
@@ -56,7 +56,9 @@ export class ProjectsPage {
    * @param name - The exact project name to find in the grid.
    */
   projectByName(name: string): Locator {
-    return this.mainContent.getByText(name, { exact: true });
+    return this.mainContent
+      .locator('[data-test-field="name"]')
+      .getByText(name, { exact: true });
   }
 
   /**

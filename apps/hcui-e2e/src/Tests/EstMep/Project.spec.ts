@@ -1,12 +1,9 @@
-import * as path from "path";
 import { test, expect } from "../../Fixtures/index";
 import type { BrowserContext, Page } from "@playwright/test";
 import type { ICreateProjectRequest } from "../../Core/Configuration/types";
 import { readConnectLicenseId } from "../../Auth/token-helper";
 import { ProjectsPage } from "../../Pages/projects.page";
-
-/** Path to the saved Cognito session — must match auth.setup.ts. */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from "../../Auth/constants";
 
 /**
  * Phase 3 — API-Driven State & Lifecycle: Project CRUD
@@ -109,7 +106,13 @@ test.describe("Project grid listing (API seed + UI)", () => {
   });
 
   test.afterAll(async () => {
-    await _sharedContext?.close();
+    try {
+      await _sharedContext?.close();
+    } finally {
+      // Ensure the reference is released even if close() throws.
+      _sharedContext = undefined!;
+      _sharedPage = undefined!;
+    }
   });
   // ───────────────────────────────────────────────────────────────────────────
 
@@ -137,13 +140,12 @@ test.describe("Project grid listing (API seed + UI)", () => {
   });
 
   test("seeded project is visible in the projects grid", async ({
-    envConfig,
     projectsApi,
   }) => {
     // _sharedPage already carries the authenticated storageState loaded in
     // beforeAll — navigate directly to /projects, no login step required.
     const projectsPage = new ProjectsPage(_sharedPage);
-    await projectsPage.goto(envConfig.baseUrl);
+    await projectsPage.goto();
     await projectsPage.waitForGrid();
 
     // ── 3. Assert the seeded project appears in the grid ─────────────────────
