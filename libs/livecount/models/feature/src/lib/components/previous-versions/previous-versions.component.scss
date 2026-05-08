@@ -3,7 +3,7 @@
 .row {
   background: white;
   display: grid;
-  grid-template-columns: 27fr 8fr 13fr 22fr 32fr;
+  grid-template-columns: 27fr 9fr 13fr 22fr 32fr;
   align-items: center;
   border: 1px solid $col_neutral_gray_2;
   border-radius: 8px;
@@ -41,23 +41,4 @@
   .center-align {
     text-align: center;
 }
-}
-
-.restore-confirmation {
-  padding: 16px;
-  background-color: $col_neutral_gray_light;
-  border-top: 1px solid $col_neutral_gray_3;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  p {
-    margin: 0;
-    font-size: 14px;
-  }
-
-  button {
-    padding: 8px 16px;
-    margin-right: 8px;
-  }
 }
