@@ -17,6 +17,8 @@ import { NoDataPipe } from './pipes/no-data.pipe';
 import { CommaSeparatorPipe } from './pipes/comma-separator.pipe';
 import { CommunicationMethodFormatPipe } from './pipes/communication-method.pipe';
 import { UserRoleTypeDisplayPipe } from './pipes/user-role-type-display.pipe';
+import { AvailableFiltersPipe } from './pipes/available-filters.pipe';
+import { FilterTypePipe } from './pipes/filter-type.pipe';
 
 @NgModule({
   imports: [
@@ -39,7 +41,9 @@ import { UserRoleTypeDisplayPipe } from './pipes/user-role-type-display.pipe';
     UserNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
-    UserRoleTypeDisplayPipe
+    UserRoleTypeDisplayPipe,
+    AvailableFiltersPipe,
+    FilterTypePipe
   ],
   exports: [
     InfoModalComponent,
@@ -53,7 +57,9 @@ import { UserRoleTypeDisplayPipe } from './pipes/user-role-type-display.pipe';
     UserNameFormatPipe,
     CompanyStatusFormatPipe,
     CommunicationMethodFormatPipe,
-    UserRoleTypeDisplayPipe
+    UserRoleTypeDisplayPipe,
+    AvailableFiltersPipe,
+    FilterTypePipe
   ],
   providers: [
     {

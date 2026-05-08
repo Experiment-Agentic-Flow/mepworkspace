@@ -6,12 +6,14 @@ export class IntegratedDistributorsFilterHelper {
     if (!distributors) return [];
     if (!filters) return distributors;
 
-    const companyTerm = filters.companyFilter?.toLowerCase().trim();
+    const companyTerm = filters.generalCompanyFilter?.toLowerCase().trim();
 
     return distributors.filter(item => {
       const matchesCompany = !companyTerm || 
         item.companyName?.toLowerCase().includes(companyTerm) || 
-        item.companyId?.toString().toLowerCase().includes(companyTerm);
+        item.companyId?.toString().toLowerCase().includes(companyTerm) ||
+        item.parentCompanyName?.toLowerCase().includes(companyTerm) || 
+        item.parentCompanyId?.toString().toLowerCase().includes(companyTerm);
 
       return matchesCompany;
     });

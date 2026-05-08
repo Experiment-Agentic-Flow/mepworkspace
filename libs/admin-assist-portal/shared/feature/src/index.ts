@@ -7,3 +7,5 @@ export * from './lib/pipes/phone-number-format.pipe';
 export * from './lib/pipes/company-status.pipe';
 export * from './lib/pipes/comma-separator.pipe';
 export * from './lib/pipes/user-role-type-display.pipe';
+export * from './lib/pipes/available-filters.pipe';
+export * from './lib/pipes/filter-type.pipe';
