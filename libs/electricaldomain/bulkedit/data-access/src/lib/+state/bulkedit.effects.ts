@@ -8,12 +8,14 @@ import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';
 import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class BulkEditEffects {
   private actions$ = inject(Actions);
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
+  private webViewService = inject(WebViewService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -212,6 +214,31 @@ export class BulkEditEffects {
           catchError((error) => of(BulkEditActions.batchApplyProtectiveDevicesFailure({ error })))
         )
       )
+    )
+  );
+
+  batchApplyProtectiveDevicesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+      )
+    )
+  );
+
+  emitProtectiveDeviceTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitProtectiveDeviceTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+
+        return of(BulkEditActions.emitProtectiveDeviceTriggeredEventsSuccess());
+      })
     )
   );
 

@@ -126,4 +126,13 @@ export const batchApplyProtectiveDevicesFailure = createAction(
   props<{ error: any }>()
 );
 
+// Event emission actions
+export const emitProtectiveDeviceTriggeredEvents = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitProtectiveDeviceTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events Success'
+);
+
 //#endregion
