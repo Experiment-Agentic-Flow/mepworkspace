@@ -259,7 +259,7 @@ describe('ModelGridComponent', () => {
       expect(component.models).toEqual(testModels); // Same content
     });
 
-    it('should set expanded property to false when model id is not in expandedRows', () => {
+    it('should set isVersionsRowExpanded property to false when model id is not in expandedRows', () => {
        modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
 
        createComponent();
@@ -268,7 +268,7 @@ describe('ModelGridComponent', () => {
        expect(component.models[1].isVersionsRowExpanded).toBe(false);
     });
 
-    it('should set expanded property to true when model id is in expandedRows', () => {
+    it('should set isVersionsRowExpanded property to true when model id is in expandedRows', () => {
       modelsFacade.models$ = of(createTestModels(['test1', 'test2']));
 
       const fixture = TestBed.createComponent(ModelGridComponent);
@@ -661,7 +661,7 @@ describe('ModelGridComponent', () => {
           data: {
             id: 'model1',
             versions: [], // No previous versions
-            expanded: false,
+            isVersionsRowExpanded: false,
           },
           rowIndex: 0,
         },
@@ -691,7 +691,7 @@ describe('ModelGridComponent', () => {
           data: {
             id: 'model1',
             versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
-            expanded: false,
+            isVersionsRowExpanded: false,
           },
           rowIndex: 0,
         },
@@ -705,7 +705,7 @@ describe('ModelGridComponent', () => {
 
       component.onCellClick(mockEvent);
 
-      expect(mockEvent.row.data.expanded).toBe(true);
+      expect(mockEvent.row.data.isVersionsRowExpanded).toBe(true);
       expect(mockEvent.component.expandRow).toHaveBeenCalledWith('model1');
       expect(component.expandedRows).toContain('model1');
       expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
@@ -722,7 +722,7 @@ describe('ModelGridComponent', () => {
           data: {
             id: 'model1',
             versions: [{ versionNumber: 1 }, { versionNumber: 2 }], // Has previous versions
-            expanded: true, // Already expanded
+            isVersionsRowExpanded: true,
           },
           rowIndex: 0,
         },
@@ -736,7 +736,7 @@ describe('ModelGridComponent', () => {
 
       component.onCellClick(mockEvent);
 
-      expect(mockEvent.row.data.expanded).toBe(false);
+      expect(mockEvent.row.data.isVersionsRowExpanded).toBe(false);
       expect(mockEvent.component.collapseRow).toHaveBeenCalledWith('model1');
       expect(component.expandedRows).not.toContain('model1');
       expect(mockEvent.component.expandRow).not.toHaveBeenCalled();
@@ -754,7 +754,7 @@ describe('ModelGridComponent', () => {
           data: {
             id: 'model2',
             versions: [{ versionNumber: 1 }],
-            expanded: false,
+            isVersionsRowExpanded: false,
           },
           rowIndex: 1,
         },
@@ -768,18 +768,18 @@ describe('ModelGridComponent', () => {
       component.onCellClick(expandEvent);
 
       expect(component.expandedRows).toEqual(['model1', 'model2']);
-      expect(expandEvent.row.data.expanded).toBe(true);
+      expect(expandEvent.row.data.isVersionsRowExpanded).toBe(true);
     });
   });
 
   describe('onCellPrepared', () => {
-    it('should add row-expanded class when row data has expanded set to true', () => {
+    it('should add row-expanded class when row data has isVersionsRowExpanded set to true', () => {
       createComponent();
 
       const mockRowElement = { classList: { add: jest.fn() } };
       const mockEvent = <any>{
         row: {
-          data: { expanded: true, id: 'model1' },
+          data: { isVersionsRowExpanded: true, id: 'model1' },
           rowIndex: 0,
         },
         component: {
@@ -793,13 +793,13 @@ describe('ModelGridComponent', () => {
       expect(mockRowElement.classList.add).toHaveBeenCalledWith('row-expanded');
     });
 
-    it('should not add row-expanded class when row data has expanded set to false', () => {
+    it('should not add row-expanded class when row data has isVersionsRowExpanded set to false', () => {
       createComponent();
 
       const mockRowElement = { classList: { add: jest.fn() } };
       const mockEvent = <any>{
         row: {
-          data: { expanded: false, id: 'model1' },
+          data: { isVersionsRowExpanded: false, id: 'model1' },
           rowIndex: 0,
         },
         component: {

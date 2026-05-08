@@ -312,15 +312,15 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
       const hasPreviousVersions = e.row.data.versions && e.row.data.versions.length > 0;
       if (hasPreviousVersions) {
-        if (e.row.data.expanded) {
+        if (e.row.data.isVersionsRowExpanded) {
           // Collapse the row
-          e.row.data.expanded = false;
+          e.row.data.isVersionsRowExpanded = false;
           this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
-          e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+          e.component.collapseRow(e.row.data.id);
         } else {
           // Expand the row
-          e.row.data.expanded = true;
-          e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+          e.row.data.isVersionsRowExpanded = true;
+          e.component.expandRow(e.row.data.id);
           const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
           this.expandedRows.push(e.row.data.id);
           selectedRow.classList.add('row-expanded');
@@ -330,7 +330,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellPrepared(e: any) {
-    if (!!e.row && e.row.data?.expanded === true) {
+    if (!!e.row && e.row.data?.isVersionsRowExpanded === true) {
       const selectedRow = e.component.getRowElement(e.row.rowIndex)?.[0];
       selectedRow?.classList.add('row-expanded');
     }

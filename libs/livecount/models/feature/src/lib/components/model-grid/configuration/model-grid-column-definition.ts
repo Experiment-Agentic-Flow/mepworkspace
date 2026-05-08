@@ -91,6 +91,10 @@ export class ModelGridColumnDefinition implements OnDestroy {
     });
   }
 
+  // width intentionally omitted in uploaded column — allows this column to stretch and fill remaining space
+  // after fixed-% columns (selection, thumbnailPath, name, version, status) and
+  // the fixed-px showHidePreviousVersions (200px) are laid out, preventing the
+  // "Show Previous Versions" button text from wrapping at higher zoom levels or on smaller screens.
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'activeVersion.uploadedAt',
@@ -98,7 +102,6 @@ export class ModelGridColumnDefinition implements OnDestroy {
       format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '25%',
       allowSorting: true,
     });
   }
@@ -108,7 +111,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',
-      width: '13%',
+      width: 200,
       allowResizing: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
