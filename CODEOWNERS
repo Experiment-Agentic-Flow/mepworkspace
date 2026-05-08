@@ -180,4 +180,4 @@ package.json                                        @@CoreDependenciesGroup
 package-lock.json                                   @@CoreDependenciesGroup
 
 AGENTS.md                                           @@CoreDependenciesGroup
-.github/                                            @@CoreDependenciesGroup
+/.github/                                           @@CoreDependenciesGroup

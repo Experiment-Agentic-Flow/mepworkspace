@@ -6,7 +6,7 @@
     <div class="container-right">
         <div class="flex-column">
             <modus-wc-card layout="vertical" padding="normal">
-              <span id="welcomeMessage" slot="title" class="title">{{ t('welcome') }} <span class="medium-bold">{{ t('applicationName') }}</span></span>
+              <span id="welcomeMessage" slot="title" class="title">{{ t('welcome') }}<span class="medium-bold">{{ t('applicationName') }}</span></span>
               <span id="signInMessage" slot="subtitle">{{ t('subtitle') }}</span>
 
               <div slot="actions" class="modus-wc-justify-end">
@@ -22,11 +22,7 @@
 
     <modus-wc-modal modal-id="error-modal" fullscreen="false" backdrop="false" position="center" show-close="true" show-fullscreen-toggle="false">
         <span id="loginErrorTitle" slot="header">{{ t('loginErrorModal.title') }}</span>
-        <span id="loginErrorMessage" slot="content">
-          {{ t('loginErrorModal.message') }}
-          <a id="tradeServiceLiveLink" href="{{ tradeServiceLink }}" target="_blank">Trade Service</a>
-          .
-        </span>
+        <span id="loginErrorMessage" slot="content">{{ t('loginErrorModal.message') }}<a id="tradeServiceLiveLink" href="{{ tradeServiceLink }}" target="_blank">Trade Service</a>.</span>
 
         <modus-wc-button id="loginErrorButton" slot="footer" (click)="closeModal()">{{ t('loginErrorModal.closeBtn') }}</modus-wc-button>
     </modus-wc-modal>

@@ -1,0 +1,10 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  width: 275px; /* to fit "Motorized and HVAC Equipment" */
+}
+
+label {
+  @include h6text;
+  margin: 0 0 2px 0;
+}
