@@ -33,7 +33,8 @@ export class ProjectsPage {
       (resp) =>
         resp.url().includes("/tc/api/2.0/projects") &&
         resp.request().method() === "GET" &&
-        resp.status() === 200
+        resp.status() === 200,
+      { timeout: 30_000 }
     );
     await Promise.all([
       this.page.goto("/projects"),

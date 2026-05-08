@@ -96,6 +96,10 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+      // EstMep specs require authenticated storageState — they run exclusively
+      // under EstMep-ProjectOwner which provides it. Ignore them here to prevent
+      // unauthenticated runs that would time out waiting for protected API responses.
+      testIgnore: /EstMep[\\/]/,
     },
 
     // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json

@@ -41,13 +41,16 @@ export const test = base.extend<AppFixtures>({
     const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl = envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
 
-    // Safety guard: refuse to run destructive API calls (POST/DELETE) against
-    // any hostname that looks like a production environment. This prevents
-    // accidental data mutation if a ProdEnv.json is ever added and seeded from
-    // StgEnv.json without removing ProjectsApiBaseUrl.
-    if (/prod/i.test(apiBaseUrl)) {
+    // Safety guard: only allow known non-production hostnames.
+    // An allowlist approach ensures any unrecognised hostname (including future
+    // prod URLs that may not contain the word "prod") is blocked by default,
+    // preventing accidental POST/DELETE calls against real production data.
+    const ALLOWED_HOSTS = /\.stage\.|\.dev\.|localhost|\.stg\.|\.test\./i;
+    const hostname = new URL(apiBaseUrl).hostname;
+    if (!ALLOWED_HOSTS.test(hostname)) {
       throw new Error(
-        `[projectsApi fixture] Refusing to run against a production API URL: "${apiBaseUrl}". ` +
+        `[projectsApi fixture] Hostname "${hostname}" is not a recognised non-production host. ` +
+          `Only dev, stage, and localhost URLs are permitted. ` +
           `Remove ProjectsApiBaseUrl from the active environment JSON or target a non-production environment.`
       );
     }
