@@ -21,7 +21,7 @@ import { ProjectWizardLocationComponent } from '../project-wizard-location/proje
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
 import { ProjectWizardDraft } from './project-wizard.models';
 
-import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
 
 type WizardStepId = 'home' | 'integrations' | 'basics' | 'tags' | 'location';
@@ -71,9 +71,10 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
     ProjectWizardBasicsComponent,
     ProjectWizardTagsComponent,
     ProjectWizardLocationComponent,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
     ModusWcButton,
     ModusWcIcon,
-    FabuiModalComponent,
   ],
   providers: [
     {

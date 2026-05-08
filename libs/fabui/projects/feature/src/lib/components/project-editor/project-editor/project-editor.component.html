@@ -1,67 +1,33 @@
-<div class="project-editor">
-  <div class="project-editor__header">
-    <div class="project-editor__header-left">
+<fabui-layout *transloco="let t; prefix: 'projects.editor'">
+  <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="project-editor__header">
+    <div fabuiLeft>
       <a class="project-editor__header-back" [routerLink]="backLink()">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
-            <span>BACK</span>
+        <modus-wc-button [size]="'md'" [variant]="'borderless'" [color]="'primary'">
+          <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
+          <span>BACK</span>
         </modus-wc-button>
       </a>
-      <h1>{{ project()?.name || ('projects.editor.title' | transloco) }}</h1>
     </div>
-    <div class="project-editor__header-right">
-      <modus-wc-button
-        [size]="'md'"
-        [variant]="'outlined'"
-        [color]="'secondary'"
-        full-width="true"
-        title="{{ 'projects.editor.undo' | transloco }}"
-        [disabled]="!hasChanges() || loading()"
-        (click)="resetDraft()">
-          <modus-wc-icon name="undo" size="md"></modus-wc-icon>
-      </modus-wc-button>
-      <modus-wc-button
-        [size]="'md'"
-        [variant]="'filled'"
-        [color]="'primary'"
-        full-width="true"
-        [disabled]="!canSave() || loading()"
-        (click)="saveProject()">
-          <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
-          <span>{{ saving() ? ('projects.editor.saving' | transloco) : ('projects.editor.update' | transloco) }}</span>
-      </modus-wc-button>
+    <div fabuiContent>
+      <h1>{{ project()?.name || t('title') }}</h1>
     </div>
-  </div>
+    <div fabuiRight></div>
+  </fabui-layout>
 
-  <!-- handled by interceptor -->
-  @if (error()) {}
-
-  <div class="project-editor__body">
-    <div class="project-editor__body--menu">
-      <div class="project-editor__body--menu-top">
+  <fabui-layout fabuiContent [direction]="'row'" [fill]="'content'" [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}" class="project-editor__body">
+    <fabui-layout fabuiLeft [direction]="'column'" [fill]="'content'">
+      <div fabuiHeader></div>
+      <div fabuiContent class="project-editor__body--menu">
         <fabui-project-editor-menu
           [tabs]="tabs"
           [activeTab]="activeTab()"
           (tabChange)="onTabChange($event)"
         ></fabui-project-editor-menu>
       </div>
-      <div class="project-editor__body--menu-bottom">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'danger'"
-          full-width="true"
-          [disabled]="!canDelete() || loading()"
-          (click)="requestDelete()">
-            <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
-            <span>{{ loading() ? ('...') : ('projects.editor.delete' | transloco) }}</span>
-        </modus-wc-button>
-      </div>
-    </div>
-    <div class="project-editor__body--content">
+      <div fabuiFooter></div>
+    </fabui-layout>
+
+    <div fabuiContent class="project-editor__body--content">
       @if (activeTab() === 'basics') {
         <fabui-project-editor-basics
           [project]="draft()"
@@ -94,46 +60,72 @@
         ></fabui-project-editor-tags>
       }
     </div>
+  </fabui-layout>
+
+  <fabui-layout fabuiFooter [direction]="'row'" [fill]="'content'" class="project-editor__footer">
+    <div fabuiLeft class="flex-row">
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'borderless'"
+        [color]="'danger'"
+        full-width="true"
+        [disabled]="!canDelete() || loading()"
+        (click)="requestDelete()"
+      >
+        <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
+        <span>{{ loading() ? '...' : ('projects.editor.delete' | transloco) }}</span>
+      </modus-wc-button>
+    </div>
+    <div fabuiContent></div>
+    <div fabuiRight class="flex-row">
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'outlined'"
+        [color]="'secondary'"
+        full-width="true"
+        title="{{ t('undo') }}"
+        [disabled]="!hasChanges() || loading()"
+        (click)="resetDraft()"
+      >
+        <modus-wc-icon name="undo" size="md"></modus-wc-icon>
+      </modus-wc-button>
+      <modus-wc-button
+        [size]="'md'"
+        [variant]="'filled'"
+        [color]="'primary'"
+        full-width="true"
+        [disabled]="!canSave() || loading()"
+        (click)="saveProject()"
+      >
+        <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
+        <span>{{ saving() ? t('saving') : t('update') }}</span>
+      </modus-wc-button>
+    </div>
+  </fabui-layout>
+</fabui-layout>
+
+<fabui-modus-wc-modal
+  *transloco="let t; prefix: 'projects.editor'"
+  position="center"
+  [fullscreen]="false"
+  [visible]="deleteConfirmOpen()"
+  (modalClose)="cancelDelete()"
+  backdrop="static"
+>
+  <div slot="header">
+    <h1 class="project-editor__delete-confirm modal-title">{{ t('deleteConfirm.title') }}</h1>
   </div>
-  <fabui-modal
-    [horizontalPosition]="'center'"
-    [verticalPosition]="'center'"
-    [fullscreen]="false"
-    [open]="deleteConfirmOpen()"
-    (openChange)="deleteConfirmOpen.set($event)"
-    [closeOnBackdrop]="false"
-    (canceled)="cancelDelete()"
-    (closed)="cancelDelete()"
-  >
-    
 
-    <div fabui-modal-title>
-      <h2 class="project-editor__delete-confirm modal-title">{{ 'projects.editor.deleteConfirm.title' | transloco }}</h2>
-    </div>
+  <div slot="content" class="project-editor__delete-confirm modal-body">
+    {{ t('deleteConfirm.message') }}
+  </div>
 
-    <div class="project-editor__delete-confirm modal-body">
-      {{ 'projects.editor.deleteConfirm.message' | transloco }}
-    </div>
-
-    <div fabui-modal-actions>
-      <div class="project-editor__delete-confirm modal-actions">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'tertiary'"
-          (click)="cancelDelete()"
-        >
-          <span>{{ 'projects.editor.deleteConfirm.cancel' | transloco }}</span>
-        </modus-wc-button>
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'filled'"
-          [color]="'danger'"
-          (click)="confirmDelete()"
-        >
-          <span>{{ 'projects.editor.deleteConfirm.confirm' | transloco }}</span>
-        </modus-wc-button>
-      </div>
-    </div>
-  </fabui-modal>
-</div>
+  <div slot="footer" class="project-editor__delete-confirm modal-actions">
+    <modus-wc-button [size]="'md'" [variant]="'outlined'" [color]="'secondary'" (click)="cancelDelete()">
+      <span>{{ t('deleteConfirm.cancel') }}</span>
+    </modus-wc-button>
+    <modus-wc-button [size]="'md'" [variant]="'filled'" [color]="'danger'" (click)="confirmDelete()">
+      <span>{{ t('deleteConfirm.confirm') }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>

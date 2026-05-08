@@ -221,7 +221,7 @@
     "progressLabel": "{{ completed }} of {{ total }} steps completed",
     "reset": "Reset",
     "cancel": "Cancel",
-    "saveAndContinue": "Save & Continue",
+    "saveAndContinue": "Create & Continue",
     "save": "Save",
     "saving": "Saving...",
     "finish": "Finish",

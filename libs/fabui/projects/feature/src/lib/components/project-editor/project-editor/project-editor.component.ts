@@ -15,7 +15,7 @@ import { ProjectEditorTagsComponent } from '../project-editor-tags/project-edito
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-project-editor',
@@ -31,7 +31,8 @@ import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
     ProjectEditorTagsComponent,
     ModusWcButton,
     ModusWcIcon,
-    FabuiModalComponent,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
   ],
   providers: [
     {
