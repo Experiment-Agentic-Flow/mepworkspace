@@ -1,6 +1,6 @@
 ---
 name: specs-workflow-routing
-description: Canonical routing, filename mapping, branch prefixes, and artifact naming for Specs workflow.
+description: Canonical routing, filename mapping, and artifact naming for Specs workflow.
 ---
 
 # Specs Workflow Routing and Artifacts
@@ -18,15 +18,6 @@ Both `tech-researcher` and `specs-writer` are polymorphic and auto-adapt to issu
 | `Story` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 | `Task` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 | `Bug` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
-
-## Branch Prefix Mapping
-
-| Issue Type | Branch Prefix |
-|------------|---------------|
-| `Epic` | `epic/{JIRA_KEY}` |
-| `Spike` | `spike/{JIRA_KEY}` |
-| `Bug` | `bugfix/{JIRA_KEY}` |
-| Other (`Story`/`Task`) | `feature/{JIRA_KEY}` |
 
 ## Artifact Naming
 

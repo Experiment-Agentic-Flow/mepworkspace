@@ -9,10 +9,6 @@ handoffs:
     agent: Angular Reviewer
     prompt: "Review the generated Spec for quality and completeness."
     send: false
-  - label: Commit Changes
-    agent: Git Operator
-    prompt: "Commit the Spec file and create a feature branch."
-    send: false
   - label: Return to Orchestrator
     agent: Specs Workflow Orchestrator
     prompt: "Spec file created successfully. Continue workflow with validation."
@@ -88,7 +84,7 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
   - **Verify**: File exists at expected path
   - **Check**: File size > 0 bytes (not empty)
   - **Confirm**: Filename matches routing matrix pattern for detected issue type
-  - **On Failure**: STOP, report error, do NOT proceed to Git Operator
+  - **On Failure**: STOP, report error, do NOT proceed to Angular Reviewer
   - **On Success**: Output validation summary with filename and file size
 
 ## Jira Operations Policy
@@ -104,14 +100,13 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 
 ## User Interaction Policy
 - No user confirmation required for automated Spec generation.
-- Confirmation may be required for external tool usage (e.g., git operations) if policy mandates.
 
 ## Error Handling & Rules
 - If required inputs are missing, abort and report error.
 - If backend declaration is missing, abort with remediation steps instead of producing a Spec.
 - If Swagger URLs are missing when backend work is required: abort with remediation steps **unless** `backendValidationOverride: true` was passed in the invocation prompt by the Orchestrator (user explicitly chose to continue during RESEARCH), in which case proceed and include a warning banner in the Spec.
 - If validation fails, return missing sections and remediation steps.
-- **If file creation fails**: STOP workflow, do NOT proceed to Git Operator, report error with path and cause
+- **If file creation fails**: STOP workflow, report error with path and cause
 - **If file validation fails**: STOP workflow, verify file exists and is not empty before proceeding
 
 ## Output Format
@@ -129,7 +124,7 @@ Size: 12,345 bytes
 Sections: 11/11 complete
 Validation: PASSED
 
-Ready for Git Operator commit.
+Ready for Angular Reviewer.
 ```
 
 **Failure Output Example**:
@@ -145,7 +140,7 @@ Required Actions:
 2. Check filename pattern is correct
 3. Retry file creation
 
-Workflow BLOCKED - cannot proceed to Git Operator.
+Workflow BLOCKED - cannot proceed to Angular Reviewer.
 ```
 
 ## Example Snippets

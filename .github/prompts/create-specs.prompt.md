@@ -17,32 +17,26 @@ Generate a comprehensive Specification (Spec) document from a Jira ticket using 
 **Examples**:
 
 ```bash
-# Standard usage - creates spec, prompts before push
+# Standard usage - creates and validates spec locally
 /create-specs HON-123
-
-# Auto-push without confirmation
-/create-specs HON-123 --push
 
 # Epic with suggested child tickets
 /create-specs HON-456 --create-children
-
-# Dry run - generate locally, no git/Jira operations
-/create-specs HON-789 --dry-run
 ```
 
 ## Workflow Overview
 
-The orchestrator coordinates a team of specialized agents to transform a Jira ticket into a committed Spec file:
+The orchestrator coordinates a team of specialized agents to transform a Jira ticket into a validated Spec file:
 
 ```
-┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│    Jira     │───▶│   Route &   │───▶│    Tech     │───▶│   Specs     │───▶│   Angular   │───▶│     Git     │
-│   Analyst   │    │   Validate  │    │  Researcher │    │   Writer    │    │  Reviewer   │    │  Operator   │
-└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
-       │                  │                  │                  │                  │                  │
-       ▼                  ▼                  ▼                  ▼                  ▼                  ▼
-  Requirement        Issue Type         Technical            Spec File       Reviewer Decision   Branch +
-    Brief              Routing           Context                              + Score             Commit
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│    Jira     │───▶│   Route &   │───▶│    Tech     │───▶│   Specs     │───▶│   Angular   │
+│   Analyst   │    │   Validate  │    │  Researcher │    │   Writer    │    │  Reviewer   │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+       │                  │                  │                  │                  │
+       ▼                  ▼                  ▼                  ▼                  ▼
+  Requirement        Issue Type         Technical            Spec File       Reviewer Decision
+    Brief              Routing           Context                              + Score
 ```
 
 **Documentation**:
@@ -53,9 +47,7 @@ The orchestrator coordinates a team of specialized agents to transform a Jira ti
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `--push` | Skip push confirmation, auto-push to remote | `false` (confirm) |
 | `--create-children` | (Epics only) Include machine-readable child ticket suggestions | `false` |
-| `--dry-run` | Generate spec locally, skip git and Jira operations | `false` |
 
 ## Output Files & Routing
 
@@ -67,7 +59,7 @@ Use this file for issue-type mapping and artifact naming instead of duplicating 
 
 ## Expected Output
 
-On successful completion, the orchestrator produces a summary with ticket info, branch name, spec filename, reviewer decision bucket, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
+On successful completion, the orchestrator produces a summary with ticket info, spec filename, reviewer decision bucket, quality score, complexity, and risk level. See [specs-workflow-orchestrator.agent.md](../agents/specs-workflow-orchestrator.agent.md) for the full output format.
 
 ## Error Handling
 
@@ -78,7 +70,7 @@ The orchestrator handles errors at each step:
 - **Backend validation errors**: Verify dev environment services are accessible
 - **Backend validation override**: If you choose to continue, the spec is generated with a clear “backend validation skipped” warning and manual API review required
 - **File creation errors**: Check write permissions
-- **Git errors**: Resolve conflicts or stash unrelated changes
+
 
 See [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) for detailed error patterns.
 
@@ -99,5 +91,4 @@ Quality scoring and backend validation gate policy are canonical in:
 | [jira-analyst](../agents/jira-analyst.agent.md) | Extract requirements from Jira |
 | [tech-researcher](../agents/tech-researcher.agent.md) | Polymorphic: Technical planning for Story/Task/Bug/Epic/Spike |
 | [specs-writer](../agents/specs-writer.agent.md) | Polymorphic: Generate Spec for Story/Task/Bug/Epic/Spike |
-| [git-operator](../agents/git-operator.agent.md) | Branch and commit operations |
 | [angular-reviewer](../agents/angular-reviewer.agent.md) | Quality validation |
