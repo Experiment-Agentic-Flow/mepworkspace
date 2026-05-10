@@ -1,13 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
 import {
   ComparisonProductStatus,
+  FileJobStatus,
   GetComparisonResultsResponse,
+  ToastNotificationType,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { MatchingComparisonStepComponent } from './matching-comparison-step.component';
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
@@ -80,17 +84,28 @@ describe('MatchingComparisonStepComponent', () => {
   let fixture: ComponentFixture<MatchingComparisonStepComponent>;
   let getComparisonResultsSuccessSubject: Subject<{ results: GetComparisonResultsResponse }>;
   let getComparisonResultsFailureSubject: Subject<{ error: string }>;
+  let confirmComparisonSuccessSubject: Subject<void>;
+  let confirmComparisonFailureSubject: Subject<void>;
+  let fileProcessingJobSubject: BehaviorSubject<{ status?: FileJobStatus } | null>;
   let mockFacade: Partial<FileProcessingFacade>;
   let mockRepaintRows: jest.Mock;
 
   beforeEach(async () => {
     getComparisonResultsSuccessSubject = new Subject();
     getComparisonResultsFailureSubject = new Subject();
+    confirmComparisonSuccessSubject = new Subject();
+    confirmComparisonFailureSubject = new Subject();
+    fileProcessingJobSubject = new BehaviorSubject<{ status?: FileJobStatus } | null>(null);
 
     mockFacade = {
       loadComparisonResults: jest.fn(),
       getComparisonResultsSuccess$: getComparisonResultsSuccessSubject.asObservable(),
       getComparisonResultsFailure$: getComparisonResultsFailureSubject.asObservable(),
+      confirmComparison: jest.fn(),
+      confirmComparisonSuccess$: confirmComparisonSuccessSubject.asObservable(),
+      confirmComparisonFailure$: confirmComparisonFailureSubject.asObservable(),
+      dispatchComparisonApproved: jest.fn(),
+      fileProcessingJob$: fileProcessingJobSubject.asObservable(),
     };
 
     await TestBed.configureTestingModule({
@@ -105,6 +120,9 @@ describe('MatchingComparisonStepComponent', () => {
             },
           },
         },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        StepStrategyRegistryService,
+        FileProcessingToastService,
       ],
     }).compileComponents();
 
@@ -164,6 +182,11 @@ describe('MatchingComparisonStepComponent', () => {
         loadComparisonResults: jest.fn(),
         getComparisonResultsSuccess$: localSuccessSubject.asObservable(),
         getComparisonResultsFailure$: new Subject<{ error: string }>().asObservable(),
+        confirmComparison: jest.fn(),
+        confirmComparisonSuccess$: EMPTY,
+        confirmComparisonFailure$: EMPTY,
+        dispatchComparisonApproved: jest.fn(),
+        fileProcessingJob$: new BehaviorSubject(null).asObservable(),
       };
 
       TestBed.resetTestingModule();
@@ -179,6 +202,9 @@ describe('MatchingComparisonStepComponent', () => {
               },
             },
           },
+          { provide: Router, useValue: { navigate: jest.fn() } },
+          StepStrategyRegistryService,
+          FileProcessingToastService,
         ],
       }).compileComponents();
 
@@ -573,6 +599,131 @@ describe('MatchingComparisonStepComponent', () => {
 
         expect(component.selectedRowIndex()).toBe(2);
       });
+    });
+  });
+
+  describe('FileProcessingStepStrategy implementation', () => {
+    describe('isSaving', () => {
+      it('should be false by default', () => {
+        expect(component.isSaving()).toBe(false);
+      });
+    });
+
+    describe('hasDraftSave', () => {
+      it('should be false', () => {
+        expect(component.hasDraftSave()).toBe(false);
+      });
+    });
+
+    describe('isContinueDisabled', () => {
+      it('should be false when isSaving is false and job status is not Completed', () => {
+        expect(component.isContinueDisabled()).toBe(false);
+      });
+
+      it('should be true when isSaving is true', () => {
+        component.isSaving.set(true);
+
+        expect(component.isContinueDisabled()).toBe(true);
+      });
+
+      it('should be true when file job status is Completed', () => {
+        fileProcessingJobSubject.next({ status: FileJobStatus.Completed });
+        fixture.detectChanges();
+
+        expect(component.isContinueDisabled()).toBe(true);
+      });
+
+      it('should be false when file job status is InProgress', () => {
+        fileProcessingJobSubject.next({ status: FileJobStatus.InProgress });
+        fixture.detectChanges();
+
+        expect(component.isContinueDisabled()).toBe(false);
+      });
+    });
+
+    describe('onContinue()', () => {
+      it('should set isSaving to true and call confirmComparison with fileId', () => {
+        component.onContinue();
+
+        expect(component.isSaving()).toBe(true);
+        expect(mockFacade.confirmComparison).toHaveBeenCalledWith('test-file-id');
+      });
+
+      it('should not call confirmComparison when fileId is empty', async () => {
+        TestBed.resetTestingModule();
+        await TestBed.configureTestingModule({
+          imports: [MatchingComparisonStepComponent],
+          providers: [
+            { provide: FileProcessingFacade, useValue: mockFacade },
+            {
+              provide: ActivatedRoute,
+              useValue: {
+                parent: {
+                  paramMap: new BehaviorSubject(convertToParamMap({ fileId: '' })),
+                },
+              },
+            },
+            { provide: Router, useValue: { navigate: jest.fn() } },
+            StepStrategyRegistryService,
+            FileProcessingToastService,
+          ],
+        }).compileComponents();
+
+        const emptyFixture = TestBed.createComponent(MatchingComparisonStepComponent);
+        const emptyComponent = emptyFixture.componentInstance;
+        emptyFixture.detectChanges();
+
+        emptyComponent.onContinue();
+
+        expect(mockFacade.confirmComparison).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('confirmComparisonSuccess$ subscription', () => {
+      it('should set isSaving to false, call dispatchComparisonApproved, and navigate to dashboard', () => {
+        const router = TestBed.inject(Router);
+        component.isSaving.set(true);
+
+        confirmComparisonSuccessSubject.next();
+
+        expect(component.isSaving()).toBe(false);
+        expect(mockFacade.dispatchComparisonApproved).toHaveBeenCalled();
+        expect(router.navigate).toHaveBeenCalledWith(['/file-processing/dashboard']);
+      });
+    });
+
+    describe('confirmComparisonFailure$ subscription', () => {
+      it('should set isSaving to false and show error toast', () => {
+        const toastService = TestBed.inject(FileProcessingToastService);
+        const showSpy = jest.spyOn(toastService, 'show');
+        component.isSaving.set(true);
+
+        confirmComparisonFailureSubject.next();
+
+        expect(component.isSaving()).toBe(false);
+        expect(showSpy).toHaveBeenCalledWith({
+          message: 'Something went wrong.',
+          type: ToastNotificationType.Error,
+        });
+      });
+    });
+  });
+
+  describe('ngOnInit — registry', () => {
+    it('should register itself with StepStrategyRegistryService', () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+
+      expect(registry.currentStrategy()).toBeTruthy();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should clear the registry on destroy', () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+
+      fixture.destroy();
+
+      expect(registry.currentStrategy()).toBeNull();
     });
   });
 });
