@@ -11,6 +11,7 @@ import {
   UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 import {
+  ErrorMessageUtils,
   FieldPath,
   JsonPatch,
   UndoRedoStack,
@@ -53,6 +54,7 @@ import { ModalAdapterIds } from '../modal-adapter-ids';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { map, take } from 'rxjs/operators';
 import { Observable, ReplaySubject } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 interface ItemsBatchUpdateRequestCounts {
   costLibraryItemsTotalCount : number;
@@ -212,9 +214,10 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
   public queryRepriceEstimateItem(state: CommandState, arg?: any): boolean {
     let canReprice = false;
+    let costLibraries = this.costLibraries.filter((costLibrary) => costLibrary.isOnline === true);
 
     // feature unavailable until costLibraries has loaded
-    if (this.costLibraries?.length) {
+    if (costLibraries?.length) {
       const selection = this.viewState.getSelection();
       if (selection.isRowSelection) {
         const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
@@ -249,15 +252,28 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     return canReprice;
   }
 
+  showErrorSnackbar(error: HttpErrorResponse) {
+    let errorMessage = this.translation.translate('errorMessageForServiceFailures.updatingItems');
+    if (error instanceof HttpErrorResponse) {
+      const status = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(this.translation, error);
+      if (status) {
+        errorMessage += ': ' + status;
+      }
+    }
+    
+    this.showSnackBar(true, errorMessage, SnackbarEntryMessageType.Error);  
+  }
+
     public executeRepriceEstimateItem(arg?: any): boolean {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       const estimate = vrm.estimate;
+      const onlineCostLibraries = this.costLibraries.filter((costLibrary) => costLibrary.isOnline === true);
 
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, selectedFields: [] };
+      let data: { repriceMode: RepriceMode, costLibraries: CostLibrary[], selectedFields: string[] } = { repriceMode: RepriceMode.RepriceEstimateItemsFromCLItems, costLibraries: onlineCostLibraries, selectedFields: [] };
 
-      if (this.costLibraries?.length && this.queryRepriceEstimateItem(undefined, arg)) {
+      if (onlineCostLibraries?.length && this.queryRepriceEstimateItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
         for (let ix = 0; ix < selectetdRows.length; ix++) {
@@ -277,40 +293,44 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
           getRepricedEstItemsObservable$.pipe(take(1)).subscribe((result) => {
             if (result) {
-              let calculateTotalsPage = false;
-              try {
-                vrm.estimateDataAccess.batchUpdateBegin();
-                this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Update, ChangeMethod.Reprice);
+              if (result.error) {
+                this.showErrorSnackbar(result.error);
+              } else {
+                let calculateTotalsPage = false;
+                try {
+                  vrm.estimateDataAccess.batchUpdateBegin();
+                  this.undoRedoStack.startBlock(vrm.uiContext, ChangeType.Update, ChangeMethod.Reprice);
 
-                result.repricedItemIds.forEach((repricedItemId) => {
-                  let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
-                  if (estimateItem) {
-                    const estimateItemsBeingEdited = estimateItemsBeingRepriced.find(
-                      (x) => x.id === estimateItem.id
-                    );
-                    let calculateTotalsPageOne = this.processChangedEstimateItem(
-                      estimateItem,
-                      estimateItemsBeingEdited,
-                      ChangeMethod.Reprice
-                    );
-                    if (calculateTotalsPageOne) 
-                      calculateTotalsPage = true;
-                  }
+                  result.repricedItemIds.forEach((repricedItemId) => {
+                    let estimateItem = result.estimateItems.find((x) => x.id === repricedItemId);
+                    if (estimateItem) {
+                      const estimateItemsBeingEdited = estimateItemsBeingRepriced.find(
+                        (x) => x.id === estimateItem.id
+                      );
+                      let calculateTotalsPageOne = this.processChangedEstimateItem(
+                        estimateItem,
+                        estimateItemsBeingEdited,
+                        ChangeMethod.Reprice
+                      );
+                      if (calculateTotalsPageOne) 
+                        calculateTotalsPage = true;
+                    }
+                  });
+                } finally {
+                  this.undoRedoStack.endBlock();
+                  vrm.estimateDataAccess.batchUpdateEnd();
+                }
+
+                if (calculateTotalsPage)
+                  vrm.calculateTotalsPage();                
+
+                const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
+                  changedCount: result.repricedItemIds.length,
+                  selectedCount: result.selectedItemIds.length,
                 });
-              } finally {
-                this.undoRedoStack.endBlock();
-                vrm.estimateDataAccess.batchUpdateEnd();
+
+                this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
               }
-
-              if (calculateTotalsPage)
-                vrm.calculateTotalsPage();                
-
-              const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
-                changedCount: result.repricedItemIds.length,
-                selectedCount: result.selectedItemIds.length,
-              });
-
-              this.showSnackBar(event.repriceDetails.toShowSnackBar, message);
             }
           });
 
@@ -336,10 +356,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     }
 
     public queryRepriceCostLibraryItem(state: CommandState, arg?: any): boolean {
+      const onlineCostLibraries = this.costLibraries.filter((costLibrary) => costLibrary.isOnline === true);
       let canReprice = false;
       
       // feature unavailable until these have loaded
-      if (this.costLibraries?.length) {      
+      if (onlineCostLibraries.length) {      
         const selection = this.viewState.getSelection();
         if (selection.isRowSelection) {
           const rows = this.viewState.getSelectedRows().filter((row) => ViewRow.isDataItemRow(row));
@@ -376,14 +397,15 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
     public executeRepriceCostLibraryItem(arg?: any): boolean {
       const estimateViewRecManager = this.viewState.viewRecManager as EstimateViewRecManager;
       const estimate = estimateViewRecManager.estimate;
+      const onlineCostLibraries = this.costLibraries.filter((costLibrary) => costLibrary.isOnline === true);      
       let estimateItemsForRepricing: EstimateItem[] = [];
       let estimateItemsBeingRepriced: EstimateItem[] = [];
-      let data: { repriceMode: RepriceMode, selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, selectedFields: [] };
+      let data: { repriceMode: RepriceMode, costLibraries: CostLibrary[], selectedFields: string[] } = { repriceMode: RepriceMode.RepriceCLItemsFromEstimateItems, costLibraries: onlineCostLibraries, selectedFields: [] };
 
-      if (this.costLibraries?.length && this.queryRepriceCostLibraryItem(undefined, arg)) {
+      if (onlineCostLibraries?.length && this.queryRepriceCostLibraryItem(undefined, arg)) {
         const modalAdapter = this._modalAdapters?.find((mw) => mw.id === 'repriceModal');
         const selectetdRows = this.viewState.getSelectedRows();
-        // let calculateTotalsPage = false;
+        
         for (let ix = 0; ix < selectetdRows.length; ix++) {
           let rowData = selectetdRows[ix].dataItem as EstimateItem;
           estimateItemsForRepricing.push(rowData);
@@ -401,13 +423,17 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
           const getRepricedCLItemsObservable$ = this.getRepricedCLItemsSubject.asObservable();
       
           getRepricedCLItemsObservable$.pipe(take(1)).subscribe((result) => {
-            this.costLibraryItemsBatchUpdate(
-              result.costTypesToAdd,
-              result.itemsToUpdate,
-              result.repricedItemIds.length,
-              result.selectedItemIds.length,
-              event.repriceDetails.toShowSnackBar
-            );
+            if (result.error) {
+              this.showErrorSnackbar(result.error);
+            } else {
+              this.costLibraryItemsBatchUpdate(
+                result.costTypesToAdd,
+                result.itemsToUpdate,
+                result.repricedItemIds.length,
+                result.selectedItemIds.length,
+                event.repriceDetails.toShowSnackBar
+              );
+            }
           });
           
           repriceCostLibraryItem.applyRepricing(event.repriceDetails, this.getRepricedCLItemsSubject, estimate, this.costLibraries);

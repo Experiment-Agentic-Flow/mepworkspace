@@ -130,6 +130,13 @@ export class CrudService {
     return `${this.apiUri}/${requestTarget}`;
   }
 }
+export interface JsonPatchItem {
+  op: string;
+  path: string;
+  value?: any;
+  from?: string;
+}
+
 
 // Use other if bette. See http://jsonpatch.com/ for ref
 export class JsonPatch {

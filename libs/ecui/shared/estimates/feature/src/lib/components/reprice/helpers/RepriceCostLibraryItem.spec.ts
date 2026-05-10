@@ -18,7 +18,7 @@ import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { cloneDeep } from 'lodash';
+import { before, cloneDeep } from 'lodash';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;
@@ -80,7 +80,7 @@ describe('RepriceCostLibraryItem', () => {
     });
   }
 
-  it('repriceCostLibraryItem', () => {
+  describe ("repriceCostLibraryItem", () => {
     const costLibraries = [
       {
         id: 'LibraryID1@3',
@@ -106,7 +106,6 @@ describe('RepriceCostLibraryItem', () => {
 
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId1';
-    estimateItem.costLibraryId = 'LibraryID1';
     estimateItem.costItemsByCode = {'labor': costItem}
     
     const estimateItems: EstimateItem[] = [];
@@ -122,26 +121,58 @@ describe('RepriceCostLibraryItem', () => {
       'wbsItemsByCode',
       'takeoffunit',
     ];
-    const clItemSvc = TestBed.inject(CostLibraryItemService);
-    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
-    const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
-    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    
-    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
-    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
-    getRepricedCLItemsObservable$.subscribe((result) => {
-      subject.itemsToUpdate = result.itemsToUpdate;
-      expect(getItemByIds).toHaveBeenCalled();
-      expect(subject.itemsToUpdate).toBeDefined();
+    beforeEach(() => {
+
     });
-    
-    subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
-    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+        
+    it('repriceCostLibraryItem', () => {
+      estimateItem.costLibraryId = 'LibraryID1';
+      const clItemSvc = TestBed.inject(CostLibraryItemService);
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+  
+      const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+      const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+      
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        expect(subject.itemsToUpdate).toBeDefined();
+      });
+  
+      subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
 
-    expect(subject.itemRepriced).toBeFalsy();
-    expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage"));
+      expect(subject.itemRepriced).toBeFalsy();
+      expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.deletedLibraryMessage"));
+    });
+
+    it('repriceCostLibraryItem', () => {
+      const clItemSvc = TestBed.inject(CostLibraryItemService);
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+  
+      const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+      const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+      
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        expect(subject.itemsToUpdate).toBeDefined();
+      });
+  
+      estimateItem.costLibraryId = '';
+      subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
+      expect(subject.itemRepriced).toBeFalsy();
+      expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.noCostLibraryMessage"));
+    });    
   });
 
   it('repriceCostLibraryItem with CL Item Cost', () => {
@@ -324,7 +355,7 @@ describe('RepriceCostLibraryItem', () => {
         let patchItem = patch?.items[0];
         expect(patchItem).toBeDefined();
 
-        expect(patchItem.op).toBe('add');
+        expect(patchItem.op).toBe('replace');
         expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
         expect(patchItem.value).toBe(wbsItem.id);        
       });
