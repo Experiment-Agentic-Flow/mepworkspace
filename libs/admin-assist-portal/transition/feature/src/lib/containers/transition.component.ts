@@ -52,11 +52,15 @@ export class TransitionComponent {
           const clientIdQ = this.mepCredentialService.clientIdQ;
           const clientId = this.mepCredentialService.consumerKey;
           const productId = this.mepCredentialService.productId;
-          const { code} = queryParams;
+          const isAutomation = new URL(this.window.location.href).searchParams.get('automation');
+          const { code } = queryParams;
 
           switch(true) {
             case code === undefined && prevUrl !== undefined:
-              const tpaasUrl = this.mepCredentialService.tpaasUrl;
+              const tpaasUrl = isAutomation
+                ? this.mepCredentialService.tpaasUrl?.replace('?', '?identity_provider=trimble_automation&')
+                : this.mepCredentialService.tpaasUrl;
+
               this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
               break;
 

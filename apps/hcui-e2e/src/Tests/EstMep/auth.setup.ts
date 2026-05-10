@@ -37,17 +37,11 @@
  * @see src/Core/Configuration/fixtures.ts  getLogin / envConfig fixtures
  */
 
-import * as fs from "fs";
-import * as path from "path";
-import { test as setup } from "../../Core/Configuration/fixtures";
-import { loginToSite } from "../../Auth/login-helper";
-
-/**
- * Absolute path to the saved Cognito session file.
- * Using path.resolve ensures the path is correct regardless of the working
- * directory the test runner is invoked from (e.g. VS Code test explorer vs CLI).
- */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import * as fs from 'fs';
+import { test as setup } from '../../Core/Configuration/fixtures';
+import { loginToSite } from '../../Auth/login-helper';
+import { AUTH_FILE } from '../../Auth/constants';
+import { readTokenExpiry } from '../../Auth/token-helper';
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -56,7 +50,7 @@ const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
 const DEFAULT_MAX_AGE_HOURS = 4;
 
 /** When true, bypasses the freshness check and always performs a full login. */
-const FORCE_REAUTH = process.env.PLAYWRIGHT_FORCE_REAUTH === "1";
+const FORCE_REAUTH = process.env.PLAYWRIGHT_FORCE_REAUTH === '1';
 
 /** Returns the configured max session age, falling back to the default if the env var is invalid. */
 function maxAgeHours(): number {
@@ -67,33 +61,55 @@ function maxAgeHours(): number {
 }
 
 /**
- * Returns true if the auth file exists and was last modified within `maxHours`.
- * A fresh file means the session is still valid and login can be skipped.
+ * How many milliseconds before the token's stated expiry to treat it as stale.
+ * A 5-minute buffer avoids race conditions where the token expires mid-test.
+ */
+const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
+
+/**
+ * Returns true if the auth file exists, was last modified within `maxHours`,
+ * AND the JWT access token it contains has not expired (with a 5-minute buffer).
  */
 function isAuthFileFresh(filePath: string, maxHours: number): boolean {
   if (!fs.existsSync(filePath)) return false;
+
   const ageHours = (Date.now() - fs.statSync(filePath).mtimeMs) / 3_600_000;
   if (ageHours >= maxHours) return false;
+
+  // Secondary check: verify the actual JWT has not expired.
+  const tokenExpiry = readTokenExpiry(filePath);
+  if (!tokenExpiry) {
+    console.warn('[auth.setup] Could not read token expiry from storageState — performing fresh login.');
+    return false;
+  }
+  if (tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
+    console.log(
+      `[auth.setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
+    );
+    return false;
+  }
+
   console.log(
-    `[auth.setup] Reusing cached auth state at "${filePath}" (age: ${ageHours.toFixed(2)}h, max: ${maxHours}h).`
+    `[auth.setup] Reusing cached auth state at "${filePath}" ` +
+      `(age: ${ageHours.toFixed(2)}h, token valid until ${tokenExpiry.toISOString()}).`
   );
   return true;
 }
 
-setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
+setup('authenticate ProjectOwner', async ({ page, getLogin, envConfig }) => {
   // Skip login entirely if a fresh session is already cached on disk.
   if (!FORCE_REAUTH && isAuthFileFresh(AUTH_FILE, maxAgeHours())) {
     return;
   }
 
   if (FORCE_REAUTH) {
-    console.log("[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
+    console.log('[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
   } else {
-    console.log("[auth.setup] No fresh auth state found — performing login.");
+    console.log('[auth.setup] No fresh auth state found — performing login.');
   }
 
   // Credentials are already resolved by global-setup.ts (Azure App Config + Key Vault).
-  const login = getLogin("ProjectOwner");
+  const login = getLogin('ProjectOwner');
   await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
   // Persist cookies + localStorage so EstMep workers can reuse this session.

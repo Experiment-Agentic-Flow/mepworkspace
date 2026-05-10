@@ -15,6 +15,8 @@ import {
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 
 function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): FileProcessingStepStrategy {
   return {
@@ -26,9 +28,6 @@ function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): Fi
     ...overrides,
   };
 }
-
-import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
-import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 
 describe('FileProcessingStepHeaderComponent', () => {
   let component: FileProcessingStepHeaderComponent;

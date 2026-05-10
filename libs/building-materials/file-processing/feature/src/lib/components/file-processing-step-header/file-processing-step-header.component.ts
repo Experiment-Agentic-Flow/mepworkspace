@@ -98,7 +98,6 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const status = this.currentStepStatus();
     return status ? status.toLowerCase() : '';
   });
-
   readonly showSaveDraft = computed(() => {
     const step = this.currentStep();
     // TODO: also hide during Ingestion step when it's ready

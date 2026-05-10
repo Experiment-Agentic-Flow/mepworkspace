@@ -13,6 +13,8 @@
     "TransformClaims": true
   },
   "AutomationLogin": true,
+  "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
+  "_projectsApiBaseUrl_note": "Intentionally points to staging — no separate local/dev Connect API endpoint exists. DO NOT change to the production URL (app.connect.trimble.com); the fixture prod-guard will block it, but the data would be at risk.",
   "Users": {
     "UserList": [
       {

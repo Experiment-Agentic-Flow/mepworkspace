@@ -4,6 +4,7 @@ import {
   AIDetectionStatus,
   Count,
   Match,
+  PatternSymbolCategory,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -13,7 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { cold } from 'jest-marbles';
-import { AddMatchesRequest, AutocountService } from './autocount.service';
+import { AddMatchesRequest, AutocountService, RunAiForDrawingsRequest } from './autocount.service';
 
 describe('AutocountService', () => {
   let autocountService: AutocountService;
@@ -289,17 +290,14 @@ describe('AutocountService', () => {
 
   describe('runAIForSelectedDrawingV2s', () => {
     it('should run AI for selected drawings including schedule items', (done) => {
-      const estimateId = 'estimateId';
-      const drawings = [
-        {
-          drawingUrl: 'drawingUrl1',
-          pdfDrawingUrl: 'pdfDrawingUrl1',
-          categories: ['category1', 'category2'],
-          scheduleItems: [{ key: 'schedule1', category: 'category1' }],
-        },
-      ];
+      const request: RunAiForDrawingsRequest = {
+        estimateId: 'estimateId',
+        drawings: [{ drawingUrl: 'drawingUrl1', pdfDrawingUrl: 'pdfDrawingUrl1' }],
+        categories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+        scheduleItems: [{ key: 'schedule1', category: PatternSymbolCategory.Communications }],
+      };
 
-      autocountService.runAIForSelectedDrawingsV2(estimateId, drawings).subscribe((result: any) => {
+      autocountService.runAIForSelectedDrawingsV2(request).subscribe((result: any) => {
         expect(result).toBeTruthy();
         expect(result.data).toBe(true);
         done();
@@ -308,14 +306,10 @@ describe('AutocountService', () => {
       const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/start`);
 
       expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({
-        estimateId,
-        drawings,
-      });
+      expect(req.request.body).toEqual(request);
       req.flush({ data: true });
     });
   });
-
 
   describe('loadDoneAIDetectionsForEstimate', () => {
     it('should load done AI detections for an estimate', (done) => {
@@ -323,7 +317,8 @@ describe('AutocountService', () => {
       const doneAIDetections: AIDetectionStatus[] = [
         {
           drawingUrl: 'drawingUrl1',
-          categories: ['category1', 'category2'],
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
         },
       ];
 
