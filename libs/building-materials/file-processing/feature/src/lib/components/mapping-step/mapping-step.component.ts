@@ -118,7 +118,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
     this.registry.register(this);
     this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
-    this.fileProcessingFacade.getTargetFields();
+    this.fileProcessingFacade.getTargetFields(fileId);
     this.fileProcessingFacade.getFileMapping(fileId);
 
     this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
