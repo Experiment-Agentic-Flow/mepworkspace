@@ -394,6 +394,37 @@ describe('RawDataTransformationStepComponent', () => {
         expect(component.isSaving()).toBe(true);
         expect(mockFacade.confirmTransformation).toHaveBeenCalledWith('test-file-123');
       });
+
+      it('should not call confirmTransformation when fileId is null', async () => {
+        TestBed.resetTestingModule();
+        const facadeStub = {
+          fileProcessingJob$: EMPTY,
+          downloadTransformationErrorReportFailure$: EMPTY,
+          confirmTransformationSuccess$: EMPTY,
+          confirmTransformationFailure$: EMPTY,
+          getFile: jest.fn(),
+          downloadTransformationErrorReport: jest.fn(),
+          confirmTransformation: jest.fn(),
+        };
+        await TestBed.configureTestingModule({
+          imports: [RawDataTransformationStepComponent],
+          providers: [
+            {
+              provide: ActivatedRoute,
+              useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue(null) } } } },
+            },
+            { provide: FileProcessingFacade, useValue: facadeStub },
+            FileProcessingToastService,
+            StepStrategyRegistryService,
+          ],
+        }).compileComponents();
+
+        const emptyFixture = TestBed.createComponent(RawDataTransformationStepComponent);
+        emptyFixture.detectChanges();
+        emptyFixture.componentInstance.onContinue();
+
+        expect(facadeStub.confirmTransformation).not.toHaveBeenCalled();
+      });
     });
 
     describe('confirmTransformationSuccess$ subscription', () => {
