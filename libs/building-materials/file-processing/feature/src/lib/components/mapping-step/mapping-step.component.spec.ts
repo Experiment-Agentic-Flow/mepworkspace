@@ -105,8 +105,8 @@ describe('MappingStepComponent', () => {
   });
 
   describe('ngOnInit()', () => {
-    it('should call getTargetFields', () => {
-      expect(mockFacade.getTargetFields).toHaveBeenCalled();
+    it('should call getTargetFields with fileId from route', () => {
+      expect(mockFacade.getTargetFields).toHaveBeenCalledWith('sampleFileId');
     });
 
     it('should call getFileMapping with fileId from route', () => {
