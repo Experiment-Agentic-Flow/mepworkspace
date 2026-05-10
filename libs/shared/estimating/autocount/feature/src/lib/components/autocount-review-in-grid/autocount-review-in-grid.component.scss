@@ -52,7 +52,7 @@ h5 {
     justify-content: flex-start;
     flex-grow: 1;
     display: flex;
-    gap: 52px;
+    gap: 32px;
     .uncounted-results-title {
       margin-bottom: 0;
       align-self: center;
@@ -62,8 +62,12 @@ h5 {
 
 #autoCountSearchResultMatchesActions {
   display: flex;
-  gap: $spacing-03;
+  gap: 32px;
   align-items: center;
+
+  mep-autocount-editable-category {
+    margin-top: -10px;
+  }
 }
 
 .action-icon {

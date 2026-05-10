@@ -57,14 +57,14 @@ describe('BidBreakdownDefinitionsGridColumnDefinition', () => {
       expect(unallocatedCostColumn!.headerCellTemplate).toBe('currencyHeaderCell');
     });
 
-    it('should include groupedBy column', () => {
+    it('should include fieldName column', () => {
       const columns = service.getColumns();
-      const groupedByColumn = columns.find((col) => col.dataField === 'groupedBy');
+      const fieldNameColumn = columns.find((col) => col.dataField === 'fieldName');
 
-      expect(groupedByColumn).toBeDefined();
-      expect(groupedByColumn!.dataField).toBe('groupedBy');
-      expect(groupedByColumn!.dataType).toBe('string');
-      expect(groupedByColumn!.allowSorting).toBe(true);
+      expect(fieldNameColumn).toBeDefined();
+      expect(fieldNameColumn!.dataField).toBe('fieldName');
+      expect(fieldNameColumn!.dataType).toBe('string');
+      expect(fieldNameColumn!.allowSorting).toBe(true);
     });
 
     it('should include roundTotal column with currency header', () => {
