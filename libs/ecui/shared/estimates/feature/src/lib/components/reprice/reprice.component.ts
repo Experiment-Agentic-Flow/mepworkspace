@@ -5,7 +5,6 @@ import {
   EventEmitter,
   Input,
   OnInit,
-  OnChanges,
   OnDestroy,
   Output,
   ViewChild,
@@ -25,13 +24,11 @@ import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
   styleUrls: ['./reprice.component.scss'],
   standalone: false
 })
-export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, OnDestroy, ModalAdapterComponent {
+export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, ModalAdapterComponent {
   @ViewChild('repriceContainer') repriceContainer: ElementRef;
-  @Input() costLibraries: CostLibraryDto[] = [];
   @Output() close = new EventEmitter<{
     repriceDetails: RepriceDetails;
   }>();
-  //@Input() estimateItems: EstimateItem[];
   selectedFields: String[];
   fieldSelectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;
   fieldHeaderMode: FieldInfoHeaderMode = FieldInfoHeaderMode.GroupHeader;
@@ -49,8 +46,9 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
   originalCLName = "(Original Cost Library)";
   libraryId: string = this.originalCLId;
   repriceMode: RepriceMode;
-  private translationLanguageChanged: TranslationLanguageChanged;
+  costLibraries: CostLibraryDto[] = [];
 
+  private translationLanguageChanged: TranslationLanguageChanged;
 
   get rightIcon() {
     return this.searchTextLogic.hasValue ? "cancel" : "";
@@ -65,14 +63,15 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
   }
 
   // this allows a modal adapter to load data rather than using @Input
-  init(data: { repriceMode:RepriceMode, selectedFields: string[] }) {
+  init(data: { repriceMode:RepriceMode, costLibraries: CostLibraryDto[], selectedFields: string[] }) {
     this.repriceMode = data.repriceMode;
     this.selectedFields = data.selectedFields;
     this.fieldNames = data.selectedFields;
     this.selectedFields = [...this.selectedFields];
-  }
 
-  ngOnChanges() {
+    this.costLibraries = [...data.costLibraries];
+
+    this.setOriginalCostLibraryName();
     const originalCl = { id: this.originalCLId, name: this.originalCLName, isOnline: true };
     if (!this.costLibraries.find((x) => x.id === this.originalCLId)) {
       this.costLibraries.unshift(originalCl);
@@ -83,13 +82,21 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnChanges, On
     this.focusHelper = new FocusHelper();
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => {
-      this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
-
-      const entry = this.costLibraries.find((x) => x.id === this.originalCLId);
-      if (entry) {
-        entry.name = this.originalCLName;
-      }
+      this.languageChanged();
     });
+  }
+  
+  setOriginalCostLibraryName() {
+    this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
+
+    const entry = this.costLibraries.find((x) => x.id === this.originalCLId);
+    if (entry) {
+      entry.name = this.originalCLName;
+    }
+  }
+
+  languageChanged() {
+    this.setOriginalCostLibraryName();
   }
 
   ngOnDestroy() {

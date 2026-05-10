@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BsComponentModalComponent, ChooseBoxComponent, CommandRouter, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
-import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { JsonPatchItem, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
@@ -583,11 +583,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with both itemsWithCostItemsToAdd and itemsToUpdate', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]) // Second call for itemsToUpdate
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]) // Second call for itemsToUpdate
       );
 
       // Act
@@ -603,8 +605,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with only itemsWithCostItemsToAdd', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
@@ -619,8 +622,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with only itemsToUpdate', () => {
       // Arrange
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
@@ -646,12 +650,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsWithCostItemsToAdd patch', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValue(
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: 'Error updating cost types' },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAdd, errorMessage: null }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: 'Error updating cost types' },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAddItems, errorMessage: null }
         ]),
       );
 
@@ -666,14 +671,16 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsToUpdate patch with cost types updated', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
         ]) // Second call for itemsToUpdate with partial failure
       );
 
@@ -689,12 +696,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsToUpdate patch with no cost types updated', () => {
       // Arrange
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[], item2: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
       itemServiceSpy.patchItems.and.returnValues(
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
         ]) // Second call for itemsToUpdate with partial failure
       );
 
@@ -709,8 +717,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should not display snackbar when showSnackBar is false', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, false);
@@ -750,10 +759,11 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]),
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]),
         throwError(() => new Error('Service error message'))
       );
 
