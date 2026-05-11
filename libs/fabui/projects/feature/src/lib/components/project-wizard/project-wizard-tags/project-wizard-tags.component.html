@@ -5,18 +5,17 @@
       <div class="wizard-step-form__field wizard-step-form__form-group">
         <div [style.width.%]="100">
           <div class="wizard-step-form__input-stack">
-            <input
-              type="text"
-              class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
+            <fabui-modus-wc-text
               [formControlName]="'tag'"
+              [bordered]="true"
               [placeholder]="
                 isTagLimitReached()
                   ? t('wizard.steps.tags.maxTagsPlaceholder', { max: maxTags })
                   : t('wizard.steps.tags.addTagPlaceholder')
               "
-              [attr.maxlength]="maxTagLength"
-              (focus)="onTagInputFocusChange(true)"
-              (blur)="onTagInputFocusChange(false)"
+              [maxLength]="maxTagLength"
+              (inputFocus)="onTagInputFocusChange(true)"
+              (inputBlur)="onTagInputFocusChange(false)"
               (keydown)="onTagInputKeydown($event)"
             />
             @if (!isTagLimitReached() && (suggestions().length > 0 || tagQuery())) {
@@ -68,14 +67,6 @@
               <div class="wizard-step-form__input-counter">&nbsp;</div>
             }
           </div>
-          <button
-            [style.display]="'none'"
-            type="button"
-            class="modus-wc-btn modus-wc-btn-tertiary modus-wc-btn-md modus-wc-btn-borderless"
-            (click)="addTag()"
-          >
-            {{ t('wizard.steps.tags.add') }}
-          </button>
         </div>
       </div>
 

@@ -20,6 +20,10 @@ import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 
+import {
+  FabuiModusWcText,
+} from '@hcworkspace/fabui/shared/common/ui';
+
 type TagsFormGroup = FormGroup<{
   tag: FormControl<string>;
 }>;
@@ -27,7 +31,7 @@ type TagsFormGroup = FormGroup<{
 @Component({
   selector: 'fabui-project-wizard-tags',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcText],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -143,12 +147,12 @@ export class ProjectWizardTagsComponent {
     const current = this.tags();
     const exists = current.some((tag) => tag.toLowerCase() === value.toLowerCase());
     if (exists) {
-      this.form.controls.tag.setValue('', { emitEvent: false });
+      this.form.controls.tag.setValue('');
       this.tagQuery.set('');
       return;
     }
     this.tags.set([...current, value]);
-    this.form.controls.tag.setValue('', { emitEvent: false });
+    this.form.controls.tag.setValue('');
     this.tagQuery.set('');
   }
 

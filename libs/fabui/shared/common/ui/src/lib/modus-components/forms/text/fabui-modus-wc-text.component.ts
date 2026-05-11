@@ -69,6 +69,7 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
       [type]="type()"
       [value]="currentValue"
       (inputChange)="onInputChange($event)"
+      (inputFocus)="onInputFocus()"
       (inputBlur)="onInputBlur()"
     ></modus-wc-text-input>
   `,
@@ -101,6 +102,10 @@ export class FabuiModusWcText implements ControlValueAccessor {
   // ---- Output ----
   /** Emits the string value whenever it changes. */
   valueChange = output<string>();
+  /** Emits when the input gains focus. */
+  inputFocus = output<void>();
+  /** Emits when the input loses focus. */
+  inputBlur = output<void>();
 
   // ---- Internal state ----
   currentValue = '';
@@ -139,8 +144,13 @@ export class FabuiModusWcText implements ControlValueAccessor {
     this.valueChange.emit(value);
   }
 
+  onInputFocus(): void {
+    this.inputFocus.emit();
+  }
+
   onInputBlur(): void {
     this.onTouched();
+    this.inputBlur.emit();
   }
 }
 
