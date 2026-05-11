@@ -17,7 +17,15 @@ header {
   margin-bottom: $spacing-03;
 
   section.title {
+    display: grid;
+    grid-template-areas:
+      'name category'
+      'count category';
+    column-gap: 32px;
+
     #autoCountSearchResultName {
+      grid-area: name;
+
       display: flex;
       font-size: $font-size-18;
       font-weight: $font-weight-semi-bold;
@@ -31,9 +39,15 @@ header {
     }
 
     #remainingSelectionCount {
+      grid-area: count;
+
       font-size: $font-size-14;
       font-weight: $font-weight-regular;
       font-style: $sans-serif;
+    }
+
+    mep-autocount-editable-category {
+      grid-area: category;
     }
   }
 

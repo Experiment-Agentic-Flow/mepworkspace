@@ -417,6 +417,7 @@ export class ConfigurationHelper {
         ? { transformClaims: ((raw["MepAuthorizationSettings"] as Record<string, boolean>)["TransformClaims"]) ?? false }
         : undefined,
       automationLogin: (raw["AutomationLogin"] as boolean | undefined) ?? undefined,
+      projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({
