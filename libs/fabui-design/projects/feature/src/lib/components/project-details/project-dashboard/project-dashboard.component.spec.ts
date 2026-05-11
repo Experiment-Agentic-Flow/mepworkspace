@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard.component';
 import { ProjectStatus, ProjectPriority } from '@hcworkspace/fabui-design/shared/data-access';
-import { WorkPackageStatus } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 const MOCK_PROJECT = {
   id: 'PROJ-001',
@@ -221,6 +221,19 @@ describe('ProjectDashboardComponent', () => {
       component.openModel.subscribe(spy);
       component.onOpenModel(model);
       expect(spy).toHaveBeenCalledWith(model);
+    });
+
+    it('should emit openWorkPackageInViewer with the work package', () => {
+      const spy = jest.fn();
+      const wp = {
+        id: 'wp-1',
+        name: 'WP',
+        packageId: 'PKG-1',
+        status: 'Ready',
+      } as WorkPackage;
+      component.openWorkPackageInViewer.subscribe(spy);
+      component.onOpenWorkPackageInViewer(wp);
+      expect(spy).toHaveBeenCalledWith(wp);
     });
 
     it('should emit viewAllWorkPackages', () => {

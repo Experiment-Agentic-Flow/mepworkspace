@@ -22,6 +22,7 @@ export * from './lib/services/trimble-materials.service';
 export * from './lib/services/panel-coordination.service';
 export * from './lib/services/wp-creation-context.service';
 export * from './lib/services/dashboard-model-context.service';
+export * from './lib/services/wp-focus-context.service';
 export * from './lib/services/focus-navigation-context.service';
 export * from './lib/services/navigation-origin.service';
 export * from './lib/services/model-classification';

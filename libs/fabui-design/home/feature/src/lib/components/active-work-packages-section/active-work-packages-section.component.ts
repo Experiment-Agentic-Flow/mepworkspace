@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, input, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, input, inject, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ModusWcIcon, ModusWcBadge, ModusWcButton, ModusWcTooltip } from '@hcworkspace/fabui-design/ui-components';
@@ -16,6 +16,7 @@ import { DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access
 })
 export class ActiveWorkPackagesSectionComponent {
   workPackages = input.required<DashboardWorkPackage[]>();
+  readonly workPackageActivate = output<DashboardWorkPackage>();
 
   readonly statusConfig = STATUS_CONFIG;
 
@@ -23,6 +24,10 @@ export class ActiveWorkPackagesSectionComponent {
 
   navigateToWorkPackages(): void {
     this.router.navigate(['/work-packages']);
+  }
+
+  onActivateWorkPackage(wp: DashboardWorkPackage): void {
+    this.workPackageActivate.emit(wp);
   }
 
   isOverdue(wp: DashboardWorkPackage): boolean {

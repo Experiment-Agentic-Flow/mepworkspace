@@ -95,6 +95,25 @@ export class ViewerFocusNavigationService {
     const ctx = this.focusNavigationContext.getAndClear();
     if (!ctx) return;
 
+    await this.runFocusContextPhaseOne(ctx, viewerReadyPromise, onModelVisibilityChanged);
+  }
+
+  /**
+   * Same loading phase as {@link initFromFocusContext}, but with an explicit context (WP list → main viewer).
+   */
+  async initEmbeddedWorkPackageFocus(
+    ctx: FocusNavigationContext,
+    viewerReadyPromise: Promise<void>,
+    onModelVisibilityChanged: (event: { modelId: string; visible: boolean; fileName?: string }) => Promise<void>
+  ): Promise<void> {
+    await this.runFocusContextPhaseOne(ctx, viewerReadyPromise, onModelVisibilityChanged);
+  }
+
+  private async runFocusContextPhaseOne(
+    ctx: FocusNavigationContext,
+    viewerReadyPromise: Promise<void>,
+    onModelVisibilityChanged: (event: { modelId: string; visible: boolean; fileName?: string }) => Promise<void>
+  ): Promise<void> {
     this.pendingFocusContext = ctx;
 
     const label =
@@ -140,18 +159,28 @@ export class ViewerFocusNavigationService {
     const assemblies = await firstValueFrom(this.assemblyFacade.allAssemblies$);
     const workPackages = await firstValueFrom(this.assemblyFacade.allWorkPackages$);
 
-    // Inline WP expansion on the 3D page sets soft-focus (ghost non-WP geometry). That flag
-    // persists across navigation; on the Focus page we want silent-filter to use applyFilter
-    // (isolate focused WP / assembly) instead of ghosting the whole model.
-    this.viewerStateMachine.softFocusMode.set(false);
+    const useSoftFocus = ctx.focusType === 'workPackage' && ctx.softFocusStyle === true;
+    this.viewerStateMachine.softFocusMode.set(useSoftFocus);
 
-    if (ctx.focusType === 'workPackage' && ctx.workPackageId) {
-      this.viewerStateMachine.focusWorkPackage(ctx.workPackageId, ctx.workPackageName);
-      await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
-        autoZoomDelayMs: 450,
-      });
-      this.toastService.success(`Focused on work package "${ctx.workPackageName}"`);
+    if (ctx.focusType === 'workPackage' && (ctx.workPackageId || ctx.workPackageName)) {
+      let fabWp = ctx.workPackageId ? workPackages.find((w) => w.id === ctx.workPackageId) : undefined;
+      if (!fabWp && ctx.workPackageName) {
+        const needle = ctx.workPackageName.trim().toLowerCase();
+        fabWp = workPackages.find((w) => (w.name || '').trim().toLowerCase() === needle);
+      }
+      if (fabWp) {
+        this.viewerStateMachine.focusWorkPackage(fabWp.id, fabWp.name ?? ctx.workPackageName ?? fabWp.id);
+        await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages, {
+          autoZoomDelayMs: 450,
+        });
+        this.toastService.success(`Focused on work package "${fabWp.name ?? ctx.workPackageName}"`);
+      } else {
+        this.toastService.warning(
+          `Work package "${ctx.workPackageName ?? ctx.workPackageId}" was not found in the loaded model metadata.`
+        );
+      }
     } else if (ctx.assemblyId) {
+      this.viewerStateMachine.softFocusMode.set(false);
       const target = assemblies.find((a) => a.id === ctx.assemblyId);
       if (target) {
         this.viewerStateMachine.focusAssembly(ctx.assemblyId!, ctx.assemblyName);

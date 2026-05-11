@@ -243,6 +243,22 @@
   }
 }
 
+.wp-row--action {
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: -2px;
+  }
+}
+
 .wp-groups-nested {
   padding: 0 1rem 0.5rem 2rem;
   display: flex;

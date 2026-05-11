@@ -3,19 +3,9 @@ import { Project } from '../models/project.model';
 import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package.model';
 
 /**
- * IDs of projects that have work packages assigned to them
- * These correspond to PROJ-007 to PROJ-012 in the shared mock database
+ * IDs of projects that have work packages assigned — prototype: Downtown + University Science only
  */
-const WORK_PACKAGE_PROJECT_IDS = [
-  'PROJ-001',
-  'PROJ-006',
-  'PROJ-007',
-  'PROJ-008',
-  'PROJ-009',
-  'PROJ-010',
-  'PROJ-011',
-  'PROJ-012',
-];
+const WORK_PACKAGE_PROJECT_IDS = ['PROJ-001', 'PROJ-006'];
 
 /**
  * Mock Projects for Work Packages - sourced from shared mock database
@@ -417,7 +407,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       description: 'Welded pipe work package for level 3 mechanical room',
       priority: 61,
       packageId: 'WP-1089',
-      projectId: 'PROJ-007',
+      projectId: 'PROJ-001',
       status: 'Ready',
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
@@ -457,7 +447,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       description: 'Welded pipe work package for level 3 mechanical room',
       priority: 62,
       packageId: 'WP-1089',
-      projectId: 'PROJ-007',
+      projectId: 'PROJ-001',
       status: 'Ready',
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(2), isPrimary: true }],
       needByDate: daysFromNow(14),
@@ -487,7 +477,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       description: 'Copper piping work package for rooftop HVAC connection',
       priority: 63,
       packageId: 'WP-1088',
-      projectId: 'PROJ-008',
+      projectId: 'PROJ-006',
       status: 'Ready',
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
@@ -517,7 +507,7 @@ function generateMockWorkPackages(): WorkPackage[] {
       description: 'Copper piping work package for rooftop HVAC connection',
       priority: 64,
       packageId: 'WP-1088',
-      projectId: 'PROJ-008',
+      projectId: 'PROJ-006',
       status: 'In Progress',
       workshopAssignments: [{ workshopSlug: 'pipe-shop', assignedAt: daysAgo(1), isPrimary: true }],
       needByDate: daysFromNow(21),
