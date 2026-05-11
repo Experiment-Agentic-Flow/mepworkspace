@@ -22,6 +22,8 @@ describe('ModeSettingsDropdownComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.useFakeTimers();
+
     await TestBed.configureTestingModule({
       imports: [ModeSettingsDropdownComponent],
     }).compileComponents();
@@ -33,6 +35,11 @@ describe('ModeSettingsDropdownComponent', () => {
     fixture.componentRef.setInput('currentOverride', defaultOverride);
     fixture.componentRef.setInput('stateDefaults', defaultStateConfig);
     fixture.detectChanges();
+    jest.runAllTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('should create', () => {
@@ -116,6 +123,22 @@ describe('ModeSettingsDropdownComponent', () => {
   it('should not emit closed on document click when dropdown is closed', () => {
     fixture.componentRef.setInput('isOpen', false);
     fixture.detectChanges();
+    const spy = jest.spyOn(component.closed, 'emit');
+    const event = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(event, 'target', { value: document.body });
+    component.onDocumentClick(event);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should not emit closed on the same click that opened the dropdown', () => {
+    fixture.componentRef.setInput('isOpen', false);
+    fixture.detectChanges();
+    jest.runAllTimers();
+
+    fixture.componentRef.setInput('isOpen', true);
+    fixture.detectChanges();
+    // Do NOT flush timers — simulates the same event-loop turn as the opening click
+
     const spy = jest.spyOn(component.closed, 'emit');
     const event = new MouseEvent('click', { bubbles: true });
     Object.defineProperty(event, 'target', { value: document.body });
