@@ -8,11 +8,12 @@ import { ProjectsFacade as SharedProjectsFacade } from '@hcworkspace/shared/plat
 import { Project as SharedProject } from '@hcworkspace/shared/platform/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
-  ModusWcCheckbox,
-  ModusWcRadio,
-  ModusWcSelect,
-  ModusWcTextInput,
-} from '@trimble-oss/moduswebcomponents-angular';
+  FabuiModusWcCheckbox,
+  FabuiModusWcRadio,
+  FabuiModusWcSelect,
+  FabuiModusWcText,
+} from '@hcworkspace/fabui/shared/common/ui';
+import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 
@@ -32,10 +33,10 @@ type IntegrationsFormGroup = FormGroup<{
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    ModusWcRadio,
-    ModusWcCheckbox,
-    ModusWcTextInput,
-    ModusWcSelect,
+    FabuiModusWcCheckbox,
+    FabuiModusWcRadio,
+    FabuiModusWcSelect,
+    FabuiModusWcText,
     TranslocoModule,
   ],
   templateUrl: './project-wizard-integrations.component.html',
@@ -135,6 +136,15 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
       this.validityChange.emit(this.form.valid);
     });
 
+    // Side effects on mode changes — keep validators in sync when using formControlName.
+    this.form.controls.trimbleConnectMode.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((mode) => this.syncTrimbleConnectLinkingState(mode));
+
+    this.form.controls.projectSightMode.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((mode) => this.syncProjectSightLinkingState(mode));
+
     effect(() => {
       const draft = this.project();
       const draftProjectId = draft.id ?? undefined;
@@ -174,66 +184,7 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
     }
   }
 
-  onTrimbleConnectModeChange(mode: TrimbleConnectMode, event: CustomEvent<InputEvent>): void {
-    if (this.isUnchecked(event)) {
-      return;
-    }
 
-    this.form.controls.trimbleConnectMode.setValue(mode);
-    this.form.controls.trimbleConnectMode.markAsDirty();
-    this.form.controls.trimbleConnectMode.markAsTouched();
-    this.syncTrimbleConnectLinkingState(mode);
-  }
-
-  onProjectSightModeChange(mode: ProjectSightMode, event: CustomEvent<InputEvent>): void {
-    if (this.isUnchecked(event)) {
-      return;
-    }
-
-    this.form.controls.projectSightMode.setValue(mode);
-    this.form.controls.projectSightMode.markAsDirty();
-    this.form.controls.projectSightMode.markAsTouched();
-    this.syncProjectSightLinkingState(mode);
-  }
-
-  onAutoSyncAccessChange(event: CustomEvent<InputEvent>): void {
-    const inputEvent = event.detail;
-    const isChecked =
-      inputEvent?.target instanceof HTMLInputElement
-        ? inputEvent.target.checked
-        : this.form.controls.autoSyncAccess.value;
-
-    this.form.controls.autoSyncAccess.setValue(isChecked);
-    this.form.controls.autoSyncAccess.markAsDirty();
-    this.form.controls.autoSyncAccess.markAsTouched();
-  }
-
-  onProjectSightPortfolioChange(event: CustomEvent<InputEvent>): void {
-    const inputEvent = event.detail;
-    const value =
-      inputEvent?.target instanceof HTMLInputElement
-        ? inputEvent.target.value
-        : this.form.controls.projectSightPortfolio.value;
-
-    this.form.controls.projectSightPortfolio.setValue(value);
-    this.form.controls.projectSightPortfolio.markAsDirty();
-    this.form.controls.projectSightPortfolio.markAsTouched();
-  }
-
-  onTrimbleConnectLinkedProjectChange(event: CustomEvent<InputEvent>): void {
-    const { trimbleConnectLinkedProjectId, trimbleConnectMode } = this.form.controls;
-    const tcProjectId = this.extractSelectValue(event, trimbleConnectLinkedProjectId.value);
-
-    trimbleConnectLinkedProjectId.setValue(tcProjectId);
-    trimbleConnectLinkedProjectId.markAsDirty();
-    trimbleConnectLinkedProjectId.markAsTouched();
-
-    // Keep mode consistent with chooser selection, but avoid redundant dirty/touched updates.
-    if (trimbleConnectMode.value !== 'link') {
-      trimbleConnectMode.setValue('link');
-      this.syncTrimbleConnectLinkingState('link');
-    }
-  }
 
   changeTrimbleConnectProject(): void {
     this.projectsFacade.getTCProjects(this.getTcProjectsCorrelation);
@@ -272,13 +223,6 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
     this.valueChange.emit(this.mapFormValueToProject(revertedFormValue));
   }
 
-  onProjectSightLinkedProjectChange(event: CustomEvent<InputEvent>): void {
-    const value = this.extractSelectValue(event, this.form.controls.projectSightLinkedProjectId.value);
-    this.form.controls.projectSightLinkedProjectId.setValue(value);
-    this.form.controls.projectSightLinkedProjectId.markAsDirty();
-    this.form.controls.projectSightLinkedProjectId.markAsTouched();
-  }
-
   buildSelectOptions(placeholderLabel: string) {
     return this.buildOptions(placeholderLabel, this.tcProjects());
   }
@@ -295,22 +239,6 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
         .filter((project): project is { id: string; name?: string | null } => typeof project.id === 'string' && project.id.length > 0)
         .map((project) => ({ label: project.name ?? project.id, value: project.id })),
     ];
-  }
-
-  private isUnchecked(event: CustomEvent<InputEvent>): boolean {
-    const inputEvent = event.detail;
-    if (inputEvent?.target instanceof HTMLInputElement) {
-      return !inputEvent.target.checked;
-    }
-    return false;
-  }
-
-  private extractSelectValue(event: CustomEvent<InputEvent>, fallback: string | null): string | null {
-    const inputEvent = event.detail;
-    if (inputEvent?.target instanceof HTMLSelectElement) {
-      return inputEvent.target.value || null;
-    }
-    return fallback;
   }
 
   private resolveLinkedTrimbleProjectId(draft: Partial<ProjectWizardDraft>): string | null {
@@ -375,17 +303,17 @@ export class ProjectWizardIntegrationsComponent implements OnInit {
 
   private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<ProjectWizardDraft> {
     const isLinkMode = value.trimbleConnectMode === 'link';
-    const linkedProjectId = isLinkMode ? value.trimbleConnectLinkedProjectId ?? null : null;
+    const linkedProjectId = isLinkMode ? (value.trimbleConnectLinkedProjectId || null) : null;
     const trimbleConnect = isLinkMode && linkedProjectId ? this.buildTrimbleConnectPayload(linkedProjectId) : null;
 
     return {
       projectSightMode: value.projectSightMode ?? 'create',
-      projectSightPortfolio: value.projectSightPortfolio ?? null,
+      projectSightPortfolio: value.projectSightPortfolio || null,
       trimbleConnectMode: value.trimbleConnectMode ?? 'create',
       autoSyncAccess: !!value.autoSyncAccess,
       trimbleConnectLinkedProjectId: linkedProjectId,
       ...(trimbleConnect ? { trimbleConnect } : {}),
-      projectSightLinkedProjectId: value.projectSightLinkedProjectId ?? null,
+      projectSightLinkedProjectId: value.projectSightLinkedProjectId || null,
     };
   }
 }

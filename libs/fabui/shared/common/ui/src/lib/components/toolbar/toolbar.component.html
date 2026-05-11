@@ -1,20 +1,19 @@
 <div class="fabui-toolbar-host" [class]="hostClass()">
   <div class="fabui-toolbar-track" role="toolbar" [attr.aria-orientation]="orientation()">
     @for (tool of renderedTools(); track tool.id) {
-      <modus-wc-button
-        class="fabui-toolbar-button"
-        [class.fabui-toolbar-button--active]="showActiveState() && activeToolId() === tool.id"
-        [attr.aria-pressed]="showActiveState() ? (activeToolId() === tool.id ? 'true' : 'false') : null"
-        [attr.variant]="buttonHasBackground() ? 'filled' : 'borderless'"
-        [attr.color]="showActiveState() && activeToolId() === tool.id ? 'primary' : buttonColor()"
-        shape="rectangle"
-        [size]="buttonSize()"
-        title="{{ tool.tooltip ?? tool.label }}"
-        aria-label="{{ tool.label }}"
-        (click)="onToolClick(tool.id)"
-      >
-        <i class="modus-icons">{{ tool.icon }}</i>
-      </modus-wc-button>
+      <modus-wc-tooltip [content]="tool.tooltip ?? tool.label" position="auto">
+        <modus-wc-button
+          [customClass]="showActiveState() && activeToolId() === tool.id ? 'fabui-toolbar-active-button' : ''"
+          [type]="'button'"
+          [variant]="buttonHasBackground() ? 'filled' : 'borderless'"
+          [color]="showActiveState() && activeToolId() === tool.id ? 'primary' : buttonColor()"
+          [shape]="'square'"
+          [size]="buttonSize()"
+          (buttonClick)="onToolClick(tool.id)"
+        >
+          <modus-wc-icon [name]="tool.icon"></modus-wc-icon>
+        </modus-wc-button>
+      </modus-wc-tooltip>
     }
   </div>
 </div>
