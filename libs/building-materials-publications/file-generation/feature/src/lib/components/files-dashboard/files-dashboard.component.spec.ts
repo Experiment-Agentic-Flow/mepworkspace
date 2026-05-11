@@ -145,7 +145,7 @@ describe('FilesDashboardComponent', () => {
       lastProcessedExport$.next({ ...mockExport, status: ExportFileStatus.InProgress });
       fixture.detectChanges();
 
-      expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(null, 'Generating file. Please wait.');
+      expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith('Test.pdf', 'file is generating. Please wait.');
     });
 
     it('should show error notification when a file generation fails', () => {

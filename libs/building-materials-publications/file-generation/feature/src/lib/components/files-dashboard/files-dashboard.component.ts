@@ -47,7 +47,7 @@ export class FilesDashboardComponent implements OnInit {
       if (exportData) {
         switch (exportData.status) {
           case ExportFileStatus.InProgress:
-            this.notificationsManager.showInfo(null, 'Generating file. Please wait.');
+            this.notificationsManager.showInfo(exportData.fileName, 'file is generating. Please wait.');
             break;
           case ExportFileStatus.Ready:
             this.notificationsManager.showSuccess(exportData.fileName, 'file was generated.');
