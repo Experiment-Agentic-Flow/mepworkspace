@@ -8,7 +8,7 @@ import { Component, Directive, Input, provideZoneChangeDetection } from '@angula
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="contacts" caption="contacts" cellTemplate="correspondenceContactsTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="contacts" caption="contacts" cellTemplate="correspondenceContactsTemplate"></dxi-data-grid-column>
     <mep-correspondence-contacts-template></mep-correspondence-contacts-template>
   </dx-data-grid>`,
   standalone: false

@@ -60,6 +60,7 @@
                   [placeholder]="browsingForItems ? tl('addFromCostLibraryBrowser.searchBarPlaceholderItems') : tl('addFromCostLibraryBrowser.searchBarPlaceholderAssemblies')"
                   (onItem)="searchState.onSearchedTextChanged($event)"
                   (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                  (enterKeyPressed)="onSearchGo()"
                   height="32px"
                   width="100%"
                   menuWidth="100%"
@@ -247,6 +248,7 @@
               ></secondary-button>
               <primary-button
                 id="add-item-add-button"
+                data-product-id="add-item-add-button"
                 text="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
                 title="{{tl(singleSelectFromItemsOnly ? 'ok' : 'addButton')}}"
                 [rightIcon]="false"
@@ -393,6 +395,7 @@
                     ></secondary-button>
                     <primary-button
                       id="add-item-add-button"
+                      data-product-id="add-item-add-button"
                       text="{{tl('addButton')}}"
                       title="{{tl('addButton')}}"
                       [rightIcon]="false"

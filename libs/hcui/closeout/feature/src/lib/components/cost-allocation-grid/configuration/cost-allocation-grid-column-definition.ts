@@ -7,7 +7,7 @@ import {
   CostGroupType,
   AllocationStatus,
   CostCategoryFilterOption,
-  AllocationStatusFilterOption
+  AllocationStatusFilterOption,
 } from '@hcworkspace/hcui/closeout/model';
 
 @Injectable()
@@ -26,36 +26,54 @@ export class CostAllocationGridColumnDefinition {
   }
 
   private setupSubscriptions(): void {
-    this.translocoService.langChanges$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.updateTranslations();
-      });
+    this.translocoService.langChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.updateTranslations();
+    });
 
-    this.hcuiEstimatesApi.currencySymbol$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((symbol) => {
-        this.currencySymbol = symbol;
-      });
+    this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((symbol) => {
+      this.currencySymbol = symbol;
+    });
   }
 
   private updateTranslations(): void {
     const scope = 'closeoutFeature';
 
     this.costCategoryFilterOptions = [
-      { value: CostGroupType.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
-      { value: CostGroupType.IndirectLabor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`) },
-      { value: CostGroupType.Overhead, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`) },
-      { value: CostGroupType.Prelims, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`) },
-      { value: CostGroupType.Quotes, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`) },
-      { value: CostGroupType.SubContractor, text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`) }
+      {
+        value: CostGroupType.IndirectLabor,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.indirectLabor`),
+      },
+      {
+        value: CostGroupType.Overhead,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.overhead`),
+      },
+      {
+        value: CostGroupType.Prelims,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.prelims`),
+      },
+      {
+        value: CostGroupType.Quotes,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.quotes`),
+      },
+      {
+        value: CostGroupType.SubContractor,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.costCategories.subContractors`),
+      },
     ];
 
     this.allocationStatusFilterOptions = [
-      { value: AllocationStatus.All, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.all`) },
-      { value: AllocationStatus.Allocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.allocated`) },
-      { value: AllocationStatus.PartlyAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.partlyAllocated`) },
-      { value: AllocationStatus.NotAllocated, text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.notAllocated`) }
+      {
+        value: AllocationStatus.Allocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.allocated`),
+      },
+      {
+        value: AllocationStatus.PartlyAllocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.partlyAllocated`),
+      },
+      {
+        value: AllocationStatus.NotAllocated,
+        text: this.translocoService.translate(`${scope}.costAllocationGrid.filters.notAllocated`),
+      },
     ];
   }
 
@@ -65,7 +83,7 @@ export class CostAllocationGridColumnDefinition {
       this.getDescriptionColumn(),
       this.getCostCategoryColumn(),
       this.getCostColumn(),
-      ...this.getWbsColumns()
+      ...this.getWbsColumns(),
     ];
 
     return columns;
@@ -88,7 +106,7 @@ export class CostAllocationGridColumnDefinition {
       caption: this.translocoService.translate('closeoutFeature.costAllocationGrid.columns.description'),
       dataType: 'string',
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -102,8 +120,8 @@ export class CostAllocationGridColumnDefinition {
       lookup: {
         dataSource: this.costCategoryFilterOptions,
         valueExpr: 'value',
-        displayExpr: 'text'
-      }
+        displayExpr: 'text',
+      },
     });
   }
 
@@ -116,10 +134,10 @@ export class CostAllocationGridColumnDefinition {
       alignment: 'right',
       format: {
         type: 'fixedPoint',
-        precision: 2
+        precision: 2,
       },
       allowSorting: true,
-      allowFiltering: true
+      allowFiltering: true,
     });
   }
 
@@ -142,8 +160,8 @@ export class CostAllocationGridColumnDefinition {
           lookup: {
             dataSource: this.allocationStatusFilterOptions,
             valueExpr: 'value',
-            displayExpr: 'text'
-          }
+            displayExpr: 'text',
+          },
         });
         return { ...columnOptions, cellTemplate: 'allocationStatusChipTemplate' };
       });

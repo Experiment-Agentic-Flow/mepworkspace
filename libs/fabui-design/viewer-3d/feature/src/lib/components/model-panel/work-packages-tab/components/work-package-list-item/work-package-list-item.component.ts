@@ -6,8 +6,13 @@ import {
   ModusWcModalComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
-import { IFabItem } from '@hcworkspace/fabui-design/shared/data-access';
+import { IFabItem, LOOSE_COMPONENTS_COLOR } from '@hcworkspace/fabui-design/shared/data-access';
 import { AssemblyListItemComponent } from '../../../assemblies-tab/components/assembly-list/assembly-list-item.component';
+import {
+  AssemblyFormComponent,
+  AssemblyFormData,
+} from '../../../assemblies-tab/components/assembly-form/assembly-form.component';
+import { WorkPackageGroupListItemComponent } from '../work-package-group-list-item/work-package-group-list-item.component';
 
 @Component({
   selector: 'fabui-work-package-list-item',
@@ -18,6 +23,8 @@ import { AssemblyListItemComponent } from '../../../assemblies-tab/components/as
     ModusWcIconComponent,
     ModusWcModalComponent,
     AssemblyListItemComponent,
+    AssemblyFormComponent,
+    WorkPackageGroupListItemComponent,
   ],
   templateUrl: './work-package-list-item.component.html',
   styleUrl: './work-package-list-item.component.scss',
@@ -34,9 +41,25 @@ export class WorkPackageListItemComponent {
   readonly assemblyCount = input<number>(0);
   readonly allAssemblies = input<IFabItem[]>([]);
   readonly assemblySubFocusId = input<string | null>(null);
+  readonly looseComponentsActive = input<boolean>(false);
+  /** When set, the matching group's loose-components row is highlighted instead of the WP-level loose row. */
+  readonly looseActiveGroupId = input<string | null>(null);
+  readonly allowFabricationCreate = input<boolean>(true);
+  readonly showInlineAssemblyForm = input<boolean>(false);
+  readonly assemblyFormSelectedCount = input<number>(0);
+  readonly assemblyFormSelectedElementIds = input<string[]>([]);
+  readonly assemblyFormLoosePartToWpMap = input<Record<string, string>>({});
+  readonly assemblyFormWorkPackages = input<IFabItem[]>([]);
+  readonly assemblyFormLoading = input<boolean>(false);
+  readonly assemblyFormEditingAssembly = input<IFabItem | null>(null);
+
+  /** Bar color for the Loose Components row (WP Focus). */
+  readonly looseComponentsColor = LOOSE_COMPONENTS_COLOR;
 
   // Outputs
   readonly itemClicked = output<IFabItem>();
+  /** Ghost non-WP content and emphasize this WP in the viewer (vs card click = expand + zoom only). */
+  readonly focusInViewerRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();
@@ -46,19 +69,49 @@ export class WorkPackageListItemComponent {
   readonly assemblyDeleteRequested = output<IFabItem>();
   readonly assemblyOpenInFocusRequested = output<IFabItem>();
   readonly createAssemblyRequested = output<string>();
+  readonly looseComponentsClicked = output<{ workPackageId: string; elementIds: string[] }>();
+  readonly createAssemblyFromLooseRequested = output<string>();
+  readonly assemblyFormSubmitted = output<AssemblyFormData>();
+  readonly assemblyFormCancelRequested = output<void>();
+  readonly startCreateGroupRequested = output<IFabItem>();
+  readonly groupRenameRequested = output<{ workPackageId: string; groupId: string; name: string }>();
+  readonly groupDeleteRequested = output<{ workPackageId: string; groupId: string }>();
+  readonly groupLooseComponentsClicked = output<{
+    workPackageId: string;
+    groupId: string;
+    elementIds: string[];
+  }>();
 
   // Computed
-  readonly loosePartCount = computed(() => {
+  readonly groupsInWp = computed(() => {
     const wp = this.workPackage();
-    if (!wp.children) return 0;
-    const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-    return looseContainer?.children?.length || 0;
+    return (wp.children || []).filter((c) => c.fabItemType === 'group');
   });
+
+  readonly loosePartIds = computed(() => {
+    const wp = this.workPackage();
+    const ids: string[] = [];
+    if (wp.children) {
+      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
+      if (looseContainer?.children) {
+        for (const lc of looseContainer.children) {
+          if (lc.fabItemType !== 'lc') continue;
+          if (lc.workPackageGroupId) continue;
+          if (lc.itemIds) ids.push(...lc.itemIds);
+        }
+      }
+    }
+    return ids;
+  });
+
+  readonly loosePartCount = computed(() => this.loosePartIds().length);
 
   readonly containedAssemblies = computed(() => {
     const wpId = this.workPackage().id;
-    return this.allAssemblies().filter((a) => a.workPackageId === wpId);
+    return this.allAssemblies().filter((a) => a.workPackageId === wpId && !a.workPackageGroupId);
   });
+
+  readonly looseRowVisible = computed(() => this.loosePartCount() > 0);
 
   private get modalId(): string {
     return 'delete-wp-' + this.workPackage().id;
@@ -87,6 +140,11 @@ export class WorkPackageListItemComponent {
   onOpenInFocus(event: Event): void {
     event.stopPropagation();
     this.openInFocusRequested.emit(this.workPackage());
+  }
+
+  onFocusInViewer(event: Event): void {
+    event.stopPropagation();
+    this.focusInViewerRequested.emit(this.workPackage());
   }
 
   onEdit(event: Event): void {
@@ -135,5 +193,25 @@ export class WorkPackageListItemComponent {
 
   onCreateAssembly(): void {
     this.createAssemblyRequested.emit(this.workPackage().id);
+  }
+
+  onLooseComponentsClicked(event: Event): void {
+    event.stopPropagation();
+    const elementIds = this.loosePartIds();
+    if (elementIds.length === 0) return;
+    this.looseComponentsClicked.emit({ workPackageId: this.workPackage().id, elementIds });
+  }
+
+  onLooseCardClick(event: Event): void {
+    if (this.loosePartCount() === 0) return;
+    this.onLooseComponentsClicked(event);
+  }
+
+  onCreateAssemblyFromLoose(): void {
+    this.createAssemblyFromLooseRequested.emit(this.workPackage().id);
+  }
+
+  onCreateGroup(): void {
+    this.startCreateGroupRequested.emit(this.workPackage());
   }
 }

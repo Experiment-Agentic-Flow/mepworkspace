@@ -1,7 +1,7 @@
 ---
 name: Specs Workflow Orchestrator
 description: Orchestrates the multi-agent Specs generation workflow from Jira ticket to committed Spec file
-tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*']
+tools: ['agent', 'read/readFile', 'edit/createFile', 'edit/editFiles', 'mcp-atlassian/jira_get_issue', 'nx-mcp-server/*', 'web/fetch']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
@@ -124,11 +124,11 @@ See "Specs Workflow State Schema" section below for the full state schema.
 
 **Agent**: `jira-analyst`
 
-**Output Folder**: Repository root only. File: `BRIEF-{JIRA_KEY}.md`
+**Output Folder**: `docs/specs/{JIRA_KEY}/`. File: `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`
 
 **Action**:
 1. Invoke Jira Analyst with ticket key
-2. Receive Requirement Brief file from workspace root
+2. Receive Requirement Brief file from `docs/specs/{JIRA_KEY}/`
 3. Extract `issueType`, `isEpic`, `isSpike` from output
 4. Update workflow state: `currentStep: route`
 
@@ -171,11 +171,11 @@ routing:
 
 **Agent**: `tech-researcher` (polymorphic: auto-detects Story/Epic/Spike from Requirement Brief)
 
-**Output Folder**: Repository root only. File: `CONTEXT-{JIRA_KEY}.md`
+**Output Folder**: `docs/specs/{JIRA_KEY}/`. File: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 
 **Action**:
 1. Pass Requirement Brief and workflow state to selected Tech Researcher
-2. Receive Technical Context file from repository root
+2. Receive Technical Context file from `docs/specs/{JIRA_KEY}/`
 3. **Quality Validation Checkpoint** (REQUIRED before proceeding):
   - Apply Technical Context gates defined in `.github/skills/specs-validation/SKILL.md`
   - Record gate results in `validation.*` state fields
@@ -197,7 +197,7 @@ currentStep: generate
 previousStep: research
 artifacts:
   technicalContext: present
-  technicalContextPath: 'CONTEXT-{JIRA_KEY}.md'
+  technicalContextPath: 'docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md'
 validation:
   backendServicesRequired: {extracted}
   backendValidationPassed: {extracted}
@@ -230,7 +230,7 @@ currentStep: validate
 previousStep: generate
 artifacts:
   specFile: present
-  specFilePath: 'SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
+  specFilePath: 'docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md'
 ```
 
 **Validation Gate**: If file creation fails, return with HARD STOP and remediation steps.
@@ -462,16 +462,16 @@ const technicalContext = await runSubagent({
 Artifacts are passed between agents via:
 1. **Embedded in prompts**: Summary/excerpt for context
 2. **Full document reference**: For detailed processing
-3. **File creation**: Spec file saved to workspace root
+3. **File creation**: Spec file saved to `docs/specs/{JIRA_KEY}/`
 
 ### Artifact Retention
 
 | Artifact | Created By | Consumed By | Location |
 |----------|------------|-------------|----------|
 | Workflow State | Orchestrator | All agents | In-memory |
-| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `BRIEF-{JIRA_KEY}.md` |
-| Technical Context | Tech Researcher | Specs Writer, Reviewer | `CONTEXT-{JIRA_KEY}.md` |
-| Spec File | Specs Writer | Git Operator, Reviewer | `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
+| Requirement Brief | Jira Analyst | Tech Researcher, Specs Writer | `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` |
+| Technical Context | Tech Researcher | Specs Writer, Reviewer | `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` |
+| Spec File | Specs Writer | Git Operator, Reviewer | `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` |
 
 ## Contract Compliance
 
@@ -519,11 +519,11 @@ These guards MUST be checked before transitioning between workflow steps. If any
 
 **Required State**:
 - `artifacts.specFile == present`
-- `artifacts.specFilePath` matches expected pattern: `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`
+- `artifacts.specFilePath` matches expected pattern: `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md`
 
 **File Validation**:
 - [ ] Spec file exists at `artifacts.specFilePath`
-- [ ] File is in repository root (no subdirectories)
+- [ ] File is in `docs/specs/{JIRA_KEY}/`
 - [ ] File size > 1KB
 
 **On Failure**: Return HARD STOP with file creation error

@@ -9,7 +9,7 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column dataField="name" caption="Name" cellTemplate="projectNameCellTemplate"></dxi-column>
+    <dxi-data-grid-column dataField="name" caption="Name" cellTemplate="projectNameCellTemplate"></dxi-data-grid-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
   standalone: false

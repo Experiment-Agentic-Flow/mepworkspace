@@ -33,6 +33,9 @@ export class ViewerBreadcrumbComponent {
 
   readonly parentLabel = computed(() => this.stateMachine.focusedItemName());
 
+  /** Middle segment when drilling into an assembly that sits under a work-package group. */
+  readonly groupSegmentLabel = computed(() => this.stateMachine.assemblySubFocusGroupName());
+
   readonly barLabel = computed(() => {
     const subFocusName = this.stateMachine.assemblySubFocusName();
     if (subFocusName) return subFocusName;

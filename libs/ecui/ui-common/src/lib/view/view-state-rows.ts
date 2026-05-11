@@ -4,30 +4,31 @@ import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper'
 
 // avoid circular reference by providing just what we need from the real ViewState
 interface ViewState {
-    viewRecTypeId: string;
-    getViewInfo: () => ViewInfo;
-    viewTable: ViewTable;
-    grid: FlexGridUpdatableWrapper;
+  viewRecTypeId: string;
+  getViewInfo: () => ViewInfo;
+  viewTable: ViewTable;
+  grid: FlexGridUpdatableWrapper;
 }
 
 export class ViewStateRows {
-    constructor(private viewState: ViewState) {
+  constructor(private viewState: ViewState) {
+  }
+
+  get rowCount(): number {
+    let count = 0;
+    if (this.viewState.grid) {
+      count = this.viewState.grid.rowCount;
     }
 
-    get rowCount(): number {
-        let count = 0;
-        if (this.viewState.grid)
-            count = this.viewState.grid.rowCount;
-        
-        return count;
-    } 
+    return count;
+  }
 
-    // Uncomment if used
-    // selectRows(focus: number, sel: number): void {
-    //     this.viewState.setSelectionToRow(focus, sel);    
-    // } 
-    
-    /* Uncomment if used
+  // Uncomment if used
+  // selectRows(focus: number, sel: number): void {
+  //     this.viewState.setSelectionToRow(focus, sel);
+  // }
+
+  /* Uncomment if used
     get quickConditions(): ViewConditionInfo[] {
         return [];
     }
@@ -43,7 +44,7 @@ export class ViewStateRows {
             let conditions = this.viewInfo.conditions;
             if (this.quickConditions)
                 conditions = conditions.concat(this.quickConditions);
-            
+
             matchesView = this.viewState.viewTable.recordMatchesConditions(viewRec, conditions);
         }
 

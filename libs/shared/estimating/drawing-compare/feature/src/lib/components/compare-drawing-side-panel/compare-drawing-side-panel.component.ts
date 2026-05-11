@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -47,7 +47,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   userCompanySettings = this.sharedUserCompanySettingsApi.userCompanySettings;
 
   constructor(
-    private canvasManager: CanvasManager,
+    private drawingCompareManager: DrawingCompareManager,
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
     private translocoService: TranslocoService,
@@ -121,7 +121,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   setCurrentOverlay(drawingOverlay: DrawingOverlay) {
     if (!drawingOverlay) {
-      this.canvasManager.removeOverlayImage();
+      this.drawingCompareManager.removeOverlayImage();
     } else {
       this.setOverlayImageOnCanvas(drawingOverlay);
       this.overlaySettingsComponent?.resetSettings();
@@ -268,7 +268,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     if (typeof this.activeDrawingTransparency === 'number')
       activeOpacity = this.transparencyToOpacity(this.activeDrawingTransparency);
 
-    this.canvasManager
+    this.drawingCompareManager
       .setOverlayImage({
         overlayDrawingPath,
         overlayMatrix,
@@ -296,7 +296,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         ? `${drawing.numberText} - ${drawing.name}` 
         : drawing.name || '';
     } else {
-      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+      return this.translocoService.translate('sharedDrawingCompareFeature.setup.deletedDrawing');
     }
   }
 }

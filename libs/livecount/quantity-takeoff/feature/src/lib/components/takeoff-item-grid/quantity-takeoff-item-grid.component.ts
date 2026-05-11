@@ -45,14 +45,13 @@ import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent, CellPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { USER_SELECTED_VIEW, View } from '@hcworkspace/shared/estimating/grid-views/model';
+import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { GridViewsApi } from '@hcworkspace/shared/estimating/grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../../constants/constants';
@@ -138,7 +137,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private modelsFacade: ModelsFacade,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
-    private sessionStorage: SessionStorageService,
     private estimatesApi: EstimatesApi,
     private modelsApi: ModelsApi,
     private annotationsApi: AnnotationsApi,
@@ -761,7 +759,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((selectedView) => {
-        this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
         this.selectedView = selectedView;
         this.updateGridState();
       });
@@ -1019,7 +1016,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.isMultiselectEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
-        selectAllMode: 'page',
+        selectAllMode: 'allPages',
         allowSelectAll: true,
         showCheckBoxesMode: 'onClick',
       });
@@ -1220,9 +1217,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         // Disable when no selection OR when the selected row is an element (has a parentId)
-        disableItem$:this.isAddElementDisabled$(),
-        tooltipText: this.translocoService.translate(
-          featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
+        disableItem$: this.isAddElementDisabled$(),
+        tooltipText$: this.isAddElementDisabled$().pipe(
+          map((isDisabled) => {
+            return this.translocoService.translate(
+              `${featureScopeName}.addTakeoff.addTakeoffElement.${
+                isDisabled ? 'addTakeoffElementToolTipTextDisabled' : 'addTakeoffElementToolTipTextEnabled'
+              }`
+            );
+          })
         ),
         itemClicked: () => this.onAddTakeoffElementClick(),
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
@@ -1233,7 +1236,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
         disableItem$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(map((rows) => rows.length === 0)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
+        tooltipText$: this.quantityTakeoffManagerFacade.selectedRows$.pipe(
+          map((rows) => {
+            return this.translocoService.translate(
+              `${featureScopeName}.deleteTakeoff.${rows.length > 0 ? 'deleteEnabled' : 'deleteDisabled'}`
+            );
+          })
+        ),
         itemClicked: () => {
           this.deleteTakeoffItem();
         },

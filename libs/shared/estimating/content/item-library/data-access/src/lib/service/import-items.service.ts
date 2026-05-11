@@ -12,8 +12,8 @@ export class ImportItemsService {
     private httpClient: HttpClient
   ) {}
 
-  startImport(requestId: string): Observable<{ fileUploadUrl: string }> {
-    return this.httpClient.post<any>(`${this.importItemsBaseURI}/startImport`, { requestId });
+  startImport(requestId: string, columnMappings: Record<string, string>): Observable<{ fileUploadUrl: string }> {
+    return this.httpClient.post<any>(`${this.importItemsBaseURI}/startImport`, { requestId, columnMappings });
   }
 
   confirmImport(requestId: string): Observable<any> {

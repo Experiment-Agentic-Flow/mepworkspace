@@ -1,10 +1,11 @@
 import { nothingSS_costlibrarymodels } from './placeholder';
 
-// Dummy test
-describe('Dummy test', () => {
-  it('should create', () => {
-    nothingSS_costlibrarymodels();
+describe('nothingSS_costlibrarymodels', () => {
+  describe('nothingSS_costlibrarymodels', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      nothingSS_costlibrarymodels();
 
-    expect(nothingSS_costlibrarymodels).toBeTruthy();
+      expect(nothingSS_costlibrarymodels).toBeTruthy();
+    });
   });
 });

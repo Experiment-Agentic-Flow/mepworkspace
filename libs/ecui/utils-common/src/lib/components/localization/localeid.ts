@@ -15,12 +15,13 @@ export class LocaleId {
       this.script = '';
       this.region = '';
       this.variant = '';
-      if (parts.length === 2) 
+      if (parts.length === 2) {
         this.region = parts[1].toUpperCase();
-      else if (parts.length === 3) {
+      } else if (parts.length === 3) {
         this.script = parts[1].toUpperCase();
-        if (this.script.length > 1)
+        if (this.script.length > 1) {
           this.script = this.script.substring(0, 1).toUpperCase() + this.script.substring(1).toLowerCase();
+        }
 
         this.region = parts[2].toUpperCase();
       }

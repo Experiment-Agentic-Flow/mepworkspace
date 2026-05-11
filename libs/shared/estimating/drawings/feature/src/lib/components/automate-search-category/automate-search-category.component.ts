@@ -1,19 +1,36 @@
-import { Component, ComponentRef, EventEmitter, Input, Output, Signal, signal, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  ComponentRef,
+  computed,
+  EventEmitter,
+  Input,
+  Output,
+  Signal,
+  signal,
+  ViewContainerRef,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AiDrawing, AiScheduleItem, AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AiDrawing,
+  AiScheduleItem,
+  getAutoCountCategoriesByIndustry,
+  getPatternSymbolCategory_fromScheduleCategory,
+  PatternSymbolCategory,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
-import { AISchedule, AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
+import { AISchedule, AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
+// TODO: move to autocount-feature
 @Component({
   selector: 'mep-automate-search-category',
   templateUrl: './automate-search-category.component.html',
@@ -21,22 +38,55 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class AutomateSearchCategoryComponent {
+  @Input() selectedDrawingIds: string[] = [];
+  @Output() onClose = new EventEmitter<void>();
+
   isLoaded = signal(false);
   loadedSchedules: Signal<AISchedule[]>;
   aiScheduleReaderComponentRef: ComponentRef<any> | null = null;
 
-  AICategories: { id: string; name: string; checked: boolean }[] = [
-    {
-      id: AutocountAICategory.OutletsAndReceptacles,
-      name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.outletsAndReceptacles`),
-      checked:
-        this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() ||
-        this.sharedGraphicalTakeoffFeatures.aiTakeoffAll(),
-    },
-  ];
+  readonly trimbleCategories = computed(() => {
+    const categories: PatternSymbolCategory[] = [];
 
-  @Input() selectedDrawingIds: string[] = [];
-  @Output() onClose = new EventEmitter<void>();
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
+      categories.push(PatternSymbolCategory.OutletsAndReceptacles);
+    }
+
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
+      categories.push(
+        PatternSymbolCategory.SwitchesAndSensors,
+        PatternSymbolCategory.LightingFixtures,
+        PatternSymbolCategory.FireAlarm,
+        PatternSymbolCategory.Communications,
+        PatternSymbolCategory.MotorsAndControls,
+        PatternSymbolCategory.MotorizedAndHvacEquipment,
+        PatternSymbolCategory.PowerDistributionEquipment
+      );
+    }
+
+    return categories;
+  });
+
+  readonly categories = computed(() => {
+    const supportedCategories = [...this.trimbleCategories(), ...this.autocountApi.AISymbolCategories()];
+
+    const industry = this.estimatesApi.selectedEstimateIndustry();
+    const allIndustryCategories = getAutoCountCategoriesByIndustry(industry);
+
+    return [...allIndustryCategories, null /* uncategorized */]
+      .map((category) => {
+        if (!supportedCategories.includes(category)) {
+          return undefined;
+        }
+
+        return {
+          id: category,
+          name: this.translateCategoryName(category),
+          checked: true,
+        };
+      })
+      .filter(Boolean);
+  });
 
   loadSchedulesInProgress: boolean = false;
   selectedScheduleItems: AiScheduleItem[] = [];
@@ -53,53 +103,12 @@ export class AutomateSearchCategoryComponent {
     private toastService: MepToastService,
     private estimatesApi: EstimatesApi
   ) {
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
-      this.AICategories.push({
-        id: AutocountAICategory.SwitchesAndSensors,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.switchesAndSensors`),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.LightingFixtures,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.lightingFixtures`),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.FireAlarm,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.fireAlarm`),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.Communications,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.communications`),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.MotorsAndControls,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.motorsAndControls`),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.MotorizedAndHVACEquipment,
-        name: this.translocoService.translate(
-          `${featureScopeName}.runAIOnDrawings.categories.motorizedAndHVACEquipment`
-        ),
-        checked: true,
-      });
-      this.AICategories.push({
-        id: AutocountAICategory.PowerDistributionEquipment,
-        name: this.translocoService.translate(
-          `${featureScopeName}.runAIOnDrawings.categories.powerDistributionEquipment`
-        ),
-        checked: true,
-      });
-    }
-
     this.setCheckedCategories();
-
     this.loadSchedules();
 
     this.loadedSchedules = this.schedulesApi.loadedSchedules;
+
+    this.autocountApi.loadAISymbolCategories();
 
     schedulesApi.createAiDesignationsSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scheduleProcessing();
@@ -124,10 +133,7 @@ export class AutomateSearchCategoryComponent {
     if (this.isLoaded()) return;
 
     try {
-      // Clear any previous content
       this.viewContainerRef.clear();
-
-      // Dynamically import the component file and get the ComponentB class
       const { AiScheduleReaderComponent } = await import('@hcworkspace/shared/estimating/schedules/feature');
 
       this.aiScheduleReaderComponentRef = this.viewContainerRef.createComponent(AiScheduleReaderComponent);
@@ -164,31 +170,6 @@ export class AutomateSearchCategoryComponent {
   }
 
   runAIForSelectedDrawings() {
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffSchedules()) {
-      this.runAIForSelectedDrawingsV2();
-      return;
-    }
-
-    let selectedDrawings: Drawing[] = [];
-
-    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-      selectedDrawings = drawings.filter((x) => this.selectedDrawingIds.includes(x.id));
-    });
-
-    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
-    const selectedCategories = this.AICategories.filter((x) => x.checked).map((x) => x.id);
-
-    if (selectedDrawingsUrl.length === 0 || selectedCategories.length === 0) {
-      this.onClose.emit();
-      return;
-    }
-
-    this.autocountApi.runAIForSelectedDrawings(selectedDrawings[0].estimateId, selectedDrawingsUrl, selectedCategories);
-
-    this.onClose.emit();
-  }
-
-  runAIForSelectedDrawingsV2() {
     let selectedDrawings: Drawing[] = [];
 
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
@@ -196,25 +177,23 @@ export class AutomateSearchCategoryComponent {
     });
 
     const selectedDrawingsUrls: AiDrawing[] = selectedDrawings
-      .map((x) => {
-        return { pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath };
-      })
-      .filter((x) => !!x.pngDrawingUrl);
+      .filter((x) => !!x.pngPath)
+      .map((x) => ({ pngDrawingUrl: x.pngPath, pdfDrawingUrl: x.pdfPath }));
 
-    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
-    const selectedCategories = this.AICategories.filter((x) => x.checked).map((x) => x.id);
+    const selectedCategories = this.categories()
+      .filter((x) => x.checked)
+      .map((x) => x.id);
 
     if (
-      selectedDrawingsUrl.length === 0 ||
+      selectedDrawingsUrls.length === 0 ||
       (selectedCategories.length === 0 && this.selectedScheduleItems.length === 0)
     ) {
       this.onClose.emit();
       return;
     }
 
-    //set to uncategorized when schedule items are selected but no categories are checked.
     const selectedScheduleItems = this.selectedScheduleItems.map((item) => {
-      return { key: item.key, category: item.category || ScheduleCategory.Uncategorized };
+      return { key: item.key, category: item.category };
     });
 
     this.autocountApi.runAIForSelectedDrawingsV2(
@@ -279,7 +258,7 @@ export class AutomateSearchCategoryComponent {
   }
 
   private setCheckedCategories() {
-    this.areCheckedCategories = this.AICategories.some((x) => x.checked) || this.selectedScheduleItems.length > 0;
+    this.areCheckedCategories = this.categories().some((x) => x.checked) || this.selectedScheduleItems.length > 0;
   }
 
   onScheduleSelectionChanged(selectedSchedules: AISchedule[]) {
@@ -289,7 +268,7 @@ export class AutomateSearchCategoryComponent {
       schedule.designations.forEach((designation) => {
         this.selectedScheduleItems.push({
           key: designation.key,
-          category: schedule.category,
+          category: getPatternSymbolCategory_fromScheduleCategory(schedule.category),
         });
       });
     });
@@ -304,5 +283,9 @@ export class AutomateSearchCategoryComponent {
     }
 
     this.isLoaded.set(false);
+  }
+
+  private translateCategoryName(category: PatternSymbolCategory): string {
+    return this.translocoService.translate(category ? `autoCount.categories.${category}` : `autoCount.uncategorized`);
   }
 }

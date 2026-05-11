@@ -13,7 +13,7 @@ export class BlendedRateTableService {
   private requestOptions = { headers: {} };
   private baseUrl: string;
 
-  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) { 
+  constructor(private httpClient: HttpClient, private config: LaborEquipDatabasesConfig) {
     this.baseUrl = this.config.laborEquipDatabasesURI + '/blendedratetable';
   }
 

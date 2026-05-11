@@ -18,14 +18,14 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
       imports: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
         KeysDownDirective,
-        FormsModule, RouterTestingModule, 
+        FormsModule, RouterTestingModule,
         GetSuggestionsDataSourceComponent,
         SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule
@@ -45,37 +45,43 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeDefined();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeDefined();
+    });
   });
 
-  it('should focus', () => {
-    component.input = {
-      nativeElement: {
-        focus: () => {}
-      }
-    };
-    component.focus();
+  describe('findMatch', () => {
+    it('should return true when the input value matches the formatted item', () => {
+      component.input = {
+        nativeElement: {
+          focus: () => {}
+        }
+      };
+      component.focus();
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    component.input = { nativeElement: undefined } as ElementRef;
-    component.focus();
+      component.input = { nativeElement: undefined } as ElementRef;
+      component.focus();
 
-    component.input = {
-      nativeElement: {
-        value: 'text'
-      }
-    };
-    component.formatter = text => 'text';
-    component.findMatch('text');
-    expect(component.findMatch('text')).toBeTruthy();
+      component.input = {
+        nativeElement: {
+          value: 'text'
+        }
+      };
+      component.formatter = text => 'text';
+      component.findMatch('text');
+      expect(component.findMatch('text')).toBeTruthy();
+    });
   });
 
-  it('should check the strings are same', () => {
-    const str = 'a';
-    const str1 = 'b';
-    expect(component.sameLocaleLowerCase(str, str1)).toBeFalsy();
-    expect(component.sameLocaleLowerCase(str, str)).toBeTruthy();
+  describe('sameLocaleLowerCase', () => {
+    it('should check the strings are same', () => {
+      const str = 'a';
+      const str1 = 'b';
+      expect(component.sameLocaleLowerCase(str, str1)).toBeFalsy();
+      expect(component.sameLocaleLowerCase(str, str)).toBeTruthy();
+    });
   });
 });

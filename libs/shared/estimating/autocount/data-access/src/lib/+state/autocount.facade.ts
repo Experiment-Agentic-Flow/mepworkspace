@@ -3,11 +3,13 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   AiDrawing,
   AiScheduleItem,
+  AISymbolsPatch,
   Count,
   CreateAISymbolsRequest,
   Match,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -52,6 +54,7 @@ export class AutocountFacade {
   pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
   AISymbols = this.store.selectSignal(AutocountSelectors.getAISymbols);
+  AISymbolCategories = this.store.selectSignal(AutocountSelectors.getAISymbolCategories);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
@@ -212,14 +215,10 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
-    this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
-    categories: string[],
+    categories: PatternSymbolCategory[],
     scheduleItems: AiScheduleItem[]
   ) {
     this.store.dispatch(
@@ -237,5 +236,13 @@ export class AutocountFacade {
 
   deleteAISymbols(symbolIds: string[]) {
     this.store.dispatch(AutocountActions.deleteAISymbols({ symbolIds }));
+  }
+
+  patchAISymbols(aiSymbolsPatch: AISymbolsPatch) {
+    this.store.dispatch(AutocountActions.patchAISymbols({ aiSymbolsPatch }));
+  }
+
+  loadAISymbolCategories() {
+    this.store.dispatch(AutocountActions.loadAISymbolCategories());
   }
 }

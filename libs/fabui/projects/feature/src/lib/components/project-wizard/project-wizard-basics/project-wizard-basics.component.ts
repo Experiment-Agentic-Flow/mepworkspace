@@ -8,8 +8,9 @@ import {
   ProjectColor,
   ProjectPriority,
   ProjectStatus,
+  TCProject,
 } from '@hcworkspace/fabui/projects/model';
-import { FabDatePickerComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -18,8 +19,9 @@ import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 
 import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
-import { ColorPickerModule } from 'ngx-color-picker';
+import { filter, take } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -30,8 +32,8 @@ type BasicsFormGroup = FormGroup<{
   description: FormControl<string | null>;
   status: FormControl<string | null>;
   priority: FormControl<string | null>;
-  startDate: FormControl<Date | null>;
-  estimatedCompletion: FormControl<Date | null>;
+  startDate: FormControl<string | null>;
+  estimatedCompletion: FormControl<string | null>;
   projectType: FormControl<string | null>;
   materialType: FormControl<string | null>;
   assignedShop: FormControl<string | null>;
@@ -47,8 +49,7 @@ type BasicsFormGroup = FormGroup<{
     ReactiveFormsModule,
     TranslocoModule,
     ModusWcFileDropzone,
-    ColorPickerModule,
-    FabDatePickerComponent,
+    FabuiModusWcDate,
   ],
   providers: [
     {
@@ -61,6 +62,9 @@ type BasicsFormGroup = FormGroup<{
   styleUrls: ['./project-wizard-basics.component.scss'],
 })
 export class ProjectWizardBasicsComponent {
+  tcProjects: TCProject[] = [];
+  private firstTime = true;
+  private readonly suggestedProjectColor = signal<string | null>(null);
   readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
 
   readonly valueChange = output<Partial<ProjectWizardDraft>>();
@@ -68,6 +72,7 @@ export class ProjectWizardBasicsComponent {
 
   private readonly formBuilder = inject(FormBuilder);
   private readonly pickListFacade = inject(PickListFacade);
+  private readonly projectsFacade = inject(ProjectsFacade);
 
   readonly statuses = Object.values(ProjectStatus);
   readonly priorities = Object.values(ProjectPriority);
@@ -92,8 +97,8 @@ export class ProjectWizardBasicsComponent {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    startDate: this.formBuilder.control<Date | null>(null, { validators: [Validators.required] }),
-    estimatedCompletion: this.formBuilder.control<Date | null>(null),
+    startDate: this.formBuilder.control<string | null>(null, { validators: [Validators.required] }),
+    estimatedCompletion: this.formBuilder.control<string | null>(null),
     projectType: this.formBuilder.control<string | null>(null, {
       validators: [Validators.required],
     }),
@@ -114,6 +119,21 @@ export class ProjectWizardBasicsComponent {
   readonly isLightColor = isLightColor;
 
   constructor() {
+    this.projectsFacade.tcProjects$.pipe(takeUntilDestroyed()).subscribe((tcProjects) => {
+      this.tcProjects = [...tcProjects];
+    });
+
+    this.projectsFacade.latestProjectColor$
+      .pipe(
+        filter((color): color is string => color !== null),
+        // take(1),
+        takeUntilDestroyed()
+      )
+      .subscribe((latestColor) => {
+        this.suggestedProjectColor.set(this.getNextSequentialColor(latestColor));
+      });
+    this.projectsFacade.getLatestProjectColor('projects.wizard-basics');
+
     this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
     this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
       const mapped: Record<string, PickListItem[]> = {};
@@ -134,21 +154,33 @@ export class ProjectWizardBasicsComponent {
 
     effect(() => {
       const draft = this.project();
-      //--- convert ISO UTC date string to local Date for date picker
-      let localStartDate: Date | null = null;
-      if (draft.startDate) {
-        const dateObject = new Date(draft.startDate);
-        const localDateValue = this.inputValueFromDateObject(dateObject);
-        const [year, month, day] = localDateValue.split('-').map((part) => Number(part));
-        localStartDate = new Date(year, month - 1, day);
+      const suggestedProjectColor = this.suggestedProjectColor();
+      draft.color = !!draft.id ? draft.color : suggestedProjectColor ?? this.projectColors[0].hex;
+
+      // Set relevant Corsa Project info from the selected TC Project
+      if (this.firstTime) {
+        this.firstTime = false;
+        const tcProjectId = this.project()?.trimbleConnectLinkedProjectId;
+        const tcProject = this.tcProjects.find((p) => p.id === tcProjectId);
+        if (tcProject) {
+          this.updateCorsaProjectFromTCProject(tcProject);
+        } else {
+          draft.trimbleConnect = null;
+        }
       }
-      let localEstimatedCompletion: Date | null = null;
-      if (draft.estimatedCompletion) {
-        const dateObject = new Date(draft.estimatedCompletion);
-        const localDateValue = this.inputValueFromDateObject(dateObject);
-        const [year, month, day] = localDateValue.split('-').map((part) => Number(part));
-        localEstimatedCompletion = new Date(year, month - 1, day);
+
+      // Default start date to today if not set
+      if (!draft.startDate) {
+        draft.startDate = new Date().toISOString().split('T')[0];
       }
+
+      //--- convert ISO UTC date string to local YYYY-MM-DD for modus date picker
+      const localStartDate = draft.startDate
+        ? this.inputValueFromDateObject(new Date(draft.startDate))
+        : null;
+      const localEstimatedCompletion = draft.estimatedCompletion
+        ? this.inputValueFromDateObject(new Date(draft.estimatedCompletion))
+        : null;
       const prefix = draft.prefix ?? null;
       const sequence = draft.sequence ?? null;
       const suffix = draft.suffix ?? null;
@@ -174,7 +206,7 @@ export class ProjectWizardBasicsComponent {
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? null,
+          color: draft.color,
           projectPhoto: draft.projectPhoto ?? null,
         },
         { emitEvent: false }
@@ -182,6 +214,19 @@ export class ProjectWizardBasicsComponent {
       this.form.updateValueAndValidity({ emitEvent: false });
       this.validityChange.emit(this.form.valid);
     });
+  }
+
+  private updateCorsaProjectFromTCProject(tcProject: TCProject) {
+    const draft = this.project();
+    draft.name = tcProject.name;
+    draft.description = tcProject.description;
+    draft.projectPhoto = tcProject.thumbnailUrl;
+    draft.startDate = draft.startDate ? draft.startDate : tcProject.startDate;
+    draft.estimatedCompletion = draft.estimatedCompletion ? draft.estimatedCompletion : tcProject.endDate;
+    draft.trimbleConnect = {
+      projectId: tcProject.id,
+      region: tcProject.region as string,
+    };
   }
 
   //--- get yyyy-mm-dd from (local) Date object for date input
@@ -201,6 +246,7 @@ export class ProjectWizardBasicsComponent {
 
   private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<ProjectWizardDraft> {
     //--- convert local yyyy-mm-dd to ISO UTC suitable for backend storage
+    //--- convert local YYYY-MM-DD from modus date picker to ISO UTC for backend storage
     let utcStartDate: TDateISODateTime | null = null;
     if (value.startDate) {
       const dateObject = new Date(value.startDate);
@@ -284,13 +330,7 @@ export class ProjectWizardBasicsComponent {
 
   onColorChange(color: string): void {
     const value = (color ?? '').trim();
-    this.form.patchValue({
-      color: value || null,
-    });
-  }
-
-  onColorInput(event: Event): void {
-    const value = (event.target as HTMLInputElement | null)?.value?.trim() ?? '';
+    this.suggestedProjectColor.set(value);
     this.form.patchValue({
       color: value || null,
     });
@@ -298,5 +338,35 @@ export class ProjectWizardBasicsComponent {
 
   onPaletteColorSelect(hex: string): void {
     this.onColorChange(hex);
+  }
+
+  private getNextSequentialColor(lastUsedColor: string | null): string | null {
+    if (this.projectColors.length === 0) {
+      return null;
+    }
+
+    const normalizedLastUsedColor = this.normalizeColorHex(lastUsedColor);
+    if (!normalizedLastUsedColor) {
+      return this.projectColors[0].hex;
+    }
+
+    const currentIndex = this.projectColors.findIndex(
+      (paletteColor) => this.normalizeColorHex(paletteColor.hex) === normalizedLastUsedColor
+    );
+    if (currentIndex < 0) {
+      return this.projectColors[0].hex;
+    }
+
+    const nextIndex = (currentIndex + 1) % this.projectColors.length;
+    return this.projectColors[nextIndex].hex;
+  }
+
+  private normalizeColorHex(color: string | null | undefined): string | null {
+    const trimmed = color?.trim();
+    if (!trimmed) {
+      return null;
+    }
+
+    return trimmed.toUpperCase();
   }
 }

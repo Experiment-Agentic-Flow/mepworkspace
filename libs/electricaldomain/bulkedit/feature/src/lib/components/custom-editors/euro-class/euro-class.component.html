@@ -1,0 +1,168 @@
+<div>
+  <span class="displayValueSpan">{{ value }}</span>
+  <dx-popup
+    class="titleRibbon"
+    [(visible)]="showPopup"
+    [height]="280"
+    [width]="500"
+    style="padding: 0px;"
+    (onHidden)="showPopup = false"
+    [hideOnOutsideClick]="false"
+    [deferRendering]="false"
+    [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup' }"
+    [showTitle]="true"
+    titleTemplate="titleTemplate"
+    [resizeEnabled]="false"
+  >
+    <div *dxTemplate="let data of 'titleTemplate'">
+      <div style="width: 100%; flex-shrink: 0; padding: 0px">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
+          <span class="common-toolbar-text">Euro class editor</span>
+          <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+      </div>
+    </div>
+
+    @if(ec == undefined || opts == undefined){
+
+      <div style="display: flex; justify-content: center; align-items: center; height: 150px;">
+        <dx-load-indicator id="large-indicator" height="60" width="60"></dx-load-indicator>
+      </div>
+
+    } @else {
+
+    <div class="common-window-container" style="padding: 16px; width: 100%; height: 100%; display: flex; flex-direction: column">
+      
+      @if (!isLoaded()) {
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
+          <p>Loading editor...</p>
+        </div>
+      } @else {
+         <div class="euro-class-dropdown-set-container">
+        @if(ec !== undefined && opts.euroClass && opts.euroClass.available) {
+        <div class="euro-class-dropdown-container" style="flex-direction: column">
+          <div class="euro-class-dropdown-header-container">
+            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.euroClass')}}</label> -->
+             <label class="euro-class-dropdown-header-label-text">Euro Class</label>
+            
+          </div>
+          <div class="dropdown-container">
+            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+              <mat-select
+                id="euroClass"
+                class="dropdown-input-text dropdown-icon-16"
+                [(ngModel)]="ec.euroClass"
+                [ngStyle]="{'color': ec.euroClass === 0 ? '#B7B9C3' : '#464B52'}"
+                (selectionChange)="onUpdateEuroClass($event,ec, opts)"
+                [disabled]="!isInputEnabledSignal()"
+              >
+                @for (item of opts.euroClass.availableOptions; track item) {
+                <mat-option
+                  class="dropdown-input-text dropdown-option-notick"
+                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                  [value]="item.value"
+                  >{{item.displayValue}}</mat-option
+                >
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+        } @if(ec.smokeProduction !== undefined && opts.smokeProduction &&
+        opts.smokeProduction.available) {
+        <div class="euro-class-dropdown-container" style="flex-direction: column">
+          <div class="euro-class-dropdown-header-container">
+            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label> -->
+             <label class="euro-class-dropdown-header-label-text">Smoke Production</label>
+          </div>
+          <div class="dropdown-container">
+            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+              <mat-select
+                id="smokeProduction"
+                class="dropdown-input-text dropdown-icon-16"
+                [(ngModel)]="ec.smokeProduction"
+                [ngStyle]="{'color': ec.smokeProduction === 0 ? '#B7B9C3' : '#464B52'}"
+                [disabled]="!isInputEnabledSignal()"
+              >
+                @for (item of opts.smokeProduction.availableOptions; track item) {
+                <mat-option
+                  class="dropdown-input-text dropdown-option-notick"
+                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                  [value]="item.value"
+                  >{{item.displayValue}}</mat-option
+                >
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+        } @if(ec.flamingDroplets !== undefined && opts.flamingDroplets &&
+        opts.flamingDroplets.available) {
+        <div class="euro-class-dropdown-container" style="flex-direction: column">
+          <div class="euro-class-dropdown-header-container">
+            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label> -->
+             <label class="euro-class-dropdown-header-label-text">Flaming Droplets</label>
+          </div>
+          <div class="dropdown-container">
+            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+              <mat-select
+                id="flamingDroplets"
+                class="dropdown-input-text dropdown-icon-16"
+                [(ngModel)]="ec.flamingDroplets"
+                [ngStyle]="{'color': ec.flamingDroplets === 0 ? '#B7B9C3' : '#464B52'}"
+                [disabled]="!isInputEnabledSignal()"
+              >
+                @for (item of opts.flamingDroplets.availableOptions; track item) {
+                <mat-option
+                  class="dropdown-input-text dropdown-option-notick"
+                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                  [value]="item.value"
+                  >{{item.displayValue}}</mat-option
+                >
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+        } @if(ec.acidity !== undefined && opts.acidity && opts.acidity.available) {
+        <div class="euro-class-dropdown-container" style="flex-direction: column">
+          <div class="euro-class-dropdown-header-container">
+            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label> -->
+             <label class="euro-class-dropdown-header-label-text">Acidity</label>
+          </div>
+          <div class="dropdown-container">
+            <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
+              <mat-select
+                id="acidity"
+                class="modus-text-input dropdown-input-text dropdown-icon-16"
+                [(ngModel)]="ec.acidity"
+                [ngStyle]="{'color': ec.acidity === 0 ? '#B7B9C3' : '#464B52'}"
+                [disabled]="!isInputEnabledSignal()"
+              >
+                @for (item of opts.acidity.availableOptions; track item) {
+                <mat-option
+                  class="dropdown-input-text dropdown-option-notick"
+                  [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
+                  [value]="item.value"
+                  >{{item.displayValue}}</mat-option
+                >
+                }
+              </mat-select>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    }
+    
+  </div>
+}
+      <div class="common-footer">
+        <div class="common-footer-button-container">
+          <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" style="margin-right: 10px"></dx-button>
+          <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
+        </div>
+      </div>
+  </dx-popup>
+</div>

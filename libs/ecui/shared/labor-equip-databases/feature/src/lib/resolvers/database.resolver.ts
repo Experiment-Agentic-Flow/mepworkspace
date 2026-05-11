@@ -10,7 +10,7 @@ import { TranslocoService } from "@jsverse/transloco";
 @Injectable({
   providedIn: 'root',
 })
-export class DatabaseResolver  {
+export class DatabaseResolver {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,

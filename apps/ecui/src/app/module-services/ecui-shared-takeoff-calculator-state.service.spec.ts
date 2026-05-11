@@ -49,11 +49,13 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     service = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(service).toBeTruthy();
+    });
   });
 
-  describe('AnnotationsFacade', () => {
+  describe('linkAnnotationGroup', () => {
     it('should call the linkAnnotationGroup on the AnnotationsFacade when linkAnnotationGroup is called', () => {
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       const facadeSpy = spyOn(annotationsFacadeStub, 'linkAnnotationGroup');
@@ -63,7 +65,9 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
 
       expect(facadeSpy).toHaveBeenCalledWith('g1', 't1');
     });
+  });
 
+  describe('unlinkTakeoffs', () => {
     it('should call the unlinkTakeoffs on the AnnotationsFacade when unlinkTakeoffs is called', () => {
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       const facadeSpy = spyOn(annotationsFacadeStub, 'unlinkTakeoffs');
@@ -75,7 +79,7 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     });
   });
 
-  describe('EstimatesFacade', () => {
+  describe('isMetricAnnotations', () => {
     it('should set up isMetricAnnotations', () => {
       let measurementSystem = MeasurementSystem.UsScale;
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
@@ -98,25 +102,27 @@ describe('EcuiSharedTakeoffCalculatorStateService', () => {
     });
   });
 
-  it('coverage', () => {
-    const service: EcuiSharedTakeoffCalculatorStateService = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
-    const a = { id: '1', area: 3, length: 2 } as Annotation;
-    const ag = { id: '1', annotations: [a] } as AnnotationGroup;
+  describe('general', () => {
+    it('coverage', () => { // COVERAGE_ONLY
+      const service: EcuiSharedTakeoffCalculatorStateService = TestBed.inject(EcuiSharedTakeoffCalculatorStateService);
+      const a = { id: '1', area: 3, length: 2 } as Annotation;
+      const ag = { id: '1', annotations: [a] } as AnnotationGroup;
 
-    service.unlinkTakeoffs([]);
-    service.linkAnnotationGroup('1', '2');
-    let count = service.getAnnotationGroupCount(undefined);
-    let length = service.getAnnotationGroupLength(undefined);
-    let area = service.getAnnotationGroupArea(undefined);
-    expect(count).toBeUndefined();
-    expect(length).toBeUndefined();
-    expect(area).toBeUndefined();
+      service.unlinkTakeoffs([]);
+      service.linkAnnotationGroup('1', '2');
+      let count = service.getAnnotationGroupCount(undefined);
+      let length = service.getAnnotationGroupLength(undefined);
+      let area = service.getAnnotationGroupArea(undefined);
+      expect(count).toBeUndefined();
+      expect(length).toBeUndefined();
+      expect(area).toBeUndefined();
 
-    count = service.getAnnotationGroupCount(ag);
-    length = service.getAnnotationGroupLength(ag);
-    area = service.getAnnotationGroupArea(ag);
-    expect(count).toBe(0);
-    expect(length).toBe(2);
-    expect(area).toBe(3);
+      count = service.getAnnotationGroupCount(ag);
+      length = service.getAnnotationGroupLength(ag);
+      area = service.getAnnotationGroupArea(ag);
+      expect(count).toBe(0);
+      expect(length).toBe(2);
+      expect(area).toBe(3);
+    });
   });
 });

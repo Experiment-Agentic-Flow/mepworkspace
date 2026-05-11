@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Version Drawings",
     "selectInstructions": "Select the <strong>current drawing versions</strong> that will be replaced.",
-    "linkInstructions": "Link the current versions with the new versions. All drawings left unlinked will not be versioned.",
+    "reviewAutoLinkedInstructions": "Review auto-linked versions ",
+    "linkInstructions": "and then link remaining current versions with the new versions. All drawings left unlinked will not be versioned.",
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
@@ -100,7 +101,8 @@
     "close": "Close",
     "drawingVersioningSuccess": "{{totalDrawings}} drawings have been successfully versioned and annotations copied.",
     "progressDialogText": "Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...",
-    "cancelDialogText": "Cancelling - {{requestsCompleted}} of {{totalRequests}} drawings completed..."
+    "cancelDialogText": "Cancelling - {{requestsCompleted}} of {{totalRequests}} drawings completed...",
+    "autoLinkIconTooltip": "auto-linked versions"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -110,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Download",
+    "restoreVersion": "Restore version",
     "name": "Name",
     "numberText": "Number",
     "versionText": "Version",
@@ -236,17 +239,7 @@
     "symbolRecognition": "Generic symbol recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
-    "beta": "Beta",
-    "categories": {
-      "outletsAndReceptacles": "Outlets and Receptacles",
-      "switchesAndSensors": "Switches and Sensors",
-      "communications": "Communications",
-      "fireAlarm": "Fire Alarm",
-      "lightingFixtures": "Emergency and Exit Sign Fixtures",
-      "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
-      "motorsAndControls": "Motors and Controls",
-      "powerDistributionEquipment": "Power Distribution Equipment"
-    }
+    "beta": "Beta"
   },
   "drawingAiScale": {
     "scaleHeader": "Scale Detected",
@@ -306,5 +299,12 @@
     "TrapsAndDrains": "Traps and Drains",
     "Valves": "Valves",
     "Uncategorized": "Uncategorised"
+  },
+  "restoreDrawing": {
+    "title": "Restore version",
+    "restoreWarning": "Restoring a version moves annotations to the selected version and saves the current version as a separate drawing.",
+    "restoreContinueQuestion": "Are you sure you want to continue?",
+    "cancel": "Cancel",
+    "submitButtonText": "Restore version"
   }
 }

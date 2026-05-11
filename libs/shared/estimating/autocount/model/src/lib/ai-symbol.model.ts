@@ -1,21 +1,21 @@
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import { AutocountAICategory } from './autocount-ai-category';
+import { PatternSymbolCategory } from './pattern-symbol-category';
 
 export interface AISymbol {
   id: string;
-  category: AutocountAICategory | ScheduleCategory;
+  category: PatternSymbolCategory;
   name: string;
   iconUrl: string;
 }
 
-export interface AISymbolsByCategory {
-  category: string;
-  categoryLabel: string;
-  symbolsByName: AISymbolByName[];
-}
-
-export interface AISymbolByName {
+export interface AISymbolClass {
   name: string;
+  category: PatternSymbolCategory;
   checked?: boolean;
   symbols: AISymbol[];
+}
+
+export interface AISymbolCategory {
+  category: PatternSymbolCategory;
+  categoryLabel: string;
+  classes: AISymbolClass[];
 }

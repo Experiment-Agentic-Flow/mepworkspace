@@ -32,8 +32,6 @@ export interface EstimateItemDto {
   takeoffQuantityMultiplier: number;
   totalUnitCost: number;
   total: number;
-  grossUnitCost: number;
-  grossTotal: number;
   partNumber: string;
   priceCode: string;
   note: string;
@@ -43,7 +41,6 @@ export interface EstimateItemDto {
   isTaxable: boolean;
   costs: { [key: string]: CostItemDto };
   workBreakDownIds: { [key: string]: string };
-  canvasLinks: { [key: string]: CanvasLinkDto };
   passesByNumber: { [key: string]: PassDto };
   takeoffId: string;
 }

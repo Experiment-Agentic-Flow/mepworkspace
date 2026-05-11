@@ -123,6 +123,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       panelCommitted$: EMPTY,
+      linkedMeasureCommitRequested$: EMPTY,
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
@@ -210,6 +211,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      isSearchTextVisible: signal(false),
       get takeoffInProgress() {
         return signal(undefined);
       },
@@ -236,6 +238,7 @@ describe('GraphicalTakeoffComponent', () => {
       get mergeMode() {
         return signal(false);
       },
+      toggleSearchText: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -616,6 +619,22 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
+
+      it('should not close the bottom panel when activeContainer is Specialized', () => {
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffStartedSubject.next({
+          id: 'test-takeoff-id',
+          measureType: ItemMeasureType.Count,
+          description: 'test description',
+          mode: TakeoffMode.Add,
+        } as ActiveTakeoff);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+      });
     });
 
     describe('takeoffFinished$', () => {
@@ -706,58 +725,42 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('endRun', () => {
-      let panelCommittedSubject: Subject<void>;
+      let linkedMeasureCommitRequestedSubject: Subject<void>;
       let activeTakeoffSubject: Subject<ActiveTakeoff>;
 
       beforeEach(() => {
-        panelCommittedSubject = new Subject<void>();
+        linkedMeasureCommitRequestedSubject = new Subject<void>();
         activeTakeoffSubject = new Subject<ActiveTakeoff>();
 
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+        coreTakeoffFacade.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
         coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
-        jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
 
         createComponent();
       });
 
-      it('should commit graphical takeoff when takeoff is linked and in add mode', () => {
+      it('should commit graphical takeoff when in add mode', () => {
         const activeTakeoff = {
           isLinked: true,
           mode: TakeoffMode.Add,
         } as ActiveTakeoff;
 
         activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
+        linkedMeasureCommitRequestedSubject.next();
 
         expect(sharedGraphicalTakeoffApi.commitTakeoff).toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should commit hcui takeoff when takeoff is not linked', () => {
-        const activeTakeoff = {
-          isLinked: false,
-          mode: TakeoffMode.Add,
-        } as ActiveTakeoff;
-
-        activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
-
-        expect(sharedGraphicalTakeoffApi.commitTakeoff).not.toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
-      });
-
-      it('should commit hcui takeoff when takeoff is not in add mode', () => {
+      it('should NOT commit graphical takeoff when not in add mode', () => {
         const activeTakeoff = {
           isLinked: true,
           mode: TakeoffMode.Edit,
         } as ActiveTakeoff;
 
         activeTakeoffSubject.next(activeTakeoff);
-        panelCommittedSubject.next();
+        linkedMeasureCommitRequestedSubject.next();
 
         expect(sharedGraphicalTakeoffApi.commitTakeoff).not.toHaveBeenCalled();
-        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       });
     });
   });
@@ -2069,6 +2072,26 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(results[0]).toBe(false);
       });
+
+      it('should not close the bottom panel when activeContainer is Specialized and takeoff is in progress', () => {
+        const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
+          .mockReturnValue(takeoffInProgressSubject.asObservable());
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.setActiveContainer(TakeoffContainerType.Specialized);
+        jest.spyOn(component, 'closeAndDisableBottomPanel');
+
+        takeoffInProgressSubject.next({
+          takeoffId: 'takeoffId',
+        } as TakeoffInProgress);
+
+        expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+      });
     });
 
     describe('showBottomPanel$', () => {
@@ -2237,6 +2260,45 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
+        expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
+      });
+    });
+
+    describe('returnStateOptions', () => {
+      it('should call toggleSearchText when returnStateOptions.isSearchTextVisible differs from current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should not call toggleSearchText when returnStateOptions.isSearchTextVisible matches current state', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: false };
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+
+        delete window['returnStateOptions'];
+      });
+
+      it('should delete returnStateOptions from window after construction', () => {
+        window['returnStateOptions'] = { isSearchTextVisible: true };
+
+        createComponent();
+
+        expect(window['returnStateOptions']).toBeUndefined();
+      });
+
+      it('should not call toggleSearchText when returnStateOptions is not set', () => {
+        delete window['returnStateOptions'];
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 

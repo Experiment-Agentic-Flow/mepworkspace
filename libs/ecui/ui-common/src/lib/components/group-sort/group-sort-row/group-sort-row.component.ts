@@ -82,14 +82,16 @@ export class GroupSortRowComponent {
         this.generateGroupSortInfoFromFieldInfo(selectedFieldData);
         setTimeout(() => {
           const elem = document.getElementById('expandCollapseIcon-' + this.editingViewSortInfo.name);
-          if (elem) elem.focus();
+          if (elem) {
+            elem.focus();
+          }
         });
       }
     }
   }
 
   onChangeSeparatorCount() {
-    this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);    
+    this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
   }
 
   get allsortData(): SortData[] {
@@ -144,7 +146,9 @@ export class GroupSortRowComponent {
     this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
     setTimeout(() => {
       const elem = document.getElementById('toggleGroupingSwitch-' + this.editingViewSortInfo.name);
-      if (elem) elem.focus();
+      if (elem) {
+        elem.focus();
+      }
     });
   }
 
@@ -172,8 +176,8 @@ export class GroupSortRowComponent {
       this.onEditingViewSortInfoUpdate.emit(this.editingViewSortInfo);
 
       const id = this.editingViewSortInfo.descending
-          ? 'sortDescending-' + this.editingViewSortInfo.name
-          : 'sortAscending-' + this.editingViewSortInfo.name;
+        ? 'sortDescending-' + this.editingViewSortInfo.name
+        : 'sortAscending-' + this.editingViewSortInfo.name;
 
       setTimeout(() => {
         const elem = document.getElementById(id);

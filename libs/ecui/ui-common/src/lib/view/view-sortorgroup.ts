@@ -7,22 +7,23 @@ export class ViewSortOrGroup {
   static descriptionOrNameField = "description";
 
   static createGroupOrSortHeadingTotals(selectedField: FieldInfo | ViewSortInfo, transloco: TranslocoService, isGrouping: boolean, descriptionOrNameField?: string, typeId = "") {
-      let sort: ViewSortInfo;
-      if ( !descriptionOrNameField)
-        descriptionOrNameField = ViewSortOrGroup.descriptionOrNameField;
-      if (selectedField) {
-          const unassignedText = transloco ? transloco.translate("spreadsheet.headerText.unassigned") : "(Unassigned)";
-          
-          const fieldNameTestUnassigned = selectedField.dataType === DataType.Number ? undefined : selectedField.fieldName;
-          const dataTypeMap = {};
-          dataTypeMap[selectedField.fieldName] = selectedField.dataType;
-          const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, false, dataTypeMap);
-          sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
+    let sort: ViewSortInfo;
+    if ( !descriptionOrNameField) {
+      descriptionOrNameField = ViewSortOrGroup.descriptionOrNameField;
+    }
+    if (selectedField) {
+      const unassignedText = transloco ? transloco.translate("spreadsheet.headerText.unassigned") : "(Unassigned)";
 
-          if (selectedField instanceof ViewSortInfo) {
-              sort.descending = selectedField.descending;
-          }
-          return sort;
+      const fieldNameTestUnassigned = selectedField.dataType === DataType.Number ? undefined : selectedField.fieldName;
+      const dataTypeMap = {};
+      dataTypeMap[selectedField.fieldName] = selectedField.dataType;
+      const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, false, dataTypeMap);
+      sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
+
+      if (selectedField instanceof ViewSortInfo) {
+        sort.descending = selectedField.descending;
       }
+      return sort;
+    }
   }
 }

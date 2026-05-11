@@ -196,11 +196,10 @@ export class EstimateTakeoffEffects {
         const selectedItemUpdate = this.estimateLineItemMapper.mapToComponentDefinition({
           ...action.selectedLineItem,
         });
-
         const requestData = {
           isReplaceAllInstances: action.isReplaceAllEnabled,
           existingItemId: action.itemToReplace.itemId,
-          estimateLineItemId: action.itemToReplace.id,
+          estimateLineItemId: action.isReplaceAllEnabled ? null : action.itemToReplace.id,
           existingItemSizeString: action.itemToReplace.sizeString,
           replacementComponent: selectedItemUpdate,
         };

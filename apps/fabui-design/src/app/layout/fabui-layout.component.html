@@ -2,12 +2,25 @@
   <!-- Modus 2.0 Top Navigation Bar -->
   <!-- mainMenuOpen kept false to prevent navbar's own dropdown - we use side navigation instead -->
   <modus-wc-navbar
+    #fabNavbar
     [userCard]="userCard()"
     [visibility]="navbarVisibility"
     [mainMenuOpen]="false"
     (mainMenuOpenChange)="onHamburgerClick()"
+    (notificationsMenuOpenChange)="onNotificationsMenuOpenChange($event)"
     (signOutClick)="onLogout()"
   >
+    <div slot="notifications" class="navbar-notifications-panel" role="region" aria-label="Notifications">
+      <!-- Same layout as toolbar “coming soon” placeholders; traffic cone icon for notifications. -->
+      <div class="navbar-notifications-coming-soon">
+        <div class="navbar-notifications-coming-soon-icon">
+          <modus-wc-icon name="traffic_cone" size="md" [decorative]="true"></modus-wc-icon>
+        </div>
+        <h3>Coming Soon</h3>
+        <p>In-app notifications will be available in a future update.</p>
+      </div>
+    </div>
+
     <!-- App branding in start slot -->
     <div slot="start" class="navbar-brand">
       <img src="assets/images/corsa-icon.svg" alt="Corsa" class="app-logo" (click)="onLogoClick()" />
@@ -64,6 +77,11 @@
     <!-- Main content area - click to collapse sidenav (replaces collapseOnClickOutside) -->
     <main class="main-content" (click)="onMainContentClick()">
       <router-outlet></router-outlet>
+      @if (routeLoading()) {
+        <div class="route-loading-overlay" aria-hidden="true">
+          <div class="route-loading-stripe"></div>
+        </div>
+      }
     </main>
   </div>
 </div>

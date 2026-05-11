@@ -1,18 +1,34 @@
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
 
 describe('ProjectWizardBasicsComponent', () => {
   let component: ProjectWizardBasicsComponent;
   let fixture: ComponentFixture<ProjectWizardBasicsComponent>;
   let picklist$: BehaviorSubject<any[]>;
+  let tcProjects$: BehaviorSubject<TCProject[]>;
+  let latestProjectColor$: Subject<string | null>;
+  let projectsFacadeMock: {
+    tcProjects$: ReturnType<BehaviorSubject<TCProject[]>['asObservable']>;
+    latestProjectColor$: ReturnType<BehaviorSubject<string | null>['asObservable']>;
+    getLatestProjectColor: jest.Mock;
+  };
 
   beforeEach(async () => {
     picklist$ = new BehaviorSubject<any[]>([]);
+    tcProjects$ = new BehaviorSubject<TCProject[]>([]);
+    latestProjectColor$ = new Subject<string | null>();
+    projectsFacadeMock = {
+      tcProjects$: tcProjects$.asObservable(),
+      latestProjectColor$: latestProjectColor$.asObservable(),
+      getLatestProjectColor: jest.fn(),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -31,6 +47,10 @@ describe('ProjectWizardBasicsComponent', () => {
             picklist$: picklist$.asObservable(),
           },
         },
+        {
+          provide: ProjectsFacade,
+          useValue: projectsFacadeMock,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -43,6 +63,24 @@ describe('ProjectWizardBasicsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should request latest project color on init', () => {
+    expect(projectsFacadeMock.getLatestProjectColor).toHaveBeenCalledTimes(1);
+  });
+
+  it('should default to the next sequential palette color after latest color emission', () => {
+    latestProjectColor$.next('#E6194B');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#2E7D32');
+  });
+
+  it('should wrap sequential color to first palette color when latest is final palette entry', () => {
+    latestProjectColor$.next('#707070');
+    fixture.detectChanges();
+
+    expect(component.form.controls.color.value).toBe('#E6194B');
   });
 
   it('should compose project number from prefix, sequence, and suffix', () => {
@@ -60,6 +98,16 @@ describe('ProjectWizardBasicsComponent', () => {
     const result = (component as unknown as { composeProjectNumber: () => string | null }).composeProjectNumber();
 
     expect(result).toBe('XY-34');
+  });
+
+  it('should return null project number when all parts are empty', () => {
+    component.form.controls.prefix.setValue('   ');
+    component.form.controls.sequence.setValue(null);
+    component.form.controls.suffix.setValue('');
+
+    const result = (component as unknown as { composeProjectNumber: () => string | null }).composeProjectNumber();
+
+    expect(result).toBeNull();
   });
 
   it('should format date to yyyy-mm-dd', () => {
@@ -94,6 +142,18 @@ describe('ProjectWizardBasicsComponent', () => {
     const options = component.statusOptions();
 
     expect(options).toEqual([]);
+  });
+
+  it('should return fallback options when a picklist is empty', () => {
+    const fallback: PickListItem[] = [{ value: 'Fallback' } as PickListItem];
+
+    const options = (
+      component as unknown as {
+        buildOptions: (name: 'status', fallback: PickListItem[]) => PickListItem[];
+      }
+    ).buildOptions('status', fallback);
+
+    expect(options).toEqual(fallback);
   });
 
   it('should use picklist items when provided', () => {
@@ -135,8 +195,49 @@ describe('ProjectWizardBasicsComponent', () => {
     fixture.detectChanges();
 
     expect(component.form.controls.number.value).toBe('ZZ-9-X');
-    expect(component.form.controls.startDate.value).toEqual(new Date(2024, 1, 10));
-    expect(component.form.controls.estimatedCompletion.value).toEqual(new Date(2024, 2, 1));
+    expect(component.form.controls.startDate.value).toBe('2024-02-10');
+    expect(component.form.controls.estimatedCompletion.value).toBe('2024-03-01');
+  });
+
+  it('should default start date when draft startDate is missing', () => {
+    const draft: any = { name: 'No start date' };
+
+    fixture.componentRef.setInput('project', draft);
+    fixture.detectChanges();
+
+    expect(typeof draft.startDate).toBe('string');
+    expect(draft.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(typeof component.form.controls.startDate.value).toBe('string');
+    expect(component.form.controls.startDate.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('should sync Corsa fields from selected TC project and preserve explicit draft dates', () => {
+    tcProjects$.next([
+      {
+        id: 'tc-1',
+        name: 'TC Name',
+        description: 'TC Desc',
+        thumbnailUrl: 'thumb.png',
+        startDate: '2024-01-01T00:00:00.000Z',
+        endDate: '2024-12-31T00:00:00.000Z',
+      } as TCProject,
+    ]);
+
+    const draft: any = {
+      trimbleConnectLinkedProjectId: 'tc-1',
+      startDate: '2025-01-15T00:00:00.000Z',
+      estimatedCompletion: '2025-02-20T00:00:00.000Z',
+    };
+
+    const syncFixture = TestBed.createComponent(ProjectWizardBasicsComponent);
+    syncFixture.componentRef.setInput('project', draft);
+    syncFixture.detectChanges();
+
+    expect(draft.name).toBe('TC Name');
+    expect(draft.description).toBe('TC Desc');
+    expect(draft.projectPhoto).toBe('thumb.png');
+    expect(draft.startDate).toBe('2025-01-15T00:00:00.000Z');
+    expect(draft.estimatedCompletion).toBe('2025-02-20T00:00:00.000Z');
   });
 
   it('should normalize color changes', () => {
@@ -148,22 +249,6 @@ describe('ProjectWizardBasicsComponent', () => {
 
     (component as unknown as { onColorChange: (color: string | null) => void }).onColorChange(null);
     expect(component.form.controls.color.value).toBeNull();
-  });
-
-  it('should normalize color input events', () => {
-    component.onColorInput({ target: { value: ' #abc ' } } as unknown as Event);
-    expect(component.form.controls.color.value).toBe('#abc');
-
-    component.onColorInput({ target: { value: '  ' } } as unknown as Event);
-    expect(component.form.controls.color.value).toBeNull();
-
-    component.onColorInput({ target: null } as Event);
-    expect(component.form.controls.color.value).toBeNull();
-  });
-
-  it('should apply palette color selections', () => {
-    component.onPaletteColorSelect('#123456');
-    expect(component.form.controls.color.value).toBe('#123456');
   });
 
   it('should clear projectPhoto when no file is provided', () => {
@@ -284,5 +369,26 @@ describe('ProjectWizardBasicsComponent', () => {
     expect(lastCall?.number).toBe('AB-12');
     expect(lastCall?.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(lastCall?.estimatedCompletion).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it('should emit null mapped dates when date fields are not set', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+
+    component.form.patchValue({
+      name: 'Project C',
+      description: 'Desc',
+      projectType: 'Type',
+      materialType: 'Steel',
+      startDate: null,
+      estimatedCompletion: null,
+      prefix: null,
+      sequence: null,
+      suffix: null,
+    });
+
+    const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+    expect(lastCall?.number).toBeNull();
+    expect(lastCall?.startDate).toBeNull();
+    expect(lastCall?.estimatedCompletion).toBeNull();
   });
 });

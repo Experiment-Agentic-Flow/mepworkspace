@@ -2,7 +2,7 @@ import { estimateItemsQuery } from "./estimate-items.selectors";
 import { EstimateError } from "../../models/model";
 import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
 
-describe('EstimateItems Selectors', () => {
+describe('estimateItemsQuery', () => {
   let storeState;
 
   const createEstimateItem = (
@@ -31,33 +31,37 @@ describe('EstimateItems Selectors', () => {
     };
   });
 
-  it('should check getSelectedEstimateItems and getError', () => {
-    let items: EstimateItemModel[] = estimateItemsQuery.getSelectedEstimateItems(storeState);
-    let error = estimateItemsQuery.getError(storeState);
+  describe('getSelectedEstimateItem', () => {
+    it('should return the selected estimate item when the state contains one', () => {
+      const expected = createEstimateItem('21');
+      let selectedEstimateItem = estimateItemsQuery.getSelectedEstimateItem(storeState);
 
-    expect(items.length).toBe(2);
-    expect(error).toBeUndefined();
-
-    storeState = {
-      estimateItems: {
-        ...storeState.units,
-        item: createEstimateItem('1'),
-        error: new EstimateError('add', 'error')
-      }
-    }
-
-    let item: EstimateItemModel = estimateItemsQuery.getSelectedEstimateItems(storeState);
-    error = estimateItemsQuery.getError(storeState);
-
-    expect(item.id).toBe('1');
-    expect(error.message).toBe('error');
-    expect(error.type).toBe('add');
+      expect(selectedEstimateItem).toEqual(<any>expected);
+    });
   });
 
-  it('should check getSelectedEstimateItems', () => {
-    const expected = createEstimateItem('21');
-    let selectedEstimateItem = estimateItemsQuery.getSelectedEstimateItem(storeState);
+  describe('getSelectedEstimateItems', () => {
+    it('should return selected estimate items and error when the state is populated', () => {
+      let items: EstimateItemModel[] = estimateItemsQuery.getSelectedEstimateItems(storeState);
+      let error = estimateItemsQuery.getError(storeState);
 
-    expect(selectedEstimateItem).toEqual(<any>expected);
+      expect(items.length).toBe(2);
+      expect(error).toBeUndefined();
+
+      storeState = {
+        estimateItems: {
+          ...storeState.units,
+          item: createEstimateItem('1'),
+          error: new EstimateError('add', 'error')
+        }
+      }
+
+      let item: EstimateItemModel = estimateItemsQuery.getSelectedEstimateItems(storeState);
+      error = estimateItemsQuery.getError(storeState);
+
+      expect(item.id).toBe('1');
+      expect(error.message).toBe('error');
+      expect(error.type).toBe('add');
+    });
   });
 });

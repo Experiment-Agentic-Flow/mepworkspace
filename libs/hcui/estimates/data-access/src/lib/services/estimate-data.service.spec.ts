@@ -7,7 +7,7 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { HcuiEstimateDataService } from './estimate-data.service';
@@ -18,7 +18,6 @@ describe('HcuiEstimateDataService', () => {
   let mcaaApi: HcuiMcaaApi;
   let config: EstimatesConfig;
   const estimateDataUri = 'http://service/estimatedata';
-  const estimateOrchestratorUri = 'http://service/estimateorchestrator';
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -41,7 +40,6 @@ describe('HcuiEstimateDataService', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: HcuiMcaaApi, useValue: mcaaApi },
         { provide: EstimatesConfig, useValue: config },
-        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useValue: estimateOrchestratorUri },
         { provide: ESTIMATE_DATA_BASE_URI, useValue: estimateDataUri },
       ],
     });

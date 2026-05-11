@@ -74,7 +74,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getTotalColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'total',
+      dataField: 'totalCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.total'),
       dataType: 'number',
       allowSorting: true,
@@ -225,7 +225,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getEquipmentColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'equipment',
+      dataField: 'equipmentCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.equipment'),
       dataType: 'number',
       allowSorting: true,
@@ -237,7 +237,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getGenExpColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'genExp',
+      dataField: 'generalExpensesCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.genExp'),
       dataType: 'number',
       allowSorting: true,
@@ -249,7 +249,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getSubcontractorsColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'subcontractors',
+      dataField: 'subContractorsCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.subContractors'),
       dataType: 'number',
       allowSorting: true,
@@ -261,7 +261,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getQuotesColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quotes',
+      dataField: 'quotesCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.quotes'),
       dataType: 'number',
       allowSorting: true,
@@ -273,7 +273,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getAdjustmentsColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'adjustments',
+      dataField: 'adjustmentsCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.adjustments'),
       dataType: 'number',
       allowSorting: true,
@@ -285,7 +285,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getOverheadColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'overhead',
+      dataField: 'overheadCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.overhead'),
       dataType: 'number',
       allowSorting: true,
@@ -297,7 +297,7 @@ export class BidBreakdownGridColumnDefinition {
 
   private getMarkupColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'markup',
+      dataField: 'markupCost',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.columns.markup'),
       dataType: 'number',
       allowSorting: true,

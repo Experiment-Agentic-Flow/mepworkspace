@@ -469,6 +469,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
       component.mepGrid.dxGrid.instance.saveEditData = jest.fn();
       component.mepGrid.dxGrid.instance.repaint = jest.fn();
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([]);
       component.gridOptions.onEditorPreparing(editorPreparingEvent);
 
       jest.spyOn(component.mepGrid.dxGrid.instance, 'saveEditData').mockResolvedValue();
@@ -479,6 +480,479 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.focusedCell).toEqual({ rowKey: 'id', dataField: 'cost' });
       expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
       //expect(component.mepGrid.dxGrid.instance.repaint).toHaveBeenCalled();
+    });
+
+    it('should not throw when editorOptions.onValueChanged is undefined', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      component.ngOnInit();
+
+      const editorPreparingEvent = {
+        dataField: 'cost',
+        parentType: 'dataRow',
+        row: { isNewRow: true, data: { id: 'row1' } },
+        editorOptions: {},  // no onValueChanged
+      };
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+      component.mepGrid.dxGrid.instance.repaint = jest.fn();
+      component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+        { isNewRow: true, data: { cost: 100, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
+      ]);
+
+      component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+      // Act & Assert — must not throw even though no original onValueChanged exists
+      expect(() => {
+        (editorPreparingEvent.editorOptions as any).onValueChanged({ value: 100 });
+      }).not.toThrow();
+
+      expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+
+      fixture.destroy();
+    });
+
+    describe('onKeyDown handler', () => {
+      it('should assign an onKeyDown handler to editorOptions for new rows in a dataRow context', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+        // Act
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Assert
+        expect((editorPreparingEvent.editorOptions as any).onKeyDown).toBeDefined();
+
+        fixture.destroy();
+      });
+
+      it('should call the original onKeyDown handler when one was already set', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const originalKeyDown = jest.fn();
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn(), onKeyDown: originalKeyDown },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([]);
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        const keyEvent = { event: { key: 'a', shiftKey: false, preventDefault: jest.fn() } };
+
+        // Act
+        (editorPreparingEvent.editorOptions as any).onKeyDown(keyEvent);
+
+        // Assert
+        expect(originalKeyDown).toHaveBeenCalledWith(keyEvent);
+
+        fixture.destroy();
+      });
+
+      describe('Tab key cell looping on new rows', () => {
+        function buildEventForField(component, dataField: string, rowIndex = 0) {
+          return {
+            dataField,
+            parentType: 'dataRow',
+            row: { isNewRow: true, data: { id: 'row1' }, rowIndex },
+            editorOptions: { onValueChanged: jest.fn() },
+          };
+        }
+
+        it('should loop Tab forward from the last field (markup) to the first field (description)', () => {
+          // Arrange
+          const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+          const component = fixture.componentInstance;
+          component.ngOnInit();
+
+          const event = buildEventForField(component, 'markup', 2);
+          component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+          component.mepGrid.dxGrid.instance.editCell = jest.fn();
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+            { isNewRow: false }, { isNewRow: false }, { isNewRow: true, data: { id: 'row1' } },
+          ]);
+          component.gridOptions.onEditorPreparing(event);
+
+          const tabEvent = { event: { key: 'Tab', shiftKey: false, preventDefault: jest.fn() } };
+
+          // Act
+          (event.editorOptions as any).onKeyDown(tabEvent);
+
+          // Assert
+          expect(tabEvent.event.preventDefault).toHaveBeenCalled();
+          expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(2, 'description');
+
+          fixture.destroy();
+        });
+
+        it('should loop Shift+Tab backward from the first field (description) to the last field (markup)', () => {
+          // Arrange
+          const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+          const component = fixture.componentInstance;
+          component.ngOnInit();
+
+          const event = buildEventForField(component, 'description', 3);
+          component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+          component.mepGrid.dxGrid.instance.editCell = jest.fn();
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+            { isNewRow: false }, { isNewRow: false }, { isNewRow: false }, { isNewRow: true, data: { id: 'row1' } },
+          ]);
+          component.gridOptions.onEditorPreparing(event);
+
+          const shiftTabEvent = { event: { key: 'Tab', shiftKey: true, preventDefault: jest.fn() } };
+
+          // Act
+          (event.editorOptions as any).onKeyDown(shiftTabEvent);
+
+          // Assert
+          expect(shiftTabEvent.event.preventDefault).toHaveBeenCalled();
+          expect(component.mepGrid.dxGrid.instance.editCell).toHaveBeenCalledWith(3, 'markup');
+
+          fixture.destroy();
+        });
+
+        it('should not call editCell when Tab is pressed on a non-boundary field', () => {
+          // Arrange
+          const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+          const component = fixture.componentInstance;
+          component.ngOnInit();
+
+          const event = buildEventForField(component, 'cost', 1);
+          component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+          component.mepGrid.dxGrid.instance.editCell = jest.fn();
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+            { isNewRow: true, data: { id: 'row1' } },
+          ]);
+          component.gridOptions.onEditorPreparing(event);
+
+          const tabEvent = { event: { key: 'Tab', shiftKey: false, preventDefault: jest.fn() } };
+
+          // Act
+          (event.editorOptions as any).onKeyDown(tabEvent);
+
+          // Assert
+          expect(tabEvent.event.preventDefault).not.toHaveBeenCalled();
+          expect(component.mepGrid.dxGrid.instance.editCell).not.toHaveBeenCalled();
+
+          fixture.destroy();
+        });
+
+        it('should not call editCell when Shift+Tab is pressed on a non-boundary field', () => {
+          // Arrange
+          const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+          const component = fixture.componentInstance;
+          component.ngOnInit();
+
+          const event = buildEventForField(component, 'cost', 1);
+          component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+          component.mepGrid.dxGrid.instance.editCell = jest.fn();
+          component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+            { isNewRow: true, data: { id: 'row1' } },
+          ]);
+          component.gridOptions.onEditorPreparing(event);
+
+          const shiftTabEvent = { event: { key: 'Tab', shiftKey: true, preventDefault: jest.fn() } };
+
+          // Act
+          (event.editorOptions as any).onKeyDown(shiftTabEvent);
+
+          // Assert
+          expect(shiftTabEvent.event.preventDefault).not.toHaveBeenCalled();
+          expect(component.mepGrid.dxGrid.instance.editCell).not.toHaveBeenCalled();
+
+          fixture.destroy();
+        });
+      });
+    });
+
+    describe('negative value validation', () => {
+      it('should not call saveEditData when a new row has negative values and no Enter event is pending', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: -1 } },
+        ]);
+
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Act — no key press, trigger value change directly
+        editorPreparingEvent.editorOptions.onValueChanged({ value: -1 });
+
+        // Assert
+        expect(component.mepGrid.dxGrid.instance.saveEditData).not.toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it('should call saveEditData when all validated field values are non-negative', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.repaint = jest.fn();
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: 100, tax: 5, overhead: 10, markup: 2, costAdjPercent: 0, costAdjAmount: 0 } },
+        ]);
+
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Act
+        editorPreparingEvent.editorOptions.onValueChanged({ value: 100 });
+
+        // Assert
+        expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it('should not block save for zero values in the validated fields', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.repaint = jest.fn();
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: 0, tax: 0, overhead: 0, markup: 0, costAdjPercent: 0, costAdjAmount: 0 } },
+        ]);
+
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Act
+        editorPreparingEvent.editorOptions.onValueChanged({ value: 0 });
+
+        // Assert — zero is not negative; save should proceed
+        expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it('should not block save when only non-validated fields contain negative-like values', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'description',
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.repaint = jest.fn();
+        // All validated numeric fields are positive/null; description (not validated) is irrelevant
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: 100, description: 'test' } },
+        ]);
+
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Act
+        editorPreparingEvent.editorOptions.onValueChanged({ value: 'test' });
+
+        // Assert
+        expect(component.mepGrid.dxGrid.instance.saveEditData).toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+    });
+
+    describe('onKeyDown Enter — negative value already on row', () => {
+      function buildEvent(component, dataField = 'cost') {
+        return {
+          dataField,
+          parentType: 'dataRow',
+          row: { isNewRow: true, data: { id: 'row1' }, rowIndex: 0 },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+      }
+
+      it('should call stopPropagation and preventDefault on Enter when row already has a negative cost', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const event = buildEvent(component);
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: -10 } },
+        ]);
+        component.gridOptions.onEditorPreparing(event);
+
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '-10' } };
+
+        // Act
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
+
+        // Assert — blocked immediately in onKeyDown; onValueChanged never called
+        expect(enterEvent.stopPropagation).toHaveBeenCalled();
+        expect(enterEvent.preventDefault).toHaveBeenCalled();
+        expect(component.mepGrid.dxGrid.instance.saveEditData).not.toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it('should not block Enter when no new row is found in visible rows', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const event = buildEvent(component);
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([]);
+        component.gridOptions.onEditorPreparing(event);
+
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '5' } };
+
+        // Act
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
+
+        // Assert
+        expect(enterEvent.stopPropagation).not.toHaveBeenCalled();
+        expect(enterEvent.preventDefault).not.toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it.each([
+        ['costAdjPercent', { costAdjPercent: -1 }],
+        ['costAdjAmount',  { costAdjAmount: -0.01 }],
+        ['tax',            { tax: -5 }],
+        ['overhead',       { overhead: -100 }],
+        ['markup',         { markup: -2 }],
+      ])('should block Enter when %s is negative', (dataField, rowData) => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const event = buildEvent(component, dataField);
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.saveEditData = jest.fn().mockResolvedValue(undefined);
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: rowData },
+        ]);
+        component.gridOptions.onEditorPreparing(event);
+
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: String(rowData[dataField]) } };
+
+        // Act
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
+
+        // Assert
+        expect(enterEvent.stopPropagation).toHaveBeenCalled();
+        expect(enterEvent.preventDefault).toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+
+      it('should not block Enter for null values on validated fields', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const event = buildEvent(component);
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.getVisibleRows = jest.fn().mockReturnValue([
+          { isNewRow: true, data: { cost: null, costAdjPercent: null, costAdjAmount: null, tax: null, overhead: null, markup: null } },
+        ]);
+        component.gridOptions.onEditorPreparing(event);
+
+        const enterEvent = { key: 'Enter', stopPropagation: jest.fn(), preventDefault: jest.fn(), target: { value: '' } };
+
+        // Act
+        (event.editorOptions as any).onKeyDown({ event: enterEvent, component: { option: jest.fn() } });
+
+        // Assert — empty/null input parses as NaN, which is not < 0
+        expect(enterEvent.stopPropagation).not.toHaveBeenCalled();
+        expect(enterEvent.preventDefault).not.toHaveBeenCalled();
+
+        fixture.destroy();
+      });
+    });
+
+    describe('when row is not a new row', () => {
+      it('should not set focusedCell or onKeyDown when row is not a new row', () => {
+        // Arrange
+        const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+        const component = fixture.componentInstance;
+        component.ngOnInit();
+
+        const editorPreparingEvent = {
+          dataField: 'cost',
+          parentType: 'dataRow',
+          row: { isNewRow: false, data: { id: 'row1' } },
+          editorOptions: { onValueChanged: jest.fn() },
+        };
+
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+
+        // Act
+        component.gridOptions.onEditorPreparing(editorPreparingEvent);
+
+        // Assert
+        expect(component.focusedCell).toBeUndefined();
+        expect((editorPreparingEvent.editorOptions as any).onKeyDown).toBeUndefined();
+
+        fixture.destroy();
+      });
     });
   });
 

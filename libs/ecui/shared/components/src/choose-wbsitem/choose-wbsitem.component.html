@@ -24,6 +24,7 @@
               [placeholder]="tl('chooseWbsItemBrowser.searchBarPlaceholder')"
               (onItem)="searchState.onSearchedTextChanged($event)"
               (editTextChanged)="searchState.onSearchedTextChanged($event)"
+              (enterKeyPressed)="onSearchGo()"
               height="32px"
               width="100%"
               menuWidth="100%"

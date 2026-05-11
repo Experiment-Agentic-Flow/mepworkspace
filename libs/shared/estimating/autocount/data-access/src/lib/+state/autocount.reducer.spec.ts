@@ -1,13 +1,13 @@
 import {
   AIDetectionStatus,
   AISymbol,
-  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Match,
   MatchExtended,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
   PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -34,10 +34,12 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadAISymbolCategoriesSuccess,
   loadAISymbolsSuccess,
   loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
+  patchAISymbolsSuccess,
   patchSearchSuccess,
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
@@ -1429,79 +1431,147 @@ describe('Autocount Reducer', () => {
       } as AutocountState;
 
       const drawings: AIDetectionStatus[] = [
-        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
-        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
+        {
+          drawingUrl: 'drawingUrl2',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
       ];
 
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual(drawings);
     });
+
     it('should not add duplicate drawingsUrl to pendingAIDetections list', () => {
       const state = {
-        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
       } as AutocountState;
 
-      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const drawings: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
+      ];
+
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual(drawings);
     });
+
     it('should add multiple drawingsUrl to pendingAIDetections list', () => {
       const state = {
-        pendingAIDetections: [{ drawingUrl: 'test-url1', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'test-url1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
       } as AutocountState;
+
       const result = autocountReducer(
         state,
         runAIForSelectedDrawingsSuccess({
-          drawings: [{ drawingUrl: 'test-url2', categories: ['category1', 'category2'] }],
+          drawings: [
+            {
+              drawingUrl: 'test-url2',
+              symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+              otherCategories: [],
+            },
+          ],
         })
       );
+
       expect(result.pendingAIDetections).toEqual([
         {
           drawingUrl: 'test-url1',
-          categories: ['category1', 'category2'],
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
         },
         {
           drawingUrl: 'test-url2',
-          categories: ['category1', 'category2'],
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
         },
       ]);
     });
 
     it('should update categories for the same drawingUrl', () => {
       const state = {
-        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
       } as AutocountState;
 
-      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }];
+      const drawings: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.OutletsAndReceptacles, PatternSymbolCategory.LightingFixtures],
+          otherCategories: [],
+        },
+      ];
+
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([
         {
           drawingUrl: 'drawingUrl1',
-          categories: ['category1', 'category2', 'category3', 'category4'],
+          symbolCategories: [
+            PatternSymbolCategory.Communications,
+            PatternSymbolCategory.FireAlarm,
+            PatternSymbolCategory.OutletsAndReceptacles,
+            PatternSymbolCategory.LightingFixtures,
+          ],
+          otherCategories: [],
         },
       ]);
     });
 
     it('should update categories to include the schedule item keys', () => {
       const state = {
-        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2', 'A2'] }],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: ['A2'],
+          },
+        ],
       } as AutocountState;
 
       const drawings: AIDetectionStatus[] = [
         {
           drawingUrl: 'drawingUrl1',
-          categories: ['category3', 'category4'],
-          scheduleItems: [
-            { key: 'A1', category: 'category3' },
-            { key: 'A2', category: 'category4' },
-          ],
+          symbolCategories: [PatternSymbolCategory.LightingFixtures, PatternSymbolCategory.OutletsAndReceptacles],
+          otherCategories: ['A1', 'A2'],
         },
       ];
+
       const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([
         {
           drawingUrl: 'drawingUrl1',
-          categories: ['category1', 'category2', 'A2', 'category3', 'category4', 'A1'],
+          symbolCategories: [
+            PatternSymbolCategory.Communications,
+            PatternSymbolCategory.FireAlarm,
+            PatternSymbolCategory.LightingFixtures,
+            PatternSymbolCategory.OutletsAndReceptacles,
+          ],
+          otherCategories: ['A2', 'A1'],
         },
       ]);
     });
@@ -1515,8 +1585,16 @@ describe('Autocount Reducer', () => {
       } as AutocountState;
 
       const drawings: AIDetectionStatus[] = [
-        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
-        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
+        {
+          drawingUrl: 'drawingUrl2',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
       ];
 
       const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
@@ -1525,22 +1603,54 @@ describe('Autocount Reducer', () => {
 
     it('should not add duplicate drawingsUrl to doneAIDetections list', () => {
       const state = {
-        doneAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        doneAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
         pendingAIDetections: [],
       } as AutocountState;
 
-      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const drawings: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: [],
+        },
+      ];
+
       const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
       expect(result.doneAIDetections).toEqual(drawings);
     });
 
     it('should remove item from pendingAIDetections list if match as drawingUrl and all categories', () => {
       const state = {
-        doneAIDetections: [{ drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] }],
-        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        doneAIDetections: [
+          {
+            drawingUrl: 'drawingUrl2',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: ['A1'],
+          },
+        ],
       } as AutocountState;
 
-      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const drawings: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+          otherCategories: ['A1'],
+        },
+      ];
+
       const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([]);
       expect(result.doneAIDetections).toEqual(drawings);
@@ -1548,19 +1658,45 @@ describe('Autocount Reducer', () => {
 
     it('should update item from pendingAIDetections list if match as drawingUrl but not all categories', () => {
       const state = {
-        doneAIDetections: [{ drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] }],
-        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        doneAIDetections: [
+          {
+            drawingUrl: 'drawingUrl2',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: [],
+          },
+        ],
+        pendingAIDetections: [
+          {
+            drawingUrl: 'drawingUrl1',
+            symbolCategories: [PatternSymbolCategory.Communications, PatternSymbolCategory.FireAlarm],
+            otherCategories: ['A1'],
+          },
+        ],
       } as AutocountState;
 
-      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1'] }];
+      const drawings: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications],
+          otherCategories: [],
+        },
+      ];
+
       const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
       expect(result.pendingAIDetections).toEqual([
         {
           drawingUrl: 'drawingUrl1',
-          categories: ['category2'],
+          symbolCategories: [PatternSymbolCategory.FireAlarm],
+          otherCategories: ['A1'],
         },
       ]);
-      expect(result.doneAIDetections).toEqual([{ drawingUrl: 'drawingUrl1', categories: ['category1'] }]);
+      expect(result.doneAIDetections).toEqual([
+        {
+          drawingUrl: 'drawingUrl1',
+          symbolCategories: [PatternSymbolCategory.Communications],
+          otherCategories: [],
+        },
+      ]);
     });
   });
 
@@ -1870,10 +2006,10 @@ describe('Autocount Reducer', () => {
       } as AutocountState;
 
       const symbols: AISymbol[] = [
-        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-        { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
-        { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
-        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+        { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '2', name: 'symbol2', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl2' },
+        { id: '3', name: 'symbol3', category: PatternSymbolCategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+        { id: '4', name: 'symbol4', category: PatternSymbolCategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
       ];
 
       const result = autocountReducer(state, loadAISymbolsSuccess({ aiSymbols: symbols }));
@@ -1886,26 +2022,26 @@ describe('Autocount Reducer', () => {
     it('should delete AI symbols', () => {
       const state = {
         AISymbols: [
-          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
-          { id: '3', name: 'symbol3', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
-          { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+          { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl2' },
+          { id: '3', name: 'symbol3', category: PatternSymbolCategory.OutletsAndReceptacles, iconUrl: 'iconUrl3' },
+          { id: '4', name: 'symbol4', category: PatternSymbolCategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
         ],
       } as AutocountState;
 
       const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['2', '3'] }));
 
       expect(result.AISymbols).toEqual([
-        { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-        { id: '4', name: 'symbol4', category: AutocountAICategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
+        { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '4', name: 'symbol4', category: PatternSymbolCategory.OutletsAndReceptacles, iconUrl: 'iconUrl4' },
       ]);
     });
 
     it('should do nothing if symbolIds is empty', () => {
       const state = {
         AISymbols: [
-          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+          { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl2' },
         ],
       } as AutocountState;
 
@@ -1917,14 +2053,69 @@ describe('Autocount Reducer', () => {
     it('should do nothing if symbolIds does not match any existing symbol', () => {
       const state = {
         AISymbols: [
-          { id: '1', name: 'symbol1', category: AutocountAICategory.Communications, iconUrl: 'iconUrl1' },
-          { id: '2', name: 'symbol2', category: AutocountAICategory.Communications, iconUrl: 'iconUrl2' },
+          { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl2' },
         ],
       } as AutocountState;
 
       const result = autocountReducer(state, deleteAISymbolsSuccess({ symbolIds: ['3', '4'] }));
 
       expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+  });
+
+  describe('on patchAISymbolsSuccess', () => {
+    it('should patch matching AI symbols by id', () => {
+      const state = {
+        AISymbols: [
+          { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+          { id: '2', name: 'symbol2', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl2' },
+        ],
+      } as AutocountState;
+
+      const updatedAISymbols: AISymbol[] = [
+        { id: '2', name: 'updatedSymbol2', category: PatternSymbolCategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ];
+
+      const result = autocountReducer(state, patchAISymbolsSuccess({ updatedAISymbols }));
+
+      expect(result.AISymbols).toEqual([
+        { id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' },
+        { id: '2', name: 'updatedSymbol2', category: PatternSymbolCategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ]);
+    });
+
+    it('should keep AI symbols unchanged when no ids match', () => {
+      const state = {
+        AISymbols: [{ id: '1', name: 'symbol1', category: PatternSymbolCategory.Communications, iconUrl: 'iconUrl1' }],
+      } as AutocountState;
+
+      const updatedAISymbols: AISymbol[] = [
+        { id: '2', name: 'updatedSymbol2', category: PatternSymbolCategory.FireAlarm, iconUrl: 'updatedIconUrl2' },
+      ];
+
+      const result = autocountReducer(state, patchAISymbolsSuccess({ updatedAISymbols }));
+
+      expect(result.AISymbols).toEqual(state.AISymbols);
+    });
+  });
+
+  describe('on loadAISymbolCategoriesSuccess', () => {
+    it('should update AI symbol categories', () => {
+      const state = {
+        AISymbolCategories: [],
+      } as AutocountState;
+
+      const categories: PatternSymbolCategory[] = [
+        PatternSymbolCategory.Communications,
+        PatternSymbolCategory.OutletsAndReceptacles,
+        PatternSymbolCategory.LightingFixtures,
+        PatternSymbolCategory.FireAlarm,
+      ];
+
+      const result = autocountReducer(state, loadAISymbolCategoriesSuccess({ aiSymbolCategories: categories }));
+
+      expect(result.AISymbolCategories).toEqual(categories);
     });
   });
 });

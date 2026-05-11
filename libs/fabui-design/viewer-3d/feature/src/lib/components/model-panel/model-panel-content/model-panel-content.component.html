@@ -14,7 +14,10 @@
   @switch (activeView()) {
     @case ('models') {
       <fabui-models-tab
-        [modelFiles]="getModelFiles()"
+        [projectId]="selectedProject()?.id ?? null"
+        [newSectionFiles]="modelsTabSections().newSection"
+        [corsaSectionFiles]="modelsTabSections().corsaSection"
+        [otherSectionFiles]="modelsTabSections().otherSection"
         [loadingTCFiles]="loadingTCFiles()"
         [selectedProjectName]="selectedProject()?.name || null"
         [fileThumbnails]="fileThumbnails()"
@@ -22,11 +25,13 @@
         [fileConversionInProgress]="fileConversionInProgress()"
         [modelVisibility]="modelVisibility()"
         [modelLoading]="modelLoading()"
+        [ingestingFileIds]="modelIngestionInProgress()"
+        [ingestionDurationMs]="ingestionSimulationMs"
         (refreshRequested)="selectedProject() && loadProjectFiles(selectedProject()!.id)"
         (uploadRequested)="onUploadRequested()"
         (visibilityToggled)="onModelVisibilityToggled($event)"
         (conversionRequested)="triggerFileConversion($event)"
-        (moreOptionsRequested)="onModelMoreOptions($event)"
+        (classificationAction)="onModelClassificationAction($event.file, $event.action)"
       >
       </fabui-models-tab>
     }
@@ -40,6 +45,8 @@
         [assemblyLoading]="assemblyLoading()"
         [allWorkPackages]="allWorkPackages()"
         [colorByMode]="colorByMode()"
+        [hasLoadedModels]="hasVisibleModels()"
+        [allowFabricationCreate]="fabricationBomAllowed()"
         [showCreateFormInput]="assemblyShowCreateForm()"
         [batchModeEnabledInput]="assemblyBatchModeEnabled()"
         (createRequested)="onAssemblyCreateRequest($event)"
@@ -64,9 +71,12 @@
         [selectedElementIds]="selectedElementIds()"
         [colorByMode]="colorByMode()"
         [editWorkPackageId]="editWorkPackageId()"
+        [hasLoadedModels]="hasVisibleModels()"
+        [allowFabricationCreate]="fabricationBomAllowed()"
         (createRequested)="onWorkPackageCreateRequested()"
         (workPackageClicked)="onWorkPackageClick($event)"
         (openInFocusRequested)="openInFocusRequested.emit($event)"
+        (looseComponentsClicked)="looseComponentsClicked.emit($event)"
         (editWorkPackageIdHandled)="editWorkPackageId.set(undefined)"
       >
       </fabui-work-packages-tab>
@@ -74,9 +84,10 @@
 
     @case ('filters') {
       <fabui-filters-tab
+        [fabricationBomAllowed]="fabricationBomAllowed()"
         [bomParts]="bomParts()"
-        [workPackages]="allWorkPackages()"
-        [assemblies]="allAssemblies()"
+        [workPackages]="filtersTabWorkPackages()"
+        [assemblies]="filtersTabAssemblies()"
         [filterState]="filterState()"
         (filterChanged)="onFilterChanged($event)"
       >
@@ -101,3 +112,99 @@
     }
   }
 </div>
+
+<!-- Confirmation modal shown before ingesting a model as Fab (corsa) -->
+@let pendingFile = pendingCorsaClassification();
+@if (pendingFile) {
+  <fabui-modal
+    [visible]="true"
+    title="Ingest as Fab model"
+    subtitle="We'll read the geometry and pull in the bill of materials"
+    width="480px"
+    (closed)="cancelCorsaClassification()"
+  >
+    <div class="corsa-confirm-body">
+      <modus-wc-icon name="info" size="lg" class="corsa-confirm-icon"></modus-wc-icon>
+      <div class="corsa-confirm-text">
+        <p>
+          Ingest <strong>{{ pendingFile.nm || 'this model' }}</strong> as a Fab model?
+        </p>
+        <p>
+          We'll analyze its geometry and bring the full bill of materials into your project
+          so it can drive assemblies, work packages, and fabrication workflows.
+        </p>
+        <p class="corsa-confirm-hint">
+          Ingestion runs in the background and can take a few moments depending on model size.
+        </p>
+      </div>
+    </div>
+
+    <div footer class="corsa-confirm-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaClassification()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button color="primary" (buttonClick)="confirmCorsaClassification()">
+        Ingest model
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}
+
+<!-- Warning modal shown before demoting a Fab (corsa) model to reference / other / remove -->
+@let pendingDowngrade = pendingCorsaDowngrade();
+@if (pendingDowngrade) {
+  <fabui-modal
+    [visible]="true"
+    title="Remove Fab status?"
+    subtitle="This will discard the bill of materials and related fabrication data."
+    width="480px"
+    (closed)="cancelCorsaDowngrade()"
+  >
+    <div class="corsa-confirm-body corsa-downgrade-body">
+      <modus-wc-icon name="warning" size="lg" class="corsa-confirm-icon corsa-downgrade-icon"></modus-wc-icon>
+      <div class="corsa-confirm-text">
+        <p>
+          <strong>{{ pendingDowngrade.file.nm || 'This model' }}</strong> is currently a Fab
+          model. Changing its type will permanently remove:
+        </p>
+        <ul class="corsa-downgrade-list">
+          <li>The extracted bill of materials</li>
+          <li>Assemblies built from this model</li>
+          <li>Work-package links driven by its fabrication data</li>
+        </ul>
+        <p class="corsa-confirm-hint">
+          You can re-ingest this model as Fab later, but any manual edits made to its BOM or
+          assemblies will not be recovered.
+        </p>
+      </div>
+    </div>
+
+    <div class="corsa-downgrade-verify">
+      <label for="corsa-downgrade-verify-input" class="corsa-downgrade-verify-label">
+        Type <strong>delete</strong> to confirm.
+      </label>
+      <modus-wc-text-input
+        id="corsa-downgrade-verify-input"
+        size="md"
+        placeholder="delete"
+        autocomplete="off"
+        [value]="corsaDowngradeConfirmInput()"
+        (inputChange)="onCorsaDowngradeConfirmInputChange($event)"
+      >
+      </modus-wc-text-input>
+    </div>
+
+    <div footer class="corsa-confirm-footer">
+      <modus-wc-button variant="outlined" color="secondary" (buttonClick)="cancelCorsaDowngrade()">
+        Cancel
+      </modus-wc-button>
+      <modus-wc-button
+        color="danger"
+        [disabled]="!canConfirmCorsaDowngrade()"
+        (buttonClick)="confirmCorsaDowngrade()"
+      >
+        {{ corsaDowngradeConfirmLabel() }}
+      </modus-wc-button>
+    </div>
+  </fabui-modal>
+}

@@ -1,0 +1,39 @@
+<section class="settings-page">
+  <h1>{{ 'settings.page.title' | transloco }}</h1>
+
+  <div class="settings-page__layout">
+    <aside class="settings-page__nav" aria-label="Settings navigation">
+      <modus-wc-accordion custom-class="side-nav-accordion">
+        @for (group of groups; track group.id) {
+          <modus-wc-collapse
+            [options]="{ title: group.labelKey | transloco, description: '', icon: group.icon, size: 'xs' }"
+            [expanded]="true"
+          >
+            <div slot="content">
+              <modus-wc-menu orientation="vertical" size="md" bordered="false">
+                @for (tab of tabsFor(group.id); track tab.id) {
+                  <modus-wc-menu-item
+                    [label]="tab.labelKey | transloco"
+                    [value]="tab.id"
+                    size="md"
+                    bordered="false"
+                    [selected]="tab.id === activeTab()"
+                    (click)="selectTab(tab.id)"
+                  ></modus-wc-menu-item>
+                }
+              </modus-wc-menu>
+            </div>
+          </modus-wc-collapse>
+        }
+      </modus-wc-accordion>
+    </aside>
+
+    <section class="settings-page__content">
+      @switch (activeTab()) {
+        @case ('shopStructure') {
+          <fabui-shop-structure />
+        }
+      }
+    </section>
+  </div>
+</section>

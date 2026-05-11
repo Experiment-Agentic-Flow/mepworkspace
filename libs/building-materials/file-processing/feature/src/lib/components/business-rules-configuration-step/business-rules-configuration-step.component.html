@@ -1,71 +1,100 @@
 <div class="business-rules-configuration-step">
-  <dx-data-grid
-    class="bm-grid file-processing-step-grid"
-    [dataSource]="gridRows"
-    [showBorders]="false"
-    [showRowLines]="true"
-    [showColumnLines]="false"
-    [hoverStateEnabled]="false"
-    [columnAutoWidth]="true"
-  >
-    <dxi-column
-      dataField="targetField"
-      caption="EDMS Target Field"
-      cellTemplate="targetFieldCellTemplate"
-      [minWidth]="255"
-    ></dxi-column>
+  @if (!calculationRows().length) {
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  } @else {
+    <dx-data-grid
+      class="bm-grid file-processing-step-grid"
+      [dataSource]="calculationRows()"
+      [showBorders]="false"
+      [showRowLines]="true"
+      [showColumnLines]="false"
+      [hoverStateEnabled]="false"
+      [columnAutoWidth]="true"
+    >
+      <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
+      <dxi-data-grid-column
+        dataField="targetField"
+        caption="EDMS Target Field"
+        cellTemplate="targetFieldCellTemplate"
+        [minWidth]="255"
+      ></dxi-data-grid-column>
 
-    <dxi-column
-      dataField="sourceFieldName"
-      caption="Source File Field"
-      cellTemplate="sourceFieldCellTemplate"
-      [minWidth]="255"
-    ></dxi-column>
+      <dxi-data-grid-column
+        dataField="sourceFieldName"
+        caption="Source File Field"
+        cellTemplate="sourceFieldCellTemplate"
+        [width]="280"
+      ></dxi-data-grid-column>
 
-    <dxi-column
-      dataField="formula"
-      caption="Business Rules Configuration"
-      cellTemplate="formulaCellTemplate"
-    ></dxi-column>
+      <dxi-data-grid-column
+        dataField="formula"
+        caption="Business Rules Configuration"
+        cellTemplate="formulaCellTemplate"
+        [minWidth]="800"
+      ></dxi-data-grid-column>
 
-    <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
-      <div class="source-field-name">{{ cellData.data.targetField }}</div>
-      <div class="sample-values">{{ cellData.data.dataType }}</div>
-    </div>
+      <div *dxTemplate="let cellData of 'targetFieldCellTemplate'" class="source-field-cell">
+        <div class="source-field-name">{{ cellData.data.targetField }}</div>
+        <div class="sample-values">{{ dataTypeLabels[cellData.data.dataType] || cellData.data.dataType }}</div>
+      </div>
 
-    <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell">
-      <div class="source-field-name">{{ cellData.data.sourceFieldName }}</div>
-      <div class="sample-values">{{ cellData.data.sourceSampleValuesText }}</div>
-    </div>
+      <div *dxTemplate="let cellData of 'sourceFieldCellTemplate'" class="source-field-cell" mepSampleValuesOverflow #overflow="sampleValuesOverflow">
+        <div class="source-field-name">{{ cellData.data.sourceFieldName }}</div>
+        <div class="sample-values">
+          @if (overflow.collapsedSampleValues()[cellData.data.targetField]) {
+            @let visibleCount = overflow.visibleValuesCount()[cellData.data.targetField] || 1;
+            @for (val of cellData.data.sampleValues.slice(0, visibleCount); track $index; let isLast = $last) {
+              <span class="sample-chip">{{ val }}</span>
+              @if (!isLast) {
+                <span>, </span>
+              }
+            }
+            @if (cellData.data.sampleValues.length > visibleCount) {
+              <modus-wc-tooltip [content]="cellData.data.sampleValues.slice(visibleCount).join(', ')" position="bottom">
+                <span class="sample-values-more">+{{ cellData.data.sampleValues.length - visibleCount }}</span>
+              </modus-wc-tooltip>
+            }
+          } @else {
+            <div [attr.data-row-id]="cellData.data.targetField">
+              @for (val of cellData.data.sampleValues; track $index; let isLast = $last) {
+                <span class="sample-chip">{{ val }}</span>
+                @if (!isLast) {
+                  <span>, </span>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
 
-    <div *dxTemplate="let cellData of 'formulaCellTemplate'">
-      @if (formulaTooltips()[cellData.data.targetField]) {
-        <modus-wc-tooltip [content]="formulaTooltips()[cellData.data.targetField]" position="bottom">
-          <div class="formula-readonly-box">
+      <div *dxTemplate="let cellData of 'formulaCellTemplate'">
+        @if (formulaTooltips()[cellData.data.targetField]) {
+          <modus-wc-tooltip [content]="formulaTooltips()[cellData.data.targetField]" position="bottom">
+            <div class="formula-readonly-box">
+              <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
+              @if (cellData.data.formula) {
+                <span class="formula-text">{{ cellData.data.formula }}</span>
+              }
+            </div>
+          </modus-wc-tooltip>
+        } @else {
+          <div
+            class="formula-readonly-box"
+            (mouseenter)="checkFormulaOverflow($event, cellData.data.formula, cellData.data.targetField)"
+          >
             <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
             @if (cellData.data.formula) {
               <span class="formula-text">{{ cellData.data.formula }}</span>
             }
           </div>
-        </modus-wc-tooltip>
-      } @else {
-        <div
-          class="formula-readonly-box"
-          (mouseenter)="checkFormulaOverflow($event, cellData.data.formula, cellData.data.targetField)"
-        >
-          <modus-wc-icon name="function" size="xs" variant="outlined" class="formula-open-icon"></modus-wc-icon>
-          @if (cellData.data.formula) {
-            <span class="formula-text">{{ cellData.data.formula }}</span>
-          }
-        </div>
-      }
+        }
+      </div>
+    </dx-data-grid>
+    <div class="grid-actions">
+      <modus-wc-button color="tertiary" size="md" variant="borderless">
+        <modus-wc-icon name="add" size="xs"></modus-wc-icon>
+        Select EDMS Target Field
+      </modus-wc-button>
     </div>
-  </dx-data-grid>
-
-  <div class="grid-actions">
-    <modus-wc-button color="tertiary" size="md" variant="borderless">
-      <modus-wc-icon name="add" size="xs"></modus-wc-icon>
-      Select EDMS Target Field
-    </modus-wc-button>
-  </div>
+  }
 </div>

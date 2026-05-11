@@ -111,7 +111,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment
+  );
   isScaleSet = false;
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
@@ -225,6 +227,15 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.coreTakeoffFacade.updateTakeoffCount(qty?.countedCount || null);
       this.coreTakeoffFacade.updateTakeoffLength(qty?.countedLength || null);
     });
+
+    const returnedIsSearchTextVisible = (window['returnStateOptions'] as { isSearchTextVisible?: boolean })?.isSearchTextVisible;
+    if (
+      typeof returnedIsSearchTextVisible === 'boolean' &&
+      this.sharedGraphicalTakeoffApi.isSearchTextVisible() !== returnedIsSearchTextVisible
+    ) {
+      this.sharedGraphicalTakeoffApi.toggleSearchText();
+    }
+    delete window['returnStateOptions'];
   }
 
   ngAfterViewInit(): void {
@@ -234,7 +245,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
-      this.coreTakeoffFacade.setGraphicalTakeoff(true);
     });
 
     // Takeoff / Annotations orchestration streams.
@@ -366,6 +376,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         primaryDrawingWindow['stateOptions'] = {
           isPrimaryDrawingDetached: true,
           selectedDrawingId: this.drawingsApi.selectedDrawing()?.id,
+          isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible(),
         };
 
         this.router.navigate(['split-window-takeoff']);
@@ -395,7 +406,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private createRunOnTakeoffStarted() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
-      this.closeAndDisableBottomPanel();
+      if (this.activeContainer !== TakeoffContainerType.Specialized) {
+        this.closeAndDisableBottomPanel();
+      }
 
       if (takeoff.mode === TakeoffMode.Add && !takeoff.isLinked) {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
@@ -414,13 +427,11 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private commitTakeoffOnPanelCommitted() {
-    this.coreTakeoffFacade.panelCommitted$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
+    this.coreTakeoffFacade.linkedMeasureCommitRequested$
+      .pipe(withLatestFrom(this.coreTakeoffFacade.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, activeTakeoff]) => {
-        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
+        if (activeTakeoff.mode === TakeoffMode.Add) {
           this.sharedGraphicalTakeoffApi.commitTakeoff();
-        } else {
-          this.coreTakeoffFacade.commitTakeoff();
         }
       });
   }
@@ -769,7 +780,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         const isTakeoffInProgress = Boolean(takeoffInProgress);
 
         if (isTakeoffInProgress) {
-          this.closeAndDisableBottomPanel();
+          if (this.activeContainer !== TakeoffContainerType.Specialized) {
+            this.closeAndDisableBottomPanel();
+          }
         } else {
           this.openAndEnableBottomPanel();
         }
@@ -794,7 +807,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
-    this.coreTakeoffFacade.setGraphicalTakeoff(false);
     this.unsubscribe$.next();
 
     // Remove window resize listener

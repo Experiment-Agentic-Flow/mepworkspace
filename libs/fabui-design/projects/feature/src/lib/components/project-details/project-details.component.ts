@@ -15,8 +15,15 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataAccessFacade, DashboardModelContextService, Project, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import {
+  DataAccessFacade,
+  DashboardModelContextService,
+  NavigationOriginService,
+  Project,
+} from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
 import {
@@ -27,6 +34,7 @@ import {
   ModusWcIconComponent,
   ModusWcTabsComponent,
   ModusWcCheckboxComponent,
+  ModusWcLoaderComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
@@ -126,6 +134,7 @@ interface FilterOption {
     ModusWcTextInputComponent,
     ModusWcTabsComponent,
     ModusWcCheckboxComponent,
+    ModusWcLoaderComponent,
     CountBadgeComponent,
     LabelBadgeComponent,
     ProjectDetailsToolbarPanelComponent,
@@ -161,7 +170,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private mediaQueryHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
   // State
-  projectSlug = signal<string>('');
+  projectId = signal<string>('');
   project = signal<Project | null>(null);
   loading = signal(true); // Start as true to prevent flash while loading
   error = signal<string | null>(null);
@@ -428,12 +437,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   // Dates
   createdDate = computed(() => {
-    const date = this.project()?.createdAt || this.project()?.startDate;
+    const p = this.project();
+    const date = p?.createInfo?.timestamp ?? p?.startDate;
     return date ? this.formatDate(date) : 'Not available';
   });
 
   lastModifiedDate = computed(() => {
-    const date = this.project()?.lastModifiedAt;
+    const p = this.project();
+    const date = p?.updateInfo?.timestamp;
     return date ? this.formatDate(date) : 'Not available';
   });
 
@@ -449,12 +460,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // Dashboard: Trimble Connect model files loaded from the project's TC project
   dashboardModels = signal<DashboardModel[]>([]);
   loadingModels = signal(false);
+  private dashboardThumbnailBlobUrls = new Set<string>();
 
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
+  private navigationOrigin = inject(NavigationOriginService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
-  private resolvedTcProjectId: string | null = null;
+  resolvedTcProjectId = signal<string | null>(null);
 
   constructor(
     private route: ActivatedRoute,
@@ -463,10 +476,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
-    // Get slug from route IMMEDIATELY in constructor
-    const slug = this.route.snapshot.paramMap.get('slug');
-    if (slug) {
-      this.projectSlug.set(slug);
+    // Get id from route IMMEDIATELY in constructor
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.projectId.set(id);
     }
 
     // Initialize mock file sources data
@@ -482,36 +495,66 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       this.error.set(error ? 'Failed to load project data' : null);
     });
 
-    // Subscribe to projects to get project details by slug
+    // Subscribe to projects to get project details by id
     this.dataAccessFacade.projects$.pipe(takeUntilDestroyed()).subscribe((projects) => {
-      const currentSlug = this.projectSlug();
-      if (currentSlug && projects.length > 0) {
-        const foundProject = projects.find((p) => projectNameToSlug(p.name) === currentSlug);
+      const currentId = this.projectId();
+      if (currentId && projects.length > 0) {
+        const foundProject = projects.find((p) => p.id === currentId);
         this.project.set(foundProject || null);
 
         if (foundProject) {
           this.loadProjectWorkPackages(foundProject.id);
           this.loadProjectModels();
         } else {
-          this.error.set(`Project "${currentSlug}" not found`);
+          this.error.set(`Project "${currentId}" not found`);
         }
       }
     });
   }
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug');
+    const id = this.route.snapshot.paramMap.get('id');
 
-    if (!slug) {
+    if (!id) {
       this.error.set('No project specified');
       return;
     }
 
-    this.projectSlug.set(slug);
+    this.projectId.set(id);
+    this.applyTabFromRouteQueryParams();
     this.dataAccessFacade.getProjects();
 
     // Initialize mobile viewport detection
     this.initMobileDetection();
+  }
+
+  /** Restore tab when returning from viewer/focus via `?tab=` (see NavigationOriginService). */
+  private applyTabFromRouteQueryParams(): void {
+    const raw = this.route.snapshot.queryParamMap.get('tab');
+    if (!raw) {
+      return;
+    }
+    const allowed: readonly string[] = [
+      'dashboard',
+      'corsa-views',
+      'models',
+      'files',
+      'work-packages',
+      'activity',
+      'settings',
+    ];
+    if (!allowed.includes(raw)) {
+      return;
+    }
+    this.activeTab.set(
+      raw as 'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'
+    );
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   ngOnDestroy(): void {
@@ -521,6 +564,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       this.mediaQuery = null;
       this.mediaQueryHandler = null;
     }
+    this.revokeDashboardThumbnailBlobUrls();
   }
 
   /**
@@ -551,8 +595,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   onNavigateToSettings(): void {
     const proj = this.project();
     if (proj) {
-      const slug = projectNameToSlug(proj.name);
-      this.router.navigate(['/projects', slug, 'settings']);
+      this.router.navigate(['/projects', proj.id, 'settings']);
     }
   }
 
@@ -562,9 +605,17 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   onOpenViewerFromDashboard(): void {
     const proj = this.project();
-    if (proj?.trimbleConnectProjectId) {
+    if (proj) {
+      this.navigationOrigin.setReturnTarget(['/projects', proj.id], {
+        tab: 'dashboard',
+      });
+    } else {
+      this.navigationOrigin.setReturnTarget(['/projects']);
+    }
+    const tcId = proj?.trimbleConnect?.projectId;
+    if (tcId) {
       this.router.navigate(['/viewer-3d'], {
-        queryParams: { projectId: proj.trimbleConnectProjectId },
+        queryParams: { projectId: tcId },
       });
     } else {
       this.router.navigate(['/viewer-3d']);
@@ -572,17 +623,27 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   }
 
   onOpenModelFromDashboard(model: DashboardModel): void {
-    const tcProjectId = this.resolvedTcProjectId;
+    const tcProjectId = this.resolvedTcProjectId();
     if (!tcProjectId) return;
+
+    const proj = this.project();
+    if (proj) {
+      this.navigationOrigin.setReturnTarget(['/projects', proj.id], {
+        tab: 'dashboard',
+      });
+    } else {
+      this.navigationOrigin.setReturnTarget(['/projects']);
+    }
 
     this.dashboardModelContext.setContext({
       trimbleConnectProjectId: tcProjectId,
       modelId: model.id,
       modelName: model.name,
+      skipPostLoadFit: true,
     });
 
     this.router.navigate(['/viewer-3d'], {
-      queryParams: { dashboardModel: 'true' },
+      queryParams: { dashboardModel: 'true', skipPostLoadFit: 'true' },
     });
   }
 
@@ -1427,7 +1488,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             return;
           }
 
-          this.resolvedTcProjectId = target.id;
+          this.resolvedTcProjectId.set(target.id);
 
           // Step 2: Fetch files for the found TC project directly (bypasses NgRx store)
           this.tcProjectsService.getFilesAndFolders(target.id)
@@ -1464,23 +1525,49 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Loads a dashboard model thumbnail. The Trimble Connect `tokenThumburl=true` response
+   * contains a `/data/{id}/{token}` URL that still requires session auth; we fetch the
+   * binary through HttpClient (auth interceptor attaches the bearer token) and wrap it in
+   * an object URL so an `<img>` tag can render it without needing credentials of its own.
+   */
   private loadModelThumbnail(fileId: string): void {
     this.httpClient
       .get<{ id: string; versionId: string; thumbnailUrl: string[] }>(
         `${this.connectURI}/files/${fileId}?tokenThumburl=true`
       )
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        switchMap((response) => {
+          const signedUrl = response?.thumbnailUrl?.[0];
+          if (!signedUrl) return EMPTY;
+          return this.httpClient.get(signedUrl, { responseType: 'blob' });
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe({
-        next: (response) => {
-          const url = response?.thumbnailUrl?.[0];
-          if (url) {
-            this.dashboardModels.update((models) =>
-              models.map((m) => (m.id === fileId ? { ...m, thumbnailUrl: url } : m))
-            );
-          }
+        next: (blob) => {
+          if (!blob) return;
+          const blobUrl = URL.createObjectURL(blob);
+          this.dashboardModels.update((models) =>
+            models.map((m) => {
+              if (m.id !== fileId) return m;
+              if (m.thumbnailUrl?.startsWith('blob:')) {
+                URL.revokeObjectURL(m.thumbnailUrl);
+              }
+              return { ...m, thumbnailUrl: blobUrl };
+            })
+          );
+          this.dashboardThumbnailBlobUrls.add(blobUrl);
         },
         error: () => { /* thumbnail not available */ },
       });
+  }
+
+  private revokeDashboardThumbnailBlobUrls(): void {
+    for (const url of this.dashboardThumbnailBlobUrls) {
+      URL.revokeObjectURL(url);
+    }
+    this.dashboardThumbnailBlobUrls.clear();
   }
 
   // ============================================================

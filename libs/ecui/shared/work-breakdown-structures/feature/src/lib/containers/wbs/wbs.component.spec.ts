@@ -32,17 +32,25 @@ import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of() },
-  get flagsLoaded$() { return of(true) }
+  get featureFlagData$() {
+    return of()
+  },
+  get flagsLoaded$() {
+    return of(true)
+  }
 };
 
 const activatedRouteStub = <any>{
-  get params() { return of({ wbsId: undefined }) }
+  get params() {
+    return of({ wbsId: undefined })
+  }
 };
 
 const routerStub = <any>{
-    get url() { return ''},
-    navigate(commands: any[], extras?: any) { }
+  get url() {
+    return ''
+  },
+  navigate(commands: any[], extras?: any) { }
 };
 
 
@@ -68,7 +76,7 @@ describe('WbsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         TranslocoLocaleModule,
@@ -106,347 +114,346 @@ describe('WbsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create the component', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should setWbsHierarchyId', () => {
-
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchy').mockReturnValue(of(wbsHierarchy) as any);
-    component.setWbsHierarchyId(wbsHierarchy.id);
+  describe('setWbsHierarchyId', () => {
+    it('should initialize WBS items when the hierarchy id is set', () => { // COVERAGE_ONLY
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveStub, 'getWbsHierarchy').mockReturnValue(of(wbsHierarchy) as any);
+      component.setWbsHierarchyId(wbsHierarchy.id);
+    });
   });
 
-  it('should deleteWbsItemSucceeded', () => {
-    const spy = jest.spyOn(component, 'deleteWbsItemSucceeded');
+  describe('ngOnInit', () => {
+    it('should invoke deleteWbsItemSucceeded when a deleted item is emitted', () => {
+      const spy = jest.spyOn(component, 'deleteWbsItemSucceeded');
 
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of("1") as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveStub, 'wbsItemDeleted$', 'get').mockReturnValue(of("1") as any);
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should invoke wbsHierarchyWasUpdated when an update is emitted', () => {
+      const spy = jest.spyOn(component, 'wbsHierarchyWasUpdated');
+      component.wbsHierarchy = wbsHierarchy;
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
+      update.patch.replace("name", "hello");
+
+      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of(update) as any);
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should update the hierarchy name when ngOnInit receives a matching update', () => {
+      const wbsHierarchyUpdate = new WbsHierarchy();
+      wbsHierarchyUpdate.id = wbsHierarchy.id;
+      wbsHierarchyUpdate.name = "test 1";
+      let patch = new JsonPatch();
+      patch.replace("name", "test 1")
+
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
+      component.ngOnInit();
+      expect(component.wbsHierarchy.id).toBe(wbsHierarchyUpdate.id);
+      expect(component.wbsHierarchy.name).toBe(wbsHierarchyUpdate.name);
+    });
+
+    it('should invoke importSucceeded when an import succeeds', () => {
+      const spy = jest.spyOn(component, 'importSucceeded');
+      component.wbsHierarchy = wbsHierarchy;
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+
+      jest.spyOn(wbsLoadSaveStub, 'wbsItemsImported$', 'get').mockReturnValue(of(true) as any);
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should invoke importFailed when an import fails', () => {
+      const spy = jest.spyOn(component, 'importFailed');
+      component.wbsHierarchy = wbsHierarchy;
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      const failure: {id: string, error: { error: { status: number}}} = { id: wbsHierarchy.id, error: { error: { status: 404}} };
+      jest.spyOn(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').mockReturnValue(of(failure) as any);
+      component.ngOnInit();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should wbsHierarchyWasUpdated', () => {
-    const spy = jest.spyOn(component, 'wbsHierarchyWasUpdated');
-    component.wbsHierarchy = wbsHierarchy;
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const update = {wbsHierarchy: wbsHierarchy, patch: new JsonPatch()};
-    update.patch.replace("name", "hello");
-
-    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of(update) as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+  describe('setBreadcrumbs', () => {
+    it('should set the estimate title when the hierarchy uses the estimate client', () => {
+      component.wbsHierarchy = wbsHierarchy;
+      wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
+      component.setBreadcrumbs(wbsHierarchy.name);
+      expect(component.title).toBe("wbs.title-est");
+    });
   });
 
-  it('should importSucceeded', () => {
-    const spy = jest.spyOn(component, 'importSucceeded');
-    component.wbsHierarchy = wbsHierarchy;
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+  describe('addLevel', () => {
+    it('should add a level when there is no WBS error', () => {
+      component.wbsTypes = [new WbsType()];
+      component.wbsRows = new Array<EditingWbsRow>();
+      const wbsItem = new WbsItem();
+      const wbsItemParent = new WbsItem();
 
-    jest.spyOn(wbsLoadSaveStub, 'wbsItemsImported$', 'get').mockReturnValue(of(true) as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-  
-  it('should importFailed', () => {
-    const spy = jest.spyOn(component, 'importFailed');
-    component.wbsHierarchy = wbsHierarchy;
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const failure: {id: string, error: { error: { status: number}}} = { id: wbsHierarchy.id, error: { error: { status: 404}} }
-    jest.spyOn(wbsLoadSaveStub, 'wbsItemsImportFailed$', 'get').mockReturnValue(of(failure) as any);
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
+      const wbs = new EditingWbsRow(wbsItem);
+      wbs.editingWbsRowParent = new EditingWbsRow(wbsItemParent);
+      wbs.isExpanded = true;
+      component.wbsRows.push(wbs);
 
-  it('should setBreadcrumbs for estimate wbs', () => {
-    component.wbsHierarchy = wbsHierarchy;
-    wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
-    component.setBreadcrumbs(wbsHierarchy.name);
-    expect(component.title).toBe("wbs.title-est");
+      component.addLevel();
+      expect(component.wbsRows.length).toBe(2);
+    });
+
+    it('should not add a level when the WBS has an error', () => {
+      EditingWbsRow.errorId = '404';
+      // component.hasWbsError;
+      component.addLevel();
+      expect(component.hasWbsError).toBe(true);
+    });
   });
 
-  it('should check ngOnInit calls - wbsHierarchyUpdated', () => {
-    const wbsHierarchyUpdate = new WbsHierarchy();
-    wbsHierarchyUpdate.id = wbsHierarchy.id;
-    wbsHierarchyUpdate.name = "test 1";
-    let patch = new JsonPatch();
-    patch.replace("name", "test 1")
+  describe('importWbs', () => {
+    it('should import items when the options contain a file', () => {
+      const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
+      const file: File = filelist[0];
 
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbsHierarchyUpdate, patch: patch}) as any);
-    component.ngOnInit();
-    expect(component.wbsHierarchy.id).toBe(wbsHierarchyUpdate.id);
-    expect(component.wbsHierarchy.name).toBe(wbsHierarchyUpdate.name);
+      component.wbsImportOptions.file = undefined;
+      component.importWbs(undefined);
+      component.importWbs(component.wbsImportOptions);
+
+      component.wbsImportOptions.file = file;
+      component.wbsImportOptions.availableItems = [{ fieldName: "goodbye", fieldDisplayName: "Goodbye"}]; //more coverage
+      component.wbsImportOptions.mappedItems = [{ fieldName: "hello", fieldDisplayName: "Hello"}]; //more coverage
+
+      component.importWbs(component.wbsImportOptions);
+      expect(component.busy).toBeTruthy();
+    });
   });
 
-/*
-  it('undefined wbs type data', () => {
-    component.wbsHierarchy = undefined;
-    component.ngOnInit();
-    expect(component.wbsHierarchy).toBe(undefined);
-  });
-*/
-  it('should be able to Add level', () => {
-    component.wbsTypes = [new WbsType()];
-    component.wbsRows = new Array<EditingWbsRow>();
-    const wbsItem = new WbsItem();
-    const wbsItemParent = new WbsItem();
+  describe('openSettings', () => {
+    it('should open the settings panel when it exists', () => {
+      component.settingsPanel = new SidePanelComponent();
+      component.openSettings();
+      expect(component.settingsPanel.isVisible).toBeTruthy();
+    });
 
-    const wbs = new EditingWbsRow(wbsItem);
-    wbs.editingWbsRowParent = new EditingWbsRow(wbsItemParent);
-    wbs.isExpanded = true;
-    component.wbsRows.push(wbs);
-
-    component.addLevel();
-    expect(component.wbsRows.length).toBe(2);
+    it('should do nothing when the settings panel is missing', () => { // COVERAGE_ONLY
+      component.settingsPanel = undefined;
+      component.openSettings();
+      expect(component.settingsPanel).toBeUndefined();
+    });
   });
 
-  it('should not add level if wbs has error', () => {
-    EditingWbsRow.errorId = '404';
-    // component.hasWbsError;
-    component.addLevel();
-    expect(component.hasWbsError).toBe(true);
+  describe('onCloseSettings', () => {
+    it('should close the settings panel', () => {
+      component.onCloseSettings();
+      expect(component.settingsPanel.isVisible).toBeFalsy();
+    });
   });
 
-  it('should import items', () => {
-    const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    const file: File = filelist[0];
+  describe('buildEditingWbsRows', () => {
+    it('should sort WBS items by code and name', () => {
+      const all: WbsItem[] = [];
+      let wbs: WbsItem;
 
-    component.wbsImportOptions.file = undefined;
-    component.importWbs(undefined);
-    component.importWbs(component.wbsImportOptions);
+      component.wbsTypes = [
+        ({
+          id: '1',
+          parentWorkBreakDownTypeId: null,
+          name: 'Account Codes',
+          lastModified: new Date(),
+          lastModifiedBy: 'user 1'
+        } as unknown) as WbsType,
+        ({
+          id: '2',
+          parentWorkBreakDownTypeId: '1',
+          name: 'Account Codes',
+          lastModified: new Date(),
+          lastModifiedBy: 'user 1'
+        } as unknown) as WbsType
+      ];
 
-    component.wbsImportOptions.file = file;
-    component.wbsImportOptions.availableItems = [{ fieldName: "goodbye", fieldDisplayName: "Goodbye"}]; //more coverage
-    component.wbsImportOptions.mappedItems = [{ fieldName: "hello", fieldDisplayName: "Hello"}]; //more coverage
-
-    component.importWbs(component.wbsImportOptions);
-    expect(component.busy).toBeTruthy();
-  });
-
-  it('Should open settings panel', () => {
-    component.settingsPanel = new SidePanelComponent();
-    component.openSettings();
-    expect(component.settingsPanel.isVisible).toBeTruthy();
-  });
-
-  it('Should close settings panel', () => {
-    component.onCloseSettings();
-    expect(component.settingsPanel.isVisible).toBeFalsy();
-  });
-/*
-  it('Should focus on error element if close settings panel has error', () => {
-    allWbseVM[0].codeLogic.errorCode = 'code has error';
-    // allWbseVM[0].codeLogic.hasError;
-    // allWbseVM[0].wbsHasError;
-
-    component.allWbsRows[0] = allWbseVM[0];
-    component.onCloseSettings();
-    expect(component.settingsPanel.isVisible).toBeFalsy();
-  });
-*/
-  it('else part for open settings panel', () => {
-    component.settingsPanel = undefined;
-    component.openSettings();
-    expect(component.settingsPanel).toBeUndefined();
-  });
-/*
-  it('should check ngOnInit calls - wbsHierarchyUpdated', () => {
-    const wbs = new WbsHierarchy();
-    wbs.id = undefined;
-    wbs.name = 'test 1';
-
-    const wbsLoadSaveStub = TestBed.inject(WbsLoadSave);
-    jest.spyOn(wbsLoadSaveStub, 'wbsHierarchyUpdated$', 'get').mockReturnValue(of({wbsHierarchy: wbs}) as any);
-
-    component.ngOnInit();
-    expect(component.wbsHierarchy.id).not.toBe(wbs.id);
-  });
-*/
-  it('should sort the wbs items', () => {
-    const all: WbsItem[] = [];
-    let wbs: WbsItem;
-
-    component.wbsTypes = [
-      ({
+      wbs = {
         id: '1',
-        parentWorkBreakDownTypeId: null,
-        name: 'Account Codes',
+        libraryId: '1',
+        code: '0102',
+        name: 'Test1',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
         lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as unknown) as WbsType,
-      ({
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
+
+      wbs = {
         id: '2',
-        parentWorkBreakDownTypeId: '1',
-        name: 'Account Codes',
+        libraryId: '1',
+        code: '0101',
+        name: 'Test2',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
         lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as unknown) as WbsType
-    ];
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
 
-    wbs = {
-      id: '1',
-      libraryId: '1',
-      code: '0102',
-      name: 'Test1',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      wbs = {
+        id: '3',
+        libraryId: '1',
+        code: '010A',
+        name: 'Test3',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
+        lastModified: new Date(),
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
 
-    wbs = {
-      id: '2',
-      libraryId: '1',
-      code: '0101',
-      name: 'Test2',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      wbs = {
+        id: '4',
+        libraryId: '1',
+        code: '0103',
+        name: 'Test4',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
+        lastModified: new Date(),
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
 
-    wbs = {
-      id: '3',
-      libraryId: '1',
-      code: '010A',
-      name: 'Test3',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      wbs = {
+        id: '5',
+        libraryId: '1',
+        code: '',
+        name: 'Test6',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
+        lastModified: new Date(),
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
 
-    wbs = {
-      id: '4',
-      libraryId: '1',
-      code: '0103',
-      name: 'Test4',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      wbs = {
+        id: '6',
+        libraryId: '1',
+        code: '',
+        name: 'Test5',
+        parentWbsItem: null,
+        wbsType: component.wbsTypes[1],
+        lastModified: new Date(),
+        lastModifiedBy: 'me'
+        // createdBy: 'me',
+        // created: new Date()
+      } as WbsItem;
+      all.push(wbs);
 
-    wbs = {
-      id: '5',
-      libraryId: '1',
-      code: '',
-      name: 'Test6',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      component.wbsTypes[1].wbsItems = all;
 
-    wbs = {
-      id: '6',
-      libraryId: '1',
-      code: '',
-      name: 'Test5',
-      parentWbsItem: null,
-      wbsType: component.wbsTypes[1],
-      lastModified: new Date(),
-      lastModifiedBy: 'me'
-      // createdBy: 'me',
-      // created: new Date()
-    } as WbsItem;
-    all.push(wbs);
+      //We are testing if this function sorts correctly.
+      //This function is called from ngOnInit.
+      component.wbsRows = component.buildEditingWbsRows([component.wbsTypes[1]], 0, undefined);
 
-    component.wbsTypes[1].wbsItems = all;
-
-    //We are testing if this function sorts correctly.
-    //This function is called from ngOnInit.
-    component.wbsRows = component.buildEditingWbsRows([component.wbsTypes[1]], 0, undefined);
-    
-    //sorting by code then name, this is the order we should get:
-    expect(component.wbsRows[0].wbs.id).toBe('6');
-    expect(component.wbsRows[1].wbs.id).toBe('5');
-    expect(component.wbsRows[2].wbs.id).toBe('3');
-    expect(component.wbsRows[3].wbs.id).toBe('2');
-    expect(component.wbsRows[4].wbs.id).toBe('1');
-    expect(component.wbsRows[5].wbs.id).toBe('4');
+      //sorting by code then name, this is the order we should get:
+      expect(component.wbsRows[0].wbs.id).toBe('6');
+      expect(component.wbsRows[1].wbs.id).toBe('5');
+      expect(component.wbsRows[2].wbs.id).toBe('3');
+      expect(component.wbsRows[3].wbs.id).toBe('2');
+      expect(component.wbsRows[4].wbs.id).toBe('1');
+      expect(component.wbsRows[5].wbs.id).toBe('4');
+    });
   });
 
-  it('breadcrumbClicked', () => {
-    component.breadcrumbClicked();
+  describe('breadcrumbClicked', () => {
+    it('should exit the panel when breadcrumbClicked is called', () => {
+      component.breadcrumbClicked();
 
-    // wbsHierarchy.name='test 1'
-    component.wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
-    component.wbsCreateCaller = 'alternate';
-    component.wbsHierarchy.clientId = undefined;
+      // wbsHierarchy.name='test 1'
+      component.wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
+      component.wbsCreateCaller = 'alternate';
+      component.wbsHierarchy.clientId = undefined;
 
-    const spy1 = jest.spyOn(component.close, 'emit');
-    component.breadcrumbClicked();
-    expect(spy1).toHaveBeenCalled();
-    expect(component.wbsContainerStyleHeight()).toBeDefined();  // Coverage
+      const spy1 = jest.spyOn(component.close, 'emit');
+      component.breadcrumbClicked();
+      expect(spy1).toHaveBeenCalled();
+      expect(component.wbsContainerStyleHeight()).toBeDefined(); // Coverage
 
-    component.wbsCreateCaller = undefined;
-    component.breadcrumbClicked();
+      component.wbsCreateCaller = undefined;
+      component.breadcrumbClicked();
+    });
   });
 
-  it('loadedKeyQuantityTypes', () => {
-    component.loadedKeyQuantityTypes(undefined);
-    expect(component.keyQuantityTypes.length).toBe(0);
-    component.loadedKeyQuantityTypes([]);
-    expect(component.keyQuantityTypes.length).toBe(0);
-    component.loadedKeyQuantityTypes([{id: "111", name: "kqt1"} as KeyQuantityTypeDto]);
-    expect(component.keyQuantityTypes.length).toBe(1);
+  describe('loadedKeyQuantityTypes', () => {
+    it('should update key quantity types when results are provided', () => {
+      component.loadedKeyQuantityTypes(undefined);
+      expect(component.keyQuantityTypes.length).toBe(0);
+      component.loadedKeyQuantityTypes([]);
+      expect(component.keyQuantityTypes.length).toBe(0);
+      component.loadedKeyQuantityTypes([{id: "111", name: "kqt1"} as KeyQuantityTypeDto]);
+      expect(component.keyQuantityTypes.length).toBe(1);
+    });
   });
 
-  it('nameCssColClass', () => {
+  describe('nameCssColClass', () => {
+    it('should return the correct name column class for the visibility flags', () => {
+      component.showUnits = true;
+      component.showKeyQuantityTypes = true;
+      expect(component.nameCssColClass).toBe("col-4");
 
-    component.showUnits = true;
-    component.showKeyQuantityTypes = true;
-    expect(component.nameCssColClass).toBe("col-4");
+      component.showKeyQuantityTypes = false;
+      expect(component.nameCssColClass).toBe("col-6");
 
-    component.showKeyQuantityTypes = false;
-    expect(component.nameCssColClass).toBe("col-6");
-
-    component.showUnits = false;
-    expect(component.nameCssColClass).toBe("col-7");
+      component.showUnits = false;
+      expect(component.nameCssColClass).toBe("col-7");
+    });
   });
 
-  it('wbsImportModal', () => {
-    let hidden: boolean;
-    component.wbsImportModal = { show: () => { hidden = false;}, hide: () => { hidden = true;}, init: (arg: any) => {} } as BsComponentModalComponent;
+  describe('general', () => {
+    it('should handle WBS import modal actions', () => {
+      let hidden: boolean;
+      component.wbsImportModal = { show: () => {
+        hidden = false;
+      }, hide: () => {
+        hidden = true;
+      }, init: (arg: any) => {} } as BsComponentModalComponent;
 
-    hidden = false;
-    component.wbsImportPopup.importOptions = undefined;
-    component.onKeyUpWbsImport({key: KeyboardEventKey.Enter} as KeyboardEvent);
+      hidden = false;
+      component.wbsImportPopup.importOptions = undefined;
+      component.onKeyUpWbsImport({key: KeyboardEventKey.Enter} as KeyboardEvent);
 
-    expect(hidden).toBe(true);
+      expect(hidden).toBe(true);
 
-    hidden = false;
-    component.wbsImportPopup.importOptions = undefined;
-    component.onKeyUpWbsImport({key: KeyboardEventKey.Escape} as KeyboardEvent);
+      hidden = false;
+      component.wbsImportPopup.importOptions = undefined;
+      component.onKeyUpWbsImport({key: KeyboardEventKey.Escape} as KeyboardEvent);
 
-    expect(hidden).toBe(true);
+      expect(hidden).toBe(true);
 
-    component.showWbsImportModal();
-    expect(hidden).toBe(false);
+      component.showWbsImportModal();
+      expect(hidden).toBe(false);
 
-    component.closeWbsImportModal({} as ImportOptions);
-    expect(hidden).toBe(true);
+      component.closeWbsImportModal({} as ImportOptions);
+      expect(hidden).toBe(true);
 
 
+    });
   });
-/*
+  /*
   it('should disable level button', () => {
     allWbseVM[0].codeLogic.errorCode = 'code has error';
     component.allWbsRows[0] = allWbseVM[0];
