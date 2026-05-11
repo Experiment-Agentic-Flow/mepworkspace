@@ -25,6 +25,8 @@
   (onContentReady)="handleContentReady($event)"
   (onOptionChanged)="handleOptionChanged($event)"
   (onSaved)="handleSaved($event)"
+  (onRowValidating)="handleRowValidating($event)"
+  (onEditCanceled)="handleEditCanceled($event)"
  >
   <dxo-data-grid-editing
     [mode]="gridOptions().editing?.mode ?? 'cell'"
