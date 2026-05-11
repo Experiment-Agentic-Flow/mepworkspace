@@ -28,4 +28,8 @@ export class VersionCellTemplateComponent {
   public onAddVersionClick(model: Model3D): void {
     this.modelActionsService.triggerAddVersion(model);
   }
+
+  public onNewVersionAvailableClick(model: Model3D): void {
+    this.modelActionsService.triggerUpdateVersion(model);
+  }
 }

@@ -1,0 +1,61 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+::ng-deep .update-model-version-dialog {
+  .dx-popup-content {
+    padding: 0 20px 20px;
+  }
+
+  .dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dialog-description {
+    font-size: $font-size-14;
+    margin: 0;
+    padding-top: 4px;
+  }
+
+  .version-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: $col_neutral_gray_light;
+    border-radius: 4px;
+    padding: 10px 14px;
+  }
+
+  .version-label {
+    font-size: $font-size-14;
+    color: $col_neutral_gray_10;
+  }
+
+  .version-arrow {
+    font-size: $font-size-14;
+    color: $col_neutral_gray_3;
+  }
+
+  .change-link {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: $font-size-14;
+    font-weight: 600;
+    color: $col_trimble_brand_blue;
+    cursor: pointer;
+
+    &:focus,
+    &:active {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}

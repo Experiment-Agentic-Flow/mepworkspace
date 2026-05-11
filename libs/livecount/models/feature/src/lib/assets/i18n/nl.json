@@ -48,7 +48,14 @@
     },
     "addModelSuccessMessage": "Model succesvol toegevoegd",
     "addModelFailureMessage": "Model kon niet worden toegevoegd",
-    "addedLabel": "Toegevoegd"
+    "addedLabel": "Toegevoegd",
+    "updateModelVersion": {
+      "title": "Modelversie updaten",
+      "description": "Er is een nieuwe modelversie beschikbaar via Trimble Connect. Wilt u updaten?",
+      "change": "Veranderen",
+      "notNow": "Niet nu",
+      "updateBtn": "Modelversie updaten"
+    }
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"
