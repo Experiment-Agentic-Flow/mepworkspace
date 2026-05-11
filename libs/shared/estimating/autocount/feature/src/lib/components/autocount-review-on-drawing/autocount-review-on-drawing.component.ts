@@ -8,8 +8,8 @@ import { SearchResultService } from '../../application-services/search-result.se
 
 @Component({
   selector: 'mep-autocount-review-on-drawing',
-  templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
-  styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
+  templateUrl: './autocount-review-on-drawing.component.html',
+  styleUrls: ['./autocount-review-on-drawing.component.scss'],
   standalone: false,
 })
 export class AutocountReviewOnDrawingComponent implements OnDestroy {

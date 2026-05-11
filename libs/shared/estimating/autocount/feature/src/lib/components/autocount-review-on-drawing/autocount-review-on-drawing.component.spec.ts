@@ -12,7 +12,7 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing-bottom-panel.component';
+import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing.component';
 
 describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   let component: AutocountReviewOnDrawingBottomPanelComponent;
