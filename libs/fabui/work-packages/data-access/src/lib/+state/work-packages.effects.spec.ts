@@ -220,6 +220,7 @@ describe('WorkPackagesEffects', () => {
 
     expect(result).toEqual(WorkPackagesActions.getCreationDefaultsFailure({ error: 'defaults failed' }));
   });
+  
   it('should dispatch createWorkPackageFailure when service call fails', async () => {
     workPackagesService.createWorkPackage.mockReturnValue(throwError(() => new Error('create error')));
 
