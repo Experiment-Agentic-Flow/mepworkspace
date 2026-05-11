@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  input,
   Input,
   OnDestroy,
   OnInit,
@@ -76,6 +77,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
+
+  /** Signal input for reactive datasource binding. Takes priority over gridOptions.dataSource when provided. */
+  dataSource = input<MEPGridOptions['dataSource']>();
+  resolvedDataSource = computed(() => this.dataSource() ?? this.gridOptions?.dataSource);
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
@@ -212,7 +217,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
-    this.itemCountService.attach(this.gridOptions.dataSource);
+    this.itemCountService.attach(this.resolvedDataSource());
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
