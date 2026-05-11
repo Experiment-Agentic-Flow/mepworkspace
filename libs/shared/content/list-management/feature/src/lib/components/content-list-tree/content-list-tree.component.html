@@ -27,30 +27,31 @@
     (onRowExpanded)="onRowExpanded($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
   >
-    <dxo-row-dragging
+    <dxo-tree-list-row-dragging
       [allowDropInsideItem]="true"
-      [allowReordering]="false"
+      [allowReordering]="true"
       [showDragIcons]="false"
       [onAdd]="onAdd"
+      [onReorder]="onReorder"
       [group]="'none'"
-    ></dxo-row-dragging>
-    <dxo-selection [mode]="'single'"></dxo-selection>
-    <dxi-column dataField="isSeeded" [visible]="false" sortOrder="desc"></dxi-column>
-    <dxi-column
+    ></dxo-tree-list-row-dragging>
+    <dxo-tree-list-selection [mode]="'single'"></dxo-tree-list-selection>
+    <dxi-tree-list-column dataField="isSeeded" [visible]="false" sortOrder="desc"></dxi-tree-list-column>
+    <dxi-tree-list-column
       dataField="description"
       [visible]="true"
       cellTemplate="defaultCell"
       sortOrder="asc"
       [calculateSortValue]="isOrderingEnabled() ? customOrderKeySortValue : customDescriptionSortValue"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-tree-list-column>
+    <dxi-tree-list-column
       dataField="_"
       [visible]="true"
       fixed="true"
       fixedPosition="right"
       width="20"
       cellTemplate="selectedListCheckMarkCellTemplate"
-    ></dxi-column>
+    ></dxi-tree-list-column>
 
     <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
       @if (isRowSelected(cell.key, cell.component)) {
@@ -97,6 +98,6 @@
     [showArrowIcon]="true"
     [useSelectMode]="false"
     [stylingMode]="'outlined'"
-    (onItemClick)="onImportOptionClicked($event)"
+    (onItemClick)="onImportOptionClicked($event.itemData)"
   ></dx-drop-down-button>
 </ng-template>

@@ -15,27 +15,15 @@
         </modus-wc-textarea>
       </div>
 
-      <div class="form-row form-row-two">
-        <div class="form-field">
-          <modus-wc-select
-            label="Status"
-            placeholder="Select status"
-            [options]="statusOptions()"
-            [value]="form.get('status')?.value || ''"
-            (valueChange)="onStatusChange($event)"
-          >
-          </modus-wc-select>
-        </div>
-        <div class="form-field">
-          <modus-wc-select
-            label="Priority"
-            placeholder="Select priority"
-            [options]="priorityOptions()"
-            [value]="form.get('priority')?.value || ''"
-            (valueChange)="onPriorityChange($event)"
-          >
-          </modus-wc-select>
-        </div>
+      <div class="form-field">
+        <modus-wc-select
+          label="Priority"
+          placeholder="Select priority"
+          [options]="priorityOptions()"
+          [value]="form.get('priority')?.value || ''"
+          (valueChange)="onPriorityChange($event)"
+        >
+        </modus-wc-select>
       </div>
 
       <div class="form-field">

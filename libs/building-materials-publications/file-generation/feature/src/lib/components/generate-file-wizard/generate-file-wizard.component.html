@@ -48,15 +48,19 @@
     </div>
   </div>
 
-  <mep-cancel-confirmation-modal
+  <mep-confirmation-modal
     [(open)]="isShowCancelConfirmationModal"
     [stickToElement]="cancelButtonElement"
-    (canceled)="cancelWizard($event)"
-  ></mep-cancel-confirmation-modal>
+    title="Discard changes"
+    message="Are you sure you want to cancel? All entered data will be discarded."
+    cancelButtonText="Keep editing"
+    confirmButtonText="Discard changes"
+    (confirmed)="cancelWizard($event)"
+  ></mep-confirmation-modal>
 
   <hr class="generate-file-wizard-divider" />
 
-  <div class="generate-file-wizard-content">
+  <div class="generate-file-wizard-content" [mepSpinner]="loading()" mepSpinnerSize="medium">
     <dx-multi-view
       height="100%"
       [animationEnabled]="true"
@@ -65,32 +69,33 @@
       [deferRendering]="true"
       [selectedIndex]="currentStepIndex"
     >
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-select-publication-type
             [selectedValue]="wizardModel().publicationType"
             (publicationTypeSelected)="handlePublicationTypeSelected($event)"
           ></mep-select-publication-type>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
 
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-select-manufacturer
             [selectedValue]="wizardModel().manufacturer"
+            [publicationKey]="wizardModel().publicationType?.publicationKey"
             (manufacturerSelected)="handleManufacturerSelected($event)"
           ></mep-select-manufacturer>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
 
-      <dxi-item>
+      <dxi-multi-view-item>
         <div *dxTemplate>
           <mep-export-parameters
             [value]="wizardModel().exportParameters"
             (exportParametersChanged)="handleExportParametersChanged($event)"
           ></mep-export-parameters>
         </div>
-      </dxi-item>
+      </dxi-multi-view-item>
     </dx-multi-view>
   </div>
 </div>

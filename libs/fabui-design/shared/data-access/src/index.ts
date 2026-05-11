@@ -23,6 +23,14 @@ export * from './lib/services/panel-coordination.service';
 export * from './lib/services/wp-creation-context.service';
 export * from './lib/services/dashboard-model-context.service';
 export * from './lib/services/focus-navigation-context.service';
+export * from './lib/services/navigation-origin.service';
+export * from './lib/services/model-classification';
+
+// Mappers (Corsa / fabui project wire)
+export * from './lib/mappers/project.mapper';
+
+// HTTP: Corsa-scoped auth
+export { CorsaBearerInterceptor } from './lib/interceptors/corsa-bearer.interceptor';
 
 // Models
 export * from './lib/models/project.model';

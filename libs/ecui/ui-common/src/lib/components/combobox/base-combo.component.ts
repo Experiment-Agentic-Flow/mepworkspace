@@ -47,7 +47,9 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
 
   ngAfterContentChecked() {
     // For those hidden beneath a tab
-    if (this.divBar && this.divDropDown.offsetTop === 0) this.positionDropDown();
+    if (this.divBar && this.divDropDown.offsetTop === 0) {
+      this.positionDropDown();
+    }
   }
 
   // Mouse hovers dropdown
@@ -78,15 +80,15 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
 }
 
 export class ComboHelper {
-    static scrollIfNeeded(element, container) {
-        if (element.offsetTop < container.scrollTop) {
-            container.scrollTop = element.offsetTop;
-        } else {
-            const offsetBottom = element.offsetTop + element.offsetHeight;
-            const scrollBottom = container.scrollTop + container.offsetHeight;
-            if (offsetBottom > scrollBottom) {
-                container.scrollTop = offsetBottom - container.offsetHeight;
-            }
-        }
+  static scrollIfNeeded(element, container) {
+    if (element.offsetTop < container.scrollTop) {
+      container.scrollTop = element.offsetTop;
+    } else {
+      const offsetBottom = element.offsetTop + element.offsetHeight;
+      const scrollBottom = container.scrollTop + container.offsetHeight;
+      if (offsetBottom > scrollBottom) {
+        container.scrollTop = offsetBottom - container.offsetHeight;
+      }
     }
+  }
 }

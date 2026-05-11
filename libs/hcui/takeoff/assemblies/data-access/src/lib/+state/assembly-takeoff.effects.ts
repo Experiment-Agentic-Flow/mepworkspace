@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { AssemblyCategory, AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { forkJoin, Observable, of, throwError } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
@@ -15,7 +15,11 @@ import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-import { UpdateAssemblyLineItemRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  SpecializedCategory,
+  SpecializedItemContentType,
+  UpdateAssemblyLineItemRequest,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsUpdateGeneratorService } from '@hcworkspace/hcui/takeoff/shared/util';
@@ -23,6 +27,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { SpecializedStageService } from '../services/specialized-stage.service';
+
 @Injectable()
 export class AssemblyTakeoffEffects {
   private wsbUpdateGenerator = inject(WbsUpdateGeneratorService);
@@ -39,10 +45,18 @@ export class AssemblyTakeoffEffects {
     private toastService: MepToastService
   ) {}
 
+  private specializedStageService = inject(SpecializedStageService);
+
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) =>
+        CoreTakeoffAction.contentLoading({
+          catalog: action.catalog,
+          itemId: action.itemId,
+          isTwoStageCommit: 'assemblyCategory' in action && action.assemblyCategory === AssemblyCategory.SpecializedBase,
+        })
+      )
     )
   );
 
@@ -50,9 +64,9 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
       withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
-      switchMap(([action, providers]) => {
-        const provider = providers.find((p) => p.providerKey === action.catalog);
-        return provider.getContentDetails(action.itemId).pipe(
+      switchMap(([action, providers]) =>
+        this.findProvider(providers, action.catalog).pipe(
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
           map((assemblyContent) => {
             let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
             if (action.assemblyName) assembly.description = action.assemblyName;
@@ -61,8 +75,45 @@ export class AssemblyTakeoffEffects {
           catchError((error) => {
             return of(CoreTakeoffAction.contentLoadingFailure({ error }));
           })
-        );
-      })
+        )
+      )
+    )
+  );
+
+  loadSpecializedStageItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyAction.assemblySelected),
+      filter((action) => action.assemblyCategory === AssemblyCategory.SpecializedBase),
+      filter((action) => !!action.listId),
+      switchMap((action) =>
+        forkJoin({
+          listItems: this.specializedStageService.getListItems(action.listId!),
+          assemblies: this.specializedStageService.getSeededAssemblies(action.listId!, 1, 100),
+        }).pipe(
+          map(({ listItems, assemblies }) => {
+            const contentListItems = listItems.map((item) => ({
+              id: item.id,
+              contentType: SpecializedItemContentType.Item,
+              description: item.description,
+              category:item.itemProps.itemCategory as SpecializedCategory
+            }));
+
+            const itemsFromAssemblies = (assemblies.items)
+              .filter((assembly) => assembly.assemblyCategory !== AssemblyCategory.SpecializedBase)
+              .map((assembly) => ({
+                id: assembly.assemblyId,
+                contentType: SpecializedItemContentType.Assembly,
+                description: assembly.name,
+                category: assembly.assemblyCategory as SpecializedCategory,
+              }));
+
+            return AssemblyAction.specializedStageItemsLoaded({
+              items: [...contentListItems, ...itemsFromAssemblies],
+            });
+          }),
+          catchError(() => of(AssemblyAction.specializedStageItemsLoadFailure()))
+        )
+      )
     )
   );
 
@@ -71,19 +122,37 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyItemAction.assemblyLibraryItemAdded, AssemblyItemAction.assemblyFavoriteItemAdded),
       withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
       switchMap(([action, providers]) =>
-        providers
-          .find((p) => p.providerKey === action.catalog)
-          .getContentDetails(action.itemId)
-          .pipe(
-            map((itemContent) => {
-              return AssemblyItemAction.addedAssemblyItemDetailsLoaded({
-                item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
-              });
-            }),
-            catchError((error) => {
-              return of(CoreTakeoffAction.contentLoadingFailure({ error }));
+        this.findProvider(providers, action.catalog).pipe(
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
+          map((itemContent) =>
+            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+              item: [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)],
             })
-          )
+          ),
+          catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+        )
+      )
+    )
+  );
+
+  loadAddedAssemblyComponents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyItemAction.assemblyAdded),
+      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
+      switchMap(([action, providers]) =>
+        this.findProvider(providers, action.catalog).pipe(
+          switchMap((provider) => provider.getContentDetails(action.itemId)),
+          map((itemContent) =>
+            AssemblyItemAction.addedAssemblyItemDetailsLoaded({
+              // If an assembly item is added during specialized takeoff, only its children should be added as components.
+              // All assemblies will have atleast one children. if not then the assembly is not proper and should fail to load which will be handled by the catchError below
+              item: itemContent.children!.map((child) =>
+                this.assemblyMapperService.mapContentItemToAssemblyItem(child)
+              ),
+            })
+          ),
+          catchError((error) => of(CoreTakeoffAction.contentLoadingFailure({ error })))
+        )
       )
     )
   );
@@ -143,7 +212,9 @@ export class AssemblyTakeoffEffects {
       map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> = {
-          itemDescription: assemblyTakeoff.key ? `${assemblyTakeoff.key} - ${coreTakeoff.description}` : coreTakeoff.description,
+          itemDescription: assemblyTakeoff.key
+            ? `${assemblyTakeoff.key} - ${coreTakeoff.description}`
+            : coreTakeoff.description,
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
@@ -298,6 +369,11 @@ export class AssemblyTakeoffEffects {
       map((action) => CoreTakeoffAction.generateNewItemId())
     )
   );
+
+  private findProvider(providers: ContentProvider[], catalog: string): Observable<ContentProvider> {
+    const provider = providers.find((p) => p.providerKey === catalog);
+    return provider ? of(provider) : throwError(() => new Error(`No provider found for catalog: ${catalog}`));
+  }
 
   private buildUpdateTakeoffRequest(
     assemblyTakeoff: AssemblyTakeoffState,

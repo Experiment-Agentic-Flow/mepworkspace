@@ -7,6 +7,7 @@
     "name": "Naam",
     "version": "Versie",
     "addNewVersionTooltip": "Nieuwe versie toevoegen",
+    "newVersionAvailableTooltip": "Nieuwe versie beschikbaar",
     "status": "Status",
     "selectNewVersion": {
       "title": "Nieuwe versie selecteren",
@@ -46,7 +47,8 @@
       "processingModel": "3D-model verwerken"
     },
     "addModelSuccessMessage": "Model succesvol toegevoegd",
-    "addModelFailureMessage": "Model kon niet worden toegevoegd"
+    "addModelFailureMessage": "Model kon niet worden toegevoegd",
+    "addedLabel": "Toegevoegd"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

@@ -1,0 +1,110 @@
+<div class="content-section">
+  <div class="section-title">
+    <div>
+      <h2>Routing Rules</h2>
+      <p class="section-description">
+        Define rules to automatically assign work packages to work areas based on their materials and tags.
+      </p>
+    </div>
+    <modus-wc-button color="primary" variant="outlined" (buttonClick)="onAddRoutingRule()">
+      Add Rule
+    </modus-wc-button>
+  </div>
+
+  @if (routingRules().length === 0) {
+    <div class="empty-state">
+      <modus-wc-icon name="route" size="lg"></modus-wc-icon>
+      <h3>No routing rules configured</h3>
+      <p>Add a rule to automatically assign work packages to work areas.</p>
+      <modus-wc-button color="primary" (buttonClick)="onAddRoutingRule()">
+        Add Rule
+      </modus-wc-button>
+    </div>
+  } @else {
+    <div class="rules-list">
+      @for (rule of routingRules(); track rule.id) {
+        <div class="rule-row" [class.rule-disabled]="!rule.enabled">
+          <div class="rule-toggle">
+            <modus-wc-switch
+              [value]="rule.enabled"
+              size="sm"
+              (inputChange)="onToggleRuleEnabled(rule)"
+            ></modus-wc-switch>
+          </div>
+
+          @if (editingRuleId() === rule.id) {
+            <div class="rule-edit-form">
+              <modus-wc-select
+                class="rule-condition-type"
+                [value]="rule.conditionType"
+                [options]="conditionTypeOptions"
+                size="sm"
+                (inputChange)="onRuleConditionTypeChange(rule.id, $event)"
+              ></modus-wc-select>
+
+              <modus-wc-text-input
+                class="rule-condition-value"
+                [value]="rule.conditionValue"
+                size="sm"
+                [placeholder]="rule.conditionType === 'material' ? 'e.g. Copper' : 'e.g. hanger'"
+                (valueChange)="onRuleConditionValueChange(rule.id, $event)"
+              ></modus-wc-text-input>
+
+              <modus-wc-icon name="arrow_right" size="sm" class="rule-arrow"></modus-wc-icon>
+
+              <modus-wc-select
+                class="rule-target"
+                [value]="rule.targetWorkAreaSlug"
+                [options]="workAreaOptions()"
+                size="sm"
+                (inputChange)="onRuleTargetChange(rule.id, $event)"
+              ></modus-wc-select>
+            </div>
+          } @else {
+            <div class="rule-summary" (click)="onEditRule(rule.id)">
+              <modus-wc-chip
+                [label]="rule.conditionType === 'material' ? 'Material' : 'Tag'"
+                variant="outline"
+                size="sm"
+              ></modus-wc-chip>
+              <span class="rule-condition-text">
+                {{ rule.conditionType === 'material' ? 'equals' : 'contains' }}
+                <strong>"{{ rule.conditionValue }}"</strong>
+              </span>
+              <modus-wc-icon name="arrow_right" size="sm" class="rule-arrow"></modus-wc-icon>
+              <modus-wc-chip
+                [label]="getWorkAreaNameForSlug(rule.targetWorkAreaSlug)"
+                size="sm"
+              ></modus-wc-chip>
+            </div>
+          }
+
+          <div class="rule-actions">
+            <modus-wc-tooltip [content]="editingRuleId() === rule.id ? 'Done editing' : 'Edit rule'">
+              <modus-wc-button
+                variant="borderless"
+                color="tertiary"
+                size="xs"
+                shape="square"
+                (buttonClick)="onEditRule(rule.id)"
+              >
+                <modus-wc-icon [name]="editingRuleId() === rule.id ? 'check' : 'pencil'" size="sm"></modus-wc-icon>
+              </modus-wc-button>
+            </modus-wc-tooltip>
+            <modus-wc-tooltip content="Delete rule">
+              <modus-wc-button
+                variant="borderless"
+                color="danger"
+                size="xs"
+                shape="square"
+                (buttonClick)="onDeleteRoutingRule(rule.id)"
+              >
+                <modus-wc-icon name="delete" size="sm"></modus-wc-icon>
+              </modus-wc-button>
+            </modus-wc-tooltip>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

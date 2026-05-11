@@ -12,7 +12,7 @@
   - Modules: PascalCase + `Module` suffix
 
 ## Workspace Structure
-- `apps/`: Standalone applications (hcui, livecount, sxui, ecui, etc.)
+- `apps/`: Standalone applications (hcui, livecount, ecui, etc.) or end to end application test projects (hcui-e2e, etc.)
 - `libs/`: Shared libraries and feature modules
 - `tools/`: Development and workspace tools
 - `automation/`: Testing and automation scripts
@@ -20,16 +20,3 @@
 ## Repository Configuration
 - **Bitbucket Project:** `MP` | **Repository:** `mepworkspace`
 *(Used by Bitbucket MCP-enabled review commands `/review pr <id>` and `/fix pr <id>`)*
-
-## Agents & Workflows
-Specialized agents in `agents/`:
-- **Angular Reviewer:** Architecture, patterns, security, performance, testing
-- **Specs Workflow Orchestrator:** Jira → Specs generation pipeline
-- **Git Operator:** Branch creation, commits, pushes with safety checks
-- **Jira Analyst:** Extract requirements from Jira tickets
-- **Tech Researcher:** Codebase analysis & implementation planning
-- **Specs Writer:** Generate Story/Epic/Spike Specs
-- **Backend Service Discovery:** Automate Swagger/OpenAPI extraction
-
-## Ignored Paths
-Copilot should ignore: `**/node_modules/**`, `**/dist/**`, `**/.angular/**`, `**/coverage/**`, `**/testreports/**`, `**/tmp/**`.

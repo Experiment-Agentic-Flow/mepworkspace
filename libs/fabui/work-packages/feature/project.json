@@ -1,0 +1,28 @@
+{
+  "name": "work-packages-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/fabui/work-packages/feature/src",
+  "prefix": "lib",
+  "tags": ["type:feature", "domain:fabui", "scope:fabui-work-packages"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/fabui/work-packages/feature/jest.config.ts",
+        "tsConfig": "libs/fabui/work-packages/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/fabui-work-packages-feature"]
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/fabui/work-packages/feature/**/*.ts",
+          "libs/fabui/work-packages/feature/**/*.html"
+        ]
+      }
+    }
+  }
+}
+

@@ -2,14 +2,25 @@
 <!-- Size is independent from class -->
 <div class="row">
   <div class="col">
-    <div [id]="id" class="dropdown" (focus)="onFocus($event)" (focusout)="onFocusOut($event)" [style.backgroundColor]="backgroundColor">
-      <button id="{{id}}Button" class="dropdown-toggle bs-combo" [tabindex]="editable ? -1 : 0"
+    <div [id]="id" class="dropdown" [style.backgroundColor]="backgroundColor">
+      <button id="{{id}}Button" class="dropdown-toggle bs-combo" 
         [attr.data-test-field]="dataTestField + '-button'"
         [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
-        [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
-        [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
-        [style.overflow]="'hidden'" [style.padding]="0"
-        (focus)="onFocus($event)" (mousewheel)="$event.stopPropagation();" (keydown)="onInputKeyDown($event)">
+        [style.border-bottom]="borderBottom" 
+        [style.background-color]="backgroundColor" 
+        [style.color]="color"
+        [style.width]="width" 
+        [style.height]="height" 
+        [disabled]="disabled"
+        [style.overflow]="'hidden'" 
+        [style.padding]="'0'" 
+        [style.paddingLeft]="itemFontIcon ? '7px' : '0'"
+        (focus)="onFocus($event)"
+        (focusout)="onFocusOut($event)"
+        (mousewheel)="$event.stopPropagation();" 
+        (keydown)="buttonKeyDown($event);"
+        (mousedown)="onButtonMouseDown($event)"
+        (click)="onClickRightIcon($event)">
         <div class="centerVertical">
           <!-- Left icon if given -->
           @if (leftIcon && isSvgLeftIcon) {
@@ -32,17 +43,20 @@
                 [style.fontSize]="fontSize"
                 style="width: 100%; outline: none; border: none;"
                 [placeholder]="placeholder"
-                (keydown)="inputKeyDown($event)"
                 (keyup)="inputKeyUp($event)"
                 [value]="selectedItem ? selectedItem.text : editText"
                 [title]="selectedItem ? selectedItem.text : editText"
-                (click)="onClickEditableText($event)" (focus)="onFocusEditableText($event)" (blur)="onBlurEditableText($event)" />
+                (click)="onClickRightIcon($event)" 
+                (focus)="onFocusEditableText($event)" 
+                (blur)="onBlurEditableText($event)" />
             </div>
           }
           @if (!editable) {
-            <div id="{{id}}Sel" [style.fontSize]="fontSize"
+            <div id="{{id}}Sel" 
+              [style.fontSize]="fontSize" 
               style="text-align: left; width: 100%; padding-left: 0"
-              [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
+              [ngClass]="['useEllipses', disabled ? 'disabled' : '']"
+              >
               @if (selectedItem?.text === '' || !selectedItem) {
                 <span class="placeholder-text">{{placeholder}}</span>
               }
@@ -79,104 +93,102 @@
         </div>
       </button>
 
-      <!-- Based on bs-dropdown's; changes must be in sync -->
-      @if (editable) {
-        <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-          [attr.data-test-field]="dataTestField + '-list'" [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px"
-          (mousewheel)="$event.stopPropagation();">
-          @for (item of visibleItems; track item; let i = $index) {
-            <li id="{{id}}Suggestion{{i}}" tabindex="-1"
-              [attr.data-test-field]="dataTestField + '-' + i"
-              class="dropdown-item dropdown-Row useEllipses" style="color: #363545" [title]="item.text"
-              [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
-              (click)="itemClicked(item, $event)" (mousedown)="itemClicked(item, $event)"
-              (blur)="itemBlur();" (keydown)="onKeyDownItem($event, item);"
-              (keyup)="onKeyUpChoice($event, item)" (mousewheel)="$event.stopPropagation();">
-              {{item.text}}
-            </li>
-          }
-        </ul>
-      }
-
-      @if (!editable) {
-        <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
-          [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();">
-          @if (!visibleItems?.length > 0 && showNoDataFound) {
-            <li class="noMatchesFound">
-              {{ noDataFoundMessage }}
-            </li>
-          }
-          @for (item of visibleItems; track item; let i = $index) {
-            <li
-              [attr.data-test-field]="dataTestField + '-' + i"
-              [ngClass]="{'dropdown-menuheight':item?.childList?.length > 0 }"
-              class="dropdown-Row" tabindex="-1" draggable ="false" (mousewheel)="$event.stopPropagation();">
-              <!-- Default implementation -->
-              @if (!useTemplate) {
-                <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses centerVertical" [tabindex]="(item?.disabled || item?.childList?.length > 0) ? '-1' : '0'"  draggable ="false" name="dropdownitem"
-                  [ngClass]="(item?.disabled || item?.childList?.length > 0) ? 'disabled' : ''"
-                  [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
-                  (click)="itemClicked(item, $event)" (mousedown)="itemClicked(item, $event)" (blur)="itemBlur()"
-                  (keyup)="onKeyUpChoice($event, item)" (keypress)="onKeyPress($event)"
-                  style="height: 100% !important; color: #363545 !important;">
-                  @if (itemFontIcon) {
-                    <div [style.font-size]="iconSize" class="centerVertical iconPadding">
-                      <i [ngClass]="'ticons ticons-' + item.icon"></i>
-                    </div>
-                  }
-                  {{item.text}}
-                  @if (item?.childList?.length > 0) {
-                    <span>:</span>
-                  }
-                  @if (isHierarchyAvailable && item?.childList?.length <= 0) {
-                    <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                      <img [hidden]="item != selectedItem" src="assets/images/wizard-tick-icon.svg" class="dropdown-selectedTick"/>
-                    </span>
-                  }
-                </a>
-              }
-              <!-- Custom implementation -->
-              @if (useTemplate) {
-                <ng-template [ngTemplateOutlet]="itemTemplate"
-                  [ngTemplateOutletContext]="{ item: item }">
-                </ng-template>
-              }
-              @if (item?.childList?.length > 0) {
-                <div class="dropdown-list dropdown-submenu"
-                  [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
-                  @for (child of item.childList; track child) {
-                    <div class="dropdown-Row" tabindex="-1">
-                      @if (!useTemplate) {
-                        <!-- Combo item doesn't have url for router link -->
-                        <a class="dropdown-item useEllipses centerVertical" tabindex="0" draggable ="false" name="dropdownchilditem"
-                          [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
-                          [title]="child.text"  (click)="itemClicked(child, $event)"
-                          (keyup)="onKeyUpChoice($event, child)" (keypress)="onKeyPress($event)"
-                          style="height: 100% !important">
-                          <div style="font-size: 20px;margin-left: 20px;" class="centerVertical iconPadding">
-                            <i [ngClass]="'ticons ticons-library_books'"></i>
-                          </div>{{child.text}}
-                          <span class="flexColumnStatic" style="height: 20px; width: 25px;">
-                            <img [hidden]="child != childSelectedItem" src="assets/images/wizard-tick-icon.svg"
-                              class="dropdown-selectedTick"/>
-                          </span>
-                        </a>
-                      }
-                      <!-- Custom implementation -->
-                      @if (useTemplate) {
-                        <ng-template [ngTemplateOutlet]="itemTemplate"
-                          [ngTemplateOutletContext]="{ item : item}">
-                        </ng-template>
-                      }
-                    </div>
-                  }
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
+      <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px" (mousewheel)="$event.stopPropagation();"
+        [style.z-index]="999">
+        @if (!(visibleItems?.length > 0) && showNoDataFound) {
+          <li class="noMatchesFound dropdown-Row">
+            {{ noDataFoundMessage }}
+          </li>
+        }
+        @for (item of visibleItems; track item; let i = $index) {
+          <li
+            id="{{id}}Suggestion{{i}}" 
+            tabindex="-1"
+            [attr.data-test-field]="dataTestField + '-' + i"
+            class="dropdown-menuheight dropdown-Row" 
+            [style.background-color]="selectedItem === item ? '#E8E8E8' : 'white'"
+            draggable ="false" 
+            (mousedown)="itemClicked(item, $event)"
+            (mousewheel)="$event.stopPropagation();"
+            (keydown)="onKeyDownItem($event, item);"
+            (keypress)="onKeyPress($event)"
+            (focusout)="$event.stopPropagation();"
+            (focus)="onItemFocus($event)"
+            (blur)="onItemBlur($event)"
+            >
+            <!-- Default implementation -->
+            @if (!useTemplate) {
+              <!-- Combo item doesn't have url for router link -->
+              <a class="dropdown-item useEllipses centerVertical" 
+                tabindex="0"
+                draggable ="false" 
+                [ngClass]="(item?.disabled || item?.childList?.length > 0) ? 'disabled' : ''"
+                [style.text-align]="itemTextAlign" 
+                [style.font-size]="itemFontSize" 
+                [title]="item.text"
+                style="height: 100% !important; color: #363545 !important; background-color: transparent;">
+                @if (itemFontIcon) {
+                  <div [style.font-size]="iconSize" class="centerVertical iconPadding">
+                    <i [ngClass]="'ticons ticons-' + item.icon"></i>
+                  </div>
+                }
+                {{item.text}}
+                @if (item?.childList?.length > 0) {
+                  <span>:</span>
+                }
+                @if (isHierarchyAvailable && item?.childList?.length <= 0) {
+                  <span class="flexColumnStatic" style="height: 20px; width: 25px;">
+                    <img [hidden]="item != selectedItem" src="assets/images/wizard-tick-icon.svg" class="dropdown-selectedTick"/>
+                  </span>
+                }
+              </a>
+            }
+            <!-- Custom implementation -->
+            @if (useTemplate) {
+              <ng-template [ngTemplateOutlet]="itemTemplate"
+                [ngTemplateOutletContext]="{ item: item }">
+              </ng-template>
+            }
+            @if (item?.childList?.length > 0) {
+              <div class="dropdown-list dropdown-submenu"
+                [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+                @for (child of item.childList; track child) {
+                  <div class="dropdown-Row" tabindex="-1">
+                    @if (!useTemplate) {
+                      <!-- Combo item doesn't have url for router link -->
+                      <a class="dropdown-item useEllipses centerVertical" 
+                        tabindex="-1" 
+                        draggable ="false" 
+                        name="dropdownchilditem"
+                        [style.text-align]="itemTextAlign" 
+                        [style.font-size]="itemFontSize"
+                        [title]="child.text" 
+                        (click)="itemClicked(child, $event)"
+                        (keypress)="onKeyPress($event)"
+                        style="height: 100% !important">
+                        <div style="font-size: 20px;margin-left: 20px;" class="centerVertical iconPadding">
+                          <i [ngClass]="'ticons ticons-library_books'"></i>
+                        </div>{{child.text}}
+                        <span class="flexColumnStatic" style="height: 20px; width: 25px;">
+                          <img [hidden]="child != childSelectedItem" src="assets/images/wizard-tick-icon.svg"
+                            class="dropdown-selectedTick"/>
+                        </span>
+                      </a>
+                    }
+                    <!-- Custom implementation -->
+                    @if (useTemplate) {
+                      <ng-template [ngTemplateOutlet]="itemTemplate"
+                        [ngTemplateOutletContext]="{ item : item}">
+                      </ng-template>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ul>
     </div>
     @if (dropDownErrorCode) {
       <text-input-error id="{{id}}Error" [code]="dropDownErrorCode"

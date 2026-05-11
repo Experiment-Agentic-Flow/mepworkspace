@@ -3,14 +3,29 @@ import { FormControl } from '@angular/forms';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
-  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  const { Component, EventEmitter, Input, Output } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
 
   @Component({
+    // eslint-disable-next-line @angular-eslint/component-selector
     selector: 'modus-wc-date',
     standalone: true,
     template: '',
   })
-  class ModusWcDate {}
+  class ModusWcDate {
+    @Input() label = '';
+    @Input() name = '';
+    @Input() inputId = '';
+    @Input() value = '';
+    @Input() format = '';
+    @Input() min?: string;
+    @Input() max?: string;
+    @Input() required = false;
+    @Input() disabled = false;
+    @Input() readOnly = false;
+
+    @Output() inputChange = new EventEmitter<CustomEvent<InputEvent> | Event>();
+    @Output() inputBlur = new EventEmitter<void>();
+  }
 
   return { ModusWcDate };
 });

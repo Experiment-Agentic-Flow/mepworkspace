@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { WorkshopAssignment, Workshop } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 @Component({
   selector: 'fabui-work-package-workshops-cell',
   standalone: true,
-  imports: [CommonModule, ModusWcIconComponent],
+  imports: [CommonModule],
   templateUrl: './work-package-workshops-cell.component.html',
   styleUrls: ['./work-package-workshops-cell.component.scss'],
 })

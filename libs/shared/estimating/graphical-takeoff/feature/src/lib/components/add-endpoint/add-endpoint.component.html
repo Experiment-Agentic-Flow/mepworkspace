@@ -5,18 +5,19 @@
     [width]="'auto'"
     [minWidth]="'448px'"
     [showTitle]="true"
-    [title]="t('endPointName')"
+    [title]="t('dialogTitle')"
     [wrapperAttr]="{ class: 'mep-add-endpoint-popup' }"
     [dragEnabled]="false"
-    [closeOnOutsideClick]="false"
+    [hideOnOutsideClick]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
-    (onHiding)="setShowAddEndpointPopup(false)"
+    (onHiding)="onCancel()"
     (onContentReady)="onAddEndpointContentReady($event)"
   >
     <form id="add-endpoint-form" [formGroup]="endPointForm" (ngSubmit)="onSubmit()">
       <div class="form-group">
+        <label class="theme-input-label" for="endpoint-name">{{ t('endpointNameLabel') }}</label>
         <input
           id="endpoint-name"
           type="text"
@@ -25,18 +26,45 @@
           [placeholder]="t('namePlaceholder')"
         />
 
-      @if (endPointForm.controls.name.touched) {
-        <div>
-          @if (endPointForm.controls.name.errors; as errs) {
-            @if (errs?.required || errs?.whitespace) {
-              <label class="theme-input-error-message">
-                {{ t('nameRequired') }}
-              </label>
+        @if (endPointForm.controls.name.touched) {
+          <div>
+            @if (endPointForm.controls.name.errors; as errs) {
+              @if (errs?.required || errs?.whitespace) {
+                <label class="theme-input-error-message">
+                  {{ t('nameRequired') }}
+                </label>
+              }
             }
-          }
+          </div>
+        }
+      </div>
+
+      @if (isAdderMode()) {
+        <div class="include-adder-row">
+          <mep-toggle-button
+            [value]="endPointForm.controls.includeAdder.value"
+            [labelValue]="t('includeAdder')"
+            (valueChanged)="onIncludeAdderChange($event)"
+          ></mep-toggle-button>
+          <i #includeAdderHelp class="modus-icons">help_outlined</i>
         </div>
+        <dx-tooltip [target]="includeAdderHelp" position="right" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'" style="max-width: 256px; text-wrap: wrap">
+            {{ t('includeAdderTooltip') }}
+          </div>
+        </dx-tooltip>
+
+        @if (endPointForm.controls.includeAdder.value) {
+          <input
+            id="endpoint-adder"
+            type="number"
+            formControlName="adder"
+            class="theme-input"
+            min="0"
+            [placeholder]="t('addAdder')"
+          />
+        }
       }
-    </div>
 
       <div class="buttons-section">
         <button type="button" (click)="onCancel()" class="btn btn-secondary">

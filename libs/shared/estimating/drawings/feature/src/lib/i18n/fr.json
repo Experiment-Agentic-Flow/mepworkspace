@@ -75,7 +75,8 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Pour versionner des dessins",
     "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
-    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
+    "reviewAutoLinkedInstructions": "Vérifiez les versions liées automatiquement ",
+    "linkInstructions": "puis liez les versions actuelles restantes aux nouvelles versions. Les dessins non liés ne seront pas versionnés.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
@@ -100,7 +101,8 @@
     "close": "Fermer",
     "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
     "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
-    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
+    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
+    "autoLinkIconTooltip": "versions à lien automatique"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -110,6 +112,7 @@
   "newDrawingList": {
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
+    "restoreVersion": "Restaurer la version",
     "name": "Nom",
     "numberText": "Nombre",
     "versionText": "Version",
@@ -236,17 +239,7 @@
     "symbolRecognition": "Reconnaissance de symboles génériques",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
-    "beta": "Bêta",
-    "categories": {
-      "outletsAndReceptacles": "Prises et réceptacles",
-      "switchesAndSensors": "Interrupteurs et capteurs",
-      "communications": "Communications",
-      "fireAlarm": "Alarme incendie",
-      "lightingFixtures": "Panneaux d'urgence et de sortie",
-      "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
-      "motorsAndControls": "Moteurs et commandes",
-      "powerDistributionEquipment": "Équipement de distribution d'énergie"
-    }
+    "beta": "Bêta"
   },
   "drawingAiScale": {
     "scaleHeader": "Échelle détectée",
@@ -306,5 +299,12 @@
     "TrapsAndDrains": "Siphons et drains",
     "Valves": "Vannes",
     "Uncategorized": "Non classé"
+  },
+  "restoreDrawing": {
+    "title": "Restaurer la version",
+    "restoreWarning": "Restaurer une version déplace les annotations vers la version sélectionnée et enregistre la version actuelle comme un dessin distinct.",
+    "restoreContinueQuestion": "Voulez-vous vraiment continuer ?",
+    "cancel": "Annuler",
+    "submitButtonText": "Restaurer la version"
   }
 }

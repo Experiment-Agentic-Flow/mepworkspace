@@ -26,9 +26,7 @@
     "autoCount": "Automatische Zählung",
     "newSearch": "Neue Suche",
     "repeatSearch": "Suche wiederholen",
-    "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]",
-    "AISymbolRecognition": "[AI Symbol Recognition]",
-    "customAutoCounts": "[Uncategorized]"
+    "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]"
   },
   "search": {
     "cancelButton": "Abbrechen",
@@ -86,17 +84,34 @@
     "drawingsLabel": "Zeichnungen",
     "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
-  "aiSymbol": {
-    "LightingFixtures": "[Emergency and Exit Sign Fixtures]",
-    "OutletsAndReceptacles": "[Outlets and Receptacles]",
-    "ReceptacleRecognition": "[Outlets and Receptacles]",
-    "SwitchesAndSensors": "[Switches and Sensors]",
-    "SwitchRecognition": "[Switches and Sensors]",
-    "MotorsAndControls": "[Motors and Controls]",
-    "MotorizedAndHVACEquipment": "[Motorized and HVAC Equipment]",
-    "FireAlarm": "[Fire Alarm]",
-    "PowerDistributionEquipment": "[Power Distribution Equipment]",
-    "Communications": "[Communications]"
+  "category": "[Category]",
+  "setCategory": "[Set category]",
+  "uncategorized": "[Uncategorized]",
+  "categories": {
+    "COMMUNICATIONS": "[Communications]",
+    "CONDUITS_AND_RACEWAYS": "[Conduits and Raceways]",
+    "CONTROLS_AND_SENSORS": "[Controls and Sensors]",
+    "DAMPERS": "[Dampers]",
+    "DUCT_FITTINGS": "[Duct Fittings]",
+    "DUCTS": "[Ducts]",
+    "FIRE_ALARM": "[Fire Alarm]",
+    "FIRE_PROTECTION_SYSTEMS": "[Fire Protection Systems]",
+    "INSULATION": "[Insulation]",
+    "LIGHTING_FIXTURES": "[Lighting Fixtures]",
+    "MECHANICAL_EQUIPMENT": "[Mechanical Equipment]",
+    "MOTORIZED_AND_HVAC_EQUIPMENT": "[Motorized and HVAC Equipment]",
+    "MOTORS_AND_CONTROLS": "[Motors and Controls]",
+    "OUTLETS_AND_RECEPTACLES": "[Outlets and Receptacles]",
+    "PIPE_FITTINGS": "[Pipe Fittings]",
+    "PIPES": "[Pipes]",
+    "PLUMBING_FIXTURES": "[Plumbing Fixtures]",
+    "POWER_DISTRIBUTION_EQUIPMENT": "[Power Distribution Equipment]",
+    "SECURITY": "[Security]",
+    "SWITCHES_AND_SENSORS": "[Switches and Sensors]",
+    "TANKS_AND_STORAGE": "[Tanks and Storage]",
+    "TERMINAL_UNITS": "[Terminal Units]",
+    "TRAPS_AND_DRAINS": "[Traps and Drains]",
+    "VALVES": "[Valves]"
   },
   "scheduleCategories": {
     "Communications": "[Communications]",

@@ -93,7 +93,7 @@ export class EstimateLineItemSummaryService {
         options.cache = true;
 
         if (method === 'load' && groupKeys().length > 0) {
-          options.url = `${options.url}?rollUpKeys=${groupKeys().join(',')}`;
+          options.url = `${options.url}?${groupKeys().map(key => `rollUpKeys=${encodeURIComponent(key)}`).join('&')}`;
         }
 
         if (method === 'update' && options.data?.values) {
@@ -169,7 +169,7 @@ export class EstimateLineItemSummaryService {
 
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
-      this.estimateLineItemBaseURI + '/summary/records/notifications?estimateID=' + estimateId
+      this.estimateLineItemBaseURI + `/v1/${estimateId}/view/missing-price-labor`
     );
   }
 

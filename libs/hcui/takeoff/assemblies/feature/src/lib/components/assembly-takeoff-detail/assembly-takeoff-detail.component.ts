@@ -34,8 +34,8 @@ import { DxNumberBoxModule } from 'devextreme-angular';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   @Input() assemblyCategory: AssemblyCategory;
+  @Input() isEditMode = false;
   @Input() showDescription = true;
-  @Input() showParallelRuns = false;
   private isDestroyed$ = new Subject<void>();
   private initialItemId: string;
   private initialCatalog: string;
@@ -49,6 +49,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
 
+  assemblyKey$ = this.assemblyFacade.assemblyKey$;
+
   private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
 
   constructor(
@@ -56,7 +58,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private estimatesApi: EstimatesApi
-  ) {}
+  ) {
+    
+  }
 
   ngOnInit(): void {
     this.initialCatalog = this.assemblyFacade.assemblyCatalog();
@@ -66,8 +70,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.handleAllAbsoluteChange();
     this.handleTakeoffCountChange();
     this.handleTakeoffLengthChange();
-    this.handleAssemblyParallelRunsChange();
-    this.handleParallelRunsInputChange();
     this.handleCatalogChange();
 
     if (this.showDescription) {
@@ -84,6 +86,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       .subscribe((takeoff) => {
         this.initialItemId = takeoff?.itemId;
       });
+
+      
   }
 
   private handleAllAbsoluteChange() {
@@ -151,31 +155,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  private handleAssemblyParallelRunsChange() {
-    this.assemblyParallelRuns$
-      .pipe(
-        filter((parallelRuns) => parallelRuns !== null && parallelRuns !== undefined),
-        distinctUntilChanged(),
-        takeUntil(this.isDestroyed$)
-      )
-      .subscribe((parallelRuns) => {
-        this.takeoffForm.controls.parallelRuns?.setValue(parallelRuns, { emitEvent: false });
-      });
-  }
-
-  private handleParallelRunsInputChange() {
-    this.takeoffForm.controls.parallelRuns?.valueChanges
-      .pipe(
-        filter((parallelRuns) => Number.isInteger(parallelRuns) && parallelRuns >= 1 && parallelRuns <= 100),
-        distinctUntilChanged(),
-        filter((parallelRuns) => parallelRuns !== this.assemblyFacade.assemblyParallelRuns()),
-        takeUntil(this.isDestroyed$)
-      )
-      .subscribe((parallelRuns) => {
-        this.assemblyFacade.parallelRunsChanged(parallelRuns);
-      });
-  }
-
   private handleAssemblyTypeChange() {
     // We're only interested in changing the core measure when the assembly has been changed
     // it should not change when the assembly is first loaded or when it is unloaded.
@@ -221,10 +200,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     }
 
     this.takeoffForm.addControl('allAbsolute', new FormControl('', [], [this.allAbsoluteAssembly.bind(this)]));
-
-    if (this.assemblyCategory === AssemblyCategory.Specialized) {
-      this.takeoffForm.addControl('parallelRuns', new FormControl<number>(1));
-    }
   }
 
   private updateTakeoffOnFormEdit() {
@@ -267,10 +242,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     // HON-22897 will address the root cause, at which point this code can be removed
     if (this.takeoffForm.contains('description')) {
       this.takeoffForm.removeControl('description');
-    }
-
-    if (this.takeoffForm.contains('parallelRuns')) {
-      this.takeoffForm.removeControl('parallelRuns');
     }
 
     this.takeoffForm.removeControl('allAbsolute');

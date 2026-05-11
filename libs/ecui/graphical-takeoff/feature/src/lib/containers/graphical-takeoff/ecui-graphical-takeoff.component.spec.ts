@@ -176,7 +176,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -188,13 +188,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  describe('takeoff calculator panel effect', () => {
-    const ecuiTakeoffCalculatorCanvasPanelId = 'ecuiTakeoffCalculator';
-
+  describe('constructor', () => {
     it('should set the right canvas panel when the takeoff calculator panel is open', () => {
       const setRightCanvasPanelSpy = sharedGraphicalTakeoffApi.setRightCanvasPanel as jasmine.Spy;
       const closeRightCanvasPanelSpy = sharedGraphicalTakeoffApi.closeRightCanvasPanel as jasmine.Spy;
@@ -208,7 +208,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(setRightCanvasPanelSpy).toHaveBeenCalled();
       expect(setRightCanvasPanelSpy).toHaveBeenCalledWith(
         jasmine.objectContaining({
-          id: ecuiTakeoffCalculatorCanvasPanelId,
+          id: 'ecuiTakeoffCalculator',
           title: 'canvasSidePanel.itemCalculator',
           templateRef: component.rightCanvasPanelTemplate,
           headerTemplateRef: component.rightCanvasPanelHeaderTemplate,
@@ -253,95 +253,61 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(toggler.isTakeoffCalculatorPanelOpen()).toBeFalse();
       expect(closeRightCanvasPanelSpy).toHaveBeenCalled();
     });
-  });
 
-  describe('ngOnInit', () => {
-    describe('multiWindowMessage$', () => {
-      it('should set the selected item on a selectedItem event, takeoffEstimateItem type', () => {
-        component.selectedEstimateItem = undefined;
-        const estimateItem = new EstimateItem('1', '');
+    it('should set the annotationGroups when annotationGroups$ is called', () => {
+      const mockAnnotationGroup = {
+        id: 'ag-123',
+        annotations: [{ id: 'an-123' }],
+      } as AnnotationGroup;
 
-        messageSubject.next({
-          event: 'selectedItem',
-          data: { estimateId: '1', type: 'takeoffEstimateItem', item: estimateItem },
-        } as MultiWindowMessage);
+      const stateService = TestBed.inject(StateService);
+      const annotationGroups$ = new Subject<AnnotationGroup[]>();
+      spyOnProperty(stateService, 'annotationGroups$', 'get').and.returnValue(annotationGroups$);
 
-        component.ngOnInit();
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        expect(component.selectedEstimateItem.estimateId).toEqual('1');
-      });
-
-      it('should unset the selected item on a selectedItem event, estimateItem type', () => {
-        component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
-
-        const estimateItem = new EstimateItem('2', '');
-
-        messageSubject.next({
-          event: 'selectedItem',
-          data: { estimateId: '1', type: 'estimateItem', item: estimateItem },
-        } as MultiWindowMessage);
-
-        component.ngOnInit();
-
-        expect(component.selectedEstimateItem).toBeUndefined();
-      });
-
-      it('should unset the selected item on a selectedItem event with no item', () => {
-        component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
-
-        messageSubject.next({
-          event: 'selectedItem',
-          data: { estimateId: '1', type: 'takeoffEstimateItem', item: undefined },
-        } as MultiWindowMessage);
-
-        component.ngOnInit();
-
-        expect(component.selectedEstimateItem).toBeUndefined();
-      });
-
-      it('should unset the selected item on a selectedItem event with an unknown type', () => {
-        component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
-
-        const estimateItem = new EstimateItem('2', '');
-
-        messageSubject.next({
-          event: 'selectedItem',
-          data: { estimateId: '1', type: 'unknownType', item: estimateItem },
-        } as MultiWindowMessage);
-
-        component.ngOnInit();
-
-        expect(component.selectedEstimateItem).toBeUndefined();
-      });
-
-      it('should showNoAddedItemVisibleModal', () => {
-        component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
-
-        const mockModal = {
-          init: jasmine.createSpy('init'),
-          show: jasmine.createSpy('show'),
-        };
-        component.noAddedItemVisible = mockModal as unknown as BsSimpleModalComponent;
-
-        component.ngOnInit();
-
-        messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as MultiWindowMessage);
-
-        expect(mockModal.init).toHaveBeenCalled();
-        expect(mockModal.show).toHaveBeenCalled();
-      });
+      component.annotationGroups = [];
+      expect(component.annotationGroups.length).toBe(0);
+      annotationGroups$.next([mockAnnotationGroup]);
+      expect(component.annotationGroups.length).toBe(1);
     });
 
-    it('should send a multiWindow graphicalTakeoffInitialized message', () => {
-      const multiWindowManager = TestBed.inject(MultiWindowManager);
+    it('should set title bar item based on state service', () => {
+      const estimate = { id: '1', name: 'Estimate 1' };
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(estimate);
 
-      component.ngOnInit();
+      const titleBarService = TestBed.inject(TitleBarService);
 
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffInitialized', {});
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
     });
-  });
 
-  describe('linkedAnnotationGroupsPersistenceRequiresHandling()', () => {
+    it('should call startDeleteTakeoff on stateService when linkedAnnotationGroupsDeletionRequiresHandling$ is emitted', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'deleteAnnotationGroupById');
+
+      component.selectedAnnotationGroup = annotationGroupToDelete;
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete);
+
+      expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(annotationGroupToDelete.id);
+    });
+
     it('should persist the annotation groups', () => {
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -365,16 +331,153 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('annotationGroupsLoaded$', () => {
+  describe('ngOnInit', () => {
+    it('should set the selected item on a selectedItem event, takeoffEstimateItem type', () => {
+      component.selectedEstimateItem = undefined;
+      const estimateItem = new EstimateItem('1', '');
+
+      messageSubject.next({
+        event: 'selectedItem',
+        data: { estimateId: '1', type: 'takeoffEstimateItem', item: estimateItem },
+      } as MultiWindowMessage);
+
+      component.ngOnInit();
+
+      expect(component.selectedEstimateItem.estimateId).toEqual('1');
+    });
+
+    it('should unset the selected item on a selectedItem event, estimateItem type', () => {
+      component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
+
+      const estimateItem = new EstimateItem('2', '');
+
+      messageSubject.next({
+        event: 'selectedItem',
+        data: { estimateId: '1', type: 'estimateItem', item: estimateItem },
+      } as MultiWindowMessage);
+
+      component.ngOnInit();
+
+      expect(component.selectedEstimateItem).toBeUndefined();
+    });
+
+    it('should unset the selected item on a selectedItem event with no item', () => {
+      component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
+
+      messageSubject.next({
+        event: 'selectedItem',
+        data: { estimateId: '1', type: 'takeoffEstimateItem', item: undefined },
+      } as MultiWindowMessage);
+
+      component.ngOnInit();
+
+      expect(component.selectedEstimateItem).toBeUndefined();
+    });
+
+    it('should unset the selected item on a selectedItem event with an unknown type', () => {
+      component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
+
+      const estimateItem = new EstimateItem('2', '');
+
+      messageSubject.next({
+        event: 'selectedItem',
+        data: { estimateId: '1', type: 'unknownType', item: estimateItem },
+      } as MultiWindowMessage);
+
+      component.ngOnInit();
+
+      expect(component.selectedEstimateItem).toBeUndefined();
+    });
+
+    it('should showNoAddedItemVisibleModal', () => {
+      component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
+
+      const mockModal = {
+        init: jasmine.createSpy('init'),
+        show: jasmine.createSpy('show'),
+      };
+      component.noAddedItemVisible = mockModal as unknown as BsSimpleModalComponent;
+
+      component.ngOnInit();
+
+      messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as MultiWindowMessage);
+
+      expect(mockModal.init).toHaveBeenCalled();
+      expect(mockModal.show).toHaveBeenCalled();
+    });
+
+    it('should call annotationQuantitiesChanged when currentAnnotation$ called with an annotation group that matches on of the one loaded here at the start', () => {
+      const mockAnnotationGroup = {
+        id: 'ag-123',
+        estimateLineItemId: 'itemid',
+        annotations: [{ id: 'an-123' }],
+      } as AnnotationGroup;
+      const stateService = TestBed.inject(StateService);
+      const currentAnnotation$ = new Subject<AnnotationGroup>();
+      spyOnProperty(stateService, 'currentAnnotation$', 'get').and.returnValue(currentAnnotation$);
+
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
+      component.autoUpdateEnabled = false;
+      component.annotationGroups = [];
+      currentAnnotation$.next(mockAnnotationGroup);
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.annotationGroups = [mockAnnotationGroup];
+      currentAnnotation$.next(mockAnnotationGroup);
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.autoUpdateEnabled = true;
+      component.annotationGroups = [mockAnnotationGroup];
+      currentAnnotation$.next(mockAnnotationGroup);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the ones loaded here at the start', () => {
+      const mockAnnotationGroup = {
+        id: 'ag-123',
+        estimateLineItemId: 'itemid',
+        annotations: [{ id: 'an-123' }],
+      } as AnnotationGroup;
+      const mockAnnotationSaved = {
+        drawingId: 'd-123',
+        annotationGroupIds: ['ag-123'],
+        replacedAnnotationGroups: [],
+        correlationId: '',
+      } as AnnotationSaved;
+      const stateService = TestBed.inject(StateService);
+      const annotationsSaved$ = new Subject<AnnotationSaved>();
+      spyOnProperty(stateService, 'annotationsSaved$', 'get').and.returnValue(annotationsSaved$);
+
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
+      component.annotationGroups = [];
+      annotationsSaved$.next(mockAnnotationSaved);
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.autoUpdateEnabled = false;
+      component.annotationGroups = [mockAnnotationGroup];
+      annotationsSaved$.next(mockAnnotationSaved);
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.autoUpdateEnabled = true;
+      annotationsSaved$.next(mockAnnotationSaved);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
       const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
       mockEstimateItem.takeoffId = 'takeoff-id';
       stateService.selectedEstimateItem$ = of(mockEstimateItem);
       const annotationGroupsLoaded$ = new Subject<void>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'annotationGroupsLoaded$', 'get').and.returnValue(
-        annotationGroupsLoaded$
-      );
+      spyOnProperty(sharedGraphicalTakeoffApi, 'annotationGroupsLoaded$', 'get').and.returnValue(annotationGroupsLoaded$);
 
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -387,203 +490,103 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         isExternal: true,
       });
     });
+
+    it('should send a multiWindow graphicalTakeoffInitialized message', () => {
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+
+      component.ngOnInit();
+
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffInitialized', {});
+    });
+  });
+  describe('linkedAnnotationQuantitiesChanged', () => {
+    it('should call getAnnotationGroupQuantities and multiWindowManager.sendMessageToParent when annotationQuantitiesChanged is called', () => {
+      const mockAnnotationGroup = {
+        id: 'ag-123',
+        annotations: [{ id: 'an-123' }],
+      } as AnnotationGroup;
+      const stateService = TestBed.inject(StateService);
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+
+      const spy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
+
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.linkedAnnotationQuantitiesChanged(mockAnnotationGroup);
+
+      expect(spy).toHaveBeenCalled();
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
+    });
   });
 
-  it('should call annotationQuantitiesChanged when currentAnnotation$ called with an annotation group that matches on of the one loaded here at the start', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      estimateLineItemId: 'itemid',
-      annotations: [{ id: 'an-123' }],
-    } as AnnotationGroup;
-    const stateService = TestBed.inject(StateService);
-    const currentAnnotation$ = new Subject<AnnotationGroup>();
-    spyOnProperty(stateService, 'currentAnnotation$', 'get').and.returnValue(currentAnnotation$);
+  describe('isInvalidLink', () => {
+    it('should show modal if link is invalid and modal defined', () => {
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
 
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      const mockModal = new BsSimpleModalComponent();
+      component.annotationCantLinkModal = mockModal;
+      const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal').and.callThrough();
+      component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
+      component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: UnitTypeTypeName.Length });
+      component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: '' });
+      component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: '' });
 
-    const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
-    component.autoUpdateEnabled = false;
-    component.annotationGroups = [];
-    currentAnnotation$.next(mockAnnotationGroup);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    component.annotationGroups = [mockAnnotationGroup];
-    currentAnnotation$.next(mockAnnotationGroup);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    component.autoUpdateEnabled = true;
-    component.annotationGroups = [mockAnnotationGroup];
-    currentAnnotation$.next(mockAnnotationGroup);
-    expect(spy).toHaveBeenCalledTimes(1);
+      expect(showOkModalSpy).toHaveBeenCalledTimes(4);
+    });
   });
 
-  it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the ones loaded here at the start', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      estimateLineItemId: 'itemid',
-      annotations: [{ id: 'an-123' }],
-    } as AnnotationGroup;
-    let mockAnnotationSaved = {
-      drawingId: 'd-123',
-      annotationGroupIds: ['ag-123'],
-      replacedAnnotationGroups: [],
-      correlationId: '',
-    } as AnnotationSaved;
-    const stateService = TestBed.inject(StateService);
-    const annotationsSaved$ = new Subject<AnnotationSaved>();
-    spyOnProperty(stateService, 'annotationsSaved$', 'get').and.returnValue(annotationsSaved$);
+  describe('showAnnotationCantLinkModal', () => {
+    it('should init and show annotation modal', () => {
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
 
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      const mockModal = new BsSimpleModalComponent();
+      const initSpy = spyOn(mockModal, 'init');
+      const showSpy = spyOn(mockModal, 'show');
+      component.showAnnotationCantLinkModal(mockModal, '', '');
 
-    const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
-    component.annotationGroups = [];
-    annotationsSaved$.next(mockAnnotationSaved);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    component.autoUpdateEnabled = false;
-    component.annotationGroups = [mockAnnotationGroup];
-    annotationsSaved$.next(mockAnnotationSaved);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    component.autoUpdateEnabled = true;
-    annotationsSaved$.next(mockAnnotationSaved);
-    expect(spy).toHaveBeenCalledTimes(1);
+      expect(initSpy).toHaveBeenCalled();
+      expect(showSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should call getAnnotationGroupQuantities and multiWindowManager.sendMessageToParent when annotationQuantitiesChanged is called', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      annotations: [{ id: 'an-123' }],
-    } as AnnotationGroup;
-    const stateService = TestBed.inject(StateService);
-    const multiWindowManager = TestBed.inject(MultiWindowManager);
+  describe('onSelectedAnnotationGroup', () => {
+    it('should set selected annotation group', () => {
+      const mockAnnotationGroup = {
+        id: 'ag-123',
+        annotations: [{ id: 'an-123' }],
+      } as AnnotationGroup;
 
-    const spy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
+      component.onSelectedAnnotationGroup(mockAnnotationGroup);
 
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.linkedAnnotationQuantitiesChanged(mockAnnotationGroup);
-
-    expect(spy).toHaveBeenCalled();
-    expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
+      expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
+    });
   });
 
-  it('should set the annotationGroups when annotationGroups$ is called', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      annotations: [{ id: 'an-123' }],
-    } as AnnotationGroup;
+  describe('onAutoLinkEnabledChanged', () => {
+    it('should send message to parent when onAutoLinkEnabledChanged', () => {
+      component.autoLinkEnabled = false;
 
-    const stateService = TestBed.inject(StateService);
-    const annotationGroups$ = new Subject<AnnotationGroup[]>();
-    spyOnProperty(stateService, 'annotationGroups$', 'get').and.returnValue(annotationGroups$);
+      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.annotationGroups = [];
-    expect(component.annotationGroups.length).toBe(0);
-    annotationGroups$.next([mockAnnotationGroup]);
-    expect(component.annotationGroups.length).toBe(1);
+      component.onAutoLinkEnabledChanged(true);
+      expect(component.autoLinkEnabled).toBe(true);
+      expect(emitSpy).toHaveBeenCalled();
+    });
   });
 
-  it('should show modal if link is invalid and modal defined', () => {
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
+  describe('onAutoUpdateEnabledChanged', () => {
+    it('should send message to parent when onAutoUpdateEnabledChanged', () => {
+      component.autoUpdateEnabled = false;
 
-    const mockModal = new BsSimpleModalComponent();
-    component.annotationCantLinkModal = mockModal;
-    const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal').and.callThrough();
-    component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
-    component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: UnitTypeTypeName.Length });
-    component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: '' });
-    component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: '' });
+      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
-    expect(showOkModalSpy).toHaveBeenCalledTimes(4);
-  });
-
-  it('should init and show annotation modal', () => {
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-
-    const mockModal = new BsSimpleModalComponent();
-    const initSpy = spyOn(mockModal, 'init');
-    const showSpy = spyOn(mockModal, 'show');
-    component.showAnnotationCantLinkModal(mockModal, '', '');
-
-    expect(initSpy).toHaveBeenCalled();
-    expect(showSpy).toHaveBeenCalled();
-  });
-
-  it('should set selected annotation group', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      annotations: [{ id: 'an-123' }],
-    } as AnnotationGroup;
-
-    component.onSelectedAnnotationGroup(mockAnnotationGroup);
-
-    expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
-  });
-
-  it('should call startDeleteTakeoff on stateService when linkedAnnotationGroupsDeletionRequiresHandling$ is emitted', () => {
-    const annotationGroupToDelete = {
-      id: 'annotationGroupId',
-      estimateId: 'estimateId',
-      estimateLineItemId: 'estimateLineItemId',
-    } as AnnotationGroup;
-
-    const linkedAnnotationGroupsDeletionRequiresHandling$ =
-      annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
-
-    const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'deleteAnnotationGroupById');
-
-    component.selectedAnnotationGroup = annotationGroupToDelete;
-
-    linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete);
-
-    expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(annotationGroupToDelete.id);
-  });
-
-  it('should set title bar item based on state service', () => {
-    const estimate = { id: '1', name: 'Estimate 1' };
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimate$ = of(estimate);
-
-    const titleBarService = TestBed.inject(TitleBarService);
-
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
-  });
-
-  it('should send message to parent when onAutoLinkEnabledChanged', () => {
-    component.autoLinkEnabled = false;
-
-    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
-
-    component.onAutoLinkEnabledChanged(true);
-    expect(component.autoLinkEnabled).toBe(true);
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should send message to parent when onAutoUpdateEnabledChanged', () => {
-    component.autoUpdateEnabled = false;
-
-    const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
-
-    component.onAutoUpdateEnabledChanged(true);
-    expect(component.autoUpdateEnabled).toBe(true);
-    expect(emitSpy).toHaveBeenCalled();
+      component.onAutoUpdateEnabledChanged(true);
+      expect(component.autoUpdateEnabled).toBe(true);
+      expect(emitSpy).toHaveBeenCalled();
+    });
   });
 });

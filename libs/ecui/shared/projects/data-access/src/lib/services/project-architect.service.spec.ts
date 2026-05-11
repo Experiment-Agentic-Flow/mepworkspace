@@ -12,8 +12,10 @@ describe(ProjectArchitectService.name, () => {
     })
   );
 
-  it('should be created', () => {
-    const service: ProjectArchitectService = TestBed.inject(ProjectArchitectService);
-    expect(service).toBeTruthy();
+  describe('component creation', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      const service: ProjectArchitectService = TestBed.inject(ProjectArchitectService);
+      expect(service).toBeTruthy();
+    });
   });
 });

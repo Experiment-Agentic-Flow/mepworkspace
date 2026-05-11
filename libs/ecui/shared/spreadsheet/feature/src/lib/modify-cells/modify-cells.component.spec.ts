@@ -16,15 +16,15 @@ describe(ModifyCellsComponent.name, () => {
 
   const modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
   const modifyCellsModalAdapter = new ModalAdapter("modifyCells", modal); // TODOSS replace string with ModalAdapterIds.ModifyCells when available (circular dependency)
-  
+
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [ModifyCellsComponent, FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [ModifyCellsComponent, FormsModule, RouterTestingModule, UiCommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         HttpClientModule
@@ -47,217 +47,248 @@ describe(ModifyCellsComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should init', () => {
-    component.modifyCellsState.dataType = DataType.String;
-    component.modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
+  describe('init', () => {
+    it('should init', () => {
+      component.modifyCellsState.dataType = DataType.String;
+      component.modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
 
-    component.init(component.modifyCellsState);
-    fixture.detectChanges();
+      component.init(component.modifyCellsState);
+      fixture.detectChanges();
 
-    expect(component.modifyCellsState).toBe(component.modifyCellsState);
+      expect(component.modifyCellsState).toBe(component.modifyCellsState);
 
-    expect(component.operationSource.length).toBe(component.modifyCellsState.operations.length);
-    expect(component.selectedOperationId).toBe(ModifyCellsOperation.Replace);
-    expect(component.isPercentOperation).toBe(false);
-    expect(component.okDisabled).toBe(false);
+      expect(component.operationSource.length).toBe(component.modifyCellsState.operations.length);
+      expect(component.selectedOperationId).toBe(ModifyCellsOperation.Replace);
+      expect(component.isPercentOperation).toBe(false);
+      expect(component.okDisabled).toBe(false);
+    });
   });
 
-  it('should okDisabled', () => {
-    component.showContentErrorMessage = true;
-    expect(component.okDisabled).toBe(true);
+  describe('okDisabled', () => {
+    it('should okDisabled', () => {
+      component.showContentErrorMessage = true;
+      expect(component.okDisabled).toBe(true);
 
-    component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="123";
-    expect(component.okDisabled).toBe(true);
+      component.showContentErrorMessage = false;
+      component.textInputLogic.errorCode = "123";
+      expect(component.okDisabled).toBe(true);
 
-    component.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPointOrUndefined);
-    component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="";
-    component.modifyCellsState.dataType = DataType.Number;
-    component.textInputLogic.setValueDirect(0);
-    expect(component.okDisabled).toBe(true);
+      component.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPointOrUndefined);
+      component.showContentErrorMessage = false;
+      component.textInputLogic.errorCode = "";
+      component.modifyCellsState.dataType = DataType.Number;
+      component.textInputLogic.setValueDirect(0);
+      expect(component.okDisabled).toBe(true);
 
-    component.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
-    component.showContentErrorMessage = false;
-    component.textInputLogic.errorCode ="";
-    component.modifyCellsState.dataType = DataType.String;
-    component.modifyCellsState.operation = ModifyCellsOperation.PrefixText;
-    component.textInputLogic.setValueDirect("");
-    expect(component.okDisabled).toBe(true);
+      component.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
+      component.showContentErrorMessage = false;
+      component.textInputLogic.errorCode = "";
+      component.modifyCellsState.dataType = DataType.String;
+      component.modifyCellsState.operation = ModifyCellsOperation.PrefixText;
+      component.textInputLogic.setValueDirect("");
+      expect(component.okDisabled).toBe(true);
 
-    component.modifyCellsState.operation = ModifyCellsOperation.Replace;
-    expect(component.okDisabled).toBe(false);    
+      component.modifyCellsState.operation = ModifyCellsOperation.Replace;
+      expect(component.okDisabled).toBe(false);
+    });
   });
 
-  it('should createModalStyle', () => {
-    const style = component.createModalStyle(100, 200);
-    expect(style.width).toBe("100px");
-    expect(style.height).toBe("200px");
+  describe('createModalStyle', () => {
+    it('should createModalStyle', () => {
+      const style = component.createModalStyle(100, 200);
+      expect(style.width).toBe("100px");
+      expect(style.height).toBe("200px");
+    });
   });
 
-  it('should setModalStyle', () => {
-    component.setModalStyle();
-    expect(component.modifyCellsState.modalAdapter.cssStyle.width).toBe(component.dialogWidth + "px");
-    expect(component.modifyCellsState.modalAdapter.cssStyle.height).toBe(component.dialogHeight + "px");
+  describe('setModalStyle', () => {
+    it('should setModalStyle', () => {
+      component.setModalStyle();
+      expect(component.modifyCellsState.modalAdapter.cssStyle.width).toBe(component.dialogWidth + "px");
+      expect(component.modifyCellsState.modalAdapter.cssStyle.height).toBe(component.dialogHeight + "px");
+    });
   });
 
-  it('should validateModifyNumberResults', () => {
-    let fieldInfo = new FieldInfo("test1", "Test 1", DataType.Number);
-    let selectedCells = [new ModifyCellsCellData(1,2, fieldInfo)];
-    selectedCells[0].value = 100;
-    let results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, 44);
-    expect(results.errorKey).toBeFalsy();
-    results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, NaN);
-    expect(results.errorKey).toBe("messages.isNanResult");
-    results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, FormatParse.maxNumber);
-    expect(results.errorKey).toBe("messages.greaterThanMaxResult");
-    results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, FormatParse.minNumber);
-    expect(results.errorKey).toBe("messages.lessThanMinResult");
+  describe('validateModifyNumberResults', () => {
+    it('should validateModifyNumberResults', () => {
+      let fieldInfo = new FieldInfo("test1", "Test 1", DataType.Number);
+      let selectedCells = [new ModifyCellsCellData(1,2, fieldInfo)];
+      selectedCells[0].value = 100;
+      let results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, 44);
+      expect(results.errorKey).toBeFalsy();
+      results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, NaN);
+      expect(results.errorKey).toBe("messages.isNanResult");
+      results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, FormatParse.maxNumber);
+      expect(results.errorKey).toBe("messages.greaterThanMaxResult");
+      results = component.validateModifyNumberResults(selectedCells, ModifyCellsOperation.MultiplyBy, FormatParse.minNumber);
+      expect(results.errorKey).toBe("messages.lessThanMinResult");
+    });
   });
 
-  it('should validateModifyStringResults', () => {
-    let fieldInfo = new FieldInfo("test1", "Test 1", DataType.String);
+  describe('validateModifyStringResults', () => {
+    it('should validateModifyStringResults', () => {
+      let fieldInfo = new FieldInfo("test1", "Test 1", DataType.String);
 
-    fieldInfo.maxLengthOrValue = 10;
+      fieldInfo.maxLengthOrValue = 10;
 
-    let selectedCells = [new ModifyCellsCellData(1,2, fieldInfo)];
-    selectedCells[0].value = "test1";
+      let selectedCells = [new ModifyCellsCellData(1,2, fieldInfo)];
+      selectedCells[0].value = "test1";
 
-    let results = component.validateModifyStringResults(selectedCells, ModifyCellsOperation.Replace, "test3");
-    expect(results.errorKey).toBeFalsy();
-    results = component.validateModifyStringResults(selectedCells, ModifyCellsOperation.Replace, "test3test3test3");
-    expect(results.errorKey).toBe("messages.textIsTooLong");
+      let results = component.validateModifyStringResults(selectedCells, ModifyCellsOperation.Replace, "test3");
+      expect(results.errorKey).toBeFalsy();
+      results = component.validateModifyStringResults(selectedCells, ModifyCellsOperation.Replace, "test3test3test3");
+      expect(results.errorKey).toBe("messages.textIsTooLong");
+    });
   });
 
+  describe('validateModifiedResults', () => {
+    it('should validateModifiedResults', () => {
+      let fieldInfo1 = new FieldInfo("test1", "Test 1", DataType.String);
 
-  it('should validateModifiedResults', () => {
-    let fieldInfo1 = new FieldInfo("test1", "Test 1", DataType.String);
+      fieldInfo1.maxLengthOrValue = 10;
 
-    fieldInfo1.maxLengthOrValue = 10;
+      component.modifyCellsState.selectedCells = [new ModifyCellsCellData(1,2, fieldInfo1)];
+      component.modifyCellsState.selectedCells[0].value = "test1";
+      component.modifyCellsState.operation = ModifyCellsOperation.Replace;
+      component.modifyCellsState.value = "test3test3test3";
+      component.isStringData = true;
 
-    component.modifyCellsState.selectedCells = [new ModifyCellsCellData(1,2, fieldInfo1)];
-    component.modifyCellsState.selectedCells[0].value = "test1";
-    component.modifyCellsState.operation = ModifyCellsOperation.Replace;
-    component.modifyCellsState.value = "test3test3test3";
-    component.isStringData = true;
-    
-    component.validateModifiedResults();
-    expect(component.showContentErrorMessage).toBe(true);
+      component.validateModifiedResults();
+      expect(component.showContentErrorMessage).toBe(true);
+    });
+
+    it('should validateModifiedResults', () => {
+      let fieldInfo1 = new FieldInfo("test1", "Test 1", DataType.Number);
+
+      component.modifyCellsState.selectedCells = [new ModifyCellsCellData(1,2, fieldInfo1)];
+      component.modifyCellsState.selectedCells[0].value = 10;
+      component.modifyCellsState.operation = ModifyCellsOperation.MultiplyBy;
+      component.modifyCellsState.value = NaN;
+      component.isStringData = false;
+
+      component.validateModifiedResults();
+      expect(component.showContentErrorMessage).toBe(true);
+    });
   });
 
-  it('should validateModifiedResults', () => {
-    let fieldInfo1 = new FieldInfo("test1", "Test 1", DataType.Number);
+  describe('onOkClicked', () => {
+    it('should onOkClicked', () => {
+      const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "confirmClicked");
+      component.onOkClicked();
 
-    component.modifyCellsState.selectedCells = [new ModifyCellsCellData(1,2, fieldInfo1)];
-    component.modifyCellsState.selectedCells[0].value = 10;
-    component.modifyCellsState.operation = ModifyCellsOperation.MultiplyBy;
-    component.modifyCellsState.value = NaN;
-    component.isStringData = false;
-    
-    component.validateModifiedResults();
-    expect(component.showContentErrorMessage).toBe(true);
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should onOkClicked', () => {
-    const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "confirmClicked");
-    component.onOkClicked();
+  describe('onCancelClicked', () => {
+    it('should onCancelClicked', () => {
+      const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "cancelClicked");
+      component.onCancelClicked();
 
-    expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
-  it('should onCancelClicked', () => {
-    const spy = jest.spyOn(component.modifyCellsState.modalAdapter, "cancelClicked");
-    component.onCancelClicked();
+  describe('onSkipCheckboxClicked', () => {
+    it('should onSkipCheckboxClicked', () => {
+      component.skipEmptyCells = false;
+      component.onSkipCheckboxClicked();
 
-    expect(spy).toHaveBeenCalled();
+      expect(component.skipEmptyCells).toBe(true);
+    });
   });
 
-  it('should onSkipCheckboxClicked', () => {
-    component.skipEmptyCells = false;
-    component.onSkipCheckboxClicked();
+  describe('onKeyUpInput', () => {
+    it('should onKeyUpInput', () => {
+      const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
+      const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
+      const spy = jest.spyOn(component, "onOkClicked");
 
-    expect(component.skipEmptyCells).toBe(true);
+      component.onKeyUpInput(eventF1);
+      expect(spy).toHaveBeenCalledTimes(0);
+
+      component.onKeyUpInput(eventEnter);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('should onKeyUpInput', () => {
-    const eventEnter = { key: KeyboardEventKey.Enter } as KeyboardEvent;
-    const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
-    const spy = jest.spyOn(component, "onOkClicked");
+  describe('onKeyDown', () => {
+    it('should onKeyDown', () => {
+      const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
+      const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
+      const spy = jest.spyOn(component, "onCancelClicked");
 
-    component.onKeyUpInput(eventF1);
-    expect(spy).toHaveBeenCalledTimes(0);
+      component.onKeyDown(eventF1);
+      expect(spy).toHaveBeenCalledTimes(0);
 
-    component.onKeyUpInput(eventEnter);
-    expect(spy).toHaveBeenCalledTimes(1);
+      component.onKeyDown(eventEscape);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('should onKeyDown', () => {
-    const eventEscape = { key: KeyboardEventKey.Escape } as KeyboardEvent;
-    const eventF1 = { key: KeyboardEventKey.F1 } as KeyboardEvent;
-    const spy = jest.spyOn(component, "onCancelClicked");
+  describe('onInputTextChanged', () => {
+    it('should onInputTextChanged', () => {
+      const spy = jest.spyOn(component, "setModalStyle");
 
-    component.onKeyDown(eventF1);
-    expect(spy).toHaveBeenCalledTimes(0);
+      component.showContentErrorMessage = false;
+      component.onInputTextChanged();
+      expect(spy).toHaveBeenCalledTimes(0);
 
-    component.onKeyDown(eventEscape);
-    expect(spy).toHaveBeenCalledTimes(1);
+      component.showContentErrorMessage = true;
+      component.onInputTextChanged();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('should onInputTextChanged', () => {
-    const spy = jest.spyOn(component, "setModalStyle");
+  describe('onAutoCompleteSelected', () => {
+    it('should onAutoCompleteSelected', () => {
+      const spy = jest.spyOn(component, "setModalStyle");
 
-    component.showContentErrorMessage = false;
-    component.onInputTextChanged();
-    expect(spy).toHaveBeenCalledTimes(0);
+      component.showContentErrorMessage = false;
+      component.onAutoCompleteSelected(undefined);
+      expect(spy).toHaveBeenCalledTimes(0);
 
-    component.showContentErrorMessage = true;
-    component.onInputTextChanged();
-    expect(spy).toHaveBeenCalledTimes(1);
+      component.showContentErrorMessage = true;
+      component.onAutoCompleteSelected(undefined);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it('should onAutoCompleteSelected', () => {
-    const spy = jest.spyOn(component, "setModalStyle");
+  describe('onAutoCompleteEntered', () => {
+    it('should onAutoCompleteEntered', () => {
+      let unitSearchProvider = new UnitSearchProvider();
+      unitSearchProvider.setItems([ {code: "ft"}, {code: "sqft"} ]);
+      component.modifyCellsState.searchProvider = unitSearchProvider;
 
-    component.showContentErrorMessage = false;
-    component.onAutoCompleteSelected(undefined);
-    expect(spy).toHaveBeenCalledTimes(0);
+      component.textInputLogic.setValueDirect("ft");
+      component.onAutoCompleteEntered();
+      expect(component.textInputLogic.errorCode).toBeFalsy();
 
-    component.showContentErrorMessage = true;
-    component.onAutoCompleteSelected(undefined);
-    expect(spy).toHaveBeenCalledTimes(1);
+      component.textInputLogic.setValueDirect("cuft");
+      component.onAutoCompleteEntered();
+      expect(component.textInputLogic.errorCode).toBeTruthy();
+    });
   });
 
-  it('should onAutoCompleteEntered', () => {
-    let unitSearchProvider = new UnitSearchProvider();
-    unitSearchProvider.setItems([ {code: "ft"}, {code: "sqft"} ]);
-    component.modifyCellsState.searchProvider = unitSearchProvider;
+  describe('onOperationChanged', () => {
+    it('should onOperationChanged', () => {
+      const spy = jest.spyOn(component, "setModalStyle");
+      component.modifyCellsState.operation = ModifyCellsOperation.Replace;
 
-    component.textInputLogic.setValueDirect("ft");
-    component.onAutoCompleteEntered();
-    expect(component.textInputLogic.errorCode).toBeFalsy();
+      component.showContentErrorMessage = false;
+      component.onOperationChanged(ModifyCellsOperation.AddValue);
+      expect(component.modifyCellsState.operation).toBe(ModifyCellsOperation.AddValue);
+      expect(spy).toHaveBeenCalledTimes(0);
 
-    component.textInputLogic.setValueDirect("cuft");
-    component.onAutoCompleteEntered();
-    expect(component.textInputLogic.errorCode).toBeTruthy();
+      component.showContentErrorMessage = true;
+      component.onOperationChanged(ModifyCellsOperation.Replace);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
-
-  it('should onOperationChanged', () => {
-    const spy = jest.spyOn(component, "setModalStyle");
-    component.modifyCellsState.operation = ModifyCellsOperation.Replace;
-
-    component.showContentErrorMessage = false;
-    component.onOperationChanged(ModifyCellsOperation.AddValue);
-    expect(component.modifyCellsState.operation).toBe(ModifyCellsOperation.AddValue);
-    expect(spy).toHaveBeenCalledTimes(0);
-
-    component.showContentErrorMessage = true;
-    component.onOperationChanged(ModifyCellsOperation.Replace);
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
 });
-

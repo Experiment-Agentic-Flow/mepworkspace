@@ -3,7 +3,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffContext, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -37,6 +37,10 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
       id: '12354',
     } as ActiveTakeoff);
+    coreTakeoffFacade.takeoffContext$ = new BehaviorSubject<TakeoffContext>({
+      isTwoStageCommit: false,
+      isLinkedMeasureCommitted: false,
+    });
 
     await TestBed.configureTestingModule({
       providers: [
@@ -63,6 +67,9 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         id: expectedTakeoffIdValue,
         mode: TakeoffMode.Add,
       } as ActiveTakeoff);
+      (coreTakeoffFacade.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
+        isLinkedMeasureCommitted: false,
+      } as any);
 
       actions$ = hot('a', {
         a: TakeoffActions.CoreTakeoffAction.detailsLoaded({
@@ -87,6 +94,44 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
             measureType: ItemMeasureType.Length,
             isAssembly: false,
             mode: TakeoffMode.Add,
+            isTwoStageCommit: false,
+          })
+        );
+      });
+    });
+
+    it('should include isTwoStageCommit from takeoffContext$ in broadcast payload', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
+        id: '0',
+        mode: TakeoffMode.Add,
+      } as ActiveTakeoff);
+      (coreTakeoffFacade.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
+        isTwoStageCommit: true,
+        isLinkedMeasureCommitted: false,
+      });
+
+      actions$ = hot('a', {
+        a: TakeoffActions.CoreTakeoffAction.detailsLoaded({
+          count: 1,
+          length: 1,
+          isLinked: true,
+          details: {
+            description: 'test',
+            itemId: '1',
+            measureType: ItemMeasureType.Length,
+            isAssembly: false,
+          } as TakeoffDetail & { measureType: ItemMeasureType },
+        }),
+      });
+
+      effects.setActiveTakeoff$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          expect.objectContaining({
+            payload: expect.objectContaining({
+              isTwoStageCommit: true,
+            }),
           })
         );
       });

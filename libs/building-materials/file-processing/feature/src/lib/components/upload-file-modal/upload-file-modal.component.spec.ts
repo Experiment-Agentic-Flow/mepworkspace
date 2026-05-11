@@ -3,10 +3,12 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { UploadFileStatus } from '@hcworkspace/building-materials/file-processing/model';
 import { UploadFileModalComponent } from './upload-file-modal.component';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 
 describe('UploadFileModalComponent', () => {
   let component: UploadFileModalComponent;
   let fixture: ComponentFixture<UploadFileModalComponent>;
+  let toastService: FileProcessingToastService;
   let facade: jest.Mocked<
     Pick<FileProcessingFacade, 'uploadFile' | 'cancelUpload' | 'deleteFile' | 'getManufacturers'>
   >;
@@ -38,12 +40,13 @@ describe('UploadFileModalComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [UploadFileModalComponent],
-      providers: [{ provide: FileProcessingFacade, useValue: facadeStub }],
+      providers: [{ provide: FileProcessingFacade, useValue: facadeStub }, FileProcessingToastService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UploadFileModalComponent);
     component = fixture.componentInstance;
     facade = TestBed.inject(FileProcessingFacade) as any;
+    toastService = TestBed.inject(FileProcessingToastService);
     fixture.detectChanges();
   });
 
@@ -59,11 +62,11 @@ describe('UploadFileModalComponent', () => {
     });
 
     it('should have showFileToast as false', () => {
-      expect(component.showFileToast()).toBe(false);
+      expect(toastService.isVisible()).toBe(false);
     });
 
     it('should have null toastInfo', () => {
-      expect(component.toastInfo()).toBeNull();
+      expect(toastService.toast()).toBeNull();
     });
 
     it('should have showMetadata as false', () => {
@@ -71,7 +74,7 @@ describe('UploadFileModalComponent', () => {
     });
 
     it('should expose toastDismissDelay of 5000', () => {
-      expect(component.toastDismissDelay).toBe(5000);
+      expect(toastService.DISMISS_DELAY).toBe(5000);
     });
   });
 
@@ -88,8 +91,8 @@ describe('UploadFileModalComponent', () => {
       uploadFileSuccess$.next({ response: { fileName: 'report.xlsx' } });
       fixture.detectChanges();
 
-      expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({ message: 'report.xlsx  was uploaded.', type: 'success' });
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({ message: 'report.xlsx  was uploaded.', type: 'success' });
       expect(mockUploadModal.close).toHaveBeenCalled();
 
       tick(5000);
@@ -107,8 +110,8 @@ describe('UploadFileModalComponent', () => {
       uploadFileSuccess$.next({ response: { fileName: null } });
       fixture.detectChanges();
 
-      expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({ message: 'File  was uploaded.', type: 'success' });
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({ message: 'File  was uploaded.', type: 'success' });
 
       tick(5000);
     }));
@@ -177,6 +180,26 @@ describe('UploadFileModalComponent', () => {
       expect(component.fileInfoStatus()).toBe(UploadFileStatus.Done);
     });
 
+    it('should show invalid format error and not upload for a file with no extension', fakeAsync(() => {
+      const mockDropzone = { reset: jest.fn() };
+      jest.spyOn(document, 'querySelector').mockReturnValue(mockDropzone as any);
+      const event = createFileSelectEvent([createFile('noextension')]);
+
+      component.onFileSelect(event);
+
+      expect(facade.uploadFile).not.toHaveBeenCalled();
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({
+        message: 'Invalid file format. Please upload xlsx file format.',
+        type: 'error',
+      });
+      expect(component.selectedFile()).toBeNull();
+
+      tick(5000);
+
+      expect(toastService.isVisible()).toBe(false);
+    }));
+
     it('should show invalid format error and not upload for a non-xlsx file', fakeAsync(() => {
       const mockDropzone = { reset: jest.fn() };
       jest.spyOn(document, 'querySelector').mockReturnValue(mockDropzone as any);
@@ -185,8 +208,8 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(facade.uploadFile).not.toHaveBeenCalled();
-      expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({
         message: 'Invalid file format. Please upload xlsx file format.',
         type: 'error',
       });
@@ -194,7 +217,7 @@ describe('UploadFileModalComponent', () => {
 
       tick(5000);
 
-      expect(component.showFileToast()).toBe(false);
+      expect(toastService.isVisible()).toBe(false);
     }));
 
     it('should show file too large error and not upload when file exceeds 100MB', fakeAsync(() => {
@@ -206,15 +229,15 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(facade.uploadFile).not.toHaveBeenCalled();
-      expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({
         message: 'File size exceeds the 100MB limit. Please upload a smaller file.',
         type: 'error',
       });
 
       tick(5000);
 
-      expect(component.showFileToast()).toBe(false);
+      expect(toastService.isVisible()).toBe(false);
     }));
 
     it('should not auto-dismiss the toast before toastDismissDelay elapses', fakeAsync(() => {
@@ -225,11 +248,11 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
       tick(4999);
 
-      expect(component.showFileToast()).toBe(true);
+      expect(toastService.isVisible()).toBe(true);
 
       tick(1);
 
-      expect(component.showFileToast()).toBe(false);
+      expect(toastService.isVisible()).toBe(false);
     }));
 
     it('should accept a file exactly at the 100MB limit', () => {
@@ -239,7 +262,7 @@ describe('UploadFileModalComponent', () => {
       component.onFileSelect(event);
 
       expect(component.selectedFile()).toBe(file);
-      expect(component.showFileToast()).toBe(false);
+      expect(toastService.isVisible()).toBe(false);
     });
   });
 
@@ -318,10 +341,8 @@ describe('UploadFileModalComponent', () => {
   });
 
   describe('onManufacturerSearch()', () => {
-    it('should call getManufacturers with the provided search text', () => {
-      component.onManufacturerSearch('acme');
-
-      expect(facade.getManufacturers).toHaveBeenCalledWith('acme');
+    it('should call getManufacturers on init', () => {
+      expect(facade.getManufacturers).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -364,6 +385,18 @@ describe('UploadFileModalComponent', () => {
       expect(facade.uploadFile).not.toHaveBeenCalled();
     });
 
+    it('should do nothing when no file is selected', () => {
+      const mockForm = { markAllAsTouched: jest.fn(), valid: true, getRawValue: jest.fn() };
+      jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
+        uploadFileMetadataForm: mockForm,
+      } as any);
+      component.selectedFile.set(null);
+
+      component.onSave();
+
+      expect(facade.uploadFile).not.toHaveBeenCalled();
+    });
+
     it('should mark form as touched and not save when form is invalid', () => {
       const mockForm = {
         markAllAsTouched: jest.fn(),
@@ -373,6 +406,7 @@ describe('UploadFileModalComponent', () => {
       jest.spyOn(component, 'uploadedFileMetadataComponent').mockReturnValue({
         uploadFileMetadataForm: mockForm,
       } as any);
+      component.selectedFile.set(createFile('report.xlsx'));
 
       component.onSave();
 
@@ -477,8 +511,8 @@ describe('UploadFileModalComponent', () => {
       uploadFileError$.next('Upload failed due to server error.');
       fixture.detectChanges();
 
-      expect(component.showFileToast()).toBe(true);
-      expect(component.toastInfo()).toEqual({
+      expect(toastService.isVisible()).toBe(true);
+      expect(toastService.toast()).toEqual({
         message: 'Upload failed due to server error.',
         type: 'error',
       });
@@ -492,7 +526,7 @@ describe('UploadFileModalComponent', () => {
       uploadFileError$.next(null);
       fixture.detectChanges();
 
-      expect(component.toastInfo()?.message).toBe('first error');
+      expect(toastService.toast()?.message).toBe('first error');
 
       tick(5000);
     }));
@@ -500,8 +534,8 @@ describe('UploadFileModalComponent', () => {
     it('should not show a toast when uploadFileError$ emits null initially', () => {
       fixture.detectChanges();
 
-      expect(component.showFileToast()).toBe(false);
-      expect(component.toastInfo()).toBeNull();
+      expect(toastService.isVisible()).toBe(false);
+      expect(toastService.toast()).toBeNull();
     });
 
     it('should auto-dismiss the error toast after toastDismissDelay', () => {
@@ -510,10 +544,10 @@ describe('UploadFileModalComponent', () => {
       uploadFileError$.next('Some error');
       fixture.detectChanges();
 
-      expect(component.showFileToast()).toBe(true);
+      expect(toastService.isVisible()).toBe(true);
 
-      jest.advanceTimersByTime(component.toastDismissDelay);
-      expect(component.showFileToast()).toBe(false);
+      jest.advanceTimersByTime(toastService.DISMISS_DELAY);
+      expect(toastService.isVisible()).toBe(false);
 
       jest.useRealTimers();
     });

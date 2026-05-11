@@ -8,8 +8,15 @@
   color: $col_neutral_gray_10;
 
   .select-manufacturer-title {
-    font-size: $font-size-18;
-    font-weight: $font-weight-bold;
-    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 40px;
+
+    .title {
+      font-size: $font-size-18;
+      font-weight: $font-weight-bold;
+      margin: 0;
+    }
   }
 }

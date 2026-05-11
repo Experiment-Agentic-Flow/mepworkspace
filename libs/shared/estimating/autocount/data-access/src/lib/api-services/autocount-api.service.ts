@@ -3,8 +3,10 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AiDrawing,
   AiScheduleItem,
+  AISymbolsPatch,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -31,6 +33,8 @@ export class AutocountApiService implements AutocountApi {
 
   readonly AISymbols = this.autocountFacade.AISymbols;
 
+  readonly AISymbolCategories = this.autocountFacade.AISymbolCategories;
+
   constructor(private autocountFacade: AutocountFacade) {}
 
   toggleAddingMissedSymbols() {
@@ -49,14 +53,10 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
-    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
-  }
-
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
-    categories: string[],
+    categories: PatternSymbolCategory[],
     scheduleItems: AiScheduleItem[]
   ): void {
     this.autocountFacade.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
@@ -84,5 +84,13 @@ export class AutocountApiService implements AutocountApi {
 
   deleteAISymbols(symbolIds: string[]): void {
     this.autocountFacade.deleteAISymbols(symbolIds);
+  }
+
+  patchAISymbols(aiSymbolsPatch: AISymbolsPatch): void {
+    this.autocountFacade.patchAISymbols(aiSymbolsPatch);
+  }
+
+  loadAISymbolCategories(): void {
+    this.autocountFacade.loadAISymbolCategories();
   }
 }

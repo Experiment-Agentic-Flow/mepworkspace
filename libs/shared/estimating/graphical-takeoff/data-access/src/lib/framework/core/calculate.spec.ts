@@ -365,6 +365,135 @@ describe('Calculate', () => {
     });
   });
 
+  describe('getCanvasCoordsFromOcrCoords', () => {
+    it('should calculate canvas coordinates from OCR coordinates if origin is center and drawing is not rotated', () => {
+      jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+
+      // OCR Y is NOT flipped (top-left origin), unlike pattern coords (bottom-left origin)
+      expect(result).toEqual({ x: -1859.6, y: -1358.6 });
+    });
+
+    it('should calculate canvas coordinates from OCR coordinates if origin is center and image is scaled with 3', () => {
+      jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 3,
+        scaleY: 3,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+
+      expect(result).toEqual({ x: -5891.6, y: -4238.6 });
+    });
+
+    it('should calculate canvas coordinates from OCR coordinates if origin is center and drawing is rotated with 90 degrees', () => {
+      jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 50, y: 60 } as fabric.Point);
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
+        angle: 90,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+
+      expect(result).toEqual({ x: 4924.6, y: -1273.6 });
+    });
+
+    it('should calculate canvas coordinates from OCR coordinates if origin is not center', () => {
+      jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'left',
+        originY: 'top',
+        scaleX: 1,
+        scaleY: 1,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+
+      // No half-width/height offset applied; result = ocrCoord / ratio + img.left/top
+      expect(result.x).toBeCloseTo(156.4);
+      expect(result.y).toBeCloseTo(81.4);
+    });
+
+    it('should correctly scale OCR coordinates when DPI differs from PNG_CONVERSION_DPI', () => {
+      jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'dpi', 'get').mockReturnValue(signal(150));
+
+      const backgroundImage = {
+        calcACoords: () => {
+          return {};
+        },
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
+        angle: 0,
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = calculate.getCanvasCoordsFromOcrCoords(10, 10);
+
+      // dpi = 150 → vectorRasterDpiRatio = PNG_CONVERSION_DPI(150) / 150 = 1.0
+      // x = 10 / 1.0 - (4032 / 2) + 150 = -1856
+      // y = 10 / 1.0 - (2880 / 2) + 75 = -1355
+      expect(result).toEqual({ x: -1856, y: -1355 });
+    });
+  });
+
   describe('getPatternCoordsFromCanvasCoords', () => {
     it('should calculate pattern top and left coordinates form canvas coords if origin is center and drawing is not rotated', () => {
       jest.spyOn(Calculate, 'determineTopLeft').mockReturnValue({ x: 10, y: 20 } as fabric.Point);

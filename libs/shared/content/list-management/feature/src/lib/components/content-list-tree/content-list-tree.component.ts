@@ -21,7 +21,7 @@ import {
   ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ImportOption, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -62,7 +62,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   entityId = input<string | undefined>(undefined);
   categories = input<string[]>([]);
 
-  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<ImportOption> = new EventEmitter();
   @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
   @Output() customAddActionClicked: EventEmitter<MEPToolbarItem> = new EventEmitter();
   @ViewChild('importDropdownTemplate', { static: true }) importDropdownTemplate: TemplateRef<any>;
@@ -88,8 +88,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   importDropdownItems: Signal<DropDownButtonItem[]>;
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
-  private readonly csvImportId = 'csvImport';
-  private readonly accubidClassicImportId = 'accubidClassicImport';
 
   constructor(
     private toastService: MepToastService,
@@ -102,6 +100,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private scopeService: ScopeService
   ) {
     this.onAdd = this.onAdd.bind(this);
+    this.onReorder = this.onReorder.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
     this.importDropdownButtonText = this.translocoService.translate(
@@ -117,14 +116,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.importDropdownItems = computed(() => {
       const items: DropDownButtonItem[] = [
         {
-          id: this.csvImportId,
+          id: ImportOption.csvImport,
           text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.csv`),
         },
       ];
 
       if (this.isImportAccubidClassicEnabled()) {
         items.unshift({
-          id: this.accubidClassicImportId,
+          id: ImportOption.accubidClassicImport,
           text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.accubidClassic`),
         });
       }
@@ -247,6 +246,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onAdd(e: DxTreeListTypes.RowDraggingChangeEvent) {
+    this.handleDragAndDrop(e);
+  }
+
+  onReorder(e: DxTreeListTypes.RowDraggingChangeEvent) {
+    this.handleDragAndDrop(e);
+  }
+
+  private handleDragAndDrop(e: DxTreeListTypes.RowDraggingChangeEvent) {
     const itemToMove = e.itemData as ContentList;
     const visibleRows = e.component.getVisibleRows();
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
@@ -266,7 +273,12 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.handleMove(e, itemToMove);
+    // DevExtreme 25.2: when dragging downward, toIndex now references the row
+    // above the drop position instead of below it. Increment to restore the
+    // previous behavior expected by handleMove.
+    const adjustedToIndex = e.fromIndex < e.toIndex ? e.toIndex + 1 : e.toIndex;
+
+    this.handleMove(e, itemToMove, adjustedToIndex);
   }
 
   private handleDropInsideItem(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
@@ -287,9 +299,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.contentListFacade.listMoved(itemToMove.id, null, null, destinationListId);
   }
 
-  private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
-    const lowerBoundKey = e.component.getKeyByRowIndex(e.toIndex - 1);
-    const upperBoundKey = e.component.getKeyByRowIndex(e.toIndex);
+  private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList, adjustedToIndex: number) {
+    const lowerBoundKey = e.component.getKeyByRowIndex(adjustedToIndex - 1);
+    const upperBoundKey = e.component.getKeyByRowIndex(adjustedToIndex);
     const lowerBoundList = e.component.getNodeByKey(lowerBoundKey);
     const upperBoundList = e.component.getNodeByKey(upperBoundKey);
 
@@ -390,8 +402,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
   }
 
-  onImportOptionClicked() {
-    this.importItemsClicked.emit();
+  onImportOptionClicked(importOptionSelected: DropDownButtonItem) {
+    this.importItemsClicked.emit(importOptionSelected.id as ImportOption);
   }
 
   private setupToolbarItems() {
@@ -454,7 +466,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
             isDisabled: this.isListManagementDisabledSignal,
             isVisible: this.isImportAccubidClassicEnabled,
             templateCssClass: 'ticons ticons-content_export',
-            itemClicked: () => this.importItemsClicked.emit(),
+            itemClicked: () => this.importItemsClicked.emit(ImportOption.accubidClassicImport),
           })
     );
 

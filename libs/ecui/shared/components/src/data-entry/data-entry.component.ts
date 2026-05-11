@@ -3,124 +3,134 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({
-    selector: "data-entry",
-    templateUrl: "./data-entry.component.html",
-    styleUrls: [
-        "./data-entry.component.css"
-    ],
+  selector: "data-entry",
+  templateUrl: "./data-entry.component.html",
+  styleUrls: [
+    "./data-entry.component.css"
+  ],
   standalone: false
 })
 export class DataEntryComponent {
-    @Input() id: string;
-    @Input() logic: DataEntryLogic;
-    @Input() isCssMedium = true;
-    @Input() isLocked = false;
-    @Input() dataTestField = "";
-    @Input() backgroundColor = "";
-    @Output() onFocusEvent = new EventEmitter();    
-    @Output() onFocusOutEvent = new EventEmitter();
+  @Input() id: string;
+  @Input() logic: DataEntryLogic;
+  @Input() isCssMedium = true;
+  @Input() isLocked = false;
+  @Input() dataTestField = "";
+  @Input() backgroundColor = "";
+  @Output() onFocusEvent = new EventEmitter();
+  @Output() onFocusOutEvent = new EventEmitter();
 
-    //TODO: this is not being used
-    get label(): string {
-        let value: string;
-        if (this.logic)
-            value = this.logic.label
-        else
-            value = "???";
-
-        return value;
+  //TODO: this is not being used
+  get label(): string {
+    let value: string;
+    if (this.logic) {
+      value = this.logic.label
+    } else {
+      value = "???";
     }
 
-    checkValidLogic(): boolean {
-        if (!this.logic)
-            console.log("missing logic");
-        else if (!this.logic.dataEntryInfo)
-            console.log("missing logic.dataEntryInfo");
-        else
-            return true;
+    return value;
+  }
 
-        return false;
+  checkValidLogic(): boolean {
+    if (!this.logic) {
+      console.log("missing logic");
+    } else if (!this.logic.dataEntryInfo) {
+      console.log("missing logic.dataEntryInfo");
+    } else {
+      return true;
     }
 
-    get isTextInput(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return false;
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput; 
+  get isTextInput(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isAutoComplete(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput;
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && (this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete);
+  get isAutoComplete(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isComboBox(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return this.logic.dataEntryInfo.fieldName !== "" && (this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete);
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox;
+  get isComboBox(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isCheckBoxComboBox(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox;
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox;
+  get isCheckBoxComboBox(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isCustomCheckBox(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox;
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox;
+  get isCustomCheckBox(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isDateTimePicker(): boolean {
-        if (!this.checkValidLogic())
-            return false;
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox;
+  }
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.DateTimePicker;
+  get isDateTimePicker(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.DateTimePicker;
+  }
 
-    get isButton(): boolean {
-        if (!this.checkValidLogic())
-            return false;
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button;
-    }
-    
-    get isSpacer(): boolean {
-        if (!this.checkValidLogic())
-            return false;
-
-        return this.logic.dataEntryInfo.fieldName === "";
+  get isButton(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get isReadOnly(): boolean {
-         return  this.logic.dataEntryInfo.isReadOnly;
+    return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button;
+  }
+
+  get isSpacer(): boolean {
+    if (!this.checkValidLogic()) {
+      return false;
     }
 
-    get disabled(): boolean {
-        if(!this.logic.dataEntryInfo.isReadOnly) {
-            // Forced disabled?
-            if (this.logic.disabled) {
-                return true;
-            }
+    return this.logic.dataEntryInfo.fieldName === "";
+  }
 
-            if (this.logic.isNewItem  && ! this.logic.required) {
-                return true;
-            }
+  get isReadOnly(): boolean {
+    return this.logic.dataEntryInfo.isReadOnly;
+  }
 
-            if (this.logic.isNewItem === true && ! this.isTextInput) {
-                return this.logic.required !== true;
-            }
+  get disabled(): boolean {
+    if (!this.logic.dataEntryInfo.isReadOnly) {
+      // Forced disabled?
+      if (this.logic.disabled) {
+        return true;
+      }
 
-        return this.isLocked;
-        }   
-        
-        return this.logic.disabled;
+      if (this.logic.isNewItem && ! this.logic.required) {
+        return true;
+      }
+
+      if (this.logic.isNewItem === true && ! this.isTextInput) {
+        return this.logic.required !== true;
+      }
+
+      return this.isLocked;
     }
+
+    return this.logic.disabled;
+  }
 }

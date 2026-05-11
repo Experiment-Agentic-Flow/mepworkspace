@@ -88,8 +88,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
           SnackbarEntryMessageType.Error,
           undefined
         );
-        if (this.costLibraryFacade.clearCostLibraryError)
-            this.costLibraryFacade.clearCostLibraryError();
+        if (this.costLibraryFacade.clearCostLibraryError) {
+          this.costLibraryFacade.clearCostLibraryError();
+        }
       }
     });
     this.costLibraryFacade.deletedLibrary$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
@@ -113,8 +114,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
           SnackbarEntryMessageType.Error,
           undefined
         );
-        if (this.costLibraryFacade.clearCostLibraryError)
-            this.costLibraryFacade.clearCostLibraryError();
+        if (this.costLibraryFacade.clearCostLibraryError) {
+          this.costLibraryFacade.clearCostLibraryError();
+        }
       }
     });
 
@@ -126,8 +128,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
           SnackbarEntryMessageType.Error,
           undefined
         );
-        if (this.costLibraryFacade.clearCostLibraryError)
-            this.costLibraryFacade.clearCostLibraryError();
+        if (this.costLibraryFacade.clearCostLibraryError) {
+          this.costLibraryFacade.clearCostLibraryError();
+        }
       }
     });
 
@@ -190,20 +193,22 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.showDeletePopup(costLibrary);
     }
     if (key === VclMoreKeys.statusOnline || key === VclMoreKeys.statusOffline) {
-      const cdto = { id: costLibrary.id, IsOnline: key === VclMoreKeys.statusOnline? true : false };
+      const cdto = { id: costLibrary.id, IsOnline: key === VclMoreKeys.statusOnline ? true : false };
       const patch = new JsonPatch();
       patch.replace('isOnline', cdto.IsOnline);
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
 
       this.costLibraryFacade.updatedLibrary$.subscribe((results) => {
         if (results) {
-          if(costLibrary.id === results.id) costLibrary.isOnline = results.isOnline;
+          if (costLibrary.id === results.id) {
+            costLibrary.isOnline = results.isOnline;
+          }
           const data = <CostLibraryDto>results;
           const lib = this.costLibraryCollection.find((x) => x.id === costLibrary.id);
           if (lib) {
             lib.lastModified = data?.lastModified;
           }
-          
+
           if (key === VclMoreKeys.statusOnline && costLibrary.isOnline) {
             this.showSnackbar(
               this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOnline'),
@@ -224,7 +229,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       });
     }
   }
-  
+
   //To display popup
   showDeletePopup(costLibrary: CostLibraryDto) {
     this.deleteCostLibraryDto = costLibrary;

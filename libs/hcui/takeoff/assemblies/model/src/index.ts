@@ -5,3 +5,6 @@ export * from './lib/models/calculate-assembly-price-labor-request.model';
 export * from './lib/models/update-assembly-line-item.model';
 export * from './lib/models/assembly-change.model';
 export * from './lib/models/update-assembly-line-item.model';
+export * from './lib/models/specialized-category.model';
+export * from './lib/models/specialized-stage-item.model';
+export * from './lib/models/specialized-takeoff-stages.model';

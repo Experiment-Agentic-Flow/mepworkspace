@@ -26,9 +26,7 @@
     "autoCount": "Auto Count",
     "newSearch": "Nieuwe zoekopdracht",
     "repeatSearch": "Herhalen",
-    "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd",
-    "AISymbolRecognition": "AI-symboolherkenning",
-    "customAutoCounts": "Niet gecategoriseerd"
+    "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd"
   },
   "search": {
     "cancelButton": "Annuleren",
@@ -88,17 +86,34 @@
     "drawingsLabel": "Tekeningen",
     "repeatSearchesToaster": "Auto Count geïnitieerd. Resultaten zijn te vinden in het zijpaneel wanneer de zoekopdracht is voltooid"
   },
-  "aiSymbol": {
-    "LightingFixtures": "Nood- en uitgangsborden",
-    "OutletsAndReceptacles": "Stopcontacten",
-    "ReceptacleRecognition": "Stopcontacten",
-    "SwitchesAndSensors": "Schakelaars en sensoren",
-    "SwitchRecognition": "Schakelaars en sensoren",
-    "MotorsAndControls": "Motoren en bedieningselementen",
-    "MotorizedAndHVACEquipment": "Gemotoriseerd en HVAC-apparatuur",
-    "FireAlarm": "Brandalarm",
-    "PowerDistributionEquipment": "Apparatuur voor stroomdistributie",
-    "Communications": "Communicatie"
+  "category": "Categorie",
+  "setCategory": "Stel categorie in",
+  "uncategorized": "Ongecategoriseerd",
+  "categories": {
+    "COMMUNICATIONS": "Communicatie",
+    "CONDUITS_AND_RACEWAYS": "Buizen en goten",
+    "CONTROLS_AND_SENSORS": "Bedieningselementen en sensoren",
+    "DAMPERS": "Dempers",
+    "DUCT_FITTINGS": "Luchtkanalen hulpstukken",
+    "DUCTS": "Luchtkanalen",
+    "FIRE_ALARM": "Brandalarm",
+    "FIRE_PROTECTION_SYSTEMS": "Brandbeveiligingssystemen",
+    "INSULATION": "Isolatie",
+    "LIGHTING_FIXTURES": "Verlichtingsarmaturen",
+    "MECHANICAL_EQUIPMENT": "Werktuigbouwkundige apparatuur",
+    "MOTORIZED_AND_HVAC_EQUIPMENT": "Gemotoriseerd en HVAC-apparatuur",
+    "MOTORS_AND_CONTROLS": "Motoren en bedieningselementen",
+    "OUTLETS_AND_RECEPTACLES": "Stopcontacten",
+    "PIPE_FITTINGS": "Leidingwerk hulpstukken",
+    "PIPES": "Leidingen",
+    "PLUMBING_FIXTURES": "Sanitaire toestellen",
+    "POWER_DISTRIBUTION_EQUIPMENT": "Apparatuur voor stroomdistributie",
+    "SECURITY": "Beveiliging",
+    "SWITCHES_AND_SENSORS": "Schakelaars en sensoren",
+    "TANKS_AND_STORAGE": "Vaten en opslag",
+    "TERMINAL_UNITS": "Eindunits",
+    "TRAPS_AND_DRAINS": "Sifonnen en afvoeren",
+    "VALVES": "Kleppen"
   },
   "scheduleCategories": {
     "Communications": "Communicatie",

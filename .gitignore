@@ -47,6 +47,7 @@ debug.log
 testem.log
 /typings
 /testreports
+/test-results
 
 # System Files
 .DS_Store
@@ -81,9 +82,8 @@ automation/apps/*/LivingDoc.html
 
 .favorites.json
 
-**/testreport
-
 .vscode/settings.json
+
 /.vs
 **/testreports/**/*
 
@@ -100,5 +100,8 @@ angular.json
 
 .angular
 .cursor/rules/nx-rules.mdc
+
+# specs artifacts
+/docs/specs
 
 

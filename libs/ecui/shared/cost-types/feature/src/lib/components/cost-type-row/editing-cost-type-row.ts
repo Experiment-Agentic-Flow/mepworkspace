@@ -1,5 +1,5 @@
 
-import { CostTypeDto, CostTypeTemplates, CostType as CostTypeVM  } from "@hcworkspace/ecui/shared/cost-types/model";
+import { CostTypeDto, CostTypeTemplates, CostType as CostTypeVM } from "@hcworkspace/ecui/shared/cost-types/model";
 import { TextInputLogic, TextInputComponent } from "@hcworkspace/ecui/ui-common";
 
 export class EditingCostTypeRow {
@@ -50,8 +50,9 @@ export class EditingCostTypeRow {
     costType.quantityAdjustmentMethod = this.costTypeTemplate.quantityAdjustmentMethod;
     costType.costAdjustmentMethod = this.costTypeTemplate.costAdjustmentMethod;
     Object.keys(this.costTypeTemplate).forEach(key => {
-      if (key.startsWith(CostTypeVM.displayNamePrefix))
+      if (key.startsWith(CostTypeVM.displayNamePrefix)) {
         costType[key] = this.costTypeTemplate[key];
+      }
     });
     return costType;
   }
@@ -62,8 +63,7 @@ export class EditingCostTypeRow {
         this.nameLogic.errorCode = '';
         this.nameLogic.setInitialValue(this.costType.name);
         this.costTypeTemplate = this.originalCostTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
-      }
-      else {
+      } else {
         if (this.name === this.costType.name) {
           this.nameLogic.setInitialValue(this.costType.name);
         }

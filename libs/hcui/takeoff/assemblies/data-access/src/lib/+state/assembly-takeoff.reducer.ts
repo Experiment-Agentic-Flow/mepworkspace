@@ -5,7 +5,11 @@ import {
   Catalog,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyChangeTracking, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  AssemblyChangeTracking,
+  AssemblyItem,
+  SpecializedStageItem,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
@@ -27,6 +31,7 @@ export interface AssemblyTakeoffState {
   assemblyType: AssemblyType | undefined;
   assemblyCategory: AssemblyCategory | undefined;
   specializedAssemblyDescription: string | undefined;
+  specializedItems: SpecializedStageItem[];
   assemblyItems: AssemblyItem[] | undefined;
   previewItems: AssemblyItem[];
   previewTotalPrice: number;
@@ -47,6 +52,7 @@ export const initialState: AssemblyTakeoffState = {
   assemblyType: undefined,
   assemblyCategory: undefined,
   specializedAssemblyDescription: undefined,
+  specializedItems: [],
   assemblyItems: undefined,
   previewItems: [],
   previewTotalPrice: undefined,
@@ -72,9 +78,18 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,
+    specializedItems: [],
     previewItems: [],
     previewTotalPrice: 0,
     previewTotalLabor: 0,
+  })),
+  on(AssemblyAction.specializedStageItemsLoaded, (state, action) => ({
+    ...state,
+    specializedItems: action.items,
+  })),
+  on(AssemblyAction.specializedStageItemsLoadFailure, (state) => ({
+    ...state,
+    specializedItems: [],
   })),
   on(SharedAssemblyTakeoffAction.assemblySelectedForEdit, (state, action) => {
     return {
@@ -92,6 +107,8 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyLength: action.assembly.length,
     assemblyParallelRuns: action.assembly.parallelRuns ?? 1,
     assemblyType: action.assembly.assemblyType,
+    specializedAssemblyDescription:
+      action.assembly.assemblyCategory === AssemblyCategory.SpecializedBase ? action.assembly.description : undefined,
     assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
     key: action.assembly.key,
@@ -255,28 +272,31 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.addedAssemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
+    let addedItems: AssemblyItem[] = cloneDeep(action.item);
+    let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
+    addedItems.forEach((item) => {
+      item.calculationBase = getCalculationBase(item);
+      alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
 
-    const assemblyItem: AssemblyItem = {
-      ...action.item,
-      totalQuantity: 0,
-      priceQuantity: action.item.priceQuantity ?? 1,
-      laborQuantity: action.item.laborQuantity ?? 1,
-      frequency: 1,
-      quantity: action.item.quantity ?? 1,
-    };
-    assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
-      assemblyItem,
-      state.assemblyCount,
-      state.assemblyLength,
-      state.assemblyParallelRuns
-    );
+      const assemblyItem: AssemblyItem = {
+        ...item,
+        totalQuantity: 0,
+        priceQuantity: item.priceQuantity ?? 1,
+        laborQuantity: item.laborQuantity ?? 1,
+        frequency: 1,
+        quantity: item.quantity ?? 1,
+      };
+      assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
+        assemblyItem,
+        state.assemblyCount,
+        state.assemblyLength,
+        state.assemblyParallelRuns
+      );
 
-    items.unshift(assemblyItem);
+      items.unshift(assemblyItem);
 
-    var assemblyChanges = trackComponentAdded(state.assemblyChanges, assemblyItem);
-
+      assemblyChanges = trackComponentAdded(assemblyChanges, assemblyItem);
+    });
     return {
       ...state,
       assemblyChanges,

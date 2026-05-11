@@ -1,41 +1,63 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import {
   ExportParameters,
   Manufacturer,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { TranslocoModule } from '@jsverse/transloco';
-import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxMultiViewModule } from 'devextreme-angular';
 import { GenerateFileWizardService } from '../../services';
-import { CancelConfirmationModalComponent } from './cancel-confirmation-modal/cancel-confirmation-modal.component';
 import { ExportParametersComponent } from './export-parameters/export-parameters.component';
 import { SelectManufacturerComponent } from './select-manufacturer/select-manufacturer.component';
 import { SelectPublicationTypeComponent } from './select-publication-type/select-publication-type.component';
+import { ConfirmationModalComponent } from '../confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'mep-generate-file-wizard',
   imports: [
-    CommonModule,
-    TranslocoModule,
-    TranslocoLocaleModule,
     DxMultiViewModule,
     SelectPublicationTypeComponent,
     SelectManufacturerComponent,
     ExportParametersComponent,
-    CancelConfirmationModalComponent,
+    ConfirmationModalComponent,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   templateUrl: './generate-file-wizard.component.html',
   styleUrls: ['./generate-file-wizard.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class GenerateFileWizardComponent {
-  private generateFileWizardService = inject(GenerateFileWizardService);
+  private readonly generateFileWizardService = inject(GenerateFileWizardService);
+  private readonly fileGenerationFacade = inject(FileGenerationFacade);
+
+  private readonly createdExportId = toSignal(this.fileGenerationFacade.createdExportId$);
+
+  readonly loading = signal(false);
+  readonly exportError = toSignal(this.fileGenerationFacade.exportError$);
 
   protected wizardModel = this.generateFileWizardService.wizardModel;
 
   isShowCancelConfirmationModal = false;
+
+  constructor() {
+    effect(() => {
+      if (this.createdExportId() && this.loading()) {
+        this.loading.set(false);
+        this.generateFileWizardService.completeWizard();
+      }
+    });
+
+    effect(() => {
+      const error = this.exportError();
+      if (error && this.loading()) {
+        // TODO: implement error handling (show error message to the user)
+        this.loading.set(false);
+        this.generateFileWizardService.completeWizard();
+      }
+    });
+  }
 
   get currentStepIndex() {
     return this.generateFileWizardService.currentStepIndex;
@@ -57,12 +79,13 @@ export class GenerateFileWizardComponent {
     this.isShowCancelConfirmationModal = true;
   }
 
-  cancelWizard(isCanceled: boolean): void {
-    isCanceled && this.generateFileWizardService.cancelWizard();
+  cancelWizard(isConfirmed: boolean): void {
+    isConfirmed && this.generateFileWizardService.cancelWizard();
   }
 
   generateFile(): void {
-    this.generateFileWizardService.generateFile();
+    this.fileGenerationFacade.createExport(this.wizardModel().exportParameters);
+    this.loading.set(true);
   }
 
   isNextButtonDisabled(): boolean {

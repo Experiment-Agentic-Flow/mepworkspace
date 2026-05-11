@@ -33,6 +33,7 @@
                   "scope:fabui-projects",
                   "scope:fabui-shared-picklist",
                   "scope:fabui-shared-api-messages",
+                  "scope:fabui-shared-web-storage",
                   "scope:shared"
                 ]
               }
