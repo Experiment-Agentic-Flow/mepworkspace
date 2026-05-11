@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
 	FormBuilder,
@@ -13,6 +13,16 @@ import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
+
+import type { IInputFeedbackProp } from '@trimble-oss/moduswebcomponents';
+import {
+  FabuiModusWcText,
+  FabuiModusWcSelect,
+} from '@hcworkspace/fabui/shared/common/ui';
+import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
+
+type LocationControlName = keyof LocationFormGroup['controls'];
+type FeedbackMessage = { key: string; message: string };
 
 type LocationFormGroup = FormGroup<{
 	region: FormControl<string | null>;
@@ -28,7 +38,7 @@ type LocationFormGroup = FormGroup<{
 @Component({
 	selector: 'fabui-project-wizard-location',
 	standalone: true,
-	imports: [CommonModule, ReactiveFormsModule, TranslocoModule],
+	imports: [CommonModule, ReactiveFormsModule, TranslocoModule, FabuiModusWcText, FabuiModusWcSelect],
 	providers: [{ provide: TRANSLOCO_SCOPE, useFactory: featureScopeFactory, multi: true }],
 	templateUrl: './project-wizard-location.component.html',
 	styleUrls: ['./project-wizard-location.component.scss'],
@@ -57,6 +67,31 @@ export class ProjectWizardLocationComponent {
 	readonly countryOptions = signal<PickListItem[]>([]);
 	readonly regionOptions = signal<PickListItem[]>([]);
 
+	readonly isAnyFieldFilled = signal(false);
+
+	private readonly locationFields: LocationControlName[] = [
+		'country', 'addressLine1', 'addressLine2', 'addressLine3', 'city', 'stateProvince', 'postalCode',
+	];
+
+	private readonly validationMessages: Partial<Record<LocationControlName, FeedbackMessage[]>> = {
+		country: [{ key: 'required', message: 'validation.countryRequired' }],
+		addressLine1: [{ key: 'required', message: 'validation.addressLine1Required' }],
+		addressLine2: [{ key: 'required', message: 'validation.addressLine2Required' }],
+		addressLine3: [{ key: 'required', message: 'validation.addressLine3Required' }],
+		city: [{ key: 'required', message: 'validation.cityRequired' }],
+		stateProvince: [{ key: 'required', message: 'validation.stateProvinceRequired' }],
+		postalCode: [{ key: 'required', message: 'validation.postalCodeRequired' }],
+	};
+
+	readonly countrySelectOptions = computed<ISelectOption[]>(() => [
+		{ label: '', value: '' },
+		...this.countryOptions().flatMap((item) => {
+			const value = (item.value ?? '').toUpperCase();
+			if (!value) return [];
+			return [{ label: item.label ?? value, value }];
+		}),
+	]);
+
 	constructor() {
 		this.pickListFacade.getPickList(['country', 'locationRegion']);
 		this.pickListFacade.picklist$
@@ -74,6 +109,7 @@ export class ProjectWizardLocationComponent {
 			});
 
 		this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+			this.updateConditionalValidators();
 			this.valueChange.emit(this.mapFormValueToProject(value));
 			this.validityChange.emit(this.form.valid);
 		});
@@ -94,9 +130,46 @@ export class ProjectWizardLocationComponent {
 				},
 				{ emitEvent: false }
 			);
-			this.form.updateValueAndValidity({ emitEvent: false });
+			this.updateConditionalValidators();
 			this.validityChange.emit(this.form.valid);
 		});
+	}
+
+	private updateConditionalValidators(): void {
+		const anyFilled = this.locationFields.some((key) => {
+			const v = this.form.controls[key].value;
+			return v !== null && v !== '';
+		});
+		this.isAnyFieldFilled.set(anyFilled);
+		this.locationFields.forEach((key) => {
+			const control = this.form.controls[key];
+			if (anyFilled) {
+				control.setValidators(Validators.required);
+			} else {
+				control.clearValidators();
+			}
+			control.updateValueAndValidity({ emitEvent: false });
+		});
+		this.form.updateValueAndValidity({ emitEvent: false });
+	}
+
+	getFeedback(controlName: LocationControlName, t: (key: string) => string): IInputFeedbackProp | undefined {
+		const control = this.form.controls[controlName];
+		if (!control || !(control.dirty || control.touched) || !control.errors) {
+			return undefined;
+		}
+		const messages = this.validationMessages[controlName] ?? [];
+		for (const message of messages) {
+			if (control.hasError(message.key)) {
+				return { level: 'error', message: t(message.message) };
+			}
+		}
+		return { level: 'error' };
+	}
+
+	markAllAsTouched(): void {
+		this.form.markAllAsTouched();
+		this.validityChange.emit(this.form.valid);
 	}
 
 	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<ProjectWizardDraft> {
