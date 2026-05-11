@@ -137,7 +137,7 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('Should check ngOnInit', () => { // COVERAGE_ONLY
+    it('Should check ngOnInit', () => {
       const costLibraryService = TestBed.inject(CostLibraryService);
       const spy = spyOn(costLibraryService, 'get');
       spy.and.returnValue(of(new Error('error')) as any);
@@ -206,7 +206,7 @@ describe('CostLibrarySettingsComponent', () => {
   });
 
   describe('changeName', () => {
-    it('On Changing Name', () => { // COVERAGE_ONLY
+    it('On Changing Name', () => {
       component.name.value = 'Sample edited';
       component.changeName();
       expect(component.name.value).toBe('Sample edited');
@@ -518,7 +518,7 @@ describe('CostLibrarySettingsComponent', () => {
     });
   });
 
-  describe('general', () => {
+  describe('validateCenterNameKey', () => {
     it('should validate Center Name Key', () => {
       let logic = new TextInputLogic();
       logic.value = 'Largest Name to Validate the maximum length';

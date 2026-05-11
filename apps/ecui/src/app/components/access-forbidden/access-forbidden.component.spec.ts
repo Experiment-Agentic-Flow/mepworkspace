@@ -32,16 +32,20 @@ describe('AccessForbiddenComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component creation', () => {
+    it('should create', () => { // COVERAGE_ONLY
+      expect(component).toBeTruthy();
+    });
   });
 
-  it('should check ngOnInit', fakeAsync(() => {
-    const utilityService: UtilityService = TestBed.inject(UtilityService);
-    fixture.detectChanges();
-    const spy = spyOn(utilityService, 'setSignOut');
-    component.ngOnInit();
-    tick(3000);
-    expect(spy).toHaveBeenCalled();
-  }));
+  describe('ngOnInit', () => {
+    it('should call setSignOut after 3 seconds when initialized', fakeAsync(() => {
+      const utilityService: UtilityService = TestBed.inject(UtilityService);
+      fixture.detectChanges();
+      const spy = spyOn(utilityService, 'setSignOut');
+      component.ngOnInit();
+      tick(3000);
+      expect(spy).toHaveBeenCalled();
+    }));
+  });
 });

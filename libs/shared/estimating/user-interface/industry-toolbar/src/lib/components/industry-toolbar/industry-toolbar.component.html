@@ -5,7 +5,7 @@
 >
   <dx-toolbar class="industry-dx-toolbar">
     @for (industry of industries; track industry) {
-      <dxi-item location="before">
+      <dxi-toolbar-item location="before">
         <a
           [attr.id]="industry + 'Btn'"
           class="btn btn-light trimble-icon-anchor toolbar-button"
@@ -19,7 +19,7 @@
           ></svg-icon>
           <span class="custom-item-icon-text toolbar-tab-text"> {{ t(industry.toLowerCase()) }}</span>
         </a>
-      </dxi-item>
+      </dxi-toolbar-item>
     }
   </dx-toolbar>
 </div>

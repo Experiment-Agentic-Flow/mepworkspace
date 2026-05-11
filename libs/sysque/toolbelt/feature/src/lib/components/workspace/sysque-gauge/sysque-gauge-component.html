@@ -9,9 +9,9 @@
       centerTemplate="centerTemplate"
       (click)="onGaugeClick($event)"
     >
-      <dxo-margin [top]="0" [bottom]="0" [left]="0" [right]="0"> </dxo-margin>
+      <dxo-circular-gauge-margin [top]="0" [bottom]="0" [left]="0" [right]="0"> </dxo-circular-gauge-margin>
 
-      <dxo-value-indicator
+      <dxo-circular-gauge-value-indicator
         type="triangleNeedle"
         [offset]="0"
         [spindleGapSize]="5"
@@ -19,15 +19,15 @@
         color="rgba(81, 81, 81, 1)"
         [spindleSize]="15"
       >
-      </dxo-value-indicator>
-      <dxo-scale [startValue]="0" [endValue]="360" [tickInterval]="45" [minorTickInterval]="5">
-        <dxo-label id="dxlabel" [useRangeColors]="true"></dxo-label>
-      </dxo-scale>
+      </dxo-circular-gauge-value-indicator>
+      <dxo-circular-gauge-scale [startValue]="0" [endValue]="360" [tickInterval]="45" [minorTickInterval]="5">
+        <dxo-circular-gauge-label id="dxlabel" [useRangeColors]="true"></dxo-circular-gauge-label>
+      </dxo-circular-gauge-scale>
 
-      <dxo-range-container>
-        <dxi-range [startValue]="0" [endValue]="360" color="transparent"></dxi-range>
-      </dxo-range-container>
-      <dxo-geometry [startAngle]="180" [endAngle]="540"> </dxo-geometry>
+      <dxo-circular-gauge-range-container>
+        <dxi-circular-gauge-range [startValue]="0" [endValue]="360" color="transparent"></dxi-circular-gauge-range>
+      </dxo-circular-gauge-range-container>
+      <dxo-circular-gauge-geometry [startAngle]="180" [endAngle]="540"> </dxo-circular-gauge-geometry>
     </dx-circular-gauge>
 
     <div class="gauge-label">Insertion Angle</div>

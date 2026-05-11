@@ -188,7 +188,7 @@ describe('Estimate Line Item Summary Service', () => {
       expect(beforeSendOptions.url).toEqual(`${estimateLineItemURI}/v1/estimate-id/view/summary`);
     });
 
-    it('should append groupKeys as comma-separated rollUpKeys to the load URL when groupKeys has values', () => {
+    it('should append groupKeys as repeated rollUpKeys query parameters to the load URL when groupKeys has values', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
@@ -199,7 +199,7 @@ describe('Estimate Line Item Summary Service', () => {
       createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
-        `${estimateLineItemURI}/v1/estimate-id/view/summary?rollUpKeys=drawingId,itemType`
+        `${estimateLineItemURI}/v1/estimate-id/view/summary?rollUpKeys=drawingId&rollUpKeys=itemType`
       );
     });
   });
@@ -295,7 +295,7 @@ describe('Estimate Line Item Summary Service', () => {
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/view/missing-price-labor`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');

@@ -6,7 +6,7 @@ import { MockLabEqTradeDto } from './labeqtradedto';
 
 describe("LabEqDtos", () => {
 
-  it("coverage", () => {
+  it("coverage", () => { // COVERAGE_ONLY
 
     expect(MockLabEqDbDto.getMockDbs().length).toBeGreaterThan(0);
     expect(MockLabEqTradeDto.getMockTrades().length).toBeGreaterThan(0);

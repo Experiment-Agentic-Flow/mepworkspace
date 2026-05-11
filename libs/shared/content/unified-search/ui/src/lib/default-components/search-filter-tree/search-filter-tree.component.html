@@ -22,18 +22,18 @@
     (onRowExpanded)="onFilterRowExpanded($event)"
     (onCellClick)="onFilterCellClicked($event)"
   >
-    <dxi-column dataField="id" [visible]="false"></dxi-column>
-    <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-    <dxi-column
+    <dxi-tree-list-column dataField="id" [visible]="false"></dxi-tree-list-column>
+    <dxi-tree-list-column dataField="parentId" [visible]="false"></dxi-tree-list-column>
+    <dxi-tree-list-column
       dataField="filterHeading"
       [visible]="true"
       cellTemplate="selectedListCheckMarkCellTemplate"
-    ></dxi-column>
-    <dxo-load-panel [enabled]="false"> </dxo-load-panel>
-    <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" showScrollbar="always">
+    ></dxi-tree-list-column>
+    <dxo-tree-list-load-panel [enabled]="false"> </dxo-tree-list-load-panel>
+    <dxo-tree-list-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" showScrollbar="always">
       <!-- or "onScroll" | "always" | "never" -->
-    </dxo-scrolling>
-    <dxo-selection [mode]="'single'"></dxo-selection>
+    </dxo-tree-list-scrolling>
+    <dxo-tree-list-selection [mode]="'single'"></dxo-tree-list-selection>
 
     <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
       <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.id) }">

@@ -120,6 +120,7 @@ describe('FileGeneration Reducer', () => {
         isDownloading: false,
         isFailedToDownloadFile: false,
         selectedFileName: null,
+        deletedExportFileName: null,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -148,6 +149,7 @@ describe('FileGeneration Reducer', () => {
         isDownloading: true,
         isFailedToDownloadFile: true,
         selectedFileName: 'old-file.pdf',
+        deletedExportFileName: 'ED_Export_File.pdf',
       };
       const action = FileGenerationActions.resetState();
 
@@ -240,6 +242,54 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.createdExportId).toBeNull();
       expect(result.error).toBe('Unable to create export');
+    });
+
+    it('deleteExport should clear deletedExportFileName and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        deletedExportFileName: 'old-file.pdf',
+        error: 'previous error',
+      };
+      const action = FileGenerationActions.deleteExport({ exportId: 'export-1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.error).toBeNull();
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName and remove export from list', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: '1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBe('ED_Export_File.pdf');
+      expect(result.exports).toEqual([{ id: '2', publicationType: 'ES', fileName: 'ES_Export_File.pdf' }]);
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName to null when export is not found', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: 'nonexistent' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.exports).toEqual(exports);
+    });
+
+    it('deleteExportFailure should set error', () => {
+      const action = FileGenerationActions.deleteExportFailure({ error: 'Unable to delete export' });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.error).toBe('Unable to delete export');
     });
 
     it('downloadFile should set downloading state and selected file name', () => {

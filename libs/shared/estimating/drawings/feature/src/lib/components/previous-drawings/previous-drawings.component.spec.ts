@@ -14,6 +14,7 @@ import { of } from 'rxjs';
 import { ExportDrawingsComponent } from '../export-drawings/export-drawings.component';
 import { RestoreDrawingComponent } from '../restore-drawing/restore-drawing.component';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
 
@@ -21,6 +22,7 @@ describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
   let fixture: ComponentFixture<PreviousDrawingsComponent>;
   let drawingsFacade: DrawingsFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     component = undefined;
@@ -31,6 +33,10 @@ describe('PreviousDrawingsComponent', () => {
       currentActiveAndInactiveDrawings: signal([]),
       editDrawingNameAndNumber: jest.fn(),
       editDrawingVersionText: jest.fn(),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
     await TestBed.configureTestingModule({
@@ -53,7 +59,9 @@ describe('PreviousDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: DrawingsFacade, useValue: drawingsFacade },
+      providers: [
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -240,17 +248,82 @@ describe('PreviousDrawingsComponent', () => {
       const restoreEl = fixture.debugElement.query(By.css('mep-restore-drawing'));
       expect(ngMocks.input(restoreEl, 'currentDrawing')).toBe(activeDrawing);
       expect(ngMocks.input(restoreEl, 'previousDrawing')).toBe(previousDrawing);
-    });
+    });   
+  });
 
-    it('should clear drawingToRestore when mep-restore-drawing emits done', () => {
+  describe('onRestoreDrawingComplete', () => {
+    it('should clear drawingToRestore', () => {
       createComponent();
       component.drawingToRestore.set({ id: 'prev-drawing' } as Drawing);
-      fixture.detectChanges();
 
-      ngMocks.output(fixture.debugElement.query(By.css('mep-restore-drawing')), 'done').emit();
-      fixture.detectChanges();
+      component.onRestoreDrawingComplete();
 
       expect(component.drawingToRestore()).toBeUndefined();
+    });
+
+    it('should emit previousDrawingRestored', () => {
+      createComponent();
+      const emitSpy = jest.spyOn(component.previousDrawingRestored, 'emit');
+
+      component.onRestoreDrawingComplete();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCancelRestoreDrawing', () => {
+    it('should clear drawingToRestore', () => {
+      createComponent();
+      component.drawingToRestore.set({ id: 'prev-drawing' } as Drawing);
+
+      component.onCancelRestoreDrawing();
+
+      expect(component.drawingToRestore()).toBeUndefined();
+    });
+  });
+
+  describe('restore button', () => {
+    const previousDrawing = { id: 'prev-drawing', versionNumber: 1, activeVersionId: 'active-version-1' } as Drawing;
+
+    it('should not render restore button when restoreDrawingVersionEnabled is false', () => {
+      jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
+        signal([previousDrawing])
+      );
+
+      createComponent();
+
+      expect(fixture.debugElement.query(By.css('button.restore'))).toBeNull();
+    });
+
+    describe('when restoreDrawingVersionEnabled is true', () => {
+      beforeEach(() => {
+        featureFlagsApi = MockService(FeatureFlagsApi, {
+          getFlagStatus: jest.fn().mockReturnValue(signal(true)),
+        });
+        TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApi });
+      });
+
+      it('should render restore button when restoreDrawingVersionEnabled is true', () => {
+        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
+          signal([previousDrawing])
+        );
+
+        createComponent();
+
+        expect(fixture.debugElement.query(By.css('button.restore'))).not.toBeNull();
+      });
+
+      it('should set drawingToRestore to the clicked drawing when restore button is clicked', () => {
+        jest.spyOn(drawingsFacade, 'currentActiveAndInactiveDrawings').mockImplementation(
+          signal([previousDrawing])
+        );
+
+        createComponent();
+        fixture.debugElement.query(By.css('button.restore')).nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component.drawingToRestore()).toBe(previousDrawing);
+      });
     });
   });
 });

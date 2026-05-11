@@ -172,11 +172,14 @@ export class ImportItemsEffects {
   startImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
-      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      withLatestFrom(
+        this.store.select(ImportItemsSelectors.getSelectedFile),
+        this.store.select(ImportItemsSelectors.getColumnMappings)
+      ),
       filter(([action, file]) => !!file && file.importStatus !== ImportItemsStatus.importCancelling),
-      switchMap(([_, selectedFile]) => {
+      switchMap(([_, selectedFile, columnMappings]) => {
         const timeoutInMillis = 30000;
-        return this.importItemsService.startImport(selectedFile.id).pipe(
+        return this.importItemsService.startImport(selectedFile.id, columnMappings).pipe(
           timeout(timeoutInMillis),
           map((response) => {
             return ImportItemsActions.startImportSuccess({ fileUploadUrl: response.fileUploadUrl });
