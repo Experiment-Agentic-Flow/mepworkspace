@@ -14,12 +14,11 @@ import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
-import type { IInputFeedbackProp } from '@trimble-oss/moduswebcomponents';
 import {
   FabuiModusWcText,
   FabuiModusWcSelect,
 } from '@hcworkspace/fabui/shared/common/ui';
-import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
+import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 
 type LocationControlName = keyof LocationFormGroup['controls'];
 type FeedbackMessage = { key: string; message: string };

@@ -8,6 +8,27 @@
 //     // custom styles
 //   }
 // }
+
+// When customLabel is used, the native label slot is empty and the host renders
+// our Angular label wrapper inline beside the control.
+.fabui-control-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  // Hide the native empty label element to avoid a phantom click target
+  ::ng-deep label:empty {
+    display: none;
+  }
+}
+
+// Ensure the custom label has no bottom margin when rendered inline
+.fabui-control-row fabui-modus-wc-label {
+  margin-bottom: 0;
+  ::ng-deep .modus-wc-input-label {
+    margin-bottom: 0;
+  }
+}
 //
 // Inner selectors:
 //   modus-wc-switch .modus-wc-switch           — The toggle track element
