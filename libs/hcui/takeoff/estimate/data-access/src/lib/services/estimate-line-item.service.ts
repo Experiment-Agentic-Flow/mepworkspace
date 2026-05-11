@@ -15,8 +15,6 @@ import { take, tap } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
-import { FilterOptions } from '../models/filter-options';
-import { AssemblyCalculationService } from './assembly-calculation.service';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +29,6 @@ export class EstimateLineItemService {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
-    private assemblyCalculationService: AssemblyCalculationService,
     private authenticateApi: AuthenticateApi
   ) {}
 
@@ -243,11 +240,4 @@ export class EstimateLineItemService {
     }
   }
 
-  private buildFilter(filterOptions: FilterOptions) {
-    const filter = [['estimateId', '=', filterOptions.estimateId]];
-    if (filterOptions.catalog) {
-      filter.push(['catalog', '=', filterOptions.catalog]);
-    }
-    return filter;
-  }
 }

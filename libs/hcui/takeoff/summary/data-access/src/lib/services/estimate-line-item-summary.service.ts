@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
