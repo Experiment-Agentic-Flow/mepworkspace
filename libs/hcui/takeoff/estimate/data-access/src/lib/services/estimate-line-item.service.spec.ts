@@ -15,9 +15,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { FilterOptions } from '../models/filter-options';
-import { RequestOptions } from '../models/request-options';
-import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import DataSource from 'devextreme/data/data_source';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
@@ -52,7 +49,6 @@ describe('EstimateLineItemService', () => {
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: AssemblyCalculationService, useFactory: () => MockService(AssemblyCalculationService) },
         provideMockStore(),
         { provide: AuthenticateApi, useValue: authenticateApi },
         {
