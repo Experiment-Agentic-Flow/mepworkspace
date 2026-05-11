@@ -53,14 +53,14 @@
   </dx-popup>
 }
 
-<mep-autocount-review-on-drawing-bottom-panel
+<mep-autocount-review-on-drawing
   id="autocountReviewOnDrawingBottomPanel"
   [hidden]="
     (autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing &&
     (autocountContextType$ | async) !== AutocountContextType.AddingMissedSymbols
   "
 >
-</mep-autocount-review-on-drawing-bottom-panel>
+</mep-autocount-review-on-drawing>
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel

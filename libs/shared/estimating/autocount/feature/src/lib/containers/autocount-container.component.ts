@@ -26,7 +26,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
+import { AutocountReviewOnDrawingComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -38,8 +38,8 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
-  @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
-  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
+  @ViewChild(AutocountReviewOnDrawingComponent)
+  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingComponent;
 
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
@@ -287,7 +287,12 @@ export class AutoCountContainerComponent implements OnDestroy {
       }
 
       const autoCountCanvasPanelId = 'autoCount';
-      this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
+
+      // Keep the panel open when transitioning to ReviewingOnDrawing — the header
+      // template reacts to the context change internally via isReviewingOnDrawing().
+      if (context?.type !== AutocountContextType.ReviewingOnDrawing) {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
+      }
 
       switch (context?.type) {
         case AutocountContextType.ListingResults: {
@@ -295,6 +300,7 @@ export class AutoCountContainerComponent implements OnDestroy {
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
+            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
               if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
                 this.autocountFacade.closeContext();

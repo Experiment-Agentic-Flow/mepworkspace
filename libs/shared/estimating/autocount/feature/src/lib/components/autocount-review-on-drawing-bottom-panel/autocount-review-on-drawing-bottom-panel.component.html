@@ -1,3 +1,26 @@
+<ng-template #headerTemplate>
+  @if (isReviewingOnDrawing()) {
+    <ng-container *transloco="let t; read: 'autoCount.searchResult'">
+      <i class="modus-icons" role="button" (click)="onClose()">chevron_left</i>
+      <h3>{{ t('autoCountLabel') }}</h3>
+      <button
+        id="autoCountSearchResultReviewOnDrawing"
+        data-product-id="autoCountSearchResultReviewOnDrawing"
+        class="theme-button-outline-compact"
+        (click)="onReviewInGrid()"
+      >
+        {{ t('reviewInGrid') }}
+      </button>
+      <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="onClose()">close</i>
+    </ng-container>
+  } @else {
+    <ng-container *transloco="let t; read: 'autoCount.panel'">
+      <h3>{{ t('autoCount') }}</h3>
+      <i class="modus-icons" role="button" (click)="onClose()">close</i>
+    </ng-container>
+  }
+</ng-template>
+
 <ng-container *transloco="let t; read: 'autoCount.searchResult'">
   <header>
     <section class="title">
