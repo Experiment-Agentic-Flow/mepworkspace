@@ -83,9 +83,8 @@ modus-wc-side-navigation {
     overflow: hidden;
   }
 
-  // Reduce icon sizes and ensure clicks pass through to parent
+  // Ensure clicks pass through to parent (we handle navigation on menu-item)
   modus-wc-icon {
-    font-size: 20px !important;
     pointer-events: none;
   }
 }
