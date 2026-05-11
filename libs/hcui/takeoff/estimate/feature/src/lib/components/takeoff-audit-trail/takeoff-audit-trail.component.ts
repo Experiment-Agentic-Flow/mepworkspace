@@ -12,9 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import {
-  RequestOptions,
   EstimateLineItemService,
-  FilterOptions,
   EstimateTakeoffFacade,
 } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
@@ -45,7 +43,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
-  filter: FilterOptions;
   isReplaceTakeoffPanelOpen = false;
   isReplaceAssemblyDialogOpen = false;
   isEditAssemblyTakeoffPanelOpen = signal(false);
@@ -94,13 +91,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         filter((selectedEstimateId) => selectedEstimateId != null)
       )
       .subscribe((selectedEstimateId) => {
-        this.filter = {
-          estimateId: selectedEstimateId,
-        };
-        const requestOptions: RequestOptions = {
-          filterOptions: this.filter,
-        };
-
         this.auditTrail = this.estimateLineItemService.getAuditTrailDataSource(selectedEstimateId);
       });
 
