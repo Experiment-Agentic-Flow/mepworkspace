@@ -164,7 +164,6 @@
     <dx-data-grid
       [dataSource]="gridDataSourceForView()"
       [remoteOperations]="false"
-      [scrolling]="{ mode: 'standard', useNative: true }"
       [showBorders]="true"
       [hoverStateEnabled]="true"
       [rowAlternationEnabled]="true"
@@ -181,42 +180,43 @@
       (onOptionChanged)="onGridOptionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
-      <!-- Scrolling: standard mode via [scrolling] on dx-data-grid (devextreme-angular 24). -->
+      <!-- Scrolling -->
+      <dxo-data-grid-scrolling mode="standard" [useNative]="true"></dxo-data-grid-scrolling>
 
       <!-- Selection -->
-      <dxo-selection
+      <dxo-data-grid-selection
         mode="multiple"
         selectAllMode="allPages"
         showCheckBoxesMode="always"
         [allowSelectAll]="true"
-      ></dxo-selection>
+      ></dxo-data-grid-selection>
 
       <!-- Sorting -->
-      <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+      <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
 
       <!-- Filter Row - Disabled -->
-      <dxo-filter-row [visible]="false"></dxo-filter-row>
+      <dxo-data-grid-filter-row [visible]="false"></dxo-data-grid-filter-row>
 
       <!-- Header Filter: off for large BOMs (distinct-value scan is expensive on ~4k rows) -->
-      <dxo-header-filter [visible]="false"></dxo-header-filter>
+      <dxo-data-grid-header-filter [visible]="false"></dxo-data-grid-header-filter>
 
       <!-- Grouping: disabled for large BOMs (paged CustomStore cannot drive grouped remote loads) -->
-      <dxo-grouping [autoExpandAll]="false"></dxo-grouping>
-      <dxo-group-panel [visible]="true" [allowColumnDragging]="true"> </dxo-group-panel>
+      <dxo-data-grid-grouping [autoExpandAll]="false"></dxo-data-grid-grouping>
+      <dxo-data-grid-group-panel [visible]="true" [allowColumnDragging]="true"> </dxo-data-grid-group-panel>
 
       <!-- Paging -->
-      <dxo-paging [pageSize]="pageSize"></dxo-paging>
-      <dxo-pager
+      <dxo-data-grid-paging [pageSize]="pageSize"></dxo-data-grid-paging>
+      <dxo-data-grid-pager
         [visible]="'auto'"
         [showPageSizeSelector]="true"
         [allowedPageSizes]="allowedPageSizes"
         [showInfo]="true"
         [showNavigationButtons]="true"
       >
-      </dxo-pager>
+      </dxo-data-grid-pager>
 
       <!-- Column Chooser - Enabled but button hidden, using custom Modus button -->
-      <dxo-column-chooser
+      <dxo-data-grid-column-chooser
         [enabled]="true"
         mode="dragAndDrop"
         [width]="300"
@@ -224,17 +224,17 @@
         title="Column Chooser"
         [position]="{ my: 'right top', at: 'right top', of: '.grid-wrapper', offset: '-10 100' }"
       >
-        <dxo-search [enabled]="true"></dxo-search>
+        <dxo-data-grid-column-chooser-search [enabled]="true"></dxo-data-grid-column-chooser-search>
         <!-- Custom header with close button will be added via CSS -->
-      </dxo-column-chooser>
+      </dxo-data-grid-column-chooser>
 
       <!-- Export - Disabled, using custom button -->
-      <dxo-export [enabled]="false"></dxo-export>
+      <dxo-data-grid-export [enabled]="false"></dxo-data-grid-export>
 
       <!-- Built-in grid summaries removed for large BOMs: DevExtreme scans all rows. Totals are in the summary bar above. -->
 
       <!-- Columns -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="partNumber"
         caption="Part #"
         [width]="120"
@@ -242,11 +242,11 @@
         [allowGrouping]="false"
         [sortOrder]="partNumberInitialSort()"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="name" caption="Name" [width]="180" [minWidth]="120"> </dxi-column>
+      <dxi-data-grid-column dataField="name" caption="Name" [width]="180" [minWidth]="120"> </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="category"
         caption="Category"
         [width]="140"
@@ -254,14 +254,14 @@
         [allowGrouping]="true"
         cellTemplate="categoryTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="quantity" caption="Qty" dataType="number" [width]="80" [minWidth]="70" alignment="right">
-      </dxi-column>
+      <dxi-data-grid-column dataField="quantity" caption="Qty" dataType="number" [width]="80" [minWidth]="70" alignment="right">
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="size" caption="Size" [width]="100" [minWidth]="75"> </dxi-column>
+      <dxi-data-grid-column dataField="size" caption="Size" [width]="100" [minWidth]="75"> </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="length"
         caption="Length"
         dataType="number"
@@ -270,9 +270,9 @@
         alignment="right"
         cellTemplate="lengthTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="diameter"
         caption="Dia."
         dataType="number"
@@ -281,9 +281,9 @@
         [visible]="false"
         alignment="right"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="angle"
         caption="Angle"
         dataType="number"
@@ -293,9 +293,9 @@
         alignment="right"
         cellTemplate="angleTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="weight"
         caption="Unit Wt"
         dataType="number"
@@ -305,9 +305,9 @@
         alignment="right"
         cellTemplate="weightTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="totalWeight"
         caption="Total Wt"
         dataType="number"
@@ -316,24 +316,24 @@
         alignment="right"
         cellTemplate="totalWeightTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="familyName" caption="Family" [width]="120" [minWidth]="100" [visible]="false">
-      </dxi-column>
+      <dxi-data-grid-column dataField="familyName" caption="Family" [width]="120" [minWidth]="100" [visible]="false">
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="workPackageName"
         caption="Work Package"
         [width]="180"
         [minWidth]="160"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="spoolName" caption="Assembly" [width]="130" [minWidth]="120" [allowGrouping]="true">
-      </dxi-column>
+      <dxi-data-grid-column dataField="spoolName" caption="Assembly" [width]="130" [minWidth]="120" [allowGrouping]="true">
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="assemblyName"
         caption="Sub-Assembly"
         [width]="150"
@@ -341,9 +341,9 @@
         [visible]="false"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="status"
         caption="Status"
         [width]="110"
@@ -351,9 +351,9 @@
         [allowGrouping]="true"
         cellTemplate="statusTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="properties.material"
         caption="Material"
         [width]="120"
@@ -361,24 +361,24 @@
         [visible]="false"
         [calculateCellValue]="getMaterial"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Procurement Fields -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="materialSpecification"
         caption="Material Spec"
         [width]="180"
         [minWidth]="150"
         [visible]="false"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false"> </dxi-column>
+      <dxi-data-grid-column dataField="upcCode" caption="UPC Code" [width]="140" [minWidth]="120" [visible]="false"> </dxi-data-grid-column>
 
-      <dxi-column dataField="alpriserCode" caption="Alpriser Code" [width]="140" [minWidth]="120" [visible]="false">
-      </dxi-column>
+      <dxi-data-grid-column dataField="alpriserCode" caption="Alpriser Code" [width]="140" [minWidth]="120" [visible]="false">
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="tapDimensioning"
         caption="Tap Dist."
         dataType="number"
@@ -388,10 +388,10 @@
         alignment="right"
         cellTemplate="tapTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Logistics & Site Organization Fields -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="phase"
         caption="Phase"
         [width]="100"
@@ -399,9 +399,9 @@
         [visible]="false"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="area"
         caption="Area"
         [width]="100"
@@ -409,9 +409,9 @@
         [visible]="false"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="floor"
         caption="Floor"
         [width]="80"
@@ -419,12 +419,12 @@
         [visible]="false"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="zone" caption="Zone" [width]="80" [minWidth]="70" [visible]="false" [allowGrouping]="true">
-      </dxi-column>
+      <dxi-data-grid-column dataField="zone" caption="Zone" [width]="80" [minWidth]="70" [visible]="false" [allowGrouping]="true">
+      </dxi-data-grid-column>
 
-      <dxi-column
+      <dxi-data-grid-column
         dataField="suite"
         caption="Suite"
         [width]="100"
@@ -432,10 +432,10 @@
         [visible]="false"
         [allowGrouping]="true"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Actions Column -->
-      <dxi-column
+      <dxi-data-grid-column
         caption=""
         [width]="70"
         [minWidth]="55"
@@ -445,7 +445,7 @@
         [allowResizing]="false"
         cellTemplate="actionsTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'categoryTemplate'" class="category-cell">
