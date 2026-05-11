@@ -150,28 +150,19 @@ export class WorkPackagesService {
       params,
     };
 
-    return this.httpClient
-      .get<GetPicklistValuesResponse>(`${this.dataAccessConfig.corsaApiUrl}/picklists`, options)
-      .pipe(
-        map((response) => {
-          const picklist = response.picklists?.[0];
-          return (picklist?.items ?? [])
-            .map((item) => item.value)
-            .filter((value): value is string => typeof value === 'string' && value.length > 0);
-        })
-      );
+    return this.httpClient.get<GetPicklistValuesResponse>(`${this.dataAccessConfig.corsaApiUrl}/picklists`, options).pipe(
+      map((response) => {
+        const picklist = response.picklists?.[0];
+        return (picklist?.items ?? [])
+          .map((item) => item.value)
+          .filter((value): value is string => typeof value === 'string' && value.length > 0);
+      })
+    );
   }
 
-  searchWorkshops(
-    request: SearchWorkshopsRequest = {},
-    apiMessagesContext?: string
-  ): Observable<SearchWorkshopsResponse> {
+  searchWorkshops(request: SearchWorkshopsRequest = {}, apiMessagesContext?: string): Observable<SearchWorkshopsResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
-    return this.httpClient.post<SearchWorkshopsResponse>(
-      `${this.dataAccessConfig.corsaApiUrl}/workshop/search`,
-      request,
-      options
-    );
+    return this.httpClient.post<SearchWorkshopsResponse>(`${this.dataAccessConfig.corsaApiUrl}/workshop/search`, request, options);
   }
 
   private toPatchWorkPackageRequest(request: IUpdateWorkPackageRequest): PatchWorkPackageRequest {

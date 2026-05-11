@@ -24,7 +24,10 @@ export class AllEstimatesPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.breadcrumb = page.getByLabel('breadcrumb').locator('span').filter({ hasText: 'All Estimates' });
+    this.breadcrumb = page
+      .getByLabel('breadcrumb')
+      .locator('span')
+      .filter({ hasText: 'All Estimates' });
   }
 
   /**
@@ -37,7 +40,7 @@ export class AllEstimatesPage extends BasePage {
   async goto(): Promise<void> {
     throw new Error(
       'AllEstimatesPage is not reachable via direct navigation. ' +
-        'Call loginToSite() from your test or auth.setup.ts instead.'
+        'Call loginToSite() from your test or auth.setup.ts instead.',
     );
   }
 }

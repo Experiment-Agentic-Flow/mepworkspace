@@ -37,11 +37,11 @@
  * @see src/Core/Configuration/fixtures.ts  getLogin / envConfig fixtures
  */
 
-import * as fs from 'fs';
-import { test as setup } from '../../Core/Configuration/fixtures';
-import { loginToSite } from '../../Auth/login-helper';
-import { AUTH_FILE } from '../../Auth/constants';
-import { readTokenExpiry } from '../../Auth/token-helper';
+import * as fs from "fs";
+import { test as setup } from "../../Core/Configuration/fixtures";
+import { loginToSite } from "../../Auth/login-helper";
+import { AUTH_FILE } from "../../Auth/constants";
+import { readTokenExpiry } from "../../Auth/token-helper";
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -50,7 +50,7 @@ import { readTokenExpiry } from '../../Auth/token-helper';
 const DEFAULT_MAX_AGE_HOURS = 4;
 
 /** When true, bypasses the freshness check and always performs a full login. */
-const FORCE_REAUTH = process.env.PLAYWRIGHT_FORCE_REAUTH === '1';
+const FORCE_REAUTH = process.env.PLAYWRIGHT_FORCE_REAUTH === "1";
 
 /** Returns the configured max session age, falling back to the default if the env var is invalid. */
 function maxAgeHours(): number {
@@ -79,7 +79,9 @@ function isAuthFileFresh(filePath: string, maxHours: number): boolean {
   // Secondary check: verify the actual JWT has not expired.
   const tokenExpiry = readTokenExpiry(filePath);
   if (!tokenExpiry) {
-    console.warn('[auth.setup] Could not read token expiry from storageState — performing fresh login.');
+    console.warn(
+      "[auth.setup] Could not read token expiry from storageState — performing fresh login."
+    );
     return false;
   }
   if (tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
@@ -96,20 +98,20 @@ function isAuthFileFresh(filePath: string, maxHours: number): boolean {
   return true;
 }
 
-setup('authenticate ProjectOwner', async ({ page, getLogin, envConfig }) => {
+setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
   // Skip login entirely if a fresh session is already cached on disk.
   if (!FORCE_REAUTH && isAuthFileFresh(AUTH_FILE, maxAgeHours())) {
     return;
   }
 
   if (FORCE_REAUTH) {
-    console.log('[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.');
+    console.log("[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
   } else {
-    console.log('[auth.setup] No fresh auth state found — performing login.');
+    console.log("[auth.setup] No fresh auth state found — performing login.");
   }
 
   // Credentials are already resolved by global-setup.ts (Azure App Config + Key Vault).
-  const login = getLogin('ProjectOwner');
+  const login = getLogin("ProjectOwner");
   await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
   // Persist cookies + localStorage so EstMep workers can reuse this session.
