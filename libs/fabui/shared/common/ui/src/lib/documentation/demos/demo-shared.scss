@@ -1,0 +1,148 @@
+.demo-stack {
+	display: grid;
+	gap: 10px;
+}
+
+.demo-modal-grid {
+	display: grid;
+	grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+	gap: 16px;
+}
+
+.demo-modal-controls {
+	display: grid;
+	gap: 12px;
+	background: var(--doc-surface-alt);
+	border-radius: 16px;
+	padding: 14px;
+	border: 1px solid var(--doc-border);
+}
+
+.demo-control {
+	display: grid;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--doc-muted);
+}
+
+.demo-control label {
+	font-weight: 600;
+	color: var(--doc-ink);
+}
+
+.demo-control input,
+.demo-control select {
+	border-radius: 10px;
+	border: 1px solid var(--doc-border);
+	padding: 6px 10px;
+	background: #ffffff;
+	font-size: 12px;
+	font-family: inherit;
+}
+
+.demo-check label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 500;
+}
+
+.demo-modal-preview {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+}
+
+.demo-modal-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.demo-chip {
+	background: rgba(0, 99, 163, 0.12);
+	color: var(--doc-accent);
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+}
+
+.demo-readout {
+	font-size: 12px;
+	color: var(--doc-muted);
+}
+
+.demo-panel {
+	display: grid;
+	gap: 12px;
+}
+
+.demo-panel__controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.demo-panel__stage {
+	position: relative;
+	min-height: 220px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 16px;
+	border: 1px solid var(--doc-border);
+	background: var(--doc-surface);
+	overflow: hidden;
+}
+
+.demo-panel__placeholder {
+	border-radius: 14px;
+	border: 1px dashed rgba(0, 99, 163, 0.12);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--doc-muted);
+	font-size: 12px;
+	min-height: 120px;
+}
+
+.demo-modal-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.doc-button {
+	appearance: none;
+	border: 1px solid var(--doc-accent);
+	background: var(--doc-accent);
+	color: #ffffff;
+	padding: 8px 16px;
+	border-radius: 12px;
+	font-size: 12px;
+	cursor: pointer;
+	transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.doc-button:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.doc-button--ghost {
+	background: transparent;
+	color: var(--doc-accent);
+}
+
+.doc-button--primary {
+	background: var(--doc-accent-warm);
+	border-color: var(--doc-accent-warm);
+}
+
+@media (max-width: 900px) {
+	.demo-modal-grid {
+		grid-template-columns: 1fr;
+	}
+}

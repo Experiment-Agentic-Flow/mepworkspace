@@ -38,16 +38,10 @@
  */
 
 import * as fs from "fs";
-import * as path from "path";
 import { test as setup } from "../../Core/Configuration/fixtures";
 import { loginToSite } from "../../Auth/login-helper";
-
-/**
- * Absolute path to the saved Cognito session file.
- * Using path.resolve ensures the path is correct regardless of the working
- * directory the test runner is invoked from (e.g. VS Code test explorer vs CLI).
- */
-const AUTH_FILE = path.resolve(process.cwd(), ".auth", "ProjectOwner.json");
+import { AUTH_FILE } from "../../Auth/constants";
+import { readTokenExpiry } from "../../Auth/token-helper";
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -67,15 +61,39 @@ function maxAgeHours(): number {
 }
 
 /**
- * Returns true if the auth file exists and was last modified within `maxHours`.
- * A fresh file means the session is still valid and login can be skipped.
+ * How many milliseconds before the token's stated expiry to treat it as stale.
+ * A 5-minute buffer avoids race conditions where the token expires mid-test.
+ */
+const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1_000;
+
+/**
+ * Returns true if the auth file exists, was last modified within `maxHours`,
+ * AND the JWT access token it contains has not expired (with a 5-minute buffer).
  */
 function isAuthFileFresh(filePath: string, maxHours: number): boolean {
   if (!fs.existsSync(filePath)) return false;
+
   const ageHours = (Date.now() - fs.statSync(filePath).mtimeMs) / 3_600_000;
   if (ageHours >= maxHours) return false;
+
+  // Secondary check: verify the actual JWT has not expired.
+  const tokenExpiry = readTokenExpiry(filePath);
+  if (!tokenExpiry) {
+    console.warn(
+      "[auth.setup] Could not read token expiry from storageState — performing fresh login."
+    );
+    return false;
+  }
+  if (tokenExpiry.getTime() - Date.now() < TOKEN_EXPIRY_BUFFER_MS) {
+    console.log(
+      `[auth.setup] Cached token expires at ${tokenExpiry.toISOString()} (within buffer) — performing fresh login.`
+    );
+    return false;
+  }
+
   console.log(
-    `[auth.setup] Reusing cached auth state at "${filePath}" (age: ${ageHours.toFixed(2)}h, max: ${maxHours}h).`
+    `[auth.setup] Reusing cached auth state at "${filePath}" ` +
+      `(age: ${ageHours.toFixed(2)}h, token valid until ${tokenExpiry.toISOString()}).`
   );
   return true;
 }

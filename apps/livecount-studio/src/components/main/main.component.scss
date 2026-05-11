@@ -7,7 +7,9 @@ aside {
   display: flex;
   flex-direction: column;
   max-width: 320px;
-  margin: 4px;
+  padding: 4px;
+  height: calc(100vh - 8px);
+  overflow: auto;
 
   h1 {
     margin: 12px;
