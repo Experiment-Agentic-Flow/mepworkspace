@@ -3,8 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import {
   AISymbol,
   AISymbolsPatch,
-  AutocountAICategory,
   CreateAISymbolsRequest,
+  PatternSymbolCategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { AISymbolService } from '../services/ai-symbol.service';
@@ -33,7 +33,7 @@ describe('AISymbolService', () => {
     it('should send a POST request to create AI symbols', () => {
       const requestPayload: CreateAISymbolsRequest = {
         className: 'TestSymbol',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'http://example.com/drawing',
         bBoxes: [
           { centerX: 10, centerY: 20, width: 30, height: 40 },
@@ -54,7 +54,7 @@ describe('AISymbolService', () => {
     it('should handle errors when creating AI symbols', () => {
       const requestPayload: CreateAISymbolsRequest = {
         className: 'TestSymbol',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'http://example.com/drawing',
         bBoxes: [
           { centerX: 10, centerY: 20, width: 30, height: 40 },
@@ -79,10 +79,10 @@ describe('AISymbolService', () => {
         {
           id: '1',
           name: 'Symbol 1',
-          category: AutocountAICategory.Communications,
+          category: PatternSymbolCategory.Communications,
           iconUrl: 'http://example.com/icon1',
         },
-        { id: '2', name: 'Symbol 2', category: AutocountAICategory.FireAlarm, iconUrl: 'http://example.com/icon2' },
+        { id: '2', name: 'Symbol 2', category: PatternSymbolCategory.FireAlarm, iconUrl: 'http://example.com/icon2' },
       ];
 
       aiSymbolService.loadAISymbols().subscribe((response) => {
@@ -136,13 +136,13 @@ describe('AISymbolService', () => {
     it('should send a PATCH request to patch AI symbols', () => {
       const aiSymbolsPatch: AISymbolsPatch = {
         symbolsIds: ['1', '2'],
-        category: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       };
       const mockResponse: AISymbol[] = [
         {
           id: '1',
           name: 'Updated Symbol 1',
-          category: AutocountAICategory.FireAlarm,
+          category: PatternSymbolCategory.FireAlarm,
           iconUrl: 'http://example.com/icon1',
         },
       ];
@@ -160,7 +160,7 @@ describe('AISymbolService', () => {
     it('should handle errors when patching AI symbols', () => {
       const aiSymbolsPatch: AISymbolsPatch = {
         symbolsIds: ['1', '2'],
-        category: AutocountAICategory.FireAlarm,
+        category: PatternSymbolCategory.FireAlarm,
       };
 
       aiSymbolService.patchAISymbols(aiSymbolsPatch).subscribe(
@@ -176,10 +176,10 @@ describe('AISymbolService', () => {
 
   describe('loadAISymbolCategories', () => {
     it('should send a GET request to load AI symbol categories', () => {
-      const mockResponse: AutocountAICategory[] = [
-        AutocountAICategory.Communications,
-        AutocountAICategory.FireAlarm,
-        AutocountAICategory.LightingFixtures,
+      const mockResponse: PatternSymbolCategory[] = [
+        PatternSymbolCategory.Communications,
+        PatternSymbolCategory.FireAlarm,
+        PatternSymbolCategory.LightingFixtures,
       ];
 
       aiSymbolService.loadAISymbolCategories().subscribe((response) => {

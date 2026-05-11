@@ -1,0 +1,19 @@
+// SCSS overrides for FabuiModusWcSwitch
+//
+// Use ::ng-deep to override inner modus-wc-switch styles when needed.
+// Example:
+//
+// :host {
+//   ::ng-deep modus-wc-switch .modus-wc-switch {
+//     // custom styles
+//   }
+// }
+//
+// Inner selectors:
+//   modus-wc-switch .modus-wc-switch           — The toggle track element
+//   modus-wc-switch .modus-wc-switch-label     — The label text
+//   modus-wc-switch input[type="checkbox"]     — The underlying checkbox
+//
+// Modus design tokens (CSS custom properties):
+//   --modus-wc-color-primary   — Toggle track fill when checked
+//   --modus-wc-color-neutral   — Toggle track fill when unchecked

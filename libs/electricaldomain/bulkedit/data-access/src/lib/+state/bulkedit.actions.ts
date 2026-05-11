@@ -99,3 +99,12 @@ export const bulkChangeDeviceRowFailure = createAction(
 );
 
 //#endregion
+
+// Emit triggered events to the host application after a successful batch apply
+export const emitBulkCableTriggeredEvents = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitBulkCableTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events Success'
+);
