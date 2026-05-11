@@ -20,6 +20,7 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ManageModelsComponent } from './components/manage-models/manage-models.component';
+import { UpdateModelVersionDialogComponent } from './components/update-model-version-dialog/update-model-version-dialog.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
@@ -50,6 +51,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxTooltipModule,
     VersionCellTemplateComponent,
     ManageModelsComponent,
+    UpdateModelVersionDialogComponent,
   ],
   declarations: [
     ModelsContainerComponent,
