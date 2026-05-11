@@ -38,7 +38,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   ) {}
 
   init(searchId: string, subSearchId?: string, rotation: number = 0) {
-    this.autoDrawComponent.init(searchId, subSearchId, rotation);
     this.primarySearchId = searchId;
     this.subSearchId = subSearchId;
     this.drawingRotation = rotation;

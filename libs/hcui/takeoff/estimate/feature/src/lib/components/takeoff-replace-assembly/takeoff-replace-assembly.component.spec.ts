@@ -1695,11 +1695,13 @@ describe('TakeoffReplaceAssemblyComponent', () => {
       const checkbox = newFixture.nativeElement.querySelector('#replaceAssemblyCheckbox');
       expect(checkbox).toBeTruthy();
 
-      const toolbarItemElements = newFixture.nativeElement.querySelectorAll('dxi-toolbar-item');
+      const toolbarItemElements = newFixture.nativeElement.querySelectorAll('dxi-popup-toolbar-item');
+      expect(toolbarItemElements.length).toBeGreaterThan(0);
+
       const hasLocationAfter = Array.from(toolbarItemElements).some(
         (el: any) => el.getAttribute('location') === 'after'
       );
-      expect(hasLocationAfter || toolbarItemElements.length > 0).toBeTruthy();
+      expect(hasLocationAfter).toBeTruthy();
     }));
 
     it('should render checkbox with correct CSS classes', fakeAsync(() => {

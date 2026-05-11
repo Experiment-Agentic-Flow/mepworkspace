@@ -5,7 +5,7 @@ import { ContractorBranchCellTemplateComponent } from "./contractor-branch-cell-
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-  <dxi-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-column>
+  <dxi-data-grid-column dataField="branch" caption="branch" cellTemplate="branchTemplate"></dxi-data-grid-column>
   <mep-contractor-branch-cell-template></mep-contractor-branch-cell-template>
 </dx-data-grid>`,
   standalone: false

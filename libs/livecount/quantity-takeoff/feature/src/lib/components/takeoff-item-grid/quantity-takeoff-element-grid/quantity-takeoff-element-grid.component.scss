@@ -1,39 +1,37 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 :host ::ng-deep #takeoff-item-element-container {
+  height: 100%;
+  margin-left: 31.5px;
+
   .dx-command-select {
     width: 32px;
     min-width: 32px;
   }
-}
 
-:host #takeoff-item-element-container {
-  height: 100%;
-  margin-left: 31.5px;
-
-  ::ng-deep .dx-datagrid-rowsview {
+  .dx-datagrid-rowsview {
     margin-top: -2px;
     border: none;
     width: 100%;
   }
 
-  ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
+  dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
     height: auto;
     max-height: 450px;
   }
 
   //Applied when multi-select is enabled — add a blue left border to the checkbox/select column.
-  ::ng-deep .dx-command-select {
+  .dx-command-select {
     border-left: 2px solid #217cbb;
   }
 
   //Applied when multi-select is disabled — add a blue left border to the static row-selector cell.
   //Remove the code below when LC_3DQTO_Multiselect is no longer supported.
-  ::ng-deep .row-selector.read-only-cell {
+  .row-selector.read-only-cell {
     border-left: 2px solid #217cbb;
   }
 
-  ::ng-deep dx-data-grid#mepGrid .dx-scrollbar-horizontal {
+  dx-data-grid#mepGrid .dx-scrollbar-horizontal {
     visibility: hidden;
   }
 }

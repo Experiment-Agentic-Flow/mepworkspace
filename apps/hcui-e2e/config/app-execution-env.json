@@ -1,0 +1,7 @@
+{
+  "executionEnvironment": "DevEnv.json",
+  "useAzureAppConfig": true,
+  "azureAppConfigEnvironment": "dev",
+  "azureAppConfigDomains": ["Estimating"],
+  "azureAppConfigNamespaces": ["MepAuthorization", "MepAuthentication", "EstimationMEP"]
+}

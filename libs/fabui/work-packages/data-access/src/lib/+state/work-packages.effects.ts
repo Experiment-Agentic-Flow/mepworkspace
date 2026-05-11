@@ -10,8 +10,7 @@ export class WorkPackagesEffects {
     getByProject: 'work-packages.work-package-list-by-project',
     getAll: 'work-packages.work-package-list',
     getById: 'work-packages.work-package-get',
-    // Backend does not support the creation-defaults endpoint yet.
-    // getCreationDefaults: 'work-packages.creation-defaults',
+    getCreationDefaults: 'work-packages.creation-defaults',
     create: 'work-packages.work-package-create',
     update: 'work-packages.work-package-update',
     delete: 'work-packages.work-package-delete',
@@ -82,28 +81,25 @@ export class WorkPackagesEffects {
     )
   );
 
-  // TODO: Backend does not support the /workpackage/creation-defaults endpoint yet (returns 404).
-  // Uncomment this effect once the backend implements the endpoint and the service method is restored.
-  //
-  // getCreationDefaults$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(WorkPackagesActions.getCreationDefaults),
-  //     mergeMap((action) =>
-  //       this.workPackagesService
-  //         .getCreationDefaults(
-  //           action.projectId,
-  //           action.prefix,
-  //           action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getCreationDefaults
-  //         )
-  //         .pipe(
-  //           map((defaults) => WorkPackagesActions.getCreationDefaultsSuccess({ defaults })),
-  //           catchError((error) =>
-  //             of(WorkPackagesActions.getCreationDefaultsFailure({ error: error?.message ?? String(error) }))
-  //           )
-  //         )
-  //     )
-  //   )
-  // );
+  getCreationDefaults$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WorkPackagesActions.getCreationDefaults),
+      mergeMap((action) =>
+        this.workPackagesService
+          .getCreationDefaults(
+            action.projectId,
+            action.prefix,
+            action.apiMessagesContext ?? WorkPackagesEffects.API_CONTEXTS.getCreationDefaults
+          )
+          .pipe(
+            map((defaults) => WorkPackagesActions.getCreationDefaultsSuccess({ defaults })),
+            catchError((error) =>
+              of(WorkPackagesActions.getCreationDefaultsFailure({ error: error?.message ?? String(error) }))
+            )
+          )
+      )
+    )
+  );
 
   createWorkPackage$ = createEffect(() =>
     this.actions$.pipe(

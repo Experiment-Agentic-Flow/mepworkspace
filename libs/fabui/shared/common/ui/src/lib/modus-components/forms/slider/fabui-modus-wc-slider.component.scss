@@ -1,0 +1,19 @@
+// SCSS overrides for FabuiModusWcSlider
+//
+// Use ::ng-deep to override inner modus-wc-slider styles when needed.
+// Example:
+//
+// :host {
+//   ::ng-deep modus-wc-slider .modus-wc-slider {
+//     // custom styles
+//   }
+// }
+//
+// Inner selectors:
+//   modus-wc-slider .modus-wc-slider               — The range input element
+//   modus-wc-slider .modus-wc-slider-container     — Outer wrapper
+//   modus-wc-slider .modus-wc-slider-label         — The label text
+//
+// Modus design tokens (CSS custom properties):
+//   --modus-wc-color-primary   — Filled track and thumb color
+//   --modus-wc-color-neutral   — Unfilled track color

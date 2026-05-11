@@ -1016,7 +1016,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.isMultiselectEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
-        selectAllMode: 'page',
+        selectAllMode: 'allPages',
         allowSelectAll: true,
         showCheckBoxesMode: 'onClick',
       });

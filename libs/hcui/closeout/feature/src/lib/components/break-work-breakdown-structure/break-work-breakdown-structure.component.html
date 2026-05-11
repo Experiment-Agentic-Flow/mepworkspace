@@ -10,50 +10,50 @@
       [showBorders]="true" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)">
 
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-      </dxo-filter-row>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter">
+      </dxo-data-grid-filter-row>
+      <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+      <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-data-grid-editing>
 
       <!-- Column Definitions-->
-      <dxi-column dataField="name" headerCellTemplate="nameHeader" [allowEditing]="false"
+      <dxi-data-grid-column dataField="name" headerCellTemplate="nameHeader" [allowEditing]="false"
         [width]="currentColumnWidths.name"  title="name">
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="initHrs"
+      <dxi-data-grid-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="initHrs"
         [allowEditing]="false" [width]="currentColumnWidths.initialHours">
         <div style="padding-left: 8px" *dxTemplate="let mkc of 'initHrs'" [attr.data-test-row]="mkc.rowIndex"
           [attr.data-test-field]="mkc.column.dataField">
           <label> {{  (mkc.data.initialHours) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }} </label>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="factor" headerCellTemplate="wbsFactorHeader" cellTemplate="defaultCell"
+      <dxi-data-grid-column dataField="factor" headerCellTemplate="wbsFactorHeader" cellTemplate="defaultCell"
       [allowEditing]="true" [cssClass]="'editable-cell'" [width]="currentColumnWidths.wbsFactor" [editorOptions]="{step:0, format: '#,##0.###'}">
-      <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-        message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
-      </dxi-column>
+      <dxi-data-grid-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
+        message="{{ t('factorGrids.validationMessage') }}"></dxi-data-grid-validation-rule>
+      <dxi-data-grid-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="adjHrs"
+      <dxi-data-grid-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="adjHrs"
       [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
         <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
           <label>{{ mkc.data.adjHoursDisplay | signedDecimal }} </label>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
+      <dxi-data-grid-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
       [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
         <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
         [attr.data-test-field]="mkc.column.dataField">
           <label>{{ mkc.data.globalAdjHoursDisplay | signedDecimal }}</label>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"
+      <dxi-data-grid-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"
         [allowEditing]="false" [width]="currentColumnWidths.totalHours">
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
