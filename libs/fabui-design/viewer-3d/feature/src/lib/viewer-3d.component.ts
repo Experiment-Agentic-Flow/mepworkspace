@@ -139,6 +139,19 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   useIframeMode = signal<boolean>(this.getViewerModePreference());
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
+  private themeObserver?: MutationObserver;
+
+  private readonly boundToolbarClickHandler = (event: Event) => {
+    const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
+    const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
+    if (buttonId === 'assembly' || rootId === 'assembly') {
+      this.onAssembliesButtonClick();
+    } else if (buttonId === 'properties' || rootId === 'properties') {
+      this.onPropertiesButtonClick();
+    } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
+      void this.onToolbarFitOrZoomClicked();
+    }
+  };
 
   /** Resolves once the viewer back-end (web component or iframe) is operational. */
   private viewerReadyPromise: Promise<void>;
@@ -429,6 +442,11 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
 
+    // Clean up toolbar button click listener
+    window.removeEventListener('toolbar-button-click', this.boundToolbarClickHandler);
+
+    // Clean up theme mutation observer
+    this.themeObserver?.disconnect();
   }
 
   /**
@@ -675,10 +693,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.initViewerAreaResizeObserver();
 
     this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
-    const themeObserver = new MutationObserver(() => {
+    this.themeObserver = new MutationObserver(() => {
       this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
     });
-    themeObserver.observe(document.documentElement, {
+    this.themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
@@ -688,17 +706,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // The Modus WC components handle their own theming via CSS variables
 
     // Listen for toolbar button clicks from the web component
-    window.addEventListener('toolbar-button-click', (event: Event) => {
-      const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
-      const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
-      if (buttonId === 'assembly' || rootId === 'assembly') {
-        this.onAssembliesButtonClick();
-      } else if (buttonId === 'properties' || rootId === 'properties') {
-        this.onPropertiesButtonClick();
-      } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
-        void this.onToolbarFitOrZoomClicked();
-      }
-    });
+    window.addEventListener('toolbar-button-click', this.boundToolbarClickHandler);
 
     // Listen for viewer events
     if (this.viewerElement) {

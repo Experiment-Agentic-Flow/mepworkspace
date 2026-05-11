@@ -2,9 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModeSettingsDropdownComponent } from './mode-settings-dropdown.component';
 import { ModeSettingsOverride, ViewerStateConfig } from '@hcworkspace/fabui-design/shared/data-access';
 
+// jsdom does not define PointerEvent; alias MouseEvent so addEventListener('pointerdown') works.
+if (typeof globalThis.PointerEvent === 'undefined') {
+  (globalThis as Record<string, unknown>).PointerEvent = MouseEvent;
+}
+
 describe('ModeSettingsDropdownComponent', () => {
   let component: ModeSettingsDropdownComponent;
   let fixture: ComponentFixture<ModeSettingsDropdownComponent>;
+  let outsideEl: HTMLDivElement;
 
   const defaultOverride: ModeSettingsOverride = {
     colorize: true,
@@ -21,9 +27,18 @@ describe('ModeSettingsDropdownComponent', () => {
     autoZoom: false,
   };
 
-  beforeEach(async () => {
-    jest.useFakeTimers();
+  /** Build a minimal event-like object that the handler accepts. */
+  function fakePointerEvent(target: Node, trusted = true): Partial<Event> {
+    const path = [];
+    let node: Node | null = target;
+    while (node) {
+      path.push(node);
+      node = node.parentNode;
+    }
+    return { isTrusted: trusted, composedPath: () => path } as Partial<Event>;
+  }
 
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ModeSettingsDropdownComponent],
     }).compileComponents();
@@ -31,28 +46,30 @@ describe('ModeSettingsDropdownComponent', () => {
     fixture = TestBed.createComponent(ModeSettingsDropdownComponent);
     component = fixture.componentInstance;
 
+    outsideEl = document.createElement('div');
+    document.body.appendChild(outsideEl);
+
     fixture.componentRef.setInput('isOpen', true);
     fixture.componentRef.setInput('currentOverride', defaultOverride);
     fixture.componentRef.setInput('stateDefaults', defaultStateConfig);
     fixture.detectChanges();
-    jest.runAllTimers();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    outsideEl.remove();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit negated colorize when toggled (true → false)', () => {
+  it('should emit negated colorize when toggled (true -> false)', () => {
     const spy = jest.spyOn(component.overrideChanged, 'emit');
     component.onColorizeToggle();
     expect(spy).toHaveBeenCalledWith({ ...defaultOverride, colorize: false });
   });
 
-  it('should emit negated colorize when toggled (false → true)', () => {
+  it('should emit negated colorize when toggled (false -> true)', () => {
     fixture.componentRef.setInput('currentOverride', { ...defaultOverride, colorize: false });
     fixture.detectChanges();
     const spy = jest.spyOn(component.overrideChanged, 'emit');
@@ -60,13 +77,13 @@ describe('ModeSettingsDropdownComponent', () => {
     expect(spy).toHaveBeenCalledWith({ ...defaultOverride, colorize: true });
   });
 
-  it('should emit negated showTags when toggled (true → false)', () => {
+  it('should emit negated showTags when toggled (true -> false)', () => {
     const spy = jest.spyOn(component.overrideChanged, 'emit');
     component.onTagsToggle();
     expect(spy).toHaveBeenCalledWith({ ...defaultOverride, showTags: false });
   });
 
-  it('should emit negated showTags when toggled (false → true)', () => {
+  it('should emit negated showTags when toggled (false -> true)', () => {
     fixture.componentRef.setInput('currentOverride', { ...defaultOverride, showTags: false });
     fixture.detectChanges();
     const spy = jest.spyOn(component.overrideChanged, 'emit');
@@ -88,7 +105,7 @@ describe('ModeSettingsDropdownComponent', () => {
 
   it('should emit closed on escape key', () => {
     const spy = jest.spyOn(component.closed, 'emit');
-    component.onEscapeKey();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(spy).toHaveBeenCalled();
   });
 
@@ -104,45 +121,29 @@ describe('ModeSettingsDropdownComponent', () => {
     expect(dropdown).toBeTruthy();
   });
 
-  it('should emit closed when clicking outside the component', () => {
+  it('should emit closed when trusted pointerdown outside the component', () => {
     const spy = jest.spyOn(component.closed, 'emit');
-    const outsideEvent = new MouseEvent('click', { bubbles: true });
-    Object.defineProperty(outsideEvent, 'target', { value: document.body });
-    component.onDocumentClick(outsideEvent);
+    (component as any).onPointerDown(fakePointerEvent(outsideEl, true));
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should not emit closed when clicking inside the component', () => {
+  it('should not emit closed when trusted pointerdown inside the component', () => {
     const spy = jest.spyOn(component.closed, 'emit');
-    const insideEvent = new MouseEvent('click', { bubbles: true });
-    Object.defineProperty(insideEvent, 'target', { value: fixture.nativeElement });
-    component.onDocumentClick(insideEvent);
+    (component as any).onPointerDown(fakePointerEvent(fixture.nativeElement, true));
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('should not emit closed on document click when dropdown is closed', () => {
+  it('should not emit closed on pointerdown when dropdown is closed', () => {
     fixture.componentRef.setInput('isOpen', false);
     fixture.detectChanges();
     const spy = jest.spyOn(component.closed, 'emit');
-    const event = new MouseEvent('click', { bubbles: true });
-    Object.defineProperty(event, 'target', { value: document.body });
-    component.onDocumentClick(event);
+    (component as any).onPointerDown(fakePointerEvent(outsideEl, true));
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('should not emit closed on the same click that opened the dropdown', () => {
-    fixture.componentRef.setInput('isOpen', false);
-    fixture.detectChanges();
-    jest.runAllTimers();
-
-    fixture.componentRef.setInput('isOpen', true);
-    fixture.detectChanges();
-    // Do NOT flush timers — simulates the same event-loop turn as the opening click
-
+  it('should ignore untrusted (synthetic) pointerdown events', () => {
     const spy = jest.spyOn(component.closed, 'emit');
-    const event = new MouseEvent('click', { bubbles: true });
-    Object.defineProperty(event, 'target', { value: document.body });
-    component.onDocumentClick(event);
+    (component as any).onPointerDown(fakePointerEvent(outsideEl, false));
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -150,7 +151,7 @@ describe('ModeSettingsDropdownComponent', () => {
     fixture.componentRef.setInput('isOpen', false);
     fixture.detectChanges();
     const spy = jest.spyOn(component.closed, 'emit');
-    component.onEscapeKey();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(spy).not.toHaveBeenCalled();
   });
 });

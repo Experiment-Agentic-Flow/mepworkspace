@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, ElementRef, HostListener, inject, effect, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, ElementRef, inject, DestroyRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,
@@ -34,48 +34,29 @@ export class ModeSettingsDropdownComponent implements OnDestroy {
   overrideChanged = output<ModeSettingsOverride>();
   closed = output<void>();
 
-  /**
-   * Guard against the classic "same click opens then immediately closes" race.
-   * When `isOpen` transitions to true, the native click event that triggered
-   * the toggle may still be bubbling. We defer enabling close-on-outside-click
-   * until the next event-loop turn so that bubbling click is ignored.
-   */
-  private closeOnOutsideClickEnabled = false;
-  private closeGuardTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly onPointerDown = (ev: Event) => {
+    if (!this.isOpen()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elRef.nativeElement) return;
+    }
+    this.closed.emit();
+  };
+
+  private readonly onKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape' && this.isOpen()) {
+      this.closed.emit();
+    }
+  };
 
   constructor() {
-    effect(() => {
-      const open = this.isOpen();
-      clearTimeout(this.closeGuardTimer);
-      if (open) {
-        this.closeOnOutsideClickEnabled = false;
-        this.closeGuardTimer = setTimeout(() => {
-          this.closeOnOutsideClickEnabled = true;
-        }, 0);
-      } else {
-        this.closeOnOutsideClickEnabled = false;
-      }
-    });
+    document.addEventListener('pointerdown', this.onPointerDown, true);
+    document.addEventListener('keydown', this.onKeyDown);
   }
 
   ngOnDestroy(): void {
-    clearTimeout(this.closeGuardTimer);
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.isOpen() || !this.closeOnOutsideClickEnabled) return;
-    const clickedInside = this.elRef.nativeElement.contains(event.target);
-    if (!clickedInside) {
-      this.closed.emit();
-    }
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isOpen()) {
-      this.closed.emit();
-    }
+    document.removeEventListener('pointerdown', this.onPointerDown, true);
+    document.removeEventListener('keydown', this.onKeyDown);
   }
 
   onColorizeToggle(): void {

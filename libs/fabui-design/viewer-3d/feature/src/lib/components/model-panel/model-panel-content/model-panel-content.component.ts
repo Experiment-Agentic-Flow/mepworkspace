@@ -7,7 +7,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   Inject,
   input,
@@ -303,12 +302,26 @@ export class ModelPanelContentComponent {
 
   private actions$ = inject(Actions);
 
+  private readonly onPointerDownOutside = (ev: Event) => {
+    if (!this.showProjectDropdown()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elementRef.nativeElement) return;
+    }
+    this.showProjectDropdown.set(false);
+  };
+
   constructor(
     private elementRef: ElementRef,
     private projectsFacade: ProjectsFacade,
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
+    document.addEventListener('pointerdown', this.onPointerDownOutside, true);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('pointerdown', this.onPointerDownOutside, true);
+    });
+
     wireModelPanelEffects({
       filterStateInput: () => this.filterStateInput(),
       setFilterState: (state) => this.filterState.set(state),
@@ -771,12 +784,6 @@ export class ModelPanelContentComponent {
     });
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (shouldHideProjectDropdown(this.elementRef.nativeElement, event.target, this.showProjectDropdown())) {
-      this.showProjectDropdown.set(false);
-    }
-  }
 
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
     await checkConversionStatusForFiles(files, {
