@@ -838,8 +838,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
       this.estimates = [ newEst, ...this.estimates];
       this.columnHeadersLogic.rows = [...this.estimates];
-      this.columnHeadersLogic.sortRows();
-      this.displayedEstimates = [...this.columnHeadersLogic.rows];
     }
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(

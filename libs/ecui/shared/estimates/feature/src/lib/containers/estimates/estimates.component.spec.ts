@@ -475,6 +475,7 @@ describe('EstimatesComponent', () => {
       expect(component.displayedEstimates.find((e) => e.id === newId)).toBeDefined();
       expect(component.columnHeadersLogic.rows.length).toBe(component.displayedEstimates.length);
     });
+    
     it('can duplicate - OK w/o EI and WT', () => {
       createEstimateRows();
 
