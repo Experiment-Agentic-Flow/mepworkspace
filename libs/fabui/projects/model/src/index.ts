@@ -20,6 +20,9 @@ export { FilterGroup } from './lib/models/filter-group.model';
 export { SearchCriteria } from './lib/models/search-criteria.model';
 export { SearchProjectsRequest } from './lib/models/search-projects-request.model';
 export { SearchProjectsResponse } from './lib/models/search-projects-response.model';
+export { GroupedProjectsRequest } from './lib/models/grouped-projects-request.model';
+export { GroupedProjectsResponse } from './lib/models/grouped-projects-response.model';
+export { GroupedProjectsData } from './lib/models/grouped-projects-data.model';
 export { CreateProjectRequest } from './lib/models/create-project-request.model';
 export { UpdateProjectRequest } from './lib/models/update-project-request.model';
 export {

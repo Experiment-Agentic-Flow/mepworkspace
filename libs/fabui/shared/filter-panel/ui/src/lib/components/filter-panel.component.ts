@@ -13,6 +13,7 @@ import {
   FilterSectionConfig,
   FilterSelectAllEvent,
   RangeFilterChangeEvent,
+  SectionExpandedChangeEvent,
 } from './filter-panel.models';
 import { FilterRangeSectionComponent } from './filter-range-section/filter-range-section.component';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
@@ -46,6 +47,7 @@ export class FilterPanelComponent {
   readonly dateChanged = output<DateFilterChangeEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
+  readonly sectionExpandedChanged = output<SectionExpandedChangeEvent>();
 
   readonly localSearchTerm = signal<string>('');
 
@@ -57,6 +59,7 @@ export class FilterPanelComponent {
 
   readonly visibleSections = computed<FilterSectionConfig[]>(() => {
     const sections = this.config().sections;
+    console.log('\nvisibleSections(). sections =', sections); //!MW!
     const search = this.localSearchTerm().toLowerCase().trim();
 
     if (!search || this.config().showMainSearch === false) {
@@ -133,6 +136,10 @@ export class FilterPanelComponent {
       dateFrom: null,
       dateTo: null,
     });
+  }
+
+  onSectionExpandedChanged(sectionId: string, expanded: boolean): void {
+    this.sectionExpandedChanged.emit({ sectionId, expanded });
   }
 
 }

@@ -63,6 +63,7 @@ export class FilterDateSectionComponent {
   readonly dateChanged = output<{ dateFrom: string | null; dateTo: string | null }>();
   readonly clearDate = output<void>();
   readonly validationChanged = output<{ isValid: boolean; error: string | null }>();
+  readonly expandedChanged = output<boolean>();
 
   // Internal state for tracking user edits
   readonly pendingDateFrom = signal<string | null | undefined>(undefined);
@@ -227,6 +228,7 @@ export class FilterDateSectionComponent {
   onExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
     const expanded = event.detail?.expanded ?? false;
     this.isExpanded.set(expanded);
+    this.expandedChanged.emit(expanded);
   }
 
   private toDate(value: string | null): Date | null {

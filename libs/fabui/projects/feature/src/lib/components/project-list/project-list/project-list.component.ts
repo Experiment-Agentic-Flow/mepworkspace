@@ -130,6 +130,7 @@ export class ProjectListComponent {
           this.error.set(null);
 
           try {
+            console.log('ProjectListComponent.load calling getProjects with request: ', request); //!MW!
             this.projectsFacade.getProjects(request, 'projects.project-list');
 
             const { projects, pagination, error } = await firstValueFrom(
@@ -389,13 +390,19 @@ export class ProjectListComponent {
     field: ApiFilterField,
     value: ProjectsFilterValue | undefined
   ): void {
-    if (!value || value === 'all') {
+    if (value === 'all') { //!MW! WIP. Dropped !value check
       return;
     }
 
     const values = (Array.isArray(value) ? value : [value]).filter(
-      (entry) => entry && entry !== 'all'
+      (entry) => entry !== 'all' //!MW! WIP. Dropped !!entry check
     );
+
+    //!MW! WIP : If values contains '' also search for null fields
+    // NOTE: Getting 400 Bad Request error searching for "" or null ("Filter value cannot be empty")
+    // if (values.includes('')) values.push(undefined);
+
+    console.log('appendFilterCondition(). field =', field, 'values =', values); //!MW!
     if (values.length === 0) {
       return;
     }

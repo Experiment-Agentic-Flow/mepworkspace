@@ -3,11 +3,13 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import {
+  GroupedProjectsRequest,
   KeywordSearchField,
   Project,
   ProjectsFilterState,
   SearchCriteria,
   SearchProjectsRequest,
+  SearchProjectsResponse,
   SortFieldKey,
   SortOrder,
   isKeywordSearchField,
@@ -266,11 +268,16 @@ export class ProjectListPageComponent {
     this.loadFilterPanelProjects(this.debouncedSearchTerm(), this.debouncedSearchTags(), this.searchFields());
   }
 
+  //!MW! NOTE: This is called once initially, and also when the project search text is changed
   private async loadFilterPanelProjects(
     searchTerm: string,
     searchTags: string[],
     searchFields: KeywordSearchField[]
   ): Promise<void> {
+    //!MW! WIP
+    this.filterPanelLoading.set(false);
+    return;
+
     const loadId = this.filterProjectsLoadId() + 1;
     this.filterProjectsLoadId.set(loadId);
     this.filterPanelLoading.set(true);
@@ -284,7 +291,7 @@ export class ProjectListPageComponent {
       let allProjects: Project[] = [];
 
       do {
-        const request: SearchProjectsRequest = {
+        const searchRequest: SearchProjectsRequest = {
           search,
           sort: [{ field: 'name', order: 'asc' }],
           pagination: {
@@ -293,17 +300,39 @@ export class ProjectListPageComponent {
             pageSize,
           },
         };
+        // const searchResponse = await firstValueFrom(
+        //   this.projectsService.searchProjects(searchRequest, 'projects.filter-panel')
+        // );
+        const searchResponse: SearchProjectsResponse = {
+          data: [],
+        };
 
-        const response = await firstValueFrom(this.projectsService.searchProjects(request, 'projects.filter-panel'));
+        //!MW! WIP...
+        const groupedRequest: GroupedProjectsRequest = {
+          search,
+          pagination: {
+            type: 'offset',
+            pageIndex: 0,
+            pageSize: 500,
+          },
+          grouping: {
+            groupBy: [{ field: 'status' }, { field: 'assignedshop' }], //!MW! Grouping fields tbc
+            includeItems: false,
+          },
+        };
+        const groupedResponse = await firstValueFrom(
+          this.projectsService.getProjectGrouping(groupedRequest, 'projects.filter-panel')
+        );
+        console.log('groupedResponse =', groupedResponse); //!MW!
 
         if (loadId !== this.filterProjectsLoadId()) {
           return;
         }
 
-        const data = response.data ?? [];
+        const data = searchResponse.data ?? [];
         allProjects = allProjects.concat(data);
-        totalItems = response.pagination?.totalItems ?? allProjects.length;
-        pageIndex += 1;
+        totalItems = searchResponse.pagination?.totalItems ?? allProjects.length;
+        pageIndex++;
       } while (allProjects.length < totalItems);
 
       if (loadId === this.filterProjectsLoadId()) {

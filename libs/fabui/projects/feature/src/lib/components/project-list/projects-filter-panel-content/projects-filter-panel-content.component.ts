@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Project, ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { GroupedProjectsRequest, GroupedProjectsResponse, Project, ProjectsFilterState, ProjectStatus, SearchCriteria } from '@hcworkspace/fabui/projects/model';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
@@ -15,10 +15,11 @@ import {
   FilterPanelConfig,
   FilterSectionConfig,
   FilterSelectAllEvent,
+  SectionExpandedChangeEvent,
   uniqueValuesByAccessor,
 } from '@hcworkspace/fabui/shared/filter-panel';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { combineLatest } from 'rxjs';
+import { combineLatest, firstValueFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import {
   FilterAccessorKey,
@@ -32,6 +33,7 @@ import {
   buildProjectsFilterStateFromSelection,
   buildSelectionStateFromProjectsFilterState,
 } from './projects-filter-state.adapter';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 
 type ProjectFilterData = Project & {};
 
@@ -55,6 +57,7 @@ export class ProjectsFilterPanelContentComponent {
     ...this.filterProjectDefaults,
     ...project,
   });
+  private readonly projectsService = inject(ProjectsService);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterAccessors: FilterAccessorMap<ProjectFilterData> = {
     status: (project) => this.normalizeStatus(project.status),
@@ -75,6 +78,9 @@ export class ProjectsFilterPanelContentComponent {
   // Internal filter state - tracks selected values per section
   private filterState = signal<Record<string, string[]>>({});
   private initialized = false;
+
+  // Section expanded state - tracks which sections are expanded
+  private readonly sectionExpandedStates = signal<Record<string, boolean>>({});
 
   // Date range state for Due Date filter
   readonly dueDateFrom = signal<string | null>(null);
@@ -207,6 +213,10 @@ export class ProjectsFilterPanelContentComponent {
   }
 
   private buildStatusOptions(projects: ProjectFilterData[]): { value: string; label: string; count: number }[] {
+    console.log('\nbuildStatusOptions()'); //!MW!
+    const isExpanded = this.sectionExpandedStates()['status'] ?? false;
+    console.log('isExpanded =', isExpanded); //!MW!
+
     const counts = this.countByAccessor(projects, (project) => this.normalizeStatus(project.status));
     return STATUS_OPTION_CONFIG.map((status) => ({
       value: status.value,
@@ -230,6 +240,8 @@ export class ProjectsFilterPanelContentComponent {
       return null;
     }
 
+    // !MW! TODO: Only use the hardcoded status strings that match the ones returned by the picklist API
+    // (The ProjectStatus enum will need to be switched to the picklist ones at some point)
     switch (normalized) {
       case 'active':
       case 'in-progress':
@@ -254,8 +266,14 @@ export class ProjectsFilterPanelContentComponent {
     projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     picklist: Array<{ value: string; label: string }>,
-    labelPrefix: string
+    labelPrefix: string,
+    sectionId: string
   ): { value: string; label: string; count: number }[] {
+    console.log('\nbuildPicklistOptions()'); //!MW!
+    console.log('accessor =', accessor); //!MW!
+    const isExpanded = this.sectionExpandedStates()[sectionId] ?? false;
+    console.log('isExpanded =', isExpanded); //!MW!
+
     const counts = this.countByAccessor(projects, accessor);
     return picklist.map((entry) => ({
       value: entry.value,
@@ -266,16 +284,73 @@ export class ProjectsFilterPanelContentComponent {
 
   private buildUniqueOptions(
     projects: ProjectFilterData[],
-    accessor: (project: ProjectFilterData) => string | null | undefined
+    accessor: (project: ProjectFilterData) => string | null | undefined,
+    sectionId: string
   ): { value: string; label: string; count: number }[] {
+    console.log('\nbuildUniqueOptions()'); //!MW!
+    console.log('accessor =', accessor); //!MW!
+    console.log('accessor.name =', accessor.name); //!MW!
+    const isExpanded = this.sectionExpandedStates()[sectionId];
+    console.log('isExpanded =', isExpanded); //!MW!
+
+    //!MW! WIP...
+    /*
+    if (isExpanded) {
+      const options: { value: string; label: string; count: number }[] = [];
+      await this.getGroupedProjects(accessor).then((groupedResponse) => {
+        groupedResponse.data.forEach((group) => {
+          const value = group.groupKey[0]?.value ?? '';
+          options.push({
+            value: value,
+            label: value,
+            count: group.itemCount,
+          });
+        });
+        console.log('groupedResponse =', groupedResponse); //!MW!
+      });
+      return options;
+    }
+    // If not expanded (and it's not been expanded before - use an array from accessor.name),
+    // add a dummy option with a value of "" to force the section to appear
+    return [{
+      value: '',
+      label: '',
+      count: 0,
+    }];
+    */
+
     const counts = this.countByAccessor(projects, accessor);
     return this.getUniqueValuesByAccessor(projects, accessor)
-      .map((value) => ({
-        value,
-        label: value,
-        count: counts[value] || 0,
-      }))
+      .map((value) => {
+        console.log(`Unique value: ${value}, count: ${counts[value] || 0}`); //!MW!
+        return {
+          value,
+          label: value,
+          count: counts[value] || 0,
+        };
+      })
       .filter((option) => (option.count || 0) > 0);
+  }
+
+  //!MW! WIP: Move this to the shared lib in order to be reusable...
+  private async getGroupedProjects(accessor: (project: ProjectFilterData) => string | null | undefined): Promise<GroupedProjectsResponse> {
+    const search: SearchCriteria = {}; //!MW! TODO: Need to acquire this somehow
+    const groupedRequest: GroupedProjectsRequest = {
+      search,
+      pagination: {
+        type: 'offset',
+        pageIndex: 0,
+        pageSize: 500,
+      },
+      grouping: {
+        groupBy: [{ field: accessor.name }],
+        includeItems: false,
+      },
+    };
+    const groupedResponse = await firstValueFrom(
+      this.projectsService.getProjectGrouping(groupedRequest, 'projects.filter-panel')
+    );
+    return groupedResponse;
   }
 
   private buildDefinitions(filterState: ProjectsFilterState | undefined): CascadingSectionDefinition<Project>[] {
@@ -288,7 +363,7 @@ export class ProjectsFilterPanelContentComponent {
             ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
             : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
-          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey)),
+          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey), section.id),
         collapseOnSelect: false,
       })
     );
@@ -306,7 +381,8 @@ export class ProjectsFilterPanelContentComponent {
             projects,
             this.getAccessor(section.accessorKey),
             this.getPicklist(section.picklistKey),
-            section.labelPrefix
+            section.labelPrefix,
+            section.id
           ),
         collapseOnSelect: false,
       })
@@ -539,6 +615,10 @@ export class ProjectsFilterPanelContentComponent {
     }
 
     this.onDueDateChanged({ dateFrom: event.dateFrom, dateTo: event.dateTo });
+  }
+
+  onSectionExpandedChanged(event: SectionExpandedChangeEvent): void {
+    this.sectionExpandedStates.update((states) => ({ ...states, [event.sectionId]: event.expanded }));
   }
 
   // Clear Due Date range
