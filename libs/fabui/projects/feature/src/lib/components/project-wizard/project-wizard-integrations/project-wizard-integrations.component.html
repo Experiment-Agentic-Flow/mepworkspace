@@ -22,15 +22,13 @@
         </div>
 
         <div class="auto-sync-section">
-          <modus-wc-checkbox
-            id="autoSyncAccessConfirmed"
+          <fabui-modus-wc-checkbox
+            inputId="autoSyncAccessDisplay"
             name="autoSyncAccess"
             [label]="t('autoSyncAccessLabel')"
             size="md"
-            [value]="form.controls.autoSyncAccess.value"
-            (inputChange)="onAutoSyncAccessChange($event)"
-            (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
-          ></modus-wc-checkbox>
+            formControlName="autoSyncAccess"
+          ></fabui-modus-wc-checkbox>
         </div>
 
         <div class="change-project-action">
@@ -50,40 +48,35 @@
         <div class="wizard-step-form__grid">
           <div class="wizard-step-form__field wizard-step-form__option-group">
             @for (mode of trimbleConnectModes; track mode) {
-              <modus-wc-radio
+              <fabui-modus-wc-radio
                 name="trimbleConnectMode"
                 [label]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
                 size="md"
-                [value]="form.controls.trimbleConnectMode.value === mode"
-                (inputChange)="onTrimbleConnectModeChange(mode, $event)"
-              ></modus-wc-radio>
+                [radioValue]="mode"
+                formControlName="trimbleConnectMode"
+              ></fabui-modus-wc-radio>
             }
           </div>
 
           <div class="wizard-step-form__field wizard-step-form__form-group">
             @if (form.controls.trimbleConnectMode.value === 'link') {
-              <modus-wc-select
-                name="trimbleConnectLinkedProjectId"
+              <fabui-modus-wc-select
                 [label]="t('trimbleConnectProject')"
                 size="md"
                 [required]="true"
                 [options]="buildSelectOptions(t('selectAnOption'))"
-                [value]="form.controls.trimbleConnectLinkedProjectId.value ?? ''"
-                (inputChange)="onTrimbleConnectLinkedProjectChange($event)"
-                (inputBlur)="form.controls.trimbleConnectLinkedProjectId.markAsTouched()"
-              ></modus-wc-select>
+                formControlName="trimbleConnectLinkedProjectId"
+              ></fabui-modus-wc-select>
             }
 
             <div class="auto-sync-section">
-              <modus-wc-checkbox
-                id="autoSyncAccessChooser"
+              <fabui-modus-wc-checkbox
+                inputId="autoSyncAccessChooser"
                 name="autoSyncAccess"
                 [label]="t('autoSyncAccessLabel')"
                 size="md"
-                [value]="form.controls.autoSyncAccess.value"
-                (inputChange)="onAutoSyncAccessChange($event)"
-                (inputBlur)="form.controls.autoSyncAccess.markAsTouched()"
-              ></modus-wc-checkbox>
+                formControlName="autoSyncAccess"
+              ></fabui-modus-wc-checkbox>
             </div>
 
             @if (confirmedTrimbleProjectId()) {
@@ -110,7 +103,7 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field wizard-step-form__option-group">
           @for (mode of projectSightModes; track mode) {
-            <modus-wc-radio
+            <fabui-modus-wc-radio
               name="projectSightMode"
               [label]="
                 mode === 'none'
@@ -120,37 +113,31 @@
                     : t('linkExistingProject')
               "
               size="md"
-              [required]="true"
-              [value]="form.controls.projectSightMode.value === mode"
-              (inputChange)="onProjectSightModeChange(mode, $event)"
-            ></modus-wc-radio>
+              [radioValue]="mode"
+              formControlName="projectSightMode"
+            ></fabui-modus-wc-radio>
           }
         </div>
 
         <div class="wizard-step-form__field wizard-step-form__form-group">
           @if (form.controls.projectSightMode.value === 'create') {
-            <modus-wc-text-input
+            <fabui-modus-wc-text
               name="projectSightPortfolio"
               [label]="t('projectSightPortfolioLabel')"
               [required]="true"
-              [value]="form.controls.projectSightPortfolio.value ?? ''"
               [placeholder]="t('projectSightPortfolioPlaceholder')"
               size="md"
-              (inputChange)="onProjectSightPortfolioChange($event)"
-              (inputBlur)="form.controls.projectSightPortfolio.markAsTouched()"
-            ></modus-wc-text-input>
+              formControlName="projectSightPortfolio"
+            ></fabui-modus-wc-text>
           }
           @if (form.controls.projectSightMode.value === 'link') {
-            <modus-wc-select
-              name="projectSightLinkedProjectId"
+            <fabui-modus-wc-select
               [label]="t('projectToLink')"
               size="md"
               [required]="true"
               [options]="buildProjectSightSelectOptions(t('selectAnOption'))"
-              [value]="form.controls.projectSightLinkedProjectId.value ?? ''"
-              (inputChange)="onProjectSightLinkedProjectChange($event)"
-              (inputBlur)="form.controls.projectSightLinkedProjectId.markAsTouched()"
-            ></modus-wc-select>
+              formControlName="projectSightLinkedProjectId"
+            ></fabui-modus-wc-select>
           }
         </div>
       </div>

@@ -62,26 +62,60 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
 
+  /**
+   * The value this radio button represents within a radio group.
+   *
+   * When provided, the component operates in **group mode**:
+   * - `writeValue(groupValue)` sets the checked state to `groupValue === radioValue()`
+   * - `onInputChange` emits the `radioValue()` string (not a boolean) when checked,
+   *   updating the shared `FormControl` to the selected option value.
+   *
+   * When omitted, the component operates in **boolean mode** (single standalone radio).
+   *
+   * Usage in a radio group with reactive forms:
+   * ```html
+   * @for (mode of modes; track mode) {
+   *   <fabui-modus-wc-radio
+   *     name="myGroup"
+   *     [label]="mode"
+   *     [radioValue]="mode"
+   *     formControlName="myGroup"
+   *   ></fabui-modus-wc-radio>
+   * }
+   * ```
+   */
+  radioValue = input<string | undefined>(undefined);
+
   // ---- Output ----
-  /** Emits the boolean checked state whenever the value changes. */
-  valueChange = output<boolean>();
+  /** In single/boolean mode: emits the checked boolean. In group mode: emits the radioValue string when checked. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  valueChange = output<any>();
 
   // ---- Internal state ----
   currentValue = false;
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  private onChange: (value: boolean) => void = () => undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private onChange: (value: any) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   // ---- ControlValueAccessor ----
 
-  writeValue(value: boolean | null): void {
-    this.currentValue = value ?? false;
+  writeValue(value: string | boolean | null): void {
+    const rv = this.radioValue();
+    if (rv !== undefined) {
+      // Group mode: checked when the incoming group value matches this radio's value.
+      this.currentValue = value === rv;
+    } else {
+      // Boolean mode: treat as a standalone checked/unchecked radio.
+      this.currentValue = typeof value === 'boolean' ? value : !!value;
+    }
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: boolean) => void): void {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  registerOnChange(fn: (value: any) => void): void {
     this.onChange = fn;
   }
 
@@ -97,10 +131,22 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   // ---- Event handlers ----
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
-    const value = extractCheckedValue(event);
-    this.currentValue = value;
-    this.onChange(value);
-    this.valueChange.emit(value);
+    const checked = extractCheckedValue(event);
+    const rv = this.radioValue();
+
+    if (rv !== undefined) {
+      // Group mode: only propagate the change when this radio becomes checked.
+      this.currentValue = checked;
+      if (checked) {
+        this.onChange(rv);
+        this.valueChange.emit(rv);
+      }
+    } else {
+      // Boolean mode.
+      this.currentValue = checked;
+      this.onChange(checked);
+      this.valueChange.emit(checked);
+    }
   }
 
   onInputBlur(): void {
