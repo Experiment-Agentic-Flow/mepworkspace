@@ -450,6 +450,31 @@ describe('EstimatesComponent', () => {
     });
   });
   describe('duplicateEstimateFromData', () => {
+    it('should create new estimate row and sort when estimate not found in list', () => {
+      createEstimateRows();
+      component.init(component.estimates);
+
+      // Click Duplicate
+      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+      fixture.detectChanges();
+
+      // Click OK
+      component.closeDuplicateModal(true);
+
+      // Save expected name before duplicateEstimateFromData (which may clear duplicatingEstimate)
+      const expectedName = component.duplicatingEstimate.name;
+
+      // Do NOT push dup into estimates — exercise the !newEst branch
+      const newId = 'new-duplicate-id';
+      component.duplicateEstimateFromData(newId);
+
+      const newEst = component.estimates.find((e) => e.id === newId);
+      expect(newEst).toBeDefined();
+      expect(newEst.name).toBe(expectedName);
+      expect(newEst.modifiedDate).toBeDefined();
+      expect(component.displayedEstimates.find((e) => e.id === newId)).toBeDefined();
+      expect(component.columnHeadersLogic.rows.length).toBe(component.displayedEstimates.length);
+    });
     it('can duplicate - OK w/o EI and WT', () => {
       createEstimateRows();
 

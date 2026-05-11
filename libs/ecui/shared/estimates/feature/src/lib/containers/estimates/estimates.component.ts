@@ -824,7 +824,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
     let newEst = this.estimates.find((me) => me.id === newId);
-    if ( ! newEst) {
+    if (!newEst) {
       newEst = new EstimateRow();
       newEst.id = newId;
       newEst.name = this.duplicatingEstimate.name;
@@ -837,7 +837,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         newEst.projectName = project.name;
       }
       this.estimates = [ newEst, ...this.estimates];
-      this.displayedEstimates = [...this.estimates];
+      this.columnHeadersLogic.rows = [...this.estimates];
+      this.columnHeadersLogic.sortRows();
+      this.displayedEstimates = [...this.columnHeadersLogic.rows];
     }
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
@@ -860,8 +862,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             }
             // Reset to stop spinner
             this.duplicatingEstimate = undefined;
+            
             // Sort rows to show new one
             this.columnHeadersLogic.sortRows();
+            this.displayedEstimates = [...this.columnHeadersLogic.rows];
           }
         );
 
