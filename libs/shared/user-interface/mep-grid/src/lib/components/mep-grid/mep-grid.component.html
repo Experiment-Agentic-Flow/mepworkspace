@@ -18,17 +18,17 @@
   (onInitialized)="onDxGridInitialized.emit($event)"
   [sorting]="gridOptions?.sorting"
 >
-  <dxo-load-panel
+  <dxo-data-grid-load-panel
     indicatorSrc="assets/shared/images/blueSpinner.gif"
     text=""
     [enabled]="!isLoadPanelDisabled"
-  ></dxo-load-panel>
+  ></dxo-data-grid-load-panel>
 
-  <dxo-row-dragging
+  <dxo-data-grid-row-dragging
     [allowReordering]="showRowDragAndDropIcons()"
     [showDragIcons]="showRowDragAndDropIcons()"
     [onDragEnd]="onDragEnd"
-  ></dxo-row-dragging>
+  ></dxo-data-grid-row-dragging>
 
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"

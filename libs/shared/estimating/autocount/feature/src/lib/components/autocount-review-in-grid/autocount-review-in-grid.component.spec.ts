@@ -17,6 +17,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
@@ -61,6 +62,7 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(AutocountDrawComponent),
+        MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
@@ -98,11 +100,13 @@ describe('AutoCountReviewInGridComponent', () => {
       autocountFacade.areAllUncountedMatchesSelected$ = of(true);
       autocountFacade.isAnyUncountedMatchSelected$ = of(true);
       autocountFacade.remainingSelectionCount$ = of(4);
-      jest.spyOn(createComponent().autoDrawComponent, 'init');
+
+      createComponent();
 
       component.init('search-id', 'sub-search-id', 90);
+      fixture.detectChanges();
 
-      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('search-id', 'sub-search-id', 90);
+      expect(component.primarySearchId).toEqual('search-id');
       expect(component.subSearchId).toEqual('sub-search-id');
       expect(component.drawingRotation).toEqual(90);
     });

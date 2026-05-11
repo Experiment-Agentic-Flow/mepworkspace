@@ -9,18 +9,17 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutocountAICategory,
   AutocountContext,
   AutocountContextType,
   Match,
   MatchExtended,
   MatchSelection,
+  PatternSymbolCategory,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import {
   DxSliderTestDoubleComponent,
   DxTooltipTestDoubleComponent,
@@ -47,11 +46,11 @@ describe('AutocountDrawComponent', () => {
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
-      activeDrawingSearches$: EMPTY,
+      activeDrawingSearches: signal([]),
+      activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
       uncountedMatches$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     drawingApi = MockService(DrawingsApi, {
       selectedDrawing: signal({ pngPath: 'drawing-url' } as Drawing),
@@ -62,16 +61,15 @@ describe('AutocountDrawComponent', () => {
     });
 
     stylesFacade = MockService(StylesFacade, {
-      activeStyleId$: of('active-style-id'),
+      jobStyles: signal([]),
+      activeStyleId: signal('active-style-id'),
       companyStyles$: NEVER,
     });
-    spyOnAllFunctions(stylesFacade);
 
     layersFacade = MockService(LayersFacade, {
       activeLayer$: of({ id: 'layerId', nodeName: 'layerName', forestId: 'forestId', treeId: 'treeId' }),
-      activeLayerId$: of('layerId'),
+      activeLayerId: signal('layerId'),
     });
-    spyOnAllFunctions(layersFacade);
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -117,16 +115,17 @@ describe('AutocountDrawComponent', () => {
     component = undefined;
   });
 
-  function createComponent() {
+  function createComponent(inputs: { primarySearchId: string; subSearchId: string; drawingRotation: number }) {
     fixture = TestBed.createComponent(AutocountDrawComponent);
     component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('primarySearchId', inputs.primarySearchId);
+    fixture.componentRef.setInput('subSearchId', inputs.subSearchId);
+    fixture.componentRef.setInput('drawingRotation', inputs.drawingRotation);
+
     fixture.detectChanges();
     return component;
   }
-
-  it('should create', () => {
-    expect(createComponent()).toBeTruthy();
-  });
 
   describe('init', () => {
     let searchResult: SearchResult;
@@ -241,41 +240,23 @@ describe('AutocountDrawComponent', () => {
       };
     });
 
-    it('should set selected search result', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-
-      createComponent().init(searchResult.searchId, undefined, 0);
-
-      expect(component.searchId).toBe(searchResult.searchId);
-      expect(component.subSearchId).toBe(undefined);
-      expect(component.searchResult).toBe(searchResult);
-    });
-
-    it('should set selected search id', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-
-      createComponent().init(searchResult.searchId, undefined, 0);
-
-      expect(component.searchId).toEqual(searchResult.searchId);
-    });
-
     it('should set selectedAutoCountStyleId as the active style id of the drawing if it is not set on search', () => {
-      stylesFacade.activeStyleId$ = of('active_style_id');
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('active_style_id'));
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent().init(searchResult.searchId, undefined, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
 
-      expect(component.selectedAutoCountStyleId).toEqual('active_style_id');
+      expect(component.selectedAutoCountStyleId()).toEqual('active_style_id');
     });
 
     it('should set selectedAutoCountLayerId as the active layer of the drawing if it is not on search', () => {
       const expectedLayerId = 'expectedLayerId';
-      layersFacade.activeLayerId$ = of(expectedLayerId);
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal(expectedLayerId));
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent().init(searchResult.searchId, undefined, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
 
-      expect(component.selectedAutoCountLayerId).toEqual(expectedLayerId);
+      expect(component.selectedAutoCountLayerId()).toEqual(expectedLayerId);
     });
 
     it('should set selectedAutoCountLayerId and selectedAutoCountStyleId as layerId and styleId from search', () => {
@@ -285,12 +266,12 @@ describe('AutocountDrawComponent', () => {
       searchResult.layerId = layerId;
       searchResult.styleId = styleId;
 
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent().init(searchResult.searchId, undefined, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
 
-      expect(component.selectedAutoCountLayerId).toEqual(layerId);
-      expect(component.selectedAutoCountStyleId).toEqual(styleId);
+      expect(component.selectedAutoCountLayerId()).toEqual(layerId);
+      expect(component.selectedAutoCountStyleId()).toEqual(styleId);
     });
 
     it('should set the subSearchResult as searchResult when subSearchId is defined', () => {
@@ -308,23 +289,21 @@ describe('AutocountDrawComponent', () => {
       } as SearchResult;
 
       searchResult.subSearches = [subSearchResult];
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
 
-      createComponent().init(searchResult.searchId, subSearchId, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: subSearchId, drawingRotation: 0 });
 
-      expect(component.searchId).toEqual(searchResult.searchId);
-      expect(component.searchResult.searchId).toEqual(subSearchId);
-      expect(component.subSearchId).toEqual(subSearchId);
+      expect(component.searchResult().searchId).toEqual(subSearchId);
     });
 
     it('should update matches when autocount is initialized for the first time', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent().init(searchResult.searchId, undefined, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
         { searchId: '_searchId_', className: 'match1', selected: true },
@@ -333,14 +312,14 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should select all matches when autocount is initialized', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(signal([searchResult]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
         { className: 'match2', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent().init(searchResult.searchId, undefined, 0);
+      createComponent({ primarySearchId: searchResult.searchId, subSearchId: undefined, drawingRotation: 0 });
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
         { searchId: '_searchId_', className: 'match1', selected: true },
@@ -352,8 +331,12 @@ describe('AutocountDrawComponent', () => {
 
   describe('onSelectedAutoCountStyleChanged', () => {
     it('should set selectedAutoCountStyleId when onSelectedAutoCountStyleChanged() is called', () => {
-      createComponent().onSelectedAutoCountStyleChanged('id-1');
-      expect(component.selectedAutoCountStyleId).toEqual('id-1');
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+        drawingRotation: 0,
+      }).onSelectedAutoCountStyleChanged('id-1');
+      expect(component.selectedAutoCountStyleId()).toEqual('id-1');
     });
   });
 
@@ -366,23 +349,31 @@ describe('AutocountDrawComponent', () => {
         forestId: 'forestId',
         metadata: { styleReferenceId: 'styleId' },
       };
-      createComponent().onSelectedAutoCountLayerChanged(selectedLayer);
-      expect(component.selectedAutoCountStyleId).toEqual('styleId');
-      expect(component.selectedAutoCountLayerId).toEqual('id-1');
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+        drawingRotation: 0,
+      }).onSelectedAutoCountLayerChanged(selectedLayer);
+      expect(component.selectedAutoCountStyleId()).toEqual('styleId');
+      expect(component.selectedAutoCountLayerId()).toEqual('id-1');
     });
 
     it('should set selectedAutoCountLayer and not change selected style when onSelectedAutoCountLayerChanged() is called', () => {
       const selectedLayer = { id: 'id-1', nodeName: 'layer', treeId: 'treeId', forestId: 'forestId' };
-      createComponent().onSelectedAutoCountLayerChanged(selectedLayer);
-      component.selectedAutoCountStyleId = 'styleId2';
-      expect(component.selectedAutoCountStyleId).toEqual('styleId2');
-      expect(component.selectedAutoCountLayerId).toEqual(selectedLayer.id);
+      createComponent({
+        primarySearchId: 'search-id',
+        subSearchId: undefined,
+        drawingRotation: 0,
+      }).onSelectedAutoCountLayerChanged(selectedLayer);
+      component.selectedAutoCountStyleId.set('styleId2');
+      expect(component.selectedAutoCountStyleId()).toEqual('styleId2');
+      expect(component.selectedAutoCountLayerId()).toEqual(selectedLayer.id);
     });
   });
 
   describe('onClose', () => {
     it('should emit close', () => {
-      createComponent();
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       jest.spyOn(component.close, 'emit');
 
       component.onClose();
@@ -393,17 +384,23 @@ describe('AutocountDrawComponent', () => {
 
   describe('onDrawAndContinue', () => {
     it('should draw selected matches from primary search', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      jest.spyOn(createComponent(), 'selectAll');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        'selectAll'
+      );
 
-      component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
@@ -422,17 +419,21 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should draw selected matches and update style and layer if style and layer are different on primary search', () => {
-      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id' } as SearchResult] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id' } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      stylesFacade.activeStyleId$ = of('style-id');
-      layersFacade.activeLayerId$ = of('layer-id');
-      jest.spyOn(createComponent(), 'selectAll');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      jest.spyOn(
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        'selectAll'
+      );
 
-      component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
@@ -455,21 +456,21 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should draw selected matches and update subSearch with the selected style when style is not present in subSearch', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          subSearches: [{ searchId: 'subSearch-id', layerId: 'layer-id' } as SearchResult] as SearchResult[],
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'subSearch-id', layerId: 'layer-id' } as SearchResult] as SearchResult[],
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
-
-      component.init('search-id', 'subSearch-id', 0);
       component.onSelectedAutoCountStyleChanged('style-id');
       component.onDrawAndContinue();
 
@@ -492,21 +493,21 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should draw selected matches and update layer on subSearch when layer is not present', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          subSearches: [{ searchId: 'subSearch-id', styleId: 'style-id' } as SearchResult] as SearchResult[],
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [{ searchId: 'subSearch-id', styleId: 'style-id' } as SearchResult] as SearchResult[],
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
-
-      component.init('search-id', 'subSearch-id', 0);
       component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as LayerNode);
       component.onDrawAndContinue();
 
@@ -529,23 +530,28 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should draw selected matches but not update subSearch with the selected style when style and layer are already present in subSearch', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          subSearches: [
-            { searchId: 'subSearch-id', styleId: 'style-id', layerId: 'layer-id', name: 'recepticle' } as SearchResult,
-          ] as SearchResult[],
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            subSearches: [
+              {
+                searchId: 'subSearch-id',
+                styleId: 'style-id',
+                layerId: 'layer-id',
+                name: 'recepticle',
+              } as SearchResult,
+            ] as SearchResult[],
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      createComponent({ primarySearchId: 'search-id', subSearchId: 'subSearch-id', drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
-
-      component.init('search-id', 'subSearch-id', 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
@@ -565,18 +571,18 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should do nothing if there are no selected matches', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id' } as SearchResult] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id' } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: false } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      stylesFacade.activeStyleId$ = of('style-id');
-      layersFacade.activeLayerId$ = of('layer-id');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
-
-      component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.drawResults).not.toHaveBeenCalled();
@@ -585,18 +591,26 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should commit pending symbols before drawing selected matches', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      autocountFacade.activeContext = signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
-      jest.spyOn(createComponent(), 'selectAll');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest
+        .spyOn(autocountFacade, 'activeContext')
+        .mockImplementation(signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext));
+      jest.spyOn(
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        'selectAll'
+      );
 
-      component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalledBefore(
@@ -618,18 +632,26 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should not toggle adding missed symbols context if it was not active', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      autocountFacade.activeContext = signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
-      jest.spyOn(createComponent(), 'selectAll');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest
+        .spyOn(autocountFacade, 'activeContext')
+        .mockImplementation(signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext));
+      jest.spyOn(
+        createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 }),
+        'selectAll'
+      );
 
-      component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
       expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
@@ -649,16 +671,20 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should not create AI symbols if the "addToAILibrary" flag is false', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
 
@@ -668,15 +694,17 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should create AI symbols for defined category if the "addToAILibrary" flag is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         {
           className: 'match1',
@@ -698,21 +726,19 @@ describe('AutocountDrawComponent', () => {
         } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
 
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -722,15 +748,17 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should create AI symbols for undefined category if the "addToAILibrary" flag is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: undefined,
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: undefined,
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         {
           className: 'match1',
@@ -752,21 +780,19 @@ describe('AutocountDrawComponent', () => {
         } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
 
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: ScheduleCategory.Uncategorized,
+        category: undefined,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -776,71 +802,77 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Manual',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
 
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          isAutomated: true,
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
-      component.init('search-id', undefined, 0);
+      (logger.track as jest.Mock).mockClear();
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            isAutomated: true,
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Generic symbol recognition (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
 
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          isAutomated: true,
-          isAutoScheduleDetection: true,
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
-      component.init('search-id', undefined, 0);
+      (logger.track as jest.Mock).mockClear();
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            isAutomated: true,
+            isAutoScheduleDetection: true,
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.onDrawAndContinue();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Schedule search (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -849,19 +881,21 @@ describe('AutocountDrawComponent', () => {
 
   describe('onDrawAndClose', () => {
     it('should draw selected matches and emit close', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
       jest.spyOn(component.close, 'emit');
-
-      component.init('search-id', undefined, 0);
       component.onDrawAndClose();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
@@ -881,19 +915,19 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should draw selected matches and update style and layer if style and layer are different on primary search', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id' } as SearchResult] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id' } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      stylesFacade.activeStyleId$ = of('style-id');
-      layersFacade.activeLayerId$ = of('layer-id');
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(stylesFacade, 'activeStyleId').mockImplementation(signal('style-id'));
+      jest.spyOn(layersFacade, 'activeLayerId').mockImplementation(signal('layer-id'));
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       jest.spyOn(component, 'selectAll');
       jest.spyOn(component.close, 'emit');
-
-      component.init('search-id', undefined, 0);
       component.onDrawAndClose();
 
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
@@ -917,34 +951,40 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should not create AI symbols if the "addToAILibrary" flag is false', () => {
-      createComponent();
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(
+          signal([
+            { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+          ] as SearchResult[])
+        );
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(false));
 
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).not.toHaveBeenCalled();
     });
 
     it('should create AI symbols for defined category if the "addToAILibrary" flag is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         {
           className: 'match1',
@@ -966,21 +1006,19 @@ describe('AutocountDrawComponent', () => {
         } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
 
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -990,15 +1028,17 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should create AI symbols for undefined category if the "addToAILibrary" flag is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: undefined,
-        } as SearchResult,
-      ] as SearchResult[]);
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: undefined,
+          } as SearchResult,
+        ] as SearchResult[])
+      );
       autocountFacade.uncountedMatches$ = of([
         {
           className: 'match1',
@@ -1020,21 +1060,19 @@ describe('AutocountDrawComponent', () => {
         } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
 
       jest.spyOn(drawingApi, 'selectedDrawing').mockImplementation(signal({ pngPath: 'drawing-url' } as Drawing));
 
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolLibrary').mockImplementation(signal(true));
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
 
       component.onDrawAndContinue();
 
       expect(autocountFacade.createAISymbols).toHaveBeenCalledWith({
         className: 'Receptacle',
-        category: ScheduleCategory.Uncategorized,
+        category: undefined,
         drawingUrl: 'drawing-url',
         bBoxes: [
           { centerX: 1, centerY: 1, width: 1, height: 1 },
@@ -1044,71 +1082,77 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should track custom event called "AutoCountDrawResults" with parameters: type, category, search name an numberOfDrawResults', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
 
-      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style]);
+      jest.spyOn(stylesFacade, 'jobStyles').mockImplementation(signal([{ id: 'style-id' } as Style]));
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
 
-      createComponent();
-
-      component.init('search-id', undefined, 0);
-      component.onDrawAndContinue();
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Manual',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
 
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          isAutomated: true,
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
-      component.init('search-id', undefined, 0);
-      component.onDrawAndContinue();
+      (logger.track as jest.Mock).mockClear();
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            isAutomated: true,
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Generic symbol recognition (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
 
-      autocountFacade.activeDrawingSearches$ = of([
-        {
-          searchId: 'search-id',
-          styleId: 'style-id',
-          layerId: 'layer-id',
-          name: 'Receptacle',
-          isAutomated: true,
-          isAutoScheduleDetection: true,
-          autoDetectionCategory: AutocountAICategory.Communications,
-        } as SearchResult,
-      ]);
-      component.init('search-id', undefined, 0);
-      component.onDrawAndContinue();
+      (logger.track as jest.Mock).mockClear();
+      jest.spyOn(autocountFacade, 'activeDrawingSearches').mockImplementation(
+        signal([
+          {
+            searchId: 'search-id',
+            styleId: 'style-id',
+            layerId: 'layer-id',
+            name: 'Receptacle',
+            isAutomated: true,
+            isAutoScheduleDetection: true,
+            category: PatternSymbolCategory.Communications,
+          } as SearchResult,
+        ])
+      );
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      component.onDrawAndClose();
 
       expect(logger.track).toHaveBeenCalledWith('AutoCountDrawResults', {
         type: 'Schedule search (AI)',
-        category: AutocountAICategory.Communications,
+        category: PatternSymbolCategory.Communications,
         searchName: 'Receptacle',
         numberOfDrawResults: 2,
       });
@@ -1117,17 +1161,16 @@ describe('AutocountDrawComponent', () => {
 
   describe('selectAll', () => {
     it('should select all uncounted matches if given state is true', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', confidence: 0.8 } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id', confidence: 0.8 } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
         { className: 'match2', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent();
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.selectAll(true);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
@@ -1138,17 +1181,16 @@ describe('AutocountDrawComponent', () => {
     });
 
     it('should deselect all uncounted matches if given state is false', () => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', confidence: 0.8 } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id', confidence: 0.8 } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: false } as MatchExtended,
         { className: 'match2', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent();
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       component.selectAll(false);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith([
@@ -1161,17 +1203,16 @@ describe('AutocountDrawComponent', () => {
 
   describe('onChangedSearchConfidence', () => {
     it('should update selected matches and cancel the previous call if another call is made in a short amount of time', fakeAsync(() => {
-      autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', confidence: 0.8 } as SearchResult,
-      ] as SearchResult[]);
+      jest
+        .spyOn(autocountFacade, 'activeDrawingSearches')
+        .mockImplementation(signal([{ searchId: 'search-id', confidence: 0.8 } as SearchResult] as SearchResult[]));
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.6, selected: false } as MatchExtended,
         { className: 'match2', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match3', confidence: 0.8, selected: false } as MatchExtended,
       ] as MatchExtended[]);
 
-      createComponent();
-      component.init('search-id', undefined, 0);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
       (autocountFacade.updateSelectedMatches as jest.Mock).mockReset();
 
       component.onChangedSearchConfidence(90);
@@ -1199,7 +1240,8 @@ describe('AutocountDrawComponent', () => {
 
   describe('getSearchTitle', () => {
     it('should call getSearchTitle from searchResultService', () => {
-      createComponent().getSearchTitle({ name: 'search-name' } as SearchResult);
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      component.getSearchTitle({ name: 'search-name' } as SearchResult);
 
       expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({ name: 'search-name' } as SearchResult);
     });
@@ -1207,7 +1249,8 @@ describe('AutocountDrawComponent', () => {
 
   describe('formatConfidence', () => {
     it('result should contain %', () => {
-      expect(createComponent().formatConfidence(80)).toEqual('80%');
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined, drawingRotation: 0 });
+      expect(component.formatConfidence(80)).toEqual('80%');
     });
   });
 });

@@ -120,7 +120,7 @@ export class ProjectWizardBasicsComponent {
     this.projectsFacade.latestProjectColor$
       .pipe(
         filter((color): color is string => color !== null),
-        take(1),
+        // take(1),
         takeUntilDestroyed()
       )
       .subscribe((latestColor) => {
@@ -149,6 +149,7 @@ export class ProjectWizardBasicsComponent {
     effect(() => {
       const draft = this.project();
       const suggestedProjectColor = this.suggestedProjectColor();
+      draft.color = !!draft.id ? draft.color : suggestedProjectColor ?? this.projectColors[0].hex;
 
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
@@ -207,7 +208,7 @@ export class ProjectWizardBasicsComponent {
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
-          color: draft.color ?? suggestedProjectColor ?? this.projectColors[0].hex,
+          color: draft.color,
           projectPhoto: draft.projectPhoto ?? null,
         },
         { emitEvent: false }
@@ -330,6 +331,7 @@ export class ProjectWizardBasicsComponent {
 
   onColorChange(color: string): void {
     const value = (color ?? '').trim();
+    this.suggestedProjectColor.set(value);
     this.form.patchValue({
       color: value || null,
     });

@@ -1,4 +1,5 @@
-using MEP.automation.core.Helpers;
+using liveCount_e2e.Pages.AutomatedTakeoff;
+using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -10,9 +11,11 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
+    private AutomatedTakeoffPage _automatedTakeoffPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
+    private Spinners _spinners;
 
     #endregion Private Variables
 
@@ -20,16 +23,18 @@ namespace liveCount_e2e.Helper
 
     public AutomatedTakeoffHelper
       (
+      AutomatedTakeoffPage automatedTakeoffPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
       DrawingsPage drawingsPage,
-      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage
+      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
+      Spinners spinners
       )
     {
+      _automatedTakeoffPage = automatedTakeoffPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-
       _drawingsPage = drawingsPage;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _spinners = spinners;
     }
 
     #endregion Constructor
@@ -44,9 +49,23 @@ namespace liveCount_e2e.Helper
 
     public void RunAutomatedTakeoffProcessFromDrawingsPage()
     {
-      _drawingsPage.ClickAutomatedTakeoffButton();
       _drawingsPage.ClickRunAutomatedTakeoffButton();
       _drawingsPage.WaitForAutomatedTakeoffCompleteIcon();
+    }
+
+    public void PreparationAutomatedTakeoffFromScanSchedules(RectangleCoords scanScheadulesSearchxyCoords)
+    {
+      _drawingsPage.ClickAutomatedTakeoffButton();
+      _automatedTakeoffPage.WaitUntilGenericSymbolRecognitionCheckboxesLoaded();
+      _automatedTakeoffPage.DeselectAllGenericSymbolRecognitionCheckboxes();
+      _automatedTakeoffPage.ClickAutomatedTakeoffScanSchedulesIcon();
+      _automatedTakeoffPage.WaitUntilDrawingScanScheduleIsClickable();
+      _automatedTakeoffPage.ClickSelectDrawingScanSchedules();
+      _automatedTakeoffPage.WaitUntilScanSchedulesZoomOutButtonIsClickable();
+      _automatedTakeoffPage.ClickScanSchedulesZoomOutButton();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(scanScheadulesSearchxyCoords);
+      _automatedTakeoffPage.ClickConfirmSelectionButton();
+      _spinners.WaitForMepMiniBlueSpinnerToBeInvisible();
     }
 
     public void RunSecondarySearchForAutomatedTakeoff(RectangleCoords secondarySearchxyCoords, int index)

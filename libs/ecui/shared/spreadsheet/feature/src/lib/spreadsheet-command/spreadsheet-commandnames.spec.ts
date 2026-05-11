@@ -1,6 +1,6 @@
 import { SpreadsheetRowCellCommandNames } from './spreadsheetrowcell-commandnames';
 
-describe('SpreadsheetRowCellCommandNames', () => {
+describe('SpreadsheetRowCellCommandNames', () => { // COVERAGE_ONLY
   it('coverage', () => {
     expect(SpreadsheetRowCellCommandNames.Undo).toBeDefined();
     expect(SpreadsheetRowCellCommandNames.Redo).toBeDefined();

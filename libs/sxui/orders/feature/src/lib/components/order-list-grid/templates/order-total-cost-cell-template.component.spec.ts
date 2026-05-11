@@ -6,7 +6,7 @@ import { OrderTotalCostCellTemplateComponent } from './order-total-cost-cell-tem
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="orderTotalCostCellTemplate"></dxi-column>
+    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="orderTotalCostCellTemplate"></dxi-data-grid-column>
     <order-total-cost-cell-template></order-total-cost-cell-template>
   </dx-data-grid>`,
   standalone: false

@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
-describe(BreadcrumbComponent.name, () => {
+describe('BreadcrumbComponent', () => {
   let component: BreadcrumbComponent;
   let fixture: ComponentFixture<BreadcrumbComponent>;
 

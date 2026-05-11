@@ -32,8 +32,10 @@ describe('CompanySetupFacade', () => {
     store.resetSelectors();
   });
 
-  it('should be created', () => {
-    expect(companySetupFacade).toBeTruthy();
+  describe('constructor', () => {
+    it('should be created', () => { // COVERAGE_ONLY
+      expect(companySetupFacade).toBeTruthy();
+    });
   });
 
   describe('selectShowSpinner$', () => {
@@ -46,7 +48,6 @@ describe('CompanySetupFacade', () => {
 
       companySetupFacade.selectShowSpinner$.subscribe(value => {
         expect(value).toBe(true);
-
       });
     });
   });

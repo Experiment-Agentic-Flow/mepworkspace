@@ -89,7 +89,9 @@ describe(ImportPopupComponent.name, () => {
       expect(checkbox.checked).toBe(true);
       expect(component.importOptions.hasColumnHeadings).toBe(true);
     });
+  });
 
+  describe('setImportColumns', () => {
     it('should handle tab-separated data', () => {
       const ops = new ImportOptions();
       ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
@@ -230,5 +232,4 @@ describe(ImportPopupComponent.name, () => {
       expect(component.showWarningMessage).toBeFalsy();
     });
   });
-
 });

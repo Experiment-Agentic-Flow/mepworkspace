@@ -220,7 +220,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllLabEqDbs() should return the list of LabEqDbs', () => {
       const results = LabEqDbsQuery.getAllLabEqDbs(storeState);
       const selId = getLabEqDbsId(results[1]);
-          
+
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
     });
@@ -229,7 +229,7 @@ describe('LabEqDbsQuery', () => {
   describe('getLaborDatabasesLoaded', () => {
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = LabEqDbsQuery.getLaborDatabasesLoaded(storeState);
-          
+
       expect(result).toBe(true);
     });
   });
@@ -237,7 +237,7 @@ describe('LabEqDbsQuery', () => {
   describe('getLaborDatabasesError', () => {
     it("getError() should return the current 'error' storeState", () => {
       const result = LabEqDbsQuery.getLaborDatabasesError(storeState);
-          
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -253,7 +253,7 @@ describe('LabEqDbsQuery', () => {
           updatedError: { LabEqDb: LabEqDb, error: 'error' }
         }
       };
-          
+
       result = LabEqDbsQuery.getUpdateDbError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqDb).toBe(LabEqDb);
@@ -296,7 +296,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllTrades() should return the list of trades', () => {
       const results = LabEqDbsQuery.getAllTrades(storeState);
       const tradeId = getTradesId(results[1]);
-        
+
       expect(results.length).toBe(3);
       expect(tradeId).toBe('TRADEID2');
     });
@@ -305,7 +305,7 @@ describe('LabEqDbsQuery', () => {
   describe('getTradesLoaded', () => {
     it("getTradesLoaded() should return the current ' trades loaded' status", () => {
       const result = LabEqDbsQuery.getTradesLoaded(storeState);
-        
+
       expect(result).toBe(true);
     });
   });
@@ -313,7 +313,7 @@ describe('LabEqDbsQuery', () => {
   describe('getTradesError', () => {
     it("getTradesError() should return the current 'error' storeState", () => {
       const result = LabEqDbsQuery.getTradesError(storeState);
-        
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -329,7 +329,7 @@ describe('LabEqDbsQuery', () => {
           updatedTradeError: { LabEqTrade: LabEqTrade, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdateTradeError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqTrade).toBe(LabEqTrade);
@@ -402,7 +402,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllCrews should return the list of crews', () => {
       const results = LabEqDbsQuery.getAllCrews(storeState);
       const tradeId = getCrewsId(results[1]);
-        
+
       expect(results.length).toBe(3);
       expect(tradeId).toBe('CREWID2');
     });
@@ -411,7 +411,7 @@ describe('LabEqDbsQuery', () => {
   describe('getCrewLoaded', () => {
     it("getCrewsLoaded() should return the current ' LabEqCrew Loaded' status", () => {
       const result = LabEqDbsQuery.getCrewLoaded(storeState);
-        
+
       expect(result).toBe(true);
     });
   });
@@ -419,7 +419,7 @@ describe('LabEqDbsQuery', () => {
   describe('getCrewError', () => {
     it("getCrewsError() should return the current 'LabEqCrew Load Error' storeState", () => {
       const result = LabEqDbsQuery.getCrewError(storeState);
-        
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -435,7 +435,7 @@ describe('LabEqDbsQuery', () => {
           updatedCrewError: { LabEqCrew: LabEqCrew, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdatedCrewError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqCrew).toBe(LabEqCrew);
@@ -508,7 +508,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllBlendedRateTables should return the list of BlendedRateTable', () => {
       const results = LabEqDbsQuery.getAllBlendedRateTables(storeState);
       const blendedRateTableId = getBlendedRateTableId(results[1]);
-        
+
       expect(results.length).toBe(3);
       expect(blendedRateTableId).toBe('BlendedRateTableId 2');
     });
@@ -517,7 +517,7 @@ describe('LabEqDbsQuery', () => {
   describe('getBlendedRateTablesLoaded', () => {
     it("getBlendedRateTablesLoaded() should return the current 'BlendedRateTable Loaded' status", () => {
       const result = LabEqDbsQuery.getBlendedRateTablesLoaded(storeState);
-        
+
       expect(result).toBe(true);
     });
   });
@@ -525,7 +525,7 @@ describe('LabEqDbsQuery', () => {
   describe('getBlendedRateTableError', () => {
     it("getBlendedRateTableError() should return the current 'BlendedRateTable Load Error' storeState", () => {
       const result = LabEqDbsQuery.getBlendedRateTableError(storeState);
-        
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -541,7 +541,7 @@ describe('LabEqDbsQuery', () => {
           updatedBlendedRateTableError: { LabEqBlendedRateTable: blendedRateTable, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdatedBlendedRateTableError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqBlendedRateTable).toBe(blendedRateTable);
@@ -614,7 +614,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllRateTables should return the list of rateTables', () => {
       const results = LabEqDbsQuery.getAllRateTables(storeState);
       const rateTableId = getRateTableId(results[1]);
-        
+
       expect(results.length).toBe(3);
       expect(rateTableId).toBe('RATETABLEID2');
     });
@@ -623,7 +623,7 @@ describe('LabEqDbsQuery', () => {
   describe('getRateTablesLoaded', () => {
     it("getRateTablesLoaded() should return the current ' LabEqDbs Loaded' status", () => {
       const result = LabEqDbsQuery.getRateTablesLoaded(storeState);
-        
+
       expect(result).toBe(true);
     });
   });
@@ -631,7 +631,7 @@ describe('LabEqDbsQuery', () => {
   describe('getRateTableError', () => {
     it("getRateTableError() should return the current 'LabEqDbs Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRateTableError(storeState);
-        
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -647,7 +647,7 @@ describe('LabEqDbsQuery', () => {
           updatedRateTableError: { LabEqRateTable: LabEqRateTable, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdatedRateTableError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqRateTable).toEqual(LabEqRateTable);
@@ -720,7 +720,7 @@ describe('LabEqDbsQuery', () => {
     it('getAllRateTableMembers should return the list of rateTablemembers', () => {
       const results = LabEqDbsQuery.getAllRateTableMembers(storeState);
       const rateTableMemberId = getRateTableMemberId(results[1]);
-        
+
       expect(results.length).toBe(3);
       expect(rateTableMemberId).toBe('RATETABLEMEMBERID2');
     });
@@ -729,7 +729,7 @@ describe('LabEqDbsQuery', () => {
   describe('getRateTableMembersLoaded', () => {
     it("getRateTableMembersLoaded() should return the current ' rateTablemembers Loaded' status", () => {
       const result = LabEqDbsQuery.getRateTableMembersLoaded(storeState);
-        
+
       expect(result).toBe(true);
     });
   });
@@ -737,7 +737,7 @@ describe('LabEqDbsQuery', () => {
   describe('getRateTableMemberError', () => {
     it("getRateTableMemberError() should return the current 'rateTablemembers Load Error' storeState", () => {
       const result = LabEqDbsQuery.getRateTableMemberError(storeState);
-        
+
       expect(result).toBe(ERROR_MSG);
     });
   });
@@ -753,7 +753,7 @@ describe('LabEqDbsQuery', () => {
           updatedRateTableMemberError: { LabEqRateTableMember: LabEqRateTable, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdatedRateTableMemberError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqRateTableMember).toEqual(LabEqRateTable);
@@ -769,7 +769,7 @@ describe('LabEqDbsQuery', () => {
           updatedRateTableMembersError: { LabEqRateTable: LabEqRateTable, error: 'error' }
         }
       };
-        
+
       result = LabEqDbsQuery.getUpdatedRateTableMemberError(storeState);
       expect(result.error).toBe('error');
       expect(result.LabEqRateTableMember).toBe(LabEqRateTable);

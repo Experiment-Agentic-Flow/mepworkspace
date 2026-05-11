@@ -24,9 +24,9 @@ describe('EstimateItemsClipboard', () => {
   let modalAdapters: ModalAdapter[];
   let undoRedoStack: UndoRedoStack;
   let snackbarService: SnackbarService;
-  let userAppSettingManager: UserAppSettingManager
+  let userAppSettingManager: UserAppSettingManager;
 
-  const esSvc = <any> {
+  const esSvc = <any>{
     update: (value) => of(value)
   };
   const eiSvc = <any>{

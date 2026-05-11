@@ -303,9 +303,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
+    public void WaitForInvisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsInvisible(_byAutoCountSidePanelPrimarySearchCount, 600000);
+
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 600000);
 
     public void WaitForInvisibilityOfPrimarySearchResultsModal() => WaitHelper.WaitUntilElementIsInvisible(_byPrimarySearchResultsModal, 600000);
+    public void WaitForDrawCountToUpdate(string drawCount) => WaitHelper.WaitUntilElementWithEqualTextIsClickable(_byReviewOnDrawingUncountedResults, drawCount);
     #endregion Methods
   }
 }

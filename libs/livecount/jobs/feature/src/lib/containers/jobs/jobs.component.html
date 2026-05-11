@@ -14,11 +14,10 @@
       [dataSource]="allEstimates"
       [gridOptions]="gridOptions"
       [hideCreateEstimateButton]="false"
-      [hideCopyEstimateButton]="hideCopyEstimateButton"
+      [hideCopyEstimateButton]="true"
       [hideCopyEstimateWithTakeoffButton]="hideCopyEstimateWithTakeoffButton"
       [hideEditEstimateButton]="false"
       (createEstimateEvent)="onCreateEstimate()"
-      (copyEstimateEvent)="onCopyEstimate($event)"
       (editEstimateEvent)="onEditEstimate($event)"
       (rowDoubleClickEvent)="onRowDblClick($event)"
     >
@@ -33,12 +32,5 @@
       ></mep-manage-job>
     </mep-estimate-grid>
   }
-
-  <mep-copy-job
-    (close)="onCloseCopyJobPopup($event)"
-    [isVisible]="isCopyJobPopUpVisible"
-    [selectedEstimate]="selectedEstimate"
-  >
-  </mep-copy-job>
 </div>
 <router-outlet></router-outlet>

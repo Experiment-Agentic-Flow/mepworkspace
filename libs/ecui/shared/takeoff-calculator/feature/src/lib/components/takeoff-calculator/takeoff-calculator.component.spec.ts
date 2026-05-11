@@ -2483,7 +2483,7 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should coverage', () => {
+  it('should coverage', () => { // COVERAGE_ONLY
     //component.applyVariableValueChanges([ pv1 ]);
 
     expect(component.numberOfPassesTitle).toBeTruthy();

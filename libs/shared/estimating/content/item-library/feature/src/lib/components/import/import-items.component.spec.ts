@@ -86,7 +86,9 @@ describe('ImportItemsComponent', () => {
     const descriptionArea = fixture.nativeElement.querySelector('.description-area');
     const uploadArea = fixture.nativeElement.querySelector('.upload-area');
     expect(descriptionArea).toBeTruthy();
-    expect(descriptionArea.innerHTML).toEqual(`itemLibrary.importItems.${component.importOptionSelected()}.description`);
+    expect(descriptionArea.innerHTML).toEqual(
+      `itemLibrary.importItems.${component.importOptionSelected()}.description`
+    );
     expect(uploadArea).toBeTruthy();
   });
 
@@ -176,23 +178,6 @@ describe('ImportItemsComponent', () => {
         expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
       });
     });
-
-    it(`should emit start file import event when choose file of type 'text/csv' from file uploader`, () => {
-        fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
-        fixture.detectChanges();
-        const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        jest.spyOn(importItemsFacade, 'startImport');
-        const fileUploader = fixture.debugElement
-          .query(By.directive(DxFileUploaderComponent))
-          .injector.get(DxFileUploaderComponent);
-
-        const file = new File([''], 'test.csv', {
-          type: 'text/csv',
-        });
-        fileUploader.onValueChanged.emit({ value: [file] } as any);
-
-        expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
-      });
 
     it('should not emit start import event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -456,7 +441,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        4,
+        2,
         'itemLibrary.importItems.percentComplete',
         {
           percent: 50,
@@ -484,7 +469,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        5,
+        3,
         'itemLibrary.importItems.estimatedTimeRemainingMinutes',
         {
           estimatedTime: 4,
@@ -512,7 +497,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        5,
+        3,
         'itemLibrary.importItems.estimatedTimeRemainingSeconds',
         {
           estimatedTime: 50,
@@ -539,7 +524,7 @@ describe('ImportItemsComponent', () => {
 
       initComponent();
 
-      expect(translocoService.translate).toHaveBeenNthCalledWith(5, 'itemLibrary.importItems.lessThanASecond');
+      expect(translocoService.translate).toHaveBeenNthCalledWith(3, 'itemLibrary.importItems.lessThanASecond');
     });
 
     it('should NOT show estimated time remaining when the time remaining is undefined', () => {
@@ -964,6 +949,170 @@ describe('ImportItemsComponent', () => {
       const downloadCsvTemplateButton = queryDownloadCsvTemplateButton();
 
       expect(downloadCsvTemplateButton).not.toBeNull();
+    });
+  });
+
+  describe('Columns mapping', () => {
+    beforeEach(() => {
+      initComponent();
+      component.showColumnsMapping = true;
+    });
+    it('should show columns mapping area when the import option selected is csv import', () => {
+      fixture.detectChanges();
+
+      const columnsMapping = fixture.nativeElement.querySelector('.columns-mapping-area');
+      expect(columnsMapping).toBeTruthy();
+    });
+
+    it(`should show "Don't import" as the first option in column options list`, async () => {
+      fixture.componentRef.setInput('importOptionSelected', ImportOption.csvImport);
+      const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
+      await component.onFileUploadValueChanged({ value: [file] });
+      fixture.detectChanges();
+
+      expect(component.csvFileHeaderOptions[0]).toEqual(expect.objectContaining({ value: null, isDefault: true }));
+    });
+
+    it('should save column mapping when user selects a column to map', () => {
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
+      fixture.detectChanges();
+      expect(component.columnMappings['itemDescription']).toEqual('Description');
+    });
+
+    it('should disable column options that have already been mapped', () => {
+      component.csvFileHeaderOptions = [
+        { label: "<Don't import this column>", value: null, isDefault: true, disabled: false },
+        { label: 'Description', value: 'Description', isDefault: false, disabled: false },
+        { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
+      ];
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
+      fixture.detectChanges();
+
+      const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
+      expect(descriptionOption?.disabled).toBe(true);
+    });
+
+    it('should enable column option if the mapping is removed', () => {
+      component.csvFileHeaderOptions = [
+        { label: "<Don't import this column>", value: null, isDefault: true, disabled: false },
+        { label: 'Description', value: 'Description', isDefault: false, disabled: true },
+        { label: 'Supplier', value: 'Supplier', isDefault: false, disabled: false },
+      ];
+      component.onMappingChanged({key: 'itemSupplier', required: false}, { value: 'Supplier' });
+      fixture.detectChanges();
+
+      const descriptionOption = component.csvFileHeaderOptions.find((o) => o.value === 'Description');
+      expect(descriptionOption?.disabled).toBe(false);
+    });
+
+    it('should remove mapping if the user clears a mapped column', () => {
+      component.csvFileHeaderOptions = [
+        { label: "<Don't import this column>", value: null, isDefault: true, disabled: false },
+        { label: 'Description', value: 'Description', isDefault: false, disabled: true },
+        { label: 'Total price', value: 'Total price', isDefault: false, disabled: true },
+      ];
+      component.columnMappings = {
+        itemDescription: 'Description',
+      };
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: '' });
+      fixture.detectChanges();
+      expect(component.columnMappings['itemDescription']).toBeUndefined();
+    });
+
+    it('should show validation error if "dont import column" option is selected for a required column', () => {
+      component.showColumnsMapping = true;
+      component.invalidMappingKeys = new Set(['itemDescription']);
+      fixture.detectChanges();
+      const errorMessage = fixture.debugElement.query(By.css(`[data-test-text='mappingErrorMessage']`))
+        .nativeElement as HTMLDivElement;
+      expect(errorMessage.innerHTML).toContain('itemLibrary.importItems.columnsMapping.fieldRequired');
+    });
+
+    it('should record invalid mapping keys when no valid option is selected for a required column', () => {
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: null });
+      fixture.detectChanges();
+      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+    });
+
+    it('should record invalid mapping keys for all required columns that are not mapped when user clicks continue button', () => {
+      fixture.detectChanges();
+      component.onColumnsMappingConfirmed();
+
+      expect(component.invalidMappingKeys.has('itemDescription')).toBe(true);
+      expect(component.invalidMappingKeys.has('takeoffBase')).toBe(true);
+    });
+
+    it('should not emit start file import event when columns mapping is not completed and user clicks continue button', () => {
+      fixture.detectChanges();
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'startImport');
+
+      component.onColumnsMappingConfirmed();
+      expect(importItemsFacade.startImport).not.toHaveBeenCalled();
+    });
+
+    it(`should emit start file import event when columns mapping is completed`, () => {
+      const file = new File(['Description,Supplier,Total price'], 'test.csv', { type: 'text/csv' });
+      component.pendingFile = file;
+      component.onMappingChanged({key: 'itemDescription', required: true}, { value: 'Description' });
+      component.onMappingChanged({key: 'takeoffBase', required: true}, { value: 'Total price' });
+      fixture.detectChanges();
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'startImport');
+
+      const continueImportButton = fixture.debugElement.query(By.css(`[data-test-button='continue']`))
+        .nativeElement as HTMLButtonElement;
+      continueImportButton.click();
+
+      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file, component.columnMappings);
+    });
+
+    describe('searchColumns', () => {
+      it('should return true when item is default regardless of term', () => {
+        const item = { label: 'Any Label', value: null, isDefault: true };
+        expect(component.searchColumns('xyz', item)).toBe(true);
+      });
+
+      it('should return true when label contains the search term (case-insensitive)', () => {
+        const item = { label: 'Description', value: 'Description', isDefault: false };
+        expect(component.searchColumns('desc', item)).toBe(true);
+      });
+
+      it('should return false when label does not contain the search term', () => {
+        const item = { label: 'Description', value: 'Description', isDefault: false };
+        expect(component.searchColumns('price', item)).toBe(false);
+      });
+    });
+
+    describe('extractCsvFileHeaders', () => {
+      afterAll(() => {
+        jest.restoreAllMocks();
+      });
+
+      if (typeof Blob.prototype.text !== 'function') {
+        Blob.prototype.text = function () {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = () => reject(reader.error);
+            reader.readAsText(this);
+          });
+        };
+      }
+
+      it('should return headers from a simple CSV', async () => {
+        const content = 'Description,Supplier,Total price\nType,30,Material';
+        const file = new File([content], 'test.csv', { type: 'text/csv' });
+        const headers = await (component as any).extractCsvFileHeaders(file);
+        expect(headers).toEqual(['Description', 'Supplier', 'Total price']);
+      });
+
+      it('should return empty array when parsing fails', async () => {
+        const file = new File([''], 'test.csv', { type: 'text/csv' });
+        jest.spyOn(file, 'text').mockRejectedValue(new Error('Simulated file read error'));
+        const headers = await (component as any).extractCsvFileHeaders(file);
+        expect(headers).toEqual([]);
+      });
     });
   });
 });

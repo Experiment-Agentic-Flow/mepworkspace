@@ -66,10 +66,11 @@ describe('ImportItemsFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const file = new File([''], 'filename');
+      const columnMappings = { column1: 'mapping1', column2: 'mapping2' };
       const subject = TestBed.inject(ImportItemsFacade);
-      subject.startImport(file);
+      subject.startImport(file, columnMappings);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.startImport({ file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.startImport({ file, columnMappings }));
     });
   });
 

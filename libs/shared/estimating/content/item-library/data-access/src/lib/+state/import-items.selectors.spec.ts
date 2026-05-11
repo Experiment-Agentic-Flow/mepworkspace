@@ -6,7 +6,7 @@ import {
 } from './import-items.reducer';
 
 import { cloneDeep } from 'lodash';
-import { getImportItemsState, getImportStatus, getSelectedFile } from './import-items.selectors';
+import { getColumnMappings, getImportItemsState, getImportStatus, getSelectedFile } from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('Import Item Selectors', () => {
@@ -27,6 +27,37 @@ describe('Import Item Selectors', () => {
 
   describe('getSelectedFile', () => {
     it('should return the selected file', () => {
+      const selectedFile = {
+        id: 'id-1',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      };
+      featureState.selectedFile = selectedFile;
+      const result = getSelectedFile(storeState);
+
+      expect(result).toEqual(selectedFile);
+    });
+  });
+
+  describe('getColumnMappings', () => {
+    it('should return the column mappings', () => {
+      const columnMappings = {
+        column1: 'mapping1',
+        column2: 'mapping2',
+      };
+      featureState.columnMappings = columnMappings;
+      const result = getColumnMappings(storeState);
+
+      expect(result).toEqual(columnMappings);
+    });
+  });
+
+  describe('getImportStatus', () => {
+    it('should return the import status for the selected file', () => {
       const selectedFile = {
         id: 'id-1',
         file: new File([''], 'filename'),

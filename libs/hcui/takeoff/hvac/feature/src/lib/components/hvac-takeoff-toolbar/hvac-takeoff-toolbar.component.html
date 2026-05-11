@@ -1,7 +1,7 @@
 <div id="hvacTakeoffToolbarContainer" *transloco="let t; read: 'hvacTakeoffFeature.toolbarComponent'">
   <dx-toolbar class="hvac-dx-toolbar">
-    <dxi-item [template]="'dimensionsTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'takeoffTemplate'" location="before"></dxi-item>
+    <dxi-toolbar-item [template]="'dimensionsTemplate'" location="before"></dxi-toolbar-item>
+    <dxi-toolbar-item [template]="'takeoffTemplate'" location="before"></dxi-toolbar-item>
     <div *dxTemplate="let data of 'dimensionsTemplate'">
       <a
         id="dimensionDetails"

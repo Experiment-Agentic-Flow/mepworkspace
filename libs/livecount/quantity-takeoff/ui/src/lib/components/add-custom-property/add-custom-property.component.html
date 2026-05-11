@@ -1,0 +1,43 @@
+<div class="add-custom-property-inline" *transloco="let t; read: 'quantityTakeoffUi.inlineCustomProperty'">
+  <div class="inline-form-row">
+    <div class="form-fields">
+      <div class="name-field">
+        <label class="field-label theme-input-required-asterisk">{{ t('propertyName') }}</label>
+        <input #nameInput type="text" class="theme-input property-name-input" [formControl]="propertyNameControl" />
+      </div>
+      <div class="type-field">
+        <label class="field-label">{{ t('type') }}</label>
+        <dx-select-box
+          [dataSource]="typeOptions"
+          valueExpr="key"
+          [value]="selectedType"
+          (onValueChanged)="onTypeChanged($event)"
+          [dropDownOptions]="{ maxHeight: 170, wrapperAttr: { class: 'type-select-dropdown' } }"
+          itemTemplate="typeItem"
+          fieldTemplate="selectedField"
+        >
+          <div *dxTemplate="let item of 'selectedField'" class="type-selected-field">
+            <div class="dx-texteditor-input">{{ t(item.labelKey) }}</div>
+          </div>
+          <div *dxTemplate="let item of 'typeItem'" class="type-dropdown-item">
+            <span>{{ t(item.labelKey) }}</span>
+            @if (item.key !== PropertyType.StringValue) {
+              <img class="summation-icon" src="assets/images/summation.svg" alt="summationImg" />
+            }
+          </div>
+        </dx-select-box>
+      </div>
+    </div>
+  </div>
+  <div class="inline-form-actions">
+    <button type="button" class="inline-action-btn cancel-btn" (click)="onCancel()">{{ t('cancel') }}</button>
+    <button
+      type="button"
+      class="theme-button-outline inline-action-btn confirm-btn"
+      [disabled]="propertyNameControl.invalid || !propertyNameControl.value?.trim()"
+      (click)="onConfirm()"
+    >
+      {{ t('confirm') }}
+    </button>
+  </div>
+</div>
