@@ -157,6 +157,30 @@ describe('MEPGridComponent', () => {
     ]);
   });
 
+  it('should use the dataSource signal input when provided', () => {
+    const signalData = [{ itemDescription: 'signal item 1' }, { itemDescription: 'signal item 2' }];
+    const { fixture, component } = initComponent({
+      dataSource: [{ itemDescription: 'options item' }],
+    });
+
+    fixture.componentRef.setInput('dataSource', signalData);
+    fixture.detectChanges();
+
+    expect(component.dxGrid.dataSource).toEqual(signalData);
+  });
+
+  it('should fall back to gridOptions.dataSource when dataSource signal input is not provided', () => {
+    const optionsData = [{ itemDescription: 'options item 1' }];
+    const { fixture, component } = initComponent({
+      dataSource: optionsData,
+    });
+
+    fixture.detectChanges();
+
+    expect(component.resolvedDataSource()).toEqual(optionsData);
+    expect(component.dxGrid.dataSource).toEqual(optionsData);
+  });
+
   it('should throw an error if the grid config does not contain any column options', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = { columns: null as any };
