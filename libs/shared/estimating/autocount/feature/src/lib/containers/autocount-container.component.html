@@ -27,6 +27,7 @@
   [showTitle]="false"
   [hideOnOutsideClick]="false"
   (onContentReady)="onContentReady($event)"
+  [wrapperAttr]="{ class: 'autocount-review-popup' }"
 >
   <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
   <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
@@ -45,6 +46,7 @@
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [visible]="true"
+    
     (onContentReady)="onContentReady($event)"
   >
     <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>

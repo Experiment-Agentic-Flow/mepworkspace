@@ -15,6 +15,11 @@
       </div>
     </div>
 
+    @if (showAnnotationOptionsHeader()) {
+      <hr />
+      <label class="section-label">{{ t('annotationOptionsLabel') }}</label>
+    }
+
     <div id="autoCountLayer">
       <label id="layerLabel">{{ t('layerLabel') }}</label>
       <mep-layer-selector
@@ -38,19 +43,22 @@
 
   <div id="autoCountSearchResultButtons">
     @if (aiSymbolLibrary()) {
-      <div class="theme-checkbox-input">
-        <label class="theme-checkbox-label">
-          <input type="checkbox" [(ngModel)]="addToAILibrary" /> {{ t('addClassToAILibrary') }}
-        </label>
+      <div class="ai-library-toggle-row">
+        <div class="custom-control custom-switch">
+          <input type="checkbox" class="custom-control-input" id="addToAILibraryToggle" [(ngModel)]="addToAILibrary" />
+          <label class="custom-control-label" for="addToAILibraryToggle">{{ t('addClassToAILibrary') }}</label>
+        </div>
         <i #autoCountAILibraryTooltipIcon class="modus-icons">help_outlined</i>
         <dx-tooltip target="autoCountAILibraryTooltipIcon" position="top" showEvent="mouseenter" hideEvent="mouseleave">
           <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
         </dx-tooltip>
       </div>
     }
-    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
-      {{ t('closeButton') }}
-    </button>
+    @if (!hideCloseButton()) {
+      <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
+        {{ t('closeButton') }}
+      </button>
+    }
     <button
       id="autoCountSearchResultDrawAndContinueButton"
       data-product-id="autoCountSearchResultDrawAndContinueButton"

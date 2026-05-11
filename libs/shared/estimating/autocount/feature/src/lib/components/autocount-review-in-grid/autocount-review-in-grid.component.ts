@@ -29,6 +29,8 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
   readonly remainingSelectionCount$ = this.autocountFacade.remainingSelectionCount$;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
+  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
+  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
 
   private readonly unsubscribe$ = new Subject<void>();
 
