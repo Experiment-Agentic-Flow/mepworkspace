@@ -1,0 +1,201 @@
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { map, switchMap, take } from 'rxjs/operators';
+import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+/** Corsa project or WP-domain mock project shape — enough to resolve TC display name */
+export interface WpFocusParentProjectRef {
+  id: string;
+  name?: string;
+  trimbleConnect?: { projectId?: string; projectName?: string };
+  /** WP-domain mocks use this flat field */
+  trimbleConnectProjectName?: string;
+}
+
+function wpFocusTrimbleDisplayName(p: WpFocusParentProjectRef | undefined): string {
+  if (!p) return '';
+  const nested = p.trimbleConnect?.projectName?.trim();
+  if (nested) return nested;
+  const flat = p.trimbleConnectProjectName?.trim();
+  if (flat) return flat;
+  return p.name?.trim() ?? '';
+}
+
+/** Loaded-model hint for /viewer-3d WP focus flow */
+export interface WpFocusModelRef {
+  modelId: string;
+  modelName: string;
+}
+
+/**
+ * Bridges WP list/home/project-detail clicks → `/viewer-3d?wpFocus=true`.
+ * Resolves Trimble Connect UUID + first loadable model file by Corsa TC display name.
+ */
+export interface WpFocusNavigationContext {
+  /** Trimble Connect project UUID (NgRx `selectProject`) */
+  trimbleConnectProjectId: string;
+  models: WpFocusModelRef[];
+  workPackageId: string;
+  workPackageName: string;
+  corsaProjectId: string;
+}
+
+/** Mirrors {@link isWorkPackagePendingModelDefinition} without coupling shared/data-access → work-packages. */
+export function isWpPendingModelScope(wp: { assemblyCount: number; totalItems: number }): boolean {
+  return wp.assemblyCount === 0 && wp.totalItems === 0;
+}
+
+const MODEL_EXTENSIONS = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.fbx', '.obj', '.stl'];
+
+function pickFirstModelFromFolderItems(items: { tp?: string; nm?: string; id?: string }[] | undefined): {
+  modelId: string;
+  modelName: string;
+} | null {
+  const modelFiles = (items || []).filter((file) => {
+    if (file.tp?.toLowerCase() !== 'file') return false;
+    const name = (file.nm || '').toLowerCase();
+    return MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
+  });
+  const first = modelFiles[0];
+  if (!first?.id) return null;
+  return { modelId: first.id, modelName: first.nm || 'Model' };
+}
+
+@Injectable({ providedIn: 'root' })
+export class WpFocusContextService {
+  private readonly tcProjects = inject(ProjectsService);
+
+  private context: WpFocusNavigationContext | null = null;
+
+  setContext(ctx: WpFocusNavigationContext): void {
+    this.context = ctx;
+  }
+
+  getAndClear(): WpFocusNavigationContext | null {
+    const ctx = this.context;
+    this.context = null;
+    return ctx;
+  }
+
+  hasContext(): boolean {
+    return this.context !== null;
+  }
+
+  /**
+   * Maps Corsa `trimbleConnect.projectName` (or project name) to a TC UUID + first 3D file.
+   */
+  resolveTrimbleProjectAndFirstModel(trimbleConnectDisplayName: string): Observable<{
+    trimbleConnectProjectUuid: string;
+    modelId: string;
+    modelName: string;
+  } | null> {
+    const search = trimbleConnectDisplayName.trim().toLowerCase();
+    if (!search) return of(null);
+
+    return this.tcProjects.getAllProjects().pipe(
+      switchMap((tcProjects) => {
+        const target = tcProjects.find((p) => (p.name || '').toLowerCase().includes(search));
+        if (!target?.id) return of(null);
+        return this.tcProjects.getFilesAndFolders(target.id).pipe(
+          map((result) => {
+            const picked = pickFirstModelFromFolderItems(result.items);
+            if (!picked) return null;
+            return {
+              trimbleConnectProjectUuid: target.id,
+              modelId: picked.modelId,
+              modelName: picked.modelName,
+            };
+          })
+        );
+      })
+    );
+  }
+
+  /** When Corsa already stores a real Connect project id (opaque UUID), skip name lookup. */
+  resolveFirstModelForTrimbleProjectUuid(trimbleProjectUuid: string): Observable<{
+    trimbleConnectProjectUuid: string;
+    modelId: string;
+    modelName: string;
+  } | null> {
+    const id = trimbleProjectUuid.trim();
+    if (!id) return of(null);
+    return this.tcProjects.getFilesAndFolders(id).pipe(
+      map((result) => {
+        const picked = pickFirstModelFromFolderItems(result.items);
+        if (!picked) return null;
+        return {
+          trimbleConnectProjectUuid: id,
+          modelId: picked.modelId,
+          modelName: picked.modelName,
+        };
+      })
+    );
+  }
+
+  /**
+   * Validates WP + Corsa project, resolves TC + model, stores context, navigates to viewer.
+   */
+  navigateWorkPackageToViewer3d(
+    wp: { id: string; name: string; assemblyCount: number; totalItems: number },
+    parentProject: WpFocusParentProjectRef | undefined,
+    router: Router,
+    toast: MepToastService
+  ): void {
+    if (isWpPendingModelScope(wp)) {
+      toast.info(
+        'No elements have been linked from a 3D model for this work package yet. Define scope from the viewer when available.'
+      );
+      return;
+    }
+
+    const nestedPid = parentProject.trimbleConnect?.projectId?.trim();
+    const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
+
+    if (!parentProject?.id) {
+      toast.warning('Cannot open 3D: missing project context.');
+      return;
+    }
+
+    const finishNavigate = (
+      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null
+    ): void => {
+      if (!resolved) {
+        toast.warning('Could not find model files for this Trimble Connect project.');
+        return;
+      }
+      this.setContext({
+        trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
+        models: [{ modelId: resolved.modelId, modelName: resolved.modelName }],
+        workPackageId: wp.id,
+        workPackageName: wp.name,
+        corsaProjectId: parentProject.id,
+      });
+      void router.navigate(['/viewer-3d'], { queryParams: { wpFocus: 'true' } });
+    };
+
+    if (useDirectConnectProjectId && nestedPid) {
+      this.resolveFirstModelForTrimbleProjectUuid(nestedPid)
+        .pipe(take(1))
+        .subscribe({
+          next: finishNavigate,
+          error: () => toast.error('Failed to load Trimble Connect files for 3D navigation.'),
+        });
+      return;
+    }
+
+    const tcName = wpFocusTrimbleDisplayName(parentProject);
+    if (!tcName) {
+      toast.warning('Cannot open 3D: project has no Trimble Connect mapping.');
+      return;
+    }
+
+    this.resolveTrimbleProjectAndFirstModel(tcName)
+      .pipe(take(1))
+      .subscribe({
+        next: finishNavigate,
+        error: () => toast.error('Failed to resolve Trimble Connect project for 3D navigation.'),
+      });
+  }
+}

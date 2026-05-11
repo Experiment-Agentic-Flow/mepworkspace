@@ -1,7 +1,9 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { DashboardService } from '@hcworkspace/fabui-design/home/data-access';
+import { DashboardService, DashboardWorkPackage } from '@hcworkspace/fabui-design/home/data-access';
+import { WpFocusContextService } from '@hcworkspace/fabui-design/shared/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DashboardMetricsComponent } from '../dashboard-metrics/dashboard-metrics.component';
 import { ActiveProjectsSectionComponent } from '../active-projects-section/active-projects-section.component';
 import { ActiveWorkPackagesSectionComponent } from '../active-work-packages-section/active-work-packages-section.component';
@@ -31,6 +33,8 @@ const METRIC_STATUS_MAP: Record<string, string[]> = {
 export class HomeDashboardComponent implements OnInit {
   protected dashboardService = inject(DashboardService);
   private router = inject(Router);
+  private wpFocusContext = inject(WpFocusContextService);
+  private toastService = inject(MepToastService);
 
   ngOnInit(): void {
     this.dashboardService.loadDashboardData();
@@ -43,5 +47,10 @@ export class HomeDashboardComponent implements OnInit {
         queryParams: { filter: key },
       });
     }
+  }
+
+  onActiveWorkPackageClick(wp: DashboardWorkPackage): void {
+    const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
+    this.wpFocusContext.navigateWorkPackageToViewer3d(wp, parent, this.router, this.toastService);
   }
 }

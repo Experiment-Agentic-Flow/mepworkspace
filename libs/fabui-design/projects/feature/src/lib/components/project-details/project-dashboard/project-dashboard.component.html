@@ -49,7 +49,7 @@
       <div class="wp-list">
         @for (wp of recentWorkPackages(); track wp.id) {
           <div class="wp-block">
-            <div class="wp-row">
+            <button type="button" class="wp-row wp-row--action" (click)="onOpenWorkPackageInViewer(wp)">
               <div class="wp-color-bar" [style.background-color]="projectColor()"></div>
               <div class="wp-id-group">
                 <div class="wp-package-id">{{ wp.packageId }}</div>
@@ -63,7 +63,7 @@
               <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
                 {{ statusConfig[wp.status].label }}
               </modus-wc-badge>
-            </div>
+            </button>
             @if ((wp.groups?.length ?? 0) > 0) {
               <div class="wp-groups-nested">
                 @for (g of wp.groups!; track g.id) {

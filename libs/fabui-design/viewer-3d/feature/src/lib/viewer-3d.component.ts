@@ -49,6 +49,8 @@ import {
   NavigationOriginService,
   BomViewerBridgeService,
   ModelClassificationService,
+  FocusNavigationContext,
+  WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ViewerThemeService,
@@ -110,6 +112,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   private projectsFacade = inject(ProjectsFacade);
   private ngrxStore = inject(Store);
+  private wpFocusContext = inject(WpFocusContextService);
 
   protected viewerTheme = inject(ViewerThemeService);
   private viewerKeyboard = inject(ViewerKeyboardService);
@@ -140,6 +143,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
   private themeObserver?: MutationObserver;
+  private toolbarIconPatchInterval?: ReturnType<typeof setInterval>;
 
   private readonly boundToolbarClickHandler = (event: Event) => {
     const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
@@ -447,6 +451,44 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Clean up theme mutation observer
     this.themeObserver?.disconnect();
+    if (this.toolbarIconPatchInterval) clearInterval(this.toolbarIconPatchInterval);
+  }
+
+  /**
+   * Patch missing icon names in the native tc-fab-viewer-3d toolbar.
+   * The package uses `box_select` which isn't in the current Modus Icons set;
+   * replace with the accepted alternative `selection`.
+   */
+  private patchToolbarIcons(viewer: HTMLElement): void {
+    const ICON_REPLACEMENTS: Record<string, string> = {
+      box_select: 'polygon_drag_rectangle',
+    };
+
+    const patchIcons = (): boolean => {
+      let patched = false;
+      const root = viewer.shadowRoot ?? viewer;
+      const icons = root.querySelectorAll('modus-wc-icon');
+
+      icons.forEach((icon) => {
+        const name = (icon as HTMLElement & { name?: string }).name;
+        if (name && ICON_REPLACEMENTS[name]) {
+          (icon as HTMLElement & { name?: string }).name = ICON_REPLACEMENTS[name];
+          patched = true;
+        }
+      });
+      return patched;
+    };
+
+    // Poll until patched (toolbar renders asynchronously via SolidJS in shadow DOM)
+    let attempts = 0;
+    this.toolbarIconPatchInterval = setInterval(() => {
+      attempts++;
+      const patched = patchIcons();
+      if (patched || attempts > 50) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+      }
+    }, 200);
   }
 
   /**
@@ -546,6 +588,25 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.toastService.success(`"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`);
+  }
+
+  /** Reads {@link WpFocusContextService} and runs the same load phase as Focus navigation; completion via {@link ViewerFocusNavigationService.finishFocusFlow}. */
+  private async initFromWpFocusContext(): Promise<void> {
+    const wpCtx = this.wpFocusContext.getAndClear();
+    if (!wpCtx) return;
+
+    const ctx: FocusNavigationContext = {
+      focusType: 'workPackage',
+      trimbleConnectProjectId: wpCtx.trimbleConnectProjectId,
+      models: wpCtx.models,
+      workPackageId: wpCtx.workPackageId,
+      workPackageName: wpCtx.workPackageName,
+      softFocusStyle: true,
+    };
+
+    await this.focusNav.initEmbeddedWorkPackageFocus(ctx, this.viewerReadyPromise, (e) =>
+      this.onModelVisibilityChanged(e)
+    );
   }
 
   /**
@@ -676,10 +737,13 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Must be in ngAfterViewInit so @ViewChild modelPanel is resolved.
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params['wpContext'] === 'true') {
-        this.initFromWpCreationContext();
+        void this.initFromWpCreationContext();
       }
       if (params['focusContext'] === 'true') {
-        this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+        void this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+      }
+      if (params['wpFocus'] === 'true') {
+        void this.initFromWpFocusContext();
       }
       if (params['dashboardModel'] === 'true') {
         this.initFromDashboardModelContext();
@@ -736,6 +800,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 tcFabViewer.state = 'loaded';
               }
               tcFabViewer.showToolbar = true;
+              this.patchToolbarIcons(viewer);
 
               // Set default formatting settings for measurements
               const defaultFormattingSettings = {
