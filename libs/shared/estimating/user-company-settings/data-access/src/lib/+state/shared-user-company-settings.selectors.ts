@@ -1,8 +1,8 @@
 import {
   defaultData,
   defaultKeyboardShortcuts,
-  UserCompanySettings,
   KeyboardShortcuts,
+  UserCompanySettings,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { userSettingsQuery } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { createSelector } from '@ngrx/store';
@@ -64,8 +64,10 @@ const getUserCompanySettings = createSelector(
       },
       overlaySettings: {
         ...userSettings.overlaySettings,
-        initialDrawingColor: userSettings.overlaySettings?.initialDrawingColor ?? defaultData.overlaySettings.initialDrawingColor,
-        revisedDrawingColor: userSettings.overlaySettings?.revisedDrawingColor ?? defaultData.overlaySettings.revisedDrawingColor,
+        initialDrawingColor:
+          userSettings.overlaySettings?.initialDrawingColor ?? defaultData.overlaySettings.initialDrawingColor,
+        revisedDrawingColor:
+          userSettings.overlaySettings?.revisedDrawingColor ?? defaultData.overlaySettings.revisedDrawingColor,
       },
     };
 
@@ -73,10 +75,7 @@ const getUserCompanySettings = createSelector(
   }
 );
 
-const getCanvasSettings = createSelector(
-  getUserCompanySettings,
-  (performanceSettings) => performanceSettings.canvasSettings
-);
+const getCanvasSettings = createSelector(getUserCompanySettings, (companySettings) => companySettings.canvasSettings);
 
 export const sharedUserCompanySettingsQuery = {
   getUserCompanySettings,
