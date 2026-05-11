@@ -164,6 +164,7 @@
     <dx-data-grid
       [dataSource]="gridDataSourceForView()"
       [remoteOperations]="false"
+      [scrolling]="{ mode: 'standard', useNative: true }"
       [showBorders]="true"
       [hoverStateEnabled]="true"
       [rowAlternationEnabled]="true"
@@ -180,9 +181,7 @@
       (onOptionChanged)="onGridOptionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
-      <!-- Scrolling: standard mode avoids DevExtreme's virtual-scroll infinite
-           render loop that fires onContentReady 500+ times with mode="virtual". -->
-      <dxo-scrolling mode="standard" [useNative]="true"></dxo-scrolling>
+      <!-- Scrolling: standard mode via [scrolling] on dx-data-grid (avoids virtual onContentReady loop). -->
 
       <!-- Selection -->
       <dxo-selection
@@ -224,7 +223,6 @@
         [height]="350"
         title="Column Chooser"
         [position]="{ my: 'right top', at: 'right top', of: '.grid-wrapper', offset: '-10 100' }"
-        (onInitialized)="onColumnChooserInitialized($event)"
       >
         <dxo-search [enabled]="true"></dxo-search>
         <!-- Custom header with close button will be added via CSS -->

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, ElementRef, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, ElementRef, HostListener, inject, effect, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,
@@ -24,7 +24,7 @@ import { ModeSettingsOverride, SelectionMode, ViewerStateConfig } from '@hcworks
   styleUrl: './mode-settings-dropdown.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ModeSettingsDropdownComponent {
+export class ModeSettingsDropdownComponent implements OnDestroy {
   private readonly elRef = inject(ElementRef);
 
   isOpen = input.required<boolean>();
@@ -34,9 +34,37 @@ export class ModeSettingsDropdownComponent {
   overrideChanged = output<ModeSettingsOverride>();
   closed = output<void>();
 
+  /**
+   * Guard against the classic "same click opens then immediately closes" race.
+   * When `isOpen` transitions to true, the native click event that triggered
+   * the toggle may still be bubbling. We defer enabling close-on-outside-click
+   * until the next event-loop turn so that bubbling click is ignored.
+   */
+  private closeOnOutsideClickEnabled = false;
+  private closeGuardTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    effect(() => {
+      const open = this.isOpen();
+      clearTimeout(this.closeGuardTimer);
+      if (open) {
+        this.closeOnOutsideClickEnabled = false;
+        this.closeGuardTimer = setTimeout(() => {
+          this.closeOnOutsideClickEnabled = true;
+        }, 0);
+      } else {
+        this.closeOnOutsideClickEnabled = false;
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.closeGuardTimer);
+  }
+
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (!this.isOpen()) return;
+    if (!this.isOpen() || !this.closeOnOutsideClickEnabled) return;
     const clickedInside = this.elRef.nativeElement.contains(event.target);
     if (!clickedInside) {
       this.closed.emit();
