@@ -15,6 +15,8 @@ import {
   TextFieldTypes,
 } from '@trimble-oss/moduswebcomponents';
 import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 type AutoCapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'characters';
 type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
@@ -32,7 +34,7 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
 @Component({
   selector: 'fabui-modus-wc-text',
   standalone: true,
-  imports: [ModusWcTextInput],
+  imports: [ModusWcTextInput, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-text.component.scss',
   providers: [
@@ -43,6 +45,14 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-text-input
       [autoCapitalize]="autoCapitalize()"
       [autoComplete]="autoComplete()"
@@ -72,6 +82,13 @@ type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | '
       (inputFocus)="onInputFocus()"
       (inputBlur)="onInputBlur()"
     ></modus-wc-text-input>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcText implements ControlValueAccessor {
@@ -98,6 +115,12 @@ export class FabuiModusWcText implements ControlValueAccessor {
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
   type = input<TextFieldTypes | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the input. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the input. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the string value whenever it changes. */

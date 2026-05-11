@@ -8,8 +8,10 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ModusSize } from '@trimble-oss/moduswebcomponents';
+import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-radio>` that implements `ControlValueAccessor`.
@@ -26,7 +28,7 @@ import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-radio',
   standalone: true,
-  imports: [ModusWcRadio],
+  imports: [ModusWcRadio, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-radio.component.scss',
   providers: [
@@ -37,19 +39,36 @@ import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
-    <modus-wc-radio
-      [customClass]="customClass()"
-      [disabled]="isDisabled"
-      [inputId]="inputId()"
-      [inputTabIndex]="inputTabIndex()"
-      [label]="label()"
-      [name]="name()"
-      [required]="required()"
-      [size]="size()"
-      [value]="currentValue"
-      (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
-    ></modus-wc-radio>
+    <div class="fabui-control-row">
+      <modus-wc-radio
+        [customClass]="customClass()"
+        [disabled]="isDisabled"
+        [inputId]="inputId()"
+        [inputTabIndex]="inputTabIndex()"
+        [label]="label()"
+        [name]="name()"
+        [required]="required()"
+        [size]="size()"
+        [value]="currentValue"
+        (inputChange)="onInputChange($event)"
+        (inputBlur)="onInputBlur()"
+      ></modus-wc-radio>
+      @if (customLabel()) {
+        <fabui-modus-wc-label
+          [labelText]="customLabel()"
+          [forId]="inputId()"
+          [required]="required()"
+          [size]="size()"
+        />
+      }
+    </div>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcRadio implements ControlValueAccessor {
@@ -85,6 +104,12 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
    * ```
    */
   radioValue = input<string | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` inline beside the radio button. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the radio row. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** In single/boolean mode: emits the checked boolean. In group mode: emits the radioValue string when checked. */

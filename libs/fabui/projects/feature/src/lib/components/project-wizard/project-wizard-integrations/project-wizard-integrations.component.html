@@ -25,7 +25,7 @@
           <fabui-modus-wc-checkbox
             inputId="autoSyncAccessDisplay"
             name="autoSyncAccess"
-            [label]="t('autoSyncAccessLabel')"
+            [customLabel]="t('autoSyncAccessLabel')"
             size="md"
             formControlName="autoSyncAccess"
           ></fabui-modus-wc-checkbox>
@@ -50,7 +50,8 @@
             @for (mode of trimbleConnectModes; track mode) {
               <fabui-modus-wc-radio
                 name="trimbleConnectMode"
-                [label]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
+                inputId="trimbleConnectMode-{{ mode }}"
+                [customLabel]="mode === 'create' ? t('createNewTCProject') : t('linkExistingTCProject')"
                 size="md"
                 [radioValue]="mode"
                 formControlName="trimbleConnectMode"
@@ -61,8 +62,9 @@
           <div class="wizard-step-form__field wizard-step-form__form-group">
             @if (form.controls.trimbleConnectMode.value === 'link') {
               <fabui-modus-wc-select
-                [label]="t('trimbleConnectProject')"
+                [customLabel]="t('trimbleConnectProject')"
                 size="md"
+                [bordered]="true"
                 [required]="true"
                 [options]="buildSelectOptions(t('selectAnOption'))"
                 formControlName="trimbleConnectLinkedProjectId"
@@ -73,7 +75,7 @@
               <fabui-modus-wc-checkbox
                 inputId="autoSyncAccessChooser"
                 name="autoSyncAccess"
-                [label]="t('autoSyncAccessLabel')"
+                [customLabel]="t('autoSyncAccessLabel')"
                 size="md"
                 formControlName="autoSyncAccess"
               ></fabui-modus-wc-checkbox>

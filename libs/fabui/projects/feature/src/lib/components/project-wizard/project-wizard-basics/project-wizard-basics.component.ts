@@ -16,8 +16,7 @@ import {
   FabuiModusWcTextarea,
   FabuiModusWcSelect,
 } from '@hcworkspace/fabui/shared/common/ui';
-import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
-import type { IInputFeedbackProp } from '@trimble-oss/moduswebcomponents';
+import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
