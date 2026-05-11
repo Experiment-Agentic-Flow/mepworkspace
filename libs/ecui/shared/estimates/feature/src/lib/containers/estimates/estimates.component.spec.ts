@@ -30,6 +30,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { ImportEstimateComponent, ImportEstimateData } from '../../components/import-estimate/import-estimate.component';
+import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { EstDataCloner } from './estimate-data-cloner';
 import {
   UiCommonModule,
   MoreKeys,
@@ -449,164 +451,7 @@ describe('EstimatesComponent', () => {
       // expect(component.confirmModal.hasError).toBeFalsy();
     });
   });
-  describe('duplicateEstimateFromData', () => {
-    it('should create new estimate row and sort when estimate not found in list', () => {
-      createEstimateRows();
-      component.init(component.estimates);
 
-      // Click Duplicate
-      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
-      fixture.detectChanges();
-
-      // Click OK
-      component.closeDuplicateModal(true);
-
-      // Save expected name before duplicateEstimateFromData (which may clear duplicatingEstimate)
-      const expectedName = component.duplicatingEstimate.name;
-
-      // Do NOT push dup into estimates — exercise the !newEst branch
-      const newId = 'new-duplicate-id';
-      component.duplicateEstimateFromData(newId);
-
-      const newEst = component.estimates.find((e) => e.id === newId);
-      expect(newEst).toBeDefined();
-      expect(newEst.name).toBe(expectedName);
-      expect(newEst.modifiedDate).toBeDefined();
-      expect(component.displayedEstimates.find((e) => e.id === newId)).toBeDefined();
-      expect(component.columnHeadersLogic.rows.length).toBe(component.displayedEstimates.length);
-    });
-    
-    it('can duplicate - OK w/o EI and WT', () => {
-      createEstimateRows();
-
-      // Click Duplicate
-      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
-      fixture.detectChanges();
-
-      // Click OK
-      //component.confirmOk({});
-      component.closeDuplicateModal(true);
-
-      //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
-
-      // Setup for duplication
-      const dup = new EstimateRow();
-      dup.id = '2';
-      dup.name = component.duplicatingEstimate.name;
-      component.estimates.push(dup);
-
-      component.duplicateEstimateFromData(dup.id);
-      expect(component.estimates.length).toBe(2);
-      expect(component.estimates[1].id).toBe('2');
-    });
-    it('can duplicate - OK w/o WT', () => {
-      createEstimateRows();
-
-      // Click Duplicate
-      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
-      fixture.detectChanges();
-      expect(component.duplicatingEstimate).toBeDefined();
-
-      // Click OK
-      //component.confirmOk({});
-      component.closeDuplicateModal(true);
-      //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
-
-      // Setup for duplication
-      const dup = new EstimateRow();
-      dup.id = '2';
-      dup.name = component.duplicatingEstimate.name;
-      component.estimates.push(dup);
-
-      const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
-      // 1 sys wt
-      workBreakDownIds['UniFormat_3'] = '10';
-      const item = new EstimateItem(component.estimates[0].id, '1');
-      item.costs = {};
-      item.workBreakDownIds = workBreakDownIds;
-
-      const eiSvc = TestBed.inject(EstimateItemService);
-      spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }) as any);
-      component.duplicateEstimateFromData(dup.id);
-    });
-    it('can duplicate - OK', () => {
-      createEstimateRows();
-
-      // Create a hierarchy w/ 2 levels
-      const estWt = new WbsTypeDto();
-      estWt.name = 'Est WBS';
-      estWt.code = estWt.name.toIdentifier();
-      estWt.clientId = component.estimates[0].id;
-      estWt.wbsTypeClient = WbsTypeClients.estimate;
-      estWt.id = '1';
-      estWt.rootWorkBreakDownTypeId = estWt.id;
-      component.wbsCache.allHierarchyWbsTypes = [estWt];
-
-      const lvl1 = new WbsTypeDto();
-      lvl1.name = 'Level 1';
-      lvl1.code = lvl1.name.toIdentifier();
-      lvl1.clientId = component.estimates[0].id;
-      lvl1.wbsTypeClient = WbsTypeClients.estimate;
-      lvl1.id = '2';
-      lvl1.rootWorkBreakDownTypeId = estWt.id;
-
-      const lvl2 = new WbsTypeDto();
-      lvl2.name = 'Level 2';
-      lvl2.code = lvl2.name.toIdentifier();
-      lvl2.clientId = component.estimates[0].id;
-      lvl2.wbsTypeClient = WbsTypeClients.estimate;
-      lvl2.id = '3';
-      lvl2.rootWorkBreakDownTypeId = estWt.id;
-
-      const wbs1 = new WbsItemDto();
-      wbs1.name = 'name1';
-      wbs1.code = 'code1';
-      wbs1.id = '1';
-      wbs1.workBreakDownTypeId = lvl1.id;
-      wbs1.rootWorkBreakDownTypeId = estWt.id;
-
-      const wbs2 = new WbsItemDto();
-      wbs2.name = 'name2';
-      wbs2.code = 'code2';
-      wbs2.id = '2';
-      wbs2.workBreakDownTypeId = lvl2.id;
-      wbs2.parentWorkBreakDownId = wbs1.id;
-      wbs2.rootWorkBreakDownTypeId = estWt.id;
-
-      component.wbsCache.allWbses = [wbs1, wbs2];
-
-      // Click Duplicate
-      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
-      fixture.detectChanges();
-      expect(component.duplicatingEstimate).toBeDefined();
-
-      // Change name
-      // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
-
-      // Click OK
-      const facade = TestBed.inject(EstimatesFacade);
-      const spy = spyOn(facade, 'createEstimate');
-      //component.confirmOk({});
-      component.closeDuplicateModal(true);
-      expect(spy).toHaveBeenCalled();
-      //expect(component.duplicatingEstimate.name).toBe(component.duplicatePopup.data.name);
-
-      // Setup for duplication
-      const dup = new EstimateRow();
-      dup.id = '2';
-      dup.name = component.duplicatingEstimate.name;
-      component.estimates.push(dup);
-
-      const payload = new MEPEstimateCustomPayload();
-
-      payload.jobEstimate.jobSize = 10000;
-      payload.jobEstimate.jobUnit = 'sqft';
-      payload.wbs.attributeWbsTypeIds = [estWt.id];
-      payload.wbs.alternateWbsTypeIds = [estWt.id];
-
-      dup.customPayload = component.estimates[0].customPayload = payload.toString();
-    });
-  });
   describe('closeImportModal', () => {
     it('should import estimate', () => {
       const item = new ConnectFolderItem();
@@ -951,6 +796,132 @@ describe('EstimatesComponent', () => {
       expect(component.searchSettings.matchCase).toBe(true);
       expect(component.searchSettings.matchWholeWord).toBe(true);
       expect(component.searchSettings.recentTexts.length).toBe(1);
+    });
+  });
+
+  describe('duplicateEstimateFromData', () => {
+    beforeEach(() => {
+      createEstimateRows();
+      component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+    });
+
+    it('should use default options when no importData or duplicateData is set', () => {
+      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate');
+      component.importData = undefined;
+      component.duplicateData = undefined;
+
+      component.duplicateEstimateFromData('new-id-1');
+
+      expect(component.estimates[0].id).toBe('new-id-1');
+      expect(component.estimates[0].name).toBe(component.duplicatingEstimate.name);
+      expect(duplicateSpy).toHaveBeenCalled();
+    });
+
+    it('should use importData options when importData.isImport is true', () => {
+      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate');
+      component.importData = new ImportEstimateData();
+      component.importData.isImport = true;
+      component.importData.includeItems = false;
+      component.importData.includeTotalsPageItems = false;
+      component.importData.clearQuantities = true;
+      component.importData.includeWbses = false;
+
+      component.duplicateEstimateFromData('new-id-2');
+
+      expect(component.importData).toBeUndefined();
+      expect(duplicateSpy).toHaveBeenCalled();
+    });
+
+    it('should use duplicateData options when duplicateData is set', () => {
+      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate');
+      component.importData = undefined;
+      component.duplicateData = new DuplicateEstimateData();
+      component.duplicateData.includeItems = false;
+      component.duplicateData.includeTotalsPageItems = false;
+      component.duplicateData.clearQuantities = true;
+      component.duplicateData.includeWbses = false;
+
+      component.duplicateEstimateFromData('new-id-3');
+
+      expect(component.duplicateData).toBeUndefined();
+      expect(duplicateSpy).toHaveBeenCalled();
+    });
+
+    it('should clear importData and duplicateData after execution', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      component.importData = new ImportEstimateData();
+      component.importData.isImport = true;
+      component.duplicateData = new DuplicateEstimateData();
+
+      component.duplicateEstimateFromData('new-id-4');
+
+      expect(component.importData).toBeUndefined();
+      expect(component.duplicateData).toBeUndefined();
+    });
+
+    it('should add new estimate to estimates array', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      const originalId = component.estimates[0].id;
+      const initialLength = component.estimates.length;
+
+      component.duplicateEstimateFromData('new-id-5');
+
+      expect(component.estimates.length).toBe(initialLength + 1);
+      expect(component.estimates[0].id).toBe('new-id-5');
+      expect(component.estimates[1].id).toBe(originalId);
+    });
+
+    it('should set projectName when matching project exists', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      const project = new ProjectDto();
+      project.id = component.duplicatingEstimate.sourceEstimate.projectId;
+      project.name = 'Test Project';
+      component.projects = [project];
+      component.duplicatingEstimate.sourceEstimate.projectId = project.id;
+
+      component.duplicateEstimateFromData('new-id-6');
+
+      expect(component.estimates[0].projectName).toBe('Test Project');
+    });
+
+    it('should not set projectName when no matching project exists', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      component.projects = [];
+
+      component.duplicateEstimateFromData('new-id-7');
+
+      expect(component.estimates[0].projectName).toBeUndefined();
+    });
+
+    it('should copy customPayload from source estimate', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      const payload = new MEPEstimateCustomPayload();
+      payload.jobEstimate.jobSize = 5000;
+      component.duplicatingEstimate.sourceEstimate.customPayload = payload.toString();
+
+      component.duplicateEstimateFromData('new-id-8');
+
+      expect(component.estimates[0].customPayload).toBe(payload.toString());
+    });
+
+    it('should update columnHeadersLogic.rows', () => {
+      spyOn(EstDataCloner.prototype, 'duplicate');
+      component.duplicateEstimateFromData('new-id-9');
+
+      expect(component.columnHeadersLogic.rows.length).toBe(component.estimates.length);
+      expect(component.columnHeadersLogic.rows[0].id).toBe('new-id-9');
+    });
+
+    it('should ignore importData when isImport is false', () => {
+      const duplicateSpy = spyOn(EstDataCloner.prototype, 'duplicate');
+      component.importData = new ImportEstimateData();
+      component.importData.isImport = false;
+      component.duplicateData = undefined;
+
+      component.duplicateEstimateFromData('new-id-10');
+
+      expect(component.importData).toBeUndefined();
+      expect(duplicateSpy).toHaveBeenCalled();
     });
   });
 });
