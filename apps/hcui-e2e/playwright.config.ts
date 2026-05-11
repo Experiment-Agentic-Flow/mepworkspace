@@ -61,7 +61,10 @@ export default defineConfig({
    */
   workers: 1,
 
-  reporter: [['html', { outputFolder: '../../dist/playwright-report/hcui-e2e', open: 'never' }], ['list']],
+  reporter: [
+    ['html', { outputFolder: '../../dist/playwright-report/hcui-e2e', open: 'never' }],
+    ['list'],
+  ],
 
   use: {
     baseURL,
