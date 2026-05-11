@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
+import { Component, EventEmitter, Output, TemplateRef, input } from '@angular/core';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -40,6 +40,8 @@ export class CanvasLayoutComponent {
   readonly leftPanelTitle = input<string>(undefined);
   readonly rightPanelTitle = input<string>(undefined);
   readonly isBottomPanelOpen = input(false);
+  /** When set, completely replaces the default right panel header (title + close button). */
+  readonly customRightPanelHeaderTemplate = input<TemplateRef<unknown>>(undefined);
 
   @Output() leftPanelClose = new EventEmitter<void>();
   @Output() rightPanelClose = new EventEmitter<void>();

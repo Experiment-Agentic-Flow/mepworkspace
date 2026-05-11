@@ -45,12 +45,16 @@
     <as-split-area class="right-split-area" [order]="2" [size]="horizontalSizes[2]" [minSize]="382" [maxSize]="675">
       <aside>
         <header class="right">
-          <h3>{{ rightPanelTitle }}</h3>
-          <ng-content select="[rightCanvasPanelHeader]"></ng-content>
-          @if (rightPanelClose.observers.length > 0) {
-            <i id="closeRightCanvasPanelBtn" class="modus-icons" role="button" (click)="onRightPanelCloseClick()"
-              >close</i
-            >
+          @if (customRightPanelHeaderTemplate(); as headerTpl) {
+            <ng-container *ngTemplateOutlet="headerTpl"></ng-container>
+          } @else {
+            <h3>{{ rightPanelTitle }}</h3>
+            <ng-content select="[rightCanvasPanelHeader]"></ng-content>
+            @if (rightPanelClose.observers.length > 0) {
+              <i id="closeRightCanvasPanelBtn" class="modus-icons" role="button" (click)="onRightPanelCloseClick()"
+                >close</i
+              >
+            }
           }
         </header>
         <div id="rightCanvasPanelContent">

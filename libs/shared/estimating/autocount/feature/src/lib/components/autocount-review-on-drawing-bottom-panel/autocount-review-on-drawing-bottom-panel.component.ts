@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild, computed } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
@@ -7,12 +7,18 @@ import { debounceTime, map, takeUntil } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
-  selector: 'mep-autocount-review-on-drawing-bottom-panel',
+  selector: 'mep-autocount-review-on-drawing',
   templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
   styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
   standalone: false,
 })
-export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
+export class AutocountReviewOnDrawingComponent implements OnDestroy {
+  @ViewChild('headerTemplate') headerTemplate: TemplateRef<any>;
+
+  readonly isReviewingOnDrawing = computed(
+    () => this.autocountFacade.activeContext().type === AutocountContextType.ReviewingOnDrawing
+  );
+
   primarySearchId: string;
   subSearchId: string;
   drawingRotation: number;

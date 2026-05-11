@@ -1,0 +1,47 @@
+<div *transloco="let t; read: 'autoCount.searchResult'">
+  <h3 id="autoCountSidePanelName">
+    <mep-autocount-editable-name
+      [search]="selectedSearch()"
+      [primarySearchId]="primarySearchId"
+      textStyle="h3text"
+    ></mep-autocount-editable-name>
+  </h3>
+
+  <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
+
+  <hr />
+
+  <div id="autoCountSidePanelSelection">
+    <label class="section-label">{{ t('selectionLabel') }}</label>
+    <div class="selection-row">
+      <div class="theme-checkbox-input">
+        <input
+          id="autoCountSelectAllResultsInput"
+          type="checkbox"
+          [ngModel]="allUncountedMatchesSelected$ | async"
+          (change)="selectAll($event.target['checked'])"
+        />
+        <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
+          {{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}
+        </label>
+      </div>
+      <div title="{{ t('deleteSelectedResults') }}">
+        <button
+          id="autoCountSearchResultDeleteSelectedResults"
+          class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
+          [disabled]="!(isAnyMatchSelected$ | async)"
+          (click)="deleteSelectedMatches()"
+        ></button>
+      </div>
+    </div>
+  </div>
+
+  <mep-autocount-draw
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    [hideCloseButton]="true"
+    [showAnnotationOptionsHeader]="true"
+    (close)="onClose()"
+  />
+</div>

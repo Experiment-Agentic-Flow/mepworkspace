@@ -27,7 +27,8 @@ import { AutoCountEditableNameComponent } from './components/autocount-editable-
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
+import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
+import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
@@ -65,7 +66,8 @@ import { featureScopeFactory } from './transloco.scope';
     AutocountRepeatSearchComponent,
     AutocountResultMatchesComponent,
     AutoCountReviewInGridComponent,
-    AutocountReviewOnDrawingBottomPanelComponent,
+    AutocountReviewPanelComponent,
+    AutocountReviewOnDrawingComponent,
     AutoCountSearchPopupComponent,
     AutoCountSidePanelComponent,
   ],
