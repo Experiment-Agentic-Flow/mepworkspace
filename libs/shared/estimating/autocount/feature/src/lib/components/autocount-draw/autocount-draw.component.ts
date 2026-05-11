@@ -28,6 +28,8 @@ export class AutocountDrawComponent {
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly drawingRotation = input.required<number>();
+  readonly hideCloseButton = input<boolean>(false);
+  readonly showAnnotationOptionsHeader = input<boolean>(false);
 
   readonly close = output();
 

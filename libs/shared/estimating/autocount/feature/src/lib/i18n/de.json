@@ -56,6 +56,7 @@
   },
   "searchResult": {
     "autoCountLabel": "Automatische Zählung",
+    "autoCountReviewLabel": "Auto count review",
     "primarySearchLabel": "Primärsuche:",
     "secondarySearchLabel": "Sekundärsuche:",
     "confidenceLabel": "Konfidenz",
@@ -72,7 +73,10 @@
     "addClassToAILibrary": "[Add class to AI symbol library]",
     "addClassToAILibraryTooltip": "[Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.]",
     "styleLabel": "Stil",
-    "layerLabel": "Ebene"
+    "layerLabel": "Ebene",
+    "selectionLabel": "Auswahl",
+    "selectedCount": "Ausgewählt: {{ selected }} / {{ total }}",
+    "annotationOptionsLabel": "Anmerkungsoptionen"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",
