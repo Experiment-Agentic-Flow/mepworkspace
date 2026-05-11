@@ -1,7 +1,7 @@
 <ng-content *transloco="let t; read: 'autoCount.panel'">
   <div class="panel-content-list">
-    @if (automatedSearchResults().length > 0) {
-      @for (searchGroup of automatedSearchResults(); track $index) {
+    @if (searchGroups().length > 0) {
+      @for (searchGroup of searchGroups(); track $index) {
         <div class="search-results-category">
           <div class="search-results-category-description" (click)="toggleCategoryCollapsed(searchGroup.category)">
             {{ searchGroup.categoryLabel }}
@@ -20,37 +20,6 @@
           }
         </div>
       }
-    }
-    @if (customSearchResults().length > 0) {
-      <div [ngClass]="{ 'search-results-category': automatedSearchResults().length > 0 }">
-        @if (automatedSearchResults().length > 0) {
-          @for (searchGroup of customSearchResults(); track $index) {
-            <div class="search-results-category-description" (click)="toggleCategoryCollapsed(searchGroup.category)">
-              {{ searchGroup.categoryLabel }}
-
-              <i class="modus-icons collapse-icon">
-                {{ searchGroup.collapsed ? 'expand_more' : 'expand_less' }}
-              </i>
-            </div>
-
-            @if (!searchGroup.collapsed) {
-              <ng-container
-                *ngTemplateOutlet="
-                  searchResultsCategoryTemplate;
-                  context: { searchResults: searchGroup.searches, category: searchGroup.category }
-                "
-              ></ng-container>
-            }
-          }
-        } @else {
-          <ng-container
-            *ngTemplateOutlet="
-              searchResultsCategoryTemplate;
-              context: { searchResults: customSearchResults()[0].searches, category: customSearchResults()[0].category }
-            "
-          ></ng-container>
-        }
-      </div>
     }
   </div>
 

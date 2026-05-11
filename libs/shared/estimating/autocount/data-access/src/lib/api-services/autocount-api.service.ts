@@ -6,6 +6,7 @@ import {
   AISymbolsPatch,
   MatchSelection,
   PatternSearchArea,
+  PatternSymbolCategory,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { AutocountFacade } from '../+state/autocount.facade';
 
@@ -55,7 +56,7 @@ export class AutocountApiService implements AutocountApi {
   runAIForSelectedDrawingsV2(
     estimateId: string,
     drawingsUrls: AiDrawing[],
-    categories: string[],
+    categories: PatternSymbolCategory[],
     scheduleItems: AiScheduleItem[]
   ): void {
     this.autocountFacade.runAIForSelectedDrawingsV2(estimateId, drawingsUrls, categories, scheduleItems);
