@@ -1,0 +1,10 @@
+<div class="demo-stack">
+	<fabui-modus-wc-slider
+		[formControl]="sliderControl"
+		label="Volume"
+		[min]="0"
+		[max]="100"
+		[step]="1"
+	></fabui-modus-wc-slider>
+	<div class="demo-readout">Value: {{ sliderControl.value }}</div>
+</div>
