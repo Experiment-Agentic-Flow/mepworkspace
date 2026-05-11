@@ -28,7 +28,6 @@ describe('CustomCpcEditorComponent', () => {
 
   const mockBulkEditFacade = {
     rowOptionsSignal: jest.fn(() => rowOptionsByCable),
-    getRowOptionsForCable: jest.fn(),
   };
 
   const createCpc = () => ({
@@ -78,7 +77,6 @@ describe('CustomCpcEditorComponent', () => {
     mockCellInfo.component.cancelEditData.mockClear();
     mockCableFacade.isSepAndIntChecked.mockReset();
     mockCableFacade.areNoneChecked.mockReset();
-    mockBulkEditFacade.getRowOptionsForCable.mockReset();
 
     await TestBed.configureTestingModule({
       imports: [
@@ -128,22 +126,14 @@ describe('CustomCpcEditorComponent', () => {
     expect(component.cpcOpts).toEqual(createCpcOptions());
   });
 
-  it('should save only changed fields and close the editor when onSave is called', () => {
+  it('should call setValue with the full cpc object and close the editor when onSave is called', () => {
     component.cpc.separateConductor.sizeId = 99;
 
     component.onSave();
 
     expect(component.showPopup).toBe(false);
-    expect(mockCellInfo.setValue).toHaveBeenCalledWith({
-      separateConductor: { isAuto: true, isUsed: true, sizeId: 99 },
-    });
+    expect(mockCellInfo.setValue).toHaveBeenCalledWith(component.cpc);
     expect(mockCellInfo.component.closeEditCell).toHaveBeenCalled();
-  });
-
-  it('should call setValue with an empty patch when cpc has no changes on save', () => {
-    component.onSave();
-
-    expect(mockCellInfo.setValue).toHaveBeenCalledWith({});
   });
 
   it('should close popup and cancel edit when onCancel is called', () => {
@@ -153,76 +143,40 @@ describe('CustomCpcEditorComponent', () => {
     expect(mockCellInfo.component.cancelEditData).toHaveBeenCalled();
   });
 
-  it('should use existing row options in getCpcOptions when available', () => {
-    component.getCpcOptions();
-
-    expect(component.cpcOpts).toEqual(createCpcOptions());
-    expect(mockBulkEditFacade.getRowOptionsForCable).not.toHaveBeenCalled();
-  });
-
-  it('should request row options in getCpcOptions when options are missing', () => {
-    rowOptionsByCable = {};
-
-    component.getCpcOptions();
-
-    expect(mockBulkEditFacade.getRowOptionsForCable).toHaveBeenCalledWith('cable-1');
-    expect(component.cpcOpts).toBeUndefined();
-  });
-
-  it('should set and return separate-and-integral error state', () => {
-    mockCableFacade.isSepAndIntChecked.mockReturnValue(true);
-
-    const result = component.isSepIntError();
-
-    expect(result).toBe(true);
-    expect(component.isSepAndIntChecked()).toBe(true);
-    expect(mockCableFacade.isSepAndIntChecked).toHaveBeenCalledWith(component.cpc, component.cpcOpts);
-  });
-
-  it('should set and return none-checked error state', () => {
-    mockCableFacade.areNoneChecked.mockReturnValue(true);
-
-    const result = component.areNoneCheckedError();
-
-    expect(result).toBe(true);
-    expect(component.areNoneCheckedVar()).toBe(true);
-    expect(mockCableFacade.areNoneChecked).toHaveBeenCalledWith(component.cpc, component.cpcOpts);
-  });
-
   it('should disable save when either validation flag is true', () => {
     component.isSepAndIntChecked.set(false);
     component.areNoneCheckedVar.set(false);
-    expect(component.isSaveDisabled()).toBe(false);
+    expect(component.isSaveDisabledSignal()).toBe(false);
 
     component.isSepAndIntChecked.set(true);
-    expect(component.isSaveDisabled()).toBe(true);
+    expect(component.isSaveDisabledSignal()).toBe(true);
 
     component.isSepAndIntChecked.set(false);
     component.areNoneCheckedVar.set(true);
-    expect(component.isSaveDisabled()).toBe(true);
+    expect(component.isSaveDisabledSignal()).toBe(true);
   });
 
   it('should update separate conductor usage and re-validate', () => {
     mockCableFacade.isSepAndIntChecked.mockReturnValue(false);
     mockCableFacade.areNoneChecked.mockReturnValue(false);
 
-    component.onUpdateIsChecked(false);
+    component.updateSeparateCpcIsUsed(false);
 
     expect(component.cpc?.separateConductor.isUsed).toBe(false);
     expect(mockCableFacade.isSepAndIntChecked).toHaveBeenCalled();
     expect(mockCableFacade.areNoneChecked).toHaveBeenCalled();
   });
 
-  it('should invert auto state in onUpdateIsAuto', () => {
-    component.onUpdateIsAuto(true);
+  it('should invert auto state in onUpdateSeparateCpcIsAuto', () => {
+    component.onUpdateSeparateCpcIsAuto(true);
     expect(component.cpc?.separateConductor.isAuto).toBe(false);
 
-    component.onUpdateIsAuto(false);
+    component.onUpdateSeparateCpcIsAuto(false);
     expect(component.cpc?.separateConductor.isAuto).toBe(true);
   });
 
-  it('should update selected size in onUpdateSizeId', () => {
-    component.onUpdateSizeId(99);
+  it('should update selected size in onUpdateSeparateCpcSizeId', () => {
+    component.onUpdateSeparateCpcSizeId(99);
 
     expect(component.cpc?.separateConductor.sizeId).toBe(99);
   });

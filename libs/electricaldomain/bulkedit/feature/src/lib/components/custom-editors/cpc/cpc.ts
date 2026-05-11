@@ -50,7 +50,7 @@ export class CustomCpcEditorComponent implements OnInit {
 
   cpc: Cpc = {};
   cpcOpts: CpcOptions = {};
-
+  
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly cableFacade = inject(CableFacade);
 
@@ -61,6 +61,16 @@ export class CustomCpcEditorComponent implements OnInit {
 
   readonly isSaveDisabledSignal = computed(() => this.isSepAndIntChecked() || this.areNoneCheckedVar());
 
+  constructor() {
+    this.cpc = { separateConductor: { isUsed: false, isAuto: false, sizeId: -1 }, 
+                 integralConductor: { isUsed: false }, 
+                 sheathedConductor: { isUsed: false }, 
+                 armouredConductor: { isUsed: false }, 
+                 metallicConduit: { isUsed: false }, 
+                 metallicTrunking: { isUsed: false }, 
+                 earthConductor: { isUsed: false } };
+    
+  }
   ngOnInit(): void {
     this.showPopup = true;
     this.value = this.cellInfoIp().displayValue;
@@ -77,24 +87,10 @@ export class CustomCpcEditorComponent implements OnInit {
 
   onSave(): void {
     this.showPopup = false;
-    //this.value = resolveCpcDisplayText({ cpc: this.cpc, cpcDisplayName: this.cpcDisplayName });
-    this.cellInfoIp().setValue(this.patchCpc()); // This causes the RowUpdating event to fire in the grid.
+    this.cellInfoIp().setValue(this.cpc); // This causes the RowUpdating event to fire in the grid.
     this.cellInfoIp().component?.closeEditCell(); // Manually close the popup after saving
   }
 
-  // Get the differences between the original CPC and the edited CPC to create a patch object that will be applied to the grid's data source. This ensures that only the changed properties are updated, which can help prevent unintended side effects and improve performance.
-  private patchCpc(): Partial<Cpc> {
-  const original = this.cpcIp();
-  const patch: Partial<Cpc> = {};
-
-  (Object.keys(this.cpc) as Array<keyof Cpc>).forEach((key) => {
-    if (!isEqual(this.cpc[key], original[key])) {
-      (patch as any)[key] = this.cpc[key];
-    } 
-  });
-
-  return patch;
-}
 
   onCancel(): void {
     this.showPopup = false;
