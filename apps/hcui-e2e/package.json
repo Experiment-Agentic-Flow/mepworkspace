@@ -1,0 +1,18 @@
+{
+  "name": "hcui-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone package manifest for hcui-e2e Docker/CI use. Only declares the packages the test suite actually imports — avoids pulling in the entire monorepo dependency tree (including local .tgz references that break npm ci inside a container).",
+  "scripts": {
+    "test": "playwright test",
+    "test:ci": "playwright test --reporter=list"
+  },
+  "dependencies": {
+    "@azure/app-configuration": "1.11.0",
+    "@azure/identity": "4.13.1",
+    "@azure/keyvault-secrets": "4.11.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.52.0"
+  }
+}
