@@ -1,17 +1,17 @@
 export interface CanvasSettings {
-  verticalLength: verticalLength;
   adderValue: number;
+  crossHairEnabled: boolean;
+  maxZoomLevel: number;
+  outlineColor: string;
+  polarModeEnabled: boolean;
+  polarSettings?: PolarSettings;
   showOnCanvas: boolean;
+  showOutline: boolean;
+  showPointText: PointTexts;
   showSegmentLength: SegmentLengths;
   showVerticalLength: VerticalLengths;
-  showPointText: PointTexts;
-  polarSettings?: PolarSettings;
-  showOutline: boolean;
-  outlineColor: string;
   strokeWidth: number;
-  maxZoomLevel: number;
-  crossHairEnabled: boolean;
-  polarModeEnabled: boolean;
+  verticalLength: verticalLength;
 }
 
 export interface PolarSettings {

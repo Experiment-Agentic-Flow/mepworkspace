@@ -1,7 +1,16 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { Component, effect, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import {
+  CanvasSettings,
+  PointTexts,
+  SegmentLengths,
+  verticalLength,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
@@ -10,16 +19,51 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   styleUrls: ['./canvas-settings.component.scss'],
   standalone: false,
 })
-export class CanvasSettingsComponent implements OnChanges {
-  @Input() canvasSettingsViewModel: CanvasSettings;
-  @Output() canvasSettingsChanged: EventEmitter<{ value: { canvasSettings: Partial<CanvasSettings> } }> =
-    new EventEmitter<{ value: { canvasSettings: Partial<CanvasSettings> } }>();
+export class CanvasSettingsComponent {
+  private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures =
+    inject(SharedGraphicalTakeoffFeatures);
+  private readonly sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade = inject(
+    SharedUserCompanySettingsFacade
+  );
+  private readonly userSettingsApi: UserSettingsApi = inject(UserSettingsApi);
 
-  canvasSettingsForm: FormGroup;
+  readonly canvasSettingsForm: FormGroup<{
+    adderValue: FormControl<number>;
+    outlineColor: FormControl<string>;
+    showOnCanvas: FormControl<boolean>;
+    showPointText: FormControl<PointTexts>;
+    showSegmentLength: FormControl<SegmentLengths>;
+    showVerticalLength: FormControl<VerticalLengths>;
+    strokeWidth: FormControl<number>;
+    verticalLength: FormControl<verticalLength>;
+  }> = new FormGroup({
+    adderValue: new FormControl<number>(
+      {
+        value: 0,
+        disabled: false,
+      },
+      [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'), Validators.min(0)]
+    ),
+    outlineColor: new FormControl<string>(''),
+    showOnCanvas: new FormControl<boolean>(false),
+    showPointText: new FormControl<PointTexts>(PointTexts.showAlways),
+    showSegmentLength: new FormControl<SegmentLengths>(SegmentLengths.showWhenSelected),
+    showVerticalLength: new FormControl<VerticalLengths>(VerticalLengths.showAlways),
+    strokeWidth: new FormControl<number>(1, [
+      Validators.required,
+      Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'),
+      Validators.min(1),
+      Validators.max(50),
+    ]),
+    verticalLength: new FormControl<verticalLength>(verticalLength.adder),
+  });
   readonly enableAddersElevationFeature = this.sharedGraphicalTakeoffFeatures.addersElevation;
-  isShowOutline = true;
+  readonly VerticalLength = verticalLength;
+  readonly SegmentLengths = SegmentLengths;
+  readonly PointTexts = PointTexts;
+  readonly VerticalLengths = VerticalLengths;
 
-  presetColors = [
+  protected readonly presetColors = [
     '#000',
     '#434343',
     '#666',
@@ -42,56 +86,61 @@ export class CanvasSettingsComponent implements OnChanges {
     '#f0f',
   ];
 
-  constructor(
-    public formBuilder: FormBuilder,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
-  ) {}
+  protected readonly canvasSettings = this.sharedUserCompanySettingsFacade.canvasSettings;
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.canvasSettingsViewModel?.currentValue) {
-      this.createFormObject();
-      this.formValuesChanges();
+  constructor() {
+    this.formValuesChanges();
+
+    effect(() => {
+      const canvasSettings = this.sharedUserCompanySettingsFacade.canvasSettings();
+      this.updateCanvasSettingsForm(canvasSettings);
+    });
+  }
+
+  private updateCanvasSettingsForm(canvasSettings: CanvasSettings): void {
+    if (canvasSettings) {
+      this.canvasSettingsForm.reset(
+        {
+          adderValue: {
+            value: canvasSettings.adderValue,
+            disabled: canvasSettings.verticalLength === verticalLength.elevation ? true : false,
+          },
+          outlineColor: canvasSettings.outlineColor,
+          showOnCanvas: canvasSettings.showOnCanvas,
+          showPointText: canvasSettings.showPointText,
+          showSegmentLength: canvasSettings.showSegmentLength,
+          showVerticalLength: canvasSettings.showVerticalLength,
+          strokeWidth: {
+            value: canvasSettings.strokeWidth,
+            disabled: !canvasSettings.showOutline,
+          },
+          verticalLength: canvasSettings.verticalLength,
+        },
+        { emitEvent: false }
+      );
     }
   }
 
-  createFormObject() {
-    this.canvasSettingsForm = this.formBuilder.group({
-      verticalLength: [this.canvasSettingsViewModel.verticalLength],
-      adderValue: [
-        {
-          value: this.canvasSettingsViewModel.adderValue,
-          disabled: this.canvasSettingsViewModel.verticalLength === 'Elevation' ? true : false,
-        },
-        [Validators.required, Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'), Validators.min(0)],
-      ],
-      showOnCanvas: [this.canvasSettingsViewModel.showOnCanvas],
-      showSegmentLength: [this.canvasSettingsViewModel.showSegmentLength],
-      showVerticalLength: [this.canvasSettingsViewModel.showVerticalLength],
-      showPointText: [this.canvasSettingsViewModel.showPointText],
-      outlineColor: [this.canvasSettingsViewModel.outlineColor],
-      strokeWidth: [
-        this.canvasSettingsViewModel.strokeWidth,
-        [
-          Validators.required,
-          Validators.pattern('^(0|[1-9][0-9]{0,})?(.[0-9]{1,2})?$'),
-          Validators.min(1),
-          Validators.max(50),
-        ],
-      ],
-    });
-  }
-
   private formValuesChanges() {
-    this.canvasSettingsForm.valueChanges.pipe(distinctUntilChanged(), debounceTime(1000)).subscribe((data) => {
-      if (this.canvasSettingsForm.invalid) {
-        return;
-      }
-      this.canvasSettingsChangedEmitter();
-    });
+    this.canvasSettingsForm.valueChanges
+      .pipe(takeUntilDestroyed(), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((data) => {
+        if (this.canvasSettingsForm.invalid) {
+          return;
+        }
+
+        const canvasSettings: CanvasSettings = {
+          ...this.sharedUserCompanySettingsFacade.canvasSettings(),
+          ...data,
+        };
+
+        this.updateUserSettings('canvasSettings', canvasSettings);
+      });
   }
 
-  onVerticalLengthChange(e) {
-    if (e.target.value === 'Elevation') {
+  onVerticalLengthChange() {
+    const selectedValue = this.canvasSettingsForm.controls.verticalLength.value;
+    if (selectedValue === verticalLength.elevation) {
       this.getAdderValueControl().setValue(
         this.canvasSettingsForm.value.adderValue ? this.canvasSettingsForm.value.adderValue : 0
       );
@@ -102,30 +151,28 @@ export class CanvasSettingsComponent implements OnChanges {
   }
 
   private getAdderValueControl() {
-    return this.canvasSettingsForm.get('adderValue');
+    return this.canvasSettingsForm.controls.adderValue;
   }
 
   setIsShowOutlineToggled(event) {
-    this.isShowOutline = event.value;
-    if (this.getStrokeWidthControl().errors) {
-      this.getStrokeWidthControl().setValue(this.canvasSettingsViewModel.strokeWidth);
+    if (event.value) {
+      this.canvasSettingsForm.controls.strokeWidth.enable({ emitEvent: false });
+    } else {
+      this.canvasSettingsForm.controls.strokeWidth.disable({ emitEvent: false });
     }
-    this.canvasSettingsChangedEmitter();
+
+    const canvasSettings: CanvasSettings = {
+      ...this.sharedUserCompanySettingsFacade.canvasSettings(),
+      showOutline: event.value,
+    };
+
+    this.updateUserSettings('canvasSettings', canvasSettings);
   }
 
-  getStrokeWidthControl() {
-    return this.canvasSettingsForm.get('strokeWidth');
-  }
-
-  canvasSettingsChangedEmitter() {
-    this.canvasSettingsChanged.emit({
-      value: {
-        canvasSettings: {
-          ...this.canvasSettingsForm.value,
-          showOutline: this.isShowOutline,
-          maxZoomLevel: this.canvasSettingsViewModel.maxZoomLevel,
-        },
-      },
+  private updateUserSettings(propertyKey: string, propertyValue: any) {
+    this.userSettingsApi.updateUserSettings(propertyKey, propertyValue, {
+      success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+      error: 'settings.canvasSettings.updateUserAppSettingsError',
     });
   }
 }
