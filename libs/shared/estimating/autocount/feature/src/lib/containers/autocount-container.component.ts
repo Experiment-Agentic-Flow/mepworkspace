@@ -317,7 +317,24 @@ export class AutoCountContainerComponent implements OnDestroy {
           });
           break;
         }
-        case AutocountContextType.ReviewingOnDrawing:
+        case AutocountContextType.ReviewingOnDrawing: {
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: autoCountCanvasPanelId,
+            title: this.translocoService.translate('autoCount.panel.autoCount'),
+            templateRef: this.rightCanvasPanelReviewTemplate,
+            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
+            onClose: () => {
+              const type = this.autocountFacade.activeContext()?.type;
+              if (
+                type === AutocountContextType.ReviewingOnDrawing ||
+                type === AutocountContextType.AddingMissedSymbols
+              ) {
+                this.autocountFacade.closeContext();
+              }
+            },
+          });
+          break;
+        }
         case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
@@ -325,9 +342,19 @@ export class AutoCountContainerComponent implements OnDestroy {
             templateRef: this.rightCanvasPanelReviewTemplate,
             customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
-              this.autocountFacade.closeContext();
+              const type = this.autocountFacade.activeContext()?.type;
+              if (
+                type === AutocountContextType.ReviewingOnDrawing ||
+                type === AutocountContextType.AddingMissedSymbols
+              ) {
+                this.autocountFacade.closeContext();
+              }
             },
           });
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            { name: MiscFabricGroupType.autocountMissedSymbol },
+            false
+          );
           break;
         }
         case AutocountContextType.DrawingPrimarySearch: {
@@ -361,15 +388,6 @@ export class AutoCountContainerComponent implements OnDestroy {
         }
         case AutocountContextType.EditingSearch: {
           this.initEditAutoCountSearchPopup();
-          break;
-        }
-        case AutocountContextType.AddingMissedSymbols: {
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            {
-              name: MiscFabricGroupType.autocountMissedSymbol,
-            },
-            false
-          );
           break;
         }
       }

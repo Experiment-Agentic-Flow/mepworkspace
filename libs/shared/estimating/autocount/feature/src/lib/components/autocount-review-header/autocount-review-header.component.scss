@@ -1,8 +1,13 @@
+:host {
+  display: contents;
+}
+
 .view-toggle {
   display: flex;
   border: 1px solid var(--modus-border-color, #d0d0d0);
   border-radius: 4px;
   overflow: hidden;
+  align-self: center;
 
   .view-toggle-btn {
     display: flex;
@@ -20,7 +25,7 @@
     }
 
     &.active {
-      background: var(--modus-primary-light, #e0eaf5);
+      background: #e0eaf5;
     }
 
     img {
