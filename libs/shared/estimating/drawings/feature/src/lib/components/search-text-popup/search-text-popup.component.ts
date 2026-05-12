@@ -36,6 +36,7 @@ export class SearchTextPopupComponent {
   readonly currentResultIndex = signal(1);
   readonly searchResultMatches = signal<SearchResultMatch[]>([]);
 
+  readonly isSearching = signal(false);
   readonly isSearchingAllDrawings = signal(false);
   readonly isAllDrawingsDropdownOpen = signal(false);
   readonly allDrawingsTotalCount = signal<number | null>(null);
@@ -88,6 +89,7 @@ export class SearchTextPopupComponent {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
       } else {
+        this.isSearching.set(false);
         this.searchText.set('');
         this.searchResultsTotal.set(null);
         this.currentResultIndex.set(1);
@@ -119,6 +121,7 @@ export class SearchTextPopupComponent {
 
   clearSearch(): void {
     this.searchAborted = true;
+    this.isSearching.set(false);
     this.searchText.set('');
     this.searchResultsTotal.set(null);
     this.currentResultIndex.set(1);
@@ -134,6 +137,7 @@ export class SearchTextPopupComponent {
     }
 
     this.searchAborted = false;
+    this.isSearching.set(true);
     this.resetAllDrawingsSearch();
     const query = this.searchText().toLowerCase();
     const matches: SearchResultMatch[] = [];
@@ -152,6 +156,7 @@ export class SearchTextPopupComponent {
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+    this.isSearching.set(false);
   }
 
   handleSearchAllDrawingsClick(): void {
