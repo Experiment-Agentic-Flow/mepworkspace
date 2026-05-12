@@ -100,7 +100,7 @@ export class FileProcessingDashboardGridComponent {
 
   getStepTooltip(step: FileJobStep): string {
     const base = `${this.fileJobStepNameLabel[step.name]} ${this.fileJobStepStatusLabel[step.status]}`;
-    return step.statusDetail ? `${base}: ${step.statusDetail}` : base;
+    return step.statusDetail ? `${base}. ${step.statusDetail}` : base;
   }
 
   isOpenDisabled(file: FileJob): boolean {
