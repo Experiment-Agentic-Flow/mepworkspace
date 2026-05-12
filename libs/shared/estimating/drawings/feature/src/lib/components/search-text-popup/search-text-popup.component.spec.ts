@@ -1194,7 +1194,7 @@ describe('SearchTextPopupComponent', () => {
   });
 
   describe('selectDrawingFromResults', () => {
-    it('should keep the all-drawings dropdown open when called', () => {
+    it('should close the all-drawings dropdown when called', () => {
       jest.useFakeTimers();
       allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
       component.searchText.set('panel');
@@ -1206,7 +1206,7 @@ describe('SearchTextPopupComponent', () => {
 
       component.selectDrawingFromResults(component.allDrawingsResults()[0]);
 
-      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
       jest.useRealTimers();
     });
 

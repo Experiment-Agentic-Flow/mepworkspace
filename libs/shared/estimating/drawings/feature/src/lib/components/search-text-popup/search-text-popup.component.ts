@@ -159,6 +159,7 @@ export class SearchTextPopupComponent {
   }
 
   selectDrawingFromResults(result: DrawingSearchResult): void {
+    this.closeAllDrawingsDropdown();
     this.drawingsFacade.selectDrawing(result.drawing.id);
   }
 
