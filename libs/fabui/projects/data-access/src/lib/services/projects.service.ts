@@ -55,9 +55,7 @@ export class ProjectsService {
     request: GroupedProjectsRequest,
     apiMessagesContext?: string
   ): Observable<GroupedProjectsResponse> {
-    console.log(
-      `\nProjectsService.getProjectGrouping called with request: ${JSON.stringify(request)}, and apiMessagesContext: ${apiMessagesContext}`
-    ); //!MW!
+    console.log(`\nProjectsService.getProjectGrouping called with request: ${JSON.stringify(request)}, and apiMessagesContext: ${apiMessagesContext}`); //!MW!
     const options = this.buildContextOptions(apiMessagesContext);
 
     return this.httpClient

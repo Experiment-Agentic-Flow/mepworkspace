@@ -111,17 +111,6 @@ export class FilterDateSectionComponent {
     });
   }
 
-  // Computed: Detect date format based on locale (US = mm/dd/yyyy, others = dd/mm/yyyy)
-  readonly detectedDateFormat = computed(() => {
-    // Auto-detect based on browser locale
-    const isUSLocale = typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en-us');
-    return isUSLocale ? 'mm/dd/yyyy' : 'dd/mm/yyyy';
-  });
-
-  readonly effectiveDateFormat = computed(() => this.dateFormat() || this.detectedDateFormat());
-  // Convert slash-based format (mm/dd/yyyy) to dash-based format (mm-dd-yyyy) accepted by fab-date-picker
-  readonly pickerDateFormat = computed(() => this.effectiveDateFormat().replace(/\//g, '-'));
-
   // Computed: Current "from" date value (use pending if user has typed, else input)
   readonly currentDateFrom = computed(() => {
     if (this.hasCleared()) return null;
