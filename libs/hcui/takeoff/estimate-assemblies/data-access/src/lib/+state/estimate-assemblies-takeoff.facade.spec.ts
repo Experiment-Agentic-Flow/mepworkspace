@@ -45,11 +45,11 @@ describe('EstimateAssembliesTakeoffFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const assembly = { catalog: 'Custom', itemId: 'itemId' } as AssemblyDefinition;
+      const assemblyData = { catalog: 'Custom', itemId: 'itemId' };
       const subject = TestBed.inject(EstimateAssembliesTakeoffContainerFacade);
-      subject.takeoffContentSelected(assembly);
+      subject.takeoffContentSelected(assemblyData);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assembly }));
+      expect(dispatchSpy).toHaveBeenCalledWith(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assemblyData }));
     });
   });
 

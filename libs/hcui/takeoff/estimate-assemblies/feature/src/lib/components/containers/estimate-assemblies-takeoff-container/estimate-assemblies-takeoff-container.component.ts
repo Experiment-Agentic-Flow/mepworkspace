@@ -29,7 +29,7 @@ export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
       this.estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$;
   }
 
-  onTakeoffAssemblyClicked(assembly) {
+  onTakeoffAssemblyClicked(assembly: { itemId: string; catalog: string }) {
     this.estimateAssembliesTakeoffContainerFacade.takeoffContentSelected(assembly);
     this.isTakeoffPanelVisible = true;
   }

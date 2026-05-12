@@ -74,24 +74,22 @@ describe('EstimateAssembliesTakeoffEffects', () => {
 
   describe('loadingAssembly$', () => {
     it('should dispatch a contentLoading action when an assembly has been selected for takeoff', () => {
-      const assembly = mockAssemblyDefinition();
+      const assemblyData = { itemId: 'item-id', catalog: 'test-catalog' };
 
       const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
       const emits = [];
       effect.loadingAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assembly }));
+      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
-      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: assembly.catalog, itemId: assembly.itemId }));
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: assemblyData.catalog, itemId: assemblyData.itemId }));
     });
   });
 
   describe('loadAssembly$', () => {
     it('should call getAssemblyDefinition with the selected estimate id and assembly item id', () => {
-      const assembly = mockAssemblyDefinition();
-      assembly.itemId = 'item-id-1';
-
+      const assemblyData = { itemId: 'item-id-1', catalog: 'test-catalog' };
       estimatesApi.selectedEstimateId = signal('estimate-id-1');
 
       const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
@@ -99,7 +97,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assembly }));
+      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
       // Assert
       expect(assemblyTakeoffService.getAssemblyDefinition).toHaveBeenCalledWith('estimate-id-1', 'item-id-1');
@@ -108,6 +106,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it('should dispatch an assemblyLoaded action with the mapped assembly', () => {
       const assemblyDefinition = mockAssemblyDefinition();
       const mappedAssembly = mockAssembly();
+      const assemblyData = { itemId: assemblyDefinition.itemId, catalog: ''  };
 
       jest.spyOn(assemblyTakeoffService, 'getAssemblyDefinition').mockReturnValue(of(assemblyDefinition));
       jest.spyOn(assemblyMapperService, 'mapDefinitionToAssembly').mockReturnValue(mappedAssembly);
@@ -117,7 +116,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assembly: assemblyDefinition }));
+      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData  }));
 
       // Assert
       expect(assemblyMapperService.mapDefinitionToAssembly).toHaveBeenCalledWith(assemblyDefinition);
@@ -137,8 +136,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       effect.loadAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      const assembly = mockAssemblyDefinition();
-      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assembly }));
+      const assemblyData = { itemId: '', catalog: ''  };
+      actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assemblyData }));
 
       // Assert
       expect(emits[0]).toEqual(CoreTakeoffAction.contentLoadingFailure({ error: mockError as any }));

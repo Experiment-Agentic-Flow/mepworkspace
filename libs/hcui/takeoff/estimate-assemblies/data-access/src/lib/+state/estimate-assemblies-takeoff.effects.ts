@@ -22,7 +22,7 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff),
       map((action) => {
-        return CoreTakeoffAction.contentLoading({ catalog: action.assembly.catalog, itemId: action.assembly.itemId });
+        return CoreTakeoffAction.contentLoading({ catalog: action.assemblyData.catalog, itemId: action.assemblyData.itemId });
       })
     )
   );
@@ -31,7 +31,7 @@ export class EstimateAssembliesTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff),
       concatMap((action) =>
-        this.assemblyTakeoffService.getAssemblyDefinition(this.estimatesApi.selectedEstimateId(), action.assembly.itemId).pipe(
+        this.assemblyTakeoffService.getAssemblyDefinition(this.estimatesApi.selectedEstimateId(), action.assemblyData.itemId).pipe(
           map((assemblyDefinition) => {
             const assembly = this.assemblyMapperService.mapDefinitionToAssembly(assemblyDefinition);
             return AssemblyAction.assemblyLoaded({ assembly: assembly });

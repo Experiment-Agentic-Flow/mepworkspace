@@ -48,9 +48,9 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @Input() isToolbarVisible = true;
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
-  takeoffAssemblyClicked = output<AssemblyDefinition>();
+  takeoffAssemblyClicked = output<{ itemId: string; catalog: string }>();
 
-  private selectedRows = new BehaviorSubject<AssemblyDefinition[]>(undefined);
+  private selectedRows = new BehaviorSubject<{ itemId: string; catalog: string }[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
 
   constructor(
