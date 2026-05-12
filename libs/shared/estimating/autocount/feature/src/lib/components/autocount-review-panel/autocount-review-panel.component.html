@@ -1,47 +1,113 @@
-<div *transloco="let t; read: 'autoCount.searchResult'">
-  <h3 id="autoCountSidePanelName">
-    <mep-autocount-editable-name
-      [search]="selectedSearch()"
-      [primarySearchId]="primarySearchId"
-      textStyle="h3text"
-    ></mep-autocount-editable-name>
-  </h3>
+<ng-container *transloco="let t; read: 'autoCount.searchResult'">
+  <div class="panel-body">
+    <h3 id="autoCountSidePanelName">
+      <mep-autocount-editable-name
+        [search]="selectedSearch()"
+        [primarySearchId]="primarySearchId"
+        textStyle="h3text"
+      ></mep-autocount-editable-name>
+    </h3>
 
-  <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
+    <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
 
-  <hr />
+    <hr />
 
-  <div id="autoCountSidePanelSelection">
-    <label class="section-label">{{ t('selectionLabel') }}</label>
-    <div class="selection-row">
-      <div class="theme-checkbox-input">
-        <input
-          id="autoCountSelectAllResultsInput"
-          type="checkbox"
-          [ngModel]="allUncountedMatchesSelected$ | async"
-          (change)="selectAll($event.target['checked'])"
-        />
-        <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
-          {{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}
-        </label>
+    <div id="autoCountSidePanelSelection">
+      <label class="section-label">{{ t('selectionLabel') }}</label>
+      <div class="selection-row">
+        <div class="theme-checkbox-input">
+          <input
+            id="autoCountSelectAllResultsInput"
+            type="checkbox"
+            [ngModel]="allUncountedMatchesSelected$ | async"
+            (change)="selectAll($event.target['checked'])"
+          />
+          <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
+            {{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}
+          </label>
+        </div>
+        <div title="{{ t('deleteSelectedResults') }}">
+          <button
+            id="autoCountSearchResultDeleteSelectedResults"
+            class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
+            [disabled]="!(isAnyMatchSelected$ | async)"
+            (click)="deleteSelectedMatches()"
+          ></button>
+        </div>
       </div>
-      <div title="{{ t('deleteSelectedResults') }}">
-        <button
-          id="autoCountSearchResultDeleteSelectedResults"
-          class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
-          [disabled]="!(isAnyMatchSelected$ | async)"
-          (click)="deleteSelectedMatches()"
-        ></button>
+    </div>
+
+    <div id="autoCountOptions">
+      <div id="searchConfidence">
+        <label id="confidenceLabel">{{ t('confidenceLabel') }}</label>
+        <div class="confidence-slider-container">
+          <input
+            type="range"
+            class="theme-input p-0"
+            [min]="currentSearchConfidence()"
+            [max]="100"
+            [(ngModel)]="currentConfidence"
+            (change)="onChangedSearchConfidence($event.target['value'])"
+          />
+          <div class="label-font">{{ currentConfidence }}%</div>
+        </div>
+      </div>
+
+      <hr />
+      <label class="section-label">{{ t('annotationOptionsLabel') }}</label>
+
+      <div id="autoCountLayer">
+        <label id="layerLabel">{{ t('layerLabel') }}</label>
+        <mep-layer-selector
+          data-product-id="autoCountLayerSelector"
+          [selectedLayerId]="selectedAutoCountLayerId()"
+          (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
+          [dropdownPosition]="'top'"
+        ></mep-layer-selector>
+      </div>
+
+      <div id="autoCountStyle">
+        <label id="styleLabel">{{ t('styleLabel') }}</label>
+        <mep-style-selector
+          data-product-id="autoCountStyleSelector"
+          [selectedStyle]="selectedAutoCountStyleId()"
+          (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+          [dropdownPosition]="'top'"
+        ></mep-style-selector>
       </div>
     </div>
   </div>
 
-  <mep-autocount-draw
-    [primarySearchId]="primarySearchId"
-    [subSearchId]="subSearchId"
-    [drawingRotation]="drawingRotation"
-    [hideCloseButton]="true"
-    [showAnnotationOptionsHeader]="true"
-    (close)="onClose()"
-  />
-</div>
+  <footer id="autoCountSearchResultButtons">
+    @if (aiSymbolLibrary()) {
+      <div class="ai-library-toggle-row">
+        <div class="custom-control custom-switch">
+          <input type="checkbox" class="custom-control-input" id="addToAILibraryToggle" [(ngModel)]="addToAILibrary" />
+          <label class="custom-control-label" for="addToAILibraryToggle">{{ t('addClassToAILibrary') }}</label>
+        </div>
+        <i #autoCountAILibraryTooltipIcon class="modus-icons">help_outlined</i>
+        <dx-tooltip target="autoCountAILibraryTooltipIcon" position="top" showEvent="mouseenter" hideEvent="mouseleave">
+          <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
+        </dx-tooltip>
+      </div>
+    }
+    <button
+      id="autoCountSearchResultDrawAndContinueButton"
+      data-product-id="autoCountSearchResultDrawAndContinueButton"
+      type="button"
+      class="theme-button-secondary"
+      (click)="onDrawAndContinue()"
+    >
+      {{ t('drawAndContinue') }}
+    </button>
+    <button
+      id="autoCountSearchDrawAndCloseResultsButton"
+      data-product-id="autoCountSearchDrawAndCloseResultsButton"
+      type="submit"
+      class="theme-button-primary"
+      (click)="onDrawAndClose()"
+    >
+      {{ t('drawAndCloseResults') }}
+    </button>
+  </footer>
+</ng-container>

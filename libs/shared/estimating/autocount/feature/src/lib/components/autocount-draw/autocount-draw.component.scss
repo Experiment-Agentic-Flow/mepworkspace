@@ -2,62 +2,60 @@
 
 :host {
   display: flex;
-  gap: 60px;
-  align-items: flex-end;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 #autoCountOptions {
-  flex: auto;
+  flex: 1;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   gap: $spacing-03;
+  padding: $spacing-03 16px;
+  overflow-y: auto;
+  min-height: 0;
 
-  #searchConfidence,
-  #autoCountStyle,
-  #autoCountLayer {
-    flex: 1;
-    max-width: 250px;
-
-    #searchConfidenceSlider {
-      margin: 7px;
-    }
-
-    #confidenceLabel,
-    #layerLabel,
-    #styleLabel {
-      @include h6text;
-      margin: 0 0 2px 0;
-    }
+  #confidenceLabel,
+  #layerLabel,
+  #styleLabel {
+    @include h6text;
+    margin: 0 0 2px 0;
   }
 }
 
 #autoCountSearchResultButtons {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: $spacing-03;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-02;
+  padding: $spacing-02 16px $spacing-03;
+  border-top: 1px solid $col_neutral_gray_1;
+  flex-shrink: 0;
 
-  .theme-checkbox-input {
+  .ai-library-toggle-row {
+    grid-column: 1 / -1;
     display: flex;
     align-items: center;
-    margin-right: 16px;
+    gap: $spacing-02;
 
-    input {
-      bottom: 0px;
-      margin: 0px 8px 0px 0px;
-    }
+    .custom-switch {
+      flex: 1;
 
-    label {
-      font-family: $sans-serif;
-      margin: 0px 8px 0px 0px;
-      display: flex;
-      align-items: center;
+      .custom-control-label {
+        font-family: $sans-serif;
+        cursor: pointer;
+      }
     }
 
     i {
       font-size: $font-size-16;
-      margin: 0px;
+      margin: 0;
     }
+  }
+
+  button {
+    width: 100%;
+    justify-content: center;
   }
 }
 

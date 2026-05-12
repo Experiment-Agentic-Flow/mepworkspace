@@ -7,14 +7,12 @@
   overflow: hidden;
 }
 
-> div {
+.panel-body {
   display: flex;
   flex-direction: column;
-  gap: $spacing-03;
-  padding: $spacing-03 16px;
   flex: 1 1 0;
-  overflow-y: auto;
   min-height: 0;
+  overflow-y: auto;
 
   &::-webkit-scrollbar {
     width: 5px;
@@ -24,6 +22,29 @@
     width: 5px;
     background-color: $col_neutral_gray_1;
     border-radius: 3px;
+  }
+
+  > #autoCountSidePanelName,
+  > mep-autocount-editable-category,
+  > hr,
+  > #autoCountSidePanelSelection,
+  > #autoCountOptions {
+    flex-shrink: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  > #autoCountSidePanelName {
+    padding-top: $spacing-03;
+  }
+
+  > #autoCountSidePanelSelection {
+    padding-bottom: $spacing-03;
+  }
+
+  > #autoCountOptions {
+    padding-top: $spacing-03;
+    padding-bottom: $spacing-03;
   }
 }
 
@@ -76,70 +97,103 @@ hr {
   }
 }
 
-// Stack mep-autocount-draw vertically and pin action buttons to bottom
-::ng-deep mep-autocount-draw {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 0 !important;
-  flex: 1;
+// --- Draw options ---
+#autoCountOptions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
 
-  #autoCountOptions {
+  #confidenceLabel,
+  #layerLabel,
+  #styleLabel {
+    @include h6text;
+    margin: 0 0 2px 0;
+  }
+}
+
+// --- Footer buttons (pinned to bottom) ---
+#autoCountSearchResultButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-02;
+  padding: $spacing-02 16px $spacing-03;
+  border-top: 1px solid $col_neutral_gray_1;
+  flex-shrink: 0;
+
+  .ai-library-toggle-row {
+    grid-column: 1 / -1;
     display: flex;
-    flex-direction: column;
-    gap: $spacing-03;
-    padding-top: $spacing-03;
+    align-items: center;
+    gap: $spacing-02;
 
-    hr {
+    .custom-switch {
+      flex: 1;
+
+      .custom-control-label {
+        font-family: $sans-serif;
+        cursor: pointer;
+      }
+    }
+
+    i {
+      font-size: $font-size-16;
       margin: 0;
-    }
-
-    .section-label {
-      margin-bottom: 0;
-    }
-
-    #searchConfidence,
-    #autoCountLayer,
-    #autoCountStyle {
-      max-width: none;
-      flex: none;
-      align-self: stretch;
     }
   }
 
-  #autoCountSearchResultButtons {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: $spacing-02;
-    margin-top: auto;
-    padding-top: $spacing-02;
-    border-top: 1px solid $col_neutral_gray_1;
+  button {
+    width: 100%;
+    justify-content: center;
+  }
+}
 
-    .ai-library-toggle-row {
-      display: flex;
-      align-items: center;
-      gap: $spacing-02;
+// DevExtreme slider overrides
+::ng-deep #searchConfidence {
+  .dx-field .dx-slider {
+    flex: 1;
+    margin-top: 18px;
+  }
 
-      .custom-switch {
-        flex: 1;
+  .dx-field > .dx-rangeslider {
+    flex: 1;
+  }
 
-        .custom-control-label {
-          font-family: $sans-serif;
-          cursor: pointer;
-        }
-      }
+  .dx-slider-bar {
+    margin: 14px 0;
+  }
 
-      i {
-        font-size: $font-size-16;
-        margin: 0;
-      }
+  .dx-overlay-content.dx-popup-normal[role='tooltip'] {
+    background-color: transparent !important;
+    color: black !important;
+    transform: translate(-7px, -10px) !important;
+    box-shadow: none;
+
+    & .dx-popover-arrow {
+      display: none !important;
     }
+    & .dx-popup-content {
+      font-size: $font-size-10 !important;
+      display: contents !important;
+    }
+  }
 
-    button {
-      width: 100%;
-      justify-content: center;
+  .dx-state-invisible {
+    display: unset !important;
+  }
+
+  .dx-slider-label {
+    top: -27px;
+  }
+
+  .confidence-slider-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .label-font {
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      padding-left: $spacing-02;
     }
   }
 }

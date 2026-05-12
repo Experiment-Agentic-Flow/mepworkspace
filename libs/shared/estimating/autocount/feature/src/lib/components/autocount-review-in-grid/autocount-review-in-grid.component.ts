@@ -5,7 +5,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Match, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Subject } from 'rxjs';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 
 @Component({
   selector: 'mep-autocount-review-in-grid',
@@ -20,7 +20,7 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
 
   @Output() close = new EventEmitter();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
-  @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
+  @ViewChild(AutocountReviewPanelComponent) reviewPanelComponent: AutocountReviewPanelComponent;
 
   readonly selectedSearchId = this.autocountFacade.selectedSearchId;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
@@ -40,7 +40,7 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   ) {}
 
   selectAll(state: boolean) {
-    this.autoDrawComponent.selectAll(state);
+    this.reviewPanelComponent.selectAll(state);
   }
 
   onReviewOnDrawing() {
