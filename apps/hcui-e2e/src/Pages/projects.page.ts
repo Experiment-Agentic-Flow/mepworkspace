@@ -23,17 +23,26 @@ export class ProjectsPage {
   /**
    * Pencil icon in the grid toolbar; only enabled once a row is selected.
    *
-   * The HCUI app does not yet provide an `aria-label` on this button, so it
-   * is unreachable by `getByRole('button', { name: 'Edit' })`. We scope to
-   * the labelled `toolbar "Data grid toolbar"` and select positionally —
-   * the toolbar's button order is fixed:
+   * FIXME (locator-priority deviation): the HCUI app does not yet expose an
+   * `aria-label` on this button, so it is unreachable by
+   * `getByRole('button', { name: 'Edit' })`. As a temporary workaround we
+   * scope to the labelled `toolbar "Data grid toolbar"` and select
+   * positionally — the toolbar's button order is fixed:
    *   index 0: "Create Estimate"
    *   index 1: "delete"
    *   index 2: "" (the pencil edit icon - this one)
    *   index 3: "Create Project"
    *
-   * Confirmed via Playwright ARIA snapshot. When the app eventually adds
-   * `aria-label="Edit"` this can be switched to a named locator.
+   * Positional selectors are NOT in the project's documented locator
+   * priority hierarchy (Static IDs / data-testid > getByRole/Label/Text).
+   * They will silently misbind if the toolbar order ever changes.
+   *
+   * TODO: file a follow-up ticket on the HCUI app to add
+   * `aria-label="Edit"` (or `data-testid="edit-project-btn"`) to the
+   * toolbar pencil button, then switch this locator to a named lookup
+   * (`getByRole('button', { name: 'Edit' })`) and remove this FIXME.
+   *
+   * Current placement confirmed via Playwright ARIA snapshot.
    */
   readonly editIconButton: Locator;
 

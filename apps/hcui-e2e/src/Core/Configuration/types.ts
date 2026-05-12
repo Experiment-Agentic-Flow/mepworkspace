@@ -78,12 +78,12 @@ export interface ICreateProjectRequest {
  *     part of the round-trip assertion shape.
  */
 export interface IProjectFormFields {
-  name: string;
-  description: string;
+  readonly name: string;
+  readonly description: string;
   /** Format the date picker renders: "MM/DD/YYYY" (e.g. "05/11/2026"). */
-  startDate: string;
+  readonly startDate: string;
   /** Format the date picker renders: "MM/DD/YYYY". */
-  endDate: string;
+  readonly endDate: string;
 }
 
 /**
@@ -91,14 +91,14 @@ export interface IProjectFormFields {
  * Note: the API normalises dates to midnight UTC and nests license details.
  */
 export interface IProject {
-  id: string;
-  name: string;
-  description: string;
-  startDate: string;
-  endDate: string;
-  license?: {
-    id: string;
-    [key: string]: unknown;
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly license?: {
+    readonly id: string;
+    readonly [key: string]: unknown;
   };
 }
 
