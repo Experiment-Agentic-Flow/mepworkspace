@@ -1,4 +1,4 @@
-import { inject, Injectable, TemplateRef } from '@angular/core';
+import { inject, Injectable, Signal, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -9,6 +9,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { featureScopeName } from '../../../transloco.scope';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../bidbreakdown-flags';
 
 @Injectable()
 export class BidBreakdownGridConfig {
@@ -17,6 +19,11 @@ export class BidBreakdownGridConfig {
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  readonly bidBreakdownUnitPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_BidBreakdown_UnitPricing
+  );
 
   getDefaultView(): View {
     return {
@@ -74,17 +81,21 @@ export class BidBreakdownGridConfig {
   private getTotalSummaryItems() {
     const columns = this.columnDefinitions.getColumns();
     const numericColumns = columns.filter((column) => column.dataField && column.dataType === 'number');
+    const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
 
-    return [
-      ...this.buildSummaryRow('revisedTotals', numericColumns),
-      ...this.buildSummaryRow('remainder', numericColumns),
-      ...this.buildSummaryRow('finalPrice', numericColumns),
-    ];
+    const summaryItems = [...this.buildSummaryRow('totals', numericColumns, currencySymbol)];
+
+    if (this.bidBreakdownUnitPricingEnabled()) {
+      summaryItems.push(...this.buildSummaryRow('remainder', numericColumns, currencySymbol));
+      summaryItems.push(...this.buildSummaryRow('finalPrice', numericColumns, currencySymbol));
+    }
+    return summaryItems;
   }
 
   private buildSummaryRow(
-    summaryRowKey: 'revisedTotals' | 'remainder' | 'finalPrice',
-    numericColumns: MEPColumnOptions[]
+    summaryRowKey: 'totals' | 'remainder' | 'finalPrice',
+    numericColumns: MEPColumnOptions[],
+    currencySymbol: string
   ) {
     const labelItem = {
       column: 'description',
@@ -92,16 +103,23 @@ export class BidBreakdownGridConfig {
       summaryType: 'sum' as const,
       name: `${summaryRowKey}Label`,
       cssClass: 'summary-row-label',
-      customizeText: () => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
+      customizeText: (itemInfo: { value?: string | number | Date; valueText?: string }) =>
+        this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
     };
 
-    const valueItems = numericColumns.map((column) => ({
-      column: column.dataField,
-      showInColumn: column.dataField,
-      summaryType: 'sum' as const,
-      name: `${summaryRowKey}_${column.dataField}`,
-      customizeText: () => '0',
-    }));
+    const valueItems = numericColumns.map((column) => {
+      const decimals = column.cellTemplate === 'precisionThreeCell' ? 3 : 2;
+      const currencySymbolPrefix = column.headerCellTemplate === 'currencyHeaderCell' ? currencySymbol : '';
+      
+      return {
+        column: column.dataField,
+        showInColumn: column.dataField,
+        summaryType: 'sum' as const,
+        name: `${summaryRowKey}_${column.dataField}`,
+        customizeText: ({ value }: { value?: number | null }) =>
+          value ? `${currencySymbolPrefix}${value.toFixed(decimals)}` : '',
+      };
+    });
 
     return [labelItem, ...valueItems];
   }
