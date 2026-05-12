@@ -333,7 +333,7 @@ This orchestrator should emit normalized error payloads and avoid redefining tem
 
 ## User Interaction Policy
 
-- **Automated Steps**: Steps 0-1, 1.5, 3-5 (Init, Analyze, Route, Generate, Validate, Complete) are fully automated
+- **Automated Steps**: All steps (Init → Analyze → Route → Research → Generate → Validate → Complete) are fully automated
 - **User Decision Points**:
   - **Step 2 (Research)**: If backend validation fails, PAUSE and prompt user (continue or stop)
     - Workflow blocked until explicit user decision captured
@@ -626,7 +626,7 @@ artifacts:
 validation:
   backendServicesRequired: pending
   backendValidationPassed: pending
-  backendValidationOverride: pending
+  backendValidationOverride: false
   backendValidationDecision: pending
   backendValidationNotes: null
   qualityGates: null
