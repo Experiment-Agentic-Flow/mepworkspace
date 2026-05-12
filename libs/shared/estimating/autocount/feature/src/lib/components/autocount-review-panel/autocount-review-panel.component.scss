@@ -1,0 +1,145 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+> div {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-03;
+  padding: $spacing-03 16px;
+  flex: 1 1 0;
+  overflow-y: auto;
+  min-height: 0;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_neutral_gray_1;
+    border-radius: 3px;
+  }
+}
+
+#autoCountSidePanelName {
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid $col_neutral_gray_1;
+  margin: 0;
+}
+
+.section-label {
+  @include h6text;
+  font-weight: $font-weight-semi-bold;
+  display: block;
+  margin-bottom: $spacing-01;
+}
+
+#autoCountSidePanelSelection {
+  .selection-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .theme-checkbox-input {
+      display: flex;
+      align-items: center;
+      gap: $spacing-02;
+
+      .theme-checkbox-label {
+        @include h6text;
+        margin: 0;
+      }
+    }
+  }
+}
+
+.action-icon {
+  @include trimble-toolbar-icon-wrapper;
+  cursor: pointer;
+  position: inherit;
+
+  &:disabled,
+  &:disabled:hover {
+    color: $col_neutral_gray_2;
+  }
+}
+
+// Stack mep-autocount-draw vertically and pin action buttons to bottom
+::ng-deep mep-autocount-draw {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  flex: 1;
+
+  #autoCountOptions {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-03;
+    padding-top: $spacing-03;
+
+    hr {
+      margin: 0;
+    }
+
+    .section-label {
+      margin-bottom: 0;
+    }
+
+    #searchConfidence,
+    #autoCountLayer,
+    #autoCountStyle {
+      max-width: none;
+      flex: none;
+      align-self: stretch;
+    }
+  }
+
+  #autoCountSearchResultButtons {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: $spacing-02;
+    margin-top: auto;
+    padding-top: $spacing-02;
+    border-top: 1px solid $col_neutral_gray_1;
+
+    .ai-library-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: $spacing-02;
+
+      .custom-switch {
+        flex: 1;
+
+        .custom-control-label {
+          font-family: $sans-serif;
+          cursor: pointer;
+        }
+      }
+
+      i {
+        font-size: $font-size-16;
+        margin: 0;
+      }
+    }
+
+    button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

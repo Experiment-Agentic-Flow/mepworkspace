@@ -7,6 +7,7 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
 @Component({
   selector: 'mep-autocount-review-panel',
   templateUrl: './autocount-review-panel.component.html',
+  styleUrls: ['./autocount-review-panel.component.scss'],
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
