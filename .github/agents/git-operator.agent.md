@@ -67,7 +67,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
       filtered+=("$f")
     done
     git add "${filtered[@]}"
-    git commit -m "{JIRA_KEY}: {specTitle}"
+    git commit -m "feat({JIRA_KEY}): {specTitle}"
     ```
     - Respect `pushPolicy` (default: `confirm` — present the branch and commit to the user and wait for explicit push confirmation):
     ```bash
@@ -101,7 +101,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
 
 ## Error Handling & Rules
 - NEVER force push.
-- Commit message format is `{KEY}: {specTitle}`.
+- Commit message format follows Conventional Commits: `feat({KEY}): {specTitle}`. Use `fix` instead of `feat` when `issueType` is `Bug`.
 - If working tree contains files outside the provided `files` list, warn the user with the full list and ask whether to proceed (staging only the listed files) or abort entirely.
 - If push fails due to conflicts, abort and provide human-readable remediation steps (fetch + rebase, resolve conflicts, push).
 - If remote operations fail due to auth or network, surface the exact git error and suggested manual commands.
