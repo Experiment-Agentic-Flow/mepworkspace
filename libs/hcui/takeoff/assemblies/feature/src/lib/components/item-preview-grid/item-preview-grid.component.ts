@@ -17,7 +17,7 @@ import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 })
 export class ItemPreviewGridComponent implements OnInit {
   gridOptions!: MEPGridOptions;
-  dataSource: Signal<AssemblyItem[]> = computed(() => this.assemblyFacade.previewAssemblyItems());
+  dataSource: Signal<AssemblyItem[]> = this.assemblyFacade.previewAssemblyItems;
 
   constructor(
     private gridConfig: ItemPreviewGridConfig,
