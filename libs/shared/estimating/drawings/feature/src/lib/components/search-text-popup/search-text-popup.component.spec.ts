@@ -621,19 +621,16 @@ describe('SearchTextPopupComponent', () => {
       );
     });
 
-    it('should apply highlights for the new drawing when navigating while search is active', () => {
+    it('should clear highlights when navigating to another drawing while search is active', () => {
+      isSearchTextVisibleSignal.set(true);
       component.searchText.set('panel');
       component.performSearch();
       jest.clearAllMocks();
 
-      // switch the loaded drawing — switchToDrawing populates matches for the new drawing
       loadedDrawingId$.next('OTHER-DRAWING');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith(
-        expect.arrayContaining([expect.objectContaining({ boundingBox: expect.any(Array) })]),
-        0
-      );
+      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalled();
     });
 
     it('should call clearOcrSearchHighlights when clearSearch is called', () => {
@@ -1264,118 +1261,112 @@ describe('SearchTextPopupComponent', () => {
     });
   });
 
-  describe('drawing navigation — search stays active', () => {
+  describe('drawing navigation — search closes on navigation', () => {
     beforeEach(() => {
+      isSearchTextVisibleSignal.set(true);
       loadedDrawingId$.next('DWG-001');
       fixture.detectChanges(); // flush the previousDrawingId effect so it starts clean
       jest.clearAllMocks();
     });
 
-    it('should update searchResultMatches for the new drawing when it changes while search is active', () => {
+    it('should call toggleSearchText when the drawing changes while search is active', () => {
       component.searchText.set('panel');
       component.performSearch();
-      const previousMatches = component.searchResultMatches();
 
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      const newMatches = component.searchResultMatches();
-      expect(newMatches.length).toBeGreaterThan(0);
-      expect(newMatches.every((m) => m.drawingId === 'DWG-002')).toBe(true);
-      expect(previousMatches.every((m) => m.drawingId === 'DWG-001')).toBe(true);
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
     });
 
-    it('should reset currentResultIndex to 1 when the new drawing has results', () => {
+    it('should clear highlights when the drawing changes while search is active', () => {
       component.searchText.set('panel');
       component.performSearch();
-      component.currentResultIndex.set(3);
+      jest.clearAllMocks();
 
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      expect(component.currentResultIndex()).toBe(1);
+      expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalled();
     });
 
-    it('should set currentResultIndex to 0 when the new drawing has no results', () => {
-      component.searchText.set('xyznonexistent');
-      component.performSearch();
-
+    it('should not close the search when drawing changes but no search has been performed', () => {
       loadedDrawingId$.next('DWG-002');
       fixture.detectChanges();
 
-      expect(component.currentResultIndex()).toBe(0);
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
     });
 
-    it('should update searchResultsTotal to the new drawing match count on navigation', () => {
+    it('should not close the search when the same drawing id is emitted again', () => {
       component.searchText.set('panel');
       component.performSearch();
-      const prevTotal = component.searchResultsTotal()!;
-
-      loadedDrawingId$.next('DWG-002');
-      fixture.detectChanges();
-
-      // The new total should equal the number of matches attributed to DWG-002
-      expect(component.searchResultsTotal()).toBe(component.searchResultMatches().length);
-      expect(component.searchResultsTotal()).toBe(prevTotal); // mock data is same for all drawings
-    });
-
-    it('should not update search state when the drawing changes but no search has been performed', () => {
-      loadedDrawingId$.next('DWG-002');
-      fixture.detectChanges();
-
-      expect(component.hasSearchBeenPerformed()).toBe(false);
-      expect(component.searchResultMatches()).toHaveLength(0);
-    });
-
-    it('should not update search state when the same drawing id is emitted again', () => {
-      component.searchText.set('panel');
-      component.performSearch();
-      component.currentResultIndex.set(3);
+      jest.clearAllMocks();
 
       loadedDrawingId$.next('DWG-001'); // same drawing
       fixture.detectChanges();
 
-      expect(component.currentResultIndex()).toBe(3); // unchanged
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
     });
+  });
 
-    it('should pass empty highlights and index -1 when the new drawing has no matches', () => {
-      component.searchText.set('xyznonexistent');
-      component.performSearch();
-      jest.clearAllMocks();
-
-      loadedDrawingId$.next('OTHER-DRAWING');
-      fixture.detectChanges();
-
-      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
-    });
-
-    it('should update highlights for the new drawing after navigation', () => {
-      component.searchText.set('panel');
-      component.performSearch();
-      jest.clearAllMocks();
-
-      loadedDrawingId$.next('DWG-002');
-      fixture.detectChanges();
-
-      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalled();
-      const [highlights] = (sharedGraphicalTakeoffApi.highlightOcrSearchResults as jest.Mock).mock.calls.at(-1);
-      expect(highlights.length).toBeGreaterThan(0);
-    });
-
-    it('should clear search state when the popup is closed after navigating to another drawing', () => {
+  describe('drawing navigation — from all-drawings dropdown (search stays active)', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
       isSearchTextVisibleSignal.set(true);
+      loadedDrawingId$.next('DWG-001');
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('DWG-002', 'Drawing 2')]);
+      fixture.detectChanges();
+      jest.clearAllMocks();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not close the search popup when navigating via selectDrawingFromResults', () => {
       component.searchText.set('panel');
       component.performSearch();
-      loadedDrawingId$.next('DWG-002');
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
       fixture.detectChanges();
-      expect(component.hasSearchBeenPerformed()).toBe(true);
+      const result = component.allDrawingsResults().find((r) => r.drawing.id !== 'DWG-001')!;
 
-      isSearchTextVisibleSignal.set(false);
+      component.selectDrawingFromResults(result);
+      loadedDrawingId$.next(result.drawing.id);
       fixture.detectChanges();
 
-      expect(component.searchText()).toBe('');
-      expect(component.searchResultsTotal()).toBeNull();
-      expect(component.searchResultMatches()).toHaveLength(0);
+      expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
+    });
+
+    it('should update search results for the new drawing when navigating via selectDrawingFromResults', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      const result = component.allDrawingsResults().find((r) => r.drawing.id !== 'DWG-001')!;
+
+      component.selectDrawingFromResults(result);
+      loadedDrawingId$.next(result.drawing.id);
+      fixture.detectChanges();
+
+      expect(component.searchResultMatches().every((m) => m.drawingId === result.drawing.id)).toBe(true);
+      expect(component.searchResultsTotal()).toBeGreaterThan(0);
+    });
+
+    it('should close the all-drawings dropdown after selecting a drawing from results', () => {
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      expect(component.isAllDrawingsDropdownOpen()).toBe(true);
+      const result = component.allDrawingsResults().find((r) => r.drawing.id !== 'DWG-001')!;
+
+      component.selectDrawingFromResults(result);
+      fixture.detectChanges();
+
+      expect(component.isAllDrawingsDropdownOpen()).toBe(false);
     });
   });
 });

@@ -234,13 +234,6 @@
   }
 }
 
-.search-all-drawings-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: transparent;
-}
-
 .search-all-drawings-panel {
   position: absolute;
   top: calc(100% + 2px);
