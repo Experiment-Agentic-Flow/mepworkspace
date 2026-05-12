@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, Input, linkedSignal, Output, untracked } from '@angular/core';
+import { Component, computed, effect, EventEmitter, input, linkedSignal, Output, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -27,9 +27,9 @@ import { SearchResultService } from '../../application-services/search-result.se
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
-  @Input() primarySearchId: string;
-  @Input() subSearchId: string;
-  @Input() drawingRotation: number;
+  readonly primarySearchId = input.required<string>();
+  readonly subSearchId = input.required<string>();
+  readonly drawingRotation = input.required<number>();
 
   @Output() close = new EventEmitter<void>();
 
@@ -42,7 +42,7 @@ export class AutocountReviewPanelComponent {
 
   // --- Draw logic (merged from AutocountDrawComponent) ---
   private readonly primarySearch = computed(() => {
-    return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId);
+    return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
   });
 
   readonly searchResult = computed(() => {
@@ -50,7 +50,7 @@ export class AutocountReviewPanelComponent {
     if (!primarySearch) {
       return undefined;
     }
-    const subSearchId = this.subSearchId;
+    const subSearchId = this.subSearchId();
     if (subSearchId) {
       return primarySearch.subSearches.find((subSearch) => subSearch.searchId === subSearchId);
     } else {
@@ -82,8 +82,8 @@ export class AutocountReviewPanelComponent {
     private stylesFacade: StylesFacade
   ) {
     effect(() => {
-      this.primarySearchId;
-      this.subSearchId;
+      this.primarySearchId();
+      this.subSearchId();
       this.currentConfidence = this.currentSearchConfidence();
 
       untracked(() => {
@@ -214,8 +214,8 @@ export class AutocountReviewPanelComponent {
       return;
     }
 
-    if (this.subSearchId) {
-      this.autocountFacade.patchSubSearch(this.primarySearchId, this.subSearchId, patch);
+    if (this.subSearchId()) {
+      this.autocountFacade.patchSubSearch(this.primarySearchId(), this.subSearchId(), patch);
     } else {
       this.autocountFacade.patchSearch(this.searchResult().searchId, patch);
     }
