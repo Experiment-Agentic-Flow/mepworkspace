@@ -1,9 +1,10 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, ViewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, output, signal } from '@angular/core';
 import {
   ExportFileActions,
   ExportFileStatus,
   FileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { DxDropDownBoxModule, DxListModule } from 'devextreme-angular';
 import { ConfirmationModalComponent } from '../../confirmation-modal/confirmation-modal.component';
 
 interface ExportActionMenuItem {
@@ -15,14 +16,12 @@ interface ExportActionMenuItem {
 
 @Component({
   selector: 'mep-file-actions-menu',
-  imports: [ConfirmationModalComponent],
+  imports: [ConfirmationModalComponent, DxDropDownBoxModule, DxListModule],
   templateUrl: './file-actions-menu.component.html',
   styleUrls: ['./file-actions-menu.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FileActionsMenuComponent {
-  @ViewChild('dropdownElement') dropdownElement: ElementRef<HTMLModusWcDropdownMenuElement>;
-
   private readonly actionsConfig: Record<ExportFileActions, ExportActionMenuItem> = {
     [ExportFileActions.Export]: { label: 'Export', icon: 'export', value: ExportFileActions.Export },
     [ExportFileActions.Merge]: { label: 'Merge', icon: 'file_merge', value: ExportFileActions.Merge },
@@ -55,8 +54,17 @@ export class FileActionsMenuComponent {
   readonly menuItemSelected = output<ExportFileActions>();
 
   readonly actions = computed<ExportActionMenuItem[]>(() => this.actionsByStatus[this.fileStatus()] ?? []);
+  readonly menuOpened = signal(false);
 
   isShowConfirmationModal = false;
+
+  toggleMenu(isOpened?: boolean): void {
+    if (isOpened === undefined) {
+      this.menuOpened.update((opened) => !opened);
+    } else {
+      this.menuOpened.set(isOpened);
+    }
+  }
 
   itemSelected(action: ExportFileActions): void {
     if (action === ExportFileActions.Delete) {
@@ -65,9 +73,7 @@ export class FileActionsMenuComponent {
       this.menuItemSelected.emit(action);
     }
 
-    if (this.dropdownElement) {
-      this.dropdownElement.nativeElement.menuVisible = false;
-    }
+    this.menuOpened.set(false);
   }
 
   confirmDeleteFile(isConfirmed: boolean): void {

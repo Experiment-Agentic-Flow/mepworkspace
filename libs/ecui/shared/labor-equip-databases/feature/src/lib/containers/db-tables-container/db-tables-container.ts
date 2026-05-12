@@ -73,7 +73,6 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
       });
     });
 
-    // we really cannot only rely on NGRX "selected database", because we want users to be able to bookmark
     this.labEqDbsFacade.selectedDb$.pipe(take(1)).subscribe(currentDb => {
       let idAndType = this.parseDatabaseFromUrl(this.router.url);
 
@@ -118,8 +117,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   setDatabase(database: LabEqDbDto) {
-    this.database = cloneDeep(database);
-    if (this.database) {
+    this.database = {...database};
+    if (database) {
       this.isEquipment = this.database.type === LabEqType.Equipment;
       this.databaseNameLogic.value = this.database.name;
     }
