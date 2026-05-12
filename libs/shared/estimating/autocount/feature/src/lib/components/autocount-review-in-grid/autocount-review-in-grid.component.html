@@ -12,17 +12,13 @@
 
   <aside id="autoCountSidePanel">
     <header>
-      <i class="modus-icons" role="button" (click)="onClose()">chevron_left</i>
-      <h3>{{ t('autoCountReviewLabel') }}</h3>
-      <button
-        id="autoCountSearchResultReviewOnDrawing"
-        data-product-id="autoCountSearchResultReviewOnDrawing"
-        class="theme-button-outline-compact"
-        (click)="onReviewOnDrawing()"
-      >
-        {{ t('reviewOnDrawingButton') }}
-      </button>
-      <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="onClose()">close</i>
+      <mep-autocount-review-header
+        *transloco="let t; read: 'autoCount.searchResult'"
+        [title]="t('autoCountReviewLabel')"
+        [isOnDrawing]="false"
+        (close)="onClose()"
+        (reviewOnDrawing)="onReviewOnDrawing()"
+      />
     </header>
 
     <div>

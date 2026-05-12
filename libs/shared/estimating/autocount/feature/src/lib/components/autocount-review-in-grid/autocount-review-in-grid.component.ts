@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -14,13 +14,13 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   standalone: false,
 })
 export class AutoCountReviewInGridComponent implements OnDestroy {
+  @Input() primarySearchId: string;
+  @Input() subSearchId: string;
+  @Input() drawingRotation: number;
+
   @Output() close = new EventEmitter();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
-
-  primarySearchId: string;
-  subSearchId: string;
-  drawingRotation: number;
 
   readonly selectedSearchId = this.autocountFacade.selectedSearchId;
   readonly selectedSearch = this.autocountFacade.selectedSearch;
@@ -38,12 +38,6 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
     private autocountFacade: AutocountFacade,
     private mepDialogService: MepDialogService
   ) {}
-
-  init(searchId: string, subSearchId?: string, rotation: number = 0) {
-    this.primarySearchId = searchId;
-    this.subSearchId = subSearchId;
-    this.drawingRotation = rotation;
-  }
 
   selectAll(state: boolean) {
     this.autoDrawComponent.selectAll(state);

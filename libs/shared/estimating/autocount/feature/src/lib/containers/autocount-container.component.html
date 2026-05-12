@@ -31,9 +31,24 @@
 >
   <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
   <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
-  <mep-autocount-review-in-grid (close)="closeContext()" (defineSecondarySearchArea)="drawAutocountSearch($event)">
-  </mep-autocount-review-in-grid>
+  <mep-autocount-review-in-grid
+    [primarySearchId]="reviewPanelSearchId"
+    [subSearchId]="reviewPanelSubSearchId"
+    [drawingRotation]="reviewPanelDrawingRotation"
+    (close)="closeContext()"
+    (defineSecondarySearchArea)="drawAutocountSearch($event)"
+  />
 </dx-popup>
+
+<mep-autocount-review-on-drawing
+  [primarySearchId]="reviewPanelSearchId"
+  [subSearchId]="reviewPanelSubSearchId"
+  [drawingRotation]="reviewPanelDrawingRotation"
+/>
+
+<ng-template #rightCanvasPanelReviewTemplate>
+  <ng-container *ngTemplateOutlet="autoCountReviewOnDrawingPanelComponent.contentTemplate" />
+</ng-template>
 
 @if ((autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch) {
   <dx-popup
@@ -52,16 +67,6 @@
     <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
   </dx-popup>
 }
-
-<mep-autocount-review-on-drawing
-  [primarySearchId]="reviewPanelSearchId"
-  [subSearchId]="reviewPanelSubSearchId"
-  [drawingRotation]="reviewPanelDrawingRotation"
-/>
-
-<ng-template #rightCanvasPanelReviewTemplate>
-  <ng-container *ngTemplateOutlet="autoCountReviewOnDrawingPanelComponent.contentTemplate" />
-</ng-template>
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel
