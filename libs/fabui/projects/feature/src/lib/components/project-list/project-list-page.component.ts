@@ -24,6 +24,7 @@ import { ProjectListComponent } from './project-list/project-list.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 
 import { PROJECT_LIST_FILTER_CONTEXT } from '@hcworkspace/fabui/projects/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 
 @Component({
@@ -76,11 +77,9 @@ export class ProjectListPageComponent {
   readonly currentFilterState = signal<ProjectsFilterState>({
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
-    selectedCompany: 'all',
     selectedTags: [],
     sortBy: 'number',
   });
@@ -94,19 +93,18 @@ export class ProjectListPageComponent {
     } else if (state.selectedStatus !== 'all') {
       count++;
     }
-    if (Array.isArray(state.selectedPriority)) {
-      if (state.selectedPriority.length > 0 && state.selectedPriority.length < 4) count++;
-    } else if (state.selectedPriority !== 'all') {
-      count++;
-    }
     if (state.selectedProjectType !== 'all') count++;
     if (state.selectedDueDate !== 'all') count++;
     if (state.selectedAssignedShop !== 'all') count++;
-    if (state.selectedCompany !== 'all') count++;
     return count;
   });
 
   constructor() {
+    const sharedFacade = inject(DataAccessFacade);
+    if (!sharedFacade.picklistsRead()) {
+      sharedFacade.getPicklists(['projectType']);
+    }
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
@@ -274,9 +272,9 @@ export class ProjectListPageComponent {
     searchTags: string[],
     searchFields: KeywordSearchField[]
   ): Promise<void> {
-    //!MW! WIP
     this.filterPanelLoading.set(false);
     return;
+    //!MW! WIP - Drop this code after development...
 
     const loadId = this.filterProjectsLoadId() + 1;
     this.filterProjectsLoadId.set(loadId);
