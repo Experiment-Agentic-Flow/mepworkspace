@@ -23,8 +23,17 @@ import { ProjectsPage } from "../../Pages/projects.page";
  * outcome and never depend on UI cleanup paths.
  */
 
-/** Short alphanumeric run id, used to keep project names unique per worker. */
-const RUN_ID = Date.now().toString(36);
+/**
+ * Generate a fresh per-invocation run id so multiple tests in this file (or
+ * the same describe block) never collide on project name. Module-level
+ * constants are evaluated once per worker import and would produce identical
+ * ids for tests that run back-to-back in the same worker. Date.now() has
+ * 1ms resolution; a short random suffix avoids same-millisecond collisions
+ * if tests ever run in parallel within the same worker.
+ */
+function generateRunId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
 
 /** Format a Date as MM/DD/YYYY (US locale, matches the date picker placeholder). */
 function formatMmDdYyyy(date: Date): string {
@@ -60,7 +69,7 @@ function buildFormFields(): IProjectFormFields {
   const oneYearFromToday = new Date(today);
   oneYearFromToday.setFullYear(today.getFullYear() + 1);
   return {
-    name: `E2E-CreateProject-${RUN_ID}`,
+    name: `E2E-CreateProject-${generateRunId()}`,
     description: "E2E Create Project test - safe to delete",
     startDate: formatMmDdYyyy(today),
     endDate: formatMmDdYyyy(oneYearFromToday),
