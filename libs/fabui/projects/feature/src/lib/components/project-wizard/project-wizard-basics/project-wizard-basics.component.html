@@ -146,11 +146,11 @@
         <div class="wizard-step-form__field-group">
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('startDate') }} <span class="input-required">*</span></span>
-            <fab-date-picker formControlName="startDate"></fab-date-picker>
+            <fabui-modus-wc-date formControlName="startDate" [bordered]="true"></fabui-modus-wc-date>
           </label>
           <label class="wizard-step-form__field">
             <span class="wizard-step-form__label">{{ t('estimatedCompletion') }}</span>
-            <fab-date-picker formControlName="estimatedCompletion"></fab-date-picker>
+            <fabui-modus-wc-date formControlName="estimatedCompletion" [bordered]="true" [min]="form.controls.startDate.value ?? undefined"></fabui-modus-wc-date>
           </label>
         </div>
         <div class="wizard-step-form__field-group">
