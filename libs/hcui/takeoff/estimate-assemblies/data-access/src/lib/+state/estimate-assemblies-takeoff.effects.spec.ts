@@ -20,23 +20,21 @@ describe('EstimateAssembliesTakeoffEffects', () => {
   let assemblyTakeoffService: AssemblyTakeoffService;
   let assemblyMapperService: AssemblyMapperService;
   let estimatesApi: EstimatesApi;
-  let passedEstimateId: string;
-  let passedItemId: string;
 
   beforeEach(() => {
     jest.resetAllMocks();
     actions$ = new ReplaySubject(2);
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
-      getAssemblyDefinition: (estimateId, itemId) => {passedEstimateId = estimateId; passedItemId = itemId; return of({} as any)},
+      getAssemblyDefinition: jest.fn().mockReturnValue(of({} as any)),
     });
 
     assemblyMapperService = MockService(AssemblyMapperService, {
-      mapDefinitionToAssembly: () => {return ({} as any)},
+      mapDefinitionToAssembly: jest.fn().mockReturnValue({} as any),
     });
 
     estimatesApi = {
-      selectedEstimateId: signal('estimate-id-1'),
+      selectedEstimateId: signal(''),
     } as any;
 
     TestBed.configureTestingModule({
@@ -94,6 +92,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       const assembly = mockAssemblyDefinition();
       assembly.itemId = 'item-id-1';
 
+      estimatesApi.selectedEstimateId = signal('estimate-id-1');
+
       const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
       const emits = [];
       effect.loadAssembly$.subscribe((action) => emits.push(action));
@@ -102,8 +102,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       actions$.next(EstimateAssembliesTakeoffContainerAction.assemblySelectedForTakeoff({ assembly }));
 
       // Assert
-      expect(passedEstimateId).toBe('estimate-id-1');
-      expect(passedItemId).toBe('item-id-1');
+      expect(assemblyTakeoffService.getAssemblyDefinition).toHaveBeenCalledWith('estimate-id-1', 'item-id-1');
     });
 
     it('should dispatch an assemblyLoaded action with the mapped assembly', () => {
