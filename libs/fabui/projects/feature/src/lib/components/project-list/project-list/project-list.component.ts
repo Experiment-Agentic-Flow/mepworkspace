@@ -1,13 +1,7 @@
-import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { DxDataGridModule, DxListModule } from 'devextreme-angular';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../../transloco.scope';
-import CustomStore from 'devextreme/data/custom_store';
-import { LoadOptions } from 'devextreme/data/load_options';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import {
   FilterElement,
   FilterGroup,
@@ -22,23 +16,22 @@ import {
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
-import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
+import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import {
-  ModusWcIcon,
   ModusWcBadge,
-  ModusWcProgress,
   ModusWcChip,
-  ModusWcSkeleton
-} from "@trimble-oss/moduswebcomponents-angular";
+  ModusWcIcon,
+  ModusWcProgress,
+  ModusWcSkeleton,
+} from '@trimble-oss/moduswebcomponents-angular';
+import { DxDataGridModule, DxListModule } from 'devextreme-angular';
+import CustomStore from 'devextreme/data/custom_store';
+import { LoadOptions } from 'devextreme/data/load_options';
+import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
+import { featureScopeFactory } from '../../../transloco.scope';
 
-type ApiFilterField =
-  | 'status'
-  | 'priority'
-  | 'projecttype'
-  | 'assignedshop'
-  | 'company'
-  | 'estimatedcompletion'
-  | 'tags';
+type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'estimatedcompletion' | 'tags';
 
 @Component({
   selector: 'fabui-project-list',
@@ -73,10 +66,7 @@ export class ProjectListComponent {
   private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
   public readonly searchTerm: InputSignal<string> = input('');
-  public readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>([
-    'name',
-    'number',
-  ]);
+  public readonly searchFields: InputSignal<KeywordSearchField[]> = input<KeywordSearchField[]>(['name', 'number']);
   public readonly sortField: InputSignal<SortFieldKey> = input<SortFieldKey>('name');
   public readonly sortOrder: InputSignal<SortOrder> = input<SortOrder>('asc');
   public readonly loading = signal(false);
@@ -349,10 +339,7 @@ export class ProjectListComponent {
     };
   }
 
-  private buildFilters(
-    filterState: ProjectsFilterState | null,
-    searchTags: string[]
-  ): FilterGroup | undefined {
+  private buildFilters(filterState: ProjectsFilterState | null, searchTags: string[]): FilterGroup | undefined {
     if (!filterState) {
       return undefined;
     }
@@ -360,10 +347,8 @@ export class ProjectListComponent {
     const conditions: FilterElement[] = [];
 
     this.appendFilterCondition(conditions, 'status', filterState.selectedStatus);
-    this.appendFilterCondition(conditions, 'priority', filterState.selectedPriority);
     this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
     this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
-    this.appendFilterCondition(conditions, 'company', filterState.selectedCompany);
 
     const dueDate = filterState.selectedDueDate;
     if (Array.isArray(dueDate)) {
@@ -390,7 +375,8 @@ export class ProjectListComponent {
     field: ApiFilterField,
     value: ProjectsFilterValue | undefined
   ): void {
-    if (value === 'all') { //!MW! WIP. Dropped !value check
+    if (value === 'all') {
+      //!MW! WIP. Dropped !value check
       return;
     }
 
@@ -411,13 +397,10 @@ export class ProjectListComponent {
     conditions.push({ field, operator: 'eq', values });
   }
 
-  private normalizeSearchFields(
-    searchExpr: LoadOptions['searchExpr']
-  ): KeywordSearchField[] | null | undefined {
+  private normalizeSearchFields(searchExpr: LoadOptions['searchExpr']): KeywordSearchField[] | null | undefined {
     if (Array.isArray(searchExpr)) {
       const fields = searchExpr.filter(
-        (field): field is KeywordSearchField =>
-          typeof field === 'string' && isKeywordSearchField(field)
+        (field): field is KeywordSearchField => typeof field === 'string' && isKeywordSearchField(field)
       );
       return fields.length > 0 ? fields : undefined;
     }
@@ -429,9 +412,7 @@ export class ProjectListComponent {
     return undefined;
   }
 
-  private extractFilterMatch(
-    filter: LoadOptions['filter']
-  ): { value: string; fields?: KeywordSearchField[] } | null {
+  private extractFilterMatch(filter: LoadOptions['filter']): { value: string; fields?: KeywordSearchField[] } | null {
     if (!Array.isArray(filter)) {
       return null;
     }
@@ -493,8 +474,6 @@ export class ProjectListComponent {
     return Array.from(new Set(normalized));
   }
 
-
-  //---
   //--- ""'primary''secondary''tertiary''high-contrast''success''warning''danger'
   getStatusColor(status: string): string {
     const normalized = (status ?? '').toLowerCase();
@@ -513,21 +492,4 @@ export class ProjectListComponent {
         return '';
     }
   }
-
-  getPriorityColor(priority: string): string {
-    const normalized = (priority ?? '').toLowerCase();
-    switch (normalized) {
-      case 'low':
-        return 'tertiary';
-      case 'medium':
-        return 'warning';
-      case 'high':
-        return 'danger';
-      case 'critical':
-        return 'danger';
-      default:
-        return '';
-    }
-  }
-
 }
