@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -323,7 +323,8 @@ export interface ViewCablePatch {
     groupingArrangement?: GroupingArrangement | null;
     noOfSupports?: number | null;
     spacing?: number | null;
-  } | null;
+    } | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
