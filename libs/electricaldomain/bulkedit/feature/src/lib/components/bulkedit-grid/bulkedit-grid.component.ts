@@ -11,8 +11,11 @@ import {
   SimpleChanges,
   computed,
   effect,
+  Signal,
+  inject,
+  PLATFORM_ID
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
 import {
@@ -44,6 +47,7 @@ import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
     DxLoadPanelModule,
     BulkEditFilterHeaderBtnDirective,
     CustomEuroClassEditorComponent,
+    CustomCpcEditorComponent
   ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
@@ -242,14 +246,27 @@ export class BulkEditGridComponent implements OnDestroy {
   //
 
   loading = input<string | false>(false);
-  isLoading = signal(false);
-  loadingText = signal('');
 
-  private loadingEffect = effect(() => {
-    const loadingMessage = this.loading();
-    this.isLoading.set(!!loadingMessage);
-    this.loadingText.set(typeof loadingMessage === 'string' ? loadingMessage : '');
+  private readonly _isLoading = signal(false);
+  private readonly _loadingText = signal('');
+
+  readonly isLoading: Signal<boolean> = this._isLoading.asReadonly();
+  readonly loadingText: Signal<string> = this._loadingText.asReadonly();
+
+  private readonly loadingEffect = effect(() => {
+    const msg = this.loading();
+    this._isLoading.set(!!msg);
+    this._loadingText.set(typeof msg === 'string' ? msg : '');
   });
 
-  readonly loadPanelPosition = { my: 'center' as const, at: 'center' as const, of: window };
+  private readonly _document = inject(DOCUMENT);
+  private readonly _platformId = inject(PLATFORM_ID);
+
+  readonly loadPanelPosition = {
+    my: 'center' as const,
+    at: 'center' as const,
+    of: isPlatformBrowser(this._platformId)
+      ? (this._document.defaultView ?? undefined)
+      : undefined,
+  };
 }
