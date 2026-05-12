@@ -54,13 +54,14 @@
 }
 
 <mep-autocount-review-on-drawing
-  id="autocountReviewOnDrawingBottomPanel"
-  [hidden]="
-    (autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing &&
-    (autocountContextType$ | async) !== AutocountContextType.AddingMissedSymbols
-  "
->
-</mep-autocount-review-on-drawing>
+  [primarySearchId]="reviewPanelSearchId"
+  [subSearchId]="reviewPanelSubSearchId"
+  [drawingRotation]="reviewPanelDrawingRotation"
+/>
+
+<ng-template #rightCanvasPanelReviewTemplate>
+  <ng-container *ngTemplateOutlet="autoCountReviewOnDrawingPanelComponent.contentTemplate" />
+</ng-template>
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel

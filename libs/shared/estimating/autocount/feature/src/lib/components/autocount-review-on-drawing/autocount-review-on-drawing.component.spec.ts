@@ -12,11 +12,11 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing.component';
+import { AutocountReviewOnDrawingComponent } from './autocount-review-on-drawing.component';
 
-describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
-  let component: AutocountReviewOnDrawingBottomPanelComponent;
-  let fixture: ComponentFixture<AutocountReviewOnDrawingBottomPanelComponent>;
+describe('AutocountReviewOnDrawingComponent', () => {
+  let component: AutocountReviewOnDrawingComponent;
+  let fixture: ComponentFixture<AutocountReviewOnDrawingComponent>;
   let searchResultService: SearchResultService;
   let autocountFacade: AutocountFacade;
 
@@ -45,7 +45,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
         }),
       ],
       declarations: [
-        AutocountReviewOnDrawingBottomPanelComponent,
+        AutocountReviewOnDrawingComponent,
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         MockComponent(AutocountDrawComponent),
@@ -72,7 +72,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(AutocountReviewOnDrawingBottomPanelComponent);
+    fixture = TestBed.createComponent(AutocountReviewOnDrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     return component;
