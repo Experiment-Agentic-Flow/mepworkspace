@@ -34,6 +34,8 @@ Act as a Senior Software Engineer. Use the attached specs file as the **absolute
 
 ### 4. Git Commit
 
+> **Note**: This section is triggered automatically once Section 3 criteria are met. The Git Operator will prompt for push confirmation before any remote operation — no code is pushed without your explicit approval.
+
 Trigger this section automatically once all criteria in Section 3 are met.
 
 - **File List:** Use the running list maintained in Section 2. Cross-check against `git status --porcelain` output and exclude any files that were already dirty in the Section 1 baseline snapshot, and exclude the spec file itself. The final list must contain **only implementation files from this session** (source, tests, config — no spec docs).

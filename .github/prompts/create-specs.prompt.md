@@ -71,7 +71,6 @@ The orchestrator handles errors at each step:
 - **Backend validation override**: If you choose to continue, the spec is generated with a clear “backend validation skipped” warning and manual API review required
 - **File creation errors**: Check write permissions
 
-
 See [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) for detailed error patterns.
 
 Quality scoring and backend validation gate policy are canonical in:
