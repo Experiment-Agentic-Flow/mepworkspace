@@ -37,7 +37,7 @@ export class BidBreakdownDefinitionsGridColumnDefinition {
   }
   private getGroupedByColumn(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'groupedBy',
+      dataField: 'fieldName',
       caption: this.translocoService.translate('bidBreakdownFeature.bidBreakdownDefinitionsGrid.columns.groupedBy'),
       dataType: 'string',
       allowSorting: true,

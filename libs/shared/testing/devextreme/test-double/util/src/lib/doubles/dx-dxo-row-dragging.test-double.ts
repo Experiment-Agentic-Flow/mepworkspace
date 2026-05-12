@@ -5,7 +5,7 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dxo-row-dragging', template: '',
+  selector: 'dxo-data-grid-row-dragging', template: '',
   standalone: false
 })
 export class DxDxoRowDraggingTestDoubleComponent {

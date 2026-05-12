@@ -1,0 +1,107 @@
+<div class="group-form">
+  <div class="form-field">
+    <modus-wc-text-input
+      label="Group name"
+      [value]="groupName()"
+      placeholder="e.g. Bathroom Group-001"
+      size="md"
+      required
+      (inputChange)="onNameChange($event)"
+    >
+    </modus-wc-text-input>
+  </div>
+
+  <modus-wc-collapse collapse-id="group-form-assemblies" [bordered]="true" [expanded]="true">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="bolt" decorative size="sm"></modus-wc-icon>
+      <modus-wc-input-label label-text="Assemblies in this work package" size="md"></modus-wc-input-label>
+      @if (selectedAssemblyIds().size > 0) {
+        <span class="count-badge">{{ selectedAssemblyIds().size }}</span>
+      }
+    </div>
+    <div slot="content">
+      @if (ungroupedWpAssemblies().length > 5) {
+        <div class="checklist-search">
+          <modus-wc-text-input
+            [value]="assemblySearch()"
+            placeholder="Search assemblies..."
+            size="md"
+            include-search
+            include-clear
+            (inputChange)="onAssemblySearchChange($event)"
+          >
+          </modus-wc-text-input>
+        </div>
+      }
+      @if (assemblyRows().length === 0) {
+        <div class="empty-hint">No ungrouped assemblies in this work package.</div>
+      } @else {
+        <div class="checklist-items">
+          @for (row of assemblyRows(); track row.assembly.id) {
+            <div class="checklist-row" (click)="onToggleAssembly(row.assembly)">
+              <modus-wc-checkbox [value]="row.checked"></modus-wc-checkbox>
+              <div class="item-color" [style.background-color]="row.assembly.assemblyColor || '#6a6e79'"></div>
+              <div class="item-info">
+                <span class="item-name">{{ row.assembly.name }}</span>
+                <span class="item-meta">{{ row.assembly.itemIds?.length || 0 }} parts</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </modus-wc-collapse>
+
+  <modus-wc-collapse collapse-id="group-form-loose" [bordered]="true" [expanded]="true">
+    <div slot="header" class="section-header">
+      <modus-wc-icon name="hand" decorative size="sm"></modus-wc-icon>
+      <modus-wc-input-label label-text="Loose components (ungrouped)" size="md"></modus-wc-input-label>
+      @if (selectedLooseIds().size > 0) {
+        <span class="count-badge">{{ selectedLooseIds().size }}</span>
+      }
+    </div>
+    <div slot="content">
+      <div class="loose-hint">
+        <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
+        <span>Click elements in the 3D viewer to pick them, or tick rows below.</span>
+        @if (selectedLooseIds().size > 0 || selectedAssemblyIds().size > 0) {
+          <modus-wc-button
+            variant="borderless"
+            color="secondary"
+            size="sm"
+            (buttonClick)="clearSelectionRequested.emit()"
+          >
+            Clear selection
+          </modus-wc-button>
+        }
+      </div>
+      @if (availableLooseElementIds().length === 0) {
+        <div class="empty-hint">No ungrouped loose components in this work package.</div>
+      } @else {
+        <div class="element-items">
+          @for (elementId of availableLooseElementIds(); track elementId) {
+            <div class="element-row" (click)="onToggleLoose(elementId)">
+              <modus-wc-checkbox [value]="selectedLooseIds().has(elementId)"></modus-wc-checkbox>
+              <span class="element-id">{{ elementId }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </modus-wc-collapse>
+
+  <div class="form-actions">
+    <modus-wc-button variant="outlined" color="secondary" size="md" [disabled]="loading()" (buttonClick)="onCancel()">
+      Cancel
+    </modus-wc-button>
+    <modus-wc-button
+      variant="filled"
+      color="primary"
+      size="md"
+      [disabled]="loading() || !groupName().trim()"
+      (buttonClick)="onSubmit()"
+    >
+      Create group
+    </modus-wc-button>
+  </div>
+</div>

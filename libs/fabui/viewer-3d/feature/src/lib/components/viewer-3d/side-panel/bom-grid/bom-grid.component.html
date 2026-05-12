@@ -46,16 +46,16 @@
     keyExpr="id"
   >
     <!-- Scrolling - Virtual Mode for large datasets -->
-    <dxo-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-scrolling>
+    <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
 
     <!-- Selection -->
-    <dxo-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-selection>
+    <dxo-data-grid-selection mode="multiple" selectAllMode="allPages" showCheckBoxesMode="always" [allowSelectAll]="true"></dxo-data-grid-selection>
 
     <!-- Sorting -->
-    <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+    <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
 
     <!-- Column Chooser -->
-    <dxo-column-chooser
+    <dxo-data-grid-column-chooser
       [enabled]="true"
       mode="dragAndDrop"
       [position]="{ my: 'left top', at: 'left top', of: gridContainerSelector, offset: '100 100' }"
@@ -63,86 +63,86 @@
       [width]="250"
       [height]="400"
       [container]="gridContainerSelector"
-    ></dxo-column-chooser>
+    ></dxo-data-grid-column-chooser>
 
     <!-- Export - Disabled, using custom button -->
-    <dxo-export [enabled]="false"></dxo-export>
+    <dxo-data-grid-export [enabled]="false"></dxo-data-grid-export>
 
-    <dxo-grouping [autoExpandAll]="false" expandMode="rowClick"></dxo-grouping>
-    <dxo-group-panel [visible]="true" [allowColumnDragging]="true"></dxo-group-panel>
+    <dxo-data-grid-grouping [autoExpandAll]="false" expandMode="rowClick"></dxo-data-grid-grouping>
+    <dxo-data-grid-group-panel [visible]="true" [allowColumnDragging]="true"></dxo-data-grid-group-panel>
 
     <!-- Paging -->
-    <dxo-paging [pageSize]="50"></dxo-paging>
-    <dxo-pager
+    <dxo-data-grid-paging [pageSize]="50"></dxo-data-grid-paging>
+    <dxo-data-grid-pager
       [showPageSizeSelector]="true"
       [allowedPageSizes]="[25, 50, 100, 250]"
       [showInfo]="true"
       [showNavigationButtons]="true"
-    ></dxo-pager>
+    ></dxo-data-grid-pager>
 
     <!-- Summary -->
-    <dxo-summary>
+    <dxo-data-grid-summary>
       <!-- Visual-only: show selected-items count in PART # total cell for count-option visibility -->
-      <dxi-total-item
+      <dxi-data-grid-total-item
         column="partNumber"
         summaryType="count"
         [showInColumn]="'partNumber'"
         [customizeText]="formatSelectedItemsCount"
-      ></dxi-total-item>
+      ></dxi-data-grid-total-item>
 
-      <dxi-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-total-item>
-      <dxi-total-item
+      <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-data-grid-total-item>
+      <dxi-data-grid-total-item
         column="totalWeight"
         summaryType="sum"
         displayFormat="{0} lb"
         valueFormat="#,##0.00"
-      ></dxi-total-item>
-      <dxi-total-item
+      ></dxi-data-grid-total-item>
+      <dxi-data-grid-total-item
         column="length"
         summaryType="sum"
         displayFormat="{0} ft"
         valueFormat="#,##0.00"
-      ></dxi-total-item>
+      ></dxi-data-grid-total-item>
 
-      <dxi-group-item
+      <dxi-data-grid-group-item
         column="quantity"
         summaryType="sum"
         [showInGroupFooter]="false"
         [alignByColumn]="true"
         [showInColumn]="'quantity'"
         [customizeText]="formatGroupQuantity"
-      ></dxi-group-item>
+      ></dxi-data-grid-group-item>
 
-      <dxi-group-item
+      <dxi-data-grid-group-item
         column="totalWeight"
         summaryType="sum"
         [showInGroupFooter]="false"
         [alignByColumn]="true"
         [showInColumn]="'totalWeight'"
         [customizeText]="formatGroupWeight"
-      ></dxi-group-item>
+      ></dxi-data-grid-group-item>
 
-      <dxi-group-item
+      <dxi-data-grid-group-item
         column="length"
         summaryType="sum"
         [showInGroupFooter]="false"
         [alignByColumn]="true"
         [showInColumn]="'length'"
         [customizeText]="formatGroupLength"
-      ></dxi-group-item>
+      ></dxi-data-grid-group-item>
 
       <!-- Count of items in group -->
-      <dxi-group-item
+      <dxi-data-grid-group-item
         summaryType="count"
         [showInGroupFooter]="false"
         [alignByColumn]="true"
         [showInColumn]="'partNumber'"
         [customizeText]="formatGroupCount"
-      ></dxi-group-item>
-    </dxo-summary>
+      ></dxi-data-grid-group-item>
+    </dxo-data-grid-summary>
 
     <!-- Columns -->
-    <dxi-column
+    <dxi-data-grid-column
       dataField="partNumber"
       [caption]="'viewer3D.columns.partNumber' | transloco"
       [width]="110"
@@ -150,40 +150,40 @@
       sortOrder="asc"
       [allowHiding]="false"
       [allowGrouping]="false"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="name"
       [caption]="'viewer3D.columns.name' | transloco"
       [width]="180"
       [minWidth]="120"
       [allowHiding]="false"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="category"
       [caption]="'viewer3D.columns.category' | transloco"
       [width]="130"
       [minWidth]="110"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="quantity"
       [caption]="'viewer3D.columns.quantity' | transloco"
       dataType="number"
       [width]="80"
       [minWidth]="70"
       alignment="right"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="size"
       [caption]="'viewer3D.columns.size' | transloco"
       [width]="100"
       [minWidth]="75"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="length"
       [caption]="'viewer3D.columns.length' | transloco"
       dataType="number"
@@ -191,9 +191,9 @@
       [minWidth]="90"
       cellTemplate="lengthTemplate"
       alignment="right"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="weight"
       [caption]="'viewer3D.columns.unitWeight' | transloco"
       dataType="number"
@@ -202,9 +202,9 @@
       [visible]="false"
       cellTemplate="weightTemplate"
       alignment="right"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="totalWeight"
       [caption]="'viewer3D.columns.totalWeight' | transloco"
       dataType="number"
@@ -212,14 +212,14 @@
       [minWidth]="105"
       cellTemplate="totalWeightTemplate"
       alignment="right"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="status"
       [caption]="'viewer3D.columns.status' | transloco"
       [width]="105"
       [minWidth]="75"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
     <div *dxTemplate="let cell of 'lengthTemplate'" class="transparent-background">
       {{ formatLength(cell.data.length) }}

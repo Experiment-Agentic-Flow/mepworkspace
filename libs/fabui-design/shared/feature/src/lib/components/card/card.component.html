@@ -12,13 +12,13 @@
       (onRowClick)="onCardClick($event.data)"
     >
       <!-- Disable selection -->
-      <dxo-selection mode="none"></dxo-selection>
+      <dxo-data-grid-selection mode="none"></dxo-data-grid-selection>
 
       <!-- Enable sorting with visible indicators -->
-      <dxo-sorting mode="single" [showSortIndexes]="false"></dxo-sorting>
+      <dxo-data-grid-sorting mode="single" [showSortIndexes]="false"></dxo-data-grid-sorting>
 
       <!-- Color Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="color"
         caption=""
         [allowSorting]="false"
@@ -26,10 +26,10 @@
         width="50"
         cellTemplate="colorTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Card Number Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="number"
         [caption]="tableTitle() + ' Number'"
         [allowSorting]="true"
@@ -37,24 +37,24 @@
         minWidth="150"
         sortOrder="asc"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Card Name Column -->
-      <dxi-column dataField="name" [caption]="tableTitle() + ' Name'" [allowSorting]="true" width="15%" minWidth="200">
-      </dxi-column>
+      <dxi-data-grid-column dataField="name" [caption]="tableTitle() + ' Name'" [allowSorting]="true" width="15%" minWidth="200">
+      </dxi-data-grid-column>
 
       <!-- General Contractor Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="generalContractor"
         caption="General Contractor"
         [allowSorting]="true"
         width="200"
         minWidth="200"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Card Type Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="type"
         [caption]="tableTitle() + ' Type'"
         [allowSorting]="true"
@@ -62,10 +62,10 @@
         minWidth="140"
         cellTemplate="typeTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Status Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="statusText"
         caption="Status"
         [allowSorting]="true"
@@ -73,10 +73,10 @@
         minWidth="120"
         cellTemplate="statusTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Due Date Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="estimatedCompletion"
         caption="Due Date"
         dataType="date"
@@ -85,10 +85,10 @@
         minWidth="110"
         format="shortDate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Tags Column -->
-      <dxi-column
+      <dxi-data-grid-column
         dataField="tags"
         caption="Tags"
         [allowSorting]="false"
@@ -96,7 +96,7 @@
         minWidth="250"
         cellTemplate="tagsTemplate"
       >
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!-- Color Cell Template -->
       <div *dxTemplate="let cell of 'colorTemplate'" class="transparent-cell-wrapper">
@@ -114,7 +114,7 @@
       <div *dxTemplate="let cell of 'tagsTemplate'" class="transparent-cell-wrapper">
         <div class="table-tags">
           @for (tag of cell.data.tags; track tag) {
-            <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+            <span class="custom-tag-badge fabui-project-tag-chip">{{ tag }}</span>
           }
         </div>
       </div>
@@ -125,13 +125,13 @@
       </div>
 
       <!-- Virtual Scrolling for Lazy Loading (no pagination) -->
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
 
       <!-- Disable Paging (using lazy loading instead) -->
-      <dxo-paging [enabled]="false"></dxo-paging>
+      <dxo-data-grid-paging [enabled]="false"></dxo-data-grid-paging>
 
       <!-- Sorting -->
-      <dxo-sorting mode="single"></dxo-sorting>
+      <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
     </dx-data-grid>
   </div>
 }
@@ -223,18 +223,12 @@
                   <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
                     {{ card.statusText }}
                   </modus-wc-badge>
-                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
-                    {{ card.priorityText }}
-                  </modus-wc-badge>
                 </div>
               } @else {
                 <!-- Badges in header for grid view -->
                 <div class="card-badges">
                   <modus-wc-badge [color]="getStatusBadgeColor(card.statusText)" size="sm">
                     {{ card.statusText }}
-                  </modus-wc-badge>
-                  <modus-wc-badge [color]="getPriorityBadgeColor(card.priorityText)" variant="text" size="sm">
-                    {{ card.priorityText }}
                   </modus-wc-badge>
                 </div>
               }
@@ -271,7 +265,7 @@
               @if (card.tags && card.tags.length > 0) {
                 <div class="card-tags">
                   @for (tag of card.tags; track tag) {
-                    <modus-wc-chip size="sm">{{ tag }}</modus-wc-chip>
+                    <span class="custom-tag-badge fabui-project-tag-chip">{{ tag }}</span>
                   }
                 </div>
               }

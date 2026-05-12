@@ -16,10 +16,31 @@
     min-width: var(--command-expand-width);
   }
 
+  .dx-datagrid-rowsview.dx-datagrid-sticky-columns {
+    .dx-row.dx-row-focused:not(.dx-edit-row):not(.dx-row-lines) > td:not(.dx-editor-cell, .dx-master-detail-cell),
+    .dx-row.dx-selection:not(.dx-edit-row):not(.dx-row-lines) > td:not(.dx-editor-cell, .dx-master-detail-cell) {
+      padding-bottom: 0 !important;
+    }
+  }
+
+  .dx-datagrid-headers .dx-datagrid-table {
+    td {
+      border-color: $col_neutral_gray_2;
+      border-width: 1px;
+      border-left: none;
+      border-bottom: none;
+    }
+  }
+
   .dx-datagrid-content {
     margin-bottom: 0px;
+
     td.item-type-class {
       padding-left: 8px;
+    }
+
+    .dx-datagrid-master-detail-container {
+      padding: 0;
     }
 
     tr.dx-row.dx-data-row {
@@ -39,6 +60,14 @@
         td div {
           pointer-events: none;
           opacity: 0.5;
+        }
+      }
+
+      td {
+        border-bottom: 1px solid $col_neutral_gray_2;
+
+        &:not(:first-child) {
+          border-left: none;
         }
       }
     }
@@ -63,6 +92,10 @@
     padding: 0;
     border: none;
     width: inherit !important;
+  }
+
+  .dx-datagrid tr.dx-freespace-row > td {
+    border: none;
   }
 }
 

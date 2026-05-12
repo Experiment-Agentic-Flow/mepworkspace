@@ -12,7 +12,7 @@
   - Modules: PascalCase + `Module` suffix
 
 ## Workspace Structure
-- `apps/`: Standalone applications (hcui, livecount, sxui, ecui, etc.)
+- `apps/`: Standalone applications (hcui, livecount, ecui, etc.) or end to end application test projects (hcui-e2e, etc.)
 - `libs/`: Shared libraries and feature modules
 - `tools/`: Development and workspace tools
 - `automation/`: Testing and automation scripts

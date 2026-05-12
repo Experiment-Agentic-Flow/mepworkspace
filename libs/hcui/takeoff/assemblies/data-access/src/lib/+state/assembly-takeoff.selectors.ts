@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './assembly-takeoff.reducer';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 export const getAssemblyTakeoffState = createFeatureSelector<AssemblyTakeoffState>(ASSEMBLY_TAKEOFF_FEATURE_KEY);
 
@@ -66,6 +67,19 @@ export const getHasUnsavedChanges = createSelector(getAssemblyTakeoffState, (sta
 export const getSpecializedAssemblyDescription = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.specializedAssemblyDescription
+);
+
+export const getSpecializedItems = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.specializedItems
+);
+
+export const getSpecializedAccessoriesItems = createSelector(getSpecializedItems, (items) =>
+  items.filter((item) => item.category === AssemblyCategory.SpecializedAccessories)
+);
+
+export const getSpecializedWiringItems = createSelector(getSpecializedItems, (items) =>
+  items.filter((item) => item.category === AssemblyCategory.SpecializedWiring)
 );
 
 export const getAssemblyKey = createSelector(

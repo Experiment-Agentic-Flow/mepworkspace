@@ -29,6 +29,7 @@ import {
   ModusWcDateFormatPipe,
   generateInitials,
 } from '@hcworkspace/fabui-design/shared/util';
+import { ProjectStatus } from '@hcworkspace/fabui-design/shared/data-access';
 
 interface GeneralFormData {
   name: string;
@@ -38,6 +39,7 @@ interface GeneralFormData {
   startDate: string;
   estimatedCompletion: string;
   projectType: string;
+  status: string;
   generalContractor: string;
   description: string;
   projectPhoto?: string;
@@ -95,6 +97,7 @@ export class GeneralSectionComponent implements OnInit {
   readonly initialData = input<Partial<GeneralFormData> | null>(null);
   readonly projectColors = input.required<string[]>();
   readonly projectTypeOptions = input.required<SelectOption[]>();
+  readonly statusOptions = input.required<SelectOption[]>();
   readonly savedContacts = input<SavedContact[]>([]);
   readonly validationErrors = input<Record<string, string>>({});
 
@@ -117,9 +120,10 @@ export class GeneralSectionComponent implements OnInit {
     prefix: [''],
     sequence: ['', Validators.required],
     suffix: [''],
-    startDate: ['', Validators.required],
-    estimatedCompletion: ['', Validators.required],
-    projectType: ['', Validators.required],
+    startDate: [''],
+    estimatedCompletion: [''],
+    projectType: [''],
+    status: [ProjectStatus.Active as string, Validators.required],
     generalContractor: ['', Validators.required],
     description: [''],
     projectPhoto: [''],
@@ -145,6 +149,17 @@ export class GeneralSectionComponent implements OnInit {
     );
   });
 
+  private normalizeBasicsStatus(raw: string | undefined): ProjectStatus {
+    const s = raw?.trim() ?? '';
+    if (!s) {
+      return ProjectStatus.Active;
+    }
+    if (s === ProjectStatus.Planning || s === 'pending' || s === 'planning') {
+      return ProjectStatus.Active;
+    }
+    return s as ProjectStatus;
+  }
+
   constructor() {
     // Initialize with data if provided
     effect(() => {
@@ -158,6 +173,7 @@ export class GeneralSectionComponent implements OnInit {
           startDate: data.startDate || '',
           estimatedCompletion: data.estimatedCompletion || '',
           projectType: data.projectType || '',
+          status: this.normalizeBasicsStatus(data.status) as string,
           generalContractor: data.generalContractor || '',
           description: data.description || '',
           projectPhoto: data.projectPhoto || '',
@@ -189,6 +205,7 @@ export class GeneralSectionComponent implements OnInit {
         startDate: data.startDate || '',
         estimatedCompletion: data.estimatedCompletion || '',
         projectType: data.projectType || '',
+        status: this.normalizeBasicsStatus(data.status) as string,
         generalContractor: data.generalContractor || '',
         description: data.description || '',
         projectPhoto: data.projectPhoto || '',
@@ -233,6 +250,11 @@ export class GeneralSectionComponent implements OnInit {
   onProjectTypeChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
     this.form.get('projectType')?.setValue(value);
+  }
+
+  onStatusChange(event: CustomEvent<string> | Event): void {
+    const value = extractModusValue(event);
+    this.form.get('status')?.setValue(value as string);
   }
 
   onGeneralContractorChange(event: CustomEvent<string> | Event): void {

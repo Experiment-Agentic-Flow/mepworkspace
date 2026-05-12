@@ -1,5 +1,4 @@
 {
-  "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
   "itemDescriptionAndSizeMustBeUnique": "La combinaison de la description de l'article et de la dimension doit être unique. Veuillez entrer une description de l'article ou une dimension différente",

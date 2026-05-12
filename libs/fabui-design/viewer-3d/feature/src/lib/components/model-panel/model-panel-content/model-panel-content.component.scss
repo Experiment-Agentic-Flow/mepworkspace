@@ -1200,6 +1200,46 @@ modus-wc-tabs {
   gap: 0.5rem;
 }
 
+// Fab-downgrade warning modal — warning semantics (destructive action)
+.corsa-downgrade-icon {
+  color: var(--modus-wc-color-warning, #e56a00);
+}
+
+.corsa-downgrade-list {
+  margin: 0 0 0.5rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--modus-wc-color-base-content, #474655);
+
+  li {
+    margin-bottom: 0.125rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.corsa-downgrade-verify {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  .corsa-downgrade-verify-label {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--modus-wc-color-base-content, #474655);
+
+    strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+      color: var(--modus-wc-color-danger, #da212c);
+    }
+  }
+}
+
 // Mobile responsive
 @media (max-width: 768px) {
   .content-header {

@@ -49,7 +49,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
   private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
-  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.Specialized);
+  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedBase);
 
   get toolbarOptions() {
     return ToolbarOptions;

@@ -28,6 +28,7 @@ describe('FileGenerationEffects', () => {
   let fileGenerationService: {
     getExports: jest.Mock;
     createExport: jest.Mock;
+    deleteExport: jest.Mock;
     getFileStream: jest.Mock;
     getPublicationTypes: jest.Mock;
     getManufacturers: jest.Mock;
@@ -74,6 +75,7 @@ describe('FileGenerationEffects', () => {
     fileGenerationService = {
       getExports: jest.fn(),
       createExport: jest.fn(),
+      deleteExport: jest.fn(),
       getFileStream: jest.fn(),
       getPublicationTypes: jest.fn(),
       getManufacturers: jest.fn(),
@@ -455,6 +457,46 @@ describe('FileGenerationEffects', () => {
 
       effects.loadFieldSets$.subscribe((action) => {
         expect(action).toEqual(FileGenerationActions.loadFieldSetsFailure({ error: 'Failed to load field sets' }));
+        done();
+      });
+    });
+  });
+
+  describe('deleteExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch deleteExportSuccess when service call succeeds', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(of(undefined));
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(fileGenerationService.deleteExport).toHaveBeenCalledWith(exportId);
+        expect(action).toEqual(FileGenerationActions.deleteExportSuccess({ exportId }));
+        done();
+      });
+    });
+
+    it('should dispatch deleteExportFailure with service error message', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to delete export' }))
+      );
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Service failed to delete export' }));
+        done();
+      });
+    });
+
+    it('should dispatch deleteExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.deleteExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.deleteExport({ exportId }));
+
+      effects.deleteExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Delete failed' }));
         done();
       });
     });

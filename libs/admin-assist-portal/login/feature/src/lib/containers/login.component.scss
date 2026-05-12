@@ -61,6 +61,11 @@
   gap: 50px;
 }
 
+#loginErrorMessage {
+  display: block !important;
+  margin-top: 10px;
+}
+
 @media (max-width: 985px) {
   .container-left {
     width: 0%;
