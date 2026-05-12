@@ -54,6 +54,34 @@ export interface IMepAuthorizationSettings {
 }
 
 /**
+ * Request body sent to POST /tc/api/2.0/projects.
+ */
+export interface ICreateProjectRequest {
+  id: string | null;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  licenseId: string;
+}
+
+/**
+ * Shape of a Project resource returned by the Projects API (GET response).
+ * Note: the API normalises dates to midnight UTC and nests license details.
+ */
+export interface IProject {
+  id: string;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  license?: {
+    id: string;
+    [key: string]: unknown;
+  };
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -76,6 +104,18 @@ export interface IEnvironmentConfiguration {
    * JSON file (DevEnv.json, StgEnv.json, LocalEnv.json).
    */
   automationLogin?: boolean;
+  /**
+   * Base URL for the Connect Projects API (e.g. "https://app.stage.connect.trimble.com").
+   * Falls back to `baseUrl` when omitted.
+   *
+   * Dev and local environments share the staging Connect API because no
+   * separate dev/local endpoint exists.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `projectsApi` fixture
+   * rejects any URL whose hostname contains "prod" to prevent accidental
+   * data mutation against production.
+   */
+  projectsApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };
