@@ -68,6 +68,17 @@ hr {
 }
 
 #autoCountSidePanelSelection {
+  .selection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: $spacing-01;
+
+    .section-label {
+      margin-bottom: 0;
+    }
+  }
+
   .selection-row {
     display: flex;
     align-items: center;

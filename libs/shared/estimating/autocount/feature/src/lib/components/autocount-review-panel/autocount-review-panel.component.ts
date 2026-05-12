@@ -17,7 +17,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { take } from 'rxjs/operators';
+import { debounceTime, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
@@ -30,6 +30,7 @@ export class AutocountReviewPanelComponent {
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly drawingRotation = input.required<number>();
+  readonly isOnDrawing = input<boolean>(false);
 
   @Output() close = new EventEmitter<void>();
 
@@ -44,6 +45,18 @@ export class AutocountReviewPanelComponent {
   private readonly primarySearch = computed(() => {
     return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
   });
+
+   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
+  );
+
+  onToggleAddingMissedSymbols(e: { value?: boolean }) {
+    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
+    if (Boolean(e.value) !== wasAdding) {
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
+  }
 
   readonly searchResult = computed(() => {
     const primarySearch = this.primarySearch();

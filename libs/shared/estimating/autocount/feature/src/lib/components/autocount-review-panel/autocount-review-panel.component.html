@@ -13,7 +13,18 @@
     <hr />
 
     <div id="autoCountSidePanelSelection">
-      <label class="section-label">{{ t('selectionLabel') }}</label>
+      <div class="selection-header">
+        <label class="section-label">{{ t('selectionLabel') }}</label>
+        @if (isOnDrawing()) {
+          <mep-toggle-button
+            id="addMissedSymbolsToggle"
+            data-product-id="addMissedSymbolsToggle"
+            [labelValue]="t('addMissedSymbols')"
+            [value]="addingMissedSymbols$ | async"
+            (valueChanged)="onToggleAddingMissedSymbols($event)"
+          ></mep-toggle-button>
+        }
+      </div>
       <div class="selection-row">
         <div class="theme-checkbox-input">
           <input
