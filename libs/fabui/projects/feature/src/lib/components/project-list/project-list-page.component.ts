@@ -99,6 +99,10 @@ export class ProjectListPageComponent {
     return count;
   });
 
+  readonly searchCriteria = computed<SearchCriteria | undefined>(() =>
+    this.buildFilterPanelSearch(this.debouncedSearchTerm(), this.searchFields(), this.debouncedSearchTags())
+  );
+
   constructor() {
     const sharedFacade = inject(DataAccessFacade);
     if (!sharedFacade.picklistsRead()) {
