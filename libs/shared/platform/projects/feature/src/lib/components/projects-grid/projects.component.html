@@ -12,7 +12,7 @@
       (selectedRowEvent)="onProjectSelected($event)"
     ></mep-grid>
   } @else {
-    <mep-toolbar id="projectsActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+    <mep-toolbar id="projectsActionToolBar" [toolbarItems]="toolbarItems" [toolbarHeight]="'50'"></mep-toolbar>
 
     @if (!hasProjects && initialLoadDone) {
       <div id="noItemsCardContainer">

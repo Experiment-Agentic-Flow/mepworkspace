@@ -341,5 +341,31 @@ describe('FileGeneration Selectors', () => {
 
       expect(result).toEqual([]);
     });
+
+    it('selectDeletedExportFileName() should return the deleted export file name', () => {
+      const stateWithDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithDeletedFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectDeletedExportFileName() should return null when no file was deleted', () => {
+      const stateWithoutDeletedFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          deletedExportFileName: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDeletedExportFileName(stateWithoutDeletedFileName);
+
+      expect(result).toBeNull();
+    });
   });
 });

@@ -150,6 +150,50 @@ describe('TransitionComponent', () => {
     expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
   });
 
+  it('should use the right tpass login for automation', () => {
+    const activatedRoute$ = new Subject<QueryParams>();
+    activatedRoute.queryParams = activatedRoute$;
+
+    const mepCredentialService = TestBed.inject(MepCredentialService);
+    mepCredentialService.tpaasUrl = 'tpaasUrl/?scope=o&';
+    mepCredentialService.redirectUrl = 'redirectUrl/';
+    mepCredentialService.clientIdQ = 'clientIdQ/';
+    mepCredentialService.consumerKey = 'consumerKey';
+    mepCredentialService.productId = 'productId';
+
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of(undefined);
+
+    const router = TestBed.inject(Router);
+
+    jest.spyOn(router, 'currentNavigation').mockImplementation(signal({
+        previousNavigation: {
+          finalUrl: { 
+            toString: () => `/${AdminAssistPortalRoutes.Login}`
+          }
+        }
+      } as Navigation)
+    );
+
+    createComponent().window = <any>{
+      location: {
+        _href: 'http://localhost/curentUrl?automation=true',
+        get href() {
+          return this._href;
+        },
+        set href(value: string) {
+          this._href = value;
+        },
+      },
+    };
+    activatedRoute$.next({} as QueryParams);
+
+    expect(component.window.location.href).toEqual(
+      'tpaasUrl/?identity_provider=trimble_automation&scope=o&redirectUrl/clientIdQ/consumerKey'
+    );
+    expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
+  });
+
   it('should go to the login page if code undefined', () => {
     const activatedRoute$ = new Subject<QueryParams>();
     activatedRoute.queryParams = activatedRoute$;

@@ -13,88 +13,88 @@
       <dx-data-grid id="gridContainerEquipment" id="gridRentalEquipment" #equipmentGrid showRowLines="true"
         [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" data-test="dxDataGrid">
 
-        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-        <dxo-scrolling mode="virtual"></dxo-scrolling>
-        <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-          <dxo-texts confirmDeleteMessage=""></dxo-texts>
-        </dxo-editing>
+        <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
+        <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-data-grid-filter-row>
+        <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+        <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+          <dxo-data-grid-texts confirmDeleteMessage=""></dxo-data-grid-texts>
+        </dxo-data-grid-editing>
 
         <!--Column Definitions-->
-        <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="200"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
 
-          <dxi-validation-rule
+          <dxi-data-grid-validation-rule
             type="required"
             message="{{ t('rentalEquipmentTab.descriptionRequired') }}">
-          </dxi-validation-rule>
-        </dxi-column>
+          </dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-          <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
-          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="{{ t('quantityMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxo-data-grid-format type="fixedPoint" [precision]="0"></dxo-data-grid-format>
+          <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+            message="{{ t('quantityMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="rentalLength" headerCellTemplate="rentalLengthHeaderCell" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="rentalLength" headerCellTemplate="rentalLengthHeaderCell" cellTemplate="defaultCell"
           [width]="98" [allowEditing]="true" [cssClass]="'editable-cell'"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}" dataType="number">
-          <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
-          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="{{ t('rentalEquipmentTab.rentalLengthMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalLengthRequiredhMessage') }}">
-          </dxi-validation-rule>
-        </dxi-column>
+          <dxo-data-grid-format type="fixedPoint" [precision]="0"></dxo-data-grid-format>
+          <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+            message="{{ t('rentalEquipmentTab.rentalLengthMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalLengthRequiredhMessage') }}">
+          </dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
-          <dxo-lookup [dataSource]="rateTypesData" valueExpr="key" displayExpr="value"></dxo-lookup>
-        </dxi-column>
+        <dxi-data-grid-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
+          <dxo-data-grid-lookup [dataSource]="rateTypesData" valueExpr="key" displayExpr="value"></dxo-data-grid-lookup>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
+        <dxi-data-grid-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
           [width]="85" [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
           [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-            message="{{ t('rentalEquipmentTab.rentalRateMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalRateRequiredhMessage') }}">
-          </dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+            message="{{ t('rentalEquipmentTab.rentalRateMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalRateRequiredhMessage') }}">
+          </dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="precisionTwoCell"
+        <dxi-data-grid-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="precisionTwoCell"
           [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.tax"
+        <dxi-data-grid-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.tax"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('taxMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('taxMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="precisionTwoCell"
+        <dxi-data-grid-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="precisionTwoCell"
           [width]="currentColumnWidths.overhead" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
           [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('rentalEquipmentTab.overheadMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('rentalEquipmentTab.overheadMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.markup"
+        <dxi-data-grid-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="currentColumnWidths.markup"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
           [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('markupMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('markupMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
+        <dxi-data-grid-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
           [width]="currentColumnWidths.total" [allowEditing]="false" alignment="right">
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        <dxi-data-grid-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
           [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
@@ -104,7 +104,7 @@
               <i class="ticons ticons-trash_outline" id="deleteEquipmentImage"></i>
             </span>
           </div>
-        </dxi-column>
+        </dxi-data-grid-column>
 
         <!--Column Header Templates-->
 

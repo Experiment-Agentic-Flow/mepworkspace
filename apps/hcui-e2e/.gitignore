@@ -5,3 +5,21 @@
 .env.*.local
 .env.*
 !.env.*.example
+
+# Local MCP configuration
+.mcp.json
+
+# VS Code personal/local settings — not repo-wide config
+.vscode/settings.json
+
+# Playwright auth state & resolved runtime config (contains resolved credentials)
+.auth/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Environment config files (DevEnv.json, StgEnv.json, ProdEnv.json, LocalEnv.json) are
+# committed with Azure App Config KEY references only — never real credentials.
+# If you temporarily replace UserName / Password with real values for local testing,
+# do NOT commit those changes. Use "git restore" to discard them before pushing.

@@ -1,0 +1,66 @@
+<div class="demo-stack demo-toolbar-surface">
+	<fabui-toolbar
+		[orientation]="'vertical'"
+		[positionX]="'end'"
+		[positionY]="'center'"
+		[dock]="'host'"
+		[buttonSize]="'sm'"
+		[buttonColor]="'tertiary'"
+		[buttonHasBackground]="true"
+		[showActiveState]="true"
+		[tools]="toolbarTools"
+		(toolSelected)="onToolSelected($event)"
+	></fabui-toolbar>
+	<fabui-toolbar
+		[orientation]="'horizontal'"
+		[positionX]="'center'"
+		[positionY]="'bottom'"
+		[dock]="'host'"
+		[buttonSize]="'sm'"
+		[buttonColor]="'tertiary'"
+		[buttonHasBackground]="true"
+		[showActiveState]="true"
+		[tools]="toolbarTools"
+		(toolSelected)="onToolSelected($event)"
+	></fabui-toolbar>
+	<fabui-toolbar
+		[orientation]="'horizontal'"
+		[positionX]="'center'"
+		[positionY]="'top'"
+		[dock]="'host'"
+		[buttonSize]="'sm'"
+		[buttonColor]="'tertiary'"
+		[buttonHasBackground]="true"
+		[showActiveState]="true"
+		[tools]="toolbarTools"
+		(toolSelected)="onToolSelected($event)"
+	></fabui-toolbar>
+	<fabui-toolbar
+		[orientation]="'vertical'"
+		[positionX]="'start'"
+		[positionY]="'center'"
+		[dock]="'host'"
+		[buttonSize]="'sm'"
+		[buttonColor]="'tertiary'"
+		[buttonHasBackground]="true"
+		[showActiveState]="true"
+		[tools]="toolbarTools"
+		(toolSelected)="onToolSelected($event)"
+	></fabui-toolbar>
+	<div class="demo-readout demo-toolbar-readout">Active tool: {{ toolbarActive() ?? 'none' }}</div>
+</div>
+<div class="demo-stack demo-toolbar-surface">
+	<fabui-toolbar
+		[orientation]="'horizontal'"
+		[positionX]="'center'"
+		[positionY]="'bottom'"
+		[dock]="'host'"
+		[buttonSize]="'sm'"
+		[buttonColor]="'tertiary'"
+		[buttonHasBackground]="true"
+		[showActiveState]="true"
+		[tools]="toolbarTools"
+		(toolSelected)="onToolSelected($event)"
+	></fabui-toolbar>
+	<div class="demo-readout demo-toolbar-readout">Active tool: {{ toolbarActive() ?? 'none' }}</div>
+</div>

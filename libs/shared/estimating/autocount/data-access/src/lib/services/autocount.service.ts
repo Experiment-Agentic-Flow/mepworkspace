@@ -5,6 +5,7 @@ import {
   AiScheduleItem,
   Count,
   Match,
+  PatternSymbolCategory,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -131,32 +132,24 @@ export class AutocountService {
     return this.httpClient.patch<SearchResult>(`${this.patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`, patch);
   }
 
-  runAIForSelectedDrawings(
-    estimateId: string,
-    drawings: { drawingUrl: string; categories: string[] }[]
-  ): Observable<{ data: boolean }> {
-    const body = {
-      estimateId,
-      drawings,
-    };
-
-    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
+  runAIForSelectedDrawingsV2(request: RunAiForDrawingsRequest): Observable<{ data: boolean }> {
+    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, request);
   }
-
-  runAIForSelectedDrawingsV2(
-    estimateId: string,
-   drawings: { drawingUrl: string; pdfDrawingUrl: string, categories: string[], scheduleItems: AiScheduleItem[] }[]
-  ): Observable<{ data: boolean }> {
-    const body = {
-      estimateId,
-      drawings,
-    };
-
-    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
-  }
-
 
   loadDoneAIDetectionsForEstimate(estimateId: string): Observable<{ data: AIDetectionStatus[] }> {
     return this.httpClient.get<{ data: AIDetectionStatus[] }>(`${this.patternBaseUri}/pattern/ai/status/${estimateId}`);
   }
+}
+
+export interface RunAiForDrawingsRequest {
+  estimateId: string;
+  categories: PatternSymbolCategory[];
+  scheduleItems: {
+    key: string;
+    category: PatternSymbolCategory;
+  }[];
+  drawings: {
+    drawingUrl: string;
+    pdfDrawingUrl: string;
+  }[];
 }
