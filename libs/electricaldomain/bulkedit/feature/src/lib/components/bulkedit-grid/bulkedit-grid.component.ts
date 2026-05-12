@@ -205,6 +205,16 @@ handleOptionChanged(event: OptionChangedEvent): void {
     this.onFocusedCellChanged.emit(event);
   }
 
+  handleRowValidating(event: any): void {
+  this.gridOptions()?.onRowValidating?.(event);
+  this.onValidationErrorsChanged.emit(!event.isValid);
+}
+
+handleEditCanceled(event: any): void {
+  this.gridOptions()?.onEditCanceled?.(event);
+  this.onValidationErrorsChanged.emit(false);
+}
+
   //
   // loadingEffect
   //
