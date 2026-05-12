@@ -6,7 +6,7 @@ user-invocable: true
 disable-model-invocation: false
 handoffs: 
   - label: Return to Implementation
-    agent: agent
+    agent: 'agent'
     prompt: "Git operations complete. Implementation committed successfully."
     send: false
 ---

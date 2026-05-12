@@ -34,16 +34,25 @@ Act as a Senior Software Engineer. Use the attached specs file as the **absolute
 
 ### 4. Git Commit
 
-> **Note**: This section is triggered automatically once Section 3 criteria are met. The Git Operator will prompt for push confirmation before any remote operation — no code is pushed without your explicit approval.
+> **PAUSE** — Once Section 3 criteria are met, present the file list below to the user and wait for explicit confirmation before invoking the Git Operator. Do **not** stage or commit anything until the user confirms.
 
-Trigger this section automatically once all criteria in Section 3 are met.
+Once all Section 3 criteria are met, display the following to the user and **wait for a response before proceeding**:
+
+---
+**Ready to commit. Please review the files that will be staged:**
+
+[list every file from the running list maintained in Section 2, filtered per the rules below]
+
+Type **"commit"** to proceed with staging and committing, or **"skip"** to defer and leave changes unstaged.
+
+---
 
 - **File List:** Use the running list maintained in Section 2. Cross-check against `git status --porcelain` output and exclude any files that were already dirty in the Section 1 baseline snapshot, and exclude the spec file itself. The final list must contain **only implementation files from this session** (source, tests, config — no spec docs).
 - **Spec Metadata:** Extract the following fields directly from the frontmatter of the attached spec file:
   - `issueKey` → the Jira ticket key (e.g., `HON-123`)
   - `issueType` → the issue type (e.g., `Story`, `Task`, `Bug`)
   - `title` → the spec title used in the commit message
-- **Invoke Git Operator:** Hand off to the **Git Operator** agent with:
+- **Invoke Git Operator** (only after user confirms with "commit"): Hand off to the **Git Operator** agent with:
   - `jiraKey`: value of `issueKey` from the spec frontmatter
   - `issueType`: value of `issueType` from the spec frontmatter
   - `files`: the filtered file list from this section
