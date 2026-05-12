@@ -1,1 +1,0 @@
-// TODO: Create Model class to represent the data structures used in the tests, such as User, Project, Estimate, etc.

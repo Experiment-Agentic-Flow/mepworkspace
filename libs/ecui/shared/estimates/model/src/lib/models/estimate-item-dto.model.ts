@@ -32,8 +32,6 @@ export interface EstimateItemDto {
   takeoffQuantityMultiplier: number;
   totalUnitCost: number;
   total: number;
-  grossUnitCost: number;
-  grossTotal: number;
   partNumber: string;
   priceCode: string;
   note: string;

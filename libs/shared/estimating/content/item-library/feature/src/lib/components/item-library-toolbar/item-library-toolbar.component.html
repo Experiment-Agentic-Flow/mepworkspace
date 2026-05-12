@@ -1,7 +1,7 @@
 <div id="itemLibraryToolbar" *transloco="let t; read: 'itemLibrary.itemLibraryToolbar'">
   <dx-toolbar>
-    <dxi-item id="trimbleLibraryBtn" location="before" [template]="'trimbleLibraryTemplate'"> </dxi-item>
-    <dxi-item id="customLibraryBtn" location="before" [template]="'customLibraryTemplate'"> </dxi-item>
+    <dxi-toolbar-item id="trimbleLibraryBtn" location="before" [template]="'trimbleLibraryTemplate'"> </dxi-toolbar-item>
+    <dxi-toolbar-item id="customLibraryBtn" location="before" [template]="'customLibraryTemplate'"> </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'trimbleLibraryTemplate'">
       <a

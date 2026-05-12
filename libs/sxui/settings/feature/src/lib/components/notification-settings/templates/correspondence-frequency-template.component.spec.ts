@@ -10,7 +10,7 @@ validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceFrequencyTemplate"></dxi-column>
+    <dxi-data-grid-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceFrequencyTemplate"></dxi-data-grid-column>
     <mep-correspondence-frequency-template></mep-correspondence-frequency-template>
   </dx-data-grid>`,
   standalone: false

@@ -59,7 +59,7 @@ The orchestrator coordinates a team of specialized agents to transform a Jira ti
 
 ## Output Files & Routing
 
-The workflow produces exactly one Spec file in repository root. Routing and filename mapping are canonical in:
+The workflow produces three artifact files (BRIEF, CONTEXT, SPEC) in `docs/specs/{JIRA_KEY}/`. Routing and filename mapping are canonical in:
 
 - [specs-workflow-routing/SKILL.md](../skills/specs-workflow-routing/SKILL.md)
 

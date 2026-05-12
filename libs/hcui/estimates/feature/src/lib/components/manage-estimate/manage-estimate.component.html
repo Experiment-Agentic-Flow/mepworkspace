@@ -15,11 +15,11 @@
     (onContentReady)="onContentReady($event)"
     [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
   >
-    <dxi-toolbar-item toolbar="top" location="after">
+    <dxi-popup-toolbar-item toolbar="top" location="after">
       <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
     <div id="estimatePopupContent" *dxTemplate="let data of 'content'">
       <ng-container>
@@ -220,13 +220,13 @@
       </ng-container>
     </div>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewEstimate" (click)="closePopUp()">
         {{ t('mepEstimates.cancel') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">
+    <dxi-popup-toolbar-item toolbar="bottom" location="after">
       <button
         class="theme-button-primary"
         id="btnCreateNewEstimate"
@@ -236,6 +236,6 @@
       >
         {{ isNewEstimate ? t('mepEstimates.estimates.create') : t('mepEstimates.estimates.save') }}
       </button>
-    </dxi-toolbar-item>
+    </dxi-popup-toolbar-item>
   </dx-popup>
 </div>

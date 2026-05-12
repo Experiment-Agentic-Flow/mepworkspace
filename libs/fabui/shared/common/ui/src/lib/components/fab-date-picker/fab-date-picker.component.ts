@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  forwardRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
@@ -52,8 +60,7 @@ export class FabDatePickerComponent implements ControlValueAccessor {
   displayValue = '';
   disabled = false;
   private hasInvalidTypedInput = false;
-
-  constructor(private changeDetectorRef: ChangeDetectorRef) {}
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   private onChange: (value: Date | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
