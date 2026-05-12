@@ -81,11 +81,3 @@ header {
     }
   }
 }
-
-:host ::ng-deep mep-autocount-draw {
-  #searchConfidence {
-    .dx-overlay-content.dx-popup-normal[role='tooltip'] {
-      transform: translate(-1px, -15px) !important;
-    }
-  }
-}
