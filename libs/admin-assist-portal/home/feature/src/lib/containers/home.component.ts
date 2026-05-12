@@ -87,6 +87,10 @@ export class HomeComponent implements OnInit {
     this.router.navigate(['/', AdminAssistPortalRoutes.IntegratedDistributors]);
   }
 
+  onTrackIntegrationsClick() {
+    this.router.navigate(['/', AdminAssistPortalRoutes.DistributorIntegrations]);
+  }
+
   onGoToSourcingClick() {
     window.open(this.stateService.sourcingReportsUrl, '_blank');
   }

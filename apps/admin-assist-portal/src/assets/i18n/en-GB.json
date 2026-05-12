@@ -2,6 +2,7 @@
     "home": "Home",
     "branchSearch": "Branch Search",
     "viewIntegration": "View Integrations",
+    "trackIntegrations": "Track Integrations",
     "signOut": "Sign out",
     "copyright": "©[{{currentYear}}], Trimble Inc.",
     "manageMyTrimble": "Manage my Trimble ID"
