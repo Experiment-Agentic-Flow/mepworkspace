@@ -288,8 +288,8 @@ export class AutoCountContainerComponent implements OnDestroy {
 
       const autoCountCanvasPanelId = 'autoCount';
 
-      // Keep the panel open when transitioning to ReviewingOnDrawing — the header
-      // template reacts to the context change internally via isReviewingOnDrawing().
+      // Keep the panel open when transitioning to ReviewingOnDrawing so the header
+      // switches without closing and reopening the panel.
       if (context?.type !== AutocountContextType.ReviewingOnDrawing) {
         this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
       }
@@ -300,11 +300,22 @@ export class AutoCountContainerComponent implements OnDestroy {
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
-            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
               if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
                 this.autocountFacade.closeContext();
               }
+            },
+          });
+          break;
+        }
+        case AutocountContextType.ReviewingOnDrawing: {
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: autoCountCanvasPanelId,
+            title: this.translocoService.translate('autoCount.panel.autoCount'),
+            templateRef: this.rightCanvasPanelTemplate,
+            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
+            onClose: () => {
+              this.autocountFacade.closeContext();
             },
           });
           break;
