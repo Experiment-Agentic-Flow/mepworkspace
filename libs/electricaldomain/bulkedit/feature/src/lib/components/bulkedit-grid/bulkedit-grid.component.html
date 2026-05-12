@@ -81,10 +81,7 @@
     [height]="gridOptions().columnChooser?.height ?? 260"
   ></dxo-data-grid-column-chooser>
 
-  <dxo-data-grid-load-panel
-    [enabled]="true"
-    [text]="'Loading…'"
-  ></dxo-data-grid-load-panel>
+  <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor
@@ -96,4 +93,13 @@
 
   <ng-content></ng-content>
   </dx-data-grid>
+
+  <dx-load-panel
+    [visible]="isLoading()"
+    [message]="loadingText()"
+    [position]="loadPanelPosition"
+    [showIndicator]="true"
+    [showPane]="true"
+    [shading]="false"
+  ></dx-load-panel>
 </div>
