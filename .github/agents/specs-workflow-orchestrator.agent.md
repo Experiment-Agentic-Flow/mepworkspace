@@ -250,7 +250,7 @@ artifacts:
   - `proceed` → Continue to COMPLETE
   - `iterate` → Increment `iterationCount`; if `iterationCount < 2` return to GENERATE with reviewer feedback; if `iterationCount >= 2` proceed with warning
   - `abort` → Return with HARD STOP
-4. Scoring and threshold policy is owned by `.github/skills/specs-validation/SKILL.md` and the Angular Reviewer's Spec Review Mode section.
+4. Scoring and threshold policy is owned by `.github/skills/specs-quality-review/SKILL.md`.
 5. Update workflow state: `currentStep: complete`
 
 **State Update**:
