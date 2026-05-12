@@ -17,6 +17,7 @@ import {
   CellClickEvent,
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
+import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 
 @Component({
   selector: 'bulkedit-grid',
@@ -93,6 +94,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
+  onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
