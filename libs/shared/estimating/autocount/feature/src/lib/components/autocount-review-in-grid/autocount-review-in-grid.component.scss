@@ -80,6 +80,14 @@ aside#autoCountSidePanel {
       border-radius: 3px;
     }
   }
+
+  > div.panel-wrapper {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
 }
 
 #autoCountSidePanelName {
@@ -128,76 +136,6 @@ hr {
   &:disabled,
   &:disabled:hover {
     color: $col_neutral_gray_2;
-  }
-}
-
-// Stack mep-autocount-draw vertically and pin action buttons to bottom
-aside#autoCountSidePanel > div {
-  ::ng-deep mep-autocount-draw {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    flex: 1;
-
-    #autoCountOptions {
-      display: flex;
-      flex-direction: column;
-      gap: $spacing-03;
-      padding-top: $spacing-03;
-
-      hr {
-        margin: 0;
-      }
-
-      .section-label {
-        margin-bottom: 0;
-      }
-
-      #searchConfidence,
-      #autoCountLayer,
-      #autoCountStyle {
-        max-width: none;
-        flex: none;
-        align-self: stretch;
-      }
-    }
-
-    #autoCountSearchResultButtons {
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      align-items: stretch;
-      gap: $spacing-02;
-      margin-top: auto;
-      padding-top: $spacing-02;
-      border-top: 1px solid $col_neutral_gray_1;
-
-      .ai-library-toggle-row {
-        display: flex;
-        align-items: center;
-        gap: $spacing-02;
-
-        .custom-switch {
-          flex: 1;
-
-          .custom-control-label {
-            font-family: $sans-serif;
-            cursor: pointer;
-          }
-        }
-
-        i {
-          font-size: $font-size-16;
-          margin: 0;
-        }
-      }
-
-      button {
-        width: 100%;
-        justify-content: center;
-      }
-    }
   }
 }
 
