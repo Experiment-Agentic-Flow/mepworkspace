@@ -240,7 +240,7 @@ artifacts:
      description: "Spec Quality Review",
      prompt: `You are reviewing a Spec document (not a code diff). Use Spec Review Mode.
               Spec file: docs/specs/${jiraKey}/SPEC-${jiraKey}-${suffix}.md
-              Read the file and apply the Spec Review Checklist from your instructions.
+              Read the file and apply .github/skills/specs-quality-review/SKILL.md.
               Return: qualityBucket (proceed|iterate|abort), qualityScore (0-100),
               failed gates, and recommendations.`
    });
@@ -256,7 +256,7 @@ artifacts:
 **State Update**:
 ```yaml
 currentStep: complete
-previousPage: validate
+previousStep: validate
 validation:
   qualityScore: {score}
   qualityBucket: proceed | iterate | abort
@@ -435,7 +435,6 @@ const specResult = await runSubagent({
     Create the Spec file and return validation summary with filename and size.
   `
 });
-```
 ```
 
 ## Artifact Management
