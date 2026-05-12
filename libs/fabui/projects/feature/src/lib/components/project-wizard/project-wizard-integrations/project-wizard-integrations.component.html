@@ -12,8 +12,8 @@
     <hr />
 
     @if (confirmedTrimbleProjectId() && !showTrimbleConnectChooser()) {
-      <h5 class="connected-project-title">{{ t('connectedProject') }}</h5>
       <div class="connected-project-display">
+        <h5 class="connected-project-title">{{ t('connectedProject') }}</h5>
         <div class="connected-project-section">
           <div class="connected-project-info">
             <div class="project-name">{{ connectedTrimbleProjectName() }}</div>
@@ -32,19 +32,19 @@
         </div>
 
         <div class="change-project-action">
-          <button
-            type="button"
-            class="modus-wc-btn modus-wc-btn-md modus-wc-btn-outlined change-project-btn"
-            (click)="changeTrimbleConnectProject()"
+          <modus-wc-button
+            [type]="'button'"
+            [color]="'secondary'"
+            [variant]="'outlined'"
+            (buttonClick)="changeTrimbleConnectProject()"
           >
             {{ t('changeTrimbleConnectProject') }}
-          </button>
+          </modus-wc-button>
         </div>
       </div>
     }
 
     @if (showTrimbleConnectChooser()) {
-      <fieldset>
         <div class="wizard-step-form__grid">
           <div class="wizard-step-form__field wizard-step-form__option-group">
             @for (mode of trimbleConnectModes; track mode) {
@@ -61,6 +61,7 @@
 
           <div class="wizard-step-form__field wizard-step-form__form-group">
             @if (form.controls.trimbleConnectMode.value === 'link') {
+              <div class="fg-item">
               <fabui-modus-wc-select
                 [customLabel]="t('trimbleConnectProject')"
                 size="md"
@@ -69,9 +70,10 @@
                 [options]="buildSelectOptions(t('selectAnOption'))"
                 formControlName="trimbleConnectLinkedProjectId"
               ></fabui-modus-wc-select>
+              </div>
             }
 
-            <div class="auto-sync-section">
+            <div class="fg-item">
               <fabui-modus-wc-checkbox
                 inputId="autoSyncAccessChooser"
                 name="autoSyncAccess"
@@ -82,19 +84,19 @@
             </div>
 
             @if (confirmedTrimbleProjectId()) {
-              <div class="chooser-cancel-action">
-                <button
-                  type="button"
-                  class="modus-wc-btn modus-wc-btn-md modus-wc-btn-secondary"
-                  (click)="cancelChangeTrimbleConnectProject()"
+              <div class="change-project-action">
+                <modus-wc-button
+                  [type]="'button'"
+                  [color]="'tertiary'"
+                  [variant]="'outlined'"
+                  (buttonClick)="cancelChangeTrimbleConnectProject()"
                 >
                   {{ t('cancel') }}
-                </button>
+                </modus-wc-button>
               </div>
             }
           </div>
         </div>
-      </fieldset>
     }
   </fieldset>
 
