@@ -340,7 +340,16 @@
         "region": "Region",
         "regionPlaceholder": "Northeast",
         "stateProvince": "State / Province",
-        "stateProvincePlaceholder": "CO"
+        "stateProvincePlaceholder": "CO",
+        "validation": {
+          "countryRequired": "Country is required",
+          "addressLine1Required": "Address Line 1 is required",
+          "addressLine2Required": "Address Line 2 is required",
+          "addressLine3Required": "Address Line 3 is required",
+          "cityRequired": "City is required",
+          "stateProvinceRequired": "State / Province is required",
+          "postalCodeRequired": "Postal Code is required"
+        }
       },
       "tags": {
         "add": "Add",
