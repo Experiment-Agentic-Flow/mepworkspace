@@ -36,6 +36,7 @@
         <fabui-projects-filter-panel-content
           [projects]="projects()"
           [currentFilterState]="currentFilterState()"
+          [searchCriteria]="searchCriteria()"
           (filterChange)="filterChange.emit($event)"
           (closeRequested)="onCloseRequested()"
         />

@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, Inject, inject, input, output, signal } from '@angular/core';
-import { Project, ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
+import { Project, ProjectsFilterState, SearchCriteria } from '@hcworkspace/fabui/projects/model';
 import { FabuiPanelComponent, FabuiToolbarComponent, type ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
@@ -86,6 +86,7 @@ export class ProjectsToolbarPanelComponent {
   errorMessage = input<string | null>(null);
   currentFilterState = input<ProjectsFilterState>();
   activeFilterCount = input<number>(0);
+  searchCriteria = input<SearchCriteria | undefined>();
 
   // Signal to control panel visibility
   isOpen = signal<boolean>(false);
