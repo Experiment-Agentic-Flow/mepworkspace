@@ -99,6 +99,19 @@ export class SpecializedTakeoffPanelComponent {
     this.assemblyFacade.takeoffCommitted();
   }
 
+  isResizing = false;
+
+  onSplitDragStart(): void {
+    this.isResizing = true;
+  }
+
+  onSplitDragEnd(): void {
+    window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => {
+      this.isResizing = false;
+    });
+  }
+
   onAddBaseAssemblyClicked() {
     this.assemblyFacade.assemblyItemsAddedToPreview();
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
