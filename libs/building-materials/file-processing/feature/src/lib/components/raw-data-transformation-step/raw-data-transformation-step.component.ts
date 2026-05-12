@@ -61,9 +61,13 @@ export class RawDataTransformationStepComponent implements FileProcessingStepStr
   readonly isSaving = signal(false);
 
   readonly isContinueDisabled = computed(() => {
-    if (this.isSaving()) return true;
+    if (this.isSaving()) {
+      return true;
+    }
     const job = this.fileProcessingJob();
-    if (!job) return true;
+    if (!job) {
+      return true;
+    }
     const transformationStep = job.steps.find((step) => step.name === FileJobStepName.RawDataTransformation);
     return (
       transformationStep?.status !== FileJobStepStatus.InProgress &&
