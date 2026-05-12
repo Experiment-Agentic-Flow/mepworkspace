@@ -6,7 +6,7 @@
 <expando-row rowHeight="3em" id="{{id}}-expando" [maxHeight]="'200px'" [disabled]="hasError">
   @if (isVisible) {
     <div class="col-auto" style="margin-right: 8px">
-      <secondary-button [id]="id + 'Add'" height="33px" [text]="addButtonTitle" isButtonMedium="true" (onButton)="add()"></secondary-button>
+      <secondary-button [id]="id + 'Add'" [attr.data-product-id]="id + 'AddButton'" height="33px" [text]="addButtonTitle" isButtonMedium="true" (onButton)="add()"></secondary-button>
     </div>
   }
   <!-- Don't support drag&drop due to complex logic it updates -->

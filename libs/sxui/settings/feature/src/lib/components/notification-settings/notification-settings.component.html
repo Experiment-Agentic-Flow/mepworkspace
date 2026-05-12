@@ -29,8 +29,8 @@
             [disabled]="checkDisabled()"
             (onValueChanged)="onProcessingOptionChange($event)"
           >
-          <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
-          </dxo-drop-down-options>
+          <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
+          </dxo-drop-down-box-drop-down-options>
             <div *dxTemplate="let data of 'content'" >
               <dx-tree-view
                 #ProcessingOptionView
@@ -65,8 +65,8 @@
             [disabled]="checkDisabled()"
             (onValueChanged)="onForceOptionChange($event)"
           >
-          <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
-          </dxo-drop-down-options>
+          <dxo-drop-down-box-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
+          </dxo-drop-down-box-drop-down-options>
             <div *dxTemplate="let data of 'content'" class="test">
               <dx-tree-view
                 #ForceOptionView
@@ -99,7 +99,7 @@
             [showBorders]="true"
             [wordWrapEnabled]="true"
           >
-            <dxi-column
+            <dxi-data-grid-column
               dataField="type"
               [alignment]="'left'"
               [allowHeaderFiltering]="false"
@@ -107,8 +107,8 @@
               cellTemplate="correspondenceTypeTemplate"
               headerCellTemplate="correspondenceTypeHeaderTemplate"
               [minWidth]="480"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               dataField="frequency"
               caption="{{ t('frequency') }}"
               [allowHeaderFiltering]="false"
@@ -116,8 +116,8 @@
               filterType="exclude"
               cellTemplate="correspondenceFrequencyTemplate"
               headerCellTemplate="headerCustomCellTemplate"
-            ></dxi-column>
-            <dxi-column
+            ></dxi-data-grid-column>
+            <dxi-data-grid-column
               data-test-field="contacts"
               dataField="contacts"
               caption="{{ t('contacts') }}"
@@ -126,7 +126,7 @@
               cellTemplate="correspondenceContactsTemplate"
               headerCellTemplate="headerCustomCellTemplate"
               [minWidth]="250"
-            ></dxi-column>
+            ></dxi-data-grid-column>
             <mep-correspondence-type-header-template
               (onHeaderToggleSwitchClick)="onHeaderToggleSwitchClick($event)"
             ></mep-correspondence-type-header-template>
@@ -139,14 +139,14 @@
       </div>
     </div>
     <dx-toolbar id="toolbarContainer">
-      <dxi-item location="after">
+      <dxi-toolbar-item location="after">
         <button id="notificationSettingsCancelBtn" class="theme-button-secondary" (click)="onCancelBtnClick()">
           {{ t('cancel') }}
         </button>
-      </dxi-item>
-      <dxi-item location="after">
+      </dxi-toolbar-item>
+      <dxi-toolbar-item location="after">
         <button id="notificationSettingsSaveBtn" class="theme-button-primary" type="submit" (click)="onSaveBtnClick()">{{ t('save') }}</button>
-      </dxi-item>
+      </dxi-toolbar-item>
     </dx-toolbar>
   </div>
 </div>

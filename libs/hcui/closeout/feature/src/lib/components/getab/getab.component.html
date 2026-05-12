@@ -13,74 +13,74 @@
     <div *transloco="let t; read: 'closeout'">
       <dx-data-grid id="gridGeneralExpense" #generalExpenseGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
-        <dxo-load-panel [enabled]="false"></dxo-load-panel>
-        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
-        <dxo-scrolling mode="virtual"></dxo-scrolling>
-        <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-          <dxo-texts confirmDeleteMessage=""></dxo-texts>
-        </dxo-editing>
+        <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
+        <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-data-grid-filter-row>
+        <dxo-data-grid-scrolling mode="virtual"></dxo-data-grid-scrolling>
+        <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+          <dxo-data-grid-texts confirmDeleteMessage=""></dxo-data-grid-texts>
+        </dxo-data-grid-editing>
 
         <!--Column Definitions-->
 
-        <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
+        <dxi-data-grid-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'"
           [width]="currentColumnWidths.description">
-          <dxi-validation-rule
+          <dxi-data-grid-validation-rule
             type="required"
             message="{{ t('generalExpenses.descriptionRequired') }}">
-          </dxi-validation-rule>
-        </dxi-column>
+          </dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="descriptionCell"
+        <dxi-data-grid-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [cssClass]="'editable-cell'"
           [width]="currentColumnWidths.quantity"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-          <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
-          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="{{ t('quantityMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxo-data-grid-format type="fixedPoint" [precision]="0"></dxo-data-grid-format>
+          <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+            message="{{ t('quantityMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell"
           [width]="currentColumnWidths.cost"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
           [width]="currentColumnWidths.initialTotal" [allowEditing]="false">
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell"
           [width]="currentColumnWidths.tax"
           [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('taxMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('taxMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell"
           [width]="currentColumnWidths.overhead"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
           [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('generalExpenses.overheadMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('generalExpenses.overheadMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell"
+        <dxi-data-grid-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell"
           [width]="currentColumnWidths.markup"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
           [editorOptions]="{ step:0 }">
-          <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="{{ t('markupMessage') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-validation-rule>
-        </dxi-column>
+          <dxi-data-grid-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
+            message="{{ t('markupMessage') }}"></dxi-data-grid-validation-rule>
+          <dxi-data-grid-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-data-grid-validation-rule>
+        </dxi-data-grid-column>
 
-        <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
+        <dxi-data-grid-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
           [width]="currentColumnWidths.adjustedTotal" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#,##0.##' }">
-        </dxi-column>
+        </dxi-data-grid-column>
 
-        <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        <dxi-data-grid-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
           [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
@@ -90,7 +90,7 @@
               <i class="ticons ticons-trash_outline" id="deleteGEImage"></i>
             </span>
           </div>
-        </dxi-column>
+        </dxi-data-grid-column>
 
         <!--Column Header Templates-->
 

@@ -3,7 +3,7 @@ export * from './lib/ai-drawing.model';
 export * from './lib/ai-schedule-item.model';
 export * from './lib/ai-symbol.model';
 export * from './lib/ai-symbols-patch.model';
-export * from './lib/autocount-ai-category';
+export * from './lib/pattern-symbol-category';
 export * from './lib/autocount-context';
 export * from './lib/bounding-box.model';
 export * from './lib/count.model';
