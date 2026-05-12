@@ -21,7 +21,7 @@ export class BidBreakdownGridConfig {
   private readonly router = inject(Router);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
 
-  readonly bidBreakdownUnitPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+  private readonly bidBreakdownUnitPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_BidBreakdown_UnitPricing
   );
 
