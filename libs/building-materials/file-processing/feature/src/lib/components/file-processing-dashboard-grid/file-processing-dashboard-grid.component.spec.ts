@@ -167,6 +167,38 @@ describe('FileProcessingDashboardGridComponent', () => {
     });
   });
 
+  describe('activeTooltipId', () => {
+    it('should default to null', () => {
+      expect(component.activeTooltipId()).toBeNull();
+    });
+  });
+
+  describe('clearTooltipId()', () => {
+    it('should set activeTooltipId to null when it matches the given fileId', () => {
+      component.activeTooltipId.set('file-1');
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBeNull();
+    });
+
+    it('should not change activeTooltipId when it does not match the given fileId', () => {
+      component.activeTooltipId.set('file-2');
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBe('file-2');
+    });
+
+    it('should not change activeTooltipId when it is already null', () => {
+      component.activeTooltipId.set(null);
+
+      component.clearTooltipId('file-1');
+
+      expect(component.activeTooltipId()).toBeNull();
+    });
+  });
+
   describe('openStep()', () => {
     it('should navigate to /file-processing/:fileId when not disabled', () => {
       const file = makeJob(FileJobStatus.InProgress, {
@@ -532,9 +564,8 @@ describe('FileProcessingDashboardGridComponent', () => {
 
       const [, opts] = tooltipMock.mock.calls[0];
       expect(opts.target).toBe(target);
-      expect(opts.showEvent).toBe('mouseenter');
-      expect(opts.hideEvent).toBe('mouseleave');
-      expect(opts.hideOnOutsideClick).toBe(false);
+      expect(opts.showEvent).toBe('click');
+      expect(opts.hideOnOutsideClick).toBe(true);
       expect(opts.width).toBe(180);
     });
 
@@ -549,6 +580,42 @@ describe('FileProcessingDashboardGridComponent', () => {
       opts.contentTemplate(contentElement);
 
       expect(contentElement.children.length).toBeGreaterThan(0);
+    });
+
+    it('should stop propagation when the target is clicked', () => {
+      const target = document.createElement('div');
+      document.body.appendChild(target);
+      const jobs = [makeJob(FileJobStatus.Completed)];
+
+      (component as any).attachGroupStatusTooltip(target, jobs);
+
+      const event = new MouseEvent('click', { bubbles: true });
+      jest.spyOn(event, 'stopPropagation');
+      target.dispatchEvent(event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      document.body.removeChild(target);
+    });
+  });
+
+  describe('getStepTooltip()', () => {
+    it('should return base label when step has no statusDetail', () => {
+      const step = { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed, statusDetail: undefined };
+
+      const result = component.getStepTooltip(step as any);
+
+      expect(result).toBe(
+        `${component.fileJobStepNameLabel[step.name]} ${component.fileJobStepStatusLabel[step.status]}`
+      );
+    });
+
+    it('should append statusDetail when present', () => {
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed, statusDetail: 'Missing columns' };
+
+      const result = component.getStepTooltip(step as any);
+
+      const base = `${component.fileJobStepNameLabel[step.name]} ${component.fileJobStepStatusLabel[step.status]}`;
+      expect(result).toBe(`${base}: Missing columns`);
     });
   });
 });
