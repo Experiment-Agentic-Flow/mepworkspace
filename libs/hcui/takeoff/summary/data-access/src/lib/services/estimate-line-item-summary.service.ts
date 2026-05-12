@@ -2,16 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
-import { map, take, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
 import { SummaryPartialState } from '../+state/summary.reducer';
 import { EstimateLineItemPriceUpdate } from '../models/estimate-line-item-price-update.model';
 import { QuoteCreateRequestModel } from '../models/quote-create-request.model';
 import { SummaryNotification } from '../models/summary-notification-model';
-import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -30,57 +28,6 @@ export class EstimateLineItemSummaryService {
     private mepToastService: MepToastService,
     private authenticateApi: AuthenticateApi
   ) {}
-
-  getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
-    if (!requestOptions.authorizationToken) throw new Error('invalid options: authorization token not provided');
-    if (!requestOptions.estimateId) throw new Error('invalid options: estimate id not provided');
-
-    var dataSource: DataSource;
-    const options: Options = {
-      key: 'id',
-      onBeforeSend: async (method: any, options: any) => {
-        options.headers = {
-          Authorization: `Bearer ${requestOptions.authorizationToken}`,
-        };
-        options.cache = true;
-
-        if (method === 'load') {
-          options.url = `${options.url}?rollUpKeys=${JSON.stringify([
-            ...this.rollUpKeys,
-            ...(requestOptions.groupKeys || []),
-          ])}`;
-        }
-
-        if (method === 'update' && options.data?.values) {
-          options.data.estimateId = requestOptions.estimateId;
-
-          const parsed = JSON.parse(options.data.values);
-
-          const propertyName = Object.keys(parsed)[0];
-          switch (propertyName) {
-            case 'netPrice':
-            case 'labor':
-            case 'discountMultiplier':
-            case 'supplier':
-              this.updateRequestWithComponentIdentifiers(dataSource, options);
-              break;
-          }
-        }
-      },
-      loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
-      errorHandler: (error) => this.onErrorHandler(error),
-    };
-
-    var customStore = createStore(options);
-    dataSource = new DataSource({
-      store: customStore,
-      reshapeOnPush: true,
-      onChanged: (e) => this.store.dispatch(new SummaryGridLoadSuccess()),
-      filter: ['estimateId', '=', requestOptions.estimateId],
-    });
-    return { store: customStore, dataSource };
-  }
 
   getSummaryDataSource(estimateId: string, groupKeys: Signal<string[]>): DataSource {
     if (!estimateId)
