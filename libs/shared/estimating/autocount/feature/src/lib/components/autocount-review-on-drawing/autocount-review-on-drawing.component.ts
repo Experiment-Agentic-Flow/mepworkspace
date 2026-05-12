@@ -1,4 +1,4 @@
-import { Component, OnDestroy, TemplateRef, ViewChild, computed } from '@angular/core';
+import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
@@ -14,10 +14,6 @@ import { SearchResultService } from '../../application-services/search-result.se
 })
 export class AutocountReviewOnDrawingComponent implements OnDestroy {
   @ViewChild('headerTemplate') headerTemplate: TemplateRef<any>;
-
-  readonly isReviewingOnDrawing = computed(
-    () => this.autocountFacade.activeContext().type === AutocountContextType.ReviewingOnDrawing
-  );
 
   primarySearchId: string;
   subSearchId: string;
