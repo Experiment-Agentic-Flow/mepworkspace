@@ -140,7 +140,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onCommitButtonClicked() {
-    if (this.takeoffPanelFacade.isMeasureLinked() && !this.takeoffPanelFacade.isLinkedMeasureCommitted()) {
+    if (this.takeoffPanelFacade.isMeasureLinked() && !this.takeoffPanelFacade.isLinkedMeasureCommitted() && !this.isEditMode) {
       this.takeoffPanelFacade.requestMeasureCommit();
     } else {
       this.validateAndCommit();
