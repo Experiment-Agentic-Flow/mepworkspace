@@ -10,14 +10,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { pairwise, filter } from 'rxjs';
 import { DrawingSearchResult } from '../../models/drawing-search-result';
 import { SearchResultMatch } from '../../models/drawing-ocr-result';
 import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
@@ -59,6 +58,7 @@ export class SearchTextPopupComponent {
   });
 
   private readonly currentDrawingId!: Signal<string | undefined>;
+  private readonly previousDrawingId = signal<string | undefined>(undefined);
 
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
@@ -86,14 +86,13 @@ export class SearchTextPopupComponent {
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
     this.currentDrawingId = toSignal(sharedGraphicalTakeoffApi.loadedDrawingId$);
 
-    sharedGraphicalTakeoffApi.loadedDrawingId$.pipe(
-      takeUntilDestroyed(),
-      pairwise(),
-      filter(([prev, curr]) => prev !== curr),
-    ).subscribe(([, newDrawingId]) => {
-      if (this.hasSearchBeenPerformed()) {
-        this.switchToDrawing(newDrawingId);
+    effect(() => {
+      const curr = this.currentDrawingId();
+      const prev = this.previousDrawingId();
+      if (curr && prev && curr !== prev && this.hasSearchBeenPerformed()) {
+        this.switchToDrawing(curr);
       }
+      this.previousDrawingId.set(curr);
     });
 
     effect(() => {
@@ -160,7 +159,9 @@ export class SearchTextPopupComponent {
 
   selectDrawingFromResults(result: DrawingSearchResult): void {
     this.closeAllDrawingsDropdown();
-    this.drawingsFacade.selectDrawing(result.drawing.id);
+    if (result.drawing.id !== this.currentDrawingId()) {
+      this.drawingsFacade.selectDrawing(result.drawing.id);
+    }
   }
 
   handleSearchAllDrawingsClick(): void {
