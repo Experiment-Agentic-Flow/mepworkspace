@@ -1,4 +1,4 @@
-import { Component, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
@@ -12,12 +12,14 @@ import { SearchResultService } from '../../application-services/search-result.se
   styleUrls: ['./autocount-review-on-drawing.component.scss'],
   standalone: false,
 })
-export class AutocountReviewOnDrawingComponent implements OnDestroy {
+export class AutocountReviewOnDrawingComponent implements OnInit, OnDestroy {
   @ViewChild('headerTemplate') headerTemplate: TemplateRef<any>;
+  @ViewChild('contentTemplate') contentTemplate: TemplateRef<any>;
 
-  primarySearchId: string;
-  subSearchId: string;
-  drawingRotation: number;
+  @Input() primarySearchId: string;
+  @Input() subSearchId: string;
+  @Input() drawingRotation: number;
+
   readonly selectedSearch = this.autocountFacade.selectedSearch;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
@@ -32,11 +34,7 @@ export class AutocountReviewOnDrawingComponent implements OnDestroy {
     private searchResultService: SearchResultService
   ) {}
 
-  init(searchId: string, subSearchId: string, rotation: number) {
-    this.primarySearchId = searchId;
-    this.subSearchId = subSearchId;
-    this.drawingRotation = rotation;
-
+  ngOnInit(): void {
     this.autocountFacade.remainingSelectionCount$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((remainingSelectionCount) => {

@@ -25,8 +25,8 @@ import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
-import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingComponent } from '../components/autocount-review-on-drawing/autocount-review-on-drawing.component';
+import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -41,11 +41,18 @@ export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutocountReviewOnDrawingComponent)
   autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingComponent;
 
+  @ViewChild('reviewOnDrawingHeaderTemplate') reviewOnDrawingHeaderTemplate: TemplateRef<any>;
+
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
+  @ViewChild('rightCanvasPanelReviewTemplate') rightCanvasPanelReviewTemplate: TemplateRef<any>;
+
+  reviewPanelSearchId: string;
+  reviewPanelSubSearchId: string;
+  reviewPanelDrawingRotation: number;
 
   readonly unsubscribe = new Subject<void>();
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
@@ -262,7 +269,10 @@ export class AutoCountContainerComponent implements OnDestroy {
     const activeDrawing = this.drawingsApi.selectedDrawing();
 
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, activeDrawing.rotation);
-    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, activeDrawing?.rotation);
+
+    this.reviewPanelSearchId = searchId;
+    this.reviewPanelSubSearchId = subSearchId;
+    this.reviewPanelDrawingRotation = activeDrawing?.rotation;
 
     this.autocountFacade.review();
   }
@@ -290,7 +300,10 @@ export class AutoCountContainerComponent implements OnDestroy {
 
       // Keep the panel open when transitioning to ReviewingOnDrawing so the header
       // switches without closing and reopening the panel.
-      if (context?.type !== AutocountContextType.ReviewingOnDrawing) {
+      if (
+        context?.type !== AutocountContextType.ReviewingOnDrawing &&
+        context?.type !== AutocountContextType.AddingMissedSymbols
+      ) {
         this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
       }
 
@@ -308,11 +321,12 @@ export class AutoCountContainerComponent implements OnDestroy {
           });
           break;
         }
-        case AutocountContextType.ReviewingOnDrawing: {
+        case AutocountContextType.ReviewingOnDrawing:
+        case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
-            templateRef: this.rightCanvasPanelTemplate,
+            templateRef: this.rightCanvasPanelReviewTemplate,
             customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
               this.autocountFacade.closeContext();
