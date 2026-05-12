@@ -4,6 +4,7 @@ export interface SearchPatch {
   name?: SearchResult['name'];
   layerId?: SearchResult['layerId'];
   styleId?: SearchResult['styleId'];
+  category?: SearchResult['category'];
 }
 
 export interface SubSearchPatch {

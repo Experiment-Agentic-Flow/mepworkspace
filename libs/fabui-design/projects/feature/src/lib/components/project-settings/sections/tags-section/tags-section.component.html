@@ -81,7 +81,14 @@
       <div class="tags-display">
         @if (projectTags() && projectTags().length > 0) {
           @for (tag of projectTags(); track tag) {
-            <modus-wc-chip [label]="tag" [showRemove]="true" size="md" (chipRemove)="onChipClose(tag)"> </modus-wc-chip>
+            <modus-wc-chip
+              [label]="tag"
+              [showRemove]="true"
+              size="md"
+              data-fabui-project-tag=""
+              (chipRemove)="onChipClose(tag)"
+            >
+            </modus-wc-chip>
           }
         } @else {
           <p class="tags-empty-state">

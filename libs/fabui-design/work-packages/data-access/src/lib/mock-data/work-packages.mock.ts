@@ -1,4 +1,4 @@
-import { MOCK_PROJECTS as SHARED_PROJECTS, projectNameToSlug } from '@hcworkspace/fabui-design/shared/data-access';
+import { MOCK_PROJECTS as SHARED_PROJECTS } from '@hcworkspace/fabui-design/shared/data-access';
 import { Project } from '../models/project.model';
 import { WorkPackage, Material, WorkPackageStatus } from '../models/work-package.model';
 
@@ -24,12 +24,11 @@ const WORK_PACKAGE_PROJECT_IDS = [
 export const MOCK_PROJECTS: Project[] = SHARED_PROJECTS.filter((p) => WORK_PACKAGE_PROJECT_IDS.includes(p.id)).map(
   (p) => ({
     id: p.id,
-    slug: p.slug || projectNameToSlug(p.name),
     name: p.name,
     color: p.color || '#6b7280',
     description: p.description,
-    trimbleConnectProjectId: p.trimbleConnectProjectId,
-    trimbleConnectProjectName: p.trimbleConnectProjectName,
+    trimbleConnectProjectId: p.trimbleConnect?.projectId ?? undefined,
+    trimbleConnectProjectName: p.trimbleConnect?.projectId ? p.name : undefined,
     status: p.status,
     projectType: p.projectType,
     generalContractor: p.generalContractor,
@@ -394,6 +393,8 @@ function generateWorkPackage(index: number): WorkPackage {
     releasedBy: isReleasedToShop ? 'Manager' : undefined,
     isSplit: false,
     splitFromId: undefined,
+    groupCount: 0,
+    groups: [],
   };
 }
 
@@ -437,6 +438,18 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Manager',
       isSplit: true,
       splitFromId: 'WP-1089',
+      groupCount: 1,
+      groups: [
+        {
+          id: 'wpg-demo-bathroom',
+          workPackageId: 'WP-1089-S1',
+          name: 'Bathroom Group-001',
+          assemblyCount: 2,
+          loosePartCount: 1,
+          createdAt: daysAgo(4),
+          updatedAt: daysAgo(1),
+        },
+      ],
     },
     {
       id: 'WP-1089-S2',
@@ -465,6 +478,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Manager',
       isSplit: true,
       splitFromId: 'WP-1089',
+      groupCount: 0,
+      groups: [],
     },
     {
       id: 'WP-1088-S1',
@@ -493,6 +508,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Supervisor',
       isSplit: true,
       splitFromId: 'WP-1088',
+      groupCount: 0,
+      groups: [],
     },
     {
       id: 'WP-1088-S2',
@@ -521,6 +538,8 @@ function generateMockWorkPackages(): WorkPackage[] {
       releasedBy: 'Supervisor',
       isSplit: true,
       splitFromId: 'WP-1088',
+      groupCount: 0,
+      groups: [],
     },
   ];
 
@@ -540,19 +559,21 @@ export function getProjectById(projectId: string): Project | undefined {
 }
 
 /**
- * Get project by slug
- */
-export function getProjectBySlug(slug: string): Project | undefined {
-  return MOCK_PROJECTS.find((p) => p.slug === slug);
-}
-
-/**
  * Get all unique tags from work packages
  */
 export function getAllTags(): string[] {
   const tags = new Set<string>();
   MOCK_WORK_PACKAGES.forEach((wp) => wp.tags.forEach((tag) => tags.add(tag)));
   return Array.from(tags).sort();
+}
+
+/**
+ * Distinct group names from mock work packages (for filter UI).
+ */
+export function getAllWorkPackageGroupNames(): string[] {
+  const names = new Set<string>();
+  MOCK_WORK_PACKAGES.forEach((wp) => wp.groups?.forEach((g) => names.add(g.name)));
+  return Array.from(names).sort();
 }
 
 /**

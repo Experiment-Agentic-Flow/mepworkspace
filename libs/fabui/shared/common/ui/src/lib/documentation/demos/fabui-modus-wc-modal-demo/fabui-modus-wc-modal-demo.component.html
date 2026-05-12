@@ -1,0 +1,144 @@
+<div class="demo-modal-grid">
+	<div class="demo-modal-controls">
+		<div class="demo-control">
+			<label for="modal-backdrop">Backdrop</label>
+			<select id="modal-backdrop" [value]="modusModalBackdrop()" (change)="onBackdropChange($event)">
+				<option value="default">default</option>
+				<option value="static">static</option>
+			</select>
+		</div>
+
+		<div class="demo-control">
+			<label for="modal-position">Position</label>
+			<select id="modal-position" [value]="modusModalPosition()" (change)="onPositionChange($event)">
+				<option value="center">center</option>
+				<option value="top">top</option>
+				<option value="bottom">bottom</option>
+			</select>
+		</div>
+
+		<div class="demo-control">
+			<label for="modal-id">Modal ID</label>
+			<input id="modal-id" type="text" [value]="modusModalId()" (input)="onModalIdInput($event)" />
+		</div>
+
+		<div class="demo-control">
+			<label for="modal-class">Custom class</label>
+			<input
+				id="modal-class"
+				type="text"
+				[value]="modusModalCustomClass()"
+				(input)="onCustomClassInput($event)"
+			/>
+		</div>
+
+		<div class="demo-control">
+			<label for="modal-payload">Result payload</label>
+			<input
+				id="modal-payload"
+				type="text"
+				[value]="modusModalPayload()"
+				(input)="onPayloadInput($event)"
+			/>
+		</div>
+
+		<div class="demo-control demo-check">
+			<label>
+				<input type="checkbox" [checked]="modusModalFullscreen()" (change)="onFullscreenToggle($event)" />
+				Fullscreen
+			</label>
+			<label>
+				<input type="checkbox" [checked]="modusModalShowClose()" (change)="onShowCloseToggle($event)" />
+				Show close
+			</label>
+			<label>
+				<input
+					type="checkbox"
+					[checked]="modusModalShowFullscreenToggle()"
+					(change)="onShowFullscreenToggle($event)"
+				/>
+				Fullscreen toggle
+			</label>
+		</div>
+	</div>
+
+	<div class="demo-modal-preview">
+		<div class="demo-stack">
+			<button type="button" class="doc-button" (click)="openModusModal()">Open modal</button>
+			<button type="button" class="doc-button doc-button--ghost" (click)="openStackedModal()">Open stacked</button>
+		</div>
+		<div class="demo-readout">Show: {{ modalShowCount() }} | Close: {{ modalCloseCount() }}</div>
+		<div class="demo-readout">
+			Last action: {{ modusModalResult() }}
+			@if (modusModalResultData()) {
+				| Data: {{ modusModalResultData() }}
+			}
+		</div>
+		<div class="demo-readout">
+			Stacked: {{ stackedModalOpen() ? 'open' : 'closed' }}
+			@if (stackedModalResult() !== 'none') {
+				| Result: {{ stackedModalResult() }}
+				@if (stackedModalResultData()) {
+					| Data: {{ stackedModalResultData() }}
+				}
+			}
+		</div>
+	</div>
+</div>
+
+<fabui-modus-wc-modal
+	#modusModal
+	[visible]="modusModalOpen()"
+	[backdrop]="modusModalBackdrop()"
+	[position]="modusModalPosition()"
+	[fullscreen]="modusModalFullscreen()"
+	[showClose]="modusModalShowClose()"
+	[showFullscreenToggle]="modusModalShowFullscreenToggle()"
+	[customClass]="resolvedModusModalClass()"
+	[modalId]="resolvedModusModalId() ?? ''"
+	(modalShow)="onModusModalShow()"
+	(modalClose)="onModusModalClose()"
+	(modalResult)="onModusModalResult($event)"
+>
+	<div slot="header">Modus modal</div>
+	<div slot="content">
+		<div class="demo-modal-tags">
+			<span class="demo-chip">Backdrop: {{ modusModalBackdrop() }}</span>
+			<span class="demo-chip">Position: {{ modusModalPosition() }}</span>
+			<span class="demo-chip">Modal ID: {{ resolvedModusModalId() || 'auto' }}</span>
+		</div>
+		<p>Use confirm/cancel to emit payload data for your handlers.</p>
+	</div>
+	<div slot="footer" class="demo-modal-actions">
+		<button type="button" class="doc-button doc-button--ghost" (click)="openStackedModal()">Open stacked</button>
+		<button type="button" class="doc-button doc-button--ghost" (click)="modusModal.cancel({ reason: modusModalPayload() })">
+			Cancel
+		</button>
+		<button type="button" class="doc-button" (click)="modusModal.confirm({ note: modusModalPayload() })">
+			Confirm
+		</button>
+	</div>
+</fabui-modus-wc-modal>
+
+<fabui-modus-wc-modal
+	#stackedModal
+	[visible]="stackedModalOpen()"
+	[backdrop]="'static'"
+	[position]="'top'"
+	[showClose]="true"
+	[customClass]="'doc-modal-accent doc-modal-stack'"
+	[modalId]="stackedModalId"
+	(modalClose)="closeStackedModal()"
+	(modalResult)="onStackedModalResult($event)"
+>
+	<div slot="header">Stacked modal</div>
+	<div slot="content">Second modal to demonstrate stacked scroll locking.</div>
+	<div slot="footer" class="demo-modal-actions">
+		<button type="button" class="doc-button doc-button--ghost" (click)="stackedModal.cancel({ origin: 'stacked' })">
+			Cancel
+		</button>
+		<button type="button" class="doc-button" (click)="stackedModal.confirm({ origin: 'stacked' })">
+			Confirm
+		</button>
+	</div>
+</fabui-modus-wc-modal>

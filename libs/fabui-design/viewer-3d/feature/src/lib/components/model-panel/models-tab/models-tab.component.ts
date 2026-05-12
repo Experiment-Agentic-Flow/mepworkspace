@@ -160,6 +160,21 @@ export class ModelsTabComponent {
     this.otherSectionCollapsed.update((c) => !c);
   }
 
+  /**
+   * Ensure the accordion section for the given classification is expanded so the
+   * corresponding row is visible. Used when the tab is opened in a context that
+   * needs to reveal a specific model (e.g. arriving from the project dashboard).
+   */
+  expandSectionFor(section: 'new' | 'corsa' | 'other'): void {
+    if (section === 'new') {
+      this.newSectionCollapsed.set(false);
+    } else if (section === 'corsa') {
+      this.corsaSectionCollapsed.set(false);
+    } else {
+      this.otherSectionCollapsed.set(false);
+    }
+  }
+
   toggleMenu(file: FSObject, event: Event): void {
     event.stopPropagation();
     const id = file.id;
