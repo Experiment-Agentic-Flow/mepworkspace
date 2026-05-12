@@ -51,6 +51,12 @@ export class BulkEditFilterHeaderBtnDirective implements OnDestroy {
 
     // Iterate over each filter cell and ensure it has a header filter trigger button.
     filterCells.forEach((cellElement) => {
+      // Get the aria-colindex to associate the button with the correct column.
+      const ariaColIndex = cellElement.getAttribute('aria-colindex');
+
+      // If aria-colindex is missing or not a valid number, we can't reliably associate the button with the correct column, so skip it.
+      if (!ariaColIndex || !/^\d+$/.test(ariaColIndex)) return;
+      
       const targetHeaderFilter = this.findHeaderFilterForFilterCell(gridElement, cellElement);
       if (!targetHeaderFilter) return;
 
