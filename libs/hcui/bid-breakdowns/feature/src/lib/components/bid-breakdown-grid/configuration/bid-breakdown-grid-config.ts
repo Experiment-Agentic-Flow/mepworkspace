@@ -42,6 +42,8 @@ export class BidBreakdownGridConfig {
     customLoad?: () => Promise<unknown>,
     customSave?: (state: unknown) => void
   ): MEPGridOptions {
+
+    const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
     const options = createGridOptions({
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
@@ -56,7 +58,7 @@ export class BidBreakdownGridConfig {
         showScrollbar: 'always',
         rowRenderingMode: 'virtual',
       },
-      currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+      currencySymbol: currencySymbol,
       noDataInfoGraphic: {
         imageSrc: '',
         title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noDataTitle'),
@@ -65,7 +67,7 @@ export class BidBreakdownGridConfig {
         showOnlyOnInitialLoad: false,
       },
       summary: {
-        totalItems: this.getTotalSummaryItems(),
+        totalItems: this.getTotalSummaryItems(currencySymbol),
       },
       showContextMenu: true,
       showSortMenuItems: true,
@@ -78,10 +80,9 @@ export class BidBreakdownGridConfig {
     return options;
   }
 
-  private getTotalSummaryItems() {
+  private getTotalSummaryItems(currencySymbol: string) {
     const columns = this.columnDefinitions.getColumns();
     const numericColumns = columns.filter((column) => column.dataField && column.dataType === 'number');
-    const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
 
     const summaryItems = [...this.buildSummaryRow('totals', numericColumns, currencySymbol)];
 
@@ -103,14 +104,14 @@ export class BidBreakdownGridConfig {
       summaryType: 'sum' as const,
       name: `${summaryRowKey}Label`,
       cssClass: 'summary-row-label',
-      customizeText: (itemInfo: { value?: string | number | Date; valueText?: string }) =>
+      customizeText: () =>
         this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
     };
 
     const valueItems = numericColumns.map((column) => {
       const decimals = column.cellTemplate === 'precisionThreeCell' ? 3 : 2;
       const currencySymbolPrefix = column.headerCellTemplate === 'currencyHeaderCell' ? currencySymbol : '';
-      
+
       return {
         column: column.dataField,
         showInColumn: column.dataField,
