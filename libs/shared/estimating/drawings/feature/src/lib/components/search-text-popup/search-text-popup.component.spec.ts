@@ -1245,11 +1245,29 @@ describe('SearchTextPopupComponent', () => {
       expect(selectSpy).toHaveBeenCalledTimes(1);
       jest.useRealTimers();
     });
+
+    it('should not call selectDrawing when the result drawing is already the current drawing', () => {
+      jest.useFakeTimers();
+      loadedDrawingId$.next('d1');
+      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      component.searchText.set('panel');
+      component.performSearch();
+      component.handleSearchAllDrawingsClick();
+      jest.runAllTimers();
+      fixture.detectChanges();
+      const currentResult = component.allDrawingsResults().find((r) => r.drawing.id === 'd1')!;
+
+      component.selectDrawingFromResults(currentResult);
+
+      expect(drawingsFacadeMock.selectDrawing).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
   });
 
   describe('drawing navigation — search stays active', () => {
     beforeEach(() => {
       loadedDrawingId$.next('DWG-001');
+      fixture.detectChanges(); // flush the previousDrawingId effect so it starts clean
       jest.clearAllMocks();
     });
 
@@ -1318,6 +1336,17 @@ describe('SearchTextPopupComponent', () => {
       fixture.detectChanges();
 
       expect(component.currentResultIndex()).toBe(3); // unchanged
+    });
+
+    it('should pass empty highlights and index -1 when the new drawing has no matches', () => {
+      component.searchText.set('xyznonexistent');
+      component.performSearch();
+      jest.clearAllMocks();
+
+      loadedDrawingId$.next('OTHER-DRAWING');
+      fixture.detectChanges();
+
+      expect(sharedGraphicalTakeoffApi.highlightOcrSearchResults).toHaveBeenCalledWith([], -1);
     });
 
     it('should update highlights for the new drawing after navigation', () => {
