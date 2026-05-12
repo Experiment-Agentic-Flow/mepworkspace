@@ -5,9 +5,12 @@ import { AISymbol, AISymbolClass, AutocountAICategory } from '@hcworkspace/share
 import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AISymbolsLibraryComponent } from './ai-symbols-library.component';
+
+validateDevExtremeLicense();
 
 describe('AiSymbolsLibraryComponent', () => {
   let component: AISymbolsLibraryComponent;
