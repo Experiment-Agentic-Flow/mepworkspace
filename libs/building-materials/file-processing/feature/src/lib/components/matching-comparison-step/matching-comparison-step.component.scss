@@ -75,6 +75,10 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
     > td.cell-changed {
       background-color: #ffedd5;
+
+      .changed-cell-template {
+        background-color: #ffedd5;
+      }
     }
 
     &.row-selected > td:not(.cell-changed) {

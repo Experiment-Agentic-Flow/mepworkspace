@@ -1,6 +1,6 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal, viewChild } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
@@ -17,13 +17,14 @@ interface ComparisonGridRow {
   status: ComparisonProductStatus;
   changesCount: number;
   changedFields: Set<string>;
+  beforeValues: Record<string, string>;
   attributes: GetComparisonResultsResponseAttribute[];
   [column: string]: unknown;
 }
 
 @Component({
   selector: 'mep-matching-comparison-step',
-  imports: [DxDataGridModule, LowerCasePipe],
+  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -134,6 +135,7 @@ export class MatchingComparisonStepComponent {
                 status: product.status,
                 changesCount: product.changesCount,
                 changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
+                beforeValues: Object.fromEntries(product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])),
                 attributes: product.attributes,
                 ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
               }));
