@@ -1,13 +1,12 @@
 import {
   Component,
   effect,
-  EventEmitter,
   HostListener,
   inject,
   Input,
   OnDestroy,
   OnInit,
-  Output,
+  output,
   TemplateRef,
   ViewChild,
   ViewContainerRef,
@@ -27,6 +26,7 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-grid',
@@ -48,11 +48,9 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @Input() isToolbarVisible = true;
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
-  @Output() createEstimateAssembly = new EventEmitter();
-  @Output() takeoffSelectedEstimateAssembly = new EventEmitter<EstimateLineItem>();
-  @Output() selectionChanged = new EventEmitter<EstimateLineItem[]>();
+  takeoffAssemblyClicked = output<AssemblyDefinition>();
 
-  private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
+  private selectedRows = new BehaviorSubject<AssemblyDefinition[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
 
   constructor(
@@ -133,9 +131,8 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: EstimateLineItem[] }) => {
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: AssemblyDefinition[] }) => {
       this.selectedRows.next(e.selectedRowsData);
-      this.selectionChanged.emit(e.selectedRowsData);
     };
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {
@@ -148,7 +145,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
         text: this.translocoService.translate('takeoffEstimateAssembliesFeature.estimateAssembly.takeoff'),
         itemClicked: (_) => {
           const selectedEstimateAssembly = this.selectedRows.value[0];
-          this.takeoffSelectedEstimateAssembly.emit(selectedEstimateAssembly);
+          this.takeoffAssemblyClicked.emit(selectedEstimateAssembly);
         },
       },
     ];

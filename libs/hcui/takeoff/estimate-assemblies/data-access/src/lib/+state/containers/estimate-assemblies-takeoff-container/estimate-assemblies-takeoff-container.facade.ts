@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EstimateAssembliesTakeoffPartialState } from '../../estimate-assemblies-takeoff.reducer';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 /**
  * Ngrx facade that exposes state that is relevant for the EstimateAssemblyTakeoffContainerComponent
@@ -21,8 +22,8 @@ export class EstimateAssembliesTakeoffContainerFacade {
     );
   }
 
-  takeoffContentSelected(content: EstimateLineItem) {
-    this.store.dispatch(estimateAssembliesTakeoffContainerActions.contentSelected({ content }));
+  takeoffContentSelected(assembly: AssemblyDefinition) {
+    this.store.dispatch(estimateAssembliesTakeoffContainerActions.assemblySelectedForTakeoff({ assembly }));
   }
 
 }

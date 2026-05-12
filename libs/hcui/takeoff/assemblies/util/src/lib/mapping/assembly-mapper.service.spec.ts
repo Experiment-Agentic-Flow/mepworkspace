@@ -548,6 +548,85 @@ describe('AssemblyMapperService', () => {
     });
   });
 
+  describe('mapDefinitionToAssembly', () => {
+    it('should map an AssemblyDefinition to an Assembly', () => {
+      const subject = TestBed.inject(AssemblyMapperService);
+
+      const definition = {
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: 'catalog',
+        itemId: 'item-id',
+        itemDescription: 'description',
+        measureType: ItemMeasureType.Count,
+        components: [
+          {
+            calculationBase: CalculationBaseType.Length,
+            catalog: 'component-catalog',
+            catalogNumber: 'cat-num',
+            discountMultiplier: 0.9,
+            itemDescription: 'component-desc',
+            itemFrequency: 3,
+            itemId: 'comp-item-id',
+            itemQuantity: 2,
+            itemType: 'item-type',
+            labor: 5,
+            laborOrigin: LaborOrigin.CompanyDefined,
+            laborQuantity: 10,
+            laborType: LaborUnits.TrimbleLabor,
+            laborValues: { key: 1 },
+            manufacturer: 'mfg',
+            material: 'mat',
+            measureType: ItemMeasureType.Length,
+            netPrice: 100,
+            priceOrigin: PriceOrigin.CompanyPriced,
+            priceQuantity: 1,
+            sizeString: 'size',
+            unitPrice: 50,
+          },
+        ],
+      };
+
+      // Act
+      const result = subject.mapDefinitionToAssembly(definition as any);
+
+      // Assert
+      expect(result).toEqual(expect.objectContaining({
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: AssemblyCategory.Assembly,
+        catalog: 'catalog',
+        itemId: 'item-id',
+        description: 'description',
+        measureType: ItemMeasureType.Count,
+      }));
+      expect(result.items.length).toBe(1);
+      expect(result.items[0]).toEqual(expect.objectContaining({
+        calculationBase: CalculationBaseType.Length,
+        catalog: 'component-catalog',
+        catalogNumber: 'cat-num',
+        discountMultiplier: 0.9,
+        itemDescription: 'component-desc',
+        frequency: 3,
+        itemId: 'comp-item-id',
+        quantity: 2,
+        itemType: 'item-type',
+        laborHours: 5,
+        laborOrigin: LaborOrigin.CompanyDefined,
+        laborQuantity: 10,
+        laborType: LaborUnits.TrimbleLabor,
+        laborValues: { key: 1 },
+        manufacturer: 'mfg',
+        material: 'mat',
+        measureType: ItemMeasureType.Length,
+        netPrice: 100,
+        priceOrigin: PriceOrigin.CompanyPriced,
+        priceQuantity: 1,
+        size: 'size',
+        unitPrice: 50,
+      }));
+    });
+  });
+
   describe('getCalculationBaseType', () => {
     it('should return the assemblyProperties calculation base if set', () => {
       const subject = TestBed.inject(AssemblyMapperService);

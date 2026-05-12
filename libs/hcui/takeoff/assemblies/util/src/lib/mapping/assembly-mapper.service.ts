@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { CalculationBaseType, Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { Assembly, AssemblyItem, NewAssemblyComponent } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  Assembly,
+  AssemblyItem,
+  NewAssemblyComponent,
+  AssemblyDefinition,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
@@ -11,9 +16,8 @@ import { Guid } from 'guid-typescript';
 export class AssemblyMapperService {
   mapContentItemToAssembly = (assemblyContent: ContentItem) => {
     const assembly: Assembly = {
-      id: undefined, //doesn't have an id yet until it is taken off
       assemblyType: assemblyContent.assemblyType,
-      assemblyCategory: assemblyContent.assemblyCategory, // default to Assembly if not specified
+      assemblyCategory: assemblyContent.assemblyCategory,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
@@ -144,6 +148,43 @@ export class AssemblyMapperService {
 
     return lineItem;
   };
+
+  mapDefinitionToAssembly(definition: AssemblyDefinition): Assembly {
+    return {
+      assemblyType: definition.assemblyType,
+      assemblyCategory: definition.assemblyCategory,
+      catalog: definition.catalog,
+      description: definition.itemDescription,
+      itemId: definition.itemId,
+      items: definition.components.map((c) => {
+        return {
+          calculationBase: c.calculationBase,
+          catalog: c.catalog,
+          catalogNumber: c.catalogNumber,
+          discountMultiplier: c.discountMultiplier,
+          frequency: c.itemFrequency,
+          itemDescription: c.itemDescription,
+          itemId: c.itemId,
+          itemType: c.itemType,
+          laborHours: c.labor,
+          laborOrigin: c.laborOrigin,
+          laborQuantity: c.laborQuantity,
+          laborType: c.laborType,
+          laborValues: c.laborValues,
+          manufacturer: c.manufacturer,
+          material: c.material,
+          measureType: c.measureType,
+          netPrice: c.netPrice,
+          priceOrigin: c.priceOrigin,
+          priceQuantity: c.priceQuantity,
+          quantity: c.itemQuantity,
+          size: c.sizeString,
+          unitPrice: c.unitPrice,
+        };
+      }),
+      measureType: definition.measureType,
+    } as Assembly;
+  }
 
   mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
     return {

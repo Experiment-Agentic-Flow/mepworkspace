@@ -428,7 +428,7 @@ describe('EstimateAssembliesGridComponent', () => {
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });
 
-  it('should emit selectionChanged when  grid row selection changed', () => {
+  it('should update selected rows when grid row selection changed', () => {
     const stateservice = TestBed.inject(StateService);
     const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
     const component = fixture.componentInstance;
@@ -436,10 +436,12 @@ describe('EstimateAssembliesGridComponent', () => {
     component.deselectRow = of(false);
     fixture.detectChanges();
 
-    jest.spyOn(component.selectionChanged, 'emit');
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
-    expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 } as any]);
+    // Verify selection is tracked by checking toolbar button enable state
+    let disabled;
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((d) => (disabled = d));
+    expect(disabled).toBeFalsy();
   });
 
   describe('Grid toolbar items', () => {
@@ -504,12 +506,12 @@ describe('EstimateAssembliesGridComponent', () => {
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
-      jest.spyOn(component.takeoffSelectedEstimateAssembly, 'emit');
+      jest.spyOn(component.takeoffAssemblyClicked, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.takeoffSelectedEstimateAssembly.emit).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
+      expect(component.takeoffAssemblyClicked.emit).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
     });
   });
 
