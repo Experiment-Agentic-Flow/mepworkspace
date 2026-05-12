@@ -41,8 +41,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutocountReviewOnDrawingComponent)
   autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingComponent;
 
-  @ViewChild('reviewOnDrawingHeaderTemplate') reviewOnDrawingHeaderTemplate: TemplateRef<any>;
-
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
@@ -267,8 +265,6 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.autocountFacade.setSelectedSearchId(subSearchId || searchId);
 
     const activeDrawing = this.drawingsApi.selectedDrawing();
-
-    this.autoCountReviewInGridComponent.init(searchId, subSearchId, activeDrawing.rotation);
 
     this.reviewPanelSearchId = searchId;
     this.reviewPanelSubSearchId = subSearchId;
