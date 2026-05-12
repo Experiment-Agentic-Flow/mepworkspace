@@ -21,7 +21,6 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
 import { AutoCountEditableCategoryComponent } from './components/autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
@@ -63,7 +62,6 @@ import { featureScopeFactory } from './transloco.scope';
   ],
   declarations: [
     AutoCountContainerComponent,
-    AutocountDrawComponent,
     AutocountRepeatSearchComponent,
     AutocountResultMatchesComponent,
     AutocountReviewHeaderComponent,
