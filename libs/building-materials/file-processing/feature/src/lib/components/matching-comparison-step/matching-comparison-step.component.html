@@ -1,5 +1,11 @@
 <div class="matching-comparison-step-container">
-  <p class="comparison-summary-title">Comparison summary</p>
+  <div class="grid-toolbar">
+    <p class="comparison-summary-title">Comparison summary</p>
+    <label class="changed-only-toggle">
+      <modus-wc-switch [value]="showChangedOnly()" (inputChange)="showChangedOnly.set(!showChangedOnly())"></modus-wc-switch>
+      Changed columns only
+    </label>
+  </div>
   <div class="matching-comparison-step-grid">
     <dx-data-grid
       #dataGrid
@@ -27,7 +33,7 @@
         cellTemplate="statusCellTemplate"
       ></dxi-data-grid-column>
 
-      @for (col of dynamicColumns(); track col.dataField) {
+      @for (col of visibleColumns(); track col.dataField) {
         <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField" [allowSorting]="false"></dxi-data-grid-column>
       }
 

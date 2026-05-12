@@ -43,6 +43,11 @@ export class MatchingComparisonStepComponent {
       }
       this.previousSelectedRowIndex = current;
     });
+
+    effect(() => {
+      this.showChangedOnly();
+      this.dataGrid()?.instance?.repaint();
+    });
   }
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
@@ -58,7 +63,26 @@ export class MatchingComparisonStepComponent {
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
+  readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
+  private readonly changedColumnNames = computed(() => {
+    const changed = new Set<string>();
+    for (const row of this.currentPageRows()) {
+      if (row.status === ComparisonProductStatus.Updated) {
+        row.changedFields.forEach((f) => changed.add(f));
+      }
+    }
+    return changed;
+  });
+
+  readonly visibleColumns = computed(() => {
+    const cols = this.dynamicColumns();
+    if (!this.showChangedOnly()) {
+      return cols;
+    }
+    const changed = this.changedColumnNames();
+    return cols.filter((col) => changed.has(col.dataField));
+  });
 
   readonly changedRowIndexes = computed(() =>
     this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
