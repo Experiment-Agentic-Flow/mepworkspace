@@ -13,6 +13,7 @@ import {
   FabuiModusWcSelect,
   FabuiModusWcText,
 } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcButton } from '@trimble-oss/moduswebcomponents-angular';
 import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
@@ -37,6 +38,7 @@ type IntegrationsFormGroup = FormGroup<{
     FabuiModusWcRadio,
     FabuiModusWcSelect,
     FabuiModusWcText,
+    ModusWcButton,
     TranslocoModule,
   ],
   templateUrl: './project-wizard-integrations.component.html',

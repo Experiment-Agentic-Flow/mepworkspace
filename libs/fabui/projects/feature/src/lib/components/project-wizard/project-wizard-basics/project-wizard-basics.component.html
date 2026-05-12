@@ -81,8 +81,8 @@
               [size]="'md'"
               [required]="true"
               [placeholder]="t('projectNamePlaceholder')"
-              [label]="t('projectName')"
-              [feedback]="getFeedback('name', t)"
+              [customLabel]="t('projectName')"
+              [customFeedback]="getFeedback('name', t)"
             ></fabui-modus-wc-text>
           </div>
         </div>
@@ -93,7 +93,7 @@
               [bordered]="true"
               [size]="'md'"
               [placeholder]="t('prefixPlaceholder')"
-              [label]="t('prefix')"
+              [customLabel]="t('prefix')"
             ></fabui-modus-wc-text>
           </div>
           <div class="wizard-step-form__field">
@@ -102,7 +102,7 @@
               [bordered]="true"
               [size]="'md'"
               [placeholder]="t('sequencePlaceholder')"
-              [label]="t('sequence')"
+              [customLabel]="t('sequence')"
             ></fabui-modus-wc-text>
           </div>
           <div class="wizard-step-form__field">
@@ -111,7 +111,7 @@
               [bordered]="true"
               [size]="'md'"
               [placeholder]="t('suffixPlaceholder')"
-              [label]="t('suffix')"
+              [customLabel]="t('suffix')"
             ></fabui-modus-wc-text>
           </div>
         </div>
@@ -123,7 +123,7 @@
               [size]="'md'"
               [placeholder]="t('projectNumberPlaceholder')"
               [customClass]="'project-number-input'"
-              [label]="t('projectNumber')"
+              [customLabel]="t('projectNumber')"
             ></fabui-modus-wc-text>
           </div>
         </div>
@@ -139,8 +139,8 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('startDate')"
-              [feedback]="getFeedback('startDate', t)"
+              [customLabel]="t('startDate')"
+              [customFeedback]="getFeedback('startDate', t)"
             ></fabui-modus-wc-date>
           </div>
           <div class="wizard-step-form__field">
@@ -148,7 +148,7 @@
               formControlName="estimatedCompletion"
               [bordered]="true"
               [size]="'md'"
-              [label]="t('estimatedCompletion')"
+              [customLabel]="t('estimatedCompletion')"
               [min]="form.controls.startDate.value ?? undefined"
             ></fabui-modus-wc-date>
           </div>
@@ -160,9 +160,9 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('status')"
+              [customLabel]="t('status')"
               [options]="statusOptions()"
-              [feedback]="getFeedback('status', t)"
+              [customFeedback]="getFeedback('status', t)"
             ></fabui-modus-wc-select>
           </div>
           <div class="wizard-step-form__field">
@@ -171,9 +171,9 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('priority')"
+              [customLabel]="t('priority')"
               [options]="priorityOptions()"
-              [feedback]="getFeedback('priority', t)"
+              [customFeedback]="getFeedback('priority', t)"
             ></fabui-modus-wc-select>
           </div>
         </div>
@@ -189,9 +189,9 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('projectType')"
+              [customLabel]="t('projectType')"
               [options]="projectTypeOptions()"
-              [feedback]="getFeedback('projectType', t)"
+              [customFeedback]="getFeedback('projectType', t)"
             ></fabui-modus-wc-select>
           </div>
           <div class="wizard-step-form__field">
@@ -200,9 +200,9 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('primaryMaterial')"
+              [customLabel]="t('primaryMaterial')"
               [options]="materialTypeOptions()"
-              [feedback]="getFeedback('materialType', t)"
+              [customFeedback]="getFeedback('materialType', t)"
             ></fabui-modus-wc-select>
           </div>
           <!-- keep hidden for now as per requirements in FAB-234, remove when ready -->
@@ -211,7 +211,7 @@
               formControlName="assignedShop"
               [bordered]="true"
               [size]="'md'"
-              [label]="t('assignedShop')"
+              [customLabel]="t('assignedShop')"
               [options]="shopOptions()"
             ></fabui-modus-wc-select>
           </div>
@@ -228,10 +228,10 @@
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [label]="t('description')"
+              [customLabel]="t('description')"
               [placeholder]="t('descriptionPlaceholder')"
               [rows]="4"
-              [feedback]="getFeedback('description', t)"
+              [customFeedback]="getFeedback('description', t)"
             ></fabui-modus-wc-textarea>
           </div>
         </div>
