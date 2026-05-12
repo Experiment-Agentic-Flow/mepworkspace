@@ -397,5 +397,6 @@ export interface DeviceOwnershipFilter {
 
 /** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
 export interface DisplayableViewLoad extends ViewLoad {
-//todo: add the properties 
+  descriptionDisplayName?: string | null;
+  connectionTypeDisplayName?: string | null;
 }
