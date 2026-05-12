@@ -1,3 +1,4 @@
+import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings';
 import { AuditInfo } from './audit-info.model';
 import { Location } from './location.model';
 import { ProjectManagementInfo } from './project-management-info.model';
@@ -24,6 +25,7 @@ export interface Project {
   startDate?: string | null;
   estimatedCompletion?: string | null;
   actualCompletion?: string | null;
+  generalContractor?: GeneralContractorAssociation | null;
   status?: string | null;
   suffix?: string | null;
   tags?: string[] | null;

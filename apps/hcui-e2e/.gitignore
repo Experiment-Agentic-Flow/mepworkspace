@@ -9,6 +9,9 @@
 # Local MCP configuration
 .mcp.json
 
+# VS Code personal/local settings — not repo-wide config
+.vscode/settings.json
+
 # Playwright auth state & resolved runtime config (contains resolved credentials)
 .auth/
 
