@@ -92,6 +92,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
+  onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
@@ -220,4 +221,22 @@ handleOptionChanged(event: OptionChangedEvent): void {
       instance.endCustomLoading();
     }
   });
+
+  //
+  // Validation error tracking
+  //
+
+  handleRowValidating(event: any): void {
+    this.gridOptions()?.onRowValidating?.(event);
+
+    // !event.isValid signifies that there are validation errors in the current edit.
+    this.onValidationErrorsChanged.emit(!event.isValid);
+  }
+
+  handleEditCanceled(event: any): void {
+    this.gridOptions()?.onEditCanceled?.(event);
+
+    // When the user escapes, the invalid edit is discarded — clear that row's error
+    this.onValidationErrorsChanged.emit(false);
+  }
 }
