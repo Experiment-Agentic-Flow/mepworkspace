@@ -1,6 +1,5 @@
 <form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; prefix: 'projects.wizard.steps.location'">
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">{{ t('primaryLocation') }}</legend>
     <div class="wizard-step-form__grid">
       <div class="wizard-step-form__field-group">
         <div class="wizard-step-form__field">
@@ -8,10 +7,10 @@
             formControlName="country"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('country')"
+            [customLabel]="t('country')"
             [required]="isAnyFieldFilled()"
             [options]="countrySelectOptions()"
-            [feedback]="getFeedback('country', t)"
+            [customFeedback]="getFeedback('country', t)"
           ></fabui-modus-wc-select>
         </div>
       </div>
@@ -21,10 +20,10 @@
             formControlName="addressLine1"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('addressLine1')"
+            [customLabel]="t('addressLine1')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('addressLine1Placeholder')"
-            [feedback]="getFeedback('addressLine1', t)"
+            [customFeedback]="getFeedback('addressLine1', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -32,10 +31,10 @@
             formControlName="addressLine2"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('addressLine2')"
+            [customLabel]="t('addressLine2')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('addressLine2Placeholder')"
-            [feedback]="getFeedback('addressLine2', t)"
+            [customFeedback]="getFeedback('addressLine2', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -43,10 +42,10 @@
             formControlName="addressLine3"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('addressLine3')"
+            [customLabel]="t('addressLine3')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('addressLine3Placeholder')"
-            [feedback]="getFeedback('addressLine3', t)"
+            [customFeedback]="getFeedback('addressLine3', t)"
           ></fabui-modus-wc-text>
         </div>
       </div>
@@ -56,10 +55,10 @@
             formControlName="city"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('city')"
+            [customLabel]="t('city')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('cityPlaceholder')"
-            [feedback]="getFeedback('city', t)"
+            [customFeedback]="getFeedback('city', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -67,10 +66,10 @@
             formControlName="stateProvince"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('stateProvince')"
+            [customLabel]="t('stateProvince')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('stateProvincePlaceholder')"
-            [feedback]="getFeedback('stateProvince', t)"
+            [customFeedback]="getFeedback('stateProvince', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -78,10 +77,10 @@
             formControlName="postalCode"
             [bordered]="true"
             [size]="'md'"
-            [label]="t('postalCode')"
+            [customLabel]="t('postalCode')"
             [required]="isAnyFieldFilled()"
             [placeholder]="t('postalCodePlaceholder')"
-            [feedback]="getFeedback('postalCode', t)"
+            [customFeedback]="getFeedback('postalCode', t)"
           ></fabui-modus-wc-text>
         </div>
       </div>

@@ -1,0 +1,7 @@
+:host {
+  ::ng-deep .modus-wc-input-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
