@@ -11,7 +11,7 @@ export default jestConfigBuilder('fabui/projects/feature', {
     ],
   },
   testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/test.ts'],
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@preact)'],
+  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@preact|@jsverse)'],
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',
