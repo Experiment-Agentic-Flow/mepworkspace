@@ -33,6 +33,10 @@ export class FileGenerationService {
     });
   }
 
+  deleteExport(exportId: string): Observable<void> {
+    return this.httpClient.delete<void>(`${this.baseUri}/Exports/${exportId}`);
+  }
+
   getPublicationTypes(): Observable<PublicationType[]> {
     return this.httpClient.get<PublicationType[]>(`${this.baseUri}/Types`);
   }

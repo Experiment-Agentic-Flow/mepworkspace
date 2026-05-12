@@ -18,7 +18,7 @@ validateDevExtremeLicense();
 @Component({
   template: `
     <dx-data-grid id='gridContainer' [dataSource]='dataSource'>
-      <dxi-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-column>
+      <dxi-data-grid-column dataField='status' caption='status' cellTemplate='statusTemplate'></dxi-data-grid-column>
       <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
     </dx-data-grid>
   `,

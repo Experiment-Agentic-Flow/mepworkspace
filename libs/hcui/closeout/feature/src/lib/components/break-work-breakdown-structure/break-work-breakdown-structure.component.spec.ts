@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   DevextremeTestDoublesModule,
-  DxiColumnTestDoubleComponent,
+  DxiDataGridColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
 import {
@@ -85,7 +85,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         provideNgReflectAttributes(),
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -114,7 +114,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       let dataSource: Breakdown[];
 
       const expectedWbsBreakdowns = [
-        { id: '4', name: 'a     b    c    f' , treeName: 'Work Breakdown' },
+        { id: '4', name: 'a     b    c    f', treeName: 'Work Breakdown' },
         { id: '1', name: 'test', treeName: 'Work Breakdown' },
         { id: '3', name: 'test 12', treeName: 'Work Breakdown' },
         { id: '5', name: 'test 14', treeName: 'Work Breakdown' },
@@ -236,7 +236,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     const fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
     fixture.detectChanges();
 
-    const gridContainerSystemBreakdownColumns = fixture.debugElement.queryAll(By.css('dxi-column'));
+    const gridContainerSystemBreakdownColumns = fixture.debugElement.queryAll(By.css('dxi-data-grid-column'));
     expect(gridContainerSystemBreakdownColumns.length).toEqual(6);
   });
 
@@ -253,8 +253,8 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       fixture.detectChanges();
 
       const position = fixture.debugElement
-        .queryAll(By.directive(DxiColumnTestDoubleComponent))
-        .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
+        .queryAll(By.directive(DxiDataGridColumnTestDoubleComponent))
+        .map((c) => c.injector.get(DxiDataGridColumnTestDoubleComponent))
         .findIndex((column) => column.dataField === testCase.columnDataField);
 
       expect(position).toEqual(testCase.expectedColumnPosition);

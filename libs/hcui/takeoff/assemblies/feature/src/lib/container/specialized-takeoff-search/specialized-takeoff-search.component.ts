@@ -35,7 +35,13 @@ export class SpecializedTakeoffSearchComponent {
   }
 
   onTakeoffClicked(e) {
-    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, AssemblyCategory.Specialized);
-    this.isTakeoffPanelVisible.set(true);
+    this.assemblyFacade.assemblySelectedForTakeoff(
+      e.providerKey,
+      e.item.id,
+      e.item.name,
+      AssemblyCategory.SpecializedBase,
+      e.filterKey
+    );
+   this.isTakeoffPanelVisible.set(true);
   }
 }

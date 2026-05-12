@@ -1,4 +1,6 @@
+import { PatternSymbolCategory } from './pattern-symbol-category';
+
 export interface AiScheduleItem {
   key: string;
-  category: string;
+  category: PatternSymbolCategory;
 }

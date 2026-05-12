@@ -487,6 +487,7 @@ describe('ContentSearchComponent', () => {
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
         data: [{}],
+        filterKey: null,
       });
     });
 
@@ -512,6 +513,38 @@ describe('ContentSearchComponent', () => {
       expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
         data: [{}],
+        filterKey: null,
+      });
+    });
+
+    it('should publish selected filter key with addSearchItems event when a category is selected', () => {
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.publishEvent = jest.fn().mockName('publishEvent');
+
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of(<any>[{}]);
+
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        key: 'provider-key',
+        searchAdapter: { keywordSearchSupported: true },
+      });
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = of([{ filterKey: 'filter-1' }] as any);
+
+      const fixture = TestBed.createComponent(ContentSearchComponent);
+      fixture.detectChanges();
+
+      const searchActionPanelComponent = fixture.debugElement
+        .query(By.directive(ActionPanelComponent))
+        .injector.get(ActionPanelComponent);
+      searchActionPanelComponent.addItem.emit();
+
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
+        providerKey: 'provider-key',
+        data: [{}],
+        filterKey: 'filter-1',
       });
     });
   });
@@ -558,6 +591,7 @@ describe('ContentSearchComponent', () => {
     expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
       providerKey: 'provider-key',
       data: [{}],
+      filterKey: null,
     });
   });
 
