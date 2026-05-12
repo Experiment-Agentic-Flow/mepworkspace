@@ -1,8 +1,25 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  input,
+  output,
+  ViewChild,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  computed,
+  effect,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
-import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditColumnOptions,
+  BulkEditGridOptions,
+  BulkEditChangeEvent,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
@@ -21,11 +38,17 @@ import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, DxLoadPanelModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxLoadPanelModule,
+    BulkEditFilterHeaderBtnDirective,
+    CustomEuroClassEditorComponent,
+  ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true
+  standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
@@ -35,8 +58,8 @@ export class BulkEditGridComponent implements OnDestroy {
   );
 
   /**
-   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 
-   * but in bulk edit scenarios this can be confusing and isn't typically useful. 
+   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values,
+   * but in bulk edit scenarios this can be confusing and isn't typically useful.
    * This method wraps the column's header filter data source to filter out the '(Blanks)' option.
    * @param column The column configuration object
    * @returns A new column configuration object with the modified header filter
@@ -59,9 +82,7 @@ export class BulkEditGridComponent implements OnDestroy {
 
           const previousPostProcess = source.postProcess;
           source.postProcess = (results: any[]) => {
-            const processed = typeof previousPostProcess === 'function'
-              ? previousPostProcess(results)
-              : results;
+            const processed = typeof previousPostProcess === 'function' ? previousPostProcess(results) : results;
 
             /**
              * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
@@ -97,7 +118,8 @@ export class BulkEditGridComponent implements OnDestroy {
   onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
-  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
+  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false })
+  private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
 
@@ -179,21 +201,21 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
- handleContentReady(event: ContentReadyEvent): void {
-  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
-  this.gridOptions()?.onContentReady?.(event);
-  this.onContentReady.emit(event);
-}
-
-handleOptionChanged(event: OptionChangedEvent): void {
-  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+  handleContentReady(event: ContentReadyEvent): void {
     const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
     if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+    this.gridOptions()?.onContentReady?.(event);
+    this.onContentReady.emit(event);
   }
-  this.gridOptions()?.onOptionChanged?.(event);
-  this.onOptionChanged.emit(event);
-}
+
+  handleOptionChanged(event: OptionChangedEvent): void {
+    if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+      if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+    }
+    this.gridOptions()?.onOptionChanged?.(event);
+    this.onOptionChanged.emit(event);
+  }
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);
@@ -206,14 +228,14 @@ handleOptionChanged(event: OptionChangedEvent): void {
   }
 
   handleRowValidating(event: any): void {
-  this.gridOptions()?.onRowValidating?.(event);
-  this.onValidationErrorsChanged.emit(!event.isValid);
-}
+    this.gridOptions()?.onRowValidating?.(event);
+    this.onValidationErrorsChanged.emit(!event.isValid);
+  }
 
-handleEditCanceled(event: any): void {
-  this.gridOptions()?.onEditCanceled?.(event);
-  this.onValidationErrorsChanged.emit(false);
-}
+  handleEditCanceled(event: any): void {
+    this.gridOptions()?.onEditCanceled?.(event);
+    this.onValidationErrorsChanged.emit(false);
+  }
 
   //
   // loadingEffect
@@ -222,11 +244,11 @@ handleEditCanceled(event: any): void {
   loading = input<string | false>(false);
   isLoading = signal(false);
   loadingText = signal('');
-  
+
   private loadingEffect = effect(() => {
     const loadingMessage = this.loading();
     this.isLoading.set(!!loadingMessage);
-    this.loadingText.set(loadingMessage || '');
+    this.loadingText.set(typeof loadingMessage === 'string' ? loadingMessage : '');
   });
 
   readonly loadPanelPosition = { my: 'center' as const, at: 'center' as const, of: window };
