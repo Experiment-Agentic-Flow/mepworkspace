@@ -1,6 +1,7 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
 import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
@@ -19,7 +20,7 @@ import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/eur
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
+  imports: [CommonModule, DxDataGridModule, DxLoadPanelModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -207,17 +208,14 @@ handleOptionChanged(event: OptionChangedEvent): void {
   //
 
   loading = input<string | false>(false);
+  isLoading = signal(false);
+  loadingText = signal('');
   
   private loadingEffect = effect(() => {
     const loadingMessage = this.loading();
-  
-    const instance = this.dataGrid?.instance;
-    if (!instance) return;
-  
-    if (loadingMessage) {
-      instance.beginCustomLoading(loadingMessage);
-    } else {
-      instance.endCustomLoading();
-    }
+    this.isLoading.set(!!loadingMessage);
+    this.loadingText.set(loadingMessage || '');
   });
+
+  readonly loadPanelPosition = { my: 'center' as const, at: 'center' as const, of: window };
 }
