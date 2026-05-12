@@ -22,7 +22,7 @@ export class EstimateAssembliesDataSourceBuilderService {
   private readonly toastService = inject(MepToastService);
   private readonly translocoService = inject(TranslocoService);
   /**
-   * Builds a DevExtreme `DataSource` for custom estimate line items.
+   * Builds a DevExtreme `DataSource` for custom assemblies scoped to an estimate.
    *
    * - Loads from `/v1/{estimateId}/assemblies`, filtered to `Catalog.EstimateAssembly`
    * - Updates via `/v1/{estimateId}/assemblies`

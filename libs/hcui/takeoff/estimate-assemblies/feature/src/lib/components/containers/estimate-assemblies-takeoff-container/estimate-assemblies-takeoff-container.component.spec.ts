@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateAssembliesTakeoffContainerFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { EstimateAssembliesGridComponent } from '../../estimate-assemblies-grid/estimate-assemblies-grid.component';
@@ -50,12 +49,12 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onTakeoffContentSelected', () => {
-    it('should call takeoffContentSelected from estimateAssembliesTakeoffFacade with selected estimate line item and put isTakeoffPanelVisible on true', () => {
+  describe('onTakeoffAssemblyClicked', () => {
+    it('should call takeoffContentSelected from estimateAssembliesTakeoffFacade with selected assembly and put isTakeoffPanelVisible on true', () => {
       jest.spyOn(estimateAssembliesTakeoffContainerFacade, 'takeoffContentSelected');
-      const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
-      component.onTakeoffContentSelected(estimateLineItem);
-      expect(estimateAssembliesTakeoffContainerFacade.takeoffContentSelected).toHaveBeenCalledWith(estimateLineItem);
+      const assembly = { catalog: 'Custom', itemId: 'itemId' } as AssemblyDefinition;
+      component.onTakeoffAssemblyClicked(assembly);
+      expect(estimateAssembliesTakeoffContainerFacade.takeoffContentSelected).toHaveBeenCalledWith(assembly);
       expect(component.isTakeoffPanelVisible).toBeTruthy();
     });
   });
