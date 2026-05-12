@@ -10,8 +10,10 @@ import {
   FILE_JOB_STATUS_LABEL,
   FILE_JOB_PRIORITY_ICON,
   FileJob,
+  FileJobStep,
   FILE_JOB_STEP_STATUS_ICON,
   FILE_JOB_STEP_NAME_LABEL,
+  FILE_JOB_STEP_STATUS_LABEL,
   FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
@@ -43,6 +45,7 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStepStatus = FileJobStepStatus;
   readonly fileJobStepNameLabel = FILE_JOB_STEP_NAME_LABEL;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly fileJobStepStatusLabel = FILE_JOB_STEP_STATUS_LABEL;
 
   readonly files = input<FileJob[]>([]);
 
@@ -52,6 +55,7 @@ export class FileProcessingDashboardGridComponent {
   private readonly allGroupKeys = computed(() => [...new Set(this.files().map((f) => f.manufacturerName))]);
 
   readonly allExpanded = signal(true);
+  readonly activeTooltipId = signal<string | null>(null);
 
   expandAll(): void {
     const instance = this.dataGrid()?.instance;
@@ -86,6 +90,17 @@ export class FileProcessingDashboardGridComponent {
 
   openStep(file: FileJob): void {
     this.router.navigate(['/file-processing', file.fileId]);
+  }
+
+  clearTooltipId(fileId: string): void {
+    if (this.activeTooltipId() === fileId) {
+      this.activeTooltipId.set(null);
+    }
+  }
+
+  getStepTooltip(step: FileJobStep): string {
+    const base = `${this.fileJobStepNameLabel[step.name]} ${this.fileJobStepStatusLabel[step.status]}`;
+    return step.statusDetail ? `${base}: ${step.statusDetail}` : base;
   }
 
   isOpenDisabled(file: FileJob): boolean {
@@ -155,14 +170,15 @@ export class FileProcessingDashboardGridComponent {
   private attachGroupStatusTooltip(target: HTMLElement, jobs: FileJob[]): void {
     const statusCounts = this.countByStatus(jobs);
 
+    target.addEventListener('click', (e) => e.stopPropagation());
+
     const tooltipHost = document.createElement('div');
     target.appendChild(tooltipHost);
 
     new dxTooltip(tooltipHost, {
       target,
-      showEvent: 'mouseenter',
-      hideEvent: 'mouseleave',
-      hideOnOutsideClick: false,
+      showEvent: 'click',
+      hideOnOutsideClick: true,
       width: 180,
       contentTemplate: (contentElement) => {
         contentElement.append(this.buildTooltipContent(statusCounts));
