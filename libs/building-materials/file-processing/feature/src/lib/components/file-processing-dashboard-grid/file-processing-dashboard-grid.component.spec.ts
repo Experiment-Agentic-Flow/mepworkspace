@@ -615,7 +615,7 @@ describe('FileProcessingDashboardGridComponent', () => {
       const result = component.getStepTooltip(step as any);
 
       const base = `${component.fileJobStepNameLabel[step.name]} ${component.fileJobStepStatusLabel[step.status]}`;
-      expect(result).toBe(`${base}: Missing columns`);
+      expect(result).toBe(`${base}. Missing columns`);
     });
   });
 });
