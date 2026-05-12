@@ -1,0 +1,10 @@
+<div class="demo-stack">
+	<fabui-modus-wc-number
+		[formControl]="numberControl"
+		label="Quantity"
+		[min]="0"
+		[max]="100"
+		[step]="1"
+	></fabui-modus-wc-number>
+	<div class="demo-readout">Value: {{ numberControl.value }}</div>
+</div>

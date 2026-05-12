@@ -35,13 +35,15 @@ export class BulkEditComponent {
     this.bulkEditFacade.batchUpdatingSignal() || this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal()
   );
   readonly modifiedCableIds = this.bulkEditFacade.modifiedCableIdsSignal;
+  readonly hasValidationErrors = this.bulkEditFacade.hasValidationErrorsSignal;
   readonly modifiedProtectiveDeviceKeys = this.bulkEditFacade.modifiedProtectiveDeviceKeysSignal;
 
   // Disable Apply only when there are no pending cable or protective-device changes.
   readonly applyDisabled = computed(() =>
     this.applying() ||
     this.updating() ||
-    (this.modifiedCableIds().length === 0 && this.modifiedProtectiveDeviceKeys().length === 0)
+    (this.modifiedCableIds().length === 0 && this.modifiedProtectiveDeviceKeys().length === 0) ||
+    this.hasValidationErrors()
   );
 
   constructor() {
