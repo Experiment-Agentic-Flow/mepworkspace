@@ -1,10 +1,5 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
-import { Subject } from 'rxjs';
-import { debounceTime, map, takeUntil } from 'rxjs/operators';
-import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
   selector: 'mep-autocount-review-on-drawing',
@@ -12,7 +7,7 @@ import { SearchResultService } from '../../application-services/search-result.se
   styleUrls: ['./autocount-review-on-drawing.component.scss'],
   standalone: false,
 })
-export class AutocountReviewOnDrawingComponent implements OnInit, OnDestroy {
+export class AutocountReviewOnDrawingComponent implements OnDestroy {
   @ViewChild('headerTemplate') headerTemplate: TemplateRef<any>;
   @ViewChild('contentTemplate') contentTemplate: TemplateRef<any>;
 
@@ -20,49 +15,17 @@ export class AutocountReviewOnDrawingComponent implements OnInit, OnDestroy {
   @Input() subSearchId: string;
   @Input() drawingRotation: number;
 
-  readonly selectedSearch = this.autocountFacade.selectedSearch;
-  remainingSelectionCount: number;
-  private readonly unsubscribe$ = new Subject<void>();
-
-  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
-    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
-    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
-  );
-
-  constructor(
-    private autocountFacade: AutocountFacade,
-    private searchResultService: SearchResultService
-  ) {}
-
-  ngOnInit(): void {
-    this.autocountFacade.remainingSelectionCount$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((remainingSelectionCount) => {
-        this.remainingSelectionCount = remainingSelectionCount;
-      });
-  }
+  constructor(private autocountFacade: AutocountFacade) {}
 
   onClose() {
     this.autocountFacade.closeContext();
-  }
-
-  onToggleAddingMissedSymbols(e: { value?: boolean }) {
-    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
-    if (Boolean(e.value) !== wasAdding) {
-      this.autocountFacade.toggleAddingMissedSymbols();
-    }
   }
 
   onReviewInGrid() {
     this.autocountFacade.reviewInGrid();
   }
 
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
-  }
-
   ngOnDestroy(): void {
     this.autocountFacade.closeContext();
-    this.unsubscribe$.next();
   }
 }
