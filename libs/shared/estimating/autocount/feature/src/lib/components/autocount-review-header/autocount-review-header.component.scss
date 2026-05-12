@@ -2,8 +2,18 @@
   display: contents;
 }
 
+i[role='button'] {
+  cursor: pointer;
+}
+
+h3 {
+  margin: 0;
+  align-self: center;
+}
+
 .view-toggle {
   display: flex;
+  margin-left: auto;
   border: 1px solid var(--modus-border-color, #d0d0d0);
   border-radius: 4px;
   overflow: hidden;
@@ -25,7 +35,7 @@
     }
 
     &.active {
-      background: #e0eaf5;
+      background: #fff;
     }
 
     img {
