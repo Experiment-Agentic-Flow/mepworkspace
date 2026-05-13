@@ -57,16 +57,9 @@ Operates over: Git repository, Ticket ID, Files to commit.
     ```
     - If the branch already exists remotely, check it out and rebase/merge latest from `develop` depending on repo policy (do NOT force-push).
 4. Commit & Push:
-    - Stage only the files from the provided `files` list (no others). Before staging, explicitly filter out any path matching `docs/specs/**` — even if it appears in the provided list. Never stage spec files.
+    - Stage only the files from the provided `files` list (no others).
     ```bash
-    # Strip any docs/specs/** paths from the list before staging
-    files=( <file1> <file2> ... )
-    filtered=()
-    for f in "${files[@]}"; do
-      [[ "$f" == docs/specs/* ]] && continue
-      filtered+=("$f")
-    done
-    git add "${filtered[@]}"
+    git add <file1> <file2> ...
     git commit -m "feat({JIRA_KEY}): {specTitle}"
     ```
     - Respect `pushPolicy` (default: `confirm` — present the branch and commit to the user and wait for explicit push confirmation):
