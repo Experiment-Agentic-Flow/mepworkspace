@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { FabUi3DViewerService, IFabItem, parseWorkPackagesFromPropertySets } from '@hcworkspace/fabui-design/shared/data-access';
+import { FabUi3DViewerService, IFabItem, parseWorkPackagesFromPropertySets, getSeedsForTrimbleProject } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { firstValueFrom } from 'rxjs';
 import { filter, take, timeout, catchError } from 'rxjs/operators';
@@ -295,7 +295,9 @@ export class BackgroundViewerWpService {
       const viewerModelId = await pollModelPresent(viewerApi, fileId, 60_000);
       if (gen !== this.loadGeneration) return;
 
-      const wps = await loadWorkPackagesFromViewerApi(viewerApi, viewerModelId);
+      const wpsFromProps = await loadWorkPackagesFromViewerApi(viewerApi, viewerModelId);
+      const fallbackSeed = getSeedsForTrimbleProject(tcProjectId).flatMap((s) => s.workPackages);
+      const wps = wpsFromProps.length > 0 ? wpsFromProps : fallbackSeed;
 
       if (gen === this.loadGeneration) {
         this.rawFabWorkPackagesInternal.set(wps);

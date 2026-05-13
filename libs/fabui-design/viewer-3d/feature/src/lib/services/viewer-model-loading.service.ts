@@ -245,7 +245,7 @@ export class ViewerModelLoadingService {
   /**
    * Request entity data from the iframe, build spool index, then load assemblies.
    */
-  async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+  async requestSpoolIndexAndLoadAssemblies(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
@@ -290,6 +290,16 @@ export class ViewerModelLoadingService {
       this.assemblyFacade.loadWorkPackageData(modelId);
     }
 
+    // Wait for the WP load effect to finish before merging the seed —
+    // loadWorkPackageDataSuccess replaces WPs for this modelId, so seed
+    // data must be applied after to avoid being overwritten.
+    await firstValueFrom(
+      this.assemblyFacade.workPackageLoadComplete$().pipe(
+        timeout(4000),
+        catchError(() => of(undefined)),
+      )
+    );
+    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
     await this.onFinishFocusFlow?.();
   }
@@ -342,7 +352,7 @@ export class ViewerModelLoadingService {
     return assemblies;
   }
 
-  async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string): Promise<void> {
+  async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
@@ -354,6 +364,8 @@ export class ViewerModelLoadingService {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
         await this.waitForAssembliesForModel(modelId);
+        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -371,6 +383,8 @@ export class ViewerModelLoadingService {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
         await this.waitForAssembliesForModel(modelId);
+        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -401,6 +415,8 @@ export class ViewerModelLoadingService {
     }
 
     await this.waitForAssembliesForModel(modelId);
+    await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
   }
 

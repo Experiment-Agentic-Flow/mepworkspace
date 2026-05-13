@@ -51,6 +51,6 @@ export class HomeDashboardComponent implements OnInit {
 
   onActiveWorkPackageClick(wp: DashboardWorkPackage): void {
     const parent = this.dashboardService.resolveWpFocusParent(wp.projectId);
-    this.wpFocusContext.navigateWorkPackageToViewer3d(wp, parent, this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, parent, this.router, this.toastService);
   }
 }

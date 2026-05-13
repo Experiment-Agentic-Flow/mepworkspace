@@ -29,6 +29,10 @@ export * from './lib/services/model-classification';
 
 // Mappers (Corsa / fabui project wire)
 export * from './lib/mappers/project.mapper';
+export * from './lib/mappers/map-fab-item-to-work-package';
+
+// Model-linked WP registry (prototype / May26)
+export * from './lib/mock-data/model-work-packages.mock';
 
 // HTTP: Corsa-scoped auth
 export { CorsaBearerInterceptor } from './lib/interceptors/corsa-bearer.interceptor';

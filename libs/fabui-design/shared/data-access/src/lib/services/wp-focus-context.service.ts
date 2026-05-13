@@ -4,6 +4,12 @@ import { Observable, of } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { DashboardModelContextService } from './dashboard-model-context.service';
+import { FocusNavigationContextService } from './focus-navigation-context.service';
+import {
+  findRuntimeModelKeyForWorkPackageId,
+  findSeedForWorkPackageId,
+} from '../mock-data/model-work-packages.mock';
 
 /** Corsa project or WP-domain mock project shape — enough to resolve TC display name */
 export interface WpFocusParentProjectRef {
@@ -49,15 +55,55 @@ export function isWpPendingModelScope(wp: { assemblyCount: number; totalItems: n
 
 const MODEL_EXTENSIONS = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.fbx', '.obj', '.stl'];
 
-function pickFirstModelFromFolderItems(items: { tp?: string; nm?: string; id?: string }[] | undefined): {
-  modelId: string;
-  modelName: string;
-} | null {
-  const modelFiles = (items || []).filter((file) => {
+type FsTreeRow = { tp?: string; nm?: string; id?: string; children?: FsTreeRow[] };
+
+function flattenFsObjects(nodes: FsTreeRow[] | undefined): FsTreeRow[] {
+  if (!nodes?.length) return [];
+  const out: FsTreeRow[] = [];
+  for (const n of nodes) {
+    out.push(n);
+    if (n.children?.length) {
+      out.push(...flattenFsObjects(n.children));
+    }
+  }
+  return out;
+}
+
+function pickModelFileForWorkPackageOrFirst(
+  items: FsTreeRow[] | undefined,
+  workPackageId: string
+): { modelId: string; modelName: string } | null {
+  const flat = flattenFsObjects(items);
+  const modelFiles = flat.filter((file) => {
     if (file.tp?.toLowerCase() !== 'file') return false;
     const name = (file.nm || '').toLowerCase();
     return MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
   });
+  const seed = findSeedForWorkPackageId(workPackageId);
+  if (seed) {
+    const hit = modelFiles.find((f) => (f.nm || '').toLowerCase() === seed.modelFileName.toLowerCase());
+    if (hit?.id) {
+      return { modelId: hit.id, modelName: hit.nm || seed.modelFileName };
+    }
+    // Fallback: match by the stable TC file id stored on the seed
+    if (seed.trimbleFileId) {
+      const byId = modelFiles.find((f) => f.id === seed.trimbleFileId);
+      if (byId?.id) {
+        return { modelId: byId.id, modelName: byId.nm || seed.modelFileName };
+      }
+    }
+  }
+
+  // Runtime-created work packages: resolve the panel model key (TC file id)
+  // that they were created against, so we don't fall back to the first file.
+  const runtimeModelKey = findRuntimeModelKeyForWorkPackageId(workPackageId);
+  if (runtimeModelKey) {
+    const hit = modelFiles.find((f) => f.id === runtimeModelKey || f.id === `${runtimeModelKey}.trb`);
+    if (hit?.id) {
+      return { modelId: hit.id, modelName: hit.nm || 'Model' };
+    }
+  }
+
   const first = modelFiles[0];
   if (!first?.id) return null;
   return { modelId: first.id, modelName: first.nm || 'Model' };
@@ -66,6 +112,8 @@ function pickFirstModelFromFolderItems(items: { tp?: string; nm?: string; id?: s
 @Injectable({ providedIn: 'root' })
 export class WpFocusContextService {
   private readonly tcProjects = inject(ProjectsService);
+  private readonly focusNav = inject(FocusNavigationContextService);
+  private readonly dashboardModelCtx = inject(DashboardModelContextService);
 
   private context: WpFocusNavigationContext | null = null;
 
@@ -86,7 +134,10 @@ export class WpFocusContextService {
   /**
    * Maps Corsa `trimbleConnect.projectName` (or project name) to a TC UUID + first 3D file.
    */
-  resolveTrimbleProjectAndFirstModel(trimbleConnectDisplayName: string): Observable<{
+  resolveTrimbleProjectAndFirstModel(
+    trimbleConnectDisplayName: string,
+    workPackageId?: string
+  ): Observable<{
     trimbleConnectProjectUuid: string;
     modelId: string;
     modelName: string;
@@ -100,7 +151,7 @@ export class WpFocusContextService {
         if (!target?.id) return of(null);
         return this.tcProjects.getFilesAndFolders(target.id).pipe(
           map((result) => {
-            const picked = pickFirstModelFromFolderItems(result.items);
+            const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '');
             if (!picked) return null;
             return {
               trimbleConnectProjectUuid: target.id,
@@ -114,7 +165,10 @@ export class WpFocusContextService {
   }
 
   /** When Corsa already stores a real Connect project id (opaque UUID), skip name lookup. */
-  resolveFirstModelForTrimbleProjectUuid(trimbleProjectUuid: string): Observable<{
+  resolveFirstModelForTrimbleProjectUuid(
+    trimbleProjectUuid: string,
+    workPackageId?: string
+  ): Observable<{
     trimbleConnectProjectUuid: string;
     modelId: string;
     modelName: string;
@@ -123,7 +177,7 @@ export class WpFocusContextService {
     if (!id) return of(null);
     return this.tcProjects.getFilesAndFolders(id).pipe(
       map((result) => {
-        const picked = pickFirstModelFromFolderItems(result.items);
+        const picked = pickModelFileForWorkPackageOrFirst(result.items as FsTreeRow[], workPackageId ?? '');
         if (!picked) return null;
         return {
           trimbleConnectProjectUuid: id,
@@ -135,6 +189,66 @@ export class WpFocusContextService {
   }
 
   /**
+   * Open the FAB Focus page for a work package (single-WP context), resolving TC project + model file.
+   */
+  navigateWorkPackageToFocusPage(
+    wp: { id: string; name: string; assemblyCount: number; totalItems: number },
+    parentProject: WpFocusParentProjectRef | undefined,
+    router: Router,
+    toast: MepToastService
+  ): void {
+    const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
+    const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
+
+    if (!parentProject?.id) {
+      toast.warning('Cannot open Focus: missing project context.');
+      return;
+    }
+
+    const finishNavigate = (
+      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null
+    ): void => {
+      if (!resolved) {
+        toast.warning('Could not find model files for this Trimble Connect project.');
+        return;
+      }
+      this.dashboardModelCtx.getAndClear();
+      this.focusNav.setContext({
+        focusType: 'workPackage',
+        trimbleConnectProjectId: resolved.trimbleConnectProjectUuid,
+        models: [{ modelId: resolved.modelId, modelName: resolved.modelName }],
+        workPackageId: wp.id,
+        workPackageName: wp.name,
+      });
+      void router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
+    };
+
+    if (useDirectConnectProjectId && nestedPid) {
+      this.resolveFirstModelForTrimbleProjectUuid(nestedPid, wp.id)
+        .pipe(take(1))
+        .subscribe({
+          next: finishNavigate,
+          error: () => toast.error('Failed to load Trimble Connect files for Focus navigation.'),
+        });
+      return;
+    }
+
+    const tcName = wpFocusTrimbleDisplayName(parentProject);
+    if (!tcName) {
+      toast.warning('Cannot open Focus: project has no Trimble Connect mapping.');
+      return;
+    }
+
+    this.resolveTrimbleProjectAndFirstModel(tcName, wp.id)
+      .pipe(take(1))
+      .subscribe({
+        next: finishNavigate,
+        error: () => toast.error('Failed to resolve Trimble Connect project for Focus navigation.'),
+      });
+  }
+
+  /**
+   * @deprecated Prefer {@link navigateWorkPackageToFocusPage} for WP list navigation.
    * Validates WP + Corsa project, resolves TC + model, stores context, navigates to viewer.
    */
   navigateWorkPackageToViewer3d(
@@ -143,14 +257,7 @@ export class WpFocusContextService {
     router: Router,
     toast: MepToastService
   ): void {
-    if (isWpPendingModelScope(wp)) {
-      toast.info(
-        'No elements have been linked from a 3D model for this work package yet. Define scope from the viewer when available.'
-      );
-      return;
-    }
-
-    const nestedPid = parentProject.trimbleConnect?.projectId?.trim();
+    const nestedPid = parentProject?.trimbleConnect?.projectId?.trim();
     const useDirectConnectProjectId = !!nestedPid && !/^tc-/i.test(nestedPid);
 
     if (!parentProject?.id) {
@@ -176,7 +283,7 @@ export class WpFocusContextService {
     };
 
     if (useDirectConnectProjectId && nestedPid) {
-      this.resolveFirstModelForTrimbleProjectUuid(nestedPid)
+      this.resolveFirstModelForTrimbleProjectUuid(nestedPid, wp.id)
         .pipe(take(1))
         .subscribe({
           next: finishNavigate,
@@ -191,7 +298,7 @@ export class WpFocusContextService {
       return;
     }
 
-    this.resolveTrimbleProjectAndFirstModel(tcName)
+    this.resolveTrimbleProjectAndFirstModel(tcName, wp.id)
       .pipe(take(1))
       .subscribe({
         next: finishNavigate,

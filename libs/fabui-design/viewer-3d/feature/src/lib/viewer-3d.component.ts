@@ -18,9 +18,9 @@ import {
   isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
@@ -143,6 +143,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
   private themeObserver?: MutationObserver;
+  private toolbarIconPatchObserver?: MutationObserver;
   private toolbarIconPatchInterval?: ReturnType<typeof setInterval>;
 
   private readonly boundToolbarClickHandler = (event: Event) => {
@@ -451,24 +452,28 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Clean up theme mutation observer
     this.themeObserver?.disconnect();
+    this.toolbarIconPatchObserver?.disconnect();
     if (this.toolbarIconPatchInterval) clearInterval(this.toolbarIconPatchInterval);
   }
 
   /**
    * Patch missing icon names in the native tc-fab-viewer-3d toolbar.
    * The package uses `box_select` which isn't in the current Modus Icons set;
-   * replace with the accepted alternative `selection`.
+   * replace with the accepted alternative `polygon_drag_rectangle`.
+   *
+   * The toolbar is rendered by SolidJS and re-renders on state changes
+   * (e.g. selecting a tool). A one-shot patch gets reverted on re-render,
+   * so once the icons are found we attach a MutationObserver to re-patch
+   * whenever the subtree changes.
    */
   private patchToolbarIcons(viewer: HTMLElement): void {
     const ICON_REPLACEMENTS: Record<string, string> = {
       box_select: 'polygon_drag_rectangle',
     };
 
-    const patchIcons = (): boolean => {
+    const patchIcons = (root: ParentNode): boolean => {
       let patched = false;
-      const root = viewer.shadowRoot ?? viewer;
       const icons = root.querySelectorAll('modus-wc-icon');
-
       icons.forEach((icon) => {
         const name = (icon as HTMLElement & { name?: string }).name;
         if (name && ICON_REPLACEMENTS[name]) {
@@ -479,14 +484,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
       return patched;
     };
 
-    // Poll until patched (toolbar renders asynchronously via SolidJS in shadow DOM)
+    const startObserving = (root: ParentNode & Node): void => {
+      this.toolbarIconPatchObserver?.disconnect();
+      this.toolbarIconPatchObserver = new MutationObserver(() => patchIcons(root));
+      this.toolbarIconPatchObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['name'],
+      });
+    };
+
+    // Poll until patched (toolbar renders asynchronously via SolidJS),
+    // then attach a MutationObserver so re-renders are caught.
     let attempts = 0;
     this.toolbarIconPatchInterval = setInterval(() => {
       attempts++;
-      const patched = patchIcons();
-      if (patched || attempts > 50) {
+      const root = viewer.shadowRoot ?? viewer;
+      const patched = patchIcons(root);
+      if (patched) {
         clearInterval(this.toolbarIconPatchInterval!);
         this.toolbarIconPatchInterval = undefined;
+        startObserving(root);
+      } else if (attempts > 50) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+        // Toolbar never appeared — observe anyway so late renders are caught
+        startObserving(root);
       }
     }, 200);
   }
@@ -609,11 +633,33 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
+  private subscribeToQueryParams(): void {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (params['wpContext'] === 'true') {
+        void this.initFromWpCreationContext();
+      }
+      if (params['focusContext'] === 'true') {
+        void this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+      }
+      if (params['wpFocus'] === 'true') {
+        void this.initFromWpFocusContext();
+      }
+      if (params['dashboardModel'] === 'true') {
+        this.initFromDashboardModelContext();
+      }
+      if (params['restoreFromFocus'] === 'true') {
+        this.restoreModelsFromFocusReturn();
+      }
+    });
+  }
+
   /**
    * Initialise from a dashboard model click: select the TC project,
    * wait for the viewer to be ready, then auto-load the clicked model.
    */
   private async initFromDashboardModelContext(): Promise<void> {
+    if (this.focusPage() || this.embedded()) return;
+
     const ctx = this.dashboardModelContext.getAndClear();
     if (!ctx) return;
 
@@ -735,23 +781,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Handle "Create + Add 3D" navigation context.
     // Must be in ngAfterViewInit so @ViewChild modelPanel is resolved.
-    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      if (params['wpContext'] === 'true') {
-        void this.initFromWpCreationContext();
-      }
-      if (params['focusContext'] === 'true') {
-        void this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
-      }
-      if (params['wpFocus'] === 'true') {
-        void this.initFromWpFocusContext();
-      }
-      if (params['dashboardModel'] === 'true') {
-        this.initFromDashboardModelContext();
-      }
-      if (params['restoreFromFocus'] === 'true') {
-        this.restoreModelsFromFocusReturn();
-      }
-    });
+    this.subscribeToQueryParams();
 
     // Observe the viewer-main-area so isOverlayCompact reacts to real width
     this.initViewerAreaResizeObserver();
@@ -1652,7 +1682,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
     this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId).then(() => {
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, this.resolveTrimbleFileName(modelId)).then(() => {
       void this.maybeRunWestminsterGrowDiagnostics(modelId);
     });
   }

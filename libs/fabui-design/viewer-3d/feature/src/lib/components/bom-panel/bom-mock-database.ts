@@ -5,79 +5,14 @@
 
 import { BOMItem, BOMCategory, BOMItemStatus, WorkPackage, BOMAssembly, Spool } from './bom.models';
 
-// Westminster Pipe Demo 2024 — work packages align to Revit system abbreviations.
 // ============================================================================
 // Static Work Packages
 // ============================================================================
+// Intentionally empty: work packages are created at runtime via WorkPackagesService.
+// BOM items still reference legacy `workPackageId` strings (wp-hwr, …) for the
+// Westminster JSON, but the static fallback no longer ships seeded WPs.
 
-export const MOCK_WORK_PACKAGES: WorkPackage[] = [
-  {
-    id: 'wp-hwr',
-    name: 'WP-HWR Heating Water Return',
-    description: 'HWR piping from Westminster Pipe Demo schedule exports',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'high',
-    status: 'active',
-  },
-  {
-    id: 'wp-hws',
-    name: 'WP-HWS Heating Water Supply',
-    description: 'HWS piping from Westminster Pipe Demo schedule exports',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'high',
-    status: 'active',
-  },
-  {
-    id: 'wp-dcw',
-    name: 'WP-DCW Domestic Cold Water',
-    description: 'DCW piping from Westminster Pipe Demo schedule exports',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'medium',
-    status: 'active',
-  },
-  {
-    id: 'wp-drain',
-    name: 'WP-Drainage (SD / OD / Vent)',
-    description: 'Storm, overflow, and vent piping (SD / OD / V)',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'medium',
-    status: 'active',
-  },
-  {
-    id: 'wp-hw',
-    name: 'WP-HW / HWC Hydronic',
-    description: 'Hydronic HW / HWC systems',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'medium',
-    status: 'active',
-  },
-  {
-    id: 'wp-misc',
-    name: 'WP-Misc (W / G / RL / RS / D)',
-    description: 'Additional systems (cold water, gas, risers, etc.)',
-    itemIds: [],
-    totalWeight: 0,
-    totalCost: 0,
-    itemCount: 0,
-    priority: 'low',
-    status: 'active',
-  },
-];
+export const MOCK_WORK_PACKAGES: WorkPackage[] = [];
 
 // ============================================================================
 // Static Spools
@@ -1516,7 +1451,7 @@ export function getMockBOMData(): {
   });
 
   return {
-    items: [...MOCK_BOM_ITEMS],
+    items: MOCK_BOM_ITEMS.map(({ workPackageId: _wpId, workPackageName: _wpName, ...rest }) => rest as BOMItem),
     workPackages,
     assemblies,
     spools,
