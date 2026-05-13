@@ -243,4 +243,35 @@ export class BulkEditEffects {
       )
     )
   );
+
+  getRowLoadOptionsWithCurrentState$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.getRowLoadOptionsWithCurrentState),
+      withLatestFrom(this.store.pipe(select(BulkEditSelectors.selectLoadRowOptions))),
+      mergeMap(([action, loadRowOptions]) => {
+        const cached = loadRowOptions[action.loadId];
+
+        if (cached?.stateHash === action.stateHash && cached?.options) {
+          return of(BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
+            loadId: action.loadId,
+            stateHash: action.stateHash,
+            options: cached.options,
+          }));
+        }
+
+        return this.bulkEditService.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.currentState).pipe(
+          map((response) =>
+            BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess({
+              loadId: action.loadId,
+              stateHash: action.stateHash,
+              options: response.options,
+            })
+          ),
+          catchError((error) =>
+            of(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure({ loadId: action.loadId, error }))
+          )
+        );
+      })
+    )
+  );
 }

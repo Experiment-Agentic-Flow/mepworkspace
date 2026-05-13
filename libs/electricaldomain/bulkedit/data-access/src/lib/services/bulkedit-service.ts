@@ -5,8 +5,7 @@ import { DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/b
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, DisplayableViewLoad, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
-import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';import { DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
 const LOAD_ENDPOINT = 'load';
@@ -91,8 +90,19 @@ export class BulkEditService{
       return this.httpClient.get<DisplayableViewLoad[]>(url, { headers: { 'Accept-Language': this.activeLang } });
   }
 
+  /**
+   * Gets load options for the current state of a load.
+   * Same endpoint as LoadService.getLoadOptionsWithCurrentState — POSTs the ViewLoad body.
+   */
+  getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
+    console.log('%cGetLoadOptionsWithCurrentState URL:', 'background: black; color: Orange');
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
+    console.log(url);
+    return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': this.activeLang } });
+  }
+
     private get activeLang(): string {
-     return this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang()
+     return this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
   }
 
 }
