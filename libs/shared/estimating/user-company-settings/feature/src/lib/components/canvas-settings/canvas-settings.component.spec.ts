@@ -13,7 +13,7 @@ import {
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { DxNumberBoxModule, DxSwitchModule } from 'devextreme-angular';
+import { DxNumberBoxModule } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { MaximumZoomLevelComponent } from '../maximum-zoom-level/maximum-zoom-level.component';
@@ -65,7 +65,6 @@ describe('CanvasSettingsComponent', () => {
       imports: [
         ReactiveFormsModule,
         MockModule(DxNumberBoxModule),
-        MockModule(DxSwitchModule),
         MockComponent(MaximumZoomLevelComponent),
         MockComponent(ToggleButtonComponent),
         MockComponent(PolarSettingsComponent),
