@@ -208,7 +208,7 @@ export class FileGenerationEffects {
   pollExportStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadExportsSuccess, FileGenerationActions.loadExportSuccess),
-      switchMap((action) => {
+      mergeMap((action) => {
         const exports = 'exports' in action ? action.exports : [action.export];
         const inProgressIds = exports
           .filter((e) =>
@@ -220,9 +220,13 @@ export class FileGenerationEffects {
           return EMPTY;
         }
 
-        return timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
-          takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling))),
-          switchMap(() => from(inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id }))))
+        return from(inProgressIds).pipe(
+          mergeMap((id) =>
+            timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
+              takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling))),
+              map(() => FileGenerationActions.loadExport({ exportId: id }))
+            )
+          )
         );
       })
     )
