@@ -10,8 +10,6 @@ type DrawingClassification = {
   discipline?: string;
   subcategory?: string;
   documentType?: string;
-  region?: string;
-  reasoning?: string;
 };
 
 @Component({
@@ -55,8 +53,6 @@ export class DebugToolsPanelComponent implements OnDestroy {
             discipline: drawing.classificationDiscipline,
             subcategory: drawing.classificationSubcategory,
             documentType: drawing.classificationDocumentType,
-            region: drawing.classificationRegion,
-            reasoning: drawing.classificationReasoning,
           }
         : null;
     });
