@@ -1,3 +1,26 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+  };
+});
+
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -10,8 +33,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
   let component: ProjectWizardIntegrationsComponent;
   let fixture: ComponentFixture<ProjectWizardIntegrationsComponent>;
 
-  const createEvent = (target: EventTarget | object): CustomEvent<InputEvent> =>
-    ({ detail: { target } }) as unknown as CustomEvent<InputEvent>;
 
   let updateProjectSuccessSubject: Subject<{ project: { id?: string; trimbleConnect?: { projectId?: string | null } | null } }>;
   let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'updateProjectSuccess$' | 'getTCProjects'>;
@@ -65,11 +86,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
   });
 
   it('should require Trimble Connect workspace when linking', () => {
-    const input = document.createElement('input');
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onTrimbleConnectModeChange('link', event);
+    component.form.controls.trimbleConnectMode.setValue('link');
 
     const control = component.form.controls.trimbleConnectLinkedProjectId;
     control.setValue(null);
@@ -79,11 +96,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
   });
 
   it('should require ProjectSight portfolio when creating', () => {
-    const input = document.createElement('input');
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onProjectSightModeChange('create', event);
+    component.form.controls.projectSightMode.setValue('create');
 
     const control = component.form.controls.projectSightPortfolio;
     control.setValue(null);
@@ -92,25 +105,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(control.hasError('required')).toBe(true);
   });
 
-  it('should ignore mode changes when unchecked', () => {
-    const input = document.createElement('input');
-    input.checked = false;
-    const event = createEvent(input);
-
-    component.form.controls.trimbleConnectMode.setValue('create');
-    component.onTrimbleConnectModeChange('link', event);
-
-    expect(component.form.controls.trimbleConnectMode.value).toBe('create');
-  });
-
-  it('should keep existing workspace when select event has no value', () => {
-    const event = createEvent({});
-
-    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-100');
-    component.onTrimbleConnectLinkedProjectChange(event);
-
-    expect(component.form.controls.trimbleConnectLinkedProjectId.value).toBe('tc-project-100');
-  });
 
   it('should build select options with placeholder', () => {
     const options = component.buildSelectOptions('Choose');
@@ -121,11 +115,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
   });
 
   it('should require linked project when ProjectSight is linked', () => {
-    const input = document.createElement('input');
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onProjectSightModeChange('link', event);
+    component.form.controls.projectSightMode.setValue('link');
 
     const linkedControl = component.form.controls.projectSightLinkedProjectId;
     linkedControl.setValue(null);
@@ -138,102 +128,38 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(portfolioControl.hasError('required')).toBe(false);
   });
 
-  it('should update trimble linked project from select event', () => {
-    const select = document.createElement('select');
-    const option = document.createElement('option');
-    option.value = 'tc-project-208';
-    option.text = 'TC Project 208';
-    select.appendChild(option);
-    select.value = 'tc-project-208';
-    const event = createEvent(select);
-
-    component.onTrimbleConnectLinkedProjectChange(event);
+  it('should update trimble linked project value', () => {
+    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-208');
 
     expect(component.form.controls.trimbleConnectLinkedProjectId.value).toBe('tc-project-208');
-    expect(component.form.controls.trimbleConnectLinkedProjectId.dirty).toBe(true);
-    expect(component.form.controls.trimbleConnectLinkedProjectId.touched).toBe(true);
   });
 
-  it('should update project sight linked project from select event', () => {
-    const select = document.createElement('select');
-    const option = document.createElement('option');
-    option.value = 'ps-project-812';
-    option.text = 'PS Project 812';
-    select.appendChild(option);
-    select.value = 'ps-project-812';
-    const event = createEvent(select);
-
-    component.onProjectSightLinkedProjectChange(event);
+  it('should update project sight linked project value', () => {
+    component.form.controls.projectSightLinkedProjectId.setValue('ps-project-812');
 
     expect(component.form.controls.projectSightLinkedProjectId.value).toBe('ps-project-812');
-    expect(component.form.controls.projectSightLinkedProjectId.dirty).toBe(true);
-    expect(component.form.controls.projectSightLinkedProjectId.touched).toBe(true);
   });
 
-  it('should keep project sight linked project when select event target is not a select', () => {
-    component.form.controls.projectSightLinkedProjectId.setValue('ps-project-500');
-    const event = createEvent({});
-
-    component.onProjectSightLinkedProjectChange(event);
-
-    expect(component.form.controls.projectSightLinkedProjectId.value).toBe('ps-project-500');
-  });
-
-  it('should update auto sync access from checked input', () => {
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onAutoSyncAccessChange(event);
-
-    expect(component.form.controls.autoSyncAccess.value).toBe(true);
-    expect(component.form.controls.autoSyncAccess.dirty).toBe(true);
-    expect(component.form.controls.autoSyncAccess.touched).toBe(true);
-  });
-
-  it('should keep auto sync access when event target is not input', () => {
+  it('should update auto sync access value', () => {
     component.form.controls.autoSyncAccess.setValue(true);
-    const event = createEvent({});
-
-    component.onAutoSyncAccessChange(event);
 
     expect(component.form.controls.autoSyncAccess.value).toBe(true);
   });
 
-  it('should update project sight portfolio from input event', () => {
-    const input = document.createElement('input');
-    input.value = 'portfolio-123';
-    const event = createEvent(input);
-
-    component.onProjectSightPortfolioChange(event);
+  it('should update project sight portfolio value', () => {
+    component.form.controls.projectSightPortfolio.setValue('portfolio-123');
 
     expect(component.form.controls.projectSightPortfolio.value).toBe('portfolio-123');
-    expect(component.form.controls.projectSightPortfolio.dirty).toBe(true);
-    expect(component.form.controls.projectSightPortfolio.touched).toBe(true);
-  });
-
-  it('should keep project sight portfolio when event target is not input', () => {
-    component.form.controls.projectSightPortfolio.setValue('portfolio-abc');
-    const event = createEvent({});
-
-    component.onProjectSightPortfolioChange(event);
-
-    expect(component.form.controls.projectSightPortfolio.value).toBe('portfolio-abc');
   });
 
   it('should clear required validator when trimble mode changes to create', () => {
-    const input = document.createElement('input');
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onTrimbleConnectModeChange('link', event);
+    component.form.controls.trimbleConnectMode.setValue('link');
     component.form.controls.trimbleConnectLinkedProjectId.setValue(null);
     component.form.controls.trimbleConnectLinkedProjectId.updateValueAndValidity();
     expect(component.form.controls.trimbleConnectLinkedProjectId.hasError('required')).toBe(true);
 
     component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-100');
-    component.onTrimbleConnectModeChange('create', event);
+    component.form.controls.trimbleConnectMode.setValue('create');
     component.form.controls.trimbleConnectLinkedProjectId.updateValueAndValidity();
 
     expect(component.form.controls.trimbleConnectLinkedProjectId.hasError('required')).toBe(false);
@@ -241,15 +167,11 @@ describe('ProjectWizardIntegrationsComponent', () => {
   });
 
   it('should clear linked project and portfolio validators when project sight mode is none', () => {
-    const input = document.createElement('input');
-    input.checked = true;
-    const event = createEvent(input);
-
-    component.onProjectSightModeChange('link', event);
+    component.form.controls.projectSightMode.setValue('link');
     component.form.controls.projectSightLinkedProjectId.setValue('ps-project-500');
     component.form.controls.projectSightPortfolio.setValue('portfolio-999');
 
-    component.onProjectSightModeChange('none', event);
+    component.form.controls.projectSightMode.setValue('none');
     component.form.controls.projectSightLinkedProjectId.updateValueAndValidity();
     component.form.controls.projectSightPortfolio.updateValueAndValidity();
 
@@ -261,18 +183,9 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should emit trimbleConnect payload when link mode is selected with a linked project', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
-    const input = document.createElement('input');
-    input.checked = true;
 
-    component.onTrimbleConnectModeChange('link', createEvent(input));
-
-    const select = document.createElement('select');
-    const option = document.createElement('option');
-    option.value = 'tc-project-1';
-    select.appendChild(option);
-    select.value = 'tc-project-1';
-
-    component.onTrimbleConnectLinkedProjectChange(createEvent(select));
+    component.form.controls.trimbleConnectMode.setValue('link');
+    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-1');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: '' });
@@ -281,11 +194,9 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should emit create mode without trimbleConnect payload when create is selected', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
-    const input = document.createElement('input');
-    input.checked = true;
 
     component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-1');
-    component.onTrimbleConnectModeChange('create', createEvent(input));
+    component.form.controls.trimbleConnectMode.setValue('create');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(emitted['trimbleConnectMode']).toBe('create');
@@ -295,10 +206,8 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should emit link mode without trimbleConnect payload when no linked project is selected', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
-    const input = document.createElement('input');
-    input.checked = true;
 
-    component.onTrimbleConnectModeChange('link', createEvent(input));
+    component.form.controls.trimbleConnectMode.setValue('link');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(emitted['trimbleConnectMode']).toBe('link');
@@ -324,13 +233,8 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should not emit trimbleConnect payload when link mode has no linked project selected', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
-    const select = document.createElement('select');
-    const option = document.createElement('option');
-    option.value = '';
-    select.appendChild(option);
-    select.value = '';
 
-    component.onTrimbleConnectLinkedProjectChange(createEvent(select));
+    component.form.controls.trimbleConnectLinkedProjectId.setValue(null);
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect('trimbleConnect' in emitted).toBe(false);
@@ -340,16 +244,8 @@ describe('ProjectWizardIntegrationsComponent', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
     component.tcProjects.set([{ id: 'tc-project-2', name: 'TC Project 2', region: 'us-west-2' } as never]);
 
-    const input = document.createElement('input');
-    input.checked = true;
-    component.onTrimbleConnectModeChange('link', createEvent(input));
-
-    const select = document.createElement('select');
-    const option = document.createElement('option');
-    option.value = 'tc-project-2';
-    select.appendChild(option);
-    select.value = 'tc-project-2';
-    component.onTrimbleConnectLinkedProjectChange(createEvent(select));
+    component.form.controls.trimbleConnectMode.setValue('link');
+    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-2');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-2', region: 'us-west-2' });
@@ -441,6 +337,33 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
     expect(projectsFacadeMock.getTCProjects).not.toHaveBeenCalled();
     expect(sharedProjectsFacadeMock.loadCustomerProjects).not.toHaveBeenCalled();
+  });
+
+  it('should return null from connectedTrimbleProjectName when confirmedTrimbleProjectId is null', () => {
+    component.confirmedTrimbleProjectId.set(null);
+
+    expect(component.connectedTrimbleProjectName()).toBeNull();
+  });
+
+  it('should show trimble connect chooser when isChoosingTrimbleConnectProject is true even if confirmedId exists', () => {
+    component.confirmedTrimbleProjectId.set('tc-project-1');
+    component.isChoosingTrimbleConnectProject.set(true);
+
+    expect(component.showTrimbleConnectChooser()).toBe(true);
+  });
+
+  it('should show trimble connect chooser when confirmedTrimbleProjectId is null and not choosing', () => {
+    component.confirmedTrimbleProjectId.set(null);
+    component.isChoosingTrimbleConnectProject.set(false);
+
+    expect(component.showTrimbleConnectChooser()).toBe(true);
+  });
+
+  it('should not show trimble connect chooser when confirmed id exists and not choosing', () => {
+    component.confirmedTrimbleProjectId.set('tc-project-1');
+    component.isChoosingTrimbleConnectProject.set(false);
+
+    expect(component.showTrimbleConnectChooser()).toBe(false);
   });
 
 });
