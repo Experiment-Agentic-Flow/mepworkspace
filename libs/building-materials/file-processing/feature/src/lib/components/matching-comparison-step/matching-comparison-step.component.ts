@@ -66,15 +66,13 @@ export class MatchingComparisonStepComponent {
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
-  private readonly changedColumnNames = computed(() => {
-    const changed = new Set<string>();
-    for (const row of this.currentPageRows()) {
-      if (row.status === ComparisonProductStatus.Updated) {
-        row.changedFields.forEach((f) => changed.add(f));
-      }
-    }
-    return changed;
-  });
+  private readonly changedColumnNames = computed(() =>
+    new Set(
+      this.currentPageRows()
+        .filter((row) => row.status === ComparisonProductStatus.Updated)
+        .flatMap((row) => [...row.changedFields])
+    )
+  );
 
   readonly visibleColumns = computed(() => {
     const cols = this.dynamicColumns();
