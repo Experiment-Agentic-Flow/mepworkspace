@@ -643,44 +643,119 @@ describe('ProtectivedeviceSelectorComponent', () => {
     });
   });
 
-  describe('NgModel rating two-way binding (list layout)', () => {
-    
+
+  describe('NgModel rating two-way binding', () => {
+
     beforeEach(() => {
       component.isInputEnabledSignal = signal(true);
-      component.isLayoutListMode = true;
-      component.currentlySelectedDevice = undefined;
-      component.totalItems = 1;
       component.categoryFilterOpts = { options: [] };
       component.manufacturerFilterOpts = { options: [] };
       component.familyFilterOpts = { options: [] };
       component.typeFilterOpts = { options: [] };
       component.protectionFilterOpts = { options: [] };
-      component.selectionItems = [
-        { deviceData: { ...baseDeviceData }, rating: -1, ratings: [-1, 6, 10, 16] } as SelectionDevice
+    });
+
+    describe('list layout', () => {
+
+      beforeEach(() => {
+        component.isLayoutListMode = true;
+        component.currentlySelectedDevice = undefined;
+        component.totalItems = 1;
+        component.selectionItems = [
+          { deviceData: { ...baseDeviceData }, rating: -1, ratings: [-1, 6, 10, 16] } as SelectionDevice
+        ];
+        fixture.detectChanges();
+      });
+
+      it('should reflect model change in the view when rating is updated', () => {
+        component.selectionItems![0].rating = 10;
+        fixture.detectChanges();
+
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        expect(ngModelDir.model).toBe(10);
+      });
+
+      it('should update the model when a new rating is selected in the view', () => {
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        ngModelDir.update.emit(16);
+        fixture.detectChanges();
+
+        expect(component.selectionItems![0].rating).toBe(16);
+      });
+
+    });
+
+    describe('currentlySelectedDevice', () => {
+      const isLayoutListModeCases = [
+        { desc: 'should reflect currentlySelectedDevice.rating in the view when isLayoutListMode is true', isLayoutListMode: true },
+        { desc: 'should reflect currentlySelectedDevice.rating in the view when isLayoutListMode is false', isLayoutListMode: false },
       ];
-      fixture.detectChanges();
+
+      beforeEach(() => {
+        component.currentlySelectedDevice = {
+          deviceData: { ...baseDeviceData },
+          rating: 6,
+          ratings: [...baseDeviceData.ratings]
+        } as SelectionDevice;
+        component.totalItems = 0;
+        component.selectionItems = [];
+        fixture.detectChanges();
+      });
+
+      it.each(isLayoutListModeCases)('$desc', ({ isLayoutListMode }) => {
+        // Arrange
+        component.isLayoutListMode = isLayoutListMode;
+        component.currentlySelectedDevice = {
+          deviceData: { ...baseDeviceData },
+          rating: 42,
+          ratings: [...baseDeviceData.ratings]
+        } as SelectionDevice;
+        fixture.detectChanges();
+
+        // Act
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Assert
+        expect(ngModelDir.model).toBe(42);
+      });
+
+      it('should reflect model change in the view when currentlySelectedDevice.rating is updated', () => {
+        // Arrange
+        component.currentlySelectedDevice!.rating = 15;
+        fixture.detectChanges();
+
+        // Act
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Assert
+        expect(ngModelDir.model).toBe(15);
+      });
+
+      it('should update currentlySelectedDevice.rating when a new rating is selected in the view', () => {
+        // Arrange
+        const ngModelDir = fixture.debugElement
+          .queryAll(By.directive(NgModel))[0]
+          .injector.get(NgModel);
+
+        // Act
+        ngModelDir.update.emit(42);
+        fixture.detectChanges();
+
+        // Assert
+        expect(component.currentlySelectedDevice!.rating).toBe(42);
+      });
+
     });
 
-    it('should reflect model change in the view when rating is updated', () => {
-      component.selectionItems![0].rating = 10;
-      fixture.detectChanges();
-
-      const ngModelDir = fixture.debugElement
-        .queryAll(By.directive(NgModel))[0]
-        .injector.get(NgModel);
-
-      expect(ngModelDir.model).toBe(10);
-    });
-
-    it('should update the model when a new rating is selected in the view', () => {
-      const ngModelDir = fixture.debugElement
-        .queryAll(By.directive(NgModel))[0]
-        .injector.get(NgModel);
-
-      ngModelDir.update.emit(16);
-      fixture.detectChanges();
-
-      expect(component.selectionItems![0].rating).toBe(16);
-    });
   });
 });
