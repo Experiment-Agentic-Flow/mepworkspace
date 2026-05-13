@@ -1,21 +1,24 @@
 <ng-container *transloco="let t; read: 'autoCount.searchResult'">
   <div class="panel-body">
-    <h3 id="autoCountSidePanelName">
-      <mep-autocount-editable-name
-        [search]="selectedSearch()"
-        [primarySearchId]="primarySearchId()"
-        textStyle="h3text"
-      ></mep-autocount-editable-name>
-    </h3>
+     <div id="autoCountSidePanelCategorySection">
+      <h3 id="autoCountSidePanelName">
+        <mep-autocount-editable-name
+          [search]="selectedSearch()"
+          [primarySearchId]="primarySearchId()"
+          textStyle="h3text"
+        ></mep-autocount-editable-name>
+      </h3>
 
-    <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
+      <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
 
-    <hr />
+    </div>  
+    
+    <hr class="seperator"/>
 
-    <div id="autoCountSidePanelSelection">
+    <div id="autoCountSidePanelSelectionSection">
       <div class="selection-header">
         <label class="section-label">{{ t('selectionLabel') }}</label>
-        @if (isOnDrawing()) {
+        @if (showMissedSymbols()) {
           <mep-toggle-button
             id="addMissedSymbolsToggle"
             data-product-id="addMissedSymbolsToggle"
@@ -40,15 +43,12 @@
         <div title="{{ t('deleteSelectedResults') }}">
           <button
             id="autoCountSearchResultDeleteSelectedResults"
-            class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
+            class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
             [disabled]="!(isAnyMatchSelected$ | async)"
             (click)="deleteSelectedMatches()"
           ></button>
         </div>
       </div>
-    </div>
-
-    <div id="autoCountOptions">
       <div id="searchConfidence">
         <label id="confidenceLabel">{{ t('confidenceLabel') }}</label>
         <div class="confidence-slider-container">
@@ -63,8 +63,10 @@
           <div class="label-font">{{ currentConfidence }}%</div>
         </div>
       </div>
-
-      <hr />
+    </div>
+    <hr />
+    <div id="annotationOptions">
+          
       <label class="section-label">{{ t('annotationOptionsLabel') }}</label>
 
       <div id="autoCountLayer">

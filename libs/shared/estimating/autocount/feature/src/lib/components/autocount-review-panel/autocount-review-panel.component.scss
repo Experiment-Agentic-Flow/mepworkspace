@@ -27,8 +27,8 @@
   > #autoCountSidePanelName,
   > mep-autocount-editable-category,
   > hr,
-  > #autoCountSidePanelSelection,
-  > #autoCountOptions {
+  > #autoCountSidePanelSelectionSection,
+  > #annotationOptions {
     flex-shrink: 0;
     padding-left: 16px;
     padding-right: 16px;
@@ -38,12 +38,7 @@
     padding-top: $spacing-03;
   }
 
-  > #autoCountSidePanelSelection {
-    padding-bottom: $spacing-03;
-  }
-
-  > #autoCountOptions {
-    padding-top: $spacing-03;
+  > #annotationOptions {
     padding-bottom: $spacing-03;
   }
 }
@@ -57,17 +52,18 @@
 hr {
   border: none;
   border-top: 1px solid $col_neutral_gray_1;
-  margin: 0;
+  margin: 16px 16px 24px 16px;
+
 }
 
 .section-label {
-  @include h6text;
-  font-weight: $font-weight-semi-bold;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
   display: block;
   margin-bottom: $spacing-01;
 }
 
-#autoCountSidePanelSelection {
+#autoCountSidePanelSelectionSection {
   .selection-header {
     display: flex;
     align-items: center;
@@ -109,7 +105,7 @@ hr {
 }
 
 // --- Draw options ---
-#autoCountOptions {
+#annotationOptions {
   display: flex;
   flex-direction: column;
   gap: $spacing-03;
@@ -207,4 +203,8 @@ hr {
       padding-left: $spacing-02;
     }
   }
+}
+
+#autoCountSidePanelCategorySection {
+  padding: 16px;
 }
