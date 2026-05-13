@@ -31,6 +31,13 @@ modus-wc-navbar {
     visibility: hidden !important;
     pointer-events: none !important;
   }
+
+  // Restore black avatar button + initials (1.0.6 used --modus-wc-color-black;
+  // 1.4.0 changed initials to --modus-wc-color-neutral which is gray in light themes).
+  .user-button modus-wc-avatar .initials {
+    background-color: var(--modus-wc-color-black) !important;
+    color: var(--modus-wc-color-white) !important;
+  }
 }
 
 // ===== Layout Container (Side Nav + Main Content) =====
@@ -86,6 +93,44 @@ modus-wc-side-navigation {
   // Ensure clicks pass through to parent (we handle navigation on menu-item)
   modus-wc-icon {
     pointer-events: none;
+  }
+
+  // Modus 1.4.0: `.side-navigation-content` gets theme-scoped horizontal padding that breaks
+  // our narrow collapsed rail (icons shifted right, selection pill clipped). Own spacing below.
+  ::ng-deep .side-navigation-content {
+    padding: 0 !important;
+  }
+
+  // Modus 1.4.0 sets hover bg to `--modus-wc-color-base-100` (#fff in light mode), which is
+  // invisible against the near-white page. Use base-200 for a subtle but visible hover tint.
+  // Applies to active/selected items too - upstream `:hover` would otherwise paint white over
+  // the active primary-pale pill (higher specificity than the active rule), making it look blank.
+  ::ng-deep modus-wc-menu-item
+    .modus-wc-menu-item:not(.modus-wc-menu-item-disabled):not(:has(.modus-wc-menu-dropdown)):hover {
+    background-color: var(--modus-wc-color-base-200);
+  }
+
+  &:not(.is-expanded) ::ng-deep modus-wc-menu-item .modus-wc-menu-item > button {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  // Inner flex row is `width: 100%`; without this the icon stays at flex-start
+  // (left edge) instead of centering against the highlight pill.
+  &:not(.is-expanded) ::ng-deep modus-wc-menu-item .modus-wc-menu-item-content {
+    justify-content: center;
+  }
+
+  &:not(.is-expanded)
+    ::ng-deep
+    modus-wc-menu-item
+    .modus-wc-menu-item-content
+    [slot='start-icon'] {
+    padding-inline-end: 0;
+  }
+
+  &.is-expanded ::ng-deep modus-wc-menu-item .modus-wc-menu-item > button {
+    padding-inline-start: 16px;
   }
 }
 
