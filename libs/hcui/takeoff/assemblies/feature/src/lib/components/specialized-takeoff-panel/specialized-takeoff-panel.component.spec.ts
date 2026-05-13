@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -294,5 +294,23 @@ describe('SpecializedTakeoffPanelComponent', () => {
         expect(assemblyFacadeMock.specializedAssemblyDescriptionChanged).not.toHaveBeenCalled();
       });
     });
+  });
+
+  describe('Resizing', () => {
+    it('should set isResizing to true on split drag start', () => {
+      createComponent();
+      component.onSplitDragStart();
+
+      expect(component.isResizing).toBe(true);
+    });
+
+    it('should set isResizing to false on split drag end', fakeAsync(() => {
+      createComponent();
+      component.onSplitDragStart(); // Set to true first
+      component.onSplitDragEnd();
+      tick(100); // Wait for requestAnimationFrame
+
+      expect(component.isResizing).toBe(false);
+    }));
   });
 });
