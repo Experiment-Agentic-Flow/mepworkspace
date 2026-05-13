@@ -31,35 +31,10 @@
               }
             </div>
           }
-          <div class="manufacturer-block">
-            <div mepCheckTruncation (isTruncated)="manufacturerTooltip = $event" id="manufacturer-text-{{ item.id }}" class="manufacturers">{{ item.alternateManufacturer || item.manufacturer }}</div>
-            @if (manufacturerTooltip) {
-              <dx-tooltip
-                target="#manufacturer-text-{{ item.id }}"
-                position="top"
-                showEvent="mouseenter"
-                hideEvent="mouseleave"
-                [hideOnOutsideClick]="false"
-              >
-                <div class="tooltip-text-wrap">{{ item.alternateManufacturer || item.manufacturer }}</div>
-              </dx-tooltip>
-            }
-
-            @if (item?.brand) {
-              <div mepCheckTruncation (isTruncated)="brandTooltip = $event" id="brand-text-{{ item.id }}" class="brand">{{ item.brand }}</div>
-              @if (brandTooltip) {
-                <dx-tooltip
-                  target="#brand-text-{{ item.id }}"
-                  position="top"
-                  showEvent="mouseenter"
-                  hideEvent="mouseleave"
-                  [hideOnOutsideClick]="false"
-                >
-                  <div class="tooltip-text-wrap">{{ item.brand }}</div>
-                </dx-tooltip>
-              }
-            }
-          </div>
+          <div class="manufacturers">{{ item.alternativeManufName }}</div>
+          @if (item.brand) {
+            <div class="brand">{{ item.brand }}</div>
+          }
         </div>
         <div mepCheckTruncation (isTruncated)="descriptionTooltip = $event" id="item-{{ item.id }}" class="description">{{ item.description }}</div>
         @if (descriptionTooltip) {

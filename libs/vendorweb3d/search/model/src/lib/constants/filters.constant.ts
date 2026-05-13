@@ -3,7 +3,6 @@ export const DEFAULT_FILTER_VALUE = 'all';
 export const FILTERS_TYPES = [
   'categories',
   'manufacturers',
-  'alternateManufacturers',
   'materials',
   'installTypes',
   'productTypes',
@@ -15,7 +14,6 @@ export const FILTERS_TYPES = [
 export const FILTERS_API_MAPPER_OBJ = {
   categories: 'Category',
   manufacturers: 'Manufacturer',
-  alternateManufacturers: 'AlternateManufacturer',
   materials: 'Material',
   installTypes: 'InstallType',
   productTypes: 'ProductType',
@@ -29,7 +27,6 @@ export const FILTERS_API_MAPPER_OBJ = {
 export const FILTER_INITIAL_STATE = {
   categories: 'all',
   manufacturers: 'all',
-  alternateManufacturers: 'all',
   materials: 'all',
   installTypes: 'all',
   productTypes: 'all',

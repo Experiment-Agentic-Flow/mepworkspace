@@ -13,7 +13,6 @@
   [ngClass]="{ selected: activeValue !== DEFAULT_FILTER_VALUE }"
   [style.width.px]="isExpanded ? width : null"
   [disabled]="filters?.length < minOptions || showCategories"
-  [hint]="selectedItemTooltip"
   (onInput)="onSearch($event)"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"

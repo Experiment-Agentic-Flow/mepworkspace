@@ -8,6 +8,7 @@ import {
   FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
   SubFiltersItem,
+  ManufacturerSubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -28,7 +29,6 @@ export class FiltersComponent implements OnInit, OnDestroy {
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
-    alternateManufacturers: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -99,8 +99,11 @@ export class FiltersComponent implements OnInit, OnDestroy {
   }
 
   private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
-    const formattedKey = this.formatCamelCaseToSpaces(type);
-    const data = this.createFilterItems(formattedKey, items);
+    const capitalizedKey = this.capitalizeFirstLetter(type);
+    const normalizedItems = type === 'manufacturers'
+      ? (items as ManufacturerSubFiltersItem[]).map((item) => ({ ...item, name: item.alternativeName }))
+      : items;
+    const data = this.createFilterItems(capitalizedKey, normalizedItems);
 
     return {
       type: type,
@@ -108,30 +111,26 @@ export class FiltersComponent implements OnInit, OnDestroy {
     };
   }
 
-  private createFilterItems(formattedKey: string, items: SubFiltersItem[]): FilterItem[] {
+  private createFilterItems(capitalizedKey: string, items: SubFiltersItem[]): FilterItem[] {
     const data: FilterItem[] = items.map((item: SubFiltersItem) => ({
       key: item.value,
       field: item.name,
-      value: `${formattedKey}: ${item.name}`,
+      value: `${capitalizedKey}: ${item.name}`,
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));
 
     data.unshift({
       key: DEFAULT_FILTER_VALUE,
-      field: `All ${formattedKey}`,
-      value: `${formattedKey}: All`,
+      field: `All ${capitalizedKey}`,
+      value: `${capitalizedKey}: All`,
     });
 
     return data;
   }
 
-  private formatCamelCaseToSpaces(text: string): string {
-    // Add space before capital letters and capitalize first letter
-    return text
-      .replace(/([A-Z])/g, ' $1')
-      .trim()
-      .replace(/^./, (str) => str.toUpperCase());
+  private capitalizeFirstLetter(string: string): string {
+    return string.charAt(0).toUpperCase() + string.slice(1);
   }
 
   ngOnDestroy(): void {
