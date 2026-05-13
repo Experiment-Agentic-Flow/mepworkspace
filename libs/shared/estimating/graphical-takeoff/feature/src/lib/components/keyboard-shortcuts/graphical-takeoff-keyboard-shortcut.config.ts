@@ -114,6 +114,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     },
     combo$: this.combos$.pipe(map((combos) => combos.uncount.key)),
     description: this.translocoService.translate(this.translatePath('uncount')),
+    allowIn: ['INPUT'],
   };
 
   readonly disconnect: KeyboardShortcutData = {
