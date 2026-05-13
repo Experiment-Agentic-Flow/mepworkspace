@@ -106,15 +106,11 @@ describe('DebugToolsPanelComponent', () => {
       classificationDiscipline: 'Mechanical',
       classificationSubcategory: 'HVAC',
       classificationDocumentType: 'Floor Plan',
-      classificationRegion: 'North',
-      classificationReasoning: 'Detected by AI',
     };
     const expectedClassification = {
       discipline: 'Mechanical',
       subcategory: 'HVAC',
       documentType: 'Floor Plan',
-      region: 'North',
-      reasoning: 'Detected by AI',
     };
 
     it('should set classification from drawing when drawing has classification fields', () => {
@@ -135,8 +131,6 @@ describe('DebugToolsPanelComponent', () => {
         discipline: undefined,
         subcategory: undefined,
         documentType: undefined,
-        region: undefined,
-        reasoning: undefined,
       });
     });
 

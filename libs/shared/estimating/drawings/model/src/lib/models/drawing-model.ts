@@ -56,8 +56,6 @@ export interface Drawing {
   classificationDocumentType?: string;
   classificationDiscipline?: string;
   classificationSubcategory?: string;
-  classificationRegion?: string;
-  classificationReasoning?: string;
 }
 
 /**
