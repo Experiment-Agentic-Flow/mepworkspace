@@ -7,8 +7,7 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
 import { BatchUpdateCablesRequest } from './bulkedit.models';
-import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice } from '@hcworkspace/electricaldomain/common/data-access';
-import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice, WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 
 @Injectable()
 export class BulkEditEffects {
