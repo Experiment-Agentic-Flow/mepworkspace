@@ -458,9 +458,9 @@ describe('FileProcessingFacade', () => {
     it('should dispatch getTargetFields action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-      facade.getTargetFields();
+      facade.getTargetFields('file-123');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getTargetFields());
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.getTargetFields({ fileId: 'file-123' }));
     });
   });
 
