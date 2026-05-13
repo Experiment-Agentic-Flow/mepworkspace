@@ -702,11 +702,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       // Because this is a user change through the UI, write out the changes to user's app setting
       this.writeAppDataSettings();
 
-      this.selectedCostLibraryChanged();
+      this.selectedCostLibraryChanged(true);
     }
   }
 
-  selectedCostLibraryChanged(resetBrowseByWbsHierarchyId = true) {
+  selectedCostLibraryChanged(resetBrowseByWbsHierarchyId : boolean) {
     const costLibrary = this.costLibraries.find((cl) => cl.id === this.selectedCostLibraryId);
 
     const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary!.workBreakdownTypeIds!.indexOf(wh.id) >= 0);
@@ -718,6 +718,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.costLibraryItems = [];
     this.costLibraryAssemblies = [];
+    this.displayedItemsOrAssemblies = [];
     this.loadedItems = false;
     this.loadedAssemblies = false;
 

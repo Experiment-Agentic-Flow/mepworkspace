@@ -49,7 +49,7 @@ import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '@h
 import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
-import { KeyboardEventKey, StateService, SearchState, UiCommonModule, EmptyStateData, SnackbarService } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey, StateService, SearchState, UiCommonModule, EmptyStateData, SnackbarService, UserAppSettingManager } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -239,35 +239,50 @@ describe('AddEstimateItemComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
+    let costLibraries: CostLibraryDto[];
+    let getSettingsSpy: jasmine.Spy;
+
+    beforeEach(() => {
       const costCenters: CostCenterDto[] = [];
       const costCenter = new CostCenterDto();
       costCenter.id = '1';
       costCenter.libraryId = '1@3';
       costCenter.name = 'west';
       costCenters.push(costCenter);
-      const costLibraries = [
-        {
-          id: '1@3',
-          isOnline: true,
-          name: 'CL 2',
-          isDefault: true,
-          workBreakdownTypeIds: ['1', '2'],
-          costCenters,
-        } as CostLibraryDto,
-        {
-          id: '1@3',
-          isOnline: true,
-          name: 'CL 21',
-          isDefault: true,
-          workBreakdownTypeIds: ['1', '2'],
-          costCenters,
-        } as CostLibraryDto,
-        { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto,
+
+      costLibraries = [
+        { id: '1@3', isOnline: true, name: 'CL 2',  isDefault: true, workBreakdownTypeIds: ['1', '2'], costCenters } as CostLibraryDto,
+        { id: '1@3', isOnline: true, name: 'CL 21', isDefault: true, workBreakdownTypeIds: ['1', '2'], costCenters } as CostLibraryDto,
+        { id: '2@4', isOnline: true, name: 'CL 1',  workBreakdownTypeIds: [] } as CostLibraryDto,
       ];
 
-      spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries) as any);
+      spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries));
 
+      const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
+      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([]));
+
+      const costType = new CostTypeDto();
+      costType.code = 'CT1';
+      costType.iconName = 'icon1';
+      const costTypeService = TestBed.inject(CosttypeService);
+      spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]));
+
+      const userSettings = {
+        addItemsToEstimateBrowser: {
+          selectedCostLibraryId: '1@3',
+          browsingForAssemblies: false,
+          browseItemsByWbsHierarchyId: '',
+          selectedItemsWbsItemId: '',
+          browseAssembliesByWbsHierarchyId: '',
+          selectedAssembliesWbsItemId: '',
+          search: { matchCase: false, matchWholeWord: false, recentTexts: [] },
+        },
+      } as unknown as UserDataModelValue;
+      const userAppSettingManager = TestBed.inject(UserAppSettingManager);
+      getSettingsSpy = spyOn(userAppSettingManager, 'getSettings').and.returnValue(of(userSettings));
+    });
+
+    it('AllCostLibraries and AllSystemWbses', () => {
       component.selectedCostLibraryId = costLibraries[0].id;
       component.ngOnInit();
       expect(component.costLibraries.length).toBe(3);
@@ -277,25 +292,19 @@ describe('AddEstimateItemComponent', () => {
       wbsType.parentWorkBreakDownTypeId = null;
       wbsType.wbsTypeClient = WbsTypeClients.estimate;
       wbsType.clientId = component.estimateId;
-
-      const costType = new CostTypeDto();
-      costType.iconName = 'test';
-
-      const costTypeService = TestBed.inject(CosttypeService)
-      spyOn(costTypeService, 'getAllCostTypes').and.returnValue(of([costType]) as any);
       component.singleSelectFromItemsOnly = true;
       component.libraryId = costLibraries[1].id;
       component.ngOnInit();
       expect(component.costLibraries.length).toBe(2);
       component.wbsHierarchies = [];
       component.selectedCostLibraryIdWithCostCenter = costLibraries[1].id;
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(false);
       fixture.detectChanges();
 
       component.costLibraries = costLibraries;
       component.selectedCostLibraryId = '3';
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(false);
       component.costLibraries = costLibraries;
       wbsType = new WbsTypeDto();
       wbsType.id = '3';
@@ -313,8 +322,65 @@ describe('AddEstimateItemComponent', () => {
       component.ngOnInit();
       component.showSnackbar("test");
       expect(component.allAssemblies.length).toEqual(0);
-    })
+    });
 
+    it('should call initializeFromDtos with userSettings', () => {
+      component.ngOnInit();
+
+      expect(component.costLibraries.length).toBe(3);
+      expect(component.allCostTypeDtos.length).toBe(1);
+      expect(component.allCostTypeDtos[0].code).toBe('CT1');
+      expect(component.selectedCostLibraryId).toBe('1@3');
+      expect(component.browsingForItems).toBe(true);
+      expect(component.browseItemsByWbsHierarchyId).toBe('');
+      expect(component.browsingForAssemblies).toBe(false);
+      expect(component.browseAssembliesByWbsHierarchyId).toBe('');
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
+      expect(component.searchState.recentTexts).toEqual([]);
+      expect(component.costLibraryItems.length).toBe(0);
+      expect(component.costLibraryAssemblies.length).toBe(0);
+      expect(component.loadedItems).toBe(true);
+      expect(component.loadedAssemblies).toBe(false);
+      expect(component.attributes.length).toBe(0);
+      expect(component.attributesCount).toBe(0);
+      expect(component.emptyStateDataForItemsAndAssemblies.title).toBe('itemsOrAssembliesBrowser.noItemsSelected');
+      expect(component.emptyStateDataForItemsAndAssemblies.innerText).toBe('itemsOrAssembliesBrowser.noItemsSelectedGuide');
+      expect(component.emptyStateDataForItemsAndAssemblies.icon).toBe('left-panel.svg');
+      expect(component.emptyStateDataForWbsItems.title).toBe('itemsOrAssembliesBrowser.noWbsItemsAvailable');
+      expect(component.emptyStateDataForWbsItems.icon).toBe(EmptyStateData.noIcon);
+      expect(component.loadingObservableData).toBe(false);
+    });
+
+    it('should call initializeFromDtos with no userSettings', () => {
+      getSettingsSpy.and.returnValue(of(null));
+
+      component.ngOnInit();
+
+      expect(component.costLibraries.length).toBe(3);
+      expect(component.allCostTypeDtos.length).toBe(1);
+      expect(component.allCostTypeDtos[0].code).toBe('CT1');
+      expect(component.selectedCostLibraryId).toBeFalsy();
+      expect(component.browsingForItems).toBe(true);
+      expect(component.browseItemsByWbsHierarchyId).toBeFalsy();
+      expect(component.browsingForAssemblies).toBe(false);
+      expect(component.browseAssembliesByWbsHierarchyId).toBeFalsy();
+      expect(component.searchState.matchCase).toBe(false);
+      expect(component.searchState.matchWholeWord).toBe(false);
+      expect(component.searchState.recentTexts).toEqual([]);
+      expect(component.costLibraryItems.length).toBe(0);
+      expect(component.costLibraryAssemblies.length).toBe(0);
+      expect(component.loadedItems).toBe(true);
+      expect(component.loadedAssemblies).toBe(false);
+      expect(component.attributes.length).toBe(0);
+      expect(component.attributesCount).toBe(0);
+      expect(component.emptyStateDataForItemsAndAssemblies.title).toBe('itemsOrAssembliesBrowser.noItemsSelected');
+      expect(component.emptyStateDataForItemsAndAssemblies.innerText).toBe('itemsOrAssembliesBrowser.noItemsSelectedGuide');
+      expect(component.emptyStateDataForItemsAndAssemblies.icon).toBe('left-panel.svg');
+      expect(component.emptyStateDataForWbsItems.title).toBe('itemsOrAssembliesBrowser.noWbsItemsAvailable');
+      expect(component.emptyStateDataForWbsItems.icon).toBe(EmptyStateData.noIcon);
+      expect(component.loadingObservableData).toBe(false);
+    });
   });
 
   describe('organizeByWbsChanged', () => {
@@ -415,7 +481,7 @@ describe('AddEstimateItemComponent', () => {
 
   });
 
-  fdescribe('selectedCostLibraryChanged', () => {
+  describe('selectedCostLibraryChanged', () => {
     let wbsHierarchy: WbsHierarchy;
 
     beforeEach(() => {
@@ -453,7 +519,7 @@ describe('AddEstimateItemComponent', () => {
       item.costs = { Labor: laborCost, Material: materialCost, Equipment: equipmentCost, Subcontractor: subcontractorCost };
       const getItemsSpy = spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([item]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(getItemsSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
 
@@ -501,7 +567,7 @@ describe('AddEstimateItemComponent', () => {
         return of(assemblies);
       });
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(getAssembliesSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
       expect(component.displayedItemsOrAssemblies.length).toBe(1);
@@ -547,7 +613,7 @@ describe('AddEstimateItemComponent', () => {
       expect(component.browsingForItems).toBeTrue();
       expect(component.selectedCostLibraryId).toBe('2');
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(getItemsSpy).toHaveBeenCalledWith(component.selectedCostLibraryId);
       expect(getAssembliesSpy).not.toHaveBeenCalled();
@@ -577,7 +643,7 @@ describe('AddEstimateItemComponent', () => {
 
       component.browsingForItems = false;
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(getItemsSpy).not.toHaveBeenCalled();
       expect(getAssembliesSpy).toHaveBeenCalledWith(component.selectedCostLibraryId); 
@@ -591,7 +657,7 @@ describe('AddEstimateItemComponent', () => {
       component.browsingForItems = false;
       spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       checkComponentStateAfterSelectionChanged({
         loadingAssemblies: false,
@@ -616,7 +682,7 @@ describe('AddEstimateItemComponent', () => {
       deleted.isDeleted = true;
       spyOn(costLibraryServiceStub, 'getCostLibraryAssemblies').and.returnValue(of([active, deleted]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(component.allCostLibraryAssemblies.length).toBe(1);
       expect(component.allCostLibraryAssembliesWithDeleted.length).toBe(2);
@@ -629,7 +695,7 @@ describe('AddEstimateItemComponent', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = spyOn(snackbarService, 'show');
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(snackbarSpy).toHaveBeenCalledWith('Cost Library', SnackbarEntryMessageType.Error, 'errorMessageForServiceFailures.loadingData', SnackbarEntryActionType.None);
 
@@ -652,7 +718,7 @@ describe('AddEstimateItemComponent', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       const snackbarSpy = spyOn(snackbarService, 'show');
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(snackbarSpy).toHaveBeenCalledWith('Cost Library', SnackbarEntryMessageType.Error, 'errorMessageForServiceFailures.loadingData', SnackbarEntryActionType.None);
 
@@ -673,7 +739,7 @@ describe('AddEstimateItemComponent', () => {
     it('should set loadingItems to false when getItemsByLibraryId returns empty array', () => {
       spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       checkComponentStateAfterSelectionChanged({
         emptyStateData: {
@@ -700,7 +766,7 @@ describe('AddEstimateItemComponent', () => {
       deleted.isDeleted = true;
       spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([active, deleted]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(component.allCostLibraryItems.length).toBe(1);
       expect(component.allCostLibraryItemsWithDeleted.length).toBe(2);
@@ -717,7 +783,7 @@ describe('AddEstimateItemComponent', () => {
       deleted.isDeleted = true;  
       spyOn(costLibraryItemServiceStub, 'getItemsByLibraryId').and.returnValue(of([deleted]));
 
-      component.selectedCostLibraryChanged();
+      component.selectedCostLibraryChanged(true);
 
       expect(component.allCostLibraryItems.length).toBe(0);
       expect(component.allCostLibraryItemsWithDeleted.length).toBe(1);
