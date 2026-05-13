@@ -9,7 +9,7 @@
         </modus-wc-tooltip>
 
         <modus-wc-dropdown-menu
-          [class]="'step-dropdown status-content-dropdown ' + currentStepStatusClass()"
+          [class]="'step-dropdown status-content-dropdown ' + (currentStepStatus()?.toLowerCase() ?? '')"
           button-aria-label="Step selection"
           button-color="primary"
           button-size="xs"
@@ -90,7 +90,7 @@
           </div>
         }
 
-        @if (showComparisonSummary()) {
+        @if (isComparisonStep()) {
           <div class="status-buttons">
             <span class="summary-tag total-tag">Total: {{ comparisonSummary()?.summary?.totalProducts }}</span>
             <span class="summary-tag new-tag">New: {{ comparisonSummary()?.summary?.newProducts }}</span>
@@ -143,7 +143,7 @@
             </modus-wc-button>
           }
 
-          @if (isApproveButton()) {
+          @if (isComparisonStep()) {
             <modus-wc-dropdown-menu
               #approveDropdown
               button-color="primary"
@@ -152,12 +152,12 @@
               menu-placement="bottom-start"
               [disabled]="isContinueDisabled()"
             >
-              <div slot="button" style="display: flex; align-items: center; gap: 8px;">
-                {{ continueButtonText() }}
+              <div slot="button" style="display: flex; align-items: center; gap: 8px">
+                {{ continueButton().text }}
                 @if (isSaving()) {
                   <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
                 } @else {
-                  <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                  <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
                 }
               </div>
               <div slot="menu" class="approve-confirmation">
@@ -188,32 +188,32 @@
               [disabled]="isContinueDisabled()"
               (buttonClick)="onContinue()"
             >
-              {{ continueButtonText() }}
+              {{ continueButton().text }}
               @if (isSaving()) {
                 <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
               } @else {
-                <modus-wc-icon [name]="continueButtonIcon()" size="xs"></modus-wc-icon>
+                <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
               }
             </modus-wc-button>
           }
           @if (showSaveDraft()) {
-          <modus-wc-dropdown-menu
-            button-color="tertiary"
-            button-size="xs"
-            button-variant="borderless"
-            custom-class="options-dropdown"
-            menu-placement="bottom-start"
-            menu-size="md"
-          >
-            <div slot="button">
-              <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
-            </div>
-            <div slot="menu">
-              <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
-                <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
-              </modus-wc-menu-item>
-            </div>
-          </modus-wc-dropdown-menu>
+            <modus-wc-dropdown-menu
+              button-color="tertiary"
+              button-size="xs"
+              button-variant="borderless"
+              custom-class="options-dropdown"
+              menu-placement="bottom-start"
+              menu-size="md"
+            >
+              <div slot="button">
+                <modus-wc-icon name="more_vertical" size="sm"></modus-wc-icon>
+              </div>
+              <div slot="menu">
+                <modus-wc-menu-item label="Save" [disabled]="isSaveDisabled()" (click)="onSaveDraft()">
+                  <modus-wc-icon slot="start-icon" name="save_disk" size="xs" variant="outlined"></modus-wc-icon>
+                </modus-wc-menu-item>
+              </div>
+            </modus-wc-dropdown-menu>
           }
         </div>
       </div>

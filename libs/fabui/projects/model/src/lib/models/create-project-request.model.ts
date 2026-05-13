@@ -22,6 +22,7 @@ export interface CreateProjectRequest {
   sequence?: string | null;
   estimatedCompletion?: string | null;
   actualCompletion?: string | null;
+  generalContractorId?: string | null;
   suffix?: string | null;
   tags?: string[] | null;
   trimbleConnect?: TrimbleConnectInfo | null;

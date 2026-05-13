@@ -66,8 +66,7 @@ export class ModelsService {
       activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
-      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal()
     };
 
     return this.httpClient.post<Model3D>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`, request);
@@ -79,8 +78,7 @@ export class ModelsService {
       versionId: details.versionId,
       name: details.name,
       thumbnailPath: details.thumbnailPath,
-      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal(),
-      transactionId: this.modelsOrchestratorApi.transactionIdSignal(),
+      notificationGroupId: this.modelsOrchestratorApi.notificationGroupIdSignal()
     };
 
     return this.httpClient.post<Model3D>(
