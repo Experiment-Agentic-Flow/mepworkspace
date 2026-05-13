@@ -1,6 +1,7 @@
+import { CommonModule } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
 import {
@@ -11,13 +12,28 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoModule } from '@jsverse/transloco';
+import { DxNumberBoxModule } from 'devextreme-angular';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { MaximumZoomLevelComponent } from '../maximum-zoom-level/maximum-zoom-level.component';
+import { PolarSettingsComponent } from '../polar-settings/polar-settings.component';
 
 @Component({
   selector: 'mep-canvas-settings',
   templateUrl: './canvas-settings.component.html',
   styleUrls: ['./canvas-settings.component.scss'],
-  standalone: false,
+  imports: [
+    CommonModule,
+    ColorPickerModule,
+    DxNumberBoxModule,
+    ReactiveFormsModule,
+    SharedUserInterfaceToggleButtonModule,
+    TranslocoModule,
+    MaximumZoomLevelComponent,
+    PolarSettingsComponent,
+  ],
 })
 export class CanvasSettingsComponent {
   private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures =
