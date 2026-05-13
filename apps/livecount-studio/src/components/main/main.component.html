@@ -56,6 +56,15 @@
     <button style="font-size: 12px" (click)="clearJob()">clear</button>
   </div>
   <button [disabled]="!messageApi.ready()" (click)="setJobActive()">Set active job</button>
+  <br />
+  <div style="display: flex">
+    <select style="flex: 1" [(ngModel)]="jobIndustry">
+      @for (industry of jobIndustries; track industry) {
+        <option [value]="industry">{{ industry }}</option>
+      }
+    </select>
+  </div>
+  <button [disabled]="!messageApi.ready()" (click)="updateJob({ industry: jobIndustry() })">Update job industry</button>
 
   <hr />
 

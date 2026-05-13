@@ -46,7 +46,7 @@
         <div class="col disableSelection">
           <div class="float-right">
             <div class="dropdown">
-              <button class="dropdown-toggle user-icon-button" type="button" aria-haspopup="true" aria-expanded="false">
+              <button class="dropdown-toggle user-icon-button" type="button" aria-haspopup="true" aria-expanded="false" data-product-id="gainsightMenuBot">
                 <i class="ticons ticons-help_outline" style="display: inherit" title="{{ tl('help') }}"></i>
               </button>
             </div>
@@ -82,6 +82,7 @@
               @if (showRightNavMenu) {
                 <primary-button
                   id="sign-out"
+                  data-product-id="signOutButton"
                   width="160px"
                   height="40px"
                   text="{{ tl('signOutButton') }}"
@@ -107,6 +108,7 @@
                 <div
                   *featureToggle="item.featureName"
                   id="{{ item.id }}"
+                  [attr.data-product-id]="item.id + '-featureMenu'"
                   [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
                   (click)="clickMenu(item.id, item.link)"
                   tabindex="0"
@@ -137,6 +139,7 @@
                 <div
                   *featureToggle="item.featureName"
                   id="{{ item.id }}"
+                  [attr.data-product-id]="item.id + '-graphicalTakeoffMenu'"
                   [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
                   routerLink="{{ item.link }}"
                   (click)="clickMenu(item.id, item.link)"

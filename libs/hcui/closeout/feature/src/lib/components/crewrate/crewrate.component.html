@@ -16,51 +16,51 @@
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled" noDataText="{{t('grid.noData')}}">
 
-      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-      </dxo-filter-row>
+      <dxo-data-grid-filter-row [visible]="false" [applyFilter]="currentFilter">
+      </dxo-data-grid-filter-row>
 
-      <dxo-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-data-grid-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-data-grid-scrolling>
+      <dxo-data-grid-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-data-grid-editing>
 
       <!--Column Definitions-->
-      <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+      <dxi-data-grid-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'">
-        <dxi-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="numericCell"
+      <dxi-data-grid-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="numericCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, format: '###0'}">
-        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="{{t('quantityMessage')}}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+          message="{{t('quantityMessage')}}"></dxi-data-grid-validation-rule>
+        <dxi-data-grid-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
+      <dxi-data-grid-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
         [allowEditing]="true" [cssClass]="'editable-cell'"
         [setCellValue]="ensureValidCost">
-        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-        message="{{t('laborTab.costMessage')}}"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+        message="{{t('laborTab.costMessage')}}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
+      <dxi-data-grid-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
         [allowEditing]="true" [cssClass]="'editable-cell'"
         [setCellValue]="ensureValidBurden" [visible]="!isUkLicense">
-        <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-          message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+          message="{{t('laborTab.burdenMessage')}}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
+      <dxi-data-grid-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
         [allowEditing]="true" [cssClass]="'editable-cell'"
         [setCellValue]="ensureValidFringe"  [visible]="!isUkLicense">
-        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-        message="{{t('laborTab.fringeMessage')}}"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-data-grid-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+        message="{{t('laborTab.fringeMessage')}}"></dxi-data-grid-validation-rule>
+      </dxi-data-grid-column>
 
-      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
+      <dxi-data-grid-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
         [allowEditing]="false" alignment="right" [visible]="!isUkLicense">
-      </dxi-column>
+      </dxi-data-grid-column>
 
-      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+      <dxi-data-grid-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
         [cssClass]="'editable-cell'" editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span (click)="deleteDirectLabor(data)" title="{{ t('laborTab.directLaborTab.deleteDirectLabor') }}"
@@ -68,7 +68,7 @@
             <i class="ticons ticons-trash_outline" id="deleteDirectLaborImage{{data.rowIndex}}"></i>
           </span>
         </div>
-      </dxi-column>
+      </dxi-data-grid-column>
 
       <!--Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">

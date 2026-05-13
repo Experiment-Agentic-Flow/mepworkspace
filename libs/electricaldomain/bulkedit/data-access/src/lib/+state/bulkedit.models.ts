@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -8,6 +8,7 @@ import {
   OptionChangedEvent,
   RowUpdatedEvent,
   RowUpdatingEvent,
+  RowValidatingEvent,
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
@@ -157,6 +158,7 @@ export interface BulkEditGridOptions {
   onSaved?: (event: SavedEvent) => void;
   onEditCanceled?: (event: EditCanceledEvent) => void;
   onFocusedCellChanged?: (event: FocusedCellChangedEvent) => void;
+  onRowValidating?: (event: RowValidatingEvent) => void;
 }
 
 export interface BulkEditChangeEvent {
@@ -225,6 +227,15 @@ export interface DisplayableCpc {
 export interface DisplayableCableThermalSettings {
   available?: boolean | null;
   isInGround?: boolean | null;
+  temperatureValidation?: NumberValidation | null;
+}
+
+export interface NumberValidation {
+  mustBeInteger?: boolean | null;
+  minValue?: number | null;
+  minValueInclusive?: boolean | null;
+  maxValue?: number | null;
+  maxValueInclusive?: boolean | null;
 }
 
 export interface DisplayableComplianceRules {
@@ -234,6 +245,7 @@ export interface DisplayableComplianceRules {
 
 export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
+  depthOfLayValidation?: NumberValidation | null;
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
 }
 
@@ -255,6 +267,7 @@ export interface DisplayableGroupedCablesSettings {
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
+  spacingModeSelectionAvailable?: boolean | null;
 }
 
 /**
@@ -308,8 +321,10 @@ export interface ViewCablePatch {
   groupedCablesSettings?: { 
     noInGroup?: number | null;
     groupingArrangement?: GroupingArrangement | null;
-    noOfSupports?: number | null
-  } | null;
+    noOfSupports?: number | null;
+    spacing?: number | null;
+    } | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -353,6 +368,9 @@ export interface ApplyResponseForMultipleCables {
 
   // Cable IDs that failed to update.
   failedCableIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
 }
 
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.

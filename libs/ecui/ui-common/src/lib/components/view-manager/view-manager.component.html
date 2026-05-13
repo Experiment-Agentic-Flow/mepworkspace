@@ -3,6 +3,7 @@
     <div [id]="id" class="dropdown dropdown-class" (focusout)="onFocusOut($event)">
       <button
         id="{{ id }}Button"
+        [attr.data-product-id]="id ? id + 'Button' : null"
         class="dropdown-toggle bs-combo pl-3 pr-3 bs-combo-no-border"
         data-toggle="dropdown"
         style="background-color: white; color: #363545"
