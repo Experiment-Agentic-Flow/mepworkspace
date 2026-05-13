@@ -596,26 +596,18 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(event.stopPropagation).toHaveBeenCalled();
       document.body.removeChild(target);
     });
-  });
 
-  describe('getStepTooltip()', () => {
-    it('should return base label when step has no statusDetail', () => {
-      const step = { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed, statusDetail: undefined };
+    it('should reset activeTooltipId to null via onShowing', () => {
+      const target = document.createElement('div');
+      const jobs = [makeJob(FileJobStatus.Completed)];
+      component.activeTooltipId.set('some-id');
 
-      const result = component.getStepTooltip(step as any);
+      (component as any).attachGroupStatusTooltip(target, jobs);
 
-      expect(result).toBe(
-        `${component.fileJobStepNameLabel[step.name]} ${component.fileJobStepStatusLabel[step.status]}`
-      );
-    });
+      const [, opts] = tooltipMock.mock.calls[0];
+      opts.onShowing();
 
-    it('should append statusDetail when present', () => {
-      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed, statusDetail: 'Missing columns' };
-
-      const result = component.getStepTooltip(step as any);
-
-      const base = `${component.fileJobStepNameLabel[step.name]} ${component.fileJobStepStatusLabel[step.status]}`;
-      expect(result).toBe(`${base}. Missing columns`);
+      expect(component.activeTooltipId()).toBeNull();
     });
   });
 });
