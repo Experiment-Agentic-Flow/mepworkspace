@@ -74,12 +74,12 @@ export const userCompanySettingsRoute: Route[] = [
     SharedEstimatingSymbolPointsFeatureModule,
     CompanyDetailsComponent,
     AISymbolsLibraryComponent,
+    CanvasSettingsComponent,
     PolarSettingsComponent,
     MaximumZoomLevelComponent,
   ],
   declarations: [
     SettingsManagementComponent,
-    CanvasSettingsComponent,
     SettingsToolbarComponent,
     PerformanceSettingsComponent,
     KeyboardShortcutsManagementComponent,

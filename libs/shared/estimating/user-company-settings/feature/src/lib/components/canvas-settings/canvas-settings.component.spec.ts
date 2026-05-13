@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { WritableSignal, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -11,11 +12,11 @@ import {
   verticalLength,
 } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxNumberBoxModule } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { ColorPickerDirective } from 'ngx-color-picker';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { MaximumZoomLevelComponent } from '../maximum-zoom-level/maximum-zoom-level.component';
 import { PolarSettingsComponent } from '../polar-settings/polar-settings.component';
 import { CanvasSettingsComponent } from './canvas-settings.component';
@@ -63,12 +64,13 @@ describe('CanvasSettingsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ReactiveFormsModule,
+        MockModule(CommonModule),
+        MockModule(ReactiveFormsModule),
         MockModule(DxNumberBoxModule),
+        MockModule(ColorPickerModule),
+        MockModule(SharedUserInterfaceToggleButtonModule),
         MockComponent(MaximumZoomLevelComponent),
-        MockComponent(ToggleButtonComponent),
         MockComponent(PolarSettingsComponent),
-        MockDirective(ColorPickerDirective),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
