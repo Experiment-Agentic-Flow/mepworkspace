@@ -418,6 +418,8 @@ export class ConfigurationHelper {
         : undefined,
       automationLogin: (raw["AutomationLogin"] as boolean | undefined) ?? undefined,
       projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
+      platformServicesApiBaseUrl:
+        (raw["PlatformServicesApiBaseUrl"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({

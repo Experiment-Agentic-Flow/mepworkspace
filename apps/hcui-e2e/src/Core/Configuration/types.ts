@@ -103,6 +103,79 @@ export interface IProject {
 }
 
 /**
+ * Request body sent to POST /estimatedata/estimateorchestrator/estimate.
+ *
+ * This is the same orchestrator payload the HCUI app uses when the user
+ * clicks "Create Estimate" in the UI; we replicate the minimal shape needed
+ * to seed a test estimate inside an existing Project.
+ */
+export interface ICreateEstimateRequest {
+  readonly transactionId?: string;
+  readonly isNewProject: boolean;
+  readonly correlationId: string;
+  readonly templateEstimateId?: string;
+  readonly newEstimate: {
+    readonly name: string;
+    readonly region?: unknown;
+    readonly industry?: unknown;
+    readonly estimatorName?: string;
+    readonly [key: string]: unknown;
+  };
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly trimbleConnectLicenseId: string;
+  readonly customerForestId?: string;
+  readonly options?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Shape of an Estimate resource returned by the Estimates API.
+ *
+ * Only the fields HON-38253 actively reads are typed. The wire response
+ * carries many additional properties (status, currency, etc.); they are
+ * accessible via index access but not part of the typed contract.
+ */
+export interface IEstimate {
+  readonly id: string;
+  readonly name: string;
+  readonly projectId: string;
+  readonly projectName?: string;
+  readonly estimatorName?: string;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Shape of an Estimate Line Item returned by POST .../components/create.
+ *
+ * Same trimming-down rationale as `IEstimate`: only the fields the test
+ * uses (id, estimateId, itemDescription, quantity, count) are typed.
+ */
+export interface IEstimateLineItem {
+  readonly id: string;
+  readonly estimateId: string;
+  readonly itemDescription?: string;
+  readonly quantity?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body sent to POST /takefforchestrators/takefforchestrator/delete
+ * to remove one or more estimate line items (and any linked annotation
+ * groups) from an estimate.
+ *
+ * Used by the line-item cleanup helper that backs the audit-trail-driven
+ * Step 7 of HON-38253. Always include matching annotationGroupIdList
+ * entries (or empty arrays) so the saga can clean up annotations.
+ */
+export interface IDeleteLineItemsRequest {
+  readonly estimateLineItemIdList: readonly string[];
+  readonly annotationGroupIdList: readonly string[];
+  readonly estimateId: string;
+  readonly correlationId: string;
+  readonly transactionId?: string;
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -137,6 +210,20 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   projectsApiBaseUrl?: string;
+  /**
+   * Base URL for the platform services that host estimatedata,
+   * estimatelineitem, and takefforchestrators microservices
+   * (e.g. "https://dev-services.trimbleplatform.ninja").
+   *
+   * The `estimatesApi` fixture composes the per-service paths
+   * (`/estimatedata/...`, `/takefforchestrators/...`) on top of this host.
+   * Falls back to `baseUrl` when omitted.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `estimatesApi` fixture
+   * applies the same allowlist guard as `projectsApi` to prevent accidental
+   * data mutation against production.
+   */
+  platformServicesApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };

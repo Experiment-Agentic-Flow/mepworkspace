@@ -136,6 +136,83 @@ export function readTokenExpiry(storageStatePath: string): Date | null {
   return null;
 }
 
+/**
+ * The localStorage key holding the authenticated user's app-wide settings —
+ * region, industry, and tenant id — written by the HCUI app once the user
+ * first lands on /projects.
+ */
+const APPLICATION_SETTINGS_KEY = "applicationSettings";
+
+/**
+ * Subset of `applicationSettings.applicationSettings` that the test fixtures
+ * need to build orchestrator payloads. Only `industry`, `region`, and
+ * `tenant` are read; everything else is ignored.
+ */
+export interface IUserApplicationSettings {
+  /** Industry the user's customer is provisioned for, e.g. "Electrical". */
+  readonly industry: string;
+  /** Region of the user's customer, e.g. "CA". */
+  readonly region: string;
+  /** Customer / tenant id used to build forest ids etc. */
+  readonly tenant: string;
+}
+
+/**
+ * Reads a Playwright storageState JSON file and extracts the authenticated
+ * user's region, industry, and tenant from the `applicationSettings`
+ * localStorage entry.
+ *
+ * Used by the worker-scoped Estimate fixture to send orchestrator payloads
+ * that match the user's customer settings — the saga silently rejects
+ * mismatched values, so this is non-optional.
+ *
+ * @throws If the file does not exist, the key is absent, or any of the
+ *   three fields is missing inside the parsed value.
+ */
+export function readUserApplicationSettings(
+  storageStatePath: string
+): IUserApplicationSettings {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === APPLICATION_SETTINGS_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: {
+      applicationSettings?: {
+        industry?: string;
+        region?: string;
+        tenant?: string;
+      };
+    };
+    try {
+      parsed = JSON.parse(entry.value);
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${APPLICATION_SETTINGS_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    const inner = parsed?.applicationSettings;
+    if (inner?.industry && inner?.region && inner?.tenant) {
+      return {
+        industry: inner.industry,
+        region: inner.region,
+        tenant: inner.tenant,
+      };
+    }
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate industry/region/tenant inside localStorage key ` +
+      `"${APPLICATION_SETTINGS_KEY}" in storageState file "${storageStatePath}". ` +
+      `Ensure the user has visited the projects page at least once so the app writes these values.`
+  );
+}
+
 export function readConnectLicenseId(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
