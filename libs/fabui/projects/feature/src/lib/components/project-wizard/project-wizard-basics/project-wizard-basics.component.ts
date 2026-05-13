@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, input, InputSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, InputSignal, output, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
@@ -74,6 +74,7 @@ type FeedbackMessage = { key: string; message: string };
   styleUrls: ['./project-wizard-basics.component.scss'],
 })
 export class ProjectWizardBasicsComponent {
+  @ViewChild(ModusWcFileDropzone) private fileDropzone!: ModusWcFileDropzone;
   tcProjects: TCProject[] = [];
   private firstTime = true;
   private readonly suggestedProjectColor = signal<string | null>(null);
@@ -365,6 +366,7 @@ export class ProjectWizardBasicsComponent {
 
   onPhotoDeleteClick(event: Event): void {
     this.form.patchValue({ projectPhoto: null });
+    this.fileDropzone?.reset();
   }
 
   onColorChange(color: string): void {
