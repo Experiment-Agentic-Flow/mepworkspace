@@ -6,7 +6,7 @@
 >
   @if (cell.data.versions && cell.data.versions.length > 0) {
     <div class="previous-versions-toggle" *transloco="let t; read: 'modelsFeature.newModelList'">
-      @if (!cell.data.expanded) {
+      @if (!cell.data.isVersionsRowExpanded) {
         <div id="showPreviousVersions" class="toggle-label">{{ t('showPreviousVersions') }}</div>
         <i class="ticons ticons-chevron_down"> </i>
       } @else {
