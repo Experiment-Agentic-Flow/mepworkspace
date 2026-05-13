@@ -81,9 +81,14 @@
         border-radius: 4px;
         font-size: $font-size-12;
         color: $col_neutral_gray_6;
-        white-space: nowrap;
+        white-space: pre;
+        max-width: 380px;
+        overflow: hidden;
+        text-overflow: ellipsis;
 
         .preview-text {
+          white-space: pre;
+
           b {
             color: $col_neutral_gray_10;
             font-weight: 600;
@@ -91,5 +96,13 @@
         }
       }
     }
+  }
+}
+
+::ng-deep .preview-tooltip-content {
+  white-space: pre;
+
+  b {
+    font-weight: 600;
   }
 }
