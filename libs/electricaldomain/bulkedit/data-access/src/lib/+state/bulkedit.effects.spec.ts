@@ -9,7 +9,7 @@ import * as BulkEditActions from './bulkedit.actions';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditService } from '../services/bulkedit-service';
 import { ApplyResponseForMultipleProtectiveDevices, DisplayableDeviceCombination } from './bulkedit.models';
-import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
 import { ApplyResponseForMultipleCables } from './bulkedit.models';
 
 describe('BulkEditEffects', () => {
