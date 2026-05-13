@@ -32,6 +32,13 @@ function findAndMapUrls(sourceText, sourceName, urlSources, pattern, docType) {
 /**
  * Detect all Google Docs/Presentations URLs in Jira ticket data
  * @param {Object} jiraIssue - Jira issue object from eTools tool
+ *   Expected shape (required fields):
+ *   - {string}   jiraIssue.description          - ticket description text
+ *   - {Array}    jiraIssue.comments             - array of comment objects with a `.body` string
+ *   - {Object}   jiraIssue.fields               - Jira fields map (attachments live at `.fields.attachment`)
+ *   - {Array}    jiraIssue.fields.attachment    - attachment objects with `.filename` and `.jiraContentType`
+ *   Note: This shape must match what the eTools MCP provider returns. If the provider shape
+ *   changes, verify these field paths remain correct before relying on detection results.
  * @returns {Object} { urls: Array, sources: Object } deduplicated URLs with their sources
  */
 function detectGoogleDocUrls(jiraIssue) {
