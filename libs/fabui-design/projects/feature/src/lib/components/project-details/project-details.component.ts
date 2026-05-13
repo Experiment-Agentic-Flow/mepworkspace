@@ -619,7 +619,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   onOpenWorkPackageFromDashboard(wp: WpWorkPackage): void {
     const proj = this.project();
     if (!proj) return;
-    this.wpFocusContext.navigateWorkPackageToViewer3d(wp, this.wpFocusParentRef(proj), this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.wpFocusParentRef(proj), this.router, this.toastService);
   }
 
   onOpenViewerFromDashboard(): void {

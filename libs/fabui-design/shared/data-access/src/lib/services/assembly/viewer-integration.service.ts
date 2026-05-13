@@ -120,6 +120,11 @@ export class ViewerIntegrationService {
     this.currentModelId.set(modelId);
   }
 
+  /** Trimble panel file id (tc-fab-viewer host `modelId`) for the active load. */
+  getCurrentModelId(): string {
+    return this.currentModelId();
+  }
+
   /**
    * Set an iframe bridge for colorization commands in federated mode.
    * Called by the viewer component when using the iframe viewer.

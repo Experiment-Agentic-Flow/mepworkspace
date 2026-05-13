@@ -10,8 +10,15 @@ import {
 } from '../models/work-package.model';
 import { Project } from '../models/project.model';
 import { Workshop } from '../models/workshop.model';
-import { MOCK_WORK_PACKAGES, MOCK_PROJECTS, getProjectById } from '../mock-data/work-packages.mock';
+import {
+  appendRuntimeFabricationForModel,
+  corsaProjectIdForTrimble,
+  IFabItem,
+  MODEL_WP_SEED,
+} from '@hcworkspace/fabui-design/shared/data-access';
+import { getProjectById, MOCK_PROJECTS } from '../mock-data/work-packages.mock';
 import { ShopStructureService } from './shop-structure.service';
+import { mapFabItemToWorkPackage } from '../utils/map-fab-item-to-work-package';
 
 /**
  * Filter criteria for work packages
@@ -120,8 +127,22 @@ export interface CreateWorkPackagePayload {
 export class WorkPackagesService {
   private shopStructure = inject(ShopStructureService);
 
+  private static buildInitialWorkPackagesFromRegistry(): WorkPackage[] {
+    const list: WorkPackage[] = [];
+    let priority = 1;
+    for (const seed of MODEL_WP_SEED) {
+      for (const fabWp of seed.workPackages) {
+        list.push({
+          ...mapFabItemToWorkPackage(fabWp, seed.projectId),
+          priority: priority++,
+        });
+      }
+    }
+    return list;
+  }
+
   // Internal state using signals for reactivity
-  private workPackagesSignal = signal<WorkPackage[]>([...MOCK_WORK_PACKAGES]);
+  private workPackagesSignal = signal<WorkPackage[]>(WorkPackagesService.buildInitialWorkPackagesFromRegistry());
   private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
 
   // Public readonly signals
@@ -172,6 +193,19 @@ export class WorkPackagesService {
     const latestId = projectWps[0].packageId;
     const dashIndex = latestId.lastIndexOf('-');
     return dashIndex > 0 ? latestId.substring(0, dashIndex) : '';
+  }
+
+  /** After a WP is created in the 3D viewer, mirror it in the list + session registry merge. */
+  syncViewerCreatedFabWorkPackage(fabWp: IFabItem, trimbleProjectId: string, panelModelId: string): void {
+    const corsa = corsaProjectIdForTrimble(trimbleProjectId);
+    if (!corsa) return;
+    const row = mapFabItemToWorkPackage(fabWp, corsa);
+    this.workPackagesSignal.update((list) => {
+      if (list.some((w) => w.id === row.id)) return list;
+      const nextPri = list.reduce((m, w) => Math.max(m, w.priority), 0) + 1;
+      return [{ ...row, priority: nextPri }, ...list];
+    });
+    appendRuntimeFabricationForModel(panelModelId, fabWp, []);
   }
 
   /**

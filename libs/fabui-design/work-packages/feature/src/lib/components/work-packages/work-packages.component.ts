@@ -804,6 +804,6 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
 
   /** Row primary action: open main viewer with WP focus when scope exists in the model. */
   onWorkPackagePrimaryActivate(wp: WorkPackage): void {
-    this.wpFocusContext.navigateWorkPackageToViewer3d(wp, this.resolveFocusParent(wp), this.router, this.toastService);
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.resolveFocusParent(wp), this.router, this.toastService);
   }
 }

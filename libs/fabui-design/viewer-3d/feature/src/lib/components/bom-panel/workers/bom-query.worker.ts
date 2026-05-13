@@ -75,6 +75,9 @@ function handleInit(jsonText: string): {
   items = raw.items;
   for (const item of items) {
     normalizeBomItemDatesInPlace(item);
+    // Strip legacy Revit-schedule WP assignments — WPs are managed in Corsa, not baked into the BOM asset.
+    delete (item as Record<string, unknown>)['workPackageId'];
+    delete (item as Record<string, unknown>)['workPackageName'];
   }
   rebuildIndexes();
   return {

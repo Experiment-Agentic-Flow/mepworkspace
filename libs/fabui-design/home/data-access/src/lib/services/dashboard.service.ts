@@ -1,13 +1,11 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { combineLatest } from 'rxjs';
-import { debounceTime, filter } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   WorkPackagesService,
   WorkPackage,
   WorkPackageStatus,
-  mapFabItemToWorkPackage,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   DataAccessFacade,
@@ -16,12 +14,10 @@ import {
   ProjectPriority,
   WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
-import { BackgroundViewerWpService } from './background-viewer-wp.service';
 import { IssuesService } from './issues.service';
 
-const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Ready', 'In Progress', 'At Risk'];
+const ACTIVE_WP_STATUSES: WorkPackageStatus[] = ['Draft', 'Ready', 'In Progress', 'At Risk'];
 
 const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Active]: 'Active',
@@ -43,8 +39,6 @@ export class DashboardService {
   private readonly wpService = inject(WorkPackagesService);
   private readonly issuesService = inject(IssuesService);
   private readonly dataAccessFacade = inject(DataAccessFacade);
-  private readonly backgroundWp = inject(BackgroundViewerWpService);
-  private readonly projectsFacade = inject(ProjectsFacade);
 
   private readonly userName = signal('');
   private readonly allIssues = signal<DashboardIssue[]>([]);
@@ -56,15 +50,7 @@ export class DashboardService {
    */
   private readonly facadeProjects = signal<Project[]>([]);
 
-  /** Trimble Connect project UUID selected in platform store (viewer / model panel). */
-  private readonly selectedTcProjectId = toSignal(this.projectsFacade.selectedProjectId$, {
-    initialValue: undefined as string | undefined,
-  });
-
-  readonly loading = computed(() => {
-    if (this.facadeProjects().length === 0) return true;
-    return this.backgroundWp.loading();
-  });
+  readonly loading = computed(() => this.facadeProjects().length === 0);
 
   readonly greeting = computed(() => {
     const name = this.userName();
@@ -72,13 +58,11 @@ export class DashboardService {
     return firstName ? `Welcome back, ${firstName}` : 'Welcome to Corsa';
   });
 
-  /** Work packages read from the loaded TC model via background viewer (mapped to Corsa project when linked). */
-  readonly allWorkPackages = computed<WorkPackage[]>(() => {
-    const tcId = this.selectedTcProjectId();
-    const corsaId = this.facadeProjects().find((p) => p.trimbleConnect?.projectId === tcId)?.id;
-    if (!corsaId) return [];
-    return this.backgroundWp.rawFabWorkPackages().map((wp) => mapFabItemToWorkPackage(wp, corsaId));
-  });
+  /**
+   * Canonical work packages list — includes both seeded and runtime-created WPs
+   * across all projects. Sourced from {@link WorkPackagesService.workPackages}.
+   */
+  readonly allWorkPackages = computed<WorkPackage[]>(() => this.wpService.workPackages());
 
   readonly metrics = computed<DashboardMetrics>(() => {
     const wps = this.allWorkPackages();
@@ -176,17 +160,6 @@ export class DashboardService {
     this.dataAccessFacade.projects$
       .pipe(takeUntilDestroyed())
       .subscribe((projects) => this.facadeProjects.set(projects ?? []));
-
-    combineLatest([this.dataAccessFacade.projects$, this.projectsFacade.selectedProjectId$])
-      .pipe(debounceTime(0), takeUntilDestroyed())
-      .subscribe(([projects, tcId]) => {
-        if (!projects?.length) return;
-        if (tcId) {
-          void this.backgroundWp.loadWorkPackagesForProject(tcId);
-        } else {
-          this.backgroundWp.clear();
-        }
-      });
 
     this.dataAccessFacade.projects$
       .pipe(

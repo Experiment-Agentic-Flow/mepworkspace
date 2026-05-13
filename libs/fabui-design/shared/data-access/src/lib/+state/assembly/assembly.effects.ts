@@ -528,7 +528,9 @@ export class AssemblyEffects {
             deliveryDate: action.request.endDate,
             workPackageColor: action.request.color,
             description: action.request.description,
-            fabDataWorkPackage: { status: 'Draft' },
+            fabDataWorkPackage: { status: action.request.status ?? 'Draft' },
+            tags: action.request.tags ?? [],
+            materials: action.request.materials ?? [],
             children: [],
             createdDate: new Date(),
           };
@@ -559,6 +561,8 @@ export class AssemblyEffects {
           if (action.request.endDate !== undefined) updates.deliveryDate = action.request.endDate;
           if (action.request.color !== undefined) updates.workPackageColor = action.request.color;
           if (action.request.description !== undefined) updates.description = action.request.description;
+          if (action.request.tags !== undefined) updates.tags = action.request.tags;
+          if (action.request.materials !== undefined) updates.materials = action.request.materials;
 
           return of(AssemblyActions.updateWorkPackageSuccess({ workPackage: updates as IFabItem }));
         } catch (error: any) {
