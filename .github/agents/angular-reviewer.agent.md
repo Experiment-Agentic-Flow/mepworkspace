@@ -76,6 +76,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 
 - Markdown review report with risk matrix, findings, and suggested patches.
 - Patch diff for automated fixes.
+- When invoked in **Spec Review Mode** (see below): structured quality report with `qualityBucket: proceed | iterate | abort` and `qualityScore` (0–100).
 
 ## Example Snippets
 
@@ -101,10 +102,11 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 - See `.github/angular-patterns/SKILL.md` for Angular best practices and anti-patterns.
 - See `.github/skills/nx-patterns/SKILL.md` and `.github/copilot-instructions.md` for layering and Angular patterns.
 - See `.github/instructions/security.instructions.md` for security standards.
+- **Spec Review Mode**: When validating a Spec document, apply `.github/skills/specs-quality-review/SKILL.md` for gates, scoring formula, and required output format.
 
 ## Risk Scoring
 
-Formula: score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests
+Formula: score = 20 + 5*log10(added+1) + 5*violations + 8*security + 4*missing_tests
 Buckets: 0–29 Low | 30–59 Moderate | 60–79 High | 80+ Critical.
 Scoring components:
 
