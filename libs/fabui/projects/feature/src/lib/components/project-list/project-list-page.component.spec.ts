@@ -3,7 +3,8 @@ import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { ProjectsFilterState } from './project-list-filter/project-list-filter.component';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
@@ -197,5 +198,173 @@ describe('ProjectListPageComponent', () => {
 		expect(arraysEqual.call(component, ['a', 'b'], ['a', 'b'])).toBe(true);
 		expect(arraysEqual.call(component, ['a'], ['a', 'b'])).toBe(false);
 		expect(arraysEqual.call(component, ['a', 'b'], ['b', 'a'])).toBe(false);
+	});
+
+	describe('activeFilterCount', () => {
+		const defaultFilterState: ProjectsFilterState = {
+			searchTerm: '',
+			selectedStatus: 'all',
+			selectedPriority: 'all',
+			selectedProjectType: 'all',
+			selectedDueDate: 'all',
+			selectedAssignedShop: 'all',
+			selectedCompany: 'all',
+			selectedTags: [],
+			sortBy: 'number',
+		};
+
+		it('should return 0 for default filter state', () => {
+			expect(component.activeFilterCount()).toBe(0);
+		});
+
+		it('should count non-empty search term', () => {
+			component.currentFilterState.set({ ...defaultFilterState, searchTerm: 'test' });
+
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should count array selectedStatus with 1-3 items', () => {
+			component.currentFilterState.set({ ...defaultFilterState, selectedStatus: ['active'] });
+
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should not count array selectedStatus with 4 or more items', () => {
+			component.currentFilterState.set({ ...defaultFilterState, selectedStatus: ['a', 'b', 'c', 'd'] });
+
+			expect(component.activeFilterCount()).toBe(0);
+		});
+
+		it('should count string selectedStatus that is not "all"', () => {
+			component.currentFilterState.set({ ...defaultFilterState, selectedStatus: 'active' });
+
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should count array selectedPriority with 1-3 items', () => {
+			component.currentFilterState.set({ ...defaultFilterState, selectedPriority: ['high'] });
+
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should count string selectedPriority that is not "all"', () => {
+			component.currentFilterState.set({ ...defaultFilterState, selectedPriority: 'high' });
+
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should count all active non-default filters', () => {
+			component.currentFilterState.set({
+				searchTerm: 'alpha',
+				selectedStatus: 'active',
+				selectedPriority: 'high',
+				selectedProjectType: 'type1',
+				selectedDueDate: 'overdue',
+				selectedAssignedShop: 'shop1',
+				selectedCompany: 'company1',
+				selectedTags: [],
+				sortBy: 'number',
+			});
+
+			expect(component.activeFilterCount()).toBe(7);
+		});
+	});
+
+	it('should apply valid view mode from URL params', () => {
+		queryParamMap$.next(convertToParamMap({ view: 'list' }));
+
+		expect(component.viewMode()).toBe('list');
+	});
+
+	it('should apply table view mode from URL params', () => {
+		queryParamMap$.next(convertToParamMap({ view: 'table' }));
+
+		expect(component.viewMode()).toBe('table');
+	});
+
+	it('should update searchTerm and debouncedSearchTerm when q param changes', () => {
+		queryParamMap$.next(convertToParamMap({ q: 'alpha query' }));
+
+		expect(component.searchTerm()).toBe('alpha query');
+		expect(component.debouncedSearchTerm()).toBe('alpha query');
+	});
+
+	it('should use storedState viewMode when no view param is present', () => {
+		const webStorage = TestBed.inject(WebStorageService);
+		(webStorage.get as jest.Mock).mockReturnValue({ viewMode: 'list', sortField: 'name', sortOrder: 'asc' });
+
+		queryParamMap$.next(convertToParamMap({}));
+
+		expect(component.viewMode()).toBe('list');
+	});
+
+	it('should update currentFilterState when filter panel changes', () => {
+		const newState: ProjectsFilterState = {
+			searchTerm: 'test',
+			selectedStatus: 'active',
+			selectedPriority: 'all',
+			selectedProjectType: 'all',
+			selectedDueDate: 'all',
+			selectedAssignedShop: 'all',
+			selectedCompany: 'all',
+			selectedTags: [],
+			sortBy: 'number',
+		};
+
+		component.onFilterPanelChange(newState);
+
+		expect(component.currentFilterState()).toEqual(newState);
+	});
+
+	it('should call searchProjects when onFilterPanelRetry is triggered', () => {
+		const projectsService = TestBed.inject(ProjectsService);
+
+		component.onFilterPanelRetry();
+
+		expect(projectsService.searchProjects).toHaveBeenCalled();
+	});
+
+	it('should set filterPanelError when loading filter panel projects fails', async () => {
+		const projectsService = TestBed.inject(ProjectsService);
+		(projectsService.searchProjects as jest.Mock).mockReturnValue(
+			throwError(() => new Error('Load failed'))
+		);
+
+		component.onFilterPanelRetry();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(component.filterPanelError()).toBe('Failed to load filter counts.');
+		expect(component.filterPanelLoading()).toBe(false);
+	});
+
+	it('should return default fields when parseSearchFields receives null', () => {
+		const parseSearchFields = (component as any).parseSearchFields.bind(component);
+
+		expect(parseSearchFields(null)).toEqual(['name', 'number']);
+	});
+
+	it('should return empty array when parseSearchTags receives null', () => {
+		const parseSearchTags = (component as any).parseSearchTags.bind(component);
+
+		expect(parseSearchTags(null)).toEqual([]);
+	});
+
+	it('should build search criteria with keyword when term is non-empty', () => {
+		const buildFilterPanelSearch = (component as any).buildFilterPanelSearch.bind(component);
+
+		const result = buildFilterPanelSearch('alpha', ['name', 'number'], []);
+
+		expect(result).toEqual({
+			keyword: { value: 'alpha', fields: ['name', 'number'] },
+			filters: undefined,
+		});
+	});
+
+	it('should return undefined from buildFilterPanelSearch when term is empty and no filters', () => {
+		const buildFilterPanelSearch = (component as any).buildFilterPanelSearch.bind(component);
+
+		const result = buildFilterPanelSearch('', ['name', 'number'], []);
+
+		expect(result).toBeUndefined();
 	});
 });
