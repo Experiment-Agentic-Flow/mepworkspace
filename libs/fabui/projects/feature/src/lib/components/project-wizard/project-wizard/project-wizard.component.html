@@ -103,7 +103,7 @@
     </section>
   </div>
   
-  <div fabuiFooter class="wizard__layout--footer">
+  <div fabuiFooter class="wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
     <fabui-layout [direction]="'row'" [fill]="'content'">
       <div fabuiLeft class="flex-row">
         <modus-wc-button
