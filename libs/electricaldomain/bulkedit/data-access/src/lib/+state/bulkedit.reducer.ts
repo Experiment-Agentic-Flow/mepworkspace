@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -52,6 +52,9 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkLoads: DisplayableViewLoad[];
   bulkLoadsLoaded: boolean;
   bulkLoadsError?: string | null;
+
+  // Per-row cached load options, keyed by load ID
+  loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
 }
 
 export interface BulkEditPartialState {
@@ -79,6 +82,7 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkLoads: [],
   bulkLoadsLoaded: false,
   bulkLoadsError: null,
+  loadRowOptions: {},
 });
 
 const reducer = createReducer(
@@ -315,6 +319,45 @@ on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, de
     ...state,
     bulkLoadsLoaded: true,
     bulkLoadsError: error,
+  })),
+
+  // Load row options with current state
+  on(BulkEditActions.getRowLoadOptionsWithCurrentState, (state, { loadId }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        loadId,
+        stateHash: state.loadRowOptions[loadId]?.stateHash ?? null,
+        options: state.loadRowOptions[loadId]?.options ?? null,
+        loading: true,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess, (state, { loadId, stateHash, options }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        loadId,
+        stateHash,
+        options,
+        loading: false,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure, (state, { loadId, error }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        ...state.loadRowOptions[loadId],
+        loading: false,
+        error,
+      },
+    },
   })),
 );
 

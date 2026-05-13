@@ -73,6 +73,20 @@ export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ pr
 export const getBulkLoadsSuccess = createAction('[BulkEdit] Get Bulk Loads Success', props<{ loads: DisplayableViewLoad[] }>());
 export const getBulkLoadsFailure = createAction('[BulkEdit] Get Bulk Loads Failure', props<{ error: any }>());
 
+// Load row options actions
+export const getRowLoadOptionsWithCurrentState = createAction(
+  '[BulkEdit] Get Row Load Options With Current State',
+  props<{ projectId: string; loadId: string; stateHash: string; currentState: any }>()
+);
+export const getRowLoadOptionsWithCurrentStateSuccess = createAction(
+  '[BulkEdit] Get Row Load Options With Current State Success',
+  props<{ loadId: string; stateHash: string; options: any }>()
+);
+export const getRowLoadOptionsWithCurrentStateFailure = createAction(
+  '[BulkEdit] Get Row Load Options With Current State Failure',
+  props<{ loadId: string; error: any }>()
+);
+
 //#region Bulk protective devices actions
 
 export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string, filter: DeviceOwnershipFilter[] | null }>());

@@ -1,5 +1,5 @@
 import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
+import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -260,6 +260,19 @@ export interface DisplayableGroupedCablesSettings {
 }
 
 /**
+ * Cached load options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewLoad currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditLoadRowOptions {
+  loadId: string;
+  stateHash: string | null;
+  options: LoadOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+/**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
  * so we know when to re-fetch.
@@ -399,4 +412,5 @@ export interface DeviceOwnershipFilter {
 export interface DisplayableViewLoad extends ViewLoad {
   descriptionDisplayName?: string | null;
   connectionTypeDisplayName?: string | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
 }

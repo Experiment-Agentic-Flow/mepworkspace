@@ -46,6 +46,9 @@ export class BulkEditFacade {
   bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
 
+  // Load row options
+  loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
+
   /**
    * Use the initialization action to perform one
    * or more tasks in your Effects.
@@ -125,6 +128,18 @@ export class BulkEditFacade {
 
   getBulkLoads(projectId: string, loadIds?: string[]) {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
+  }
+
+  /**
+   * Request load options for a specific row using its current state.
+   * The stateHash ensures we only call the API when the row state actually changed.
+   */
+  getRowLoadOptionsWithCurrentState(projectId: string, loadId: string, stateHash: string, currentState: any) {
+    this.store.dispatch(BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState }));
+  }
+
+  getRowOptionsForLoad(loadId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
   }
 
 }
