@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { saveAs } from 'file-saver';
-import { EMPTY, catchError, map, mergeMap, of, switchMap, takeUntil, tap, timer, from } from 'rxjs';
+import { EMPTY, catchError, concatMap, map, mergeMap, of, switchMap, takeUntil, tap, timer, from } from 'rxjs';
 import { FileGenerationService } from '../services/file-generation/file-generation.service';
 import * as FileGenerationActions from './file-generation.actions';
 
@@ -109,6 +109,30 @@ export class FileGenerationEffects {
     )
   );
 
+  mergeExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.mergeExport),
+      switchMap(({ exportId }) =>
+        this.fileGenerationService.mergeExport(exportId).pipe(
+          concatMap((mergeResponse) =>
+            this.fileGenerationService
+              .getExport(mergeResponse.id)
+              .pipe(map((exportData) => ({ mergeResponse, exportData })))
+          ),
+          switchMap(({ mergeResponse, exportData }) =>
+            of(
+              FileGenerationActions.mergeExportSuccess({ response: mergeResponse }),
+              FileGenerationActions.loadExportSuccess({ export: exportData })
+            )
+          ),
+          catchError((error) =>
+            of(FileGenerationActions.mergeExportFailure({ error: error?.message ?? 'Merge export failed' }))
+          )
+        )
+      )
+    )
+  );
+
   loadPublicationTypes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.loadPublicationTypes),
@@ -186,7 +210,11 @@ export class FileGenerationEffects {
       ofType(FileGenerationActions.loadExportsSuccess, FileGenerationActions.loadExportSuccess),
       switchMap((action) => {
         const exports = 'exports' in action ? action.exports : [action.export];
-        const inProgressIds = exports.filter((e) => e.status === ExportFileStatus.InProgress).map((e) => e.id);
+        const inProgressIds = exports
+          .filter((e) =>
+            [ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(e.status as ExportFileStatus)
+          )
+          .map((e) => e.id);
 
         if (inProgressIds.length === 0) {
           return EMPTY;

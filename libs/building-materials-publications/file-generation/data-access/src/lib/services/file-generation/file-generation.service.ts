@@ -8,6 +8,7 @@ import {
   FieldSet,
   Format,
   Manufacturer,
+  MergeExportResponse,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { CONTENT_BASE_URI } from '@hcworkspace/building-materials-publications/file-generation/tokens';
@@ -39,6 +40,10 @@ export class FileGenerationService {
 
   deleteExport(exportId: string): Observable<void> {
     return this.httpClient.delete<void>(`${this.baseUri}/Exports/${exportId}`);
+  }
+
+  mergeExport(exportId: string): Observable<MergeExportResponse> {
+    return this.httpClient.post<MergeExportResponse>(`${this.baseUri}/Exports/${exportId}/merge`, null);
   }
 
   getPublicationTypes(): Observable<PublicationType[]> {

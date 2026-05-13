@@ -39,6 +39,11 @@ export const selectCreatedExportId = createSelector(
   (state: FileGenerationState) => state.createdExportId
 );
 
+export const selectMergedExportId = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.mergedExportId
+);
+
 export const selectIsDownloading = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.isDownloading

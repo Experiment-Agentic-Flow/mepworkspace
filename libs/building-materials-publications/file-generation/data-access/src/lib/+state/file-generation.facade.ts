@@ -22,6 +22,7 @@ export class FileGenerationFacade {
   formats$ = this.store.pipe(select(FileGenerationSelectors.selectFormats));
   fieldSets$ = this.store.pipe(select(FileGenerationSelectors.selectFieldSets));
   createdExportId$ = this.store.pipe(select(FileGenerationSelectors.selectCreatedExportId));
+  mergedExportId$ = this.store.pipe(select(FileGenerationSelectors.selectMergedExportId));
   deletedExportFileName$ = this.store.pipe(select(FileGenerationSelectors.selectDeletedExportFileName));
   lastProcessedExport$ = this.store.pipe(select(FileGenerationSelectors.selectLastProcessedExport));
 
@@ -39,6 +40,10 @@ export class FileGenerationFacade {
 
   createExport(exportData: ExportParameters): void {
     this.store.dispatch(FileGenerationActions.createExport({ exportData }));
+  }
+
+  mergeExport(exportId: string): void {
+    this.store.dispatch(FileGenerationActions.mergeExport({ exportId }));
   }
 
   deleteExport(exportId: string): void {

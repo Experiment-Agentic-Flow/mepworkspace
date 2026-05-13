@@ -123,6 +123,7 @@ describe('FileGeneration Reducer', () => {
         downloadingFileName: null,
         deletedExportFileName: null,
         lastProcessedExport: null,
+        mergedExportId: null,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -153,6 +154,7 @@ describe('FileGeneration Reducer', () => {
         downloadingFileName: 'old-file.pdf',
         deletedExportFileName: 'ED_Export_File.pdf',
         lastProcessedExport: null,
+        mergedExportId: 'export-456',
       };
       const action = FileGenerationActions.resetState();
 
@@ -463,6 +465,87 @@ describe('FileGeneration Reducer', () => {
       expect(result.isDownloading).toBe(false);
       expect(result.isFailedToDownloadFile).toBe(true);
       expect(result.error).toBe('Unable to download file');
+    });
+
+    it('mergeExport should clear mergedExportId and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        mergedExportId: 'merged-previous',
+        error: 'previous error',
+      };
+      const action = FileGenerationActions.mergeExport({ exportId: '1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBeNull();
+      expect(result.error).toBeNull();
+    });
+
+    it('mergeExportSuccess should set mergedExportId and mark matching export as merge in progress', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+          {
+            id: '2',
+            publicationType: 'ES',
+            fileName: 'ES_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+      };
+      const action = FileGenerationActions.mergeExportSuccess({ response: { id: '1' } as any });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBe('1');
+      expect(result.lastProcessedExport).toEqual(
+        expect.objectContaining({
+          id: '1',
+          status: ExportFileStatus.MergeInProgress,
+        })
+      );
+      expect(result.exports?.find((item) => item.id === '1')?.status).toBe(ExportFileStatus.MergeInProgress);
+      expect(result.exports?.find((item) => item.id === '2')?.status).toBe(ExportFileStatus.Ready);
+    });
+
+    it('mergeExportSuccess should keep exports unchanged and leave lastProcessedExport undefined when export is not found', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+      };
+      const action = FileGenerationActions.mergeExportSuccess({ response: { id: 'nonexistent' } as any });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBe('nonexistent');
+      expect(result.exports).toEqual(previousState.exports);
+      expect(result.lastProcessedExport).toBeUndefined();
+    });
+
+    it('mergeExportFailure should clear mergedExportId and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        mergedExportId: 'merged-previous',
+      };
+      const action = FileGenerationActions.mergeExportFailure({ error: 'Unable to merge export' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBeNull();
+      expect(result.error).toBe('Unable to merge export');
     });
 
     it('loadPublicationTypesFailure should clear publication types and set error', () => {

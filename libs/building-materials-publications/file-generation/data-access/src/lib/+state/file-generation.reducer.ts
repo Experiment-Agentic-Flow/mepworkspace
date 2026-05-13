@@ -24,6 +24,7 @@ export interface FileGenerationState extends EntityState<FileGenerationEntity> {
   formats: Format[] | null;
   fieldSets: FieldSet[] | null;
   createdExportId: string | null;
+  mergedExportId: string | null;
   isDownloading: boolean;
   isFailedToDownloadFile: boolean;
   downloadingFileName: string | null;
@@ -45,6 +46,7 @@ export const initialFileGenerationState: FileGenerationState = fileGenerationAda
   formats: null,
   fieldSets: null,
   createdExportId: null,
+  mergedExportId: null,
   deletedExportFileName: null,
   isDownloading: false,
   isFailedToDownloadFile: false,
@@ -90,8 +92,13 @@ const reducer = createReducer(
 
   on(FileGenerationActions.loadExportSuccess, (state, { export: exportData }) => {
     const previousExport = state.exports?.find((item) => item.id === exportData.id);
-    const becameCompleted =
-      previousExport?.status === ExportFileStatus.InProgress && exportData.status !== ExportFileStatus.InProgress;
+    const isPreviousInProgress = [ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      previousExport?.status as ExportFileStatus
+    );
+    const isCurrentCompleted = ![ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(
+      exportData.status as ExportFileStatus
+    );
+    const becameCompleted = isPreviousInProgress && isCurrentCompleted;
 
     return {
       ...state,
@@ -160,6 +167,33 @@ const reducer = createReducer(
       downloadingFileName: null,
     };
   }),
+
+  on(FileGenerationActions.mergeExport, (state) => ({
+    ...state,
+    mergedExportId: null,
+    error: null,
+  })),
+  on(FileGenerationActions.mergeExportSuccess, (state, { response }) => {
+    let lastProcessedExport: Export;
+
+    return {
+      ...state,
+      mergedExportId: response.id,
+      exports: state.exports?.map((item) => {
+        if (item.id === response.id) {
+          lastProcessedExport = { ...item, status: ExportFileStatus.MergeInProgress };
+          return lastProcessedExport;
+        }
+        return item;
+      }),
+      lastProcessedExport,
+    };
+  }),
+  on(FileGenerationActions.mergeExportFailure, (state, { error }) => ({
+    ...state,
+    mergedExportId: null,
+    error,
+  })),
 
   on(FileGenerationActions.loadPublicationTypes, (state) => ({
     ...state,

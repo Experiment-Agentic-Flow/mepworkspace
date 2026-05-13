@@ -6,6 +6,7 @@ import {
   FileGenerationEntity,
   Format,
   Manufacturer,
+  MergeExportResponse,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { createAction, props } from '@ngrx/store';
@@ -72,6 +73,16 @@ export const downloadFile = createAction(
 export const downloadFileSuccess = createAction('[FileGeneration Page] Download File Success');
 export const downloadFileFailure = createAction(
   '[FileGeneration Page] Download File Failure',
+  props<{ error: string }>()
+);
+
+export const mergeExport = createAction('[FileGeneration Page] Merge Export', props<{ exportId: string }>());
+export const mergeExportSuccess = createAction(
+  '[FileGeneration Page] Merge Export Success',
+  props<{ response: MergeExportResponse }>()
+);
+export const mergeExportFailure = createAction(
+  '[FileGeneration Page] Merge Export Failure',
   props<{ error: string }>()
 );
 
