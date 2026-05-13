@@ -20,6 +20,11 @@
 
   modus-wc-collapse .modus-wc-collapse.modus-wc-collapse-arrow .modus-wc-collapse-content {
     padding: 0;
+    modus-wc-menu {
+      & .modus-wc-menu {
+        border-radius: 0;
+      }
+    }
     modus-wc-menu-item {
       & .modus-wc-menu-item {
         border-bottom: 1px solid var(--fab-color-surface-secondary);
@@ -29,7 +34,7 @@
           background-color: transparent;
           color: var(--fab-color-text-primary);
         }
-        &.modus-wc-menu-item-selected {
+        &.modus-wc-menu-item-active {
           background-color: var(--fab-color-interactive-pale);
           box-shadow: 3px 0 0 var(--fab-color-interactive-primary) inset;
           & .modus-wc-menu-item-content {
@@ -40,7 +45,7 @@
       }
       & .modus-wc-menu-item:hover {
         background-color: var(--fab-color-surface-secondary);
-        &.modus-wc-menu-item-selected {
+        &.modus-wc-menu-item-active {
           background-color: var(--fab-color-interactive-pale);
         }
       }

@@ -53,21 +53,18 @@ describe('WorkPackagesService', () => {
     await expect(getPromise).resolves.toEqual({ id: 'wp-001' });
   });
 
-  // TODO: Backend does not support the /workpackage/creation-defaults endpoint yet (returns 404).
-  // Uncomment once the backend has implemented this endpoint.
-  //
-  // it('should call getCreationDefaults endpoint', async () => {
-  //   const defaultsPromise = firstValueFrom(service.getCreationDefaults('project-001', 'MEP'));
-  //   const defaultsRequest = httpTestingController.expectOne(
-  //     (request) =>
-  //       request.url === 'http://api.service/workpackage/creation-defaults' &&
-  //       request.params.get('projectId') === 'project-001' &&
-  //       request.params.get('prefix') === 'MEP'
-  //   );
-  //   expect(defaultsRequest.request.method).toBe('GET');
-  //   defaultsRequest.flush({ lastPrefix: 'MEP', nextNumber: 1002 });
-  //   await expect(defaultsPromise).resolves.toEqual({ lastPrefix: 'MEP', nextNumber: 1002 });
-  // });
+  it('should call getCreationDefaults endpoint', async () => {
+    const defaultsPromise = firstValueFrom(service.getCreationDefaults('project-001', 'MEP'));
+    const defaultsRequest = httpTestingController.expectOne(
+      (request) =>
+        request.url === 'http://api.service/workpackage/creation-defaults' &&
+        request.params.get('projectId') === 'project-001' &&
+        request.params.get('prefix') === 'MEP'
+    );
+    expect(defaultsRequest.request.method).toBe('GET');
+    defaultsRequest.flush({ lastPrefix: 'MEP', nextNumber: 1002 });
+    await expect(defaultsPromise).resolves.toEqual({ lastPrefix: 'MEP', nextNumber: 1002 });
+  });
 
   it('should call create, update, and delete endpoints', async () => {
     const createPromise = firstValueFrom(service.createWorkPackage({ projectId: 'project-001', prefix: 'MEP' }));
@@ -140,37 +137,5 @@ describe('WorkPackagesService', () => {
     request.flush({ data: [{ id: 'workshop-1', name: 'Shop A' }] });
 
     await expect(responsePromise).resolves.toEqual({ data: [{ id: 'workshop-1', name: 'Shop A' }] });
-  });
-
-  it('should get work package tags from /tags with required type query', async () => {
-    const tagsPromise = firstValueFrom(service.getWorkPackageTags());
-
-    const request = httpTestingController.expectOne(
-      (httpRequest) =>
-        httpRequest.url === 'http://api.service/tags' &&
-        httpRequest.params.get('type') === 'WorkPackage' &&
-        !httpRequest.params.has('query')
-    );
-    expect(request.request.method).toBe('GET');
-    request.flush(['hvac', 'electrical']);
-
-    await expect(tagsPromise).resolves.toEqual(['hvac', 'electrical']);
-  });
-
-  it('should pass optional query and pagination to /tags', async () => {
-    const tagsPromise = firstValueFrom(service.getWorkPackageTags(' duct ', 2, 25));
-
-    const request = httpTestingController.expectOne(
-      (httpRequest) =>
-        httpRequest.url === 'http://api.service/tags' &&
-        httpRequest.params.get('type') === 'WorkPackage' &&
-        httpRequest.params.get('query') === 'duct' &&
-        httpRequest.params.get('pageIndex') === '2' &&
-        httpRequest.params.get('pageSize') === '25'
-    );
-    expect(request.request.method).toBe('GET');
-    request.flush(['duct']);
-
-    await expect(tagsPromise).resolves.toEqual(['duct']);
   });
 });

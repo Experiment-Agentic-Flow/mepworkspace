@@ -33,7 +33,19 @@ export default defineConfig({
   // Resolve Azure App Config credentials once before any worker starts.
   globalSetup: require.resolve('./global-setup'),
 
-  /** Run tests sequentially for now. Enable fullyParallel once the suite grows and tests are validated as fully independent. */
+  /**
+   * Global per-test timeout (ms). Individual specs may override with test.setTimeout().
+   * Login.spec.ts overrides to 90 000 ms to account for Cognito redirect latency.
+   */
+  timeout: 30_000,
+
+  /**
+   * Web-first assertion polling window. Playwright retries the assertion until
+   * this deadline before failing. 10 s covers Angular/NgRx state transitions.
+   */
+  expect: { timeout: 10_000 },
+
+  /** Sequential execution — prevents data collisions on shared Estimates/Projects data. */
   fullyParallel: false,
 
   /** Fail the build on CI if test.only is left in source. */
@@ -42,8 +54,12 @@ export default defineConfig({
   /** Retry failed tests on CI only. */
   retries: isCI ? 2 : 0,
 
-  /** Limit workers on CI to avoid resource contention. */
-  workers: isCI ? 1 : undefined,
+  /**
+   * Always 1 worker to enforce sequential execution and prevent shared-environment
+   * data collisions when manipulating Estimates or Projects. Scale up only after
+   * full test isolation is validated.
+   */
+  workers: 1,
 
   reporter: [
     ['html', { outputFolder: '../../dist/playwright-report/hcui-e2e', open: 'never' }],
@@ -52,6 +68,26 @@ export default defineConfig({
 
   use: {
     baseURL,
+
+    /**
+     * Per-action timeout — applies to every click(), fill(), etc.
+     * Playwright's auto-waiting polls for visible + stable + enabled within this window.
+     * Never use page.waitForTimeout(); rely on these actionability checks instead.
+     */
+    actionTimeout: 10_000,
+
+    /**
+     * Navigation timeout — applies to page.goto() and page.waitForURL().
+     * Kept at 30 s to match the per-test timeout ceiling.
+     */
+    navigationTimeout: 30_000,
+
+    /**
+     * Run headless on CI, headed locally. Playwright already defaults to
+     * headless when CI=true, but being explicit here makes the intent clear
+     * and searchable.
+     */
+    headless: isCI,
 
     /** Collect a trace on the first retry of a failed test for debugging. */
     trace: 'on-first-retry',
@@ -67,6 +103,10 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+      // EstMep specs require authenticated storageState — they run exclusively
+      // under EstMep-ProjectOwner which provides it. Ignore them here to prevent
+      // unauthenticated runs that would time out waiting for protected API responses.
+      testIgnore: /EstMep[\\/]/,
     },
 
     // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json

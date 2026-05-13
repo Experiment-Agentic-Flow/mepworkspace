@@ -1,0 +1,11 @@
+<div class="demo-stack">
+	<button type="button" class="doc-button" (click)="modalOpen.set(true)">Open modal</button>
+	<div class="demo-readout">Open: {{ modalOpen() ? 'true' : 'false' }}</div>
+</div>
+<fabui-modal [open]="modalOpen()" (openChange)="modalOpen.set($event)">
+	<div fabui-modal-title>Demo modal</div>
+	<p>Use slots for title, body, and actions.</p>
+	<div fabui-modal-actions>
+		<button type="button" class="doc-button" (click)="modalOpen.set(false)">Close</button>
+	</div>
+</fabui-modal>

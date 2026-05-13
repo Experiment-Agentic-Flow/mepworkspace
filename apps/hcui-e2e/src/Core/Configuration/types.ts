@@ -54,6 +54,55 @@ export interface IMepAuthorizationSettings {
 }
 
 /**
+ * Request body sent to POST /tc/api/2.0/projects.
+ */
+export interface ICreateProjectRequest {
+  id: string | null;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  licenseId: string;
+}
+
+/**
+ * Fields surfaced in the Create / Edit Project modal in the UI.
+ *
+ * Distinct from `ICreateProjectRequest` because:
+ *   - Dates are stored as the literal "MM/DD/YYYY" string the date picker
+ *     displays, not as the ISO timestamp the API returns.
+ *   - `licenseId` is set by the backend (derived from the authenticated user)
+ *     and is never editable in the form.
+ *   - The form has an optional "Invite Others" field; the current automation
+ *     leaves it empty by design (inviting requires a real user) so it is not
+ *     part of the round-trip assertion shape.
+ */
+export interface IProjectFormFields {
+  readonly name: string;
+  readonly description: string;
+  /** Format the date picker renders: "MM/DD/YYYY" (e.g. "05/11/2026"). */
+  readonly startDate: string;
+  /** Format the date picker renders: "MM/DD/YYYY". */
+  readonly endDate: string;
+}
+
+/**
+ * Shape of a Project resource returned by the Projects API (GET response).
+ * Note: the API normalises dates to midnight UTC and nests license details.
+ */
+export interface IProject {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly startDate: string;
+  readonly endDate: string;
+  readonly license?: {
+    readonly id: string;
+    readonly [key: string]: unknown;
+  };
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -76,6 +125,18 @@ export interface IEnvironmentConfiguration {
    * JSON file (DevEnv.json, StgEnv.json, LocalEnv.json).
    */
   automationLogin?: boolean;
+  /**
+   * Base URL for the Connect Projects API (e.g. "https://app.stage.connect.trimble.com").
+   * Falls back to `baseUrl` when omitted.
+   *
+   * Dev and local environments share the staging Connect API because no
+   * separate dev/local endpoint exists.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `projectsApi` fixture
+   * rejects any URL whose hostname contains "prod" to prevent accidental
+   * data mutation against production.
+   */
+  projectsApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };
