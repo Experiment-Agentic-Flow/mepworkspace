@@ -16,6 +16,7 @@ import {
 } from '@hcworkspace/building-materials/file-processing/data-access';
 import { importProvidersFrom } from '@angular/core';
 import { FileProcessingToastService } from './services/file-processing-toast.service';
+import { StepStrategyRegistryService } from './services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from './services/file-processing-navigation.service';
 
 export const fileProcessingRoutes: Route[] = [
@@ -24,6 +25,7 @@ export const fileProcessingRoutes: Route[] = [
     providers: [
       FileProcessingFacade,
       FileProcessingToastService,
+      StepStrategyRegistryService,
       FileProcessingNavigationService,
       importProvidersFrom(
         StoreModule.forFeature(FILE_PROCESSING_FEATURE_KEY, fileProcessingReducer),
