@@ -132,8 +132,8 @@ export class FileProcessingEffects {
   getTargetFields$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileProcessingActions.getTargetFields),
-      switchMap(() =>
-        this.targetFieldsService.getTargetFields().pipe(
+      switchMap(({ fileId }) =>
+        this.targetFieldsService.getTargetFields(fileId).pipe(
           map((targetFields) => FileProcessingActions.getTargetFieldsSuccess({ targetFields })),
           catchError((error) =>
             of(
