@@ -1,6 +1,6 @@
 import { environment as defaults } from './environment';
 import { environment as dev } from './environment.dev';
-import { environment as stg } from './environment.stg';
+import { getEnvironmentConfig } from './environment.stg';
 import { environment as prodEu } from './environment.prod-eu';
 import { environment as prodNa } from './environment.prod';
 import { IEnvironment, IEnvironmentTest } from './ienvironment';
@@ -19,7 +19,7 @@ describe('Environment File Validations', () => {
       }
     }
 
-    // Now check if any environment file has a key that has not been added
+    // Now check if any environment file has a key that has not been added 
     // to IEnvironmentTest (should prevent optional fields in the interface)
     const environmentKeys = Object.keys(environment);
     for (const environmentKey of environmentKeys) {
@@ -34,7 +34,6 @@ describe('Environment File Validations', () => {
   [
     { name: 'default', file: defaults },
     { name: 'dev', file: dev },
-    { name: 'stage', file: stg },
     { name: 'prod EU', file: prodEu },
     { name: 'prod NA', file: prodNa },
   ].forEach((testCase) => {
@@ -45,17 +44,20 @@ describe('Environment File Validations', () => {
       }
     });
   });
+
+  // Test stg separately since it's dynamic
+  it('stage environment file should contain valid values for all fields in the environment interface', async () => {
+    const { environment: stg } = await import('./environment.stg');
+    const result = validateKeys(stg);
+    if (result !== '') {
+      fail(result);
+    }
+  });
 });
 
 describe('Environment Variables', () => {
-  afterEach(() => {
-    jest.resetModules();
-  });
-
-  it('should use staging config when hostname includes "stg-vendorweb3d"', async () => {
-    jest.resetModules();
-    jest.doMock('./environment.utils', () => ({ getWindowHostname: () => 'stg-vendorweb3d.mepdevelopment.net' }));
-    const { environment } = await import('./environment.stg');
+  it('should use staging config when hostname includes "stg-vendorweb3d"', () => {
+    const environment = getEnvironmentConfig(true);
 
     expect(environment.consumerKey).toBe('17961390-ecdf-45f9-a9b3-289aca95c00b');
     expect(environment.productId).toBe('58fa4534-8938-47e1-a877-35e0a2c9d436');
@@ -63,10 +65,8 @@ describe('Environment Variables', () => {
     expect(environment.tpaasUrl).toContain('mep_vendorweb3d_stg');
   });
 
-  it('should use QA config when hostname does not include "stg-vendorweb3d"', async () => {
-    jest.resetModules();
-    jest.doMock('./environment.utils', () => ({ getWindowHostname: () => 'qa-vendorweb3d.mepdevelopment.net' }));
-    const { environment } = await import('./environment.stg');
+  it('should use QA config when hostname does not include "stg-vendorweb3d"', () => {
+    const environment = getEnvironmentConfig(false);
 
     expect(environment.consumerKey).toBe('a3f1e44a-e642-4f25-993a-f7f23750f6a0');
     expect(environment.productId).toBe('57f30bf5-affb-4388-be70-69298e8c97d0');
