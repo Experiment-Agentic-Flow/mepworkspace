@@ -1,7 +1,6 @@
 export interface Filters {
   categories: SubFiltersItem[];
-  manufacturers: SubFiltersItem[];
-  alternateManufacturers: SubFiltersItem[];
+  manufacturers: ManufacturerSubFiltersItem[];
   materials: SubFiltersItem[];
   installTypes: SubFiltersItem[];
   productTypes: SubFiltersItem[];
@@ -12,7 +11,6 @@ export interface Filters {
 export interface FiltersState {
   categories: string;
   manufacturers: string;
-  alternateManufacturers?: string;
   materials: string;
   installTypes: string;
   productTypes: string;
@@ -44,4 +42,8 @@ export interface SubFiltersItem {
   name: string,
   value: string,
   count: number,
+}
+
+export interface ManufacturerSubFiltersItem extends SubFiltersItem {
+  alternativeName: string;
 }

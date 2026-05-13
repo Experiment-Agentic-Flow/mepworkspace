@@ -28,64 +28,67 @@
         display: flex;
         flex-direction: column;
         padding-top: 16px;
-        min-height: 84px;
-        flex: 1;
+        height: 84px;
         min-width: 0;
+        flex: 1;
+        overflow: hidden;
+
         .manufacturers-container {
           display: flex;
           align-items: center;
+          margin-bottom: 4px;
           padding-left: 12px;
-        }
-
-        .manufacturer-block {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          flex: 1;
-          min-width: 0;
-        }
-
-        .manufacturers,
-        .brand {
-          font-size: $font-size-12;
-          line-height: 18px;
-          letter-spacing: 0.15px;
-          overflow: hidden;
-          text-overflow: ellipsis;
           white-space: nowrap;
+          overflow: hidden;
         }
 
         .manufacturers {
+          font-size: $font-size-12;
           font-weight: $font-weight-bold;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+          padding-left: 4px;
           color: $primary-prog-grey6;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          min-width: 0;
+          flex-shrink: 1;
         }
 
         .brand {
-          font-weight: $font-weight-regular;
+          font-size: $font-size-12;
+          font-weight: $font-weight-bold;
+          line-height: 18px;
+          letter-spacing: 0.15px;
           color: $col_neutral_gray_10;
-          margin-top: 2px;
+          flex-shrink: 0;
+
+          &::before {
+            content: ' | ';
+            color: $primary-prog-grey6;
+            padding: 0 2px;
+          }
         }
 
         .description {
           padding-left: 16px;
-          margin-top: 4px;
           font-size: $font-size-14;
           font-weight: $font-weight-bold;
           letter-spacing: 0.15px;
           color: $col_neutral_gray_10;
           display: -webkit-box;
-          -webkit-line-clamp: 2;
+          -webkit-line-clamp: 1;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          line-height: 1.2;
-          white-space: normal;
+          line-height: 1.7;
+          white-space: nowrap;
           text-overflow: ellipsis;
+          max-width: 210px;
         }
       }
 
       .chekbox-container {
         display: flex;
-        align-items: center;
         border-radius: 4px;
         .custom-checkbox {
           padding: 8px;
@@ -98,6 +101,7 @@
 
       .product-image {
         padding: 8px;
+        flex-shrink: 0;
         img {
           width: 80px;
           height: 80px;
