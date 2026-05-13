@@ -12,17 +12,17 @@
               } @else {
                 <span class="wizard-step-form__photo-preview-placeholder">No photo selected</span>
               }
-            </div>
-            <div style="display: none">
-              <modus-wc-file-dropzone
-                accept-file-types=".jpg,.png"
-                max-file-count="1"
-                max-total-file-size-bytes="20971520"
-                multiple="false"
-                custom-class="wizard-step-form__file-dropzone"
-                (fileSelect)="onPhotoChange($event)"
-              >
-              </modus-wc-file-dropzone>
+              <div class="modus-dz-container">
+                <modus-wc-file-dropzone
+                  [acceptFileTypes]="'.jpg,.png'"
+                  [maxFileCount]="1"
+                  [maxTotalFileSizeBytes]="20971520"
+                  [multiple]="false"
+                  [customClass]="'wizard-step-form__file-dropzone'"
+                  (fileSelect)="onPhotoChange($event)"
+                >
+                </modus-wc-file-dropzone>
+              </div>
             </div>
           </div>
         </div>

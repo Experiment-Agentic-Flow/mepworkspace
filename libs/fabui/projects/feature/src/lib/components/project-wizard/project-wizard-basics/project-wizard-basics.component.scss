@@ -94,11 +94,65 @@
 
   &.photo-grid {
     position: relative;
+
+    & .wizard-step-form__photo-preview {
+      position: relative;
+      width: 100%;
+      height: 9rem;
+      margin: 0;
+      padding: 1px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px dashed var(--fab-color-border-default);
+      border-radius: var(--fab-radius-lg);
+      background-color: var(--fab-color-surface-primary);
+      transition:
+        background-color 0.2s ease-in-out,
+        border-color 0.2s ease-in-out;
+    
+      & .modus-dz-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        modus-wc-file-dropzone ::ng-deep .wizard-step-form__file-dropzone,
+        modus-wc-file-dropzone ::ng-deep .modus-wc-file-dropzone {
+          width: 100% !important;
+          height: 100% !important;
+          border-radius: var(--fab-radius-lg);
+          border: none;
+        }
+        modus-wc-file-dropzone ::ng-deep .wizard-step-form__file-dropzone {
+          opacity: 0;
+          &.dragging-over {
+            opacity: 0.9;
+          }
+        }
+    
+      }
+    }
+    
+    & .wizard-step-form__photo-preview:hover {
+      background-color: var(--fab-color-interactive-pale);
+      border-color: var(--fab-color-interactive-primary);
+    }
+    
+    & .wizard-step-form__photo-preview-image {
+      border-radius: var(--fab-radius-lg);
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+    }
+
     & .photo-action-group {
       position: absolute;
-      bottom: 0;
-      right: 0;
-      padding: 0.5rem;
+      bottom: 0.5rem;
+      right: 0.5rem;
+      width: auto;
       & .wizard-step-form__field {
         display: flex;
         flex-direction: row;
@@ -107,43 +161,6 @@
       }
     }
   }
-}
-
-// Photo
-.wizard-step-form__file-dropzone {
-  width: 100% !important;
-  height: auto !important;
-}
-
-.wizard-step-form__photo-preview {
-  position: relative;
-  width: 100%;
-  height: 9rem;
-  margin: 0;
-  padding: 1px;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: 2px dashed var(--fab-color-border-default);
-  border-radius: var(--fab-radius-lg);
-  background-color: var(--fab-color-surface-primary);
-  transition:
-    background-color 0.2s ease-in-out,
-    border-color 0.2s ease-in-out;
-}
-
-.wizard-step-form__photo-preview:hover {
-  background-color: var(--fab-color-interactive-pale);
-  border-color: var(--fab-color-interactive-primary);
-}
-
-.wizard-step-form__photo-preview-image {
-  border-radius: var(--fab-radius-lg);
-  object-fit: cover;
-  width: 100%;
-  height: 100%;
 }
 
 // Color patette
