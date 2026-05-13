@@ -2,7 +2,7 @@
   <mep-autocount-review-header
     *transloco="let t; read: 'autoCount.searchResult'"
     [title]="t('autoCountLabel')"
-    [showMissedSymbols]="true"
+    [showMissedSymbolsToggle]="true"
     (close)="onClose()"
     (reviewInGrid)="onReviewInGrid()"
   />
@@ -13,7 +13,7 @@
     [primarySearchId]="primarySearchId"
     [subSearchId]="subSearchId"
     [drawingRotation]="drawingRotation"
-    [showMissedSymbols]="true"
+    [showMissedSymbolsToggle]="true"
     (close)="onClose()"
   />
 </ng-template>

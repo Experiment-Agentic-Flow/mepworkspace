@@ -18,14 +18,19 @@
     <div id="autoCountSidePanelSelectionSection">
       <div class="selection-header">
         <label class="section-label">{{ t('selectionLabel') }}</label>
-        @if (showMissedSymbols()) {
-          <mep-toggle-button
-            id="addMissedSymbolsToggle"
-            data-product-id="addMissedSymbolsToggle"
-            [labelValue]="t('addMissedSymbols')"
-            [value]="addingMissedSymbols$ | async"
-            (valueChanged)="onToggleAddingMissedSymbols($event)"
-          ></mep-toggle-button>
+        @if (showMissedSymbolsToggle()) {
+          <div class="switch-container" (click)="addingMissedSymbolsSwitch.instance.option('value', !addingMissedSymbolsSwitch.value)">
+            <dx-switch 
+              #addingMissedSymbolsSwitch
+              id="addMissedSymbolsToggle"
+              data-product-id="addMissedSymbolsToggle"
+              [value]="addingMissedSymbols$ | async"
+              [width]="30" 
+              [height]="16"
+            >
+            </dx-switch>
+            <span class="switch-label">Add missing symbols</span>
+          </div>
         }
       </div>
       <div class="selection-row">

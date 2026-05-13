@@ -30,7 +30,7 @@ export class AutocountReviewPanelComponent {
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly drawingRotation = input.required<number>();
-  readonly showMissedSymbols = input<boolean>(false);
+  readonly showMissedSymbolsToggle = input<boolean>(false);
 
   @Output() close = new EventEmitter<void>();
 
