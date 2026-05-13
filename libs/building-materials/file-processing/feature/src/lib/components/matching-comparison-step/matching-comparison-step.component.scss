@@ -27,8 +27,25 @@
   font-size: $font-size-large;
   line-height: 32px;
   color: $col_neutral_gray_10;
-  margin-left: 16px;
+  margin: 0;
+}
+
+.grid-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
   margin-top: 20px;
+}
+
+.changed-only-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: $col_neutral_gray_10;
+  cursor: pointer;
+  user-select: none;
+  margin: 0;
 }
 
 .matching-comparison-step-grid {
@@ -58,6 +75,10 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
     > td.cell-changed {
       background-color: #ffedd5;
+
+      .changed-cell-template {
+        background-color: #ffedd5;
+      }
     }
 
     &.row-selected > td:not(.cell-changed) {
@@ -168,5 +189,6 @@ modus-wc-utility-panel {
   &.after-tag {
     color: $col_green_dark;
     background-color: rgba($col_green_pale, 0.8);
+    max-width: 150px;
   }
 }
