@@ -48,6 +48,7 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffFacade.activeTakeoff().description || '');
 
+  isResizing = false;
   featureScope = featureScopeName;
   visible = model<boolean>(true);
   currencySymbol = computed(() => {
@@ -98,8 +99,6 @@ export class SpecializedTakeoffPanelComponent {
   onTakeoffCommitted() {
     this.assemblyFacade.takeoffCommitted();
   }
-
-  isResizing = false;
 
   onSplitDragStart(): void {
     this.isResizing = true;
