@@ -73,7 +73,11 @@ The orchestrator handles errors at each step:
 
 See [specs-error-handling/SKILL.md](../skills/specs-error-handling/SKILL.md) for detailed error patterns.
 
-Quality scoring and backend validation gate policy are canonical in:
+Quality scoring (qualityScore, qualityBucket thresholds, Spec review output format) is canonical in:
+
+- [specs-quality-review/SKILL.md](../skills/specs-quality-review/SKILL.md)
+
+Backend and Technical Context validation gate policy is canonical in:
 
 - [specs-validation/SKILL.md](../skills/specs-validation/SKILL.md)
 

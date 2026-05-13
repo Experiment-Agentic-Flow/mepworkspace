@@ -106,7 +106,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 
 ## Risk Scoring
 
-Formula: score = 20 + 5*log10(added+1) + 10*violations + 8*security + 4*missing_tests
+Formula: score = 20 + 5*log10(added+1) + 5*violations + 8*security + 4*missing_tests
 Buckets: 0–29 Low | 30–59 Moderate | 60–79 High | 80+ Critical.
 Scoring components:
 
