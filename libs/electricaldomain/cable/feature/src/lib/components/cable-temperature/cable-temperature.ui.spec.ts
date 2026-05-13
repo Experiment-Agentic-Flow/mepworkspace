@@ -133,6 +133,63 @@ describe('CableTemperatureUi', () => {
     expect(visibleAmbientTemperatureContainer).not.toBeNull();
   });
 
+  describe('isTemperatureAvailable', () => {
+    it('should return false when opts is null', () => {
+      // Arrange
+      const options = null as NumberWithOptions['options'];
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when opts.available is false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: false };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when isInputEnabled is false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: true };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, false);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return false when both opts.available and isInputEnabled are false', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: false };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, false);
+
+      // Assert
+      expect(result).toBe(false);
+    });
+
+    it('should return true when both opts.available and isInputEnabled are true', () => {
+      // Arrange
+      const options = { ...defNumberOptions, available: true };
+
+      // Act
+      const result = component.isTemperatureAvailable(options, true);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+  });
+
   describe('onUpdateShouldOverrideCa', () => {
     
     it('should send Gainsight event and update facade when onUpdateShouldOverrideCa is called', () => {
