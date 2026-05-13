@@ -6,22 +6,24 @@
       class="files-generation-grid"
       [dataSource]="files()"
       noDataText="No results found"
-      [columnAutoWidth]="true"
       [showBorders]="true"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
     >
       >
       <dxo-data-grid-paging [pageSize]="gridPageSize" />
+      <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxi-data-grid-column
         dataField="fileName"
         caption="File Name"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="400"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="status"
         caption="Status"
         alignment="left"
+        [minWidth]="145"
         [allowSorting]="false"
         cellTemplate="statusTemplate"
       ></dxi-data-grid-column>
@@ -29,6 +31,7 @@
         dataField="changes"
         caption="Changes"
         alignment="left"
+        [minWidth]="145"
         [allowSorting]="false"
         cellTemplate="changesTemplate"
       ></dxi-data-grid-column>
@@ -36,92 +39,106 @@
         dataField="publicationType"
         caption="Publication Type"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="190"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="section"
         caption="Section"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="115"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="page"
         caption="Page"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="100"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="manufacturerName"
         caption="Manufacturer Name"
         alignment="left"
-        [minWidth]="180"
-        [allowSorting]="false"
+        [minWidth]="270"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="manufacturerUCC"
         caption="UCC Number"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="170"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="tscZone"
         caption="TSC Zone"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="issueDate"
         caption="Issue Date"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="cancelDate"
         caption="Cancel Date"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="createCount"
         caption="Creation Count"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="createdByName"
         caption="Created By"
         alignment="left"
+        [minWidth]="175"
         [allowSorting]="false"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeDate"
         caption="Merge Date"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="175"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
         caption="Merge Count"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergedByName"
         caption="Merged By"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="175"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="formatName"
         caption="Format"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="140"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="fieldSetName"
         caption="Field Set"
         alignment="left"
-        [allowSorting]="false"
+        [minWidth]="150"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         type="buttons"
