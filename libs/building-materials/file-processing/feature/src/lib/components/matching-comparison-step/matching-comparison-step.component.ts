@@ -1,6 +1,6 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal, viewChild } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
@@ -17,13 +17,14 @@ interface ComparisonGridRow {
   status: ComparisonProductStatus;
   changesCount: number;
   changedFields: Set<string>;
+  beforeValues: Record<string, string>;
   attributes: GetComparisonResultsResponseAttribute[];
   [column: string]: unknown;
 }
 
 @Component({
   selector: 'mep-matching-comparison-step',
-  imports: [DxDataGridModule, LowerCasePipe],
+  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -43,6 +44,11 @@ export class MatchingComparisonStepComponent {
       }
       this.previousSelectedRowIndex = current;
     });
+
+    effect(() => {
+      this.showChangedOnly();
+      this.dataGrid()?.instance?.repaint();
+    });
   }
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
@@ -58,7 +64,24 @@ export class MatchingComparisonStepComponent {
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
+  readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
+  private readonly changedColumnNames = computed(() =>
+    new Set(
+      this.currentPageRows()
+        .filter((row) => row.status === ComparisonProductStatus.Updated)
+        .flatMap((row) => [...row.changedFields])
+    )
+  );
+
+  readonly visibleColumns = computed(() => {
+    const cols = this.dynamicColumns();
+    if (!this.showChangedOnly()) {
+      return cols;
+    }
+    const changed = this.changedColumnNames();
+    return cols.filter((col) => changed.has(col.dataField));
+  });
 
   readonly changedRowIndexes = computed(() =>
     this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
@@ -110,6 +133,7 @@ export class MatchingComparisonStepComponent {
                 status: product.status,
                 changesCount: product.changesCount,
                 changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
+                beforeValues: Object.fromEntries(product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])),
                 attributes: product.attributes,
                 ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
               }));
