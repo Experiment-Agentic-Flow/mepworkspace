@@ -1,5 +1,11 @@
 <div class="matching-comparison-step-container">
-  <p class="comparison-summary-title">Comparison summary</p>
+  <div class="grid-toolbar">
+    <p class="comparison-summary-title">Comparison summary</p>
+    <label class="changed-only-toggle">
+      <modus-wc-switch [value]="showChangedOnly()" (inputChange)="showChangedOnly.set(!showChangedOnly())"></modus-wc-switch>
+      Changed columns only
+    </label>
+  </div>
   <div class="matching-comparison-step-grid">
     <dx-data-grid
       #dataGrid
@@ -26,9 +32,21 @@
         cellTemplate="statusCellTemplate"
       ></dxi-data-grid-column>
 
-      @for (col of dynamicColumns(); track col.dataField) {
-        <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField"></dxi-data-grid-column>
+
+      @for (col of visibleColumns(); track col.dataField) {
+        <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField" cellTemplate="changedCellTemplate"></dxi-data-grid-column>
       }
+
+      <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
+        @if (cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)) {
+          <span #cellRef class="changed-cell-value">{{ cell.value }}</span>
+          <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
+            <div *dxTemplate="let data of 'content'">Changed: {{ cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value }}</div>
+          </dx-tooltip>
+        } @else {
+          {{ cell.value }}
+        }
+      </div>
 
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
         <span [class]="cell.data.status | lowercase">{{ statusLabels[cell.data.status] ?? cell.data.status }}</span>

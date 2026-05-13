@@ -1059,7 +1059,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       }
 
       this.labEqRateTable = new LabEqRateTable(
-        rateTableDto,
+        {...rateTableDto},
         labEqDatabase ? labEqDatabase.name : '',
         labEqDatabase ? labEqDatabase.type : LabEqType.Labor
       );
