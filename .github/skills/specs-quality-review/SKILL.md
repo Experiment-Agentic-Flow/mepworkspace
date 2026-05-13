@@ -17,8 +17,11 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ## Quality Gates
 
+<!-- Keep gate counts below in sync with the output template's {x}/N placeholders -->
+
 ### Critical Gates — each failure deducts 20 points
 
+<!-- 4 critical gates — output template uses {x}/4 -->
 - [ ] All required sections present: Overview, Background & Context, Requirements, Technical Architecture, Security Analysis, Implementation Plan, Testing Strategy
 - [ ] No unresolved `{placeholder}` syntax anywhere in the document
 - [ ] At least 2 concrete file paths with real library/module references (no invented paths)
@@ -26,6 +29,7 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ### Important Gates — each failure deducts 8 points
 
+<!-- 5 important gates — output template uses {x}/5 -->
 - [ ] Acceptance criteria are testable (not vague or subjective)
 - [ ] Implementation Plan has numbered steps with at least 1 concrete code snippet
 - [ ] If backend services required: API contracts section contains real endpoint paths and DTO field definitions
@@ -34,6 +38,7 @@ The standard PR risk-scoring formula and PR review template do **NOT** apply in 
 
 ### Optional Gates — informational only, no score impact
 
+<!-- 3 optional gates — output template uses {x}/3 -->
 - [ ] Nx generator commands include all flags with real populated values
 - [ ] Before/after code snippets present for file modifications
 - [ ] Epic or Spike-specific sections present when `issueType` is Epic or Spike

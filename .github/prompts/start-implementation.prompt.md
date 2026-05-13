@@ -51,7 +51,7 @@ Type **"commit"** to proceed with staging and committing, or **"skip"** to defer
 - **Spec Metadata:** Extract the following fields directly from the frontmatter of the attached spec file:
   - `issueKey` → the Jira ticket key (e.g., `HON-123`)
   - `issueType` → the issue type (e.g., `Story`, `Task`, `Bug`)
-  - `title` → the spec title used in the commit message
+  - `title` → the spec title used in the commit message. If `title` is absent from the frontmatter, fall back to the spec file's first H1 heading (`# …`).
 - **Invoke Git Operator** (only after user confirms with "commit"): Hand off to the **Git Operator** agent with:
   - `jiraKey`: value of `issueKey` from the spec frontmatter
   - `issueType`: value of `issueType` from the spec frontmatter

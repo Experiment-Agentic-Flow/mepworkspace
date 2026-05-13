@@ -522,7 +522,7 @@ These guards MUST be checked before transitioning between workflow steps. If any
 - `qualityBucket == iterate` and `iterationCount >= 2` → proceed to COMPLETE with warning
 - `qualityBucket == abort` → HARD STOP, require human review
 
-Scoring thresholds that produce `qualityBucket` are centralized in `.github/skills/specs-validation/SKILL.md`.
+Scoring thresholds that produce `qualityBucket` are centralized in `.github/skills/specs-quality-review/SKILL.md`.
 
 **On Failure**: HARD STOP when reviewer returns `abort`
 
@@ -626,8 +626,8 @@ artifacts:
 validation:
   backendServicesRequired: pending
   backendValidationPassed: pending
-  backendValidationOverride: false
-  backendValidationDecision: pending
+  backendValidationOverride: false  # Boolean gate — defaults false; set true only when user chooses 'continue' after a backend validation failure
+  backendValidationDecision: pending  # Workflow signal — pending until user responds; becomes 'continue' or 'stop'
   backendValidationNotes: null
   qualityGates: null
   criticalGatesPassed: null

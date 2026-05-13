@@ -4,11 +4,7 @@ description: Safely manage branch creation, commits and pushes for agent-generat
 tools: ['vscode/runCommand', 'execute/getTerminalOutput', 'execute/createAndRunTask', 'execute/runInTerminal', 'read/terminalSelection', 'read/terminalLastCommand', 'read/readFile', 'agent']
 user-invocable: true
 disable-model-invocation: false
-handoffs: 
-  - label: Return to Implementation
-    agent: 'agent'
-    prompt: "Git operations complete. Implementation committed successfully."
-    send: false
+handoffs: []
 ---
 
 ## Purpose & Persona
@@ -43,7 +39,7 @@ Operates over: Git repository, Ticket ID, Files to commit.
     ```
 3. Branch Management:
     - Determine branch name: `feature/{TicketKey}` (default) or `bugfix/{TicketKey}` if requested.
-    - Determine branch name by `issueType` when provided:
+    - Determine branch name by `issueType` when provided (canonical mapping; no external routing reference):
       - `Epic` → `epic/{TicketKey}`
       - `Spike` → `spike/{TicketKey}`
       - `Story`/`Task` → `feature/{TicketKey}` (default)
