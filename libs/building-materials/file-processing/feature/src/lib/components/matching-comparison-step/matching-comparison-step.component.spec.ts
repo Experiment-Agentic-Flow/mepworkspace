@@ -89,8 +89,11 @@ describe('MatchingComparisonStepComponent', () => {
   let fileProcessingJobSubject: BehaviorSubject<{ status?: FileJobStatus } | null>;
   let mockFacade: Partial<FileProcessingFacade>;
   let mockRepaintRows: jest.Mock;
+  let mockRepaint: jest.Mock;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     getComparisonResultsSuccessSubject = new Subject();
     getComparisonResultsFailureSubject = new Subject();
     confirmComparisonSuccessSubject = new Subject();
@@ -131,15 +134,12 @@ describe('MatchingComparisonStepComponent', () => {
     fixture.detectChanges();
 
     mockRepaintRows = jest.fn();
+    mockRepaint = jest.fn();
     Object.defineProperty(component, 'dataGrid', {
-      value: () => ({ instance: { repaintRows: mockRepaintRows } }),
+      value: () => ({ instance: { repaintRows: mockRepaintRows, repaint: mockRepaint } }),
       configurable: true,
       writable: true,
     });
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -473,6 +473,62 @@ describe('MatchingComparisonStepComponent', () => {
       } as unknown as CellPreparedEvent);
 
       expect(mockCellElement.classList.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('showChangedOnly', () => {
+    it('should default to false', () => {
+      expect(component.showChangedOnly()).toBe(false);
+    });
+
+    it('should toggle to true when set', () => {
+      component.showChangedOnly.set(true);
+
+      expect(component.showChangedOnly()).toBe(true);
+    });
+  });
+
+  describe('visibleColumns', () => {
+    const loadSingleUpdated = async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+    };
+
+    it('should return all dynamic columns when showChangedOnly is false', async () => {
+      await loadSingleUpdated();
+      component.showChangedOnly.set(false);
+
+      expect(component.visibleColumns()).toEqual([
+        { caption: 'fieldA', dataField: 'fieldA' },
+        { caption: 'fieldB', dataField: 'fieldB' },
+      ]);
+    });
+
+    it('should return only columns that have changed values when showChangedOnly is true', async () => {
+      await loadSingleUpdated();
+      component.showChangedOnly.set(true);
+
+      // singleUpdatedResponse: only fieldA is changed (Updated row has fieldA changed)
+      expect(component.visibleColumns()).toEqual([{ caption: 'fieldA', dataField: 'fieldA' }]);
+    });
+
+    it('should return empty array when showChangedOnly is true and no rows are updated', async () => {
+      const noUpdatesResponse = {
+        ...singleUpdatedResponse,
+        products: {
+          ...singleUpdatedResponse.products,
+          items: singleUpdatedResponse.products.items!.filter((p) => p.status !== ComparisonProductStatus.Updated),
+          totalItems: 2,
+        },
+      };
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: noUpdatesResponse });
+      await loadPromise;
+
+      component.showChangedOnly.set(true);
+
+      expect(component.visibleColumns()).toEqual([]);
     });
   });
 

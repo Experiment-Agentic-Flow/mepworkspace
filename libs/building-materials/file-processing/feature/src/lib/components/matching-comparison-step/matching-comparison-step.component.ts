@@ -11,8 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { TextOverflowDirective } from '../../directives/text-overflow.directive';
+import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
@@ -34,13 +34,14 @@ interface ComparisonGridRow {
   status: ComparisonProductStatus;
   changesCount: number;
   changedFields: Set<string>;
+  beforeValues: Record<string, string>;
   attributes: GetComparisonResultsResponseAttribute[];
   [column: string]: unknown;
 }
 
 @Component({
   selector: 'mep-matching-comparison-step',
-  imports: [DxDataGridModule, LowerCasePipe, TextOverflowDirective],
+  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe, TextOverflowDirective],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -85,7 +86,25 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
+  readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
+  private readonly changedColumnNames = computed(
+    () =>
+      new Set(
+        this.currentPageRows()
+          .filter((row) => row.status === ComparisonProductStatus.Updated)
+          .flatMap((row) => [...row.changedFields])
+      )
+  );
+
+  readonly visibleColumns = computed(() => {
+    const cols = this.dynamicColumns();
+    if (!this.showChangedOnly()) {
+      return cols;
+    }
+    const changed = this.changedColumnNames();
+    return cols.filter((col) => changed.has(col.dataField));
+  });
 
   readonly changedRowIndexes = computed(() =>
     this.currentPageRows().flatMap((row, index) => (row.status === ComparisonProductStatus.Updated ? [index] : []))
@@ -135,6 +154,9 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
                 status: product.status,
                 changesCount: product.changesCount,
                 changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
+                beforeValues: Object.fromEntries(
+                  product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])
+                ),
                 attributes: product.attributes,
                 ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
               }));
@@ -157,6 +179,22 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     },
   });
 
+  constructor() {
+    effect(() => {
+      const current = this.selectedRowIndex();
+      const indicesToRepaint = [current, this.previousSelectedRowIndex].filter((i) => i !== null);
+      if (indicesToRepaint.length > 0) {
+        this.dataGrid().instance.repaintRows(indicesToRepaint);
+      }
+      this.previousSelectedRowIndex = current;
+    });
+
+    effect(() => {
+      this.showChangedOnly();
+      this.dataGrid()?.instance?.repaint();
+    });
+  }
+
   ngOnInit(): void {
     this.registry.register(this);
 
@@ -174,17 +212,6 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
 
   ngOnDestroy(): void {
     this.registry.clear();
-  }
-
-  constructor() {
-    effect(() => {
-      const current = this.selectedRowIndex();
-      const indicesToRepaint = [current, this.previousSelectedRowIndex].filter((i) => i !== null);
-      if (indicesToRepaint.length > 0) {
-        this.dataGrid().instance.repaintRows(indicesToRepaint);
-      }
-      this.previousSelectedRowIndex = current;
-    });
   }
 
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
