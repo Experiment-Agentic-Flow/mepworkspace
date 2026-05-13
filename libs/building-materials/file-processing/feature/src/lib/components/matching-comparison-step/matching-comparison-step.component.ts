@@ -1,17 +1,34 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  effect,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
+import { TextOverflowDirective } from '../../directives/text-overflow.directive';
 import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import {
   ComparisonProductStatus,
   COMPARISON_PRODUCT_STATUS_LABEL,
+  FileJobStatus,
   GetComparisonResultsResponseAttribute,
+  ToastNotificationType,
+  FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { ActivatedRoute } from '@angular/router';
-import { first, firstValueFrom, map, race, switchMap, throwError } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { firstValueFrom, map, race } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
 interface ComparisonGridRow {
   status: ComparisonProductStatus;
@@ -24,32 +41,20 @@ interface ComparisonGridRow {
 
 @Component({
   selector: 'mep-matching-comparison-step',
-  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe],
+  imports: [DxDataGridModule, DxTooltipModule, LowerCasePipe, TextOverflowDirective],
   templateUrl: './matching-comparison-step.component.html',
   styleUrls: ['./matching-comparison-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class MatchingComparisonStepComponent {
+export class MatchingComparisonStepComponent implements FileProcessingStepStrategy, OnInit, OnDestroy {
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly registry = inject(StepStrategyRegistryService);
+  private readonly toastService = inject(FileProcessingToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   private previousSelectedRowIndex: number | null = null;
-
-  constructor() {
-    effect(() => {
-      const current = this.selectedRowIndex();
-      const indicesToRepaint = [current, this.previousSelectedRowIndex].filter((i) => i !== null);
-      if (indicesToRepaint.length > 0) {
-        this.dataGrid().instance.repaintRows(indicesToRepaint);
-      }
-      this.previousSelectedRowIndex = current;
-    });
-
-    effect(() => {
-      this.showChangedOnly();
-      this.dataGrid()?.instance?.repaint();
-    });
-  }
 
   readonly dataGrid = viewChild.required<DxDataGridComponent>('dataGrid');
 
@@ -61,17 +66,35 @@ export class MatchingComparisonStepComponent {
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
   });
+
+  readonly isSaving = signal(false);
+  private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
+
+  readonly isContinueDisabled = computed(
+    () => this.isSaving() || this.fileProcessingJob()?.status === FileJobStatus.Completed
+  );
+  readonly hasDraftSave = signal(false);
+
+  onContinue(): void {
+    const fileId = this.fileId();
+    if (fileId) {
+      this.isSaving.set(true);
+      this.fileProcessingFacade.confirmComparison(fileId);
+    }
+  }
+
   readonly panelOpen = signal(false);
   readonly selectedRowIndex = signal<number | null>(null);
   readonly dynamicColumns = signal<{ caption: string; dataField: string }[]>([]);
   readonly showChangedOnly = signal(false);
   private readonly currentPageRows = signal<ComparisonGridRow[]>([]);
-  private readonly changedColumnNames = computed(() =>
-    new Set(
-      this.currentPageRows()
-        .filter((row) => row.status === ComparisonProductStatus.Updated)
-        .flatMap((row) => [...row.changedFields])
-    )
+  private readonly changedColumnNames = computed(
+    () =>
+      new Set(
+        this.currentPageRows()
+          .filter((row) => row.status === ComparisonProductStatus.Updated)
+          .flatMap((row) => [...row.changedFields])
+      )
   );
 
   readonly visibleColumns = computed(() => {
@@ -113,19 +136,17 @@ export class MatchingComparisonStepComponent {
     return pos < 0 || pos >= this.changedRowIndexes().length - 1;
   });
 
-  dataSource = new CustomStore({
+  readonly dataSource = new CustomStore({
     load: (loadOptions) => {
       const offset = loadOptions.skip ?? 0;
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
-      const pageSize = take;
 
-      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, pageSize, this.statusFilter);
+      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter);
 
       return firstValueFrom(
         race(
           this.fileProcessingFacade.getComparisonResultsSuccess$.pipe(
-            first(),
             map(({ results }) => {
               this.dynamicColumns.set(results.columns.map((col) => ({ caption: col, dataField: col })));
 
@@ -133,7 +154,9 @@ export class MatchingComparisonStepComponent {
                 status: product.status,
                 changesCount: product.changesCount,
                 changedFields: new Set(product.attributes.filter((a) => a.changed).map((a) => a.name)),
-                beforeValues: Object.fromEntries(product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])),
+                beforeValues: Object.fromEntries(
+                  product.attributes.filter((a) => a.changed).map((a) => [a.name, a.beforeValue])
+                ),
                 attributes: product.attributes,
                 ...Object.fromEntries(product.attributes.map((attr) => [attr.name, attr.afterValue])),
               }));
@@ -147,20 +170,55 @@ export class MatchingComparisonStepComponent {
             })
           ),
           this.fileProcessingFacade.getComparisonResultsFailure$.pipe(
-            first(),
-            switchMap(({ error }) => throwError(() => new Error(error)))
+            map(({ error }) => {
+              throw new Error(error);
+            })
           )
         )
       );
     },
   });
 
+  constructor() {
+    effect(() => {
+      const current = this.selectedRowIndex();
+      const indicesToRepaint = [current, this.previousSelectedRowIndex].filter((i) => i !== null);
+      if (indicesToRepaint.length > 0) {
+        this.dataGrid().instance.repaintRows(indicesToRepaint);
+      }
+      this.previousSelectedRowIndex = current;
+    });
+
+    effect(() => {
+      this.showChangedOnly();
+      this.dataGrid()?.instance?.repaint();
+    });
+  }
+
+  ngOnInit(): void {
+    this.registry.register(this);
+
+    this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.fileProcessingFacade.dispatchComparisonApproved();
+      this.router.navigate(['/file-processing/dashboard']);
+    });
+
+    this.fileProcessingFacade.confirmComparisonFailure$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.isSaving.set(false);
+      this.toastService.show({ message: 'Something went wrong.', type: ToastNotificationType.Error });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.registry.clear();
+  }
+
   onRowClick(event: RowClickEvent<ComparisonGridRow>): void {
-    if (event.rowType !== 'data' || event.data.status !== ComparisonProductStatus.Updated) {
-      return;
+    if (event.rowType === 'data' && event.data.status === ComparisonProductStatus.Updated) {
+      this.selectedRowIndex.set(event.rowIndex);
+      this.panelOpen.set(true);
     }
-    this.selectedRowIndex.set(event.rowIndex);
-    this.panelOpen.set(true);
   }
 
   onPanelClose(): void {
@@ -168,8 +226,8 @@ export class MatchingComparisonStepComponent {
     this.selectedRowIndex.set(null);
   }
 
-  onPanelNavigate(direction: 'prev' | 'next'): void {
-    const offset = direction === 'prev' ? -1 : 1;
+  onPanelNavigate(isNext: boolean): void {
+    const offset = isNext ? 1 : -1;
     const target = this.changedRowIndexes()[this.currentChangedPosition() + offset];
     if (target !== undefined) {
       this.selectedRowIndex.set(target);
@@ -177,23 +235,21 @@ export class MatchingComparisonStepComponent {
   }
 
   onRowPrepared(e: RowPreparedEvent<ComparisonGridRow>): void {
-    if (e.rowType !== 'data') {
-      return;
+    if (e.rowType === 'data') {
+      e.rowElement.classList.toggle('row-selected', e.rowIndex === this.selectedRowIndex());
     }
-    e.rowElement.classList.toggle('row-selected', e.rowIndex === this.selectedRowIndex());
   }
 
   onCellPrepared(e: CellPreparedEvent<ComparisonGridRow>): void {
-    if (e.rowType !== 'data' || !e.column.dataField) {
-      return;
-    }
-    const row = e.data as ComparisonGridRow;
-    if (
-      row.status === ComparisonProductStatus.Updated &&
-      e.column.dataField !== 'status' &&
-      row.changedFields.has(e.column.dataField)
-    ) {
-      e.cellElement.classList.add('cell-changed');
+    if (e.rowType === 'data' && e.column.dataField) {
+      const row = e.data as ComparisonGridRow;
+      if (
+        row.status === ComparisonProductStatus.Updated &&
+        e.column.dataField !== 'status' &&
+        row.changedFields.has(e.column.dataField)
+      ) {
+        e.cellElement.classList.add('cell-changed');
+      }
     }
   }
 }

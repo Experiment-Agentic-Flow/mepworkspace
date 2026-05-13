@@ -38,6 +38,16 @@ export const selectModifiedCableIds = createSelector(
   (state: BulkEditState) => state.modifiedCableIds
 );
 
+// Batch update/apply for protective devices selectors
+export const selectBatchUpdatingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchUpdatingProtectiveDevices);
+export const selectBatchApplyingProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyingProtectiveDevices);
+export const selectBatchApplyErrorProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyErrorProtectiveDevices);
+export const selectBatchApplyResponseProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.batchApplyResponseProtectiveDevices);
+export const selectModifiedProtectiveDeviceKeys = createSelector(
+  selectBulkEditState,
+  (state: BulkEditState) => state.modifiedProtectiveDeviceKeys
+);
+
 //#region Bulk protective devices selectors
 
 export const selectBulkProtectiveDevices = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkProtectiveDevices);

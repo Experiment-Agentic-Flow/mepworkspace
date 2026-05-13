@@ -13,7 +13,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
@@ -416,6 +416,35 @@ export interface BulkEditProtectiveDeviceRowOptions {
 export interface DeviceOwnershipFilter {
   ownerId: string;
   locationId?: string;
+}
+
+/**
+ * Response from POST protectiveDevice/batchapply/{projectId}
+ */
+export interface ApplyResponseForMultipleProtectiveDevices extends ApplyResponse {
+  warningsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  errorsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  updatedProtectiveDeviceIds: string[];
+  failedProtectiveDeviceIds: string[];
+}
+
+/**
+ * The result of a batch apply operation for protective devices.
+ */
+export interface BatchUpdateProtectiveDevicesResponse {
+  results: BatchUpdateProtectiveDeviceResult[];
+}
+
+/**
+ * The result for a protective device inside the batch apply response.
+ */
+export interface BatchUpdateProtectiveDeviceResult {
+  ownerId: string;
+  locationId: string;
+  currentState: DisplayableDeviceCombination | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
 }
 
 //#endregion
