@@ -62,7 +62,7 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
   it('should show the showPreviousVersions link when row is not expanded and has versions', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    component.dataSource = [{ versions: [{ versionNumber: 1 }], expanded: false }];
+    component.dataSource = [{ versions: [{ versionNumber: 1 }], isVersionsRowExpanded: false }];
     component.columns = columns;
 
     fixture.detectChanges();
@@ -78,7 +78,7 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
   it('should show the hidePreviousVersions link when row is expanded and has versions', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    component.dataSource = [{ versions: [{ versionNumber: 1 }], expanded: true }];
+    component.dataSource = [{ versions: [{ versionNumber: 1 }], isVersionsRowExpanded: true }];
     component.columns = columns;
 
     fixture.detectChanges();
