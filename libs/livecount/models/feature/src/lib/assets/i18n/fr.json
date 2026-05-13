@@ -54,7 +54,7 @@
       "description": "Une nouvelle version du modèle est disponible dans Trimble Connect. Souhaitez-vous mettre à jour?",
       "change": "Modifier",
       "notNow": "Pas maintenant",
-      "updateBtn": "Mettre à jour la version du modèle"
+      "updateBtn": "Mettre à jour"
     }
   },
   "validations": {

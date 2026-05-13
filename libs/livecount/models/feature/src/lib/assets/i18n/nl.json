@@ -50,11 +50,11 @@
     "addModelFailureMessage": "Model kon niet worden toegevoegd",
     "addedLabel": "Toegevoegd",
     "updateModelVersion": {
-      "title": "Modelversie updaten",
-      "description": "Er is een nieuwe modelversie beschikbaar via Trimble Connect. Wilt u updaten?",
-      "change": "Veranderen",
+      "title": "Modelversie bijwerken",
+      "description": "Er is een nieuwe modelversie beschikbaar via Trimble Connect. Wilt u bijwerken?",
+      "change": "Wijzigen",
       "notNow": "Niet nu",
-      "updateBtn": "Modelversie updaten"
+      "updateBtn": "Bijwerken"
     }
   },
   "validations": {
