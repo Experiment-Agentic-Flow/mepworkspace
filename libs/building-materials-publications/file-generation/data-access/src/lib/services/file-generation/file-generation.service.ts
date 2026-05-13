@@ -23,12 +23,16 @@ export class FileGenerationService {
     return this.httpClient.get<Export[]>(`${this.baseUri}/Exports`);
   }
 
+  getExport(exportId: string): Observable<Export> {
+    return this.httpClient.get<Export>(`${this.baseUri}/Exports/${exportId}`);
+  }
+
   createExport(data: ExportParameters): Observable<CreateExportResponse> {
     return this.httpClient.post<CreateExportResponse>(`${this.baseUri}/Exports`, data);
   }
 
   getFileStream(exportId: string): Observable<Blob> {
-    return this.httpClient.get(`${this.baseUri}/exports/${exportId}/download`, {
+    return this.httpClient.get(`${this.baseUri}/Exports/${exportId}/download`, {
       responseType: 'blob',
     });
   }
