@@ -306,4 +306,261 @@ describe('ProjectListComponent', () => {
 		expect(component.getStatusColor('Completed')).toBe('success');
 		expect(component.getPriorityColor('low')).toBe('tertiary');
 	});
+
+	describe('getStatusColor', () => {
+		it('should map all known statuses', () => {
+			expect(component.getStatusColor('pending')).toBe('secondary');
+			expect(component.getStatusColor('not-started')).toBe('primary');
+			expect(component.getStatusColor('in-progress')).toBe('warning');
+			expect(component.getStatusColor('completed')).toBe('success');
+			expect(component.getStatusColor('on-hold')).toBe('danger');
+			expect(component.getStatusColor('unknown')).toBe('');
+		});
+	});
+
+	describe('getPriorityColor', () => {
+		it('should map all known priorities', () => {
+			expect(component.getPriorityColor('medium')).toBe('warning');
+			expect(component.getPriorityColor('high')).toBe('danger');
+			expect(component.getPriorityColor('critical')).toBe('danger');
+			expect(component.getPriorityColor('unknown')).toBe('');
+		});
+	});
+
+	describe('buildFilters', () => {
+		type GetSearchCriteria = (
+			loadOptions: { searchValue?: unknown; searchExpr?: unknown; filter?: unknown },
+			searchTerm: string,
+			searchFields: string[],
+			searchTags: string[],
+			filterState: any
+		) => unknown;
+
+		const getSearchCriteriaFn = (comp: ProjectListComponent) =>
+			(comp as unknown as { getSearchCriteria: GetSearchCriteria }).getSearchCriteria;
+
+		it('should build filters for non-array string status and priority', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'active',
+				selectedPriority: 'high',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: 'all',
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'status', values: ['active'] }),
+					expect.objectContaining({ field: 'priority', values: ['high'] }),
+				])
+			);
+		});
+
+		it('should build filters for array status and priority values', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: ['active', 'pending'],
+				selectedPriority: ['high', 'medium'],
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: 'all',
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'status', values: ['active', 'pending'] }),
+					expect.objectContaining({ field: 'priority', values: ['high', 'medium'] }),
+				])
+			);
+		});
+
+		it('should not add filter when value is "all"', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: 'all',
+				selectedTags: [],
+			});
+
+			expect(result).toBeUndefined();
+		});
+
+		it('should not add filter when array contains only "all" values', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: ['all'],
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: 'all',
+				selectedTags: [],
+			});
+
+			expect(result).toBeUndefined();
+		});
+
+		it('should build dueDate between filter when array has both from and to', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: ['2024-01-01', '2024-12-31'],
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'estimatedcompletion', operator: 'between' }),
+				])
+			);
+		});
+
+		it('should build dueDate gte filter when only from date is provided', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: ['2024-01-01', ''],
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'estimatedcompletion', operator: 'gte' }),
+				])
+			);
+		});
+
+		it('should build dueDate lte filter when only to date is provided', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: ['', '2024-12-31'],
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'estimatedcompletion', operator: 'lte' }),
+				])
+			);
+		});
+
+		it('should build dueDate eq filter when string dueDate is not "all"', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedCompany: 'all',
+				selectedDueDate: 'overdue',
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'estimatedcompletion', operator: 'eq', values: ['overdue'] }),
+				])
+			);
+		});
+
+		it('should return undefined filters when filterState is null', () => {
+			const buildFilters = (component as any).buildFilters.bind(component);
+
+			expect(buildFilters(null, [])).toBeUndefined();
+		});
+
+		it('should build filters for assignedShop and company', () => {
+			const getSearchCriteria = getSearchCriteriaFn(component);
+
+			const result = getSearchCriteria.call(component, {}, '', [], [], {
+				selectedStatus: 'all',
+				selectedPriority: 'all',
+				selectedProjectType: 'type1',
+				selectedAssignedShop: 'shop1',
+				selectedCompany: 'company1',
+				selectedDueDate: 'all',
+				selectedTags: [],
+			}) as any;
+
+			expect(result?.filters?.conditions).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ field: 'projecttype', values: ['type1'] }),
+					expect.objectContaining({ field: 'assignedshop', values: ['shop1'] }),
+					expect.objectContaining({ field: 'company', values: ['company1'] }),
+				])
+			);
+		});
+	});
+
+	describe('getSort with null selectedSortField', () => {
+		it('should return undefined when sort is not an array', () => {
+			const getSort = (component as unknown as {
+				getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
+			}).getSort;
+
+			expect(getSort.call(component, { sort: undefined }, '', 'asc')).toBeUndefined();
+			expect(getSort.call(component, { sort: 'name' }, '', 'asc')).toBeUndefined();
+		});
+
+		it('should skip sort entry with non-string selector', () => {
+			const getSort = (component as unknown as {
+				getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
+			}).getSort;
+
+			const result = getSort.call(component, { sort: [{ selector: 123, desc: false }] }, '', 'asc');
+
+			expect(result).toBeUndefined();
+		});
+
+		it('should map desc false to asc order', () => {
+			const getSort = (component as unknown as {
+				getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
+			}).getSort;
+
+			const result = getSort.call(component, { sort: [{ selector: 'name', desc: false }] }, '', 'asc');
+
+			expect(result).toEqual([{ field: 'name', order: 'asc' }]);
+		});
+	});
+
+	describe('normalizeSearchFields edge cases', () => {
+		it('should return undefined when array has no valid fields', () => {
+			const normalizeSearchFields = (component as unknown as {
+				normalizeSearchFields: (value: unknown) => unknown;
+			}).normalizeSearchFields;
+
+			expect(normalizeSearchFields.call(component, ['invalid1', 'invalid2'])).toBeUndefined();
+			expect(normalizeSearchFields.call(component, 42)).toBeUndefined();
+		});
+	});
 });
