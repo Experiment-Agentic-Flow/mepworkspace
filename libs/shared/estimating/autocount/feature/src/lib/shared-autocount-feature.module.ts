@@ -33,6 +33,7 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
+import { DxSwitchModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -44,6 +45,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxScrollViewModule,
     DxSliderModule,
     DxTooltipModule,
+    DxSwitchModule,
     FormsModule,
     NgSelectModule,
     ReactiveFormsModule,

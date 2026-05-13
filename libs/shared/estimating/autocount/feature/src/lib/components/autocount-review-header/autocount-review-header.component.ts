@@ -8,7 +8,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class AutocountReviewHeaderComponent {
   @Input() title: string;
-  @Input() showMissedSymbols = true;
+  @Input() showMissedSymbolsToggle = true;
 
   @Output() close = new EventEmitter<void>();
   @Output() reviewOnDrawing = new EventEmitter<void>();
