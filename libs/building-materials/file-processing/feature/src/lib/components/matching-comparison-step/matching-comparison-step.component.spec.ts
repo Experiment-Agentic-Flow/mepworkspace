@@ -87,7 +87,7 @@ describe('MatchingComparisonStepComponent', () => {
   let confirmComparisonSuccessSubject: Subject<void>;
   let confirmComparisonFailureSubject: Subject<void>;
   let fileProcessingJobSubject: BehaviorSubject<{ status?: FileJobStatus } | null>;
-  let mockFacade: Partial<FileProcessingFacade>;
+  let mockFacade: jest.Mocked<FileProcessingFacade>;
   let mockRepaintRows: jest.Mock;
   let mockRepaint: jest.Mock;
 
@@ -109,7 +109,7 @@ describe('MatchingComparisonStepComponent', () => {
       confirmComparisonFailure$: confirmComparisonFailureSubject.asObservable(),
       dispatchComparisonApproved: jest.fn(),
       fileProcessingJob$: fileProcessingJobSubject.asObservable(),
-    };
+    } as unknown as jest.Mocked<FileProcessingFacade>;
 
     await TestBed.configureTestingModule({
       imports: [MatchingComparisonStepComponent],
@@ -178,7 +178,7 @@ describe('MatchingComparisonStepComponent', () => {
 
     it('should use empty string for fileId when paramMap has no fileId', async () => {
       const localSuccessSubject = new Subject<{ results: GetComparisonResultsResponse }>();
-      const localFacade: Partial<FileProcessingFacade> = {
+      const localFacade = {
         loadComparisonResults: jest.fn(),
         getComparisonResultsSuccess$: localSuccessSubject.asObservable(),
         getComparisonResultsFailure$: new Subject<{ error: string }>().asObservable(),
@@ -187,7 +187,7 @@ describe('MatchingComparisonStepComponent', () => {
         confirmComparisonFailure$: EMPTY,
         dispatchComparisonApproved: jest.fn(),
         fileProcessingJob$: new BehaviorSubject(null).asObservable(),
-      };
+      } as unknown as FileProcessingFacade;
 
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
@@ -248,6 +248,7 @@ describe('MatchingComparisonStepComponent', () => {
       expect(updatedRow.status).toBe(ComparisonProductStatus.Updated);
       expect(updatedRow.changesCount).toBe(1);
       expect(updatedRow.changedFields).toEqual(new Set(['fieldA']));
+      expect(updatedRow.beforeValues).toEqual({ fieldA: 'oldA' });
       expect(updatedRow.fieldA).toBe('newA');
     });
 
@@ -485,6 +486,13 @@ describe('MatchingComparisonStepComponent', () => {
       component.showChangedOnly.set(true);
 
       expect(component.showChangedOnly()).toBe(true);
+    });
+
+    it('should call repaint when showChangedOnly changes', () => {
+      component.showChangedOnly.set(true);
+      fixture.detectChanges();
+
+      expect(mockRepaint).toHaveBeenCalled();
     });
   });
 
@@ -731,6 +739,7 @@ describe('MatchingComparisonStepComponent', () => {
 
         emptyComponent.onContinue();
 
+        expect(emptyComponent.isSaving()).toBe(false);
         expect(mockFacade.confirmComparison).not.toHaveBeenCalled();
       });
     });
