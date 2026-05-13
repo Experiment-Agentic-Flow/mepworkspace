@@ -1,0 +1,114 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { type Locator, type Page } from "@playwright/test";
+import { BasePage } from "./base.page";
+
+/**
+ * Fields HON-38253 fills in the "Create and Takeoff Estimate Item" side
+ * panel. Only the description and count are part of the ticket's required
+ * inputs; all other panel fields (catalog number, sizes, item type,
+ * manufacturer, price, labor) are intentionally left to their backend
+ * defaults. Adding a new optional field here is the only place a follow-up
+ * ticket needs to extend.
+ */
+export interface ICreateAndTakeoffItemFields {
+  readonly description: string;
+  /** Stringified to match the DevExtreme number-box `<input>` value contract. */
+  readonly count: string;
+}
+
+/**
+ * Page Object Model for the "Create and Takeoff Estimate Item" side panel
+ * (Angular component selector `mep-create-custom-item-panel`,
+ * `data-test="createCustomItemPanel"`).
+ *
+ * Locator strategy (Phase 4 hierarchy):
+ *   1. Static IDs first — every primary control on this panel has a stable
+ *      id that the legacy Selenium suite already verifies against.
+ *   2. `data-test-field` attributes for the DevExtreme inputs that have no
+ *      stable id (the count textbox is the only one HON-38253 reads).
+ *
+ * The panel's "Commit" button is `#submitButton`, the same id used by the
+ * Takeoff side panel. Tests must always interact with the panel via this
+ * POM, never reach across the page, so the duplicated id never collides.
+ */
+export class CreateTakeoffItemPanelPage extends BasePage {
+  /** Side panel container. Stable `data-test` identifier. */
+  readonly panel: Locator;
+
+  /** Required item description field — first focusable control on open. */
+  readonly descriptionInput: Locator;
+
+  /** Count / quantity numeric input. Mirrors the legacy Selenium selector. */
+  readonly countInput: Locator;
+
+  /** Primary action — creates the line item with an initial takeoff. */
+  readonly commitButton: Locator;
+
+  /** Dismiss the panel without saving. */
+  readonly cancelButton: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    // Scoped to the panel by its data-test attribute so the count input is
+    // always the panel's count field, not a similarly-named control on the
+    // takeoff page underneath.
+    this.panel = page.locator('[data-test="createCustomItemPanel"]');
+    this.descriptionInput = this.panel.locator("#itemDescriptionTextArea");
+    this.countInput = this.panel
+      .locator('[data-test-field="quantity"]')
+      .locator(".dx-texteditor-input-container input");
+    this.commitButton = this.panel.locator("#submitButton");
+    this.cancelButton = this.panel.locator("#cancelButton");
+  }
+
+  /**
+   * `goto()` is intentionally unsupported — the panel is opened via the
+   * Estimate Items tab's Create Item button.
+   *
+   * @throws {Error} Always — enforces the navigation contract at runtime.
+   */
+  async goto(): Promise<void> {
+    throw new Error(
+      "CreateTakeoffItemPanelPage is not reachable via direct navigation. " +
+        "Open via EstimateItemsTabPage.clickCreateItem()."
+    );
+  }
+
+  /**
+   * Wait for the panel to finish animating in. The description input is the
+   * first focusable control and a reliable readiness probe.
+   */
+  async expectVisible(): Promise<void> {
+    await this.descriptionInput.waitFor({ state: "visible" });
+  }
+
+  /**
+   * Fill the panel's description and count inputs.
+   *
+   * Why no `fill()` for count?
+   *   The DevExtreme number box debounces value commits via blur; using
+   *   `fill()` then immediately clicking Commit can race the model update.
+   *   `pressSequentially` followed by `Tab` mirrors what the legacy
+   *   Selenium suite does (`SendKeys(quantity + Tab)`) and ensures the
+   *   model picks up the value before submission.
+   */
+  async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
+    await this.descriptionInput.fill(fields.description);
+    await this.countInput.click();
+    await this.countInput.fill(fields.count);
+    await this.countInput.press("Tab");
+  }
+
+  /** Submit the panel. Returns once the click dispatches; await network/UI separately. */
+  async clickCommit(): Promise<void> {
+    await this.commitButton.click();
+  }
+
+  /** Dismiss the panel without saving. */
+  async clickCancel(): Promise<void> {
+    await this.cancelButton.click();
+  }
+}

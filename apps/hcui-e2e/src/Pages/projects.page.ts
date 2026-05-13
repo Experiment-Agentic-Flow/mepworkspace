@@ -170,4 +170,128 @@ export class ProjectsPage {
     await modal.expectVisible();
     return modal;
   }
+
+  /**
+   * Navigate to the estimates listing for a specific project. Mirrors the
+   * real user gesture HCUI uses: open `/projects`, double-click the row, let
+   * `ProjectsComponent.onChildGridRowDblClick` dispatch `selectProject(id)`
+   * and then `router.navigateByUrl('/<id>/estimates')`. Direct
+   * `page.goto('/<id>/estimates')` skips `selectProject()` and lands on a
+   * route guard that can redirect away before the grid renders.
+   *
+   * @param projectId - Connect project id to open.
+   * @param projectName - Exact project name as it appears in the grid; used
+   *   to locate the row before the double-click.
+   */
+  async goToProjectEstimates(
+    projectId: string,
+    projectName: string
+  ): Promise<void> {
+    if (!projectId) {
+      throw new Error(
+        "[ProjectsPage] goToProjectEstimates requires a non-empty projectId."
+      );
+    }
+    if (!projectName) {
+      throw new Error(
+        "[ProjectsPage] goToProjectEstimates requires a non-empty projectName."
+      );
+    }
+
+    await this.goto();
+    // The Trimble Connect `/tc/api/2.0/projects` listing can lag a few
+    // seconds behind a freshly-created project, especially when the test
+    // user already has many projects. Poll-and-reload the page up to six
+    // times (≈90 s total) until the row appears.
+    const row = this.projectByName(projectName);
+    let visible = false;
+    for (let attempt = 1; attempt <= 6 && !visible; attempt++) {
+      try {
+        await row.waitFor({ state: "visible", timeout: 15_000 });
+        visible = true;
+      } catch {
+        if (attempt < 6) {
+          await this.goto();
+        }
+      }
+    }
+    if (!visible) {
+      throw new Error(
+        `[ProjectsPage] Project "${projectName}" (id=${projectId}) did not ` +
+          `appear in the /projects grid after 6 reload attempts. The Connect ` +
+          `projects-listing API may be lagging behind the create.`
+      );
+    }
+    await row.dblclick();
+    await this.page.waitForURL(`**/${projectId}/estimates`, {
+      timeout: 30_000,
+    });
+  }
+
+  /**
+   * From the project's estimates listing, double-click the named estimate
+   * row to open it. Mirrors the user gesture in HON-38253 Step 2 ("Double-
+   * click on the Estimate"). Relies on `mep-estimate-grid`'s row-double-
+   * click handler dispatching `loadAndSelectEstimate`, which then triggers
+   * the orchestration effect to `router.navigate(['drawings'])` and the
+   * drawings resolver to settle on either `/estimate-takeoff` (if the
+   * estimate has digital drawings) or `/graphical-takeoff` (if it does
+   * not). Newly-seeded estimates have no drawings, so the resolver lands
+   * on `/graphical-takeoff` first; `EstimatePage.waitForReady()` handles
+   * the takeoff-options interstitial in that flow.
+   *
+   * The grid container (`#estimateGrid`) only renders once the estimates
+   * list resolves and `hasEstimates` is true. We wait on the grid's
+   * parent (`#estimateViewContainer`, always present) and then on the
+   * named row directly so the resolver gets up to 30 s to settle even
+   * when the seeded estimate is the first row in an otherwise-empty
+   * project.
+   *
+   * @param name - Exact estimate name whose row should be opened.
+   */
+  async goToEstimate(name: string): Promise<void> {
+    await this.page
+      .locator("#estimateViewContainer")
+      .waitFor({ state: "visible", timeout: 30_000 });
+    const nameCell = this.page
+      .locator("#estimateGrid")
+      .locator('[data-test-field="name"]')
+      .filter({ hasText: name })
+      .first();
+    await nameCell.waitFor({ state: "visible", timeout: 30_000 });
+
+    // Wait for the dblclick → orchestration → resolver chain to settle on
+    // one of the takeoff routes. The drawings resolver decides between
+    // `/estimate-takeoff` (digital drawings), `/graphical-takeoff`
+    // (count-only), and `/takeoff-options` (interstitial).
+    const takeoffLanded = this.page.waitForURL(
+      (url) =>
+        /\/(estimate-takeoff|graphical-takeoff|takeoff-options|estimate-landing-page)/.test(
+          url.pathname
+        ),
+      { timeout: 60_000 }
+    );
+
+    // Drive the dblclick. DevExtreme's `onRowDblClick` callback fires when
+    // a `dblclick` DOM event bubbles up from any descendant of the row.
+    // Playwright's `locator.dblclick()` issues two click events with a
+    // proper synthetic `dblclick` event in between. Targeting a non-name
+    // read-only cell of the row avoids any chance of clicking a button
+    // overlay (e.g. checkbox / row-detail icon) inside the row container.
+    const row = this.page
+      .locator("#estimateGrid .dx-data-row")
+      .filter({ hasText: name })
+      .first();
+    await row.waitFor({ state: "visible", timeout: 15_000 });
+
+    // Single click first to select the row — some DevExtreme builds suppress
+    // `onRowDblClick` if a row was not already in the rendered viewport
+    // when the second click arrives. The select also fires a small
+    // `selectionChanged` event that primes the grid's event pipeline.
+    await row.click();
+    await this.page.waitForTimeout(100);
+    await row.dblclick();
+
+    await takeoffLanded;
+  }
 }
