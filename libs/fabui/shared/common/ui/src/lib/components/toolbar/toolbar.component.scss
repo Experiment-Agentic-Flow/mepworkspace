@@ -69,7 +69,7 @@
 }
 
 :host {
-  ::ng-deep .fabui-toolbar-active-button {
+  ::ng-deep .fabui-toolbar-button--active {
     background-color: var(--modus-wc-color-blue-pale);
   }
 }

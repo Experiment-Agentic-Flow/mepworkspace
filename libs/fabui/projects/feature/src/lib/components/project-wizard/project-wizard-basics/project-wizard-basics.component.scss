@@ -223,7 +223,9 @@
 }
 */
 
-::ng-deep .project-number-input {
-  font-weight: 600;
-  color: var(--fab-color-interactive-primary) !important;
+:host {
+  ::ng-deep .project-number-input {
+    font-weight: 600;
+    color: var(--fab-color-interactive-primary) !important;
+  }
 }
