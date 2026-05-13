@@ -15,6 +15,7 @@ import {
   untracked,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AssemblyCreateRequest,
@@ -28,6 +29,8 @@ import {
   IFabItem,
   ModelClassificationService,
   ViewerIntegrationService,
+  ViewerState,
+  VIEWER_STATE_CONFIGS,
   ViewerStateMachineService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -346,6 +349,10 @@ export class ModelPanelContentComponent {
       generatePreview: () => this.generatePreview(),
     });
 
+    this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      void this.reapplyBomFiltersAfterVisualRulesIfNeeded();
+    });
+
     wireModelPanelSubscriptions({
       assemblyFacade: this.assemblyFacade,
       projectsFacade: this.projectsFacade,
@@ -492,6 +499,27 @@ export class ModelPanelContentComponent {
     } else {
       await this.viewerIntegration.showAllElements();
     }
+  }
+
+  /**
+   * `applyVisualRules` always calls `showAllElements()` first, which clears BOM-driven
+   * isolation. Re-apply the user's filter when not in a focus state that uses its own
+   * silent filter (matches effective config in ViewerStateMachineService.applyVisualRules).
+   */
+  private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    const baseConfig = VIEWER_STATE_CONFIGS[state];
+    const subFocusActive =
+      this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const effectiveConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
+    if (effectiveConfig.silentFilter) {
+      return;
+    }
+    const filterState = this.filterState();
+    if (!shouldApplyViewerFilter(filterState) || this.bomParts().length === 0) {
+      return;
+    }
+    await this.applyFiltersToViewer(filterState);
   }
 
   openAssembliesTab(): void {
