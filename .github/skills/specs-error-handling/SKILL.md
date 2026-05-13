@@ -53,5 +53,4 @@ Use this skill to keep error handling consistent across orchestrator and sub-age
 - Jira Analyst: hard-stop on missing/invalid ticket, continue on partial non-critical data.
 - Tech Researcher: hard-stop on missing brief or invalid workspace, continue with documented gaps.
 - Specs Writer: return validation failures with concrete missing sections.
-- Git Operator: hard-stop on unrelated staged files/auth failures.
 - Angular Reviewer: return structured validation issues and decision bucket.
