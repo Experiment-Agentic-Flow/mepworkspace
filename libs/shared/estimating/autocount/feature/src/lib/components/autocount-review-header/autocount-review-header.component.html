@@ -3,14 +3,14 @@
 <div class="view-toggle">
   <button
     class="view-toggle-btn"
-    [class.active]="!isOnDrawing"
+    [class.active]="!showMissedSymbols"
     (click)="reviewInGrid.emit()"
   >
     <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
   </button>
   <button
     class="view-toggle-btn"
-    [class.active]="isOnDrawing"
+    [class.active]="showMissedSymbols"
     (click)="reviewOnDrawing.emit()"
   >
     <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
