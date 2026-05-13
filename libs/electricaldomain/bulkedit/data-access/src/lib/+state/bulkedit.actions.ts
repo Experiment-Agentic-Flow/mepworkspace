@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateProtectiveDevicesResponse } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -96,6 +96,43 @@ export const bulkChangeDeviceRowSuccess = createAction(
 export const bulkChangeDeviceRowFailure = createAction(
   '[BulkEdit] Bulk Change Device Row Failure',
   props<{ ownerId: string; locationId: string; error: any }>()
+);
+
+// Batch update for protective devices actions
+export const batchUpdateProtectiveDevices = createAction(
+  '[BulkEdit] Batch Update Protective Devices',
+  props<{ projectId: string; devices: DisplayableDeviceCombination[]; patch: Partial<DisplayableDeviceCombination> }>()
+);
+export const batchUpdateProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Update Protective Devices Success',
+  props<{ response: BatchUpdateProtectiveDevicesResponse }>()
+);
+export const batchUpdateProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Update Protective Devices Failure',
+  props<{ error: any }>()
+);
+
+// Batch apply for protective devices actions
+export const batchApplyProtectiveDevices = createAction(
+  '[BulkEdit] Batch Apply Protective Devices',
+  props<{ projectId: string; proposedStates: DisplayableDeviceCombination[] }>()
+);
+export const batchApplyProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Success',
+  props<{ response: ApplyResponseForMultipleProtectiveDevices }>()
+);
+export const batchApplyProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Failure',
+  props<{ error: any }>()
+);
+
+// Event emission actions
+export const emitProtectiveDeviceTriggeredEvents = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitProtectiveDeviceTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events Success'
 );
 
 //#endregion

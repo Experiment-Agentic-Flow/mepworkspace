@@ -8,7 +8,9 @@
       } @else {
       <bulkedit-grid
       [dataSource]="gridDataSource()"
-      [gridOptions]="gridOptions">
+      [gridOptions]="gridOptions"
+      [loading]="gridLoadingMessage()"
+      >
       </bulkedit-grid>
       }
     } @loading {
