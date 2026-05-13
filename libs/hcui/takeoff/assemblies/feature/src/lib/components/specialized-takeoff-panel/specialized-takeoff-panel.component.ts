@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, model, Signal } from '@angular/core';
+import { Component, computed, inject, model, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -48,7 +48,7 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffFacade.activeTakeoff().description || '');
 
-  isResizing = false;
+  isResizing = signal(false);
   featureScope = featureScopeName;
   visible = model<boolean>(true);
   currencySymbol = computed(() => {
@@ -101,13 +101,19 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onSplitDragStart(): void {
-    this.isResizing = true;
+    this.isResizing.set(true);
   }
 
   onSplitDragEnd(): void {
-    window.dispatchEvent(new Event('resize'));
+    // Frame 1 — browser completes layout with the new post-resize flex dimensions. 
+    // Then we dispatch a synthetic 'resize' event so DevExtreme repositions its
+    // focused-cell overlay (.dx-datagrid-focus-overlay) to the updated coordinates.
+    // Frame 2 — DevExtreme's overlay repaint completes before we remove the is-resizing CSS class, ensuring the overlay is visible only once correctly positioned.
     requestAnimationFrame(() => {
-      this.isResizing = false;
+      window.dispatchEvent(new Event('resize'));
+      requestAnimationFrame(() => {
+        this.isResizing.set(false);
+      });
     });
   }
 

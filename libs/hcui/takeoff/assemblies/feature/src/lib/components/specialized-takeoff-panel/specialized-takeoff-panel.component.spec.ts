@@ -301,16 +301,23 @@ describe('SpecializedTakeoffPanelComponent', () => {
       createComponent();
       component.onSplitDragStart();
 
-      expect(component.isResizing).toBe(true);
+      expect(component.isResizing()).toBe(true);
     });
 
     it('should set isResizing to false on split drag end', fakeAsync(() => {
-      createComponent();
-      component.onSplitDragStart(); // Set to true first
-      component.onSplitDragEnd();
-      tick(100); // Wait for requestAnimationFrame
+      // Mock rAF to execute callback synchronously
+      jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+        cb(0);
+        return 0;
+      });
 
-      expect(component.isResizing).toBe(false);
+      createComponent();
+      component.onSplitDragStart();
+      component.onSplitDragEnd();
+
+      expect(component.isResizing()).toBe(false);
+
+      jest.restoreAllMocks();
     }));
   });
 });
