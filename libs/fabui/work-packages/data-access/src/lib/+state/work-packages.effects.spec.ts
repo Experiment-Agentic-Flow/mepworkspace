@@ -13,8 +13,7 @@ const API_CONTEXTS = {
   getByProject: 'work-packages.work-package-list-by-project',
   getAll: 'work-packages.work-package-list',
   getById: 'work-packages.work-package-get',
-  // Backend does not support the creation-defaults endpoint yet.
-  // getCreationDefaults: 'work-packages.creation-defaults',
+  getCreationDefaults: 'work-packages.creation-defaults',
   create: 'work-packages.work-package-create',
   update: 'work-packages.work-package-update',
   delete: 'work-packages.work-package-delete',
@@ -27,7 +26,7 @@ describe('WorkPackagesEffects', () => {
     getWorkPackagesByProject: jest.Mock;
     getAllWorkPackages: jest.Mock;
     getWorkPackage: jest.Mock;
-    // getCreationDefaults: jest.Mock;
+    getCreationDefaults: jest.Mock;
     createWorkPackage: jest.Mock;
     updateWorkPackage: jest.Mock;
     deleteWorkPackage: jest.Mock;
@@ -40,7 +39,7 @@ describe('WorkPackagesEffects', () => {
       getWorkPackagesByProject: jest.fn(),
       getAllWorkPackages: jest.fn(),
       getWorkPackage: jest.fn(),
-      // getCreationDefaults: jest.fn(),
+      getCreationDefaults: jest.fn(),
       createWorkPackage: jest.fn(),
       updateWorkPackage: jest.fn(),
       deleteWorkPackage: jest.fn(),
@@ -196,34 +195,31 @@ describe('WorkPackagesEffects', () => {
     expect(result).toEqual(WorkPackagesActions.getWorkPackageFailure({ error: 'get failed raw' }));
   });
 
-  // TODO: Backend does not support the /workpackage/creation-defaults endpoint yet (returns 404).
-  // Uncomment these tests once the backend implements the endpoint and the effect is restored.
-  //
-  // it('should dispatch getCreationDefaultsSuccess when service call succeeds', async () => {
-  //   const defaults = { lastPrefix: 'MEP', nextNumber: 10 };
-  //   workPackagesService.getCreationDefaults.mockReturnValue(of(defaults as any));
-  //
-  //   const resultPromise = firstValueFrom(effects.getCreationDefaults$);
-  //   actions$.next(WorkPackagesActions.getCreationDefaults({ projectId: 'project-1', prefix: 'MEP' }));
-  //   const result = await resultPromise;
-  //
-  //   expect(result).toEqual(WorkPackagesActions.getCreationDefaultsSuccess({ defaults: defaults as any }));
-  //   expect(workPackagesService.getCreationDefaults).toHaveBeenCalledWith(
-  //     'project-1',
-  //     'MEP',
-  //     API_CONTEXTS.getCreationDefaults
-  //   );
-  // });
-  //
-  // it('should dispatch getCreationDefaultsFailure when service call fails', async () => {
-  //   workPackagesService.getCreationDefaults.mockReturnValue(throwError(() => 'defaults failed'));
-  //
-  //   const resultPromise = firstValueFrom(effects.getCreationDefaults$);
-  //   actions$.next(WorkPackagesActions.getCreationDefaults({ projectId: 'project-1' }));
-  //   const result = await resultPromise;
-  //
-  //   expect(result).toEqual(WorkPackagesActions.getCreationDefaultsFailure({ error: 'defaults failed' }));
-  // });
+  it('should dispatch getCreationDefaultsSuccess when service call succeeds', async () => {
+    const defaults = { lastPrefix: 'MEP', nextNumber: 10 };
+    workPackagesService.getCreationDefaults.mockReturnValue(of(defaults as any));
+
+    const resultPromise = firstValueFrom(effects.getCreationDefaults$);
+    actions$.next(WorkPackagesActions.getCreationDefaults({ projectId: 'project-1', prefix: 'MEP' }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(WorkPackagesActions.getCreationDefaultsSuccess({ defaults: defaults as any }));
+    expect(workPackagesService.getCreationDefaults).toHaveBeenCalledWith(
+      'project-1',
+      'MEP',
+      API_CONTEXTS.getCreationDefaults
+    );
+  });
+
+  it('should dispatch getCreationDefaultsFailure when service call fails', async () => {
+    workPackagesService.getCreationDefaults.mockReturnValue(throwError(() => 'defaults failed'));
+
+    const resultPromise = firstValueFrom(effects.getCreationDefaults$);
+    actions$.next(WorkPackagesActions.getCreationDefaults({ projectId: 'project-1' }));
+    const result = await resultPromise;
+
+    expect(result).toEqual(WorkPackagesActions.getCreationDefaultsFailure({ error: 'defaults failed' }));
+  });
 
   it('should dispatch createWorkPackageFailure when service call fails', async () => {
     workPackagesService.createWorkPackage.mockReturnValue(throwError(() => new Error('create error')));
