@@ -5,8 +5,7 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
-import { CircuitProtectionDeviceType, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class BulkEditFacade {
@@ -103,20 +102,12 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
-  updateBulkProtectiveDeviceRow(targetRows: { ownerId: string; locationId: string }[], changes: Partial<DisplayableDeviceCombination>): void {
-    console.log('Updating bulk protective device row with changes:', changes, 'for target rows:', targetRows);
-    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ targetRows, changes }));
+  // In bulkedit.facade.ts
+  batchUpdateProtectiveDevices(
+    projectId: string,
+    devices: DisplayableDeviceCombination[],
+    toBeAppliedState: DeviceCombination): void {
+      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedState }));
   }
-
-  bulkChangeDevice(
-    projectId: string, 
-    targetRows: {ownerId: string, locationId: string}[],
-    deviceType: CircuitProtectionDeviceType, 
-    deviceDataId: DeviceDataId,
-    isAutoRating: boolean,
-    rating: number) : void{
-      this.store.dispatch(BulkEditActions.bulkChangeDevice({projectId, targetRows, deviceType, deviceDataId, isAutoRating, rating}));
-  };
-  
   //#endregion
 }

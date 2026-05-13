@@ -249,43 +249,27 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: true,
     bulkProtectiveDevicesError: error
   })),
-
-  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
-    ...state,
-    // Using a Set keeps lookup O(1) during the map pass.
-    bulkProtectiveDevices: (() => {
-      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
-      return state.bulkProtectiveDevices.map((device) => {
-        const key = `${device.ownerId}|${device.locationId}`;
-        return targetSet.has(key) ? { ...device, ...changes } : device;
-      });
-    })(),
-  })),
-
-  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
+  on(BulkEditActions.batchUpdateProtectiveDevices, (state) => ({
     ...state,
     bulkChangingDevices: true,
   })),
+  on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
+    const updatedDevices = state.bulkProtectiveDevices.map((device) => {
+      const result = response.results.find(
+        r => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
+      );
+      return result?.currentState ?? device;
+    });
 
-on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
-  const updatedDevices = state.bulkProtectiveDevices.map((device) =>
-    device.ownerId?.toString() === ownerId && device.locationId === locationId
-      ? 
-        { 
-          ...device, ...deviceCombinationEntity.currentState, 
-          hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
-          hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd, 
-        } // update with new state from server
-      : device
-  );
-  
-  return {
-    ...state,
-    bulkProtectiveDevices: updatedDevices,
-  };
-}),
+    console.log('batchUpdateProtectiveDevicesSuccess - updatedDevices:', updatedDevices);
 
-  on(BulkEditActions.bulkChangeDeviceRowFailure, (state, { ownerId, locationId, error }) => ({
+    return {
+      ...state,
+      bulkChangingDevices: false,
+      bulkProtectiveDevices: updatedDevices,
+    };
+  }),
+  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state) => ({
     ...state,
     bulkChangingDevices: false,
   })),
