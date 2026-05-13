@@ -1,0 +1,24 @@
+<div class="demo-panel">
+	<div class="demo-panel__controls">
+		<button type="button" class="doc-button" (click)="togglePanel()">Toggle panel</button>
+		<div class="demo-readout">Size: {{ panelSize() }}px</div>
+	</div>
+	<div class="demo-panel__stage">
+		<div>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div>
+		<fabui-panel
+			[open]="panelOpen()"
+			[position]="'right'"
+			[dock]="'parent'"
+			[size]="panelSize()"
+			[minSize]="220"
+			[maxSize]="420"
+			(resized)="onPanelResized($event)"
+		>
+			<div panel-header>Project Settings</div>
+			<div panel-body>
+				<p>Dock to parent and resize from the edge.</p>
+			</div>
+			<div panel-footer>Footer actions</div>
+		</fabui-panel>
+	</div>
+</div>

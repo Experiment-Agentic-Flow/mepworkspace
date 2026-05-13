@@ -403,7 +403,7 @@ export class ConfigurationHelper {
 
   private static mapEnvironmentConfig(raw: Record<string, unknown>): IEnvironmentConfiguration {
     const users = (raw["Users"] ?? {}) as Record<string, unknown>;
-    return {
+    const config: IEnvironmentConfiguration = {
       environment: (raw["Environment"] as string) ?? "",
       baseUrl: (raw["BaseUrl"] as string) ?? "",
       region: (raw["Region"] as string | null) ?? null,
@@ -417,6 +417,7 @@ export class ConfigurationHelper {
         ? { transformClaims: ((raw["MepAuthorizationSettings"] as Record<string, boolean>)["TransformClaims"]) ?? false }
         : undefined,
       automationLogin: (raw["AutomationLogin"] as boolean | undefined) ?? undefined,
+      projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({
@@ -436,6 +437,19 @@ export class ConfigurationHelper {
         ),
       },
     };
+
+    // CI/CD override: TARGET_URL lets the pipeline point tests at a specific
+    // deployment (e.g. a PR preview URL) without a new environment JSON file.
+    const targetUrl = process.env["TARGET_URL"];
+    if (targetUrl) {
+      console.log(
+        `[ConfigurationHelper] TARGET_URL override: baseUrl set to "${targetUrl}" ` +
+          `(was "${config.baseUrl}").`
+      );
+      config.baseUrl = targetUrl;
+    }
+
+    return config;
   }
 
   private static readAppExecutionEnv(): IAppExecutionEnv {
@@ -448,6 +462,42 @@ export class ConfigurationHelper {
       );
     }
     _appExecutionEnv = JSON.parse(fs.readFileSync(appExecPath, "utf-8")) as IAppExecutionEnv;
+
+    // CI/CD override: TARGET_ENV maps a short name or full filename to the
+    // environment JSON to use. This lets the pipeline select the target
+    // environment without mutating app-execution-env.json.
+    //
+    // Accepted values (case-insensitive short names or full filenames):
+    //   dev / DevEnv.json
+    //   stg / StgEnv.json
+    //   local / LocalEnv.json
+    const targetEnv = process.env["TARGET_ENV"];
+    if (targetEnv) {
+      const FILE_MAP: Record<string, string> = {
+        dev: "DevEnv.json",
+        stg: "StgEnv.json",
+        local: "LocalEnv.json",
+      };
+      const resolved =
+        FILE_MAP[targetEnv.toLowerCase()] ??
+        (targetEnv.endsWith(".json") ? targetEnv : undefined);
+      if (!resolved) {
+        throw new Error(
+          `[ConfigurationHelper] TARGET_ENV="${targetEnv}" is not a recognised environment. ` +
+            `Use one of: dev, stg, local (or a full filename like DevEnv.json).`
+        );
+      }
+      console.log(
+        `[ConfigurationHelper] TARGET_ENV override: using "${resolved}" ` +
+          `(was "${_appExecutionEnv.executionEnvironment}").`
+      );
+      _appExecutionEnv.executionEnvironment = resolved;
+      // Clear the explicit azureAppConfigEnvironment so the label falls back to
+      // the selected environment JSON's own "Environment" field (e.g. "stg"),
+      // rather than the committed "dev" value from app-execution-env.json.
+      _appExecutionEnv.azureAppConfigEnvironment = undefined;
+    }
+
     return _appExecutionEnv;
   }
 }

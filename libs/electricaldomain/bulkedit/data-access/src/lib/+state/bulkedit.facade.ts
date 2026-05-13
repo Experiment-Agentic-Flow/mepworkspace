@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
@@ -97,6 +97,13 @@ export class BulkEditFacade {
    */
   batchApplyCables(projectId: string, proposedStates: ViewCable[]): void {
     this.store.dispatch(BulkEditActions.batchApplyCables({ projectId, proposedStates }));
+  }
+
+  // Tracks whether the grid currently has active validation errors.
+  readonly hasValidationErrorsSignal = signal(false);
+
+  setValidationErrors(hasErrors: boolean): void {
+    this.hasValidationErrorsSignal.set(hasErrors);
   }
 
   //#region Bulk protective devices methods
