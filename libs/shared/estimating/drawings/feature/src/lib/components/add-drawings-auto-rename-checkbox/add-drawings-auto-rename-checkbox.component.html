@@ -65,8 +65,19 @@
       @if (showPreview()) {
         <div class="preview-section">
           <span class="preview-label">{{ t('takeoff.drawingPopup.previewLabel') }}</span>
-          <div class="preview-container" aria-live="polite">
+          <div class="preview-container" aria-live="polite" #previewContainer>
             <span class="preview-text">0.00 - @if (prefix().length > 0) {<b>{{ prefix() }}</b>}[{{ t('takeoff.drawingPopup.drawingNamePreview') }}]@if (suffix().length > 0) {<b>{{ suffix() }}</b>}</span>
+
+            <dx-tooltip
+              [target]="previewContainer"
+              position="top"
+              showEvent="dxhoverstart"
+              hideEvent="dxhoverend"
+            >
+              <div *dxTemplate="let data of 'content'" class="preview-tooltip-content">
+                0.00 - @if (prefix().length > 0) {<b>{{ prefix() }}</b>}[{{ t('takeoff.drawingPopup.drawingNamePreview') }}]@if (suffix().length > 0) {<b>{{ suffix() }}</b>}
+              </div>
+            </dx-tooltip>
           </div>
         </div>
       }
