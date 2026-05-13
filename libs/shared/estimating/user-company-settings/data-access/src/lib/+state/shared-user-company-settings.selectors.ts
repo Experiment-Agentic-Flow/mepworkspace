@@ -51,6 +51,8 @@ const getUserCompanySettings = createSelector(
         polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
         crossHairEnabled: userSettings.canvasSettings?.crossHairEnabled ?? defaultData.canvasSettings.crossHairEnabled,
         polarModeEnabled: userSettings.canvasSettings?.polarModeEnabled ?? defaultData.canvasSettings.polarModeEnabled,
+        unlinkedTakeoffOpacity:
+          userSettings.canvasSettings?.unlinkedTakeoffOpacity ?? defaultData.canvasSettings.unlinkedTakeoffOpacity,
       },
       keyboardShortcuts,
       performanceSettings: {

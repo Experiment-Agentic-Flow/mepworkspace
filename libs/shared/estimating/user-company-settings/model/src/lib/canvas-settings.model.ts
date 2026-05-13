@@ -11,6 +11,7 @@ export interface CanvasSettings {
   showSegmentLength: SegmentLengths;
   showVerticalLength: VerticalLengths;
   strokeWidth: number;
+  unlinkedTakeoffOpacity: number;
   verticalLength: verticalLength;
 }
 

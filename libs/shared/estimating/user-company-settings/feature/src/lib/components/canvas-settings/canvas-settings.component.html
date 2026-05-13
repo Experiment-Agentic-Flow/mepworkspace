@@ -218,6 +218,19 @@
             }
           </div>
         </div>
+
+        <h3 class="canvas-interaction-header">{{ t('canvasSettings.annotationDisplay') }}</h3>
+        <label>{{ t('canvasSettings.unlinkedTakeoffOpacity') }}</label>
+        <div class="form-group unlinked-takeoff-slider-container">
+          <input
+            id="unlinkedTakeoffSlider"
+            type="range"
+            [min]="20"
+            [max]="100"
+            formControlName="unlinkedTakeoffOpacity"
+          />
+          <span class="percent">{{ canvasSettingsForm.controls.unlinkedTakeoffOpacity.value }}%</span>
+        </div>
       </form>
     }
   </div>

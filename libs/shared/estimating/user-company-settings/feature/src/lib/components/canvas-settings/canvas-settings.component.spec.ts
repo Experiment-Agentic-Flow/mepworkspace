@@ -38,6 +38,7 @@ describe('CanvasSettingsComponent', () => {
     showOutline: true,
     outlineColor: '#fbad26',
     strokeWidth: 3,
+    unlinkedTakeoffOpacity: 40,
     maxZoomLevel: 5,
     crossHairEnabled: false,
     polarModeEnabled: false,
@@ -105,6 +106,7 @@ describe('CanvasSettingsComponent', () => {
     expect(component.canvasSettingsForm.controls.verticalLength.value).toBe(verticalLength.adder);
     expect(component.canvasSettingsForm.controls.adderValue.value).toBe(10);
     expect(component.canvasSettingsForm.controls.strokeWidth.value).toBe(3);
+    expect(component.canvasSettingsForm.controls.unlinkedTakeoffOpacity.value).toBe(40);
     expect(component.canvasSettingsForm.controls.strokeWidth.enabled).toBe(true);
   });
 
@@ -154,6 +156,27 @@ describe('CanvasSettingsComponent', () => {
       'canvasSettings',
       expect.objectContaining({
         showPointText: PointTexts.showNever,
+      }),
+      {
+        success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+        error: 'settings.canvasSettings.updateUserAppSettingsError',
+      }
+    );
+  }));
+
+  it('should call updateUserSettings when unlinkedTakeoffOpacity changes after debounce period', fakeAsync(() => {
+    createComponent();
+
+    component.canvasSettingsForm.controls.unlinkedTakeoffOpacity.setValue(87);
+
+    tick(999);
+    expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+      'canvasSettings',
+      expect.objectContaining({
+        unlinkedTakeoffOpacity: 87,
       }),
       {
         success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
