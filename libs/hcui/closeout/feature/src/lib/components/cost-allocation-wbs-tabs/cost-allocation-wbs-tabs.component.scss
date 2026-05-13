@@ -55,12 +55,13 @@
     }
 
     .create-tag-prompt {
-      padding: $spacing-02 $spacing-03;
+      padding: $spacing-02 0;
       font-size: 12px;
       color: $col_trimble_brand_neutral_gray;
 
       .create-tag-link {
-        color: $col_blue;
+        color: $col_trimble_brand_blue_dark;
+        font-weight: 700;
         cursor: pointer;
         text-decoration: none;
 
