@@ -22,8 +22,6 @@ export const initialState: ProductState = {
     isFergusonApproved: null,
     material: null,
     manufacturer: null,
-    alternativeManufName: null,
-    brand: null,
     path: null,
     downloadPath: {
       advanced: null,
@@ -43,8 +41,6 @@ const emptyStateCopy: ProductState = {
     isFergusonApproved: null,
     material: null,
     manufacturer: null,
-    alternativeManufName: null,
-    brand: null,
     path: null,
     downloadPath: {
       advanced: null,
