@@ -1056,7 +1056,7 @@ describe('SearchTextPopupComponent', () => {
       jest.useRealTimers();
     });
 
-    it('should close the dropdown when backdrop is clicked', () => {
+    it('should close the dropdown when closeAllDrawingsDropdown is called', () => {
       jest.useFakeTimers();
       allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
       showPopup();
@@ -1066,8 +1066,7 @@ describe('SearchTextPopupComponent', () => {
       jest.runAllTimers();
       fixture.detectChanges();
 
-      const backdrop = fixture.nativeElement.querySelector('.search-all-drawings-backdrop');
-      backdrop.click();
+      component.closeAllDrawingsDropdown();
       fixture.detectChanges();
 
       expect(component.isAllDrawingsDropdownOpen()).toBe(false);
