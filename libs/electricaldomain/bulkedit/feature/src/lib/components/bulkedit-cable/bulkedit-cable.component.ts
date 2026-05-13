@@ -12,6 +12,7 @@ import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
+import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -54,7 +55,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   /**
    * Columns that support multi-edit propagation to other selected rows.
    */
-    private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'connectionType',
+    private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
     'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
@@ -201,6 +202,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         return dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
       })(),
   
+
+      //Cpc
+      cpc: cable.cpc ?? null,
+      cpcDisplayName: cable.cpcDisplayName ?? null,
 
       length: cable.cableLength?.length ?? null,
       
@@ -364,6 +369,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
+      getCpcColumn(),
       {
         dataField: 'euroClassification',
         caption: 'Euro Classification',
@@ -1190,6 +1196,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // Connection Type
     if ('connectionType' in newData) {
       patch.connectionType = newData.connectionType;
+    }
+
+    if ('cpc' in newData) {
+      patch.cpc = newData.cpc;
     }
 
     // Cable Length
