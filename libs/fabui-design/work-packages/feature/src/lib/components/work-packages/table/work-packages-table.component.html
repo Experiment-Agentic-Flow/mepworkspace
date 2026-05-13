@@ -94,6 +94,7 @@
     [width]="120"
     [minWidth]="100"
     cellTemplate="statusTemplate"
+    cssClass="col-status"
   />
 
   <!-- Workshop -->
@@ -235,9 +236,11 @@
 
   <!-- Status -->
   <div *dxTemplate="let data of 'statusTemplate'">
-    <modus-wc-badge [color]="getStatusBadgeColor(data.data.status)" size="sm">
-      {{ data.data.status }}
-    </modus-wc-badge>
+    <span
+      class="status-chip"
+      [style.--chip-bg]="statusConfig[data.data.status]?.bgColor || '#6a6e79'"
+      [style.--chip-color]="statusConfig[data.data.status]?.textColor || '#ffffff'"
+    >{{ statusConfig[data.data.status]?.label || data.data.status }}</span>
   </div>
 
   <!-- Project -->
@@ -375,7 +378,7 @@
 <!-- Empty state overlay (shown when no data and not loading) -->
 @if (!loading() && workPackages().length === 0) {
   <div class="empty-state-overlay">
-    <modus-wc-icon name="inbox" decorative size="md" class="notranslate empty-icon"></modus-wc-icon>
+    <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
     <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
