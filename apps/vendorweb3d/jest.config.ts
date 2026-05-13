@@ -6,8 +6,8 @@ const config = {
   coverageThreshold: {
     global: {
       statements: 96,
-      branches: 90,
-      functions: 88,
+      branches: 93,
+      functions: 89,
       lines: 96,
     },
   },
