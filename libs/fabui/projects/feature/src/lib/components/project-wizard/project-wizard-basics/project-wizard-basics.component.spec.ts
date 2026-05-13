@@ -1,3 +1,26 @@
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+  };
+});
+
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
@@ -141,7 +164,7 @@ describe('ProjectWizardBasicsComponent', () => {
   it('should use status fallback options when picklists are empty', () => {
     const options = component.statusOptions();
 
-    expect(options).toEqual([]);
+    expect(options).toEqual([{ label: '', value: '' }]);
   });
 
   it('should return fallback options when a picklist is empty', () => {
@@ -153,14 +176,14 @@ describe('ProjectWizardBasicsComponent', () => {
       }
     ).buildOptions('status', fallback);
 
-    expect(options).toEqual(fallback);
+    expect(options).toEqual([{ label: '', value: '' }, { label: 'Fallback', value: 'Fallback' }]);
   });
 
   it('should use picklist items when provided', () => {
     const items: PickListItem[] = [{ value: 'Custom' } as PickListItem];
     component.picklists.set({ status: items });
 
-    expect(component.statusOptions()).toEqual(items);
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Custom', value: 'Custom' }]);
   });
 
   it('should map picklist stream values for all option groups', () => {
@@ -177,10 +200,41 @@ describe('ProjectWizardBasicsComponent', () => {
       { name: undefined, items: [{ value: 'ignored' }] },
     ]);
 
-    expect(component.priorityOptions()).toEqual(priorityItems);
-    expect(component.projectTypeOptions()).toEqual(projectTypeItems);
-    expect(component.materialTypeOptions()).toEqual(materialTypeItems);
-    expect(component.shopOptions()).toEqual(shopItems);
+    const emptyOpt = { label: '', value: '' };
+    expect(component.priorityOptions()).toEqual([emptyOpt, { label: 'High', value: 'High' }]);
+    expect(component.projectTypeOptions()).toEqual([emptyOpt, { label: 'Fabrication', value: 'Fabrication' }]);
+    expect(component.materialTypeOptions()).toEqual([emptyOpt, { label: 'Steel', value: 'Steel' }]);
+    expect(component.shopOptions()).toEqual([emptyOpt, { label: 'Shop A', value: 'Shop A' }]);
+  });
+
+  it('should filter out items with empty value in buildOptions', () => {
+    const items: PickListItem[] = [{ value: '' } as PickListItem, { value: 'Valid' } as PickListItem];
+    component.picklists.set({ status: items });
+
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Valid', value: 'Valid' }]);
+  });
+
+  it('should use item label in buildOptions when provided', () => {
+    const items: PickListItem[] = [{ value: 'st1', label: 'Status One' } as PickListItem];
+    component.picklists.set({ status: items });
+
+    expect(component.statusOptions()).toEqual([{ label: '', value: '' }, { label: 'Status One', value: 'st1' }]);
+  });
+
+  it('should return undefined from getFeedback when control is not dirty or touched', () => {
+    const t = (key: string) => key;
+
+    expect(component.getFeedback('name', t)).toBeUndefined();
+  });
+
+  it('should return error feedback from getFeedback when control has errors and is touched', () => {
+    const t = (key: string) => key;
+    component.form.controls.name.markAsTouched();
+    component.form.controls.name.setErrors({ required: true });
+
+    const feedback = component.getFeedback('name', t);
+
+    expect(feedback).toBeDefined();
   });
 
   it('should map draft ISO dates to local Date values when project input changes', () => {

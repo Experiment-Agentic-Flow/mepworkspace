@@ -113,7 +113,6 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
 
   // ---- Output ----
   /** In single/boolean mode: emits the checked boolean. In group mode: emits the radioValue string when checked. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   valueChange = output<any>();
 
   // ---- Internal state ----
@@ -121,7 +120,6 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private onChange: (value: any) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
@@ -139,7 +137,6 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
     this.cdr.markForCheck();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   registerOnChange(fn: (value: any) => void): void {
     this.onChange = fn;
   }
