@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -304,7 +304,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       expect(component.isResizing()).toBe(true);
     });
 
-    it('should set isResizing to false on split drag end', fakeAsync(() => {
+    it('should set isResizing to false on split drag end', () => {
       // Mock rAF to execute callback synchronously
       jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
         cb(0);
@@ -318,6 +318,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
       expect(component.isResizing()).toBe(false);
 
       jest.restoreAllMocks();
-    }));
+    });
   });
 });
