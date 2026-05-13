@@ -36,6 +36,7 @@ export class CanvasSettingsComponent {
     showVerticalLength: FormControl<VerticalLengths>;
     strokeWidth: FormControl<number>;
     verticalLength: FormControl<verticalLength>;
+    unlinkedTakeoffOpacity: FormControl<number>;
   }> = new FormGroup({
     adderValue: new FormControl<number>(
       {
@@ -56,6 +57,7 @@ export class CanvasSettingsComponent {
       Validators.max(50),
     ]),
     verticalLength: new FormControl<verticalLength>(verticalLength.adder),
+    unlinkedTakeoffOpacity: new FormControl<number>(40, [Validators.required, Validators.min(20), Validators.max(100)]),
   });
   readonly enableAddersElevationFeature = this.sharedGraphicalTakeoffFeatures.addersElevation;
   readonly VerticalLength = verticalLength;
@@ -115,6 +117,7 @@ export class CanvasSettingsComponent {
             disabled: !canvasSettings.showOutline,
           },
           verticalLength: canvasSettings.verticalLength,
+          unlinkedTakeoffOpacity: canvasSettings.unlinkedTakeoffOpacity,
         },
         { emitEvent: false }
       );
