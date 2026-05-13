@@ -33,7 +33,7 @@ Every scenario should reference a **seed test** that pre-establishes authenticat
 
 For authenticated scenarios, place the seed under `src/Tests/EstMep/` so it runs as part of the `EstMep-ProjectOwner` Playwright project (configured with `storageState`). Example:
 
-- `src/Tests/EstMep/CreateProject.seed.spec.ts` — lands on `/projects`, waits for the grid.
+- `src/Tests/EstMep/Projects.seed.spec.ts` — lands on `/projects`, waits for the grid. Reuse this page-level seed for any UI scenario that starts on the projects listing (Create, Edit, Delete, Search, etc.). Add a new `*.seed.spec.ts` only when a scenario starts on a different page.
 
 Do NOT put authenticated seeds at `src/Tests/seed.spec.ts` — that path runs under the `chromium` project which has no `storageState`.
 

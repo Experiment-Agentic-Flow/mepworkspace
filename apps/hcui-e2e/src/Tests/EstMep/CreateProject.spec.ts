@@ -3,7 +3,7 @@
  */
 
 // spec: specs/EstMep-CreateProject.md
-// seed: src/Tests/EstMep/CreateProject.seed.spec.ts
+// seed: src/Tests/EstMep/Projects.seed.spec.ts
 
 import { test, expect } from "../../Fixtures/index";
 import type { IProject, IProjectFormFields } from "../../Core/Configuration/types";
