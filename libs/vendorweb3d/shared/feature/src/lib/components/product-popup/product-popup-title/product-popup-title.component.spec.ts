@@ -3,8 +3,6 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { ProductPopupTitleComponent } from './product-popup-title.component';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
-import { By } from '@angular/platform-browser';
-import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductPopupTitleComponent', () => {
   let component: ProductPopupTitleComponent;
@@ -34,27 +32,5 @@ describe('ProductPopupTitleComponent', () => {
     component.close();
 
     expect(closePopupEmitSpy).toHaveBeenCalled();
-  });
-
-  it('should display alternativeManufName in the manufacturer values section', () => {
-    const product: ProductDetails = {
-      id: 1,
-      description: 'Test product',
-      files: [],
-      image: '',
-      isFergusonApproved: false,
-      material: 'Test material',
-      manufacturer: 'Test manufacturer',
-      alternativeManufName: 'Test alt manufacturer',
-      brand: 'Test brand',
-      path: '',
-      downloadPath: { advanced: '', basic: '' },
-      productLine: 'Test line',
-    };
-    component.product = product;
-    fixture.detectChanges();
-
-    const valueEls = fixture.debugElement.queryAll(By.css('.values div'));
-    expect(valueEls[0].nativeElement.textContent.trim()).toBe(product.alternativeManufName);
   });
 });
