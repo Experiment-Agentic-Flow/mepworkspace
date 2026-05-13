@@ -53,6 +53,22 @@
       min-height: 0;
       overflow: hidden;
     }
+
+    .create-tag-prompt {
+      padding: $spacing-02 $spacing-03;
+      font-size: 12px;
+      color: $col_trimble_brand_neutral_gray;
+
+      .create-tag-link {
+        color: $col_blue;
+        cursor: pointer;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
   }
 }
 
