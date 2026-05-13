@@ -10,7 +10,7 @@ import {
   ProjectStatus,
   TCProject,
 } from '@hcworkspace/fabui/projects/model';
-import { FabDatePickerComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -32,8 +32,8 @@ type BasicsFormGroup = FormGroup<{
   description: FormControl<string | null>;
   status: FormControl<string | null>;
   priority: FormControl<string | null>;
-  startDate: FormControl<Date | null>;
-  estimatedCompletion: FormControl<Date | null>;
+  startDate: FormControl<string | null>;
+  estimatedCompletion: FormControl<string | null>;
   projectType: FormControl<string | null>;
   materialType: FormControl<string | null>;
   assignedShop: FormControl<string | null>;
@@ -44,7 +44,13 @@ type BasicsFormGroup = FormGroup<{
 @Component({
   selector: 'fabui-project-wizard-basics',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoModule, ModusWcFileDropzone, FabDatePickerComponent],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    ModusWcFileDropzone,
+    FabuiModusWcDate,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -91,8 +97,8 @@ export class ProjectWizardBasicsComponent {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    startDate: this.formBuilder.control<Date | null>(null, { validators: [Validators.required] }),
-    estimatedCompletion: this.formBuilder.control<Date | null>(null),
+    startDate: this.formBuilder.control<string | null>(null, { validators: [Validators.required] }),
+    estimatedCompletion: this.formBuilder.control<string | null>(null),
     projectType: this.formBuilder.control<string | null>(null, {
       validators: [Validators.required],
     }),
@@ -168,21 +174,13 @@ export class ProjectWizardBasicsComponent {
         draft.startDate = new Date().toISOString().split('T')[0];
       }
 
-      //--- convert ISO UTC date string to local Date for date picker
-      let localStartDate: Date | null = null;
-      if (draft.startDate) {
-        const dateObject = new Date(draft.startDate);
-        const localDateValue = this.inputValueFromDateObject(dateObject);
-        const [year, month, day] = localDateValue.split('-').map((part) => Number(part));
-        localStartDate = new Date(year, month - 1, day);
-      }
-      let localEstimatedCompletion: Date | null = null;
-      if (draft.estimatedCompletion) {
-        const dateObject = new Date(draft.estimatedCompletion);
-        const localDateValue = this.inputValueFromDateObject(dateObject);
-        const [year, month, day] = localDateValue.split('-').map((part) => Number(part));
-        localEstimatedCompletion = new Date(year, month - 1, day);
-      }
+      //--- convert ISO UTC date string to local YYYY-MM-DD for modus date picker
+      const localStartDate = draft.startDate
+        ? this.inputValueFromDateObject(new Date(draft.startDate))
+        : null;
+      const localEstimatedCompletion = draft.estimatedCompletion
+        ? this.inputValueFromDateObject(new Date(draft.estimatedCompletion))
+        : null;
       const prefix = draft.prefix ?? null;
       const sequence = draft.sequence ?? null;
       const suffix = draft.suffix ?? null;
@@ -248,6 +246,7 @@ export class ProjectWizardBasicsComponent {
 
   private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<ProjectWizardDraft> {
     //--- convert local yyyy-mm-dd to ISO UTC suitable for backend storage
+    //--- convert local YYYY-MM-DD from modus date picker to ISO UTC for backend storage
     let utcStartDate: TDateISODateTime | null = null;
     if (value.startDate) {
       const dateObject = new Date(value.startDate);

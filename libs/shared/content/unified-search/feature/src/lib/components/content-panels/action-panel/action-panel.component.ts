@@ -1,11 +1,9 @@
 import { Component, EventEmitter, Output, Input, OnInit, OnDestroy } from '@angular/core';
 import {
-  ResultFilterFacade,
   SearchFacade,
-  SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Subject } from 'rxjs';
-import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel.options';
 
 @Component({
@@ -24,16 +22,10 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
 
   enableAddSearchItemButton$;
-  isFilterTooltipVisible = false;
-  isFilterIconVisible = false;
-  isResultFilteringActive = false;
-  isResultFilterApplied = false;
   selectedSearchResultsCount: number;
 
   constructor(
     private searchFacade: SearchFacade,
-    private searchProviderFacade: SearchProviderFacade,
-    private resultFilterFacade: ResultFilterFacade
   ) {}
 
   ngOnInit() {
@@ -44,24 +36,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
     this.searchFacade.selectedSearchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchResults) => {
       this.selectedSearchResultsCount = selectedSearchResults?.length;
     });
-
-    this.searchFacade.searchResults$
-      .pipe(
-        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
-        map(([results, selectedProvider]) => {
-          return results.length > 0 && selectedProvider.searchAdapter.resultsFilteringSupported;
-        }),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((showFilterIcon) => (this.isFilterIconVisible = showFilterIcon));
-
-    this.resultFilterFacade.isPanelOpen$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isPanelOpen) => (this.isResultFilteringActive = isPanelOpen));
-
-    this.resultFilterFacade.selectedFilterCategories$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((selectedFilterCategories) => (this.isResultFilterApplied = selectedFilterCategories?.length > 0));
   }
 
   addSearchItemClicked() {
@@ -70,16 +44,6 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
 
   createNewItemClicked() {
     this.createItem.emit();
-  }
-
-  toggleFilterTooltipVisibility() {
-    this.isFilterTooltipVisible = !this.isFilterTooltipVisible;
-  }
-
-  onFilterIconClick() {
-    this.isResultFilteringActive
-      ? this.resultFilterFacade.closeResultFilterPanel()
-      : this.resultFilterFacade.openResultFilterPanel()
   }
 
   ngOnDestroy() {

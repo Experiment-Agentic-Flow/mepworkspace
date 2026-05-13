@@ -14,11 +14,11 @@ let notificationOptions: MEPCellNotificationOptions;
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="orderItemQty"
       caption="Quantity"
       cellTemplate="orderItemsNotificationCellTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-sxui-order-items-notification-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

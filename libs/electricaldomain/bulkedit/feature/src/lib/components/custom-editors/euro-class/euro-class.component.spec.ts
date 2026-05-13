@@ -117,7 +117,20 @@ describe('CustomEuroClassEditorComponent', () => {
       expect(mockCellInfo.setValue).toHaveBeenCalledWith(mockEc);
       expect(component.value).toBe('Updated Display');
     });
+
+    it('should set value to "Undefined" when no valid class is selected', () => {
+    component.opts = {
+      euroClass: { available: true, availableOptions: [{ value: EuroClass.Undefined, displayValue: 'Undefined', available: true, notAvailableReason: '' }],
+       notAvailableReason: '' },
+      smokeProduction: { available: false, availableOptions: [], notAvailableReason: '' },
+      flamingDroplets: { available: false, availableOptions: [], notAvailableReason: '' },
+      acidity: { available: false, availableOptions: [], notAvailableReason: '' },
+    };
+    component.ec = { euroClass: EuroClass.Undefined, smokeProduction: 0, flamingDroplets: 0, acidity: 0 };
+    component.onSave();
+    expect(component.value).toBe('Undefined');
   });
+});
 
   describe('onCancel', () => {
     it('should close the popup', () => {

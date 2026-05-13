@@ -6,11 +6,11 @@ import { TotalCostCellTemplateComponent } from './total-cost-cell-template.compo
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="totalCost"
       caption="Total Cost"
       cellTemplate="totalCostCellTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-total-cost-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

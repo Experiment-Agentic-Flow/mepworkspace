@@ -1,10 +1,9 @@
-import { ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
-import { AutocountAICategory } from './autocount-ai-category';
+import { PatternSymbolCategory } from './pattern-symbol-category';
 import { BoundingBox } from './bounding-box.model';
 
 export interface CreateAISymbolsRequest {
   className: string;
-  category: AutocountAICategory | ScheduleCategory;
+  category: PatternSymbolCategory;
   drawingUrl: string;
   bBoxes: BoundingBox[];
 }
