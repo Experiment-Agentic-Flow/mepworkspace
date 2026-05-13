@@ -31,9 +31,11 @@ export class BulkEditComponent {
   readonly applying = this.bulkEditFacade.batchApplyingSignal;
   readonly updating = this.bulkEditFacade.batchUpdatingSignal;
   readonly modifiedCableIds = this.bulkEditFacade.modifiedCableIdsSignal;
+  readonly hasValidationErrors = this.bulkEditFacade.hasValidationErrorsSignal;
 
   // Disable the Apply button when applying or when a batch update is in-flight
-  readonly applyDisabled = computed(() => this.applying() || this.updating() || this.modifiedCableIds().length === 0);
+  readonly applyDisabled = computed(() => this.applying() || this.updating() ||
+    this.modifiedCableIds().length === 0 || this.hasValidationErrors());
 
   constructor() {
     this.translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });

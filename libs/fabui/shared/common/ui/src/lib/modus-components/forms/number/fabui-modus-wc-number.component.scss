@@ -1,0 +1,23 @@
+// =============================================================================
+// FabuiModusWcNumber — Style Overrides
+// =============================================================================
+// modus-wc-number-input renders to the light DOM, so ::ng-deep overrides scoped
+// to :host are sufficient to reach the inner elements without leaking globally.
+//
+// Key selectors:
+//   .modus-wc-input                      — the native <input> element
+//   .modus-wc-input:focus                — focused state
+//   .modus-wc-number-input-container     — outer wrapper
+//
+// Modus design tokens (override on a parent element):
+//   --modus-wc-color-primary          focus ring colour
+//   --modus-wc-color-base-page        input background
+//   --modus-wc-color-base-200         border colour, readonly background
+// =============================================================================
+
+// :host {
+//   // Example: full-width input
+//   ::ng-deep modus-wc-number-input .modus-wc-input {
+//     width: 100%;
+//   }
+// }

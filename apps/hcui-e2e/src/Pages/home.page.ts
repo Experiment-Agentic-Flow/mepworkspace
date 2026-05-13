@@ -3,18 +3,21 @@
  */
 
 import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './base.page';
 
 /**
  * Page Object Model for the HCUI home page.
  *
  * Encapsulates all locators and interactions for the page, keeping
- * spec files free of selector details. Use semantic locators
- * (getByRole, getByLabel, getByTestId) over CSS/XPath where possible.
+ * spec files free of selector details. Locators follow the Phase 4 hierarchy:
+ *   1. getByRole / getByLabel  — accessibility-first, resilient to markup changes
+ *   2. Static IDs (#mainContent) — for framework-rendered shell elements
+ *
+ * Never use page.waitForTimeout() — rely on actionability checks and
+ * web-first assertions (await expect(locator).toBeVisible()) instead.
  */
-export class HomePage {
-  readonly page: Page;
-
-  // ── Navigation ──────────────────────────────────────────────────────────────
+export class HomePage extends BasePage {
+  // ── Locators ─────────────────────────────────────────────────────────────────
   readonly pageTitle: Locator;
   /** Present in the DOM only after Angular and mep-layout have fully bootstrapped. */
   readonly mainContent: Locator;
@@ -23,13 +26,13 @@ export class HomePage {
     page: Page,
     private readonly automationLogin = false,
   ) {
-    this.page = page;
-
+    super(page);
+    // page is inherited as a public readonly from BasePage — no re-declaration needed.
     this.pageTitle = page.getByRole('heading', { level: 1 });
     this.mainContent = page.locator('#mainContent');
   }
 
-  // ── Actions ─────────────────────────────────────────────────────────────────
+  // ── Actions ──────────────────────────────────────────────────────────────────
 
   /** Navigate to the application login page. */
   async goto(): Promise<void> {
@@ -38,21 +41,13 @@ export class HomePage {
   }
 
   /**
-   * Wait for the browser load event.
-   * Sufficient for smoke tests that observe network traffic (e.g. checking for
-   * 500 errors) regardless of authentication state or Angular bootstrapping.
-   */
-  async waitForLoad(): Promise<void> {
-    await this.page.waitForLoadState('load');
-  }
-
-  /**
    * Wait for Angular and the app shell to finish bootstrapping.
    * Only call this after a successful automation-login redirect; #mainContent
    * is rendered by mep-layout and is not present on the SSO sign-in page.
+   * waitForLoad() is inherited from BasePage.
    */
   async waitForAppReady(): Promise<void> {
-    await this.page.waitForLoadState('load');
+    await this.waitForLoad();
     await this.mainContent.waitFor({ state: 'visible' });
   }
 }
