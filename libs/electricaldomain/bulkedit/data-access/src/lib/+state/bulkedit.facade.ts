@@ -42,12 +42,12 @@ export class BulkEditFacade {
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
 
-  // Bulk loads
-  bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
-  bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
-
-  // Load row options
-  loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
+  // Batch apply/update for protective devices
+  batchUpdatingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingProtectiveDevices);
+  batchApplyingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingProtectiveDevices);
+  batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
+  batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
+  modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
 
   /**
    * Use the initialization action to perform one
@@ -109,7 +109,7 @@ export class BulkEditFacade {
   //#region Bulk protective devices methods
 
   getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | null): void {
-    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter: filter ?? null }));
   }
 
   getRowOptionsForProtectiveDevice(ownerId: string) {
@@ -131,16 +131,21 @@ export class BulkEditFacade {
       this.store.dispatch(BulkEditActions.bulkChangeDevice({projectId, targetRows, deviceType, deviceDataId, isAutoRating, rating}));
   };
   
+  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
+  }
+  
   //#endregion
+
+  // Bulk loads
+  bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
+  bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
+  loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
   getBulkLoads(projectId: string, loadIds?: string[]) {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
 
-  /**
-   * Request load options for a specific row using its current state.
-   * The stateHash ensures we only call the API when the row state actually changed.
-   */
   getRowLoadOptionsWithCurrentState(projectId: string, loadId: string, stateHash: string, currentState: any) {
     this.store.dispatch(BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState }));
   }
@@ -148,5 +153,4 @@ export class BulkEditFacade {
   getRowOptionsForLoad(loadId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
   }
-
 }

@@ -13,14 +13,15 @@ export const ngrxSignalr = {
   providedIn: 'root',
 })
 export class ModelsOrchestratorApiService implements ModelsOrchestratorApi {
-  transactionIdSignal: Signal<string>;
+  private transactionId: string;
   notificationGroupIdSignal: Signal<string>;
 
   constructor(@Inject(MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI) private modelSagaHubURI) {}
 
   public createHubConnection(userId: string, transactionId: string) {
+    this.transactionId = transactionId;
     const hub = {
-      url: `${this.modelSagaHubURI.url}?userId=${userId}&transactionId=${transactionId}`,
+      url: `${this.modelSagaHubURI.url}?userId=${userId}&transactionId=${this.transactionId}`,
       hubName: this.modelSagaHubURI.hubName,
       automaticReconnect: true,
       options: {
@@ -29,19 +30,19 @@ export class ModelsOrchestratorApiService implements ModelsOrchestratorApi {
       } as signalR.IHttpConnectionOptions,
     };
 
-    this.transactionIdSignal = signal(transactionId);
-    const notificationGroupId: string = userId + '_' + transactionId;
+    const notificationGroupId: string = userId + '_' + this.transactionId;
     this.notificationGroupIdSignal = signal(notificationGroupId);
     return ngrxSignalr.createSignalRHub(hub);
   }
 
-  public disconnectHub(userId: string, transactionId: string) {
+  public disconnectHub(userId: string) {
     const hub = {
-      url: `${this.modelSagaHubURI.url}?userId=${userId}&transactionId=${transactionId}`,
+      url: `${this.modelSagaHubURI.url}?userId=${userId}&transactionId=${this.transactionId}`,
       hubName: this.modelSagaHubURI.hubName,
     };
 
-    this.transactionIdSignal = signal('');
+    this.transactionId = '';
+    this.notificationGroupIdSignal = signal('');
     return ngrxSignalr.stopSignalRHub(hub);
   }
 }
