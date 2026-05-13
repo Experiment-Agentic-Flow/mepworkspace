@@ -52,7 +52,6 @@ export class AssemblyMapperService {
       laborQuantity: assemblyItemContent.laborQuantity,
       laborValues: assemblyItemContent.laborValues,
       manufacturer: assemblyItemContent.manufacturerName,
-      material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
       priceQuantity: assemblyItemContent.priceQuantity,
       quantity: assemblyItemContent.quantity,
@@ -87,7 +86,6 @@ export class AssemblyMapperService {
       laborQuantity: lineItem.laborQuantity,
       laborValues: lineItem.laborValues,
       manufacturer: lineItem.manufacturer,
-      material: lineItem.material,
       measureType: lineItem.measureType,
       priceQuantity: lineItem.priceQuantity,
       quantity: lineItem.assemblyProperties?.itemQuantity,
@@ -133,7 +131,6 @@ export class AssemblyMapperService {
       laborValues: assemblyItem.laborValues,
       laborQuantity: assemblyItem.laborQuantity,
       manufacturer: assemblyItem.manufacturer,
-      material: assemblyItem.material,
       measureType: assemblyItem.measureType,
       priceQuantity: assemblyItem.priceQuantity,
       quantity: assemblyItem.totalQuantity,
@@ -149,18 +146,27 @@ export class AssemblyMapperService {
     return lineItem;
   };
 
-  mapDefinitionToAssembly(definition: AssemblyDefinition): Assembly {
+  mapDefinitionToAssembly(assemblyDefinition: AssemblyDefinition): Assembly {
     return {
-      assemblyType: definition.assemblyType,
-      assemblyCategory: definition.assemblyCategory,
-      catalog: definition.catalog,
-      description: definition.itemDescription,
-      itemId: definition.itemId,
-      items: definition.components.map((c) => {
+      assemblyType: assemblyDefinition.assemblyType,
+      assemblyCategory: assemblyDefinition.assemblyCategory,
+      catalog: assemblyDefinition.catalog,
+      description: assemblyDefinition.itemDescription,
+      itemId: assemblyDefinition.itemId,
+      items: assemblyDefinition.components.map((c) => {
         return {
+          assemblyItemId: Guid.create().toString(),
           calculationBase: c.calculationBase,
           catalog: c.catalog,
           catalogNumber: c.catalogNumber,
+          componentProperties: {
+            color: c.color,
+            finish: c.finish,
+            installationType: c.installationType,
+            material: c.material,
+            upc: c.upc,
+            tsi: c.tsi,
+          },
           discountMultiplier: c.discountMultiplier,
           frequency: c.itemFrequency,
           itemDescription: c.itemDescription,
@@ -172,7 +178,6 @@ export class AssemblyMapperService {
           laborType: c.laborType,
           laborValues: c.laborValues,
           manufacturer: c.manufacturer,
-          material: c.material,
           measureType: c.measureType,
           netPrice: c.netPrice,
           priceOrigin: c.priceOrigin,
@@ -182,7 +187,7 @@ export class AssemblyMapperService {
           unitPrice: c.unitPrice,
         };
       }),
-      measureType: definition.measureType,
+      measureType: assemblyDefinition.measureType,
     } as Assembly;
   }
 
@@ -224,7 +229,6 @@ export class AssemblyMapperService {
       laborType: item.laborType,
       laborValues: item.laborValues,
       manufacturer: item.manufacturer,
-      material: item.material,
       measureType: item.measureType,
       netPrice: item.netPrice,
       origin: Origin.Manual,

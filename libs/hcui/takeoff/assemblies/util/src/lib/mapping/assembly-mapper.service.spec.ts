@@ -11,6 +11,7 @@ import {
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Guid } from 'guid-typescript';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -432,7 +433,6 @@ describe('AssemblyMapperService', () => {
       laborHours: 50,
       laborQuantity: 100,
       manufacturer: 'manufacturer',
-      material: 'material',
       measureType: ItemMeasureType.Length,
       priceQuantity: 100,
       size: 'item-size',
@@ -461,7 +461,6 @@ describe('AssemblyMapperService', () => {
         labor: assemblyItem.laborHours,
         laborQuantity: assemblyItem.laborQuantity,
         manufacturer: assemblyItem.manufacturer,
-        material: assemblyItem.material,
         measureType: assemblyItem.measureType,
         priceQuantity: assemblyItem.priceQuantity,
         quantity: assemblyItem.totalQuantity,
@@ -498,7 +497,6 @@ describe('AssemblyMapperService', () => {
       laborQuantity: 100,
       laborValues: { key: 'value' },
       manufacturer: 'manufacturer',
-      material: 'material',
       measureType: ItemMeasureType.Length,
       priceQuantity: 100,
       size: 'item-size',
@@ -535,7 +533,7 @@ describe('AssemblyMapperService', () => {
       laborType: assemblyItem.laborType,
       laborValues: assemblyItem.laborValues,
       manufacturer: assemblyItem.manufacturer,
-      material: assemblyItem.material,
+      material: assemblyItem.componentProperties.material,
       measureType: assemblyItem.measureType,
       netPrice: assemblyItem.netPrice,
       origin: Origin.Manual,
@@ -564,7 +562,10 @@ describe('AssemblyMapperService', () => {
             calculationBase: CalculationBaseType.Length,
             catalog: 'component-catalog',
             catalogNumber: 'cat-num',
+            color: 'color',
             discountMultiplier: 0.9,
+            finish: 'finish',
+            installationType: 'installation-type',
             itemDescription: 'component-desc',
             itemFrequency: 3,
             itemId: 'comp-item-id',
@@ -576,13 +577,15 @@ describe('AssemblyMapperService', () => {
             laborType: LaborUnits.TrimbleLabor,
             laborValues: { key: 1 },
             manufacturer: 'mfg',
-            material: 'mat',
+            material: 'material',
             measureType: ItemMeasureType.Length,
             netPrice: 100,
             priceOrigin: PriceOrigin.CompanyPriced,
             priceQuantity: 1,
             sizeString: 'size',
+            tsi: 'tsi',
             unitPrice: 50,
+            upc: 'upc',
           },
         ],
       };
@@ -591,39 +594,49 @@ describe('AssemblyMapperService', () => {
       const result = subject.mapDefinitionToAssembly(definition as any);
 
       // Assert
-      expect(result).toEqual(expect.objectContaining({
-        assemblyType: AssemblyType.Count,
-        assemblyCategory: AssemblyCategory.Assembly,
-        catalog: 'catalog',
-        itemId: 'item-id',
-        description: 'description',
-        measureType: ItemMeasureType.Count,
-      }));
+      expect(result).toEqual(
+        expect.objectContaining({
+          assemblyType: AssemblyType.Count,
+          assemblyCategory: AssemblyCategory.Assembly,
+          catalog: 'catalog',
+          itemId: 'item-id',
+          description: 'description',
+          measureType: ItemMeasureType.Count,
+        })
+      );
       expect(result.items.length).toBe(1);
-      expect(result.items[0]).toEqual(expect.objectContaining({
-        calculationBase: CalculationBaseType.Length,
-        catalog: 'component-catalog',
-        catalogNumber: 'cat-num',
-        discountMultiplier: 0.9,
-        itemDescription: 'component-desc',
-        frequency: 3,
-        itemId: 'comp-item-id',
-        quantity: 2,
-        itemType: 'item-type',
-        laborHours: 5,
-        laborOrigin: LaborOrigin.CompanyDefined,
-        laborQuantity: 10,
-        laborType: LaborUnits.TrimbleLabor,
-        laborValues: { key: 1 },
-        manufacturer: 'mfg',
-        material: 'mat',
-        measureType: ItemMeasureType.Length,
-        netPrice: 100,
-        priceOrigin: PriceOrigin.CompanyPriced,
-        priceQuantity: 1,
-        size: 'size',
-        unitPrice: 50,
-      }));
+      expect(result.items[0]).toEqual(
+        expect.objectContaining({
+          calculationBase: CalculationBaseType.Length,
+          catalog: 'component-catalog',
+          catalogNumber: 'cat-num',
+          color: 'color',
+          discountMultiplier: 0.9,
+          finish: 'finish',
+          frequency: 3,
+          installationType: 'installation-type',
+          itemDescription: 'component-desc',
+          itemId: 'comp-item-id',
+          itemType: 'item-type',
+          laborHours: 5,
+          laborOrigin: LaborOrigin.CompanyDefined,
+          laborQuantity: 10,
+          laborType: LaborUnits.TrimbleLabor,
+          laborValues: { key: 1 },
+          manufacturer: 'mfg',
+          material: 'material',
+          measureType: ItemMeasureType.Length,
+          netPrice: 100,
+          priceOrigin: PriceOrigin.CompanyPriced,
+          priceQuantity: 1,
+          quantity: 2,
+          size: 'size',
+          tsi: 'tsi',
+          unitPrice: 50,
+          upc: 'upc',
+        })
+      );
+      expect(Guid.isGuid(result.items[0].assemblyItemId)).toBeTruthy();
     });
   });
 
