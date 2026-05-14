@@ -77,7 +77,6 @@ describe('ModelFileVersionSelectorComponent', () => {
     modelsServiceMock = MockService(ModelsService, {
       getFileVersions: jest.fn().mockReturnValue(of(mockSingleVersion)),
       getFileProcessingStatus: jest.fn().mockReturnValue(of({ fileId: 'file-1', status: ProcessedStatusCode })),
-      loadConnectFileThumbnail: jest.fn().mockResolvedValue(new Blob(['thumb'], { type: 'image/png' })),
     });
 
     projectsApiMock = MockService(ProjectsApi, {
@@ -355,11 +354,8 @@ describe('ModelFileVersionSelectorComponent', () => {
       expect(emittedArg.selectedCustomerId).toEqual('customer-1');
     }));
 
-    it('should resolve the file promise with blob and metadata from loadConnectFileThumbnail', async () => {
+    it('should resolve the file promise with fileName, connectFileId, and versionId', async () => {
       fixture.detectChanges();
-
-      const mockBlob = new Blob(['thumb'], { type: 'image/png' });
-      (modelsServiceMock.loadConnectFileThumbnail as jest.Mock).mockResolvedValue(mockBlob);
 
       const emitSpy = jest.spyOn(component.modelFileVersionSelected, 'emit');
 
@@ -377,9 +373,7 @@ describe('ModelFileVersionSelectorComponent', () => {
       const emittedArg = emitSpy.mock.calls[0][0] as NonNullable<(typeof emitSpy.mock.calls)[0][0]>;
       const result = await emittedArg.allFilesPromises[0];
 
-      expect(modelsServiceMock.loadConnectFileThumbnail).toHaveBeenCalledWith('file-1', 'v1');
       expect(result).toEqual({
-        blob: mockBlob,
         fileName: 'model.ifc',
         connectFileId: 'file-1',
         versionId: 'v1',

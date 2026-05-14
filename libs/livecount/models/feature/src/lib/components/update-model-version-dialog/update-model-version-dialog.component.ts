@@ -5,7 +5,6 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-update-model-version-dialog',
-  standalone: true,
   templateUrl: './update-model-version-dialog.component.html',
   styleUrls: ['./update-model-version-dialog.component.scss'],
   imports: [DxPopupModule, TranslocoDirective],

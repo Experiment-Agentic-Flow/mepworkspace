@@ -31,6 +31,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly activeVersionPropertyName = 'activeVersion';
   isAddNewVersion = false;
   selectedModelForVersioning: Model3D;
+  isUpdateVersionDialogVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
@@ -67,6 +68,12 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to add version button clicks from version cell template
     this.modelActionsService.addVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
       this.onAddNewVersion(model);
+    });
+
+    // Subscribe to update version button clicks from version cell template
+    this.modelActionsService.updateVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+      this.selectedModelForVersioning = model;
+      this.isUpdateVersionDialogVisible = true;
     });
 
     // Get the selected estimate ID
@@ -185,6 +192,35 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   onManageModelClose(): void {
     this.isManageModalVisible = false;
     this.isAddNewVersion = false;
+    this.selectedModelForVersioning = null;
+  }
+
+  onUpdateVersionConfirm(): void {
+    const model = this.selectedModelForVersioning;
+    const newest = model.newestAvailableVersion;
+    this.closeUpdateVersionDialog();
+    // Ensure SignalR hub is connected for real-time conversion progress
+    if (!this.isHubConnected) {
+      this.modelsFacade.addModelsButtonClicked();
+    }
+
+    this.modelsFacade.addModelVersion({
+      modelId: model.id,
+      connectFileId: newest.id,
+      versionId: newest.versionId,
+      name: newest.name,
+      thumbnailPath: '',
+    });
+  }
+
+  onUpdateVersionChange(): void {
+    const model = this.selectedModelForVersioning;
+    this.closeUpdateVersionDialog();
+    this.onAddNewVersion(model);
+  }
+
+  closeUpdateVersionDialog(): void {
+    this.isUpdateVersionDialogVisible = false;
     this.selectedModelForVersioning = null;
   }
 

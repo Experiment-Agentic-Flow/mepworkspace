@@ -7,7 +7,10 @@ describe('VersionCellTemplateComponent', () => {
   let modelActionsService: jest.Mocked<ModelActionsService>;
 
   beforeEach(() => {
-    modelActionsService = { triggerAddVersion: jest.fn() } as any;
+    modelActionsService = { 
+      triggerAddVersion: jest.fn(),
+      triggerUpdateVersion: jest.fn()
+    } as any;
     component = new VersionCellTemplateComponent(modelActionsService);
   });
 
@@ -63,6 +66,24 @@ describe('VersionCellTemplateComponent', () => {
       component.onAddVersionClick(model);
 
       expect(modelActionsService.triggerAddVersion).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onNewVersionAvailableClick', () => {
+    it('should call triggerUpdateVersion with the provided model', () => {
+      const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+
+      component.onNewVersionAvailableClick(model);
+
+      expect(modelActionsService.triggerUpdateVersion).toHaveBeenCalledWith(model);
+    });
+
+    it('should call triggerUpdateVersion exactly once', () => {
+      const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+
+      component.onNewVersionAvailableClick(model);
+
+      expect(modelActionsService.triggerUpdateVersion).toHaveBeenCalledTimes(1);
     });
   });
 });
