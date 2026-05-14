@@ -539,11 +539,7 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoff),
       tap((action) => {
-        this.store.dispatch(
-          TakeoffOrchestratorEvents.updateTakeoffInProgress({
-            updateTakeoffInformation: action.updateTakeoffInformation,
-          })
-        );
+        this.store.dispatch(TakeoffOrchestratorEvents.updateTakeoffInProgress());
       }),
       mergeMap((action) =>
         this.takeoffOrchestratorService
