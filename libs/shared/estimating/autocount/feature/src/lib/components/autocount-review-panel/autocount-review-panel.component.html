@@ -24,9 +24,7 @@
                 #addingMissedSymbolsSwitch
                 id="addMissedSymbolsToggle"
                 data-product-id="addMissedSymbolsToggle"
-                [value]="addingMissedSymbols$ | async"
-                [width]="30" 
-                [height]="16"
+                [value]="addingMissedSymbols$ | async"              
                 (onValueChanged)="onToggleAddingMissedSymbols($event)">
             </dx-switch>
             
@@ -97,37 +95,43 @@
       </div>
     </div>
   </div>
-
-  <footer id="autoCountSearchResultButtons">
-    @if (aiSymbolLibrary()) {
-      <div class="ai-library-toggle-row">
-        <div class="custom-control custom-switch">
-          <input type="checkbox" class="custom-control-input" id="addToAILibraryToggle" [(ngModel)]="addToAILibrary" />
-          <label class="custom-control-label" for="addToAILibraryToggle">{{ t('addClassToAILibrary') }}</label>
-        </div>
+   @if (aiSymbolLibrary()) {
+     <div class="switch-container" (click)="toggleAddToAILibrary()">
+        <dx-switch 
+            #addToAiSymbolLibrarySwitch
+            id="addMissedSymbolsToggle"
+            data-product-id="addMissedSymbolsToggle"
+            [(value)]="addToAILibrary"  
+          >         
+        </dx-switch>
+        
+        <span class="switch-label">{{ t('addMissedSymbols') }}</span>
         <i #autoCountAILibraryTooltipIcon class="modus-icons">help_outlined</i>
         <dx-tooltip target="autoCountAILibraryTooltipIcon" position="top" showEvent="mouseenter" hideEvent="mouseleave">
           <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
         </dx-tooltip>
-      </div>
+    </div>
     }
-    <button
-      id="autoCountSearchResultDrawAndContinueButton"
-      data-product-id="autoCountSearchResultDrawAndContinueButton"
-      type="button"
-      class="theme-button-secondary"
-      (click)="onDrawAndContinue()"
-    >
-      {{ t('drawAndContinue') }}
-    </button>
-    <button
-      id="autoCountSearchDrawAndCloseResultsButton"
-      data-product-id="autoCountSearchDrawAndCloseResultsButton"
-      type="submit"
-      class="theme-button-primary"
-      (click)="onDrawAndClose()"
-    >
-      {{ t('drawAndCloseResults') }}
-    </button>
+  <footer id="autoCountSearchResultButtons">
+    <div>
+      <button
+        id="autoCountSearchResultDrawAndContinueButton"
+        data-product-id="autoCountSearchResultDrawAndContinueButton"
+        type="button"
+        class="theme-button-secondary"
+        (click)="onDrawAndContinue()"
+      >
+        {{ t('drawAndContinue') }}
+      </button>
+      <button
+        id="autoCountSearchDrawAndCloseResultsButton"
+        data-product-id="autoCountSearchDrawAndCloseResultsButton"
+        type="submit"
+        class="theme-button-primary"
+        (click)="onDrawAndClose()"
+      >
+        {{ t('drawAndCloseResults') }}
+      </button>
+    </div>
   </footer>
 </ng-container>
