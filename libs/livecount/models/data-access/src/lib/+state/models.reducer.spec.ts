@@ -919,5 +919,173 @@ describe('Models Reducer', () => {
       // model2 already has the latest version
       expect(result.modelsList[1].newestAvailableVersion).toBeNull();
     });
+
+    it('should not set baseVersionDetails when latestVersionAvailableInList is true (early return)', () => {
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-new', // User already has the latest version
+              name: 'Model 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v-base', revision: 1 },
+              { id: 'fv2', versionId: 'v-new', revision: 5 }, // Latest TC version
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      expect(result.modelsList[0].baseVersionDetails).toBeNull();
+      expect(result.modelsList[0].newestAvailableVersion).toBeNull();
+    });
+
+    it('should set baseVersionDetails when update is available', () => {
+      const newerVersion: ConnectFileVersion = { id: 'fv2', versionId: 'v-new', revision: 5 };
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-active',
+              name: 'Model 1',
+              versionNumber: 1,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v-base',
+                name: 'Model 1 base',
+                versionNumber: 1,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+            ],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v-base', revision: 1 },
+              newerVersion,
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      expect(result.modelsList[0].baseVersionDetails).toBeDefined();
+      expect(result.modelsList[0].baseVersionDetails?.versionId).toBe('v-base');
+      expect(result.modelsList[0].baseVersionDetails?.id).toBe('fv1');
+      expect(result.modelsList[0].baseVersionDetails?.revision).toBe(1);
+      expect(result.modelsList[0].newestAvailableVersion).toBe(newerVersion);
+    });
+
+    it('should find the minimum version number when model has multiple versions', () => {
+      const newerVersion: ConnectFileVersion = { id: 'fv4', versionId: 'v-newest', revision: 10 };
+      const state: ModelsState = {
+        ...initialState,
+        modelsList: [
+          {
+            id: 'model1',
+            estimateId: 'est1',
+            customerId: 'cust1',
+            status: 'active',
+            groupingDefinition: [],
+            selectedItemTypes: [],
+            activeProperties: [],
+            activeVersion: {
+              connectFileId: 'cf1',
+              connectVersionId: 'v-active',
+              name: 'Model 1 Active',
+              versionNumber: 5,
+              isModelConverted: true,
+              uploadedAt: '2024-01-01',
+            },
+            versions: [
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v3',
+                name: 'Model 1 v3',
+                versionNumber: 3,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v1',
+                name: 'Model 1 v1',
+                versionNumber: 1,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+              {
+                connectFileId: 'cf1',
+                connectVersionId: 'v2',
+                name: 'Model 1 v2',
+                versionNumber: 2,
+                isModelConverted: true,
+                uploadedAt: '2024-01-01',
+              },
+            ],
+          } as any,
+        ],
+      };
+      const action = ModelsActions.checkVersionAvailability({
+        fileVersions: [
+          {
+            modelId: 'model1',
+            tcVersions: [
+              { id: 'fv1', versionId: 'v1', revision: 1 },
+              { id: 'fv2', versionId: 'v2', revision: 2 },
+              { id: 'fv3', versionId: 'v3', revision: 3 },
+              newerVersion,
+            ],
+          },
+        ],
+      });
+      const result = modelsReducer(state, action);
+
+      // Should find v1 (versionNumber: 1) as the minimum among [v3:3, v1:1, v2:2]
+      expect(result.modelsList[0].baseVersionDetails).toBeDefined();
+      expect(result.modelsList[0].baseVersionDetails?.versionId).toBe('v1');
+      expect(result.modelsList[0].baseVersionDetails?.id).toBe('fv1');
+      expect(result.modelsList[0].baseVersionDetails?.revision).toBe(1);
+      expect(result.modelsList[0].newestAvailableVersion).toBe(newerVersion);
+    });
   });
 });

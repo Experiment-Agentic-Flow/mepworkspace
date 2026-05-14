@@ -2,9 +2,9 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, delay, filter, map, switchMap } from 'rxjs/operators';
-import { concat, forkJoin, merge, of } from 'rxjs';
-import { AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
+import { catchError, concatMap, delay, filter, map, mergeMap, switchMap } from 'rxjs/operators';
+import { concat, forkJoin, from, merge, Observable, of } from 'rxjs';
+import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -36,6 +36,18 @@ export class ModelsEffects {
     private readonly customerApi: CustomerApi,
     @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string
   ) {}
+
+  private blobToBase64(blob: Blob): Observable<string> {
+    return new Observable<string>((observer) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(blob);
+      reader.onloadend = () => {
+        observer.next(reader.result as string);
+        observer.complete();
+      };
+      reader.onerror = (err) => observer.error(err);
+    });
+  }
 
   private getDeleteModelsGroupId(): string {
     return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_MODELS`;
@@ -162,21 +174,30 @@ export class ModelsEffects {
       ofType(ModelsActions.addModel),
       concatMap((_action) => {
         const model = _action.model;
-        return this.modelsService.addModel(model).pipe(
-          concatMap((addModelResponse) => {
-            const isSuccess = addModelResponse != null;
-            const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
+        const { connectFileId, versionId } = model;
 
-            // If model already converted, clear progress after showing 100%
-            if (addModelResponse?.activeVersion?.isModelConverted === true) {
-              return concat(
-                of(addSuccessAction),
-                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
-              );
-            }
+        // First, fetch the thumbnail using connectFileId and versionId
+        return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
+          mergeMap((blob) => this.blobToBase64(blob)),
+          // Then add the model with the fetched thumbnail
+          mergeMap((thumbnailPath) =>
+            this.modelsService.addModel({ ...model, thumbnailPath }).pipe(
+              concatMap((addModelResponse) => {
+                const isSuccess = addModelResponse != null;
+                const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
 
-            return of(addSuccessAction);
-          }),
+                // If model already converted, clear progress after showing 100%
+                if (addModelResponse?.activeVersion?.isModelConverted === true) {
+                  return concat(
+                    of(addSuccessAction),
+                    of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+                  );
+                }
+
+                return of(addSuccessAction);
+              })
+            )
+          ),
           catchError((error) => {
             return of(ModelsActions.addModelError(error));
           })
@@ -189,20 +210,30 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.addModelVersion),
       concatMap((_action) => {
-        return this.modelsService.addModelVersion(_action.details).pipe(
-          concatMap((response) => {
-            const successAction = ModelsActions.addModelVersionSuccess({ model: response });
+        const details = _action.details;
+        const { connectFileId, versionId } = details;
 
-            // If model already converted, clear progress after showing 100%
-            if (response?.activeVersion?.isModelConverted === true) {
-              return concat(
-                of(successAction),
-                of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
-              );
-            }
+        // First, fetch the thumbnail using connectFileId and versionId
+        return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
+          mergeMap((blob) => this.blobToBase64(blob)),
+          // Then add the model version with the fetched thumbnail
+          mergeMap((thumbnailPath) =>
+            this.modelsService.addModelVersion({ ...details, thumbnailPath }).pipe(
+              concatMap((response) => {
+                const successAction = ModelsActions.addModelVersionSuccess({ model: response });
 
-            return of(successAction);
-          }),
+                // If model already converted, clear progress after showing 100%
+                if (response?.activeVersion?.isModelConverted === true) {
+                  return concat(
+                    of(successAction),
+                    of(ModelsActions.updateModelConversionInProgress({ percentage: undefined })).pipe(delay(50))
+                  );
+                }
+
+                return of(successAction);
+              })
+            )
+          ),
           catchError((error) => {
             return of(ModelsActions.addModelVersionError(error));
           })

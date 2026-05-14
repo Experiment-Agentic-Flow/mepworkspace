@@ -15,9 +15,15 @@
     <p class="dialog-description">{{ t('description') }}</p>
 
     <div class="version-row">
-      <span class="version-label">{{ model.baseVersionDetails?.name }} v{{ model.baseVersionDetails?.revision }}</span>
+      <div class="version-item">
+        <span class="version-name" [title]="model.baseVersionDetails?.name">{{ model.baseVersionDetails?.name }}</span>
+        <span class="version-number">v{{ model.baseVersionDetails?.revision }}</span>
+      </div>
       <img class="version-arrow" src="assets/images/right-arrow.svg" alt="→" />
-      <span class="version-label">{{ model.newestAvailableVersion.name }} v{{ model.newestAvailableVersion.revision }}</span>
+      <div class="version-item">
+        <span class="version-name" [title]="model.newestAvailableVersion.name">{{ model.newestAvailableVersion.name }}</span>
+        <span class="version-number">v{{ model.newestAvailableVersion.revision }}</span>
+      </div>
       <button class="change-link" type="button" (click)="change.emit()">{{ t('change') }}</button>
     </div>
 

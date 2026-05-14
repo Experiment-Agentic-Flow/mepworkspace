@@ -252,22 +252,11 @@ describe(ManageModelsComponent.name, () => {
       createComponent();
     });
 
-    it('should read the first file and call modelsFacade.addModelVersion with correct data', async () => {
-      let capturedFileReader: any;
-      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
-        capturedFileReader = {
-          readAsDataURL: jest.fn(),
-          result: 'data:image/png;base64,abc123',
-          onloadend: null,
-        };
-        return capturedFileReader;
-      });
-
+    it('should call modelsFacade.addModelVersion with correct data', async () => {
       component.modelId = 'existing-model-id';
       component.selectedModelDetails = {
         allFilesPromises: [
           Promise.resolve({
-            blob: new Blob(['model data'], { type: 'application/octet-stream' }),
             fileName: 'updated_model.rvt',
             connectFileId: 'new-connect-file-id',
             versionId: 'new-version-id',
@@ -283,15 +272,12 @@ describe(ManageModelsComponent.name, () => {
       // Allow Promise.all and .then() microtasks to drain
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Manually trigger FileReader.onloadend as JSDOM does not implement it
-      capturedFileReader.onloadend();
-
       const expectedDetails: AddModelVersionDetails = {
         modelId: 'existing-model-id',
         connectFileId: 'new-connect-file-id',
         versionId: 'new-version-id',
         name: 'updated_model.rvt',
-        thumbnailPath: 'data:image/png;base64,abc123',
+        thumbnailPath: '',
       };
       expect(modelsFacade.addModelVersion).toHaveBeenCalledWith(expectedDetails);
     });
@@ -372,7 +358,6 @@ describe(ManageModelsComponent.name, () => {
     const mockModelDetails = {
       allFilesPromises: [
         Promise.resolve({
-          blob: new Blob(['test content'], { type: 'text/plain' }),
           fileName: 'test_file.rvt',
           connectFileId: 'test_connect_id',
           versionId: 'test_version_id',
@@ -419,22 +404,11 @@ describe(ManageModelsComponent.name, () => {
       createComponent();
     });
 
-    it('should read each file and call modelsFacade.addModel with correct data', async () => {
-      let capturedFileReader: any;
-      jest.spyOn(global, 'FileReader' as any).mockImplementation(() => {
-        capturedFileReader = {
-          readAsDataURL: jest.fn(),
-          result: 'data:text/plain;base64,aGVsbG8=',
-          onloadend: null,
-        };
-        return capturedFileReader;
-      });
-
+    it('should call modelsFacade.addModel with correct data', async () => {
       component.selectedItemTypes = [{ id: 'wall', name: 'Wall' } as ItemType];
       component.selectedModelDetails = {
         allFilesPromises: [
           Promise.resolve({
-            blob: new Blob(['hello world'], { type: 'text/plain' }),
             fileName: 'file_name.rvt',
             connectFileId: 'connect_file_id',
             versionId: 'version_id',
@@ -450,14 +424,12 @@ describe(ManageModelsComponent.name, () => {
       // Allow Promise.all and .then() microtasks to drain
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      // Manually trigger FileReader.onloadend as JSDOM does not implement it
-      capturedFileReader.onloadend();
-
       expect(modelsFacade.addModel).toHaveBeenCalledWith(
         expect.objectContaining({
           connectFileId: 'connect_file_id',
           versionId: 'version_id',
           name: 'file_name.rvt',
+          thumbnailPath: '',
           estimateId: 'estimate_id',
           customerId: 'customer_id',
           groupingDefinition: [],

@@ -12,5 +12,13 @@
       (close)="onManageModelClose()">
     </mep-manage-models>
   }
+  @if (isUpdateVersionDialogVisible) {
+    <mep-update-model-version-dialog
+      [model]="selectedModelForVersioning"
+      (update)="onUpdateVersionConfirm()"
+      (close)="closeUpdateVersionDialog()"
+      (change)="onUpdateVersionChange()">
+    </mep-update-model-version-dialog>
+  }
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>

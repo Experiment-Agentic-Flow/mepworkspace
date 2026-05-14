@@ -51,7 +51,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class ModelFileVersionSelectorComponent implements OnInit {
   @Output() modelFileVersionSelected = new EventEmitter<{
     allFilesPromises: Promise<{
-      blob: Blob;
       fileName: string;
       connectFileId: string;
       versionId: string;
@@ -267,12 +266,11 @@ export class ModelFileVersionSelectorComponent implements OnInit {
   }
 
   onFileVersionSelected(node: VersionTreeNode): void {
-    const filePromise = this.modelsService.loadConnectFileThumbnail(node.fileId, node.id).then((blob) => ({
-      blob,
+    const filePromise = Promise.resolve({
       fileName: node.versionName,
       connectFileId: node.fileId,
       versionId: node.id,
-    }));
+    });
 
     this.modelFileVersionSelected.emit({
       allFilesPromises: [filePromise],
