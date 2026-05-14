@@ -302,8 +302,10 @@ describe('ProjectListComponent', () => {
 		expect(emitSpy).toHaveBeenCalledWith(['alpha']);
 	});
 
-	it('should return status and priority mappings', () => {
+	it('should return status color mappings', () => {
 		expect(component.getStatusColor('Completed')).toBe('success');
-		expect(component.getPriorityColor('low')).toBe('tertiary');
+		expect(component.getStatusColor('in-progress')).toBe('warning');
+		expect(component.getStatusColor('on-hold')).toBe('danger');
+		expect(component.getStatusColor('unknown')).toBe('');
 	});
 });

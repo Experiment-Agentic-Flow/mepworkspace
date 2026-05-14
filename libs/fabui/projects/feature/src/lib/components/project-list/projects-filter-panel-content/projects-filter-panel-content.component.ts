@@ -1,7 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { FilterElement, FilterGroup, GroupedProjectsRequest, GroupedProjectsResponse, Project, ProjectsFilterState, ProjectStatus, SearchCriteria } from '@hcworkspace/fabui/projects/model';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import {
+  FilterElement,
+  FilterGroup,
+  GroupedProjectsRequest,
+  Project,
+  ProjectsFilterState,
+  ProjectStatus,
+  SearchCriteria,
+} from '@hcworkspace/fabui/projects/model';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
@@ -17,10 +26,9 @@ import {
   FilterSectionConfig,
   FilterSelectAllEvent,
   SectionExpandedChangeEvent,
-  uniqueValuesByAccessor,
 } from '@hcworkspace/fabui/shared/filter-panel';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { combineLatest, debounceTime, firstValueFrom, skip, take } from 'rxjs';
+import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import {
   FilterAccessorKey,
@@ -34,7 +42,6 @@ import {
   buildProjectsFilterStateFromSelection,
   buildSelectionStateFromProjectsFilterState,
 } from './projects-filter-state.adapter';
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 
 type ProjectFilterData = Project & {};
 
@@ -82,7 +89,9 @@ export class ProjectsFilterPanelContentComponent {
   private readonly sectionExpandedStates = signal<Record<string, boolean>>({});
 
   // Options fetched from the API per unique section — populated lazily on first accordion open
-  private readonly uniqueSectionOptionsCache = signal<Record<string, { value: string; label: string; count: number }[]>>({});
+  private readonly uniqueSectionOptionsCache = signal<
+    Record<string, { value: string; label: string; count: number }[]>
+  >({});
 
   // Counts fetched from the API per picklist section — populated lazily on first accordion open.
   // Inner record maps option value → count. All picklist options are shown even if their count is 0.
@@ -162,7 +171,12 @@ export class ProjectsFilterPanelContentComponent {
       if (picklist.length === 0) {
         continue;
       }
-      const cascadedItems = applyFiltersExcept(filteredProjects, this.filterState(), this.filterAccessors, picklistConfig.id);
+      const cascadedItems = applyFiltersExcept(
+        filteredProjects,
+        this.filterState(),
+        this.filterAccessors,
+        picklistConfig.id
+      );
       const cachedCounts = this.picklistCountsCache()[picklistConfig.id];
       const counts = cachedCounts ?? this.countByAccessor(cascadedItems, this.getAccessor(picklistConfig.accessorKey));
       const options = picklist.map((entry) => ({
@@ -252,13 +266,6 @@ export class ProjectsFilterPanelContentComponent {
     return countByAccessor(projects, accessor);
   }
 
-  private getUniqueValuesByAccessor(
-    projects: ProjectFilterData[],
-    accessor: (project: ProjectFilterData) => string | null | undefined
-  ): string[] {
-    return uniqueValuesByAccessor(projects, accessor);
-  }
-
   private buildStatusOptions(projects: ProjectFilterData[]): { value: string; label: string; count: number }[] {
     // Use API counts when available; fall back to local project counts.
     const cachedCounts = this.picklistCountsCache()['status'];
@@ -284,22 +291,13 @@ export class ProjectsFilterPanelContentComponent {
     if (!normalized) {
       return null;
     }
-
-    // !MW! TODO: Only use the hardcoded status strings that match the ones returned by the picklist API
-    // (The ProjectStatus enum will need to be switched to the picklist ones at some point)
     switch (normalized) {
-      case 'active':
       case 'in-progress':
-      case 'in progress':
         return ProjectStatus.Active;
       case 'on-hold':
-      case 'on hold':
-      case 'onhold':
         return ProjectStatus.OnHold;
       case 'completed':
-      case 'complete':
         return ProjectStatus.Completed;
-      case 'planning':
       case 'pending':
         return ProjectStatus.Planning;
       default:
@@ -314,11 +312,6 @@ export class ProjectsFilterPanelContentComponent {
     labelPrefix: string,
     sectionId: string
   ): { value: string; label: string; count: number }[] {
-    console.log('\nbuildPicklistOptions()'); //!MW!
-    console.log('accessor.name =', accessor.name); //!MW!
-    const isExpanded = this.sectionExpandedStates()[sectionId];
-    console.log('isExpanded =', isExpanded); //!MW!
-
     // Use API counts when available; fall back to local project counts so the section is always
     // visible (buildCascadingCheckboxSections drops sections that return no options).
     const cachedCounts = this.picklistCountsCache()[sectionId];
@@ -331,15 +324,9 @@ export class ProjectsFilterPanelContentComponent {
   }
 
   private buildUniqueOptions(
-    projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     sectionId: string
   ): { value: string; label: string; count: number }[] {
-    console.log('\nbuildUniqueOptions()'); //!MW!
-    console.log('accessor.name =', accessor.name); //!MW!
-    const isExpanded = this.sectionExpandedStates()[sectionId];
-    console.log('isExpanded =', isExpanded); //!MW!
-
     const cached = this.uniqueSectionOptionsCache()[sectionId];
     if (cached !== undefined) {
       return cached;
@@ -347,27 +334,6 @@ export class ProjectsFilterPanelContentComponent {
     // Not yet loaded — return a placeholder so the section is visible in the accordion.
     // filterConfig will recompute automatically once the cache is populated.
     return [{ value: '', label: '', count: 0 }];
-  }
-
-  //!MW! WIP: Move this to the shared lib in order to be reusable...
-  private async getGroupedProjects(accessor: (project: ProjectFilterData) => string | null | undefined): Promise<GroupedProjectsResponse> {
-    const search: SearchCriteria = {}; //!MW! TODO: Need to acquire this somehow
-    const groupedRequest: GroupedProjectsRequest = {
-      search,
-      pagination: {
-        type: 'offset',
-        pageIndex: 0,
-        pageSize: 500,
-      },
-      grouping: {
-        groupBy: [{ field: accessor.name }],
-        includeItems: false,
-      },
-    };
-    const groupedResponse = await firstValueFrom(
-      this.projectsService.getProjectGrouping(groupedRequest, 'projects.filter-panel')
-    );
-    return groupedResponse;
   }
 
   /**
@@ -577,7 +543,7 @@ export class ProjectsFilterPanelContentComponent {
             ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
             : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
-          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey), section.id),
+          this.buildUniqueOptions(this.getAccessor(section.accessorKey), section.id),
         collapseOnSelect: false,
       })
     );

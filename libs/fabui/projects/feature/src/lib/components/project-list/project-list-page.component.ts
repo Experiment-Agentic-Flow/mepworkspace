@@ -270,87 +270,12 @@ export class ProjectListPageComponent {
     this.loadFilterPanelProjects(this.debouncedSearchTerm(), this.debouncedSearchTags(), this.searchFields());
   }
 
-  //!MW! NOTE: This is called once initially, and also when the project search text is changed
   private async loadFilterPanelProjects(
     searchTerm: string,
     searchTags: string[],
     searchFields: KeywordSearchField[]
   ): Promise<void> {
     this.filterPanelLoading.set(false);
-    return;
-    //!MW! WIP - Drop this code after development...
-
-    const loadId = this.filterProjectsLoadId() + 1;
-    this.filterProjectsLoadId.set(loadId);
-    this.filterPanelLoading.set(true);
-    this.filterPanelError.set(null);
-
-    try {
-      const search = this.buildFilterPanelSearch(searchTerm, searchFields, searchTags);
-      const pageSize = 500;
-      let pageIndex = 0;
-      let totalItems = 0;
-      let allProjects: Project[] = [];
-
-      do {
-        const searchRequest: SearchProjectsRequest = {
-          search,
-          sort: [{ field: 'name', order: 'asc' }],
-          pagination: {
-            type: 'offset',
-            pageIndex,
-            pageSize,
-          },
-        };
-        // const searchResponse = await firstValueFrom(
-        //   this.projectsService.searchProjects(searchRequest, 'projects.filter-panel')
-        // );
-        const searchResponse: SearchProjectsResponse = {
-          data: [],
-        };
-
-        //!MW! WIP...
-        const groupedRequest: GroupedProjectsRequest = {
-          search,
-          pagination: {
-            type: 'offset',
-            pageIndex: 0,
-            pageSize: 500,
-          },
-          grouping: {
-            groupBy: [{ field: 'status' }, { field: 'assignedshop' }], //!MW! Grouping fields tbc
-            includeItems: false,
-          },
-        };
-        const groupedResponse = await firstValueFrom(
-          this.projectsService.getProjectGrouping(groupedRequest, 'projects.filter-panel')
-        );
-        console.log('groupedResponse =', groupedResponse); //!MW!
-
-        if (loadId !== this.filterProjectsLoadId()) {
-          return;
-        }
-
-        const data = searchResponse.data ?? [];
-        allProjects = allProjects.concat(data);
-        totalItems = searchResponse.pagination?.totalItems ?? allProjects.length;
-        pageIndex++;
-      } while (allProjects.length < totalItems);
-
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelProjects.set(allProjects);
-        this.filterPanelError.set(null);
-      }
-    } catch {
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelProjects.set([]);
-        this.filterPanelError.set('Failed to load filter counts.');
-      }
-    } finally {
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelLoading.set(false);
-      }
-    }
   }
 
   private buildFilterPanelSearch(

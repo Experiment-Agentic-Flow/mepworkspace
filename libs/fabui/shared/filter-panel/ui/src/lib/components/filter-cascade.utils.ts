@@ -50,8 +50,6 @@ export function countByAccessor<T>(items: T[], accessor: FilterAccessor<T>): Rec
     const value = normalizeFilterValue(accessor(item));
 
     if (!value) {
-      // return;
-      //!MW! WIP...
       // Without the following line, items with null/undefined/empty values would be ignored in the counts, which can lead to incorrect counts when cascading filters.
       // By counting them under a special key (e.g., empty string), we can ensure they are included in the counts and properly reflected in the UI.
       counts[''] = (counts[''] || 0) + 1;
@@ -61,22 +59,4 @@ export function countByAccessor<T>(items: T[], accessor: FilterAccessor<T>): Rec
   });
 
   return counts;
-}
-
-export function uniqueValuesByAccessor<T>(items: T[], accessor: FilterAccessor<T>): string[] {
-  const values = new Set<string>();
-
-  items.forEach((item) => {
-    const value = normalizeFilterValue(accessor(item));
-    if (value) {
-      values.add(value);
-    } else {
-      //!MW! WIP...
-      // Without the following line, items with null/undefined/empty values would be ignored in the unique values list, which can lead to missing options in the filter UI when cascading filters.
-      // By including a special value (e.g., empty string) for these cases, we can ensure they are represented in the UI and users can filter for items with missing values.
-      values.add('');
-    }
-  });
-
-  return Array.from(values).sort();
 }
