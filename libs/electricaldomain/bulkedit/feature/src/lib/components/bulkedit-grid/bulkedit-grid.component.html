@@ -96,6 +96,14 @@
     </custom-euro-class-editor>
   </div>
 
+  <div #customCpcCellTemplate *dxTemplate="let cellInfo of 'cpcCellTemplate'">
+    <custom-cpc-editor
+      [cellInfoIp]="cellInfo"
+      [cpcIp]="cellInfo.data.cpc"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-cpc-editor>
+  </div>
+
   <ng-content></ng-content>
   </dx-data-grid>
 </div>
