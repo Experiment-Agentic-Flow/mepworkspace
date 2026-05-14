@@ -168,7 +168,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should initialize filter state from string values', () => {
-      const filterState: ProjectsFilterState = {
+      const filterState: TestFilterState = {
         ...mockInitialFilterState,
         selectedStatus: ProjectStatus.Active,
         selectedPriority: ProjectPriority.High,
@@ -182,7 +182,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(statusSection?.selectedValues).toContain(ProjectStatus.Active);
     });
 
-    it('should initialize filter state from array values', () => {
+    // Assigned Shop filter temporarily removed; this will be re-enabled in a future update.
+    xit('should initialize filter state from array values', () => {
       const filterState: ProjectsFilterState = {
         ...mockInitialFilterState,
         selectedAssignedShop: ['Shop A', 'Shop B'],
@@ -258,7 +259,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const statusSection = config.sections.find((section) => section.id === 'status');
 
       expect(statusSection).toBeDefined();
-      expect(statusSection!.options.some((option) => option.count > 0)).toBe(true);
+      expect(statusSection!.options.some((option) => (option.count ?? 0) > 0)).toBe(true);
       statusSection!.options.forEach((option) => {
         expect(option.count).toBeGreaterThanOrEqual(0);
       });
@@ -276,7 +277,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const config = component.filterConfig();
       const projectTypeSection = config.sections.find((s) => s.id === 'projectType');
 
-      const matchingOptions = projectTypeSection?.options.filter((option) => option.count > 0) ?? [];
+      const matchingOptions = projectTypeSection?.options.filter((option) => (option.count ?? 0) > 0) ?? [];
       expect(matchingOptions.length).toBe(1);
       expect(matchingOptions[0].value).toBe('commercial');
     });
@@ -941,7 +942,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       // Only completed should be present
       expect(config.sections.some((s) => s.id === 'status')).toBe(true);
       const statusSection = config.sections.find((s) => s.id === 'status');
-      const matchingOptions = statusSection?.options.filter((option) => option.count > 0) ?? [];
+      const matchingOptions = statusSection?.options.filter((option) => (option.count ?? 0) > 0) ?? [];
       expect(matchingOptions.length).toBe(1);
       expect(matchingOptions[0].value).toBe(ProjectStatus.Completed);
     });
