@@ -214,7 +214,6 @@ describe('AssemblyMapperService', () => {
       laborHours: assemblyItemContent.laborHours,
       laborQuantity: assemblyItemContent.laborQuantity,
       manufacturer: assemblyItemContent.manufacturerName,
-      material: assemblyItemContent.materialName,
       measureType: assemblyItemContent.measureType,
       priceQuantity: assemblyItemContent.priceQuantity,
       quantity: assemblyItemContent.quantity,
@@ -237,11 +236,11 @@ describe('AssemblyMapperService', () => {
     const componentLine = mockComponentLineItem();
 
     // Act
-    const result = subject.mapLineItemToAssemblyItem(componentLine);
+    const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
 
     // Assert
     expect(result).toEqual({
-      estimateLineItemId: componentLine.id,
+      estimateLineItemId: undefined, // custom items added to an assembly should not have a lineId, they will be allocated a newId on saving
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       calculationBase: CalculationBaseType.Length,
@@ -252,7 +251,6 @@ describe('AssemblyMapperService', () => {
       laborHours: componentLine.labor,
       laborQuantity: componentLine.laborQuantity,
       manufacturer: componentLine.manufacturer,
-      material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
       quantity: 4,
@@ -389,14 +387,15 @@ describe('AssemblyMapperService', () => {
     componentLine.id = <any>[componentLine.id];
 
     // Act
-    const result = subject.mapLineItemToAssemblyItem(componentLine);
+    const result = subject.mapCustomLineItemToAssemblyItem(componentLine);
 
     // Assert
     expect(result).toEqual({
-      estimateLineItemId: componentLine.id[0],
+      estimateLineItemId: undefined, // custom items added to an assembly should not have a lineId, they will be allocated a newId on saving
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
       calculationBase: CalculationBaseType.Length,
+      componentProperties: undefined, // custom items do not have extended component properties such as color, finish, material, etc.
       frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
@@ -404,7 +403,6 @@ describe('AssemblyMapperService', () => {
       laborHours: componentLine.labor,
       laborQuantity: componentLine.laborQuantity,
       manufacturer: componentLine.manufacturer,
-      material: componentLine.material,
       measureType: componentLine.measureType,
       priceQuantity: componentLine.priceQuantity,
       quantity: 4,
@@ -610,11 +608,16 @@ describe('AssemblyMapperService', () => {
           calculationBase: CalculationBaseType.Length,
           catalog: 'component-catalog',
           catalogNumber: 'cat-num',
-          color: 'color',
+          componentProperties: {
+            color: 'color',
+            finish: 'finish',
+            installationType: 'installation-type',
+            material: 'material',
+            upc: 'upc',
+            tsi: 'tsi',
+          },
           discountMultiplier: 0.9,
-          finish: 'finish',
           frequency: 3,
-          installationType: 'installation-type',
           itemDescription: 'component-desc',
           itemId: 'comp-item-id',
           itemType: 'item-type',
@@ -624,16 +627,13 @@ describe('AssemblyMapperService', () => {
           laborType: LaborUnits.TrimbleLabor,
           laborValues: { key: 1 },
           manufacturer: 'mfg',
-          material: 'material',
           measureType: ItemMeasureType.Length,
           netPrice: 100,
           priceOrigin: PriceOrigin.CompanyPriced,
           priceQuantity: 1,
           quantity: 2,
           size: 'size',
-          tsi: 'tsi',
           unitPrice: 50,
-          upc: 'upc',
         })
       );
       expect(Guid.isGuid(result.items[0].assemblyItemId)).toBeTruthy();
