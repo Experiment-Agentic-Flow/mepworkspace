@@ -6,7 +6,7 @@
         <input
           type="range"
           class="theme-input p-0"
-          [(min)]="currentSearchConfidence"
+          [min]="currentSearchConfidence()"
           [max]="100"
           [(ngModel)]="currentConfidence"
           (change)="onChangedSearchConfidence($event.target['value'])"
@@ -19,7 +19,7 @@
       <label id="layerLabel">{{ t('layerLabel') }}</label>
       <mep-layer-selector
         data-product-id="autoCountLayerSelector"
-        [selectedLayerId]="selectedAutoCountLayerId"
+        [selectedLayerId]="selectedAutoCountLayerId()"
         (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
         [dropdownPosition]="'top'"
       ></mep-layer-selector>
@@ -29,7 +29,7 @@
       <label id="styleLabel">{{ t('styleLabel') }}</label>
       <mep-style-selector
         data-product-id="autoCountStyleSelector"
-        [selectedStyle]="selectedAutoCountStyleId"
+        [selectedStyleId]="selectedAutoCountStyleId()"
         (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
         [dropdownPosition]="'top'"
       ></mep-style-selector>

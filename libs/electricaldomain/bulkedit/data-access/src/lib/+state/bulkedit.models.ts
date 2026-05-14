@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -8,10 +8,11 @@ import {
   OptionChangedEvent,
   RowUpdatedEvent,
   RowUpdatingEvent,
+  RowValidatingEvent,
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
@@ -157,6 +158,7 @@ export interface BulkEditGridOptions {
   onSaved?: (event: SavedEvent) => void;
   onEditCanceled?: (event: EditCanceledEvent) => void;
   onFocusedCellChanged?: (event: FocusedCellChangedEvent) => void;
+  onRowValidating?: (event: RowValidatingEvent) => void;
 }
 
 export interface BulkEditChangeEvent {
@@ -225,6 +227,15 @@ export interface DisplayableCpc {
 export interface DisplayableCableThermalSettings {
   available?: boolean | null;
   isInGround?: boolean | null;
+  temperatureValidation?: NumberValidation | null;
+}
+
+export interface NumberValidation {
+  mustBeInteger?: boolean | null;
+  minValue?: number | null;
+  minValueInclusive?: boolean | null;
+  maxValue?: number | null;
+  maxValueInclusive?: boolean | null;
 }
 
 export interface DisplayableComplianceRules {
@@ -234,6 +245,7 @@ export interface DisplayableComplianceRules {
 
 export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
+  depthOfLayValidation?: NumberValidation | null;
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
 }
 
@@ -254,6 +266,8 @@ export interface DisplayableParallelCablesSettings {
 export interface DisplayableGroupedCablesSettings {
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
+  noOfSupportsAvailable?: boolean | null; 
+  spacingModeSelectionAvailable?: boolean | null;
 }
 
 /**
@@ -304,7 +318,13 @@ export interface ViewCablePatch {
   euroClassification?: CableEuroClassification | null;
   inGroundProperties?: { depthOfLay?: number | null; soilThermalResistivity?: number | null } | null;
   parallelCablesSettings?: { noInParallel?: number | null; isSpacedMoreThanTwo?: boolean | null } | null;
-  groupedCablesSettings?: { noInGroup?: number | null; groupingArrangement?: GroupingArrangement | null } | null;
+  groupedCablesSettings?: { 
+    noInGroup?: number | null;
+    groupingArrangement?: GroupingArrangement | null;
+    noOfSupports?: number | null;
+    spacing?: number | null;
+    } | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -366,6 +386,9 @@ export interface ApplyResponseForMultipleCables {
 
   // Cable IDs that failed to update.
   failedCableIds: string[];
+
+  // Event IDs to emit back to the host application.
+  eventIds: string[];
 }
 
 // The filter object sent from the host application to the bulk edit web view, containing include/exclude filters.
@@ -395,8 +418,37 @@ export interface BulkEditProtectiveDeviceRowOptions {
 }
 
 export interface DeviceOwnershipFilter {
-  ownerId: Guid;
+  ownerId: string;
+  locationId?: string;
+}
+
+/**
+ * Response from POST protectiveDevice/batchapply/{projectId}
+ */
+export interface ApplyResponseForMultipleProtectiveDevices extends ApplyResponse {
+  warningsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  errorsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  updatedProtectiveDeviceIds: string[];
+  failedProtectiveDeviceIds: string[];
+}
+
+/**
+ * The result of a batch apply operation for protective devices.
+ */
+export interface BatchUpdateProtectiveDevicesResponse {
+  results: BatchUpdateProtectiveDeviceResult[];
+}
+
+/**
+ * The result for a protective device inside the batch apply response.
+ */
+export interface BatchUpdateProtectiveDeviceResult {
+  ownerId: string;
   locationId: string;
+  currentState: DisplayableDeviceCombination | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
 }
 
 //#endregion

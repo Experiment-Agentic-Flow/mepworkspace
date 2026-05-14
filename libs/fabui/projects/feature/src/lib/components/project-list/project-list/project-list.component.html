@@ -24,65 +24,65 @@
     [allowColumnReordering]="true"
     [keyExpr]="'id'"
   >
-    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
-    <dxo-sorting mode="multiple" [showSortIndexes]="true"></dxo-sorting>
+    <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
     
-    <dxo-paging [pageSize]="projectListPageSize()"></dxo-paging>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[projectListPageSize(), 50, 100]" [showInfo]="true"></dxo-pager>
+    <dxo-data-grid-paging [pageSize]="projectListPageSize()"></dxo-data-grid-paging>
+    <dxo-data-grid-pager [showPageSizeSelector]="true" [allowedPageSizes]="[projectListPageSize(), 50, 100]" [showInfo]="true"></dxo-data-grid-pager>
 
-    <dxo-scrolling mode="infinite" rowRenderingMode="virtual" [preloadEnabled]="true"></dxo-scrolling>
+    <dxo-data-grid-scrolling mode="infinite" rowRenderingMode="virtual" [preloadEnabled]="true"></dxo-data-grid-scrolling>
 
-    <dxi-column
+    <dxi-data-grid-column
       dataField="color"
       [alignment]="'center'"
       [allowSorting]="false"
       [allowFiltering]="false"
       [caption]="''"
       cellTemplate="colorCell"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="number"
       [allowSorting]="false"
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.number' | transloco"
       cellTemplate="numberCell"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="name"
       [allowSorting]="false"
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.name' | transloco"
       cellTemplate="nameCell"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="projectType"
       [allowSorting]="false"
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.projectType' | transloco"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="status"
       [allowSorting]="false"
       [allowFiltering]="false"
       [alignment]="'center'"
       [caption]="'projects.viewTable.columns.status' | transloco"
       cellTemplate="statusCell"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="estimatedCompletion"
       [allowSorting]="false"
       [allowFiltering]="false"
       dataType="date"
       [caption]="'projects.viewTable.columns.estimatedCompletion' | transloco"
-    ></dxi-column>
-    <dxi-column
+    ></dxi-data-grid-column>
+    <dxi-data-grid-column
       dataField="tags"
       [allowSorting]="false"
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.tags' | transloco"
       cellTemplate="tagsCell"
-    ></dxi-column>
+    ></dxi-data-grid-column>
 
     <div *dxTemplate="let cellData of 'colorCell'">
       <div [style.backgroundColor]="cellData.value" class="color-cell"></div>

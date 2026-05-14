@@ -1,16 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import * as FileGenerationActions from './file-generation.actions';
-import * as FileGenerationFeature from './file-generation.reducer';
-import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import { ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { saveAs } from 'file-saver';
+import { EMPTY, catchError, concatMap, map, mergeMap, of, switchMap, takeUntil, tap, timer, from } from 'rxjs';
+import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import * as FileGenerationActions from './file-generation.actions';
 
 @Injectable()
 export class FileGenerationEffects {
   private actions$ = inject(Actions);
   private fileGenerationService = inject(FileGenerationService);
+
+  private readonly STATUS_POLLING_INTERVAL_MS = 20000;
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -41,6 +42,24 @@ export class FileGenerationEffects {
     )
   );
 
+  loadExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExport),
+      mergeMap(({ exportId }) =>
+        this.fileGenerationService.getExport(exportId).pipe(
+          map((exportData) => FileGenerationActions.loadExportSuccess({ export: exportData })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportFailure({
+                error: error?.message ?? 'Failed to load export',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
   createExport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.createExport),
@@ -49,6 +68,20 @@ export class FileGenerationEffects {
           map((response) => FileGenerationActions.createExportSuccess({ response })),
           catchError((error) =>
             of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  deleteExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.deleteExport),
+      switchMap(({ exportId }) =>
+        this.fileGenerationService.deleteExport(exportId).pipe(
+          map(() => FileGenerationActions.deleteExportSuccess({ exportId })),
+          catchError((error) =>
+            of(FileGenerationActions.deleteExportFailure({ error: error?.message ?? 'Delete failed' }))
           )
         )
       )
@@ -70,6 +103,30 @@ export class FileGenerationEffects {
           map(() => FileGenerationActions.downloadFileSuccess()),
           catchError((error) =>
             of(FileGenerationActions.downloadFileFailure({ error: error?.message ?? 'Download file failed' }))
+          )
+        )
+      )
+    )
+  );
+
+  mergeExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.mergeExport),
+      switchMap(({ exportId }) =>
+        this.fileGenerationService.mergeExport(exportId).pipe(
+          concatMap((mergeResponse) =>
+            this.fileGenerationService
+              .getExport(mergeResponse.id)
+              .pipe(map((exportData) => ({ mergeResponse, exportData })))
+          ),
+          switchMap(({ mergeResponse, exportData }) =>
+            of(
+              FileGenerationActions.mergeExportSuccess({ response: mergeResponse }),
+              FileGenerationActions.loadExportSuccess({ export: exportData })
+            )
+          ),
+          catchError((error) =>
+            of(FileGenerationActions.mergeExportFailure({ error: error?.message ?? 'Merge export failed' }))
           )
         )
       )
@@ -145,6 +202,33 @@ export class FileGenerationEffects {
           )
         )
       )
+    )
+  );
+
+  pollExportStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExportsSuccess, FileGenerationActions.loadExportSuccess),
+      mergeMap((action) => {
+        const exports = 'exports' in action ? action.exports : [action.export];
+        const inProgressIds = exports
+          .filter((e) =>
+            [ExportFileStatus.InProgress, ExportFileStatus.MergeInProgress].includes(e.status as ExportFileStatus)
+          )
+          .map((e) => e.id);
+
+        if (inProgressIds.length === 0) {
+          return EMPTY;
+        }
+
+        return from(inProgressIds).pipe(
+          mergeMap((id) =>
+            timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
+              takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling))),
+              map(() => FileGenerationActions.loadExport({ exportId: id }))
+            )
+          )
+        );
+      })
     )
   );
 }

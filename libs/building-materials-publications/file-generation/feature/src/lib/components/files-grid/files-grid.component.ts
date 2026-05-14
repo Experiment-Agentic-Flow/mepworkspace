@@ -1,6 +1,11 @@
+import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, input } from '@angular/core';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import { Export, ExportFileActions } from '@hcworkspace/building-materials-publications/file-generation/model';
+import {
+  Export,
+  ExportFileActions,
+  ExportFileStatusLabel,
+} from '@hcworkspace/building-materials-publications/file-generation/model';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
@@ -9,7 +14,7 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
 
 @Component({
   selector: 'mep-files-grid',
-  imports: [DxDataGridModule, DxTooltipModule, FileActionsMenuComponent, FileChangesTotalPipe],
+  imports: [CommonModule, DxDataGridModule, DxTooltipModule, FileActionsMenuComponent, FileChangesTotalPipe],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -19,6 +24,7 @@ export class FilesGridComponent {
   private readonly notificationsManager = inject(NotificationsManagerService);
 
   protected readonly gridPageSize = 10;
+  protected readonly ExportFileStatusLabel = ExportFileStatusLabel;
 
   readonly files = input<Export[]>();
 
@@ -26,18 +32,16 @@ export class FilesGridComponent {
     switch (action) {
       case ExportFileActions.Export:
         this.fileGenerationFacade.downloadFile(file.id, file.fileName);
-        this.notificationsManager.showInfo(file.fileName, 'download has started. Please wait');
+        this.notificationsManager.showInfo(file.fileName, 'download has started. Please wait.');
         break;
-      // TODO: implement when BE will be ready
-      // case ExportFileActions.Merge:
-      //   this.fileGenerationFacade.mergeFile(file.id);
-      //   break;
-      // case ExportFileActions.Delete:
-      //   this.fileGenerationFacade.deleteFile(file.id);
-      //   break;
-      // case ExportFileActions.ReRun:
-      //   this.fileGenerationFacade.reRunFile(file.id);
-      //   break;
+      case ExportFileActions.Delete:
+        this.fileGenerationFacade.deleteExport(file.id);
+        this.notificationsManager.showInfo(file.fileName, 'delete has started. Please wait.');
+        break;
+      case ExportFileActions.Merge:
+        this.fileGenerationFacade.mergeExport(file.id);
+        this.notificationsManager.showInfo(file.fileName, 'file is merging. Please wait.');
+        break;
     }
   }
 }

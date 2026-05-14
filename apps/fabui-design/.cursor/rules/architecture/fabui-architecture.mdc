@@ -128,7 +128,8 @@ import {
   ModusWcButtonComponent, 
   ModusWcBadgeComponent
 } from '@hcworkspace/fabui-design/ui-components';
-import { Project, ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
+import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 
 @Component({
   selector: 'fabui-projects',
@@ -142,17 +143,17 @@ import { Project, ProjectsService } from '@hcworkspace/fabui-design/projects/dat
   styleUrls: ['./projects.component.scss'],
 })
 export class ProjectsComponent implements OnInit {
-  projects = signal<Project[]>([]);
+  private readonly facade = inject(DataAccessFacade);
+
+  projects = signal<ProjectViewModel[]>([]);
   loading = signal(false);
-  
-  constructor(private projectsService: ProjectsService) {}
-  
+
   ngOnInit(): void {
     this.loadProjects();
   }
-  
+
   private loadProjects(): void {
-    // Implementation
+    // Implementation via this.facade.loadProjects(...)
   }
 }
 ```
@@ -175,13 +176,12 @@ components/projects/
 
 ```typescript
 // ✅ CORRECT - Use workspace alias with domain
-import { Project } from '@hcworkspace/fabui-design/projects/model';
-import { ProjectsService } from '@hcworkspace/fabui-design/projects/data-access';
+import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModusWcButtonComponent } from '@hcworkspace/fabui-design/ui-components';
 
 // ❌ WRONG - Never use relative paths across libraries
-import { Project } from '../../../data-access/src/lib/models/project.model';
+import { ProjectViewModel } from '../../../models/src/lib/models/project-view.model';
 ```
 
 ### 📤 Barrel Exports (index.ts)
@@ -189,19 +189,17 @@ import { Project } from '../../../data-access/src/lib/models/project.model';
 **Always export through `index.ts`** files:
 
 ```typescript
-// libs/fabui-design/projects/data-access/src/index.ts
-// State
-export * from './lib/+state/projects.actions';
-export * from './lib/+state/projects.effects';
-export * from './lib/+state/projects.facade';
-export * from './lib/+state/projects.selectors';
-export * from './lib/+state/projects.reducer';
+// libs/fabui-design/shared/data-access/src/index.ts
+// State (consolidated for all fabui-design features)
+export * from './lib/+state/actions';
+export * from './lib/+state/effects';
+export * from './lib/+state/facade';
+export * from './lib/+state/selectors';
+export * from './lib/+state/reducer';
 
-// Services
-export * from './lib/services/projects.service';
-
-// Helpers
-export * from './lib/helpers/projects.helpers';
+// Services & mappers
+export * from './lib/+state/service';
+export * from './lib/mappers/project.mapper';
 ```
 
 ```typescript
@@ -211,6 +209,8 @@ export * from './lib/components/projects/projects.component';
 export * from './lib/components/projects/projects-page.component';
 export * from './lib/components/project-details/project-details.component';
 ```
+
+> **Note:** There is no longer a `libs/fabui-design/projects/data-access` lib. Project state, services, and mappers were consolidated into `shared/data-access` to keep a single source of truth against the Corsa API.
 
 ---
 
@@ -244,10 +244,10 @@ export const appRoutes: Route[] = [
 
 ## 📝 Model Pattern
 
-Models live in `<domain>/model/src/lib/` or `<domain>/data-access/src/lib/models/`:
+Project models live in `libs/fabui-design/projects/model/` and extend the canonical Corsa shape from `@hcworkspace/fabui/projects/model`:
 
 ```typescript
-// libs/fabui-design/projects/model/src/lib/project.model.ts
+// libs/fabui-design/projects/model/src/lib/models/project-status.model.ts
 export enum ProjectStatus {
   Active = 'in-progress',
   OnHold = 'on-hold',
@@ -255,22 +255,21 @@ export enum ProjectStatus {
   Planning = 'pending',
 }
 
-export enum ProjectPriority {
-  Low = 'low',
-  Medium = 'medium',
-  High = 'high',
-  Critical = 'critical',
-}
+// libs/fabui-design/projects/model/src/lib/models/project-view.model.ts
+import type { Project as FabuiProject } from '@hcworkspace/fabui/projects/model';
 
-export interface Project {
-  id: string;
-  name: string;
-  status: ProjectStatus;
-  priority: ProjectPriority;
-  completion: number;
-  budget: number;
-  spent: number;
-  // ... other fields
+/**
+ * App-facing project shape for fabui-design: canonical Corsa `Project`
+ * (id, name, status, priority, jobsiteAddress, trimbleConnect, createInfo,
+ * updateInfo, …) plus demo-only UI/analytics extensions. Flat form-state
+ * mirrors (addressLine1, city, …) are NOT populated by the mapper.
+ */
+export interface ProjectViewModel extends FabuiProject {
+  completion?: number;
+  teamSize?: number;
+  budget?: number;
+  spent?: number;
+  // …additional UI-only extensions
 }
 ```
 
@@ -278,28 +277,25 @@ export interface Project {
 
 ## 🔧 Service Pattern
 
-Services live in `<domain>/data-access/src/lib/services/`:
+Project HTTP/mock services live in `libs/fabui-design/shared/data-access/src/lib/`. They talk to Corsa using the nested canonical `Project` shape from `@hcworkspace/fabui/projects/model` and hand back `ProjectViewModel` to features via the facade:
 
 ```typescript
-// libs/fabui-design/projects/data-access/src/lib/services/projects.service.ts
-import { Injectable } from '@angular/core';
-import { Observable, of, delay } from 'rxjs';
-import { Project } from '@hcworkspace/fabui-design/projects/model';
+// libs/fabui-design/shared/data-access/src/lib/+state/service.ts
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
+import { toProjectViewModel, buildProjectListSearchRequest } from '../mappers/project.mapper';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class ProjectsService {
-  private mockProjects: Project[] = [
-    // Mock data
-  ];
+@Injectable({ providedIn: 'root' })
+export class DataAccessService {
+  private readonly http = inject(HttpClient);
 
-  getProjects(): Observable<Project[]> {
-    return of(this.mockProjects).pipe(delay(500));
-  }
-
-  getProjectById(id: string): Observable<Project | undefined> {
-    return of(this.mockProjects.find(p => p.id === id)).pipe(delay(300));
+  getProjects(filters: ProjectFilters): Observable<ProjectViewModel[]> {
+    const body = buildProjectListSearchRequest(filters);
+    return this.http
+      .post<SearchProjectsResponse>(`${this.corsaBase}/project/search`, body)
+      .pipe(map((r) => r.data.map(toProjectViewModel)));
   }
 }
 ```

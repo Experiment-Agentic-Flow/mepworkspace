@@ -1,5 +1,11 @@
 <div class="matching-comparison-step-container">
-  <p class="comparison-summary-title">Comparison summary</p>
+  <div class="grid-toolbar">
+    <p class="comparison-summary-title">Comparison summary</p>
+    <label class="changed-only-toggle">
+      <modus-wc-switch [value]="showChangedOnly()" (inputChange)="showChangedOnly.set(!showChangedOnly())"></modus-wc-switch>
+      Changed columns only
+    </label>
+  </div>
   <div class="matching-comparison-step-grid">
     <dx-data-grid
       #dataGrid
@@ -17,19 +23,30 @@
       (onRowClick)="onRowClick($event)"
       (onRowPrepared)="onRowPrepared($event)"
     >
-      <dxo-sorting mode="none" />
+      <dxo-data-grid-sorting mode="none" />
 
-      <dxi-column
+      <dxi-data-grid-column
         caption="Status"
         dataField="status"
         [width]="160"
-        [allowSorting]="false"
         cellTemplate="statusCellTemplate"
-      ></dxi-column>
+      ></dxi-data-grid-column>
 
-      @for (col of dynamicColumns(); track col.dataField) {
-        <dxi-column [caption]="col.caption" [dataField]="col.dataField" [allowSorting]="false"></dxi-column>
+
+      @for (col of visibleColumns(); track col.dataField) {
+        <dxi-data-grid-column [caption]="col.caption" [dataField]="col.dataField" cellTemplate="changedCellTemplate"></dxi-data-grid-column>
       }
+
+      <div *dxTemplate="let cell of 'changedCellTemplate'" class="changed-cell-template">
+        @if (cell.data.status === ComparisonProductStatus.Updated && cell.data.changedFields.has(cell.column.dataField)) {
+          <span #cellRef class="changed-cell-value">{{ cell.value }}</span>
+          <dx-tooltip [target]="cellRef" showEvent="mouseover" hideEvent="mouseleave" position="bottom">
+            <div *dxTemplate="let data of 'content'">Changed: {{ cell.data.beforeValues[cell.column.dataField] }} &rarr; {{ cell.value }}</div>
+          </dx-tooltip>
+        } @else {
+          {{ cell.value }}
+        }
+      </div>
 
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="status-cell">
         <span [class]="cell.data.status | lowercase">{{ statusLabels[cell.data.status] ?? cell.data.status }}</span>
@@ -38,17 +55,18 @@
         }
       </div>
 
-      <dxo-paging [pageSize]="pageSize" />
-      <dxo-pager [showNavigationButtons]="true" [visible]="true" />
+      <dxo-data-grid-paging [pageSize]="pageSize" />
+      <dxo-data-grid-pager [showNavigationButtons]="true" [visible]="true" />
     </dx-data-grid>
   </div>
 
   <modus-wc-utility-panel [expanded]="panelOpen()" push-content="false">
     <div slot="header" class="panel-header">
-      <span [class]="'panel-status ' + (selectedRow()?.status ?? '' | lowercase)">
-        {{ statusLabels[selectedRow()?.status ?? ''] ?? selectedRow()?.status }}
-        @if (selectedRow()?.status === ComparisonProductStatus.Updated) {
-          <span class="panel-changes-count">({{ selectedRow()?.changesCount }})</span>
+      @let row = selectedRow();
+      <span [class]="'panel-status ' + (row?.status ?? '' | lowercase)">
+        {{ statusLabels[row?.status ?? ''] ?? row?.status }}
+        @if (row?.status === ComparisonProductStatus.Updated) {
+          <span class="panel-changes-count">({{ row?.changesCount }})</span>
         }
       </span>
       <button class="panel-close-btn" (click)="onPanelClose()">
@@ -65,7 +83,7 @@
           type="button"
           variant="outlined"
           [disabled]="isPrevDisabled()"
-          (buttonClick)="onPanelNavigate('prev')"
+          (buttonClick)="onPanelNavigate(false)"
           ><modus-wc-icon name="arrow_back" size="xs"></modus-wc-icon>Prev</modus-wc-button
         >
         <modus-wc-button
@@ -75,7 +93,7 @@
           type="button"
           variant="outlined"
           [disabled]="isNextDisabled()"
-          (buttonClick)="onPanelNavigate('next')"
+          (buttonClick)="onPanelNavigate(true)"
           >Next <modus-wc-icon name="arrow_next" size="xs"></modus-wc-icon
         ></modus-wc-button>
       </div>
@@ -87,28 +105,28 @@
         [showColumnLines]="false"
         [showRowLines]="true"
       >
-        <dxo-sorting mode="none" />
-        <dxi-column caption="Column" dataField="column" [allowSorting]="false" [width]="130"></dxi-column>
-        <dxi-column
+        <dxo-data-grid-sorting mode="none" />
+        <dxi-data-grid-column caption="Column" dataField="column" [width]="130"></dxi-data-grid-column>
+        <dxi-data-grid-column
           caption="Before"
           dataField="before"
-          [allowSorting]="false"
           [width]="200"
           cellTemplate="beforeCellTemplate"
-        ></dxi-column>
-        <dxi-column
+        ></dxi-data-grid-column>
+        <dxi-data-grid-column
           caption="After"
           dataField="after"
-          [allowSorting]="false"
           [width]="200"
           cellTemplate="afterCellTemplate"
-        ></dxi-column>
+        ></dxi-data-grid-column>
 
         <div *dxTemplate="let cell of 'beforeCellTemplate'" class="before-cell">
           @if (cell.value) {
-            <modus-wc-tooltip [content]="cell.value" position="bottom">
+            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!beforeOverflow.isOverflowing()">
               <span class="value-tag before-tag"
-                ><span class="value-tag-text">{{ cell.value }}</span></span
+                ><span class="value-tag-text" mepTextOverflow #beforeOverflow="textOverflow">{{
+                  cell.value
+                }}</span></span
               >
             </modus-wc-tooltip>
           }
@@ -117,15 +135,17 @@
 
         <div *dxTemplate="let cell of 'afterCellTemplate'">
           @if (cell.value) {
-            <modus-wc-tooltip [content]="cell.value" position="bottom">
+            <modus-wc-tooltip [content]="cell.value" position="bottom" [disabled]="!afterOverflow.isOverflowing()">
               <span class="value-tag after-tag"
-                ><span class="value-tag-text">{{ cell.value }}</span></span
+                ><span class="value-tag-text" mepTextOverflow #afterOverflow="textOverflow">{{
+                  cell.value
+                }}</span></span
               >
             </modus-wc-tooltip>
           }
         </div>
 
-        <dxo-paging [enabled]="false" />
+        <dxo-data-grid-paging [enabled]="false" />
       </dx-data-grid>
     </div>
   </modus-wc-utility-panel>

@@ -5,9 +5,12 @@
         "applyingState": "Applying"
     },
     "protectiveDevice": {
+        "waitingState": "Waiting for filter...",
         "emptyState": "No protective devices found for this project.",
         "loadingState": "Loading protective devices...",
         "fetchingState": "Fetching data...",
+        "applyingState": "Applying changes...",
+        "updatingState": "Updating...",
         "columns": {
             "ownerName": "Owner Name",
             "protectedComponentName": "Protected Component Name",

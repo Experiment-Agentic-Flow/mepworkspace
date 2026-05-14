@@ -16,7 +16,8 @@ import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-acce
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { WbsItem } from '../../../data/WbsItem';
+import { WbsItem } from "../../../data/WbsItem";
+import { CostType } from '../../../data/CostType';
 
 describe(EstimateChangeHelper.name, () => {
   let subject: EstimateChangeHelper;
@@ -297,7 +298,7 @@ describe(EstimateChangeHelper.name, () => {
       };
       dto.addedRecord = null;
       dto.deletedRecord = null;
-
+      
       const cm = subject.toChangeModelFromDto(estimate, dto);
       expect(cm).toBeDefined();
       let typeofTo = typeof dto.toValues['estimateInfo'];
@@ -305,6 +306,93 @@ describe(EstimateChangeHelper.name, () => {
       expect(typeofTo).toBe('object');
       expect(typeofFrom).toBe('object');
     });
+  });
+
+  describe('beforeUpdateItem', () => {
+    it('strip gross', () => {
+      const ei = estimate.estimateItems.getById('1');
+      ei.grossTotal = 11;
+      ei.grossUnitCost = 22;
+      let costItem = ei.createCostItem(new CostType(estimate, '2', 'Labor', 'Labor'));
+      costItem.grossTotal = 33;
+      costItem.grossUnitCost = 44;
+      
+      const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.UnitCost");
+      tcu.fromValues = { costItemsByCode: {Labor: {grossTotal: 3, grossUnitCost: 4}}, grossTotal: 1, grossUnitCost: 2};
+      tcu.toValues = { costItemsByCode: {Labor: {grossTotal: 33, grossUnitCost: 44}}, grossTotal: 11, grossUnitCost: 22};
+
+      EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+      expect(tcu.fromValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
+      expect(tcu.fromValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
+      expect(tcu.fromValues.grossTotal).toBeUndefined();
+      expect(tcu.fromValues.grossUnitCost).toBeUndefined();
+
+      expect(tcu.toValues.costItemsByCode?.Labor?.grossTotal).toBeUndefined();
+      expect(tcu.toValues.costItemsByCode?.Labor?.grossUnitCost).toBeUndefined();
+      expect(tcu.toValues.grossTotal).toBeUndefined();
+      expect(tcu.toValues.grossUnitCost).toBeUndefined();
+    });
+  });
+
+  it('Coverage', () => {
+    const wbsKey = 'wbsItemsByCode';
+    // subject.wbsChangeCodeName = wbsKey;
+    const fromWbs = {code: 'A', name: 'Name1'};
+    const toWbs = {code: 'B', name: 'Name2'};
+    Object.setPrototypeOf(fromWbs, WbsItem.prototype);
+    Object.setPrototypeOf(toWbs, WbsItem.prototype);
+
+    const fc = new HistoryFieldChange(new FieldInfo('wbsItemsByCode.dummycode', 'Display Name', DataType.Object),fromWbs, toWbs);
+    (subject as any).initHandlers(fc, EstimateItem.typeId);
+
+    let entry = (subject as any).createChangeHistoryRowEntry(fc);
+    // remove any quotes
+    let from = entry.fromValueText.replace('"', "").replace('"', "");
+    let to = entry.toValueText.replace('"', "").replace('"', "");
+    expect(from).toBe('A Name1');
+    expect(to).toBe('B Name2');
+
+    // subject.wbsChangeCodeName = wbsKey + '.code';
+    // entry = subject.createChangeHistoryRowEntry(fc);
+    // expect(entry.fromValueText).toBe('A');
+    // expect(entry.toValueText).toBe('B');
+
+    // subject.wbsChangeCodeName = wbsKey + '.name';
+    // entry = subject.createChangeHistoryRowEntry(fc);
+    // expect(entry.fromValueText).toBe('Name1');
+    // expect(entry.toValueText).toBe('Name2');
+
+    fc.toValue = {code: '', name: ''};
+    entry = (subject as any).createChangeHistoryRowEntry(fc);
+
+    // const k1 = 'formulaId';
+    // const k2 = 'formulaName';
+    const ei = estimate.estimateItems.getById('1');
+    // const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, k1);
+    // tcu.addFieldChange(k1, '', '1');
+
+    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+    // expect(tcu.baseChangeFieldName).toBe(k2);
+    // expect(tcu.toValues[k2]).toBe('F1');
+    // expect(tcu.toValues[k1]).toBeUndefined();
+
+    // tcu.addFieldChange(k1, '1', '2');
+    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+    // expect(tcu.toValues[k2]).toBe('F2');
+
+    // tcu.addFieldChange(k1, '2', '');
+    // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+    // expect(tcu.toValues[k2]).toBe('');
+
+    // Convert costItemsByCode.$costType.flags to .conversionUnit
+    const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
+    tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
+    tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
+    EstimateChangeHelper.beforeUpdateItem(tcu, ei);
+
+    tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
+    tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
+    EstimateChangeHelper.beforeUpdateItem(tcu, ei);
   });
 
   describe('containsChangesForId', () => {

@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -26,6 +26,13 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   batchApplying: boolean;
   batchApplyError?: string | null;
   batchApplyResponse?: ApplyResponseForMultipleCables | null;
+
+  // Batch apply/update state for protective devices
+  batchUpdatingProtectiveDevices: boolean;
+  batchApplyingProtectiveDevices: boolean;
+  batchApplyErrorProtectiveDevices?: string | null;
+  batchApplyResponseProtectiveDevices?: ApplyResponseForMultipleProtectiveDevices | null;
+  
   /**
    * Tracks which cables have unsaved changes (modifiedCableIds).
    *
@@ -41,6 +48,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
    * Note: for more informaiton please see BulkEditCableComponent -> onRowUpdating
    */
   modifiedCableIds: string[];
+  modifiedProtectiveDeviceKeys: string[];
 
   bulkProtectiveDevices: DisplayableDeviceCombination[];
   bulkProtectiveDevicesLoaded: boolean;
@@ -71,6 +79,11 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkProtectiveDevicesError: null,
   protectiveDeviceRowOptions: {},
   bulkChangingDevices: false,
+  modifiedProtectiveDeviceKeys: [],
+  batchUpdatingProtectiveDevices: false,
+  batchApplyingProtectiveDevices: false,
+  batchApplyErrorProtectiveDevices: null,
+  batchApplyResponseProtectiveDevices: null,
 });
 
 const reducer = createReducer(
@@ -242,7 +255,8 @@ const reducer = createReducer(
   on(BulkEditActions.getBulkProtectiveDevicesSuccess, (state, { devices }) => ({
     ...state,
     bulkProtectiveDevices: devices,
-    bulkProtectiveDevicesLoaded: true
+    bulkProtectiveDevicesLoaded: true,
+    modifiedProtectiveDeviceKeys: []
   })),
   on(BulkEditActions.getBulkProtectiveDevicesFailure, (state, { error }) => ({
     ...state,
@@ -272,6 +286,69 @@ const reducer = createReducer(
   on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state) => ({
     ...state,
     bulkChangingDevices: false,
+  })),
+
+  on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) =>  {
+    const batchKeys = devices.map(d => `${d.ownerId}|${d.locationId}`)
+    .filter((key): key is string => key != null && !state.modifiedProtectiveDeviceKeys.includes(key));
+
+    return {
+      ...state,
+      batchUpdatingProtectiveDevices: true,
+      modifiedProtectiveDeviceKeys: [...state.modifiedProtectiveDeviceKeys, ...batchKeys],
+    };
+  }),
+  on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
+    const updatedDevices = state.bulkProtectiveDevices.map((device) => {
+      const key = `${device.ownerId}|${device.locationId}`;
+      const result = response.results.find((r) => `${r.ownerId}|${r.locationId}` === key);
+      if (result?.currentState) {
+        return result.currentState;
+      }
+      return device;
+    });
+    const updatedRowOptions = { ...state.protectiveDeviceRowOptions };
+    for (const result of response.results) {
+      const key = `${result.ownerId}|${result.locationId}`;
+      if (updatedRowOptions[key]) {
+        updatedRowOptions[key] = {
+          ownerId: result.ownerId,
+          stateHash: null,
+          options: null,
+          loading: false,
+        };
+      }
+    }
+    return {
+      ...state,
+      batchUpdatingProtectiveDevices: false,
+      bulkProtectiveDevices: updatedDevices,
+      protectiveDeviceRowOptions: updatedRowOptions,
+    };
+  }),
+  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, { error }) => ({
+    ...state,
+    batchUpdatingProtectiveDevices: false,
+  })), 
+
+  on(BulkEditActions.batchApplyProtectiveDevices, (state) => ({
+    ...state,
+    batchApplyingProtectiveDevices: true,
+    batchApplyErrorProtectiveDevices: null,
+    batchApplyResponseProtectiveDevices: null,
+  })),
+
+  on(BulkEditActions.batchApplyProtectiveDevicesSuccess, (state, { response }) => ({
+    ...state,
+    batchApplyingProtectiveDevices: false,
+    batchApplyResponseProtectiveDevices: response,
+    modifiedProtectiveDeviceKeys: [], // reset after successful apply
+  })),
+
+  on(BulkEditActions.batchApplyProtectiveDevicesFailure, (state, { error }) => ({
+    ...state,
+    batchApplyingProtectiveDevices: false,
+    batchApplyErrorProtectiveDevices: error,
   })),
 
   //#endregion

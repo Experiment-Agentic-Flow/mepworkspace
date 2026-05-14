@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import * as FileGenerationActions from './file-generation.actions';
 import {
   Export,
+  ExportFileStatus,
   FieldSet,
   FileGenerationEntity,
   Format,
@@ -119,7 +120,10 @@ describe('FileGeneration Reducer', () => {
         createdExportId: 'export-123',
         isDownloading: false,
         isFailedToDownloadFile: false,
-        selectedFileName: null,
+        downloadingFileName: null,
+        deletedExportFileName: null,
+        lastProcessedExport: null,
+        mergedExportId: null,
       };
       const action = FileGenerationActions.updateFileGenerationState({ restoredState });
 
@@ -147,7 +151,10 @@ describe('FileGeneration Reducer', () => {
         createdExportId: 'export-123',
         isDownloading: true,
         isFailedToDownloadFile: true,
-        selectedFileName: 'old-file.pdf',
+        downloadingFileName: 'old-file.pdf',
+        deletedExportFileName: 'ED_Export_File.pdf',
+        lastProcessedExport: null,
+        mergedExportId: 'export-456',
       };
       const action = FileGenerationActions.resetState();
 
@@ -160,7 +167,7 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBeUndefined();
       expect(result.isDownloading).toBe(false);
       expect(result.isFailedToDownloadFile).toBe(false);
-      expect(result.selectedFileName).toBeNull();
+      expect(result.downloadingFileName).toBeNull();
     });
 
     it('loadPublicationTypesSuccess should set publication types', () => {
@@ -206,6 +213,136 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBe('Unable to load exports');
     });
 
+    it('loadExportSuccess should update matching export and set lastProcessedExport when status changes from in progress', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.InProgress,
+          } as Export,
+          {
+            id: '2',
+            publicationType: 'ES',
+            fileName: 'ES_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+      };
+      const updatedExport: Export = {
+        id: '1',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const action = FileGenerationActions.loadExportSuccess({ export: updatedExport });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toEqual(updatedExport);
+      expect(result.exports?.find((item) => item.id === '1')).toEqual(updatedExport);
+    });
+
+    it('loadExportSuccess should keep lastProcessedExport when export was not previously in progress', () => {
+      const existingLastProcessedExport: Export = {
+        id: 'existing',
+        publicationType: 'ES',
+        fileName: 'existing.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+        lastProcessedExport: existingLastProcessedExport,
+      };
+      const updatedExport: Export = {
+        id: '1',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File_v2.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const action = FileGenerationActions.loadExportSuccess({ export: updatedExport });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toEqual(existingLastProcessedExport);
+      expect(result.exports?.find((item) => item.id === '1')).toEqual(updatedExport);
+    });
+
+    it('loadExportSuccess should keep state when updated export id is not in current exports', () => {
+      const existingLastProcessedExport: Export = {
+        id: 'existing',
+        publicationType: 'ES',
+        fileName: 'existing.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+        lastProcessedExport: existingLastProcessedExport,
+      };
+      const updatedExport: Export = {
+        id: '2',
+        publicationType: 'ES',
+        fileName: 'ES_Export_File.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const action = FileGenerationActions.loadExportSuccess({ export: updatedExport });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toEqual(existingLastProcessedExport);
+      expect(result.exports).toEqual(previousState.exports);
+    });
+
+    it('loadExportSuccess should handle missing exports list', () => {
+      const previousState = {
+        ...initialFileGenerationState,
+        exports: null,
+      } as unknown as FileGenerationState;
+      const updatedExport: Export = {
+        id: '1',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+        status: ExportFileStatus.Ready,
+      } as Export;
+      const action = FileGenerationActions.loadExportSuccess({ export: updatedExport });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.lastProcessedExport).toBeNull();
+      expect(result.exports).toBeUndefined();
+    });
+
+    it('loadExportFailure should keep current exports and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.loadExportFailure({ error: 'Unable to load export' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.exports).toEqual(exports);
+      expect(result.error).toBe('Unable to load export');
+    });
+
     it('createExport should clear previously created export id', () => {
       const previousState: FileGenerationState = {
         ...initialFileGenerationState,
@@ -242,22 +379,70 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBe('Unable to create export');
     });
 
+    it('deleteExport should clear deletedExportFileName and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        deletedExportFileName: 'old-file.pdf',
+        error: 'previous error',
+      };
+      const action = FileGenerationActions.deleteExport({ exportId: 'export-1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.error).toBeNull();
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName and remove export from list', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: '1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBe('ED_Export_File.pdf');
+      expect(result.exports).toEqual([{ id: '2', publicationType: 'ES', fileName: 'ES_Export_File.pdf' }]);
+    });
+
+    it('deleteExportSuccess should set deletedExportFileName to null when export is not found', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports,
+      };
+      const action = FileGenerationActions.deleteExportSuccess({ exportId: 'nonexistent' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.deletedExportFileName).toBeNull();
+      expect(result.exports).toEqual(exports);
+    });
+
+    it('deleteExportFailure should set error', () => {
+      const action = FileGenerationActions.deleteExportFailure({ error: 'Unable to delete export' });
+
+      const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
+
+      expect(result.error).toBe('Unable to delete export');
+    });
+
     it('downloadFile should set downloading state and selected file name', () => {
       const action = FileGenerationActions.downloadFile({ exportId: '1', fileName: 'ED_Export_File.pdf' });
 
       const result: FileGenerationState = fileGenerationReducer(initialFileGenerationState, action);
 
       expect(result.isDownloading).toBe(true);
-      expect(result.selectedFileName).toBe('ED_Export_File.pdf');
+      expect(result.downloadingFileName).toBe('ED_Export_File.pdf');
       expect(result.isFailedToDownloadFile).toBe(false);
     });
 
-    it('downloadFileSuccess should reset downloading flags and keep selected file name', () => {
+    it('downloadFileSuccess should reset downloading flags and clear downloading file name', () => {
       const previousState: FileGenerationState = {
         ...initialFileGenerationState,
         isDownloading: true,
         isFailedToDownloadFile: true,
-        selectedFileName: 'ED_Export_File.pdf',
+        downloadingFileName: 'ED_Export_File.pdf',
       };
       const action = FileGenerationActions.downloadFileSuccess();
 
@@ -265,7 +450,7 @@ describe('FileGeneration Reducer', () => {
 
       expect(result.isDownloading).toBe(false);
       expect(result.isFailedToDownloadFile).toBe(false);
-      expect(result.selectedFileName).toBe('ED_Export_File.pdf');
+      expect(result.downloadingFileName).toBeNull();
     });
 
     it('downloadFileFailure should stop downloading, set failure flag and error', () => {
@@ -280,6 +465,87 @@ describe('FileGeneration Reducer', () => {
       expect(result.isDownloading).toBe(false);
       expect(result.isFailedToDownloadFile).toBe(true);
       expect(result.error).toBe('Unable to download file');
+    });
+
+    it('mergeExport should clear mergedExportId and error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        mergedExportId: 'merged-previous',
+        error: 'previous error',
+      };
+      const action = FileGenerationActions.mergeExport({ exportId: '1' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBeNull();
+      expect(result.error).toBeNull();
+    });
+
+    it('mergeExportSuccess should set mergedExportId and mark matching export as merge in progress', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+          {
+            id: '2',
+            publicationType: 'ES',
+            fileName: 'ES_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+      };
+      const action = FileGenerationActions.mergeExportSuccess({ response: { id: '1' } as any });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBe('1');
+      expect(result.lastProcessedExport).toEqual(
+        expect.objectContaining({
+          id: '1',
+          status: ExportFileStatus.MergeInProgress,
+        })
+      );
+      expect(result.exports?.find((item) => item.id === '1')?.status).toBe(ExportFileStatus.MergeInProgress);
+      expect(result.exports?.find((item) => item.id === '2')?.status).toBe(ExportFileStatus.Ready);
+    });
+
+    it('mergeExportSuccess should keep exports unchanged and leave lastProcessedExport undefined when export is not found', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        exports: [
+          {
+            id: '1',
+            publicationType: 'ED',
+            fileName: 'ED_Export_File.pdf',
+            status: ExportFileStatus.Ready,
+          } as Export,
+        ],
+      };
+      const action = FileGenerationActions.mergeExportSuccess({ response: { id: 'nonexistent' } as any });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBe('nonexistent');
+      expect(result.exports).toEqual(previousState.exports);
+      expect(result.lastProcessedExport).toBeUndefined();
+    });
+
+    it('mergeExportFailure should clear mergedExportId and set error', () => {
+      const previousState: FileGenerationState = {
+        ...initialFileGenerationState,
+        mergedExportId: 'merged-previous',
+      };
+      const action = FileGenerationActions.mergeExportFailure({ error: 'Unable to merge export' });
+
+      const result: FileGenerationState = fileGenerationReducer(previousState, action);
+
+      expect(result.mergedExportId).toBeNull();
+      expect(result.error).toBe('Unable to merge export');
     });
 
     it('loadPublicationTypesFailure should clear publication types and set error', () => {

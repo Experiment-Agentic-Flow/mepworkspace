@@ -32,10 +32,21 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSid
   imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, AutoCompleteComponent, TableComponent, StatusBarComponent, TradePieceListSidePanelComponent]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
+  private _crewOrFleet!: LabEqCrewDto;
+  @Input('crewOrFleet')
+  set crewOrFleet (value : LabEqCrewDto) {
+    this._crewOrFleet = {...value};
+    if (this._crewOrFleet.crewMembers) {
+      this._crewOrFleet.crewMembers = this._crewOrFleet.crewMembers.map(member => { return {...member} });
+    }
+  }
+  get crewOrFleet () {
+    return this._crewOrFleet;
+  }
+
   @Input() crews: LabEqCrewDto[] = [];
 
-  @Input() labEqType: LabEqType;
+  @Input() labEqType: LabEqType | undefined;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
   @Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
@@ -610,6 +621,7 @@ export class LabEqCrewMemberRow {
     let trade = this.tradeById(member.tradeId);
     this._code = trade.code;
     this._name = trade.name;
+    this.member = member;
 
     if (this.rateTableMembers && trade && this.selectedBaseRate) {
       let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);

@@ -19,7 +19,6 @@ describe('drawingsResolver', () => {
     autocountApi = MockService(AutocountApi, {
       loadDoneAIDetectionsForEstimate: jest.fn().mockName('loadDoneAIDetectionsForEstimate'),
       activeContext$: EMPTY,
-      runAIForSelectedDrawings: jest.fn().mockName('runAIForSelectedDrawings'),
     });
 
     const drawingsFacade: DrawingsFacade = <any>{
