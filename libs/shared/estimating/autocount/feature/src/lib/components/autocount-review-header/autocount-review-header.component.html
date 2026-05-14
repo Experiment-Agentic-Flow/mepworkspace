@@ -1,19 +1,19 @@
-<i class="modus-icons" role="button" (click)="close.emit()">chevron_left</i>
-<h3>{{ title }}</h3>
-<div class="view-toggle">
-  <button
-    class="view-toggle-btn"
-    [class.active]="!showMissedSymbolsToggle"
-    (click)="reviewInGrid.emit()"
-  >
-    <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
-  </button>
-  <button
-    class="view-toggle-btn"
-    [class.active]="showMissedSymbolsToggle"
-    (click)="reviewOnDrawing.emit()"
-  >
-    <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
-  </button>
-</div>
-<i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
+  <i class="modus-icons" role="button" (click)="close.emit()">chevron_left</i>
+  <h3 *transloco="let t; read: 'autoCount.reviewPanel'">{{ t('autoCountReviewLabel') }}</h3>
+  <div class="view-toggle">
+    <button
+      class="view-toggle-btn"
+      [class.active]="!showMissedSymbolsToggle"
+      (click)="reviewInGrid.emit()"
+    >
+      <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
+    </button>
+    <button
+      class="view-toggle-btn"
+      [class.active]="showMissedSymbolsToggle"
+      (click)="reviewOnDrawing.emit()"
+    >
+      <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
+    </button>
+  </div>
+  <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>

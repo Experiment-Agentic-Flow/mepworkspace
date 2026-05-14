@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'autoCount.searchResult'">
+<ng-container *transloco="let t; read: 'autoCount.reviewPanel'">
   <div class="panel-body">
      <div id="autoCountSidePanelCategorySection">
       <h3 id="autoCountSidePanelName">
@@ -49,7 +49,7 @@
         <div title="{{ t('deleteSelectedResults') }}">
           <button
             id="autoCountSearchResultDeleteSelectedResults"
-            class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
+            class="theme-input-icon ticons ticons-trash_outline action-icon"
             [disabled]="!(isAnyMatchSelected$ | async)"
             (click)="deleteSelectedMatches()"
           ></button>
