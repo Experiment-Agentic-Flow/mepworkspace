@@ -163,7 +163,8 @@
         "copyNotSupportedForSelectedAnnotations": "Kopiëren wordt niet ondersteund voor de geselecteerde annotatie(s).",
         "cannotPasteOnDrawingWithInvalidScale": "Kan niet op een tekening plakken met een ongeldige schaal.",
         "cannotPasteOnDrawingWithIsometricScale": "Kan deze annotatie niet op een tekening plakken met een isometrische schaal / niet op schaal.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Kan deze annotatie niet plakken op een geschaalde tekening."
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Kan deze annotatie niet plakken op een geschaalde tekening.",
+        "cannotPasteRestrictedAnnotationOnIsometricDrawing": "Deze annotatie kan niet worden geplakt op een niet-op-schaal/isometrische tekening"
       }
     },
     "legend": {
