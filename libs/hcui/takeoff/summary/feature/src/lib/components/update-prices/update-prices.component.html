@@ -1,0 +1,55 @@
+<div *transloco="let t; read: 'summaryFeature.updatePricesDialog'" class="update-prices">
+  <dx-popup
+    id="updatePricesPopUp"
+    [width]="600"
+    [height]="'auto'"
+    [visible]="true"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onCancelClick()"
+    title="{{ t('title') }}"
+    [wrapperAttr]="{ class: 'update-prices-dialog' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div class="description-area">{{ t('description') }}</div>
+
+      <div class="updates theme-checkbox-input">
+        <div class="update-prices-container">
+          <div class="update-prices">
+            <input id="updatePrices" type="checkbox" [(ngModel)]="updatePricesChecked" />
+            <label class="theme-checkbox-label">
+              {{ t('updatePrices') }}
+            </label>
+          </div>
+          <div class="update-prices-overwrite">
+            <input
+              id="overwritePrices"
+              type="checkbox"
+              [(ngModel)]="overwritePricesChecked"
+              [disabled]="!updatePricesChecked"
+              data-test-checkbox="overwrite-prices"
+            />
+            <label class="theme-checkbox-label" [class.label-disabled]="!updatePricesChecked">
+              {{ t('overwritePrices') }}
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="buttons-area">
+        <button id="cancel" class="theme-button-outline" (click)="onCancelClick()">
+          {{ t('cancelButton') }}
+        </button>
+        <button
+          id="update"
+          data-test-button="update"
+          class="theme-button-primary btn-primary"
+          [disabled]="!updatePricesChecked"
+          (click)="onUpdateClick()"
+        >
+          {{ t('updateButton') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
+</div>
