@@ -510,7 +510,19 @@ export class ProjectsFilterPanelContentComponent {
       if (!apiField) {
         continue;
       }
-      conditions.push({ field: apiField, operator: 'eq', values });
+      const cleanValues = values.filter((v: string) => v !== '');
+      const hasBlank = cleanValues.length !== values.length;
+      if (hasBlank) {
+        const blankCondition: FilterElement = { field: apiField, operator: 'isBlank' };
+        if (cleanValues.length > 0) {
+          // Pass non-empty values with 'eq' and also match blank/null fields via 'isBlank'
+          conditions.push({ group: 'OR', conditions: [{ field: apiField, operator: 'eq', values: cleanValues }, blankCondition] });
+        } else {
+          conditions.push(blankCondition);
+        }
+      } else {
+        conditions.push({ field: apiField, operator: 'eq', values: cleanValues });
+      }
     }
 
     // Include due date filter

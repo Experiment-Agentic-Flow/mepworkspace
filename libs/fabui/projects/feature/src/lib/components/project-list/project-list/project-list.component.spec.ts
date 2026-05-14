@@ -307,5 +307,210 @@ describe('ProjectListComponent', () => {
 		expect(component.getStatusColor('in-progress')).toBe('warning');
 		expect(component.getStatusColor('on-hold')).toBe('danger');
 		expect(component.getStatusColor('unknown')).toBe('');
+		expect(component.getStatusColor('pending')).toBe('secondary');
+		expect(component.getStatusColor('not-started')).toBe('primary');
+	});
+
+	it('should use provided search fields when non-empty', () => {
+		const getSearchCriteria = (component as unknown as {
+			getSearchCriteria: (
+				loadOptions: object,
+				searchTerm: string,
+				searchFields: string[],
+				searchTags: string[],
+				filterState: null
+			) => unknown;
+		}).getSearchCriteria;
+
+		const result = getSearchCriteria.call(component, {}, 'alpha', ['name'], [], null) as any;
+
+		expect(result?.keyword?.fields).toEqual(['name']);
+	});
+
+	it('should return search criteria when only filters are present', () => {
+		const getSearchCriteria = (component as unknown as {
+			getSearchCriteria: (
+				loadOptions: object,
+				searchTerm: string,
+				searchFields: string[],
+				searchTags: string[],
+				filterState: unknown
+			) => unknown;
+		}).getSearchCriteria;
+
+		const filterState = {
+			selectedStatus: 'Active',
+			selectedProjectType: 'all',
+			selectedAssignedShop: 'all',
+			selectedDueDate: 'all',
+		};
+
+		const result = getSearchCriteria.call(component, {}, '', [], [], filterState) as any;
+
+		expect(result).toBeDefined();
+		expect(result.filters).toBeDefined();
+		expect(result.keyword).toBeUndefined();
+	});
+
+	describe('buildFilters', () => {
+		let buildFilters: (filterState: unknown, searchTags: string[]) => unknown;
+
+		beforeEach(() => {
+			buildFilters = (component as any).buildFilters.bind(component);
+		});
+
+		it('should return undefined when filterState is null', () => {
+			expect(buildFilters(null, [])).toBeUndefined();
+		});
+
+		it('should return undefined when all filter values are "all"', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: 'all',
+			};
+			expect(buildFilters(filterState, [])).toBeUndefined();
+		});
+
+		it('should add eq condition for a string status value', () => {
+			const filterState = {
+				selectedStatus: 'Active',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'status', operator: 'eq', values: ['Active'] }],
+			});
+		});
+
+		it('should add eq condition for an array of status values', () => {
+			const filterState = {
+				selectedStatus: ['Active', 'Completed'],
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'status', operator: 'eq', values: ['Active', 'Completed'] }],
+			});
+		});
+
+		it('should add isBlank condition when value is empty string', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: '',
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'assignedshop', operator: 'isBlank' }],
+			});
+		});
+
+		it('should add OR condition when value contains blank and non-blank entries', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: ['Shop A', ''],
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [
+					{
+						group: 'OR',
+						conditions: [
+							{ field: 'assignedshop', operator: 'eq', values: ['Shop A'] },
+							{ field: 'assignedshop', operator: 'isBlank' },
+						],
+					},
+				],
+			});
+		});
+
+		it('should add between condition when dueDate is array with from and to', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: ['2026-01-01', '2026-12-31'],
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'estimatedcompletion', operator: 'between', values: ['2026-01-01', '2026-12-31'] }],
+			});
+		});
+
+		it('should add gte condition when dueDate has only a from date', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: ['2026-01-01', ''],
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'estimatedcompletion', operator: 'gte', values: ['2026-01-01'] }],
+			});
+		});
+
+		it('should add lte condition when dueDate has only a to date', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: ['', '2026-12-31'],
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'estimatedcompletion', operator: 'lte', values: ['2026-12-31'] }],
+			});
+		});
+
+		it('should add eq condition when dueDate is a non-"all" string', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedDueDate: '2026-06-15',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'estimatedcompletion', operator: 'eq', values: ['2026-06-15'] }],
+			});
+		});
+	});
+
+	describe('appendFilterCondition', () => {
+		let appendFilterCondition: (conditions: unknown[], field: string, value: unknown) => void;
+
+		beforeEach(() => {
+			appendFilterCondition = (component as any).appendFilterCondition.bind(component);
+		});
+
+		it('should skip when value is "all"', () => {
+			const conditions: unknown[] = [];
+			appendFilterCondition(conditions, 'status', 'all');
+			expect(conditions).toHaveLength(0);
+		});
+
+		it('should skip when all array entries are "all"', () => {
+			const conditions: unknown[] = [];
+			appendFilterCondition(conditions, 'status', ['all']);
+			expect(conditions).toHaveLength(0);
+		});
 	});
 });

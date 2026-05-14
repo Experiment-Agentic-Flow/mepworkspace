@@ -378,18 +378,26 @@ export class ProjectListComponent {
       return;
     }
 
-    const values = (Array.isArray(value) ? value : [value]).filter((entry) => entry !== 'all');
+    const allValues = (Array.isArray(value) ? value : [value]).filter((entry) => entry !== 'all');
+    const cleanValues = allValues.filter((entry) => entry !== '');
+    const hasBlank = allValues.length !== cleanValues.length;
 
-    // NOTE: Getting 400 Bad Request error searching for "" or null ("Filter value cannot be empty") - see FAB-421
-    //!MW! WIP : If values contains '' also search for null fields (may not be rqd if FAB-421 does this natively)...
-    // if (values.includes('')) values.push(undefined);
-
-    if (values.length === 0) {
+    if (cleanValues.length === 0 && !hasBlank) {
       return;
     }
 
-    // Pass all selected values; backend treats multiple values in 'eq' as an OR (any-of) match
-    conditions.push({ field, operator: 'eq', values });
+    if (hasBlank) {
+      const blankCondition: FilterElement = { field, operator: 'isBlank' };
+      if (cleanValues.length > 0) {
+        // Pass non-empty values with 'eq' and also match blank/null fields via 'isBlank'
+        conditions.push({ group: 'OR', conditions: [{ field, operator: 'eq', values: cleanValues }, blankCondition] });
+      } else {
+        conditions.push(blankCondition);
+      }
+    } else {
+      // Pass all selected values; backend treats multiple values in 'eq' as an OR (any-of) match
+      conditions.push({ field, operator: 'eq', values: cleanValues });
+    }
   }
 
   private normalizeSearchFields(searchExpr: LoadOptions['searchExpr']): KeywordSearchField[] | null | undefined {

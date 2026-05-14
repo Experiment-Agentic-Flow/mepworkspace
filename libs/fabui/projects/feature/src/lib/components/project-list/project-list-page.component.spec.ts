@@ -317,4 +317,46 @@ describe('ProjectListPageComponent', () => {
 			expect(component.sortOrder()).toBe('asc');
 		});
 	});
+
+	it('should treat default search fields as default when order matches', () => {
+		const isDefaultSearchFields = (component as unknown as {
+			isDefaultSearchFields: (fields: string[]) => boolean;
+		}).isDefaultSearchFields;
+
+		expect(isDefaultSearchFields.call(component, ['number', 'name'])).toBe(false);
+		expect(isDefaultSearchFields.call(component, ['name'])).toBe(false);
+		expect(isDefaultSearchFields.call(component, ['name', 'number'])).toBe(true);
+	});
+
+	it('should return empty array from parseSearchTags when value is null or empty', () => {
+		const parseSearchTags = (component as unknown as {
+			parseSearchTags: (value: string | null) => string[];
+		}).parseSearchTags;
+
+		expect(parseSearchTags.call(component, null)).toEqual([]);
+		expect(parseSearchTags.call(component, '')).toEqual([]);
+	});
+
+	it('should return default fields from parseSearchFields when value is null or empty', () => {
+		const parseSearchFields = (component as unknown as {
+			parseSearchFields: (value: string | null) => string[];
+		}).parseSearchFields;
+
+		expect(parseSearchFields.call(component, null)).toEqual(['name', 'number']);
+		expect(parseSearchFields.call(component, '')).toEqual(['name', 'number']);
+	});
+
+	it('should not update viewMode signal when URL param matches current value', () => {
+		component.viewMode.set('list');
+		queryParamMap$.next(convertToParamMap({ view: 'list' }));
+
+		expect(component.viewMode()).toBe('list');
+	});
+
+	it('should not update sortOrder signal when URL param matches current value', () => {
+		component.sortOrder.set('asc');
+		queryParamMap$.next(convertToParamMap({ order: 'asc' }));
+
+		expect(component.sortOrder()).toBe('asc');
+	});
 });
