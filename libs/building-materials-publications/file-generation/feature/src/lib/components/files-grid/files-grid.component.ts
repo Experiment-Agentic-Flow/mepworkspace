@@ -1,12 +1,8 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
-import {
-  Export,
-  ExportFileActions,
-  ExportFileStatus,
-} from '@hcworkspace/building-materials-publications/file-generation/model';
-import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { Export, ExportFileActions } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
@@ -20,14 +16,24 @@ import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesGridComponent {
+  @ViewChild(DxDataGridComponent) private readonly dataGrid: DxDataGridComponent;
+
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
 
   protected readonly gridPageSize = 10;
+  protected readonly gridFiltersConfig = {
+    changes: [
+      { text: 'Changed', value: ['changes', '=', true] },
+      { text: 'Unchanged', value: ['changes', '=', false] },
+    ],
+  };
 
   readonly files = input<Export[]>();
 
   readonly deletedFileName = toSignal(this.fileGenerationFacade.deletedExportFileName$, { initialValue: null });
+
+  isFilterApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -56,5 +62,20 @@ export class FilesGridComponent {
       //   this.fileGenerationFacade.reRunFile(file.id);
       //   break;
     }
+  }
+
+  resetFilters(): void {
+    const grid = this.dataGrid?.instance;
+    if (!grid) {
+      return;
+    }
+
+    grid.clearFilter();
+    this.updateFilterAppliedState();
+  }
+
+  protected updateFilterAppliedState(): void {
+    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
+    this.isFilterApplied.set(hasFilter);
   }
 }
