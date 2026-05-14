@@ -1,22 +1,18 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import {
-  GroupedProjectsRequest,
   KeywordSearchField,
   Project,
   ProjectsFilterState,
   SearchCriteria,
-  SearchProjectsRequest,
-  SearchProjectsResponse,
   SortFieldKey,
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { combineLatest, debounceTime, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { featureScopeFactory } from '../../transloco.scope';
 import { ProjectListControlsComponent } from './project-list-controls/project-list-controls.component';
 import { ProjectListStatsComponent } from './project-list-stats/project-list-stats.component';
@@ -53,9 +49,7 @@ export class ProjectListPageComponent {
   private readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly projectsService = inject(ProjectsService);
   private readonly syncingFromUrl = signal(false);
-  private readonly filterProjectsLoadId = signal(0);
 
   private readonly webStorage = inject(WebStorageService);
 
