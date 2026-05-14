@@ -12,6 +12,12 @@ export const selectScaleChangeInProgress = createSelector(
   (state: SplitWindowTakeoffState) => state.scaleChangeInProgress
 );
 
+export const selectUpdateTakeoffInProgress = createSelector(
+  selectSplitWindowTakeoffState,
+  (state: SplitWindowTakeoffState) => state.updateTakeoffInProgress
+);
+
 export const SplitWindowTakeoffSelectors = {
   selectScaleChangeInProgress,
+  selectUpdateTakeoffInProgress,
 };

@@ -54,4 +54,33 @@ export class ConsumeSplitWindowTakeoffEffects {
       })
     )
   );
+
+  updateTakeoffInProgress$ = createEffect(
+    () => this.actions$.pipe(ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress)),
+    { dispatch: false }
+  );
+
+  updateTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess),
+      tap(() => {
+        this.notifyService.notifyEstimateItemUpdate();
+      }),
+      mergeMap((action) => {
+        return [
+          AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload),
+          AnnotationCommands.reloadAnnotationGroups(),
+        ];
+      })
+    )
+  );
+
+  updateTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed),
+      mergeMap(() => {
+        return [AnnotationCommands.reloadAnnotationGroups()];
+      })
+    )
+  );
 }

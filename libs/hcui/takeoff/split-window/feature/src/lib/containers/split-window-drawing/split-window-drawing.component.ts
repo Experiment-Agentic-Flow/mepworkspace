@@ -2,7 +2,7 @@ import { AfterViewInit, Component, effect, HostListener, inject, OnDestroy, OnIn
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { TakeoffOrchestratorApi, TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationPersistencePreparationService } from '@hcworkspace/hcui/takeoff/shared/util';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
@@ -25,6 +25,7 @@ import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/share
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Guid } from 'guid-typescript';
+import { Store } from '@ngrx/store';
 import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { FeatureFlags } from '../../../../../split-window-flags';
@@ -55,13 +56,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
+  private readonly store = inject(Store);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
   private featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment
+  );
   isPrimaryDrawingDisabled = false;
 
   private selectedEstimateId: string;
@@ -201,7 +205,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       allData,
       this.estimatesApi.selectedEstimateId()
     );
-    this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
+    this.store.dispatch(
+      TakeoffOrchestratorCommands.updateTakeoff({
+        updateTakeoffInformation: updateTakeoffSagaRequest,
+      })
+    );
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: TakeoffAnnotationGroup) {
@@ -275,10 +283,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   private resetRunOnTakeoffQuantityCleared() {
     this.splitWindowDrawingFacade.takeoffQuantityCleared$
-      .pipe(
-        takeUntilDestroyed(),
-        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$)
-      )
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();
