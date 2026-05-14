@@ -49,6 +49,11 @@ export const selectIsFailedToDownloadFile = createSelector(
   (state: FileGenerationState) => state.isFailedToDownloadFile
 );
 
+export const selectDownloadingFileName = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.downloadingFileName
+);
+
 export const selectPublicationTypes = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.publicationTypes
@@ -69,4 +74,9 @@ export const selectFieldSets = createSelector(
 export const selectDeletedExportFileName = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.deletedExportFileName
+);
+
+export const selectLastProcessedExport = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.lastProcessedExport
 );

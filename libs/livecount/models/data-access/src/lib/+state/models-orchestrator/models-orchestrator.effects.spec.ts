@@ -2,13 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { hot, cold } from 'jasmine-marbles';
-import { map, switchMap } from 'rxjs/operators';
-import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of, ReplaySubject } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import {
-  HubAction,
-  ISignalRHub,
   signalrConnected,
   signalrDisconnected,
   signalrError,
@@ -16,7 +12,6 @@ import {
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { Actions } from '@ngrx/effects';
 import { MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
@@ -59,7 +54,6 @@ jest.mock('ngrx-signalr-core', () => {
 });
 describe('ModelsOrchestratorEffects', () => {
   let actions$: Observable<any>;
-  let actionsHub$: Observable<HubAction>;
   let effects: ModelsOrchestratorEffects;
   const modelSagaHubURI = {
     url: 'https://test-hub-url',
@@ -79,7 +73,6 @@ describe('ModelsOrchestratorEffects', () => {
   };
 
   const mockModelsOrchestratorApi = {
-    transactionIdSignal: jest.fn(() => 'test-transaction-id'),
     createHubConnection: jest.fn(),
     disconnectHub: jest.fn(),
   };
@@ -104,7 +97,6 @@ describe('ModelsOrchestratorEffects', () => {
     });
 
     effects = TestBed.inject(ModelsOrchestratorEffects);
-    actionsHub$ = TestBed.inject(Actions) as Observable<HubAction>;
   });
 
   afterEach(() => {

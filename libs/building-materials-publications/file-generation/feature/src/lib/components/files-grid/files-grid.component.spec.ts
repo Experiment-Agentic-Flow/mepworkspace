@@ -5,7 +5,6 @@ import {
   ExportFileActions,
   ExportFileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { Subject } from 'rxjs';
 import { NotificationsManagerService } from '../../services';
 
 import { FilesGridComponent } from './files-grid.component';
@@ -16,7 +15,6 @@ describe('FilesGridComponent', () => {
   let fileGenerationFacadeMock: {
     downloadFile: jest.Mock;
     deleteExport: jest.Mock;
-    deletedExportFileName$: Subject<string | null>;
   };
   let notificationsManagerMock: { showInfo: jest.Mock; showSuccess: jest.Mock; showWarning: jest.Mock };
 
@@ -44,7 +42,6 @@ describe('FilesGridComponent', () => {
     fileGenerationFacadeMock = {
       downloadFile: jest.fn(),
       deleteExport: jest.fn(),
-      deletedExportFileName$: new Subject<string | null>(),
     };
 
     notificationsManagerMock = {
@@ -98,15 +95,5 @@ describe('FilesGridComponent', () => {
     component.executeFileAction(ExportFileActions.Delete, mockFiles[0]);
 
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
-  });
-
-  it('should show success notification when deletedExportFileName$ emits a value', () => {
-    fileGenerationFacadeMock.deletedExportFileName$.next('Easton Bussman.pdf');
-    fixture.detectChanges();
-
-    expect(notificationsManagerMock.showSuccess).toHaveBeenCalledWith(
-      'Easton Bussman.pdf',
-      'was successfully deleted.'
-    );
   });
 });

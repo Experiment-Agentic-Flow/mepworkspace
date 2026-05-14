@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { provideMockStore } from '@ngrx/store/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { saveAs } from 'file-saver';
 
 import * as FileGenerationActions from './file-generation.actions';
@@ -11,6 +10,7 @@ import { FileGenerationService } from '../services/file-generation/file-generati
 import {
   CreateExportResponse,
   Export,
+  ExportFileStatus,
   ExportParameters,
   FieldSet,
   Format,
@@ -27,6 +27,7 @@ describe('FileGenerationEffects', () => {
   let effects: FileGenerationEffects;
   let fileGenerationService: {
     getExports: jest.Mock;
+    getExport: jest.Mock;
     createExport: jest.Mock;
     deleteExport: jest.Mock;
     getFileStream: jest.Mock;
@@ -72,8 +73,11 @@ describe('FileGenerationEffects', () => {
   ];
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     fileGenerationService = {
       getExports: jest.fn(),
+      getExport: jest.fn(),
       createExport: jest.fn(),
       deleteExport: jest.fn(),
       getFileStream: jest.fn(),
@@ -88,7 +92,6 @@ describe('FileGenerationEffects', () => {
       providers: [
         FileGenerationEffects,
         provideMockActions(() => actions$),
-        provideMockStore(),
         {
           provide: FileGenerationService,
           useValue: fileGenerationService,
@@ -210,6 +213,49 @@ describe('FileGenerationEffects', () => {
 
       effects.loadExports$.subscribe((action) => {
         expect(action).toEqual(FileGenerationActions.loadExportsFailure({ error: 'Failed to load exports' }));
+        done();
+      });
+    });
+  });
+
+  describe('loadExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch loadExportSuccess when service call succeeds', (done) => {
+      const exportData: Export = {
+        id: exportId,
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+      } as Export;
+      fileGenerationService.getExport.mockReturnValue(of(exportData));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(fileGenerationService.getExport).toHaveBeenCalledWith(exportId);
+        expect(action).toEqual(FileGenerationActions.loadExportSuccess({ export: exportData }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportFailure with service error message', (done) => {
+      fileGenerationService.getExport.mockReturnValue(throwError(() => ({ message: 'Service failed to load export' })));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportFailure({ error: 'Service failed to load export' }));
+        done();
+      });
+    });
+
+    it('should dispatch loadExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.getExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.loadExport({ exportId }));
+
+      effects.loadExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.loadExportFailure({ error: 'Failed to load export' }));
         done();
       });
     });
@@ -499,6 +545,113 @@ describe('FileGenerationEffects', () => {
         expect(action).toEqual(FileGenerationActions.deleteExportFailure({ error: 'Delete failed' }));
         done();
       });
+    });
+  });
+
+  describe('pollExportStatus$', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not emit polling actions when there are no in progress exports', () => {
+      const completedExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.Ready,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: completedExports }));
+
+      effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      expect(emittedActions).toEqual([]);
+    });
+
+    it('should emit loadExport actions after polling interval for in progress exports', () => {
+      jest.useFakeTimers();
+
+      const inProgressExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+        {
+          id: '2',
+          publicationType: 'ES',
+          fileName: 'ES_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: inProgressExports }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([
+        FileGenerationActions.loadExport({ exportId: '1' }),
+        FileGenerationActions.loadExport({ exportId: '2' }),
+      ]);
+
+      subscription.unsubscribe();
+    });
+
+    it('should stop polling when stopExportPolling action is dispatched', () => {
+      jest.useFakeTimers();
+
+      const inProgressExports: Export[] = [
+        {
+          id: '1',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.InProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+      const actionsSubject = new Subject<Action>();
+
+      actions$ = actionsSubject.asObservable();
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      actionsSubject.next(FileGenerationActions.loadExportsSuccess({ exports: inProgressExports }));
+      actionsSubject.next(FileGenerationActions.stopExportPolling());
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([]);
+
+      subscription.unsubscribe();
+      actionsSubject.complete();
+    });
+
+    it('should emit loadExport action after polling interval when triggered by loadExportSuccess with an in-progress export', () => {
+      jest.useFakeTimers();
+
+      const inProgressExport: Export = {
+        id: '3',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+        status: ExportFileStatus.InProgress,
+      } as Export;
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportSuccess({ export: inProgressExport }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([FileGenerationActions.loadExport({ exportId: '3' })]);
+
+      subscription.unsubscribe();
     });
   });
 });
