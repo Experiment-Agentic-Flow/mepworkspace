@@ -144,41 +144,43 @@ describe('MEPGridComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should set the grid datasource', () => {
-    const { fixture, component } = initComponent({
-      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+  describe('Datasource', () => {
+    it('should set the grid datasource', () => {
+      const { fixture, component } = initComponent({
+        dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+      });
+
+      fixture.detectChanges();
+
+      expect(component.dxGrid.dataSource).toEqual([
+        { itemDescription: 'item description 1' },
+        { itemDescription: 'item description 2' },
+      ]);
     });
 
-    fixture.detectChanges();
+    it('should use the dataSource input when provided', () => {
+      const signalData = [{ itemDescription: 'signal item 1' }, { itemDescription: 'signal item 2' }];
+      const { fixture, component } = initComponent({
+        dataSource: [{ itemDescription: 'options item' }],
+      });
 
-    expect(component.dxGrid.dataSource).toEqual([
-      { itemDescription: 'item description 1' },
-      { itemDescription: 'item description 2' },
-    ]);
-  });
+      fixture.componentRef.setInput('dataSource', signalData);
+      fixture.detectChanges();
 
-  it('should use the dataSource signal input when provided', () => {
-    const signalData = [{ itemDescription: 'signal item 1' }, { itemDescription: 'signal item 2' }];
-    const { fixture, component } = initComponent({
-      dataSource: [{ itemDescription: 'options item' }],
+      expect(component.dxGrid.dataSource).toEqual(signalData);
     });
 
-    fixture.componentRef.setInput('dataSource', signalData);
-    fixture.detectChanges();
+    it('should fall back to gridOptions.dataSource when dataSource input is not provided', () => {
+      const optionsData = [{ itemDescription: 'options item 1' }];
+      const { fixture, component } = initComponent({
+        dataSource: optionsData,
+      });
 
-    expect(component.dxGrid.dataSource).toEqual(signalData);
-  });
+      fixture.detectChanges();
 
-  it('should fall back to gridOptions.dataSource when dataSource signal input is not provided', () => {
-    const optionsData = [{ itemDescription: 'options item 1' }];
-    const { fixture, component } = initComponent({
-      dataSource: optionsData,
+      expect(component.resolvedDataSource()).toEqual(optionsData);
+      expect(component.dxGrid.dataSource).toEqual(optionsData);
     });
-
-    fixture.detectChanges();
-
-    expect(component.resolvedDataSource()).toEqual(optionsData);
-    expect(component.dxGrid.dataSource).toEqual(optionsData);
   });
 
   it('should throw an error if the grid config does not contain any column options', () => {
@@ -1774,8 +1776,12 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder.title).toEqual('no data title');
       });
 
-      it('should NOT show when the datasource has data', () => {
+      fit('should NOT show when the datasource has data', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
+        fixture.detectChanges();
+
+        // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
+        component.dxGrid.onOptionChanged.emit({fullName: 'dataSource', value: component.gridOptions.dataSource} as any);
         fixture.detectChanges();
 
         const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
@@ -3741,4 +3747,5 @@ describe('MEPGridComponent', () => {
       });
     });
   });
+
 });

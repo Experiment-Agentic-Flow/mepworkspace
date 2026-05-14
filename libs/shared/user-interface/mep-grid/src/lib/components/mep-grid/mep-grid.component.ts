@@ -80,7 +80,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   /** Signal input for reactive datasource binding. Takes priority over gridOptions.dataSource when provided. */
   dataSource = input<MEPGridOptions['dataSource']>();
-  resolvedDataSource = computed(() => this.dataSource() ?? this.gridOptions?.dataSource);
 
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
@@ -116,6 +115,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
+  private readonly gridOptionsDataSource = signal<MEPGridOptions['dataSource']>(undefined);
+  
+  resolvedDataSource = computed(() => {
+    const inputDataSource = this.dataSource();
+    const gridOptionsDataSource = this.gridOptionsDataSource();
+    return inputDataSource ?? gridOptionsDataSource;
+  });
 
   constructor(
     private translocoService: TranslocoService,
@@ -192,6 +198,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.onRowMoved.emit({ itemToMove, lowerBoundKey, upperBoundKey });
+  }
+
+  ngDoCheck() {
+    if (this.gridOptions?.dataSource !== this.gridOptionsDataSource()) {
+      this.gridOptionsDataSource.set(this.gridOptions?.dataSource);
+    }
   }
 
   ngOnInit() {
