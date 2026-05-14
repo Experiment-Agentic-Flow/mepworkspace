@@ -182,9 +182,9 @@ describe('FiltersComponent', () => {
         { name: 'Item2', value: 'val2', count: 3 }
       ];
 
-      const result = component['createFilterData']('alternateManufacturers', items);
+      const result = component['createFilterData']('manufacturers', items);
 
-      expect(result.type).toBe('alternateManufacturers');
+      expect(result.type).toBe('manufacturers');
       expect(result.data[0].value).toBe('Manufacturers: All');
       expect(result.data[0].field).toBe('All Manufacturers');
       expect(result.data[1].value).toBe('Manufacturers: Item1');
@@ -213,11 +213,10 @@ describe('FiltersComponent', () => {
       expect(result.data[1].value).toBe('Materials: Material1');
     });
 
-    it('should hide manufacturers facet from adapted filters', () => {
+    it('should include manufacturers facet in adapted filters', () => {
       const result = component['filtersAdapter'](FILTERS_TEST_DATA_MOCK as Filters);
 
-      expect(result.some((item) => item.type === 'manufacturers')).toBeFalsy();
-      expect(result.some((item) => item.type === 'alternateManufacturers')).toBeTruthy();
+      expect(result.some((item) => item.type === 'manufacturers')).toBeTruthy();
     });
   });
 });
