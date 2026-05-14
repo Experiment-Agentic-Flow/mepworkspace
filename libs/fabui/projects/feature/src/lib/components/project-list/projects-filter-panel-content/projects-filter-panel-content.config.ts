@@ -45,12 +45,13 @@ export const UNIQUE_SECTION_CONFIG: Array<{
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
 }> = [
-  {
-    id: 'assignedShop',
-    titleKey: 'projects.filter.assignedShop',
-    accessorKey: 'assignedShop',
-    apiField: 'assignedShop',
-    selectedKey: 'selectedAssignedShop',
-    mode: 'multi',
-  },
+  // Assigned Shop filter temporarily removed; this will be re-added in a future update.
+  // {
+  //   id: 'assignedShop',
+  //   titleKey: 'projects.filter.assignedShop',
+  //   accessorKey: 'assignedShop',
+  //   apiField: 'assignedShop',
+  //   selectedKey: 'selectedAssignedShop',
+  //   mode: 'multi',
+  // },
 ];
