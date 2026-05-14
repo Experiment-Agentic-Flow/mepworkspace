@@ -38,7 +38,10 @@
     "annotationOptionsLabel": "Annotation options",
     "confidenceLabel": "Confidence",
     "drawAndContinue": "Draw & Continue",
-    "drawAndCloseResults": "Draw & Close"
+    "drawAndCloseResults": "Draw & Close",
+    "addMissedSymbols": "Add Missed Symbols",
+    "addClassToAILibrary": "Add class to AI symbol library",
+    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings."
   },
   "search": {
     "cancelButton": "Cancel",

@@ -28,6 +28,21 @@
     "repeatSearch": "Repeat Search",
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted"
   },
+   "reviewPanel": {
+    "autoCountReviewLabel": "Auto count review",    
+    "styleLabel": "Style",
+    "layerLabel": "Layer",
+    "selectionLabel": "Selection",
+    "selectedCountLabel": "Selected:",
+    "selectedCount": "{{ selected }} / {{ total }}",
+    "annotationOptionsLabel": "Annotation options",
+    "confidenceLabel": "Confidence",
+    "drawAndContinue": "Draw & Continue",
+    "drawAndCloseResults": "Draw & Close",
+    "addMissedSymbols": "Add Missed Symbols",
+    "addClassToAILibrary": "Add class to AI symbol library",
+    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings."
+  },
   "search": {
     "cancelButton": "Cancel",
     "searchButton": "Search",
