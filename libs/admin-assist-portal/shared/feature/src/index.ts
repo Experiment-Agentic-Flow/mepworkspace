@@ -9,3 +9,4 @@ export * from './lib/pipes/comma-separator.pipe';
 export * from './lib/pipes/user-role-type-display.pipe';
 export * from './lib/pipes/available-filters.pipe';
 export * from './lib/pipes/filter-type.pipe';
+export * from './lib/pipes/filter-label.pipe';

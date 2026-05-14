@@ -17,15 +17,15 @@
       <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
     </ng-template>
 
-    @if (isOpen) {
-      <ng-template #panelContent>
-        <div class="panel-container" [formGroup]="filterForm">
+    <ng-template #panelContent>
+      <div class="panel-container" [formGroup]="filterForm">
+        @if (activeFilters$ | async; as filters) {
           <div formArrayName="activeFilters">
-            @for (filter of activeFilters.controls; track $index; let isLast = $last) {
-              <div class="flex-column" [formGroupName]="$index">
+            @for (filter of (activeFilters$ | async); track filter; let index = $index; let isLast = $last) {
+              <div class="flex-column" [formGroupName]="index">
                 <div class="space-between">
                   <label class="filter-label">{{ t('filterByLabel') }}</label>
-                  <modus-wc-button shape="rectangle" color="tertiary" size="sm" variant="borderless" (click)="removeFilter($index)">
+                  <modus-wc-button shape="rectangle" color="tertiary" size="sm" variant="borderless" (click)="removeFilter(index)">
                     <modus-wc-icon decorative="" name="delete" size="sm" variant="borderless"></modus-wc-icon>
                   </modus-wc-button>
                 </div>
@@ -33,13 +33,12 @@
                 <dx-select-box
                   id="id"
                   formControlName="id"
-                  [dataSource]="filterOptions | availableFilters:activeFilters"
+                  [dataSource]="filterOptions | availableFilters:(activeFilters.value) : filter.get('id')?.value"
                   valueExpr="id"
                   displayExpr="label"
-                  (onValueChanged)="resetValue($index)"
+                  (onValueChanged)="resetValue(index)"
                   [placeholder]="t('filterByPlaceholder')"
-                  [value]="filter.get('id')?.value"
-                  [searchEnabled]="false">
+                  [searchEnabled]="false">    
                 </dx-select-box>
 
                 @if (filter.get('id')?.value) {
@@ -54,7 +53,8 @@
                           inputmode="text"
                           size="md"
                           type="text"
-                          [value]="activeFilters.at($index).get('value')?.value"
+                          [placeholder]="t('containsPlaceholder') + ' ' + (filter.get('id')?.value | filterLabel: filterOptions)"
+                          [value]="filter.get('value')?.value"
                           (inputChange)="filter.get('value')?.setValue($event.target.value)">
                         </modus-wc-text-input>
                       }
@@ -82,7 +82,7 @@
                         <div class="flex-row gap-25">
                           <modus-wc-radio
                             [label]="t('yesLabel')"
-                            [name]="'radio-group-' + $index"
+                            [name]="'radio-group-' + index"
                             input-id="value"
                             size="md"
                             custom-class="radio-button"
@@ -92,7 +92,7 @@
 
                           <modus-wc-radio
                             [label]="t('noLabel')"
-                            [name]="'radio-group-' + $index"
+                            [name]="'radio-group-' + index"
                             input-id="value"
                             size="md"
                             custom-class="radio-button"
@@ -103,37 +103,73 @@
                       }
 
                       @case ('date') {
-                        <modus-wc-date
-                          [label]="t('dateLabel')"
-                          custom-class=""
-                          format="MMM DD, YYYY"
-                          size="md"
-                          bordered="true"
-                          custom-class="custom-outline"
-                          [value]="filter.get('value')?.value"
-                          (inputChange)="filter.get('value')?.setValue($event.target.value)">
-                        </modus-wc-date>
+                        <div class="flex-row gap-8">
+                          <modus-wc-date
+                            [label]="t('startDateLabel')"
+                            format="MMM DD, YYYY"
+                            size="md"
+                            bordered="true"
+                            [custom-class]="'custom-outline' + (filter.get('value')?.hasError('timeIntervalInvalid') ? ' error' : '')"
+                            [value]="filter.get('value')?.value.startDate"
+                            (inputChange)="filter.get('value')?.setValue({ ...filter.get('value')?.value, startDate: $event.detail.target.value })">
+                          </modus-wc-date>
+
+                          <modus-wc-date
+                            [label]="t('endDateLabel')"
+                            format="MMM DD, YYYY"
+                            size="md"
+                            bordered="true"
+                            [custom-class]="'custom-outline' + (filter.get('value')?.hasError('timeIntervalInvalid') ? ' error' : '')"
+                            [value]="filter.get('value')?.value.endDate"
+                            (inputChange)="filter.get('value')?.setValue({ ...filter.get('value')?.value, endDate: $event.detail.target.value })">
+                          </modus-wc-date>
+                        </div>
+
+                        <label class="time-range-label">{{ t('timeRangeLabe') }}</label>
+                        <div class="flex-row gap-8">
+                          <dx-select-box
+                            [class.error]="filter.get('value')?.value?.startTime && filter.get('value')?.hasError('timeIntervalInvalid')"
+                            [searchEnabled]="false"
+                            [dataSource]="timeOptions"
+                            [placeholder]="t('startTimePlaceholder')"
+                            [value]="filter.get('value')?.value?.startTime"
+                            (onValueChanged)="filter.get('value')?.setValue({ ...filter.get('value')?.value, startTime: $event.value })">    
+                          </dx-select-box>
+
+                          <dx-select-box
+                            [class.error]="filter.get('value')?.value?.endTime && filter.get('value')?.hasError('timeIntervalInvalid')"
+                            [searchEnabled]="false"
+                            [dataSource]="timeOptions"
+                            [placeholder]="t('endTimePlaceholder')"
+                            [value]="filter.get('value')?.value?.endTime"
+                            (onValueChanged)="filter.get('value')?.setValue({ ...filter.get('value')?.value, endTime: $event.value })">    
+                          </dx-select-box>
+                        </div>
+
+                        @if (filter.get('value')?.hasError('timeIntervalInvalid')) {
+                          <modus-wc-input-feedback level="error" [message]="t('timeErrorMessage')" size="md"></modus-wc-input-feedback>
+                        }
                       }
                     }
                   </div>
                 }
 
-                @if (!isLast || (activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== null && activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== "")) {
+                @if (!isLast || (filters.at(filters.length - 1)?.get('value')?.value !== null && filters.at(filters.length - 1)?.get('value')?.value !== "")) {
                   <hr class="filter-divider"/>
                 }
               </div>
             }
           </div>
 
-          @if (activeFilters.length === 0 || (activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== null && activeFilters.at(activeFilters.length - 1)?.get('value')?.value !== "")) {
+          @if (filters.length === 0 || (filters.at(filters.length - 1)?.get('value')?.value !== null && filters.at(filters.length - 1)?.get('value')?.value !== "")) {
             <modus-wc-button shape="rectangle" size="sm" full-width="true" custom-class="add-filter-button" (click)="addFilter()">
               <modus-wc-icon decorative="" name="add" size="xs"></modus-wc-icon>
               {{t('addFilterBtn')}}
             </modus-wc-button>
           }
-        </div>
-      </ng-template>
-    }
+        }
+      </div>
+    </ng-template>
 
     <ng-template #panelFooter>
       <modus-wc-button color="primary" shape="rectangle" size="sm" variant="borderless" (click)="onResetClick()">

@@ -24,6 +24,7 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   isFilterPanelOpen: boolean = false;
   searchValue: string = '';
   integratedDistributors: IntegratedDistributor[] = [];
+  filters: IntegratedDistributorsFilters | null = null;
   integratedDistributorsStats = {
     directConnectEnabled: 0,
     isIntegratedForPricing: 0,
@@ -63,6 +64,10 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe(filters => {
+      this.filters = filters;
+    });
+
     this.stateService.isExtractReportFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isLoading = false;
       this.stateService.hideSpinner();
@@ -70,9 +75,11 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     });
 
     this.searchSubject$.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.unsubscribe$)).subscribe(value => {
-      const filters = new IntegratedDistributorsFilters();
-      filters.generalCompanyFilter = value;
-      this.stateService.filterIntegratedDistributors(filters);
+      if (!this.filters) {
+        this.filters = new IntegratedDistributorsFilters();
+      }
+      this.filters = { ...this.filters, generalCompanyFilter: value };
+      this.stateService.filterIntegratedDistributors(this.filters);
     });
   }
 

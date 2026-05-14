@@ -28,6 +28,10 @@
   padding-bottom: 10px;
 }
 
+.gap-8 {
+  gap: 8px;
+}
+
 .gap-25 {
   gap: 25px;
 }
@@ -53,6 +57,15 @@
   }
 }
 
+.time-range-label {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  color: #6A6E79;
+  margin-bottom: 0;
+  padding: 10px 0 0 5px;
+}
+
 .dx-texteditor.dx-state-focused {
   outline-offset: 2px;
   outline-style: solid;
@@ -67,6 +80,10 @@
   border: 1px solid #6A6E79;
   padding-left: 5px;
   padding-right: 5px;
+
+  &.error {
+    border-color: #da212c;
+  }
 }
 
 :host ::ng-deep {
@@ -120,6 +137,14 @@
 
   .dx-select-box input:focus {
     outline: none;
+  }
+
+  .dx-selectbox .dx-texteditor-input {
+    outline: none;
+  }
+
+  .modus-wc-input:focus {
+    outline-color: #0063A3;
   }
 
   .custom-outline {

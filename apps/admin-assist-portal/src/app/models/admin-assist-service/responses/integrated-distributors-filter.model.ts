@@ -6,7 +6,7 @@ export class IntegratedDistributorsFilters {
   parentCompanyId: number | null = null;
   isIntegratedForPricing: boolean | null = null;
   isIntegratedForProcurement: boolean | null = null;
-  itemConfigurationLastProcessedDateTimeUtc: Date | null = null;
+  itemConfigurationLastProcessedDateTimeUtc: { startDate: Date, endDate: Date } | null = null;
   directConnectUrl: string | null = null;
   directConnectCheckDistributorItems: boolean | null = null;
   directConnectEnabled: boolean | null = null;
