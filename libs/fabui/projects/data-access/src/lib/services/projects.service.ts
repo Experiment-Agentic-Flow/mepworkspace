@@ -10,7 +10,7 @@ import {
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { map, Observable, tap } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })
@@ -27,12 +27,6 @@ export class ProjectsService {
 
   // Search for Corsa projects
   searchProjects(request: SearchProjectsRequest, apiMessagesContext?: string): Observable<SearchProjectsResponse> {
-    console.log(
-      '\nProjectsService.searchProjects called with request:',
-      request,
-      'and apiMessagesContext:',
-      apiMessagesContext
-    ); //!MW!
     const options = this.buildContextOptions(apiMessagesContext);
 
     return this.httpClient
@@ -55,13 +49,10 @@ export class ProjectsService {
     request: GroupedProjectsRequest,
     apiMessagesContext?: string
   ): Observable<GroupedProjectsResponse> {
-    console.log(`\nProjectsService.getProjectGrouping called with request: ${JSON.stringify(request)}, and apiMessagesContext: ${apiMessagesContext}`); //!MW!
     const options = this.buildContextOptions(apiMessagesContext);
-
     return this.httpClient
       .post<GroupedProjectsResponse>(`${this.dataAccessConfig.corsaApiUrl}/project/search/grouped`, request, options)
       .pipe(
-        tap((result) => console.log('\nResponse from /project/search/grouped:', result)), //!MW!
         map((result) => ({
           ...result,
           data: result.data ?? [],

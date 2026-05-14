@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterChipsSectionComponent } from './filter-chips-section/filter-chips-section.component';
 import { FilterDateSectionComponent } from './filter-date-section/filter-date-section.component';
@@ -59,7 +59,6 @@ export class FilterPanelComponent {
 
   readonly visibleSections = computed<FilterSectionConfig[]>(() => {
     const sections = this.config().sections;
-    console.log('\nvisibleSections(). sections =', sections); //!MW!
     const search = this.localSearchTerm().toLowerCase().trim();
 
     if (!search || this.config().showMainSearch === false) {
@@ -141,5 +140,4 @@ export class FilterPanelComponent {
   onSectionExpandedChanged(sectionId: string, expanded: boolean): void {
     this.sectionExpandedChanged.emit({ sectionId, expanded });
   }
-
 }

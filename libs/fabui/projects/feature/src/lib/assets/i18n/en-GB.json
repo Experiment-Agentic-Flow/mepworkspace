@@ -1,4 +1,5 @@
 {
+  "loadingFilters": "Loading filters...",
   "activeProjects": "Active Projects",
   "advanced": "Advanced",
   "allProjectsLoaded": "All {{ count }} projects loaded",
