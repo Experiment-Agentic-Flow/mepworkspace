@@ -256,10 +256,20 @@ describe('AddEstimateItemComponent', () => {
         { id: '2@4', isOnline: true, name: 'CL 1',  workBreakdownTypeIds: [] } as CostLibraryDto,
       ];
 
+      const wbsHierarchy1 = new WbsHierarchy();
+      wbsHierarchy1.id = '1';
+      wbsHierarchy1.isOnline = true;
+      wbsHierarchy1.wbsTypes = [];
+
+      const wbsHierarchy2 = new WbsHierarchy();
+      wbsHierarchy2.id = '2';
+      wbsHierarchy2.isOnline = true;
+      wbsHierarchy2.wbsTypes = [];
+
       spyOn(costLibraryServiceStub, 'getCostLibrariesWithCostCenters').and.returnValue(of(costLibraries));
 
       const wbsLoadSave = TestBed.inject(WbsLoadSaveService);
-      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([]));
+      spyOn(wbsLoadSave, 'getWbsHierarchies').and.returnValue(of([wbsHierarchy1, wbsHierarchy2]));
 
       const costType = new CostTypeDto();
       costType.code = 'CT1';
@@ -331,6 +341,7 @@ describe('AddEstimateItemComponent', () => {
       expect(component.allCostTypeDtos.length).toBe(1);
       expect(component.allCostTypeDtos[0].code).toBe('CT1');
       expect(component.selectedCostLibraryId).toBe('1@3');
+      expect(component.wbsHierarchiesAndNone.length).toBe(1);
       expect(component.browsingForItems).toBe(true);
       expect(component.browseItemsByWbsHierarchyId).toBe('');
       expect(component.browsingForAssemblies).toBe(false);
@@ -361,6 +372,7 @@ describe('AddEstimateItemComponent', () => {
       expect(component.allCostTypeDtos.length).toBe(1);
       expect(component.allCostTypeDtos[0].code).toBe('CT1');
       expect(component.selectedCostLibraryId).toBeFalsy();
+      expect(component.wbsHierarchiesAndNone.length).toBe(1);
       expect(component.browsingForItems).toBe(true);
       expect(component.browseItemsByWbsHierarchyId).toBeFalsy();
       expect(component.browsingForAssemblies).toBe(false);
