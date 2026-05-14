@@ -25,16 +25,16 @@ Architecture, Angular patterns, RxJS/NgRx hygiene, performance, security, access
 
 ## Scope
 
-Operates over: single file | staged diff | Bitbucket Pull Request.
+Operates over: single file | staged diff.
 
 ## Inputs/Outputs
 
-- Inputs: PR metadata, file diffs, comments.
+- Inputs: file diffs, comments.
 - Outputs: Markdown review report, patch diff, risk score.
 
 ## Core Workflow
 
-1. Fetch PR / diff (bitbucket-mcp: metadata, diff, comments) or local changes.
+1. Read the changed files from the diff already provided in context (do NOT fetch diffs via external tools or APIs).
 2. Classify each file by Nx layer & domain (`apps/` or `libs/{domain}/{feature}/{type}`).
 3. Detect forbidden imports (ui→feature/data-access, data-access→feature/ui, cross-domain feature coupling) and report the minimal set of offending imports with file paths.
 4. Audit Angular patterns: standalone, modern control flow, required inputs, smart vs dumb split. Provide a one-line recommendation per file when violations are found.
@@ -65,7 +65,7 @@ Operates over: single file | staged diff | Bitbucket Pull Request.
 
 ## Error Handling & Rules
 
-- If diff cannot be fetched, abort and report error.
+- If no diff or changed files are present in context, abort and report error.
 - If forbidden patterns are detected, flag and provide remediation steps.
 - Deduplicate repeated findings.
 - No fabricated tool output; clearly mark assumptions.
@@ -143,7 +143,7 @@ Risk scoring: prioritizes review attention and merge readiness.
 
 | Command              | Purpose        | Outcome                                                        |
 | -------------------- | -------------- | -------------------------------------------------------------- |
-| /review pr 4821      | Full PR review | Fetches metadata & diff, analyzes, outputs structured report   |
+| /review pr 4821      | Full PR review | Uses diff already in context, analyzes, outputs structured report   |
 | /review performance  | Perf audit     | Highlights list rendering, heavy template logic, missing track |
 | /review security     | Security scan  | Flags unsafe patterns, potential secrets, sanitization issues  |
 | /review architecture | Layering check | Detects forbidden imports & coupling                           |
