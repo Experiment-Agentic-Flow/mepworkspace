@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['execute', 'read', 'agent', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
+tools: ['execute', 'read', 'agent', 'search', 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
 description: 'Comprehensive review of a pull request from Bitbucket using PR ID'
 argument-hint: '<PR_ID>'
 ---
