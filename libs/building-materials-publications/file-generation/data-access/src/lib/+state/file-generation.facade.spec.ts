@@ -169,6 +169,15 @@ describe('FileGenerationFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExports());
     });
 
+    it('should dispatch loadExport action when getExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+
+      facade.getExport(exportId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExport({ exportId }));
+    });
+
     it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const publicationKey = 1;
