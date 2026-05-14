@@ -66,7 +66,7 @@ export class AutocountReviewPanelComponent {
     
     // Manually call your toggle function with the flipped value
     this.onToggleAddingMissedSymbols({ value: !currentState });
-}
+  }
 
   readonly searchResult = computed(() => {
     const primarySearch = this.primarySearch();
@@ -123,6 +123,10 @@ export class AutocountReviewPanelComponent {
 
   onClose() {
     this.close.emit();
+  }
+
+  toggleAddToAILibrary(){
+    this.addToAILibrary = !this.addToAILibrary;
   }
 
   deleteSelectedMatches() {
