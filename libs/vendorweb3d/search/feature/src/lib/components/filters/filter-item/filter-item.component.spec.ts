@@ -342,4 +342,89 @@ describe('FilterItemComponent', () => {
     expect(component.previousValue).toBe('bar');
     expect(component.activeValue).toBeNull();
   });
+
+   describe('selectedItemTooltip', () => {
+    it('should return undefined when activeValue is null', () => {
+      component.activeValue = null;
+      component.filters = [
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
+      ];
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return undefined when activeValue is undefined', () => {
+      component.activeValue = undefined;
+      component.filters = [
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
+      ];
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return undefined when activeValue is DEFAULT_FILTER_VALUE', () => {
+      component.activeValue = DEFAULT_FILTER_VALUE;
+      component.filters = [
+        { key: DEFAULT_FILTER_VALUE, field: 'All Categories', value: 'Category: All' },
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
+      ];
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return the field value for a selected filter item', () => {
+      component.activeValue = '1';
+      component.filters = [
+        { key: DEFAULT_FILTER_VALUE, field: 'All Categories', value: 'Category: All' },
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' },
+        { key: '2', field: 'Another Item', value: 'Category: Another Item' }
+      ];
+
+      expect(component.selectedItemTooltip).toBe('Test Item');
+    });
+
+    it('should return the correct field for different selected items', () => {
+      component.filters = [
+        { key: DEFAULT_FILTER_VALUE, field: 'All Materials', value: 'Materials: All' },
+        { key: 'copper', field: 'Copper', value: 'Materials: Copper' },
+        { key: 'steel', field: 'Steel', value: 'Materials: Steel' }
+      ];
+
+      component.activeValue = 'copper';
+      expect(component.selectedItemTooltip).toBe('Copper');
+
+      component.activeValue = 'steel';
+      expect(component.selectedItemTooltip).toBe('Steel');
+    });
+
+    it('should return undefined when activeValue does not match any filter', () => {
+      component.activeValue = 'nonexistent';
+      component.filters = [
+        { key: '1', field: 'Test Item', value: 'Category: Test Item' }
+      ];
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return undefined when filters is null', () => {
+      component.activeValue = '1';
+      component.filters = null;
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return undefined when filters is undefined', () => {
+      component.activeValue = '1';
+      component.filters = undefined;
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+
+    it('should return undefined when filters is empty array', () => {
+      component.activeValue = '1';
+      component.filters = [];
+
+      expect(component.selectedItemTooltip).toBeUndefined();
+    });
+  });
 });

@@ -43,6 +43,14 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     }
   };
 
+  get selectedItemTooltip(): string | undefined {
+    if (!this.activeValue || this.activeValue === DEFAULT_FILTER_VALUE) {
+      return undefined;
+    }
+    const selectedItem = this.filters?.find((f) => f.key === this.activeValue);
+    return selectedItem?.field;
+  }
+
   ngOnInit() {
     this.subscribeToFilterState();
   }
@@ -100,7 +108,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     }
 
     setTimeout(() => {
-      this.noDataText = ''; 
+      this.noDataText = '';
       this.selectBox.instance.option('searchValue', '');
       this.selectBox.instance.option('dataSource', this.filters);
     }, 0);
