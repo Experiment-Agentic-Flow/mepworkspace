@@ -7,7 +7,6 @@ import {
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 import { Observable } from 'rxjs';
 import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from './split-window-drawing.actions';
@@ -121,10 +120,6 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(
       SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId })
     );
-  }
-
-  updateTakeoffWithSaga(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
-    this.store.dispatch(SplitWindowActions.updateTakeoffWithSaga({ updateTakeoffInformation }));
   }
 
   commitTakeoff(annotationGroups: TakeoffAnnotationGroup[] | null) {
