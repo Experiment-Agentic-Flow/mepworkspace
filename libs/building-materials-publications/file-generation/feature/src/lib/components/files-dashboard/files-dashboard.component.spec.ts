@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Export, ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockInstance, MockModule } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { NotificationsManagerService } from '../../services';
 import { FilesGridComponent } from '../files-grid/files-grid.component';
@@ -52,6 +53,7 @@ describe('FilesDashboardComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    MockInstance(FilesGridComponent, 'isFilterApplied', signal(false));
 
     fileGenerationFacadeMock = {
       getExports$: EMPTY,
