@@ -38,10 +38,12 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
+import { Guid } from 'guid-typescript';
+import { DeleteTakeoffEntriesRequest, DeletionType, TakeoffEntryIdentifier } from '../../models/delete-takeoff-entries-request';
 
-enum DeleteTakeoffEntryStatus {
-  DeleteTakeoffEntrySuccess = 'DeleteTakeoffEntrySuccess',
-  DeleteTakeoffEntryFailure = 'DeleteTakeoffEntryFailure',
+enum DeleteTakeoffEntriesStatus {
+  DeleteTakeoffEntriesSuccess = 'DeleteTakeoffEntriesSuccess',
+  DeleteTakeoffEntriesFailure = 'DeleteTakeoffEntriesFailure',
 }
 
 enum SaveTakeoffWithAnnotationsStatus {
@@ -59,12 +61,14 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
-  /**
-   * Tracks pending async deletions to preserve parentToUpdate context for SignalR success handler.
-   * Key: takeoffEntryId, Value: parentToUpdate (or undefined for parent deletions)
-   * Entries are added when async deletion starts and removed on success/failure.
-   */
-  private readonly pendingAsyncDeletions = new Map<string, ConnectFileItem | undefined>();
+  private readonly pendingAsyncDeletions = new Map<
+    string,
+    {
+      itemsToDelete: string[];
+      elementsToDelete: { id: string; parentId: string }[];
+      updatedParents: ConnectFileItem[];
+    }
+  >();
 
   /**
    * Tracks a single pending async save operation to preserve context for SignalR success handler.
@@ -347,60 +351,97 @@ export class QuantityTakeoffManagerEffects {
       newParents.length > 0
         ? firstValueFrom(this.quantityTakeoffOPFSService.addTakeoffEntries(newParents))
         : Promise.resolve(true),
-      parentToUpdate ? this.quantityTakeoffOPFSService.replaceEstimateItem(parentToUpdate) : Promise.resolve(true),
+      parentToUpdate ? this.quantityTakeoffOPFSService.replaceEstimateItems(parentToUpdate) : Promise.resolve(true),
     ]);
 
     // Return true only if all operations succeeded
     return elementsSuccess && newParentsSuccess && parentUpdateSuccess;
   }
 
-  deleteTakeoffEntry$ = createEffect(() =>
+  deleteTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntry),
-      concatMap(({ itemToDelete, parentToUpdate }) => {
-        // Only 3D element deletions are synchronous
-        // All other deletions (manual item/element, 3D parent) are async with SignalR
-        const is3DElement = itemToDelete.origin !== OriginType.manual && !!itemToDelete.parentId;
+      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntries),
+      switchMap(({ itemsToDelete, updatedParents }) => {
+        const estimateId = this.estimatesApi.selectedEstimateId();
+        const groupId = this.getDeleteTakeoffEntriesGroupId();
+        const transactionId = Guid.create().toString();
 
-        // Determine API call based on item origin
-        const apiCall$ = this.executeDeleteApiCall(itemToDelete, parentToUpdate);
+        this.registerPendingDeletion(transactionId, itemsToDelete, updatedParents);
 
-        return apiCall$.pipe(
-          concatMap(async (result) => {
-            if (!result) {
-              return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                error: new Error('Failed to delete takeoff entry'),
-              });
-            }
+        const request = this.buildDeleteTakeoffEntriesRequest(
+          itemsToDelete,
+          updatedParents,
+          estimateId,
+          groupId,
+          transactionId
+        );
 
-            // For 3D element deletions only, process synchronously
-            if (is3DElement) {
-              const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(
-                itemToDelete.id,
-                parentToUpdate
-              );
-
-              if (!opfsSuccess) {
-                return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-                  error: new Error('Failed to update OPFS after takeoff deletion'),
-                });
-              }
-
-              return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
-            }
-
-            // For async deletions (manual items/elements, 3D parent):
-            // API just published the message - actual deletion happens async
-            // Store deletion context for SignalR success handler to access parentToUpdate
-            this.pendingAsyncDeletions.set(itemToDelete.id, parentToUpdate);
-            // Wait for SignalR event; return NO_ACTION to avoid dispatching anything yet
-            return { type: 'NO_ACTION' };
-          }),
-          catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
+        return this.quantityTakeoffService.deleteTakeoffEntries(request).pipe(
+          map(() => ({ type: 'NO_ACTION' })), // Actual success/failure handled via SignalR
+          catchError((error) => of(QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error })))
         );
       })
     )
   );
+
+  /**
+   * Registers a pending deletion in the async deletions map for later OPFS cleanup.
+   * Separates parent items (no parentId) from elements (with parentId) and stores them by transactionId.
+   * @param transactionId - Unique identifier linking the API call to the SignalR notification
+   * @param itemsToDelete - All items being deleted (parents and elements)
+   * @param updatedParents - Parent items that need their counts updated after deletion
+   */
+  private registerPendingDeletion(
+    transactionId: string,
+    itemsToDelete: ConnectFileItem[],
+    updatedParents: ConnectFileItem[]
+  ): void {
+    this.pendingAsyncDeletions.set(transactionId, {
+      itemsToDelete: itemsToDelete.filter((item) => !item.parentId).map((item) => item.id!),
+      elementsToDelete: itemsToDelete
+        .filter((item) => !!item.parentId)
+        .map((item) => ({ id: item.id!, parentId: item.parentId! })),
+      updatedParents,
+    });
+  }
+
+  /**
+   * Builds the DeleteTakeoffEntriesRequest from the items to delete and request metadata.
+   * Groups items by deletion type (ManualTakeoff vs ChangeSet) based on their origin.
+   * @param itemsToDelete - All items being deleted
+   * @param updatedParents - Parent items requiring manual-origin updates after deletion
+   * @param estimateId - Target estimate ID
+   * @param groupId - SignalR group ID for routing backend notifications
+   * @param transactionId - Unique transaction identifier for correlating the SignalR response
+   * @returns Fully constructed DeleteTakeoffEntriesRequest
+   */
+  private buildDeleteTakeoffEntriesRequest(
+    itemsToDelete: ConnectFileItem[],
+    updatedParents: ConnectFileItem[],
+    estimateId: string,
+    groupId: string,
+    transactionId: string
+  ): DeleteTakeoffEntriesRequest {
+    const deletionsByType = new Map<DeletionType, TakeoffEntryIdentifier[]>();
+    for (const item of itemsToDelete) {
+      const type = item.origin === OriginType.manual ? DeletionType.ManualTakeoff : DeletionType.ChangeSet;
+      const identifiers = deletionsByType.get(type) || [];
+      identifiers.push({ id: item.id!, parentId: item.parentId ?? '' });
+      deletionsByType.set(type, identifiers);
+    }
+    const deletions = Array.from(deletionsByType.entries()).map(([deletionType, takeoffEntryIdentifiers]) => ({
+      deletionType,
+      takeoffEntryIdentifiers,
+    }));
+
+    return {
+      estimateId,
+      deletions,
+      updatedParents: updatedParents.filter((parent) => parent.origin === OriginType.manual),
+      groupId,
+      transactionId,
+    };
+  }
 
   updateTakeoffEntry$ = createEffect(() =>
     this.actions$.pipe(
@@ -435,59 +476,6 @@ export class QuantityTakeoffManagerEffects {
   );
 
   /**
-   * Executes the appropriate deletion API call based on item origin (manual vs 3D model)
-   */
-  private executeDeleteApiCall(itemToDelete: ConnectFileItem, parentToUpdate?: ConnectFileItem): Observable<boolean> {
-    const isManualTakeoff = itemToDelete.origin === OriginType.manual;
-
-    if (isManualTakeoff) {
-      return this.executeManualTakeoffDelete(itemToDelete, parentToUpdate);
-    } else {
-      return this.execute3DModelDelete(itemToDelete, parentToUpdate);
-    }
-  }
-
-  /**
-   * Executes API call for manual takeoff deletion using applyTakeoffChanges
-   */
-  private executeManualTakeoffDelete(
-    itemToDelete: ConnectFileItem,
-    parentToUpdate?: ConnectFileItem
-  ): Observable<boolean> {
-    // Only include parentToUpdate if it's a manual item (manual origin AND no jobModelId)
-    const itemsToUpsert =
-      parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId ? [parentToUpdate] : undefined;
-
-    const request: ManualTakeoffBatchModificationRequest = {
-      jobId: this.estimatesApi.selectedEstimateId(),
-      groupId: this.getDeleteTakeoffEntryGroupId(),
-      idToDelete: itemToDelete.id,
-      itemsToUpsert,
-    };
-
-    return this.quantityTakeoffService.applyTakeoffChanges(request);
-  }
-
-  /**
-   * Executes API call for 3D model takeoff deletion using updateTakeoffItem
-   */
-  private execute3DModelDelete(itemToDelete: ConnectFileItem, parentToUpdate?: ConnectFileItem): Observable<boolean> {
-    // Only 3D parent deletions (no parentId) need SignalR groupId for async processing
-    const is3DParentDeletion = !itemToDelete.parentId;
-
-    const deleteRequest: ChangeSetUpdateRequest = {
-      id: itemToDelete.id,
-      estimateId: this.estimatesApi.selectedEstimateId(),
-      parentId: parentToUpdate?.id ?? null,
-      isDeleted: true,
-      // Include groupId only for 3D parent deletions (async with SignalR)
-      ...(is3DParentDeletion && { groupId: this.getDeleteTakeoffEntryGroupId() }),
-    };
-
-    return this.quantityTakeoffService.updateTakeoffItem(deleteRequest);
-  }
-
-  /**
    * Executes the appropriate API call based on item origin (manual vs 3D model)
    */
   private executeUpdateApiCall(
@@ -515,7 +503,7 @@ export class QuantityTakeoffManagerEffects {
     const request: ManualTakeoffBatchModificationRequest = {
       itemPatches: [
         {
-          id: itemToUpdate.id,
+          id: itemToUpdate.id!,
           field: propertyName,
           updatedValue: itemToUpdate[propertyName],
         },
@@ -524,8 +512,8 @@ export class QuantityTakeoffManagerEffects {
 
     // If a parent exists with a manual origin (and no jobModelId), include it for updates (element edits)
     if (parentToUpdate?.origin === OriginType.manual && !parentToUpdate.jobModelId) {
-      request.itemPatches.push({
-        id: parentToUpdate.id,
+      request.itemPatches!.push({
+        id: parentToUpdate.id!,
         field: propertyName,
         updatedValue: parentToUpdate[propertyName],
       });
@@ -554,7 +542,7 @@ export class QuantityTakeoffManagerEffects {
       parentId: itemToUpdate.parentId ?? null,
       changeset: {
         fieldName: propertyName,
-        value: serializedValue,
+        value: serializedValue!,
       },
     };
 
@@ -590,7 +578,7 @@ export class QuantityTakeoffManagerEffects {
     // If itemType changed on a parent, propagate to children
     if (!isElement && propertyName === 'itemType') {
       const propagateSuccess = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        itemToUpdate.id,
+        itemToUpdate.id!,
         propertyName,
         itemToUpdate[propertyName]
       );
@@ -603,7 +591,7 @@ export class QuantityTakeoffManagerEffects {
     // Update parent if provided (element edits)
     if (parentToUpdate && isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateItem(
-        parentToUpdate.id,
+        parentToUpdate.id!,
         propertyName,
         parentToUpdate[propertyName]
       );
@@ -618,13 +606,13 @@ export class QuantityTakeoffManagerEffects {
   private async updateItemInOPFS(item: ConnectFileItem, propertyName: string, isElement: boolean): Promise<boolean> {
     if (isElement) {
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
-        item.id,
-        item.parentId,
+        item.id!,
+        item.parentId!,
         propertyName,
         item[propertyName]
       );
     } else {
-      return await this.quantityTakeoffOPFSService.updateEstimateItem(item.id, propertyName, item[propertyName]);
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(item.id!, propertyName, item[propertyName]);
     }
   }
 
@@ -650,7 +638,7 @@ export class QuantityTakeoffManagerEffects {
         // Mutation events - successful add/update/delete operations
         QuantityTakeoffManagerAction.addTakeoffEntrySuccess,
         QuantityTakeoffManagerAction.updateTakeoffEntrySuccess,
-        QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess,
+        QuantityTakeoffManagerAction.deleteTakeoffEntriesSuccess,
 
         // Model processing events - add/update models
         QuantityTakeoffManagerAction.processConnectModelsDataSuccess,
@@ -752,25 +740,25 @@ export class QuantityTakeoffManagerEffects {
   }
 
   /**
-   * Generates the SignalR group ID for delete takeoff entry notifications.
-   * Group ID format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRY
+   * Generates the SignalR group ID for delete takeoff entries notifications.
+   * Group ID format: {customerId}_{userId}_{estimateId}_DELETE_TAKEOFF_ENTRIES
    * Used to ensure clients only receive notifications for their own operations.
    * @returns The formatted group ID string
    */
-  private getDeleteTakeoffEntryGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_TAKEOFF_ENTRY`;
+  private getDeleteTakeoffEntriesGroupId(): string {
+    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_TAKEOFF_ENTRIES`;
   }
 
   /**
-   * Configures the SignalR hub connection for delete takeoff entry operations.
+   * Configures the SignalR hub connection for delete takeoff entries operations.
    * Returns hub configuration with URL including groupId query parameter for automatic group joining.
    * @returns Object containing hub URL and hub name for SignalR connection
    */
-  private getDeleteTakeoffEntryHub(): any {
-    const groupId = this.getDeleteTakeoffEntryGroupId();
+  private getDeleteTakeoffEntriesHub(): any {
+    const groupId = this.getDeleteTakeoffEntriesGroupId();
     return {
-      url: `${this.quantityTakeoffBaseURI}/deletetakeoffentryhub?groupId=${groupId}`,
-      hubName: 'DeleteTakeoffEntryHub',
+      url: `${this.quantityTakeoffBaseURI}/deletetakeoffentrieshub?groupId=${groupId}`,
+      hubName: 'DeleteTakeoffEntriesHub',
       options: { automaticReconnect: true },
     };
   }
@@ -800,105 +788,107 @@ export class QuantityTakeoffManagerEffects {
   }
 
   /**
-   * Creates SignalR hub connection for delete takeoff entry notifications.
+   * Creates SignalR hub connection for delete takeoff entries notifications.
    * Establishes real-time connection to receive success/failure events from backend.
    * Uses automatic reconnection to handle temporary network issues.
    */
-  createDeleteTakeoffEntryConnection$ = createEffect(() =>
+  createDeleteTakeoffEntriesConnection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createDeleteTakeoffEntrySignalRConnection),
+      ofType(QuantityTakeoffManagerAction.createDeleteTakeoffEntriesSignalRConnection),
       map(() => {
         return ngrxSignalr.createSignalRHub({
-          ...this.getDeleteTakeoffEntryHub(),
+          ...this.getDeleteTakeoffEntriesHub(),
         });
       })
     )
   );
 
   /**
-   * Disconnects from the delete takeoff entry SignalR hub.
+   * Disconnects from the delete takeoff entries SignalR hub.
    */
-  disconnectDeleteTakeoffEntry$ = createEffect(() =>
+  disconnectDeleteTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntrySignalR),
+      ofType(QuantityTakeoffManagerAction.disconnectDeleteTakeoffEntriesSignalR),
       map(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getDeleteTakeoffEntryHub()));
+        return of(ngrxSignalr.stopSignalRHub(this.getDeleteTakeoffEntriesHub()));
       }),
       concatMap((action$) => action$)
     )
   );
 
   /**
-   * Listens to events from the delete takeoff entry SignalR hub.
+   * Listens to events from the delete takeoff entries SignalR hub.
    * Sets up event listeners for success and failure notifications.
    * Starts the hub after setting up event listeners.
    */
-  listenToDeleteTakeoffEntryEvents$ = createEffect(() =>
+  listenToDeleteTakeoffEntriesEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getDeleteTakeoffEntryHub().hubName),
+      filter((action) => action.hubName === this.getDeleteTakeoffEntriesHub().hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onDeleteTakeoffEntrySuccess$ = hub.on(DeleteTakeoffEntryStatus.DeleteTakeoffEntrySuccess).pipe(
-          map((takeoffEntryId: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntrySignalRSuccess({ takeoffEntryId });
+        const onDeleteTakeoffEntriesSuccess$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesSuccess).pipe(
+          map((transactionId: string) => {
+            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess({ transactionId });
           })
         );
 
-        const onDeleteTakeoffEntryFailure$ = hub.on(DeleteTakeoffEntryStatus.DeleteTakeoffEntryFailure).pipe(
+        const onDeleteTakeoffEntriesFailure$ = hub.on(DeleteTakeoffEntriesStatus.DeleteTakeoffEntriesFailure).pipe(
           map((errorMessage: string) => {
-            return QuantityTakeoffManagerAction.deleteTakeoffEntrySignalRFailure({ errorMessage });
+            return QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure({
+              error: new Error(`SignalR Delete Failed: ${errorMessage}`),
+            });
           })
         );
 
-        return merge(onDeleteTakeoffEntrySuccess$, onDeleteTakeoffEntryFailure$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(
+          onDeleteTakeoffEntriesSuccess$,
+          onDeleteTakeoffEntriesFailure$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
       })
     )
   );
 
   /**
-   * Handles successful delete takeoff entry SignalR notification.
+   * Handles successful delete takeoff entries SignalR notification.
    * Handles all async deletions: manual items, manual elements, and 3D parents.
-   * Retrieves parentToUpdate from pending deletions map for OPFS cleanup.
+   * Retrieves pending deletion context (items, elements, updated parents) by transactionId for OPFS cleanup.
    */
-  handleDeleteTakeoffEntrySignalRSuccess$ = createEffect(() =>
+  handleDeleteTakeoffEntriesSignalRSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntrySignalRSuccess),
-      concatMap(async ({ takeoffEntryId }) => {
-        // Retrieve and remove parentToUpdate context stored when deletion was initiated
-        const parentToUpdate = this.pendingAsyncDeletions.get(takeoffEntryId);
-        this.pendingAsyncDeletions.delete(takeoffEntryId);
+      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRSuccess),
+      concatMap(async ({ transactionId }) => {
+        // Retrieve and remove pending deletion context stored when deletion was initiated
+        const { itemsToDelete, elementsToDelete, updatedParents } = this.pendingAsyncDeletions.get(transactionId)!;
+        this.pendingAsyncDeletions.delete(transactionId);
 
-        // Async deletion confirmed by backend - perform OPFS cleanup
-        // For element deletions: parentToUpdate contains reaggregated parent values
-        // For parent deletions: parentToUpdate is undefined
-        const opfsSuccess = await this.quantityTakeoffOPFSService.performTakeoffDeletion(
-          takeoffEntryId,
-          parentToUpdate
+        const opfsSuccess = await this.quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(
+          itemsToDelete,
+          elementsToDelete,
+          updatedParents
         );
 
         if (!opfsSuccess) {
-          return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
+          return QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({
             error: new Error('Failed to update OPFS after SignalR delete confirmation'),
           });
         }
 
-        return QuantityTakeoffManagerAction.takeoffEntryDeleteSuccess();
+        return QuantityTakeoffManagerAction.deleteTakeoffEntriesSuccess();
       }),
-      catchError((error) => of(QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({ error })))
+      catchError((error) => of(QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error })))
     )
   );
 
   /**
-   * Handles failed delete takeoff entry SignalR notification.
-   * Dispatches failure action with error message from backend.
+   * Handles failed delete takeoff entries SignalR notification.
+   * Dispatches failure action with error from backend.
    */
-  handleDeleteTakeoffEntrySignalRFailure$ = createEffect(() =>
+  handleDeleteTakeoffEntriesSignalRFailure$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntrySignalRFailure),
-      map(({ errorMessage }) => {
-        return QuantityTakeoffManagerAction.takeoffEntryDeleteFailure({
-          error: new Error(`SignalR Delete Failed: ${errorMessage}`),
-        });
+      ofType(QuantityTakeoffManagerAction.deleteTakeoffEntriesSignalRFailure),
+      map(({ error }) => {
+        return QuantityTakeoffManagerAction.deleteTakeoffEntriesFailure({ error });
       })
     )
   );
