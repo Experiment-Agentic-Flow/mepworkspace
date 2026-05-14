@@ -218,5 +218,23 @@ describe('ProjectsToolbarPanelComponent', () => {
       flushMicrotasks();
       expect(retrySpy).not.toHaveBeenCalled();
     }));
+
+    it('should re-run effect with isOpen false when panel is closed after being open', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('projects', [{ id: '1' }]);
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('errorMessage', null);
+
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+
+      component.close();
+      TestBed.flushEffects();
+      flushMicrotasks();
+
+      // retryRequested should not fire when panel is closed
+      expect(retrySpy).not.toHaveBeenCalled();
+    }));
   });
 });
