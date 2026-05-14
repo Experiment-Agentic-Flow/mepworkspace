@@ -1,6 +1,6 @@
 import { Component, ElementRef, NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -24,7 +24,7 @@ class MockTakeoffAuditTrailComponent {
 describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let component: AdaptiveLayoutTakeoffContainerComponent;
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
   let takeoffCreatedSubject: Subject<any>;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
   let localStorageService = MockService(LocalStorageService);
@@ -37,7 +37,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
   beforeEach(() => {
     takeoffCreatedSubject = new Subject<any>();
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    CoreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffCreated$: takeoffCreatedSubject.asObservable(),
     });
 
@@ -61,7 +61,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       declarations: [AdaptiveLayoutTakeoffContainerComponent],
       imports: [MockTakeoffAuditTrailComponent],
       providers: [
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: AuthenticateApi, useValue: authenticateApi },

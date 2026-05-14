@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
-  CoreTakeoffFacade,
+  CoreTakeoffApi,
   CoreTakeoffBroadcast,
   CoreTakeoffAction,
 } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -15,7 +15,7 @@ export class CustomItemsTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoreTakeoffBroadcast.takeoffCountChanged, CoreTakeoffBroadcast.takeoffLengthChanged),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
@@ -42,7 +42,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffPriceCleared,
         CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
       ),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
@@ -68,7 +68,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffLaborCleared,
         CoreTakeoffBroadcast.takeoffLaborUnitCleared,
       ),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
@@ -86,7 +86,7 @@ export class CustomItemsTakeoffCalculationEffects {
 
   constructor(
     private actions$: Actions,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private CoreTakeoffApi: CoreTakeoffApi,
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {}
 }

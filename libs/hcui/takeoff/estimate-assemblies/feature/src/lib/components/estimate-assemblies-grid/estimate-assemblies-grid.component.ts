@@ -11,7 +11,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -58,7 +58,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private CoreTakeoffApi: CoreTakeoffApi,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
     private estimateTakeoffApi: EstimateTakeoffApi,
@@ -99,7 +99,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.CoreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { CoreTakeoffFacade, HcuiTakeoffCoreDataAccessModule, clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { HcuiTakeoffCoreDataAccessModule, clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';

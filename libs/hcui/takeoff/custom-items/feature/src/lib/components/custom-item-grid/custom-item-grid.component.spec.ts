@@ -2,7 +2,8 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemGridFacade,
@@ -25,7 +26,7 @@ describe('CustomItemGridComponent', () => {
   let mockDataSource: any;
   let customItemDataSourceBuilderService: CustomItemDataSourceBuilderService;
   let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
 
   let customItemGridFacade: CustomItemGridFacade;
   let stateService: StateService;
@@ -41,7 +42,7 @@ describe('CustomItemGridComponent', () => {
     itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
     spyOnAllFunctions(itemUpdateNotificationsServiceMock);
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    CoreTakeoffApi = MockService(CoreTakeoffApi);
 
     stateService = MockService(StateService, {
       contentViewType$: of(ContentViewType.UK),
@@ -68,7 +69,7 @@ describe('CustomItemGridComponent', () => {
     const gridConfigFactoryStub = MockService(CustomItemGridConfigFactory, {
       getGridOptions: () => <any>mockGridOptions(),
     });
-    coreTakeoffFacade.takeoffCreated$ = EMPTY;
+    CoreTakeoffApi.takeoffCreated$ = EMPTY;
 
     customItemGridFacade = MockService(CustomItemGridFacade, {
       refreshCustomItems$: of(),
@@ -94,7 +95,7 @@ describe('CustomItemGridComponent', () => {
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
       ],
@@ -125,7 +126,7 @@ describe('CustomItemGridComponent', () => {
   describe('Grid refresh', () => {
     it('should refresh when the takeoff is created', () => {
       const takeoffCreatedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffCreated$ = takeoffCreatedSubject.asObservable();
+      CoreTakeoffApi.takeoffCreated$ = takeoffCreatedSubject.asObservable();
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;

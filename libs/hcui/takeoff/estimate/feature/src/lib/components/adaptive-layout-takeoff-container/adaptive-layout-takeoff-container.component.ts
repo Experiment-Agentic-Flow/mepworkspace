@@ -15,7 +15,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -69,7 +69,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     return window.innerHeight - this.MIN_TAKEOFF_AREA_SIZE - this.BREADCRUMB_HEIGHT;
   }
 
-  private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi: CoreTakeoffApi = inject(CoreTakeoffApi);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private destroyRef = inject(DestroyRef);
@@ -112,7 +112,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   ngOnInit(): void {
-    this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+    this.CoreTakeoffApi.takeoffCreated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
   }

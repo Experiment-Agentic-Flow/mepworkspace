@@ -18,6 +18,8 @@ export class TakeoffPanelFacade {
   externalCommitConfirmed$: Observable<void>;
   cancelTakeoff$: Observable<void>;
   activeTakeoff$: Observable<ActiveTakeoff>;
+  takeoffError$: Observable<void>;
+  takeoffFinished$: Observable<void>;
 
   isLinkedMeasureCommitted = this.store.selectSignal(TakeoffContextQuery.getIsLinkedMeasureCommitted);
   isTwoStageCommit = this.store.selectSignal(TakeoffContextQuery.getIsTwoStageCommit);
@@ -32,6 +34,15 @@ export class TakeoffPanelFacade {
     this.externalCommitConfirmed$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
+    this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
+    this.takeoffFinished$ = this.actions$.pipe(
+      ofType(
+        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelClosed,
+        CoreTakeoffAction.takeoffCommitSuccess,
+        CoreTakeoffAction.takeoffEditSuccess
+      )
+    );
   }
 
   requestMeasureCommit() {
