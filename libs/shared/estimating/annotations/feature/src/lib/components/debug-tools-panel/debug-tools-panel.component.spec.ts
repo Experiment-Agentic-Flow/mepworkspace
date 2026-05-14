@@ -104,13 +104,13 @@ describe('DebugToolsPanelComponent', () => {
     const mockDrawingWithClassification: Partial<Drawing> = {
       id: 'drawing-1',
       classificationDiscipline: 'Mechanical',
-      classificationSubcategory: 'HVAC',
-      classificationDocumentType: 'Floor Plan',
+      classificationSubcategories: ['HVAC'],
+      classificationDocumentTypes: ['Floor Plan'],
     };
     const expectedClassification = {
       discipline: 'Mechanical',
-      subcategory: 'HVAC',
-      documentType: 'Floor Plan',
+      subcategories: ['HVAC'],
+      documentTypes: ['Floor Plan'],
     };
 
     it('should set classification from drawing when drawing has classification fields', () => {
@@ -129,8 +129,8 @@ describe('DebugToolsPanelComponent', () => {
 
       expect(component.classification).toEqual({
         discipline: undefined,
-        subcategory: undefined,
-        documentType: undefined,
+        subcategories: undefined,
+        documentTypes: undefined,
       });
     });
 
