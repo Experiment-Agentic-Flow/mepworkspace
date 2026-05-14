@@ -42,6 +42,7 @@ export interface BulkEditColumnOptions {
   width?: number | string;
   minWidth?: number;
   allowEditing?: boolean;
+  disable?: boolean;
   allowFiltering?: boolean;
   allowHeaderFiltering?: boolean;
   filterOperations?: BulkEditFilterOperation[];

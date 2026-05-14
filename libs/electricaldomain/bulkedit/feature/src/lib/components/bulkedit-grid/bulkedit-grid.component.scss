@@ -281,8 +281,13 @@
       max-height: 2.4em; // 2 lines at 1.2em line-height
     }
 
-    .dx-datagrid-content .dx-data-row > td.readonly-column {
-      color: #9EA2A9;
-    }
+		.dx-datagrid-content .dx-data-row > td.readonly-column {
+			color: #7c8088;
+			background-color: #eef1f5;
+		}
+
+		.dx-datagrid-content .dx-data-row:nth-child(odd) > td.readonly-column {
+			background-color: #e8ecf2;
+		}
 	}
 }
