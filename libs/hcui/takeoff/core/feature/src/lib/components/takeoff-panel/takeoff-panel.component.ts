@@ -14,7 +14,7 @@ import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@jsverse/transloco';
@@ -59,7 +59,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private takeoffPanelFacade: TakeoffPanelFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService
   ) {
@@ -117,11 +116,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
         this.takeoffPanelForm.markAsUntouched();
       });
 
-    this.coreTakeoffFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
+    this.takeoffPanelFacade.takeoffError$.pipe(takeUntil(this.unsubscribe$)).subscribe((error) => {
       this.forceValidateAllFormFields(this.takeoffPanelForm);
     });
 
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.takeoffPanelFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isOpen = false;
       this.visible.set(false);
     });

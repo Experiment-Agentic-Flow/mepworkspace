@@ -29,7 +29,7 @@ import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -56,7 +56,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   transactionId: string = Guid.create().toString();
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private CoreTakeoffApi = inject(CoreTakeoffApi);
 
   @Input() hasGraphicalTakeoff: boolean;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -73,11 +73,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.isEditAssemblyTakeoffPanelOpen.set(false);
     });
 
-    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.CoreTakeoffApi.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.reloadAuditTrail();
     });
   }

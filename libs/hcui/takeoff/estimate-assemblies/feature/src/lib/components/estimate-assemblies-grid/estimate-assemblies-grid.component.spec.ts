@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -38,7 +38,7 @@ describe('EstimateAssembliesGridComponent', () => {
       },
     };
 
-    const coreTakeoffFacade = {
+    const CoreTakeoffApi = {
       takeoffSaved$: new Subject(),
     };
 
@@ -73,7 +73,7 @@ describe('EstimateAssembliesGridComponent', () => {
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         { provide: EstimateAssembliesDataSourceBuilderService, useValue: estimateAssembliesDataSourceBuilderService },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
         provideZoneChangeDetection()
@@ -113,7 +113,7 @@ describe('EstimateAssembliesGridComponent', () => {
     it('should refresh grid when the takeoffSaved$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSourceConfiguration');
-      const facade = TestBed.inject(CoreTakeoffFacade);
+      const facade = TestBed.inject(CoreTakeoffApi);
       let takeoffSavedSubject = new Subject<any>();
       facade.takeoffSaved$ = takeoffSavedSubject.asObservable();
 

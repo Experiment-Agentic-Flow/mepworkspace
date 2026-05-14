@@ -11,7 +11,8 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemGridFacade,
@@ -66,7 +67,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private CoreTakeoffApi: CoreTakeoffApi,
     private customItemGridFacade: CustomItemGridFacade,
     private viewContainerRef: ViewContainerRef
   ) {
@@ -104,7 +105,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.coreTakeoffFacade.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.CoreTakeoffApi.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 

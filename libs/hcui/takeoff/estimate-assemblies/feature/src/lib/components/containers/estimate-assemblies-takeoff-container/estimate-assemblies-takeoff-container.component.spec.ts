@@ -8,18 +8,18 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { EstimateAssembliesGridComponent } from '../../estimate-assemblies-grid/estimate-assemblies-grid.component';
 import { AssemblyTakeoffPanelComponent } from './../../../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { EstimateAssembliesTakeoffContainerComponent } from './estimate-assemblies-takeoff-container.component';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 describe('EstimateAssembliesTakeoffContainerComponent', () => {
   let component: EstimateAssembliesTakeoffContainerComponent;
   let fixture: ComponentFixture<EstimateAssembliesTakeoffContainerComponent>;
   let estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     estimateAssembliesTakeoffContainerFacade = MockService(EstimateAssembliesTakeoffContainerFacade);
     estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$ = of(false);
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    CoreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY,
     });
     await TestBed.configureTestingModule({
@@ -28,7 +28,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
         MockComponent(EstimateAssembliesGridComponent),
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+      providers: [{ provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -37,8 +37,8 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
       useFactory: () => estimateAssembliesTakeoffContainerFacade,
     });
 
-    TestBed.overrideProvider(CoreTakeoffFacade, {
-      useFactory: () => coreTakeoffFacade,
+    TestBed.overrideProvider(CoreTakeoffApi, {
+      useFactory: () => CoreTakeoffApi,
     });
 
     fixture = TestBed.createComponent(EstimateAssembliesTakeoffContainerComponent);
@@ -63,7 +63,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
       fixture = TestBed.createComponent(EstimateAssembliesTakeoffContainerComponent);
       component = fixture.componentInstance;
       component.isTakeoffPanelVisible = true;
