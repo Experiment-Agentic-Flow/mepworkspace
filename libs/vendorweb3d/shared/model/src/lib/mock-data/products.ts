@@ -19,8 +19,6 @@ export const PRODUCT_DETAILS_MOCK = {
   isFergusonApproved: true,
   material: 'Test material',
   manufacturer: 'Test manufacturer',
-  alternateManufacturer: null,
-  brand: 'Test Brand',
   path: '/test/path',
   downloadPath: {
     advanced: '/test/path',
@@ -48,8 +46,6 @@ export const PRODUCTS_EMPTY_STATE = {
   facets: {
     categories: [],
     manufacturers: [],
-    alternateManufacturers: [],
-    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
@@ -68,8 +64,6 @@ export const PRODUCTS_PAGINATED_OBJECT = {
   facets: {
     categories: [],
     manufacturers: [],
-    alternateManufacturers: [],
-    brands: [],
     materials: [],
     installTypes: [],
     productTypes: [],
