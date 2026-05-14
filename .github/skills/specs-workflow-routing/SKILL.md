@@ -1,6 +1,6 @@
 ---
 name: specs-workflow-routing
-description: Canonical routing, filename mapping, branch prefixes, and artifact naming for Specs workflow.
+description: Canonical routing, filename mapping, and artifact naming for Specs workflow.
 ---
 
 # Specs Workflow Routing and Artifacts
@@ -19,25 +19,16 @@ Both `tech-researcher` and `specs-writer` are polymorphic and auto-adapt to issu
 | `Task` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 | `Bug` | `tech-researcher` | `specs-writer` | `SPEC-{KEY}-Plan.md` |
 
-## Branch Prefix Mapping
-
-| Issue Type | Branch Prefix |
-|------------|---------------|
-| `Epic` | `epic/{JIRA_KEY}` |
-| `Spike` | `spike/{JIRA_KEY}` |
-| `Bug` | `bugfix/{JIRA_KEY}` |
-| Other (`Story`/`Task`) | `feature/{JIRA_KEY}` |
-
 ## Artifact Naming
 
-| Artifact | Filename Pattern | Producer |
-|----------|------------------|----------|
-| Requirement Brief | `BRIEF-{JIRA_KEY}.md` | `jira-analyst` |
-| Technical Context | `CONTEXT-{JIRA_KEY}.md` | `tech-researcher` |
-| Spec | `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` | `specs-writer` |
+| Artifact | Filename Pattern | Location | Producer |
+|----------|------------------|----------|----------|
+| Requirement Brief | `BRIEF-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `jira-analyst` |
+| Technical Context | `CONTEXT-{JIRA_KEY}.md` | `docs/specs/{JIRA_KEY}/` | `tech-researcher` |
+| Spec | `SPEC-{JIRA_KEY}-{Plan|Epic|Spike}.md` | `docs/specs/{JIRA_KEY}/` | `specs-writer` |
 
 ## Policy
 
-- Files are created in repository root unless a workflow variant explicitly overrides this.
+- All three artifacts (BRIEF, CONTEXT, SPEC) are created in `docs/specs/{JIRA_KEY}/`. The directory is created automatically by the `create_file` tool.
 - Orchestrator, writer, prompts, and helper docs should reference this skill instead of duplicating mapping tables.
 - If mappings change, update this skill first.

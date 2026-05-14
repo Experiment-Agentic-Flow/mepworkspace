@@ -32,12 +32,12 @@ describe('TargetFieldsService', () => {
       { name: 'Price', dataType: 'number', required: false },
     ];
 
-    it('should GET from /targetfields', () => {
+    it('should GET from /targetfields with fileId as query param', () => {
       let result: TargetField[] | undefined;
 
-      service.getTargetFields().subscribe((res) => (result = res));
+      service.getTargetFields('file-123').subscribe((res) => (result = res));
 
-      const req = httpController.expectOne(`${baseUri}/TargetFields`);
+      const req = httpController.expectOne(`${baseUri}/TargetFields?fileId=file-123`);
       expect(req.request.method).toBe('GET');
       req.flush(mockTargetFields);
 

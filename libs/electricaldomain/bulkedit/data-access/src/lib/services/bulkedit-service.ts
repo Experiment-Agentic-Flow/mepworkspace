@@ -1,11 +1,12 @@
 import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { DeviceCombination, DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
 const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
@@ -90,4 +91,45 @@ export class BulkEditService{
     console.log(url);
     return this.httpClient.post<DisplayableDeviceCombination[]>(url, filter ?? [], { headers: { 'Accept-Language': lang } });
   }
+
+  getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DisplayableDeviceCombination) : Observable<DeviceCombinationEntity> {
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+    console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
+    console.log(url);
+    return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
+  }
+
+  /**
+   * Sends a batch-apply request for protective devices with the proposed changes.
+   * @param projectId The project ID for which to apply the changes.
+   * @param proposedStates The list of proposed DisplayableDeviceCombination states to apply.
+   * @returns An observable of the apply response for multiple protective devices.
+   */
+  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): Observable<ApplyResponseForMultipleProtectiveDevices> {
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/batchapply/${projectId}`;
+    const payload = proposedStates.map((state) => this.toBatchApplyDeviceCombination(state));
+    console.log('%cBatchApplyProtectiveDevices URL:', 'background: black; color: Orange');
+    console.log(url);
+    console.log('%cBatchApplyProtectiveDevices Payload:', 'background: black; color: Orange');
+    return this.httpClient.post<ApplyResponseForMultipleProtectiveDevices>(url, payload);
+  }
+
+  //#region Private methods
+
+  /**
+   * Transforms a DisplayableDeviceCombination into the format expected by the batch-apply endpoint.
+   * @param state The DisplayableDeviceCombination to transform.
+   * @returns The transformed DeviceCombination with optional ownerId and locationId.
+   */
+  private toBatchApplyDeviceCombination(state: DisplayableDeviceCombination): DeviceCombination & { ownerId?: string; locationId?: string } {
+    return {
+      ownerId: state.ownerId,
+      locationId: state.locationId,
+      ocpd: state.ocpd ?? null,
+      rcd: state.rcd ?? null,
+      afdd: state.afdd ?? null,
+    };
+  }
+
+  //#endregion
 }

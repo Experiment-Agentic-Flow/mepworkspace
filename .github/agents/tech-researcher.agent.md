@@ -36,7 +36,7 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 - Inputs: Requirement Brief (from Jira Analyst), workspace context, codebase structure
 ## Output Format
 - Technical Context (Markdown file - MUST save using `create_file` tool)
-- File location: `CONTEXT-{JIRA_KEY}.md` (repository root only, no subdirectories)
+- File location: `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md`
 - Implementation plan, risk/feasibility notes
 - If blocked: Error message with remediation steps
 
@@ -136,14 +136,24 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    ```
    ```
 
-6. Invoke Plan Agent (**REQUIRED**):
-   - Use `runSubagent` to call planning with clear prompt including Requirement Brief and impacted projects
-  - Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`
+6. **Generate Implementation Plan (REQUIRED)**:
+   - Use `runSubagent` to produce a step-by-step implementation plan. Follow invocation pattern in `.github/skills/specs-subagent-invocation/SKILL.md`.
+   - Invocation example:
+     ```typescript
+     const implementationPlan = await runSubagent({
+       description: "Implementation Plan",
+       prompt: `Requirement Brief: ${requirementBrief}
+                Impacted projects: ${impactedProjects.join(", ")}.
+                Output ordered actionable steps with exact file paths,
+                Nx generator commands with all flags populated (no placeholders),
+                effort estimates, and risk notes.`
+     });
+     ```
    - Request plan output include:
      - Exact file paths with line number references
      - Nx generator commands with all flags populated (no `{placeholder}` values)
      - Step-by-step sequence with code snippet references
-   - Embed output verbatim in Technical Context under "Plan Agent Output" section
+   - Embed output verbatim in Technical Context under "Implementation Plan" section
    - On unavailability: Include minimal manual plan (3-10 steps) with error documentation and code-level detail
 
 7. **Technical Design (Implementation-Ready Code)**:
@@ -281,7 +291,7 @@ Before returning Technical Context, apply the validation gates defined in `.gith
     - Data models/DTOs from Swagger
   - API Changes and DTOs (interface signatures)
   - Security Considerations
-  - Plan Agent Output (verbatim)
+  - Implementation Plan (verbatim)
   - Feasibility Analysis and Risks
   - **Additional for Epics**:
     - Milestones & Timeline (high-level breakdown)
@@ -318,7 +328,7 @@ Before returning Technical Context, apply the validation gates defined in `.gith
 - **Missing tools**: Use available `nx-mcp-server/*` alternatives or manual instruction file references. Document fallback approach.
 - **Missing file paths**: Annotate as "to be created" with justification.
 - **Assumptions required**: Do NOT fabricate. Add to Open Questions instead. Reference instruction files for patterns.
-- **File path not found**: If an expected file path referenced in the Plan Agent output does not exist, annotate it as "to be created" and include a justification.
+- **File path not found**: If an expected file path referenced in the Implementation Plan does not exist, annotate it as "to be created" and include a justification.
 - **Nx tools unavailable**: Record the limitation and use a best-effort manual mapping listing top-level projects likely affected, referencing `.github/skills/nx-patterns/SKILL.md` and workspace structure.
 - Always return a Technical Context section, even if some subsections are partial or based on fallback strategies. Clearly annotate which sections are based on fallback/manual mapping.
 - Do NOT modify code in this step — produce a plan only.

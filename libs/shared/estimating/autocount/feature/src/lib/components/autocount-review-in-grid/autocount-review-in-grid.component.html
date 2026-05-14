@@ -49,6 +49,7 @@
       [subSearchId]="subSearchId"
       [matches]="uncountedMatches()"
       [drawingRotation]="drawingRotation"
+      [isAutomatedSearch]="isAutomatedSearch()"
       (defineSecondarySearchArea)="onDefineSecondarySearchArea($event)"
     ></mep-autocount-result-matches>
   </div>
@@ -74,6 +75,8 @@
             (click)="deleteSelectedMatches()"
           ></button>
         </div>
+
+        <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
       </div>
     </div>
     <button
@@ -86,5 +89,10 @@
     </button>
   </div>
 
-  <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
+  <mep-autocount-draw
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    (close)="onClose()"
+  />
 </div>

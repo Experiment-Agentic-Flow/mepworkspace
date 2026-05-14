@@ -6,13 +6,15 @@ import { select, Store } from '@ngrx/store';
 import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { BulkEditService } from '../services/bulkedit-service';
-import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest } from './bulkedit.models';
+import { BatchUpdateCablesRequest } from './bulkedit.models';
+import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice, WebViewService, BatchUpdateDeviceCombinationRequest } from '@hcworkspace/electricaldomain/common/data-access';
 
 @Injectable()
 export class BulkEditEffects {
   private actions$ = inject(Actions);
   private bulkEditService = inject(BulkEditService);
   private store = inject(Store);
+  private webViewService = inject(WebViewService);
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -164,5 +166,67 @@ export class BulkEditEffects {
       })
     )
   );
+
+  batchApplyProtectiveDevices$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevices),
+      exhaustMap((action) =>
+        this.bulkEditService.batchApplyProtectiveDevices(action.projectId, action.proposedStates).pipe(
+          map((response) => BulkEditActions.batchApplyProtectiveDevicesSuccess({ response })),
+          catchError((error) => of(BulkEditActions.batchApplyProtectiveDevicesFailure({ error })))
+        )
+      )
+    )
+  );
+
+  batchApplyProtectiveDevicesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyProtectiveDevicesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitProtectiveDeviceTriggeredEvents({ eventIds: action.response.eventIds }))
+      )
+    )
+  );
+
+  emitProtectiveDeviceTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitProtectiveDeviceTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds,
+          },
+        });
+
+        return of(BulkEditActions.emitProtectiveDeviceTriggeredEventsSuccess());
+      })
+    )
+  );
+
   //#endregion
+
+  batchApplyCablesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.batchApplyCablesSuccess),
+      switchMap((action) =>
+        of(BulkEditActions.emitBulkCableTriggeredEvents({ eventIds: action.response.eventIds ?? [] }))
+      )
+    )
+  );
+
+  emitBulkCableTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(BulkEditActions.emitBulkCableTriggeredEvents),
+      switchMap((action) => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(BulkEditActions.emitBulkCableTriggeredEventsSuccess());
+      })
+    )
+  );
 }

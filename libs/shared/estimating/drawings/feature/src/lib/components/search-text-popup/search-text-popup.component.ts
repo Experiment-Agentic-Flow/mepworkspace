@@ -12,11 +12,14 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DrawingSearchResult } from '../../models/drawing-search-result';
 import { SearchResultMatch } from '../../models/drawing-ocr-result';
-import { MOCK_DRAWING_OCR_RESULTS } from './mock-drawing-ocr-results';
+import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
 
 @Component({
   selector: 'mep-search-text-popup',
@@ -33,14 +36,38 @@ export class SearchTextPopupComponent {
   readonly currentResultIndex = signal(1);
   readonly searchResultMatches = signal<SearchResultMatch[]>([]);
 
+  readonly isSearching = signal(false);
+  readonly isSearchingAllDrawings = signal(false);
+  readonly isAllDrawingsDropdownOpen = signal(false);
+  readonly allDrawingsTotalCount = signal<number | null>(null);
+  readonly allDrawingsFilter = signal('');
+  readonly allDrawingsResults = signal<DrawingSearchResult[]>([]);
+
   readonly hasSearchBeenPerformed = computed(() => this.searchResultsTotal() !== null);
   readonly hasSearchResults = computed(() => (this.searchResultsTotal() ?? 0) > 0);
+  readonly hasAllDrawingsSearchBeenPerformed = computed(() => this.allDrawingsTotalCount() !== null);
 
-  private readonly currentDrawingId: Signal<string | undefined>;
-  private readonly injector = inject(Injector);
+  readonly currentDrawingIdValue = computed(() => this.currentDrawingId());
+
+  readonly filteredDrawingsWithResults = computed(() => {
+    const filter = this.allDrawingsFilter().toLowerCase();
+    if (!filter) {
+      return this.allDrawingsResults();
+    }
+    return this.allDrawingsResults().filter((r) => r.drawing.name.toLowerCase().includes(filter));
+  });
+
+  private readonly currentDrawingId!: Signal<string | undefined>;
+  private readonly previousDrawingId = signal<string | undefined>(undefined);
 
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
+
+  private readonly injector = inject(Injector);
+  private readonly drawingsFacade = inject(DrawingsFacade);
+  private readonly allActiveDrawings = toSignal(this.drawingsFacade.allActiveDrawings$, {
+    initialValue: [] as Drawing[],
+  });
 
   private readonly currentDrawingMatches = computed(() =>
     this.searchResultMatches().filter((m) => m.drawingId === this.currentDrawingId())
@@ -60,13 +87,24 @@ export class SearchTextPopupComponent {
     this.currentDrawingId = toSignal(sharedGraphicalTakeoffApi.loadedDrawingId$);
 
     effect(() => {
+      const curr = this.currentDrawingId();
+      const prev = this.previousDrawingId();
+      if (curr && prev && curr !== prev && this.hasSearchBeenPerformed()) {
+        this.switchToDrawing(curr);
+      }
+      this.previousDrawingId.set(curr);
+    });
+
+    effect(() => {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
       } else {
+        this.isSearching.set(false);
         this.searchText.set('');
         this.searchResultsTotal.set(null);
         this.currentResultIndex.set(1);
         this.searchResultMatches.set([]);
+        this.resetAllDrawingsSearch();
       }
     });
 
@@ -93,10 +131,12 @@ export class SearchTextPopupComponent {
 
   clearSearch(): void {
     this.searchAborted = true;
+    this.isSearching.set(false);
     this.searchText.set('');
     this.searchResultsTotal.set(null);
     this.currentResultIndex.set(1);
     this.searchResultMatches.set([]);
+    this.resetAllDrawingsSearch();
     this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
     this.focusInput();
   }
@@ -107,23 +147,36 @@ export class SearchTextPopupComponent {
     }
 
     this.searchAborted = false;
-    const query = this.searchText().toLowerCase();
-    const matches: SearchResultMatch[] = [];
-    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real OCR API call.
-    // For now, attribute all mock results to the current loaded drawing so highlights are visible.
-    const activeDrawingId = this.currentDrawingId();
+    this.isSearching.set(true);
+    this.resetAllDrawingsSearch();
 
-    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
-      for (const element of drawing.ocrElements ?? []) {
-        if (element.text.toLowerCase().includes(query)) {
-          matches.push({ drawingId: activeDrawingId ?? drawing.drawingId, element });
-        }
-      }
-    }
-
+    const matches = this.computeMatchesForDrawing(this.currentDrawingId());
     this.searchResultMatches.set(matches);
     this.searchResultsTotal.set(matches.length);
     this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+    this.isSearching.set(false);
+  }
+
+  selectDrawingFromResults(result: DrawingSearchResult): void {
+    this.closeAllDrawingsDropdown();
+    if (result.drawing.id !== this.currentDrawingId()) {
+      this.drawingsFacade.selectDrawing(result.drawing.id);
+    }
+  }
+
+  handleSearchAllDrawingsClick(): void {
+    if (this.isSearchingAllDrawings() || !this.hasSearchBeenPerformed()) {
+      return;
+    }
+    if (!this.hasAllDrawingsSearchBeenPerformed()) {
+      this.searchAllDrawings();
+    } else {
+      this.isAllDrawingsDropdownOpen.update((open) => !open);
+    }
+  }
+
+  closeAllDrawingsDropdown(): void {
+    this.isAllDrawingsDropdownOpen.set(false);
   }
 
   navigatePrevious(): void {
@@ -140,5 +193,99 @@ export class SearchTextPopupComponent {
 
   focusInput(): void {
     this.searchInput()?.nativeElement.focus();
+  }
+
+  private searchAllDrawings(): void {
+    this.isSearchingAllDrawings.set(true);
+    const query = this.searchText().toLowerCase();
+    const capturedSearchAborted = () => this.searchAborted;
+
+    // TODO: replace with real OCR API call for all drawings.
+    // Current drawing results are taken from the already-performed per-drawing search.
+    // Other drawings are simulated by mapping mock data to real drawings (excluding No Drawing).
+    setTimeout(() => {
+      if (capturedSearchAborted()) {
+        this.isSearchingAllDrawings.set(false);
+        return;
+      }
+
+      const currentId = this.currentDrawingId();
+      // Exclude the "No Drawing" placeholder. The selector identifies it by order === 1000000;
+      // we use the same heuristic because isNoDrawing may be undefined in runtime API responses.
+      const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing && d.order !== 1000000);
+      const resultsMap = new Map<string, DrawingSearchResult>();
+
+      // Use the already-computed count for the current drawing.
+      const currentDrawing = realDrawings.find((d) => d.id === currentId);
+      const currentCount = this.currentDrawingMatches().length;
+      const currentIncluded = !!currentDrawing && currentCount > 0;
+      if (currentIncluded) {
+        resultsMap.set(currentDrawing!.id, { drawing: currentDrawing!, count: currentCount });
+      }
+
+      // Simulate results for other drawings up to the configured limit.
+      // The current drawing occupies one slot when it has results, so reduce
+      // the remaining slots accordingly to keep total ≤ MOCK_DRAWINGS_WITH_RESULTS_COUNT.
+      // Mock OCR data is cycled (via modulo) when there are more drawings than mock entries.
+      const otherLimit = MOCK_DRAWINGS_WITH_RESULTS_COUNT - (currentIncluded ? 1 : 0);
+      const otherDrawings = realDrawings
+        .filter((d) => d.id !== currentId)
+        .slice(0, otherLimit);
+      for (let i = 0; i < otherDrawings.length; i++) {
+        const mockDrawing = MOCK_DRAWING_OCR_RESULTS[i % MOCK_DRAWING_OCR_RESULTS.length];
+        const realDrawing = otherDrawings[i];
+        let count = 0;
+        for (const element of mockDrawing.ocrElements ?? []) {
+          if (element.text.toLowerCase().includes(query)) {
+            count++;
+          }
+        }
+        if (count > 0) {
+          resultsMap.set(realDrawing.id, { drawing: realDrawing, count });
+        }
+      }
+
+      // Preserve the page order from the full drawings list.
+      const drawingResults = realDrawings
+        .map((d) => resultsMap.get(d.id))
+        .filter((r): r is DrawingSearchResult => r !== undefined);
+
+      const total = drawingResults.reduce((sum, r) => sum + r.count, 0);
+
+      this.allDrawingsResults.set(drawingResults);
+      this.allDrawingsTotalCount.set(total);
+      this.isSearchingAllDrawings.set(false);
+      this.isAllDrawingsDropdownOpen.set(true);
+    }, 500);
+  }
+
+  private computeMatchesForDrawing(drawingId: string | undefined): SearchResultMatch[] {
+    if (!drawingId) return [];
+    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real per-drawing OCR API call.
+    // For now, attribute all mock results to the given drawing so highlights are visible.
+    const query = this.searchText().toLowerCase();
+    const matches: SearchResultMatch[] = [];
+    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
+      for (const element of drawing.ocrElements ?? []) {
+        if (element.text.toLowerCase().includes(query)) {
+          matches.push({ drawingId, element });
+        }
+      }
+    }
+    return matches;
+  }
+
+  private switchToDrawing(drawingId: string): void {
+    const matches = this.computeMatchesForDrawing(drawingId);
+    this.searchResultMatches.set(matches);
+    this.searchResultsTotal.set(matches.length);
+    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+  }
+
+  private resetAllDrawingsSearch(): void {
+    this.allDrawingsTotalCount.set(null);
+    this.allDrawingsResults.set([]);
+    this.allDrawingsFilter.set('');
+    this.isAllDrawingsDropdownOpen.set(false);
   }
 }

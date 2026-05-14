@@ -1,91 +1,157 @@
 @if (isSearchTextVisible()) {
-  <div class="search-text-popup-dropdown">
-    <div class="search-text-section">
-      <div class="search-input-wrapper">
-        <input
-          #searchInput
-          type="text"
-          class="search-text-input"
-          [ngModel]="searchText()"
-          (ngModelChange)="searchText.set($event)"
-          (keyup.enter)="performSearch()"
-          autofocus
-        />
-        <svg-icon
-          src="/assets/estimation/images/search.svg"
-          class="search-text-icon"
-          aria-hidden="true"
-        ></svg-icon>
-        @if (searchText()) {
-          <button
-            id="btnClear"
-            class="theme-input-icon clear ticons ticons-clear"
-            (click)="clearSearch(); $event.stopPropagation()"
-          >
-          </button>
-        }
+  <div class="search-text-popup-wrapper">
+    <div class="search-text-popup-dropdown">
+      <div class="search-text-section">
+        <div class="search-input-wrapper">
+          <input
+            #searchInput
+            type="text"
+            class="search-text-input"
+            [ngModel]="searchText()"
+            (ngModelChange)="searchText.set($event)"
+            (keyup.enter)="performSearch()"
+            autofocus
+          />
+          <svg-icon
+            src="/assets/estimation/images/search.svg"
+            class="search-text-icon"
+            aria-hidden="true"
+          ></svg-icon>
+          @if (searchText()) {
+            <button
+              id="btnClear"
+              class="theme-input-icon clear ticons ticons-clear"
+              (click)="clearSearch(); $event.stopPropagation()"
+            >
+            </button>
+          }
+        </div>
       </div>
+
+      <div class="search-text-section search-text-navigation-section">
+        @if (isSearching()) {
+          <span class="search-result-spinner" aria-hidden="true"></span>
+        } @else if (hasSearchBeenPerformed()) {
+          <span class="search-result-count">{{ currentResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ searchResultsTotal() }}</span>
+        }
+        <button
+          type="button"
+          class="search-text-nav-btn"
+          [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
+          [disabled]="!hasSearchResults() || isSearching()"
+          (click)="navigatePrevious()"
+        >
+          <svg-icon
+            src="/assets/estimation/images/chevron-left.svg"
+            class="search-text-nav-icon"
+            aria-hidden="true"
+          ></svg-icon>
+        </button>
+
+        <button
+          type="button"
+          class="search-text-nav-btn"
+          [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
+          [disabled]="!hasSearchResults() || isSearching()"
+          (click)="navigateNext()"
+        >
+          <svg-icon
+            src="/assets/estimation/images/chevron-right.svg"
+            class="search-text-nav-icon"
+            aria-hidden="true"
+          ></svg-icon>
+        </button>
+      </div>
+
+      <div class="search-text-divider"></div>
+
+      <div class="search-text-section">
+        <button
+          type="button"
+          class="search-text-nav-btn search-all-drawings-btn"
+          [class.search-all-drawings-btn--active]="isAllDrawingsDropdownOpen()"
+          [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
+          [disabled]="!hasSearchBeenPerformed() || isSearching()"
+          (click)="handleSearchAllDrawingsClick(); $event.stopPropagation()"
+        >
+          @if (isSearchingAllDrawings()) {
+            <span class="search-all-drawings-spinner" aria-hidden="true"></span>
+          } @else {
+            <svg-icon
+              src="/assets/estimation/images/all-drawings-search.svg"
+              class="search-all-drawings-icon"
+              aria-hidden="true"
+            ></svg-icon>
+          }
+          @if (hasAllDrawingsSearchBeenPerformed()) {
+            <span class="search-all-drawings-badge">{{ allDrawingsTotalCount() }}</span>
+          }
+        </button>
+      </div>
+
+      <div class="search-text-divider"></div>
+
+      <button
+        id="closeSearchTextContainerBtn"
+        type="button"
+        class="search-text-close-btn ticons ticons-clear"
+        [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
+        (click)="closeSearchTextContainer(); $event.stopPropagation()"
+      >
+      </button>
     </div>
 
-    <div class="search-text-section search-text-navigation-section">
-      @if (hasSearchBeenPerformed()) {
-        <span class="search-result-count">{{ currentResultIndex() }} {{ 'sharedGraphicalTakeoffFeature.canvas.of' | transloco }} {{ searchResultsTotal() }}</span>
-      }
-      <button
-        type="button"
-        class="search-text-nav-btn"
-        [title]="'sharedGraphicalTakeoffFeature.canvas.previousResult' | transloco"
-        [disabled]="!hasSearchResults()"
-        (click)="navigatePrevious()"
-      >
-        <svg-icon
-          src="/assets/estimation/images/chevron-left.svg"
-          class="search-text-nav-icon"
-          aria-hidden="true"
-        ></svg-icon>
-      </button>
-
-      <button
-        type="button"
-        class="search-text-nav-btn"
-        [title]="'sharedGraphicalTakeoffFeature.canvas.nextResult' | transloco"
-        [disabled]="!hasSearchResults()"
-        (click)="navigateNext()"
-      >
-        <svg-icon
-          src="/assets/estimation/images/chevron-right.svg"
-          class="search-text-nav-icon"
-          aria-hidden="true"
-        ></svg-icon>
-      </button>
-    </div>
-
-    <div class="search-text-divider"></div>
-
-    <div class="search-text-section">
-      <button
-        type="button"
-        class="search-text-nav-btn search-all-drawings-btn"
-        [title]="'sharedGraphicalTakeoffFeature.canvas.searchAllDrawings' | transloco"
-        [disabled]="!hasSearchBeenPerformed()"
-      >
-        <svg-icon
-          src="/assets/estimation/images/all-drawings-search.svg"
-          class="search-all-drawings-icon"
-          aria-hidden="true"
-        ></svg-icon>
-      </button>
-    </div>
-
-    <div class="search-text-divider"></div>
-
-    <button
-      id="closeSearchTextContainerBtn"
-      type="button"
-      class="search-text-close-btn ticons ticons-clear"
-      [title]="'sharedGraphicalTakeoffFeature.canvas.close' | transloco"
-      (click)="closeSearchTextContainer(); $event.stopPropagation()"
-    >
-    </button>
+    @if (isAllDrawingsDropdownOpen()) {
+      <div
+        class="search-all-drawings-backdrop"
+        (click)="closeAllDrawingsDropdown()"
+        aria-hidden="true"
+      ></div>
+      <div class="search-all-drawings-panel" (click)="$event.stopPropagation()">
+        <div class="search-all-drawings-filter-wrapper">
+          <div class="search-all-drawings-filter-input-wrapper">
+            <svg-icon
+              src="/assets/estimation/images/filter.svg"
+              class="search-all-drawings-filter-icon"
+              aria-hidden="true"
+            ></svg-icon>
+            <input
+              #filterInput
+              type="text"
+              class="search-all-drawings-filter-input"
+              [placeholder]="'sharedGraphicalTakeoffFeature.canvas.filterDrawings' | transloco"
+              [ngModel]="allDrawingsFilter()"
+              (ngModelChange)="allDrawingsFilter.set($event)"
+            />
+            @if (allDrawingsFilter()) {
+              <button
+                type="button"
+                class="search-all-drawings-filter-clear ticons ticons-clear"
+                (click)="allDrawingsFilter.set(''); $event.stopPropagation()"
+              ></button>
+            }
+          </div>
+        </div>
+        <div class="search-all-drawings-header">
+          {{ 'sharedGraphicalTakeoffFeature.canvas.resultsOnAllDrawings' | transloco }}
+        </div>
+        <ul class="search-all-drawings-list">
+          @for (result of filteredDrawingsWithResults(); track result.drawing.id) {
+            <li
+              class="search-all-drawings-item"
+              [class.search-all-drawings-item--current]="result.drawing.id === currentDrawingIdValue()"
+              (click)="selectDrawingFromResults(result)"
+            >
+              <span class="search-all-drawings-item-name">{{ result.drawing.name }}</span>
+              <span class="search-all-drawings-item-count">{{ result.count }}</span>
+            </li>
+          } @empty {
+            <li class="search-all-drawings-no-results">
+              {{ 'sharedGraphicalTakeoffFeature.canvas.noDrawingsFound' | transloco }}
+            </li>
+          }
+        </ul>
+      </div>
+    }
   </div>
 }

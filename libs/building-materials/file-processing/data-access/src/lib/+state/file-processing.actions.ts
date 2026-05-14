@@ -73,7 +73,10 @@ export const getFile = createAction('[FileProcessing Page] Get File', props<{ fi
 export const getFileSuccess = createAction('[FileProcessing Page] Get File Success', props<{ file: FileJob }>());
 export const getFileFailure = createAction('[FileProcessing Page] Get File Failure', props<{ error: string }>());
 
-export const getTargetFields = createAction('[FileProcessing Mapping Step Page] Get Target Fields');
+export const getTargetFields = createAction(
+  '[FileProcessing Mapping Step Page] Get Target Fields',
+  props<{ fileId: string }>()
+);
 export const getTargetFieldsSuccess = createAction(
   '[FileProcessing Mapping Step Page] Get Target Fields Success',
   props<{ targetFields: TargetField[] }>()

@@ -84,10 +84,13 @@ export class ClipboardRulesService {
           MiscFabricGroupType.polygonCircle,
           AnnotationGroupType.polygonWorkspace,
           MiscFabricGroupType.polygonWorkspaceCircle,
+          MiscFabricGroupType.avoidanceAreaCircle,
           AnnotationGroupType.rectangle,
           AnnotationGroupType.rectangularWorkspace,
           AnnotationGroupType.autoCountTakeoff,
           AnnotationGroupType.note,
+          AnnotationGroupType.pathway,
+          AnnotationGroupType.avoidanceArea,
         ].includes(obj.groupType)
     );
 

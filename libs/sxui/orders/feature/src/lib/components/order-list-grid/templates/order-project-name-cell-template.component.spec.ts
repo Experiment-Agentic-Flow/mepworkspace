@@ -6,11 +6,11 @@ import { RouterTestingModule } from "@angular/router/testing";
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="projectName"
       caption="Project Name"
       cellTemplate="projectNameTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-order-project-name-cell-template></mep-order-project-name-cell-template>
   </dx-data-grid>`,
   standalone: false

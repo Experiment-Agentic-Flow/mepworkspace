@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal, computed, inject, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -31,7 +32,7 @@ import { SettingsTeamMembersComponent } from './settings-team-members.component'
 import { SettingsTagsComponent } from './settings-tags.component';
 import { SettingsTemplatesComponent } from './settings-templates.component';
 import { SettingsTagStorybookComponent } from './settings-tag-storybook.component';
-import { ThemeService, ThemePreference, STORAGE_KEYS, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
+import { ThemeService, ThemePreference, STORAGE_KEYS, extractModusValue, IconModeService } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
@@ -270,6 +271,8 @@ interface PermissionMatrix {
 export class SettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private themeService = inject(ThemeService);
+  private iconModeService = inject(IconModeService);
+  private destroyRef = inject(DestroyRef);
   private dataAccessFacade = inject(DataAccessFacade);
   private toastService = inject(MepToastService);
   private shopStructure = inject(ShopStructureService);
@@ -283,17 +286,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     // Initialize theme from service
     this.theme.set(this.themeService.getThemePreference());
 
-    // Initialize mock data mode from localStorage
-    const savedMockMode = localStorage.getItem(STORAGE_KEYS.mockDataMode);
-    if (savedMockMode !== null) {
-      const mockDataEnabled = savedMockMode === 'true';
-      this.useMockData.set(mockDataEnabled);
-      this.dataAccessFacade.setMockDataMode(mockDataEnabled);
-    } else {
-      // Default to mock data mode if not set
-      this.useMockData.set(true);
-      this.dataAccessFacade.setMockDataMode(true);
-    }
+    // Mirror `DataAccessFacade.mockDataMode` — the facade is the source of truth (loads from
+    // localStorage on first inject). Do not call `setMockDataMode` here; that would duplicate
+    // writes and can race the facade constructor.
+    this.useMockData.set(this.dataAccessFacade.mockDataMode());
 
     // Initialize viewer mode from localStorage
     const savedViewerMode = localStorage.getItem(STORAGE_KEYS.viewerMode);
@@ -302,6 +298,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     } else {
       this.useIframeViewer.set(false); // Default to tarball/bundled
     }
+
+    this.useNewModusCssIcons.set(this.iconModeService.getMode() === 'new');
+    this.iconModeService
+      .observeMode()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mode) => {
+        this.useNewModusCssIcons.set(mode === 'new');
+      });
   }
 
   ngOnInit(): void {
@@ -423,6 +427,8 @@ export class SettingsComponent implements OnInit, OnDestroy {
   theme = signal<ThemePreference>('auto');
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
+  /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
+  useNewModusCssIcons = signal<boolean>(false);
 
   // Preferences dropdown options
   languageOptions = [
@@ -1468,7 +1474,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     const newValue = !this.useMockData();
     this.useMockData.set(newValue);
     this.dataAccessFacade.setMockDataMode(newValue);
-    localStorage.setItem(STORAGE_KEYS.mockDataMode, String(newValue));
     this.toastService.info(`Switched to ${newValue ? 'mock' : 'database'} data mode`);
   }
 
@@ -1477,6 +1482,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useIframeViewer.set(newValue);
     localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
     this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
+  }
+
+  onIconSetModeToggle(): void {
+    const next = this.iconModeService.getMode() === 'legacy' ? 'new' : 'legacy';
+    this.iconModeService.setMode(next);
+    this.useNewModusCssIcons.set(next === 'new');
+    this.toastService.info(
+      next === 'new' ? 'Using new Modus CSS icons (mapped from your accepted decisions)' : 'Using legacy Modus web component icons',
+    );
   }
 
   // --- Notification handlers ---

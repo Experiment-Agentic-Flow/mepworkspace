@@ -12,8 +12,12 @@ import { FilesGridComponent } from './files-grid.component';
 describe('FilesGridComponent', () => {
   let component: FilesGridComponent;
   let fixture: ComponentFixture<FilesGridComponent>;
-  let fileGenerationFacadeMock: { downloadFile: jest.Mock };
-  let notificationsManagerMock: { showInfo: jest.Mock };
+  let fileGenerationFacadeMock: {
+    downloadFile: jest.Mock;
+    deleteExport: jest.Mock;
+    mergeExport: jest.Mock;
+  };
+  let notificationsManagerMock: { showInfo: jest.Mock; showSuccess: jest.Mock; showWarning: jest.Mock };
 
   const mockFiles: Export[] = [
     {
@@ -38,10 +42,14 @@ describe('FilesGridComponent', () => {
   beforeEach(async () => {
     fileGenerationFacadeMock = {
       downloadFile: jest.fn(),
+      deleteExport: jest.fn(),
+      mergeExport: jest.fn(),
     };
 
     notificationsManagerMock = {
       showInfo: jest.fn(),
+      showSuccess: jest.fn(),
+      showWarning: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -81,7 +89,23 @@ describe('FilesGridComponent', () => {
     expect(fileGenerationFacadeMock.downloadFile).toHaveBeenCalledWith('export-1', 'Easton Bussman.pdf');
     expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
       'Easton Bussman.pdf',
-      'download has started. Please wait'
+      'download has started. Please wait.'
+    );
+  });
+
+  it('should call deleteExport when action is Delete and file is not InProgress', () => {
+    component.executeFileAction(ExportFileActions.Delete, mockFiles[0]);
+
+    expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
+  });
+
+  it('should call mergeExport when action is Merge', () => {
+    component.executeFileAction(ExportFileActions.Merge, mockFiles[0]);
+
+    expect(fileGenerationFacadeMock.mergeExport).toHaveBeenCalledWith('export-1');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
+      'Easton Bussman.pdf',
+      'file is merging. Please wait.'
     );
   });
 });

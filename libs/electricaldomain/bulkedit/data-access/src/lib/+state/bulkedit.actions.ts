@@ -86,4 +86,75 @@ export const batchApplyCablesFailure = createAction(
 export const getBulkProtectiveDevices = createAction('[BulkEdit] Get Bulk Protective Devices', props<{ projectId: string, filter: DeviceOwnershipFilter[] | null }>());
 export const getBulkProtectiveDevicesSuccess = createAction('[BulkEdit] Get Bulk Protective Devices Success', props<{ devices: DisplayableDeviceCombination[] }>());
 export const getBulkProtectiveDevicesFailure = createAction('[BulkEdit] Get Bulk Protective Devices Failure', props<{ error: any }>());
+export const updateBulkProtectiveDeviceRow = createAction(
+  '[BulkEdit] Update Bulk Protective Device Row',
+  props<{ targetRows: {ownerId: string, locationId: string}[], changes: Partial<DisplayableDeviceCombination> }>()
+);
+
+export const bulkChangeDevice = createAction(
+  '[BulkEdit] Bulk Change Device',
+  props<{
+    projectId: string;
+    targetRows: { ownerId: string; locationId: string }[];
+    deviceType: CircuitProtectionDeviceType;
+    deviceDataId: DeviceDataId;
+    isAutoRating: boolean;
+    rating: number;
+  }>()
+);
+export const bulkChangeDeviceRowSuccess = createAction(
+  '[BulkEdit] Bulk Change Device Row Success',
+  props<{ ownerId: string; locationId: string; deviceCombinationEntity: DeviceCombinationEntity }>()
+);
+export const bulkChangeDeviceRowFailure = createAction(
+  '[BulkEdit] Bulk Change Device Row Failure',
+  props<{ ownerId: string; locationId: string; error: any }>()
+);
+
+// Batch update for protective devices actions
+export const batchUpdateProtectiveDevices = createAction(
+  '[BulkEdit] Batch Update Protective Devices',
+  props<{ projectId: string; devices: DisplayableDeviceCombination[]; patch: Partial<DisplayableDeviceCombination> }>()
+);
+export const batchUpdateProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Update Protective Devices Success',
+  props<{ response: BatchUpdateProtectiveDevicesResponse }>()
+);
+export const batchUpdateProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Update Protective Devices Failure',
+  props<{ error: any }>()
+);
+
+// Batch apply for protective devices actions
+export const batchApplyProtectiveDevices = createAction(
+  '[BulkEdit] Batch Apply Protective Devices',
+  props<{ projectId: string; proposedStates: DisplayableDeviceCombination[] }>()
+);
+export const batchApplyProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Success',
+  props<{ response: ApplyResponseForMultipleProtectiveDevices }>()
+);
+export const batchApplyProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Apply Protective Devices Failure',
+  props<{ error: any }>()
+);
+
+// Event emission actions
+export const emitProtectiveDeviceTriggeredEvents = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitProtectiveDeviceTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Protective Device Triggered Events Success'
+);
+
 //#endregion
+
+// Emit triggered events to the host application after a successful batch apply
+export const emitBulkCableTriggeredEvents = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events',
+  props<{ eventIds: string[] }>()
+);
+export const emitBulkCableTriggeredEventsSuccess = createAction(
+  '[BulkEdit] Emit Bulk Cable Triggered Events Success'
+);

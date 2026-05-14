@@ -7,11 +7,11 @@ import { TooltipCellTemplateComponent } from './tooltip-cell-template.component'
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
-    <dxi-column
+    <dxi-data-grid-column
       dataField="companyName"
       caption="Branch Name"
       cellTemplate="tooltipTemplate"
-    ></dxi-column>
+    ></dxi-data-grid-column>
     <mep-tooltip-cell-template
       [extensionMethods]="extensionMethods"
       [isGroupingApplied]="isGroupingApplied"

@@ -218,7 +218,7 @@ export class ViewerStateMachineService {
   /**
    * Whether advanced selection tools (Ctrl+click additive, Tab grow,
    * Shift+click path) are available in the current state.
-   * Limited to assembly creation workflows; excluded from work package workflows.
+   * Enabled for assembly flows and for work package create / edit (FAB-328 / FAB-329 parity).
    */
   readonly isAutoSelectionAllowed = computed<boolean>(() => {
     const s = this.currentState();
@@ -226,7 +226,9 @@ export class ViewerStateMachineService {
       s === ViewerState.Default ||
       s === ViewerState.AssemblyMode ||
       s === ViewerState.AssemblyFocus ||
-      s === ViewerState.AssemblyCreation
+      s === ViewerState.AssemblyCreation ||
+      s === ViewerState.WorkPackageCreation ||
+      s === ViewerState.WorkPackageFocus
     );
   });
 
@@ -253,20 +255,34 @@ export class ViewerStateMachineService {
    */
   private readonly _assemblySubFocusId = signal<string | null>(null);
   private readonly _assemblySubFocusName = signal<string | null>(null);
+  private readonly _assemblySubFocusGroupId = signal<string | null>(null);
+  private readonly _assemblySubFocusGroupName = signal<string | null>(null);
   readonly assemblySubFocusId = computed(() => this._assemblySubFocusId());
   readonly assemblySubFocusName = computed(() => this._assemblySubFocusName());
+  /** When the sub-focused assembly belongs to a WP group, breadcrumb shows WP › Group › Assembly. */
+  readonly assemblySubFocusGroupId = computed(() => this._assemblySubFocusGroupId());
+  readonly assemblySubFocusGroupName = computed(() => this._assemblySubFocusGroupName());
 
   /** True when assembly sub-focus is active — drives visual rule overrides. */
   readonly isAssemblySubFocusActive = computed(() => this._assemblySubFocusId() !== null);
 
-  setAssemblySubFocus(assemblyId: string, name: string): void {
+  setAssemblySubFocus(assemblyId: string, name: string, group?: { id: string; name: string } | null): void {
     this._assemblySubFocusId.set(assemblyId);
     this._assemblySubFocusName.set(name);
+    if (group) {
+      this._assemblySubFocusGroupId.set(group.id);
+      this._assemblySubFocusGroupName.set(group.name);
+    } else {
+      this._assemblySubFocusGroupId.set(null);
+      this._assemblySubFocusGroupName.set(null);
+    }
   }
 
   clearAssemblySubFocus(): void {
     this._assemblySubFocusId.set(null);
     this._assemblySubFocusName.set(null);
+    this._assemblySubFocusGroupId.set(null);
+    this._assemblySubFocusGroupName.set(null);
   }
 
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
@@ -493,10 +509,17 @@ export class ViewerStateMachineService {
       }
       const wp = workPackages.find((w) => w.id === ctx.focusedWorkPackageId);
       if (wp?.children) {
-        const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-        if (looseContainer?.children) {
+        const pushLooseIds = (looseContainer: IFabItem | undefined) => {
+          if (!looseContainer?.children) return;
           for (const lc of looseContainer.children) {
             if (lc.itemIds) elementIds.push(...lc.itemIds);
+          }
+        };
+        for (const ch of wp.children) {
+          if (ch.fabItemType === 'loose') {
+            pushLooseIds(ch);
+          } else if (ch.fabItemType === 'group') {
+            pushLooseIds(ch.children?.find((c) => c.fabItemType === 'loose'));
           }
         }
       }
@@ -521,10 +544,17 @@ export class ViewerStateMachineService {
     const wp = workPackages.find((w) => w.id === wpId);
     const ids: string[] = [];
     if (wp?.children) {
-      const looseContainer = wp.children.find((c) => c.fabItemType === 'loose');
-      if (looseContainer?.children) {
+      const collect = (looseContainer: IFabItem | undefined) => {
+        if (!looseContainer?.children) return;
         for (const lc of looseContainer.children) {
           if (lc.itemIds) ids.push(...lc.itemIds);
+        }
+      };
+      for (const ch of wp.children) {
+        if (ch.fabItemType === 'loose') {
+          collect(ch);
+        } else if (ch.fabItemType === 'group') {
+          collect(ch.children?.find((c) => c.fabItemType === 'loose'));
         }
       }
     }
@@ -877,30 +907,49 @@ export class ViewerStateMachineService {
     }
 
     // --- Transparency Rule ---
-    if (config.transparencyRule && this.assignedElementIds.size > 0) {
-      const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
-      if (ghostIds.length > 0) {
-        if (effectiveColor !== 'default') {
-          // Colored ghost: apply each assembly's color at reduced opacity
-          const GHOST_OPACITY = 0.25;
-          const coloredIds = new Set<string>();
-          for (const assembly of assemblies) {
-            if (assembly.assemblyColor && assembly.itemIds?.length) {
-              const ids = assembly.itemIds.filter(
-                (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
-              );
-              if (ids.length > 0) {
-                await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
-                ids.forEach((id) => coloredIds.add(id));
+    if (config.transparencyRule) {
+      if (this.assignedElementIds.size > 0) {
+        const ghostIds = Array.from(this.assignedElementIds).filter((id) => allElementIds.includes(id));
+        if (ghostIds.length > 0) {
+          if (effectiveColor !== 'default') {
+            // Colored ghost: apply each assembly's color at reduced opacity
+            const GHOST_OPACITY = 0.25;
+            const coloredIds = new Set<string>();
+            for (const assembly of assemblies) {
+              if (assembly.assemblyColor && assembly.itemIds?.length) {
+                const ids = assembly.itemIds.filter(
+                  (id) => this.assignedElementIds.has(id) && allElementIds.includes(id)
+                );
+                if (ids.length > 0) {
+                  await viewer.colorizeElements(ids, assembly.assemblyColor, GHOST_OPACITY);
+                  ids.forEach((id) => coloredIds.add(id));
+                }
               }
             }
+            const remaining = ghostIds.filter((id) => !coloredIds.has(id));
+            if (remaining.length > 0) {
+              await viewer.setElementsGhosted(remaining);
+            }
+          } else {
+            await viewer.setElementsGhosted(ghostIds);
           }
-          const remaining = ghostIds.filter((id) => !coloredIds.has(id));
-          if (remaining.length > 0) {
-            await viewer.setElementsGhosted(remaining);
+        }
+      }
+
+      // Colorize available (non-assigned) assembly elements at full opacity so that
+      // assembly colors are visible in creation modes (e.g. WorkPackageCreation).
+      // In AssemblyCreation, all existing assembly elements are in assignedElementIds
+      // (they become ghosted above), so this loop is effectively a no-op for that mode.
+      if (effectiveColor === 'assemblies') {
+        for (const assembly of assemblies) {
+          if (assembly.assemblyColor && assembly.itemIds?.length) {
+            const availableIds = assembly.itemIds.filter(
+              (id) => !this.assignedElementIds.has(id) && allElementIds.includes(id)
+            );
+            if (availableIds.length > 0) {
+              await viewer.colorizeElements(availableIds, assembly.assemblyColor);
+            }
           }
-        } else {
-          await viewer.setElementsGhosted(ghostIds);
         }
       }
     }
