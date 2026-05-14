@@ -1,31 +1,41 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { StoreModule } from '@ngrx/store';
-import { DxTabPanelModule } from 'devextreme-angular';
+import { WritableSignal, provideZoneChangeDetection, signal } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
 import { PolarSettingsComponent } from './polar-settings.component';
 
 describe('PolarSettingsComponent', () => {
   let component: PolarSettingsComponent;
   let fixture: ComponentFixture<PolarSettingsComponent>;
-  const formBuilder: FormBuilder = new FormBuilder();
-  const polarSettings = {
+  let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
+  let userSettingsApi: UserSettingsApi;
+  let canvasSettingsSignal: WritableSignal<CanvasSettings>;
+
+  const initialPolarSettings: PolarSettings = {
     polarCountEnabled: true,
     angleInterval: 45,
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
+    canvasSettingsSignal = signal<CanvasSettings>({
+      polarSettings: initialPolarSettings,
+    } as CanvasSettings);
+
+    sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade, {
+      canvasSettings: canvasSettingsSignal,
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      updateUserSettings: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        StoreModule.forRoot({}),
-        DxTabPanelModule,
-        FormsModule,
-        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -33,59 +43,114 @@ describe('PolarSettingsComponent', () => {
             defaultLang: 'en',
           },
         }),
+        PolarSettingsComponent,
       ],
-      declarations: [PolarSettingsComponent],
-      providers: [{ provide: FormBuilder, useFactory: () => formBuilder }, { provide: TranslocoService },
-        provideZoneChangeDetection()
+      providers: [
+        { provide: SharedUserCompanySettingsFacade, useValue: sharedUserCompanySettingsFacade },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  const createComponent = () => {
     fixture = TestBed.createComponent(PolarSettingsComponent);
     component = fixture.componentInstance;
-    component.polarSettingsViewModel = polarSettings;
-  });
+    fixture.detectChanges();
+  };
 
-  it('should create', () => {
+  it('should create when component is initialized', () => {
+    createComponent();
+
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnChanges()', () => {
-    it('should call createPolarSettingsForm when form have data', () => {
-      const polarSettingsData = {
+  it('should initialize form values when facade has initial polar settings', () => {
+    createComponent();
+
+    expect(component.polarSettingsForm.controls.polarCountEnabled.value).toBe(true);
+    expect(component.polarSettingsForm.controls.angleInterval.value).toBe(45);
+  });
+
+  it('should update form values when facade polar settings change', () => {
+    createComponent();
+
+    canvasSettingsSignal.set({
+      ...canvasSettingsSignal(),
+      polarSettings: {
         polarCountEnabled: false,
-        angleInterval: 45,
-      };
-      component.polarSettingsViewModel = polarSettingsData;
-      jest.spyOn(component, 'createPolarSettingsForm');
-      component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
-      expect(component.createPolarSettingsForm).toHaveBeenCalled();
-    });
+        angleInterval: 30,
+      },
+    } as CanvasSettings);
+    fixture.detectChanges();
 
-    it('should call createPolarSettingsForm when form have no data', () => {
-      component.polarSettingsViewModel = null;
-      jest.spyOn(component, 'createPolarSettingsForm');
-      component.ngOnChanges({ polarSettingsViewModel1: new SimpleChange(true, '', undefined) });
-      expect(component.createPolarSettingsForm).not.toHaveBeenCalled();
-    });
+    expect(component.polarSettingsForm.controls.polarCountEnabled.value).toBe(false);
+    expect(component.polarSettingsForm.controls.angleInterval.value).toBe(30);
+  });
 
-    it('should call polarFormValuesChanges when form is not valid', waitForAsync(() => {
-      jest.spyOn(component, 'polarFormValuesChanges');
-      component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
-      fixture.detectChanges();
-      component.polarSettingsForm.controls['polarCountEnabled'].setValue(true);
-      component.polarSettingsForm.controls['angleInterval'].setValue('');
-      expect(component.polarFormValuesChanges).toHaveBeenCalled();
-    }));
+  it('should call updateUserSettings when form values change after debounce period', fakeAsync(() => {
+    createComponent();
 
-    it('should call formValuesChanges when form is valid', () => {
-      jest.spyOn(component, 'polarFormValuesChanges');
-      component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
-      fixture.detectChanges();
-      component.polarSettingsForm.controls['polarCountEnabled'].setValue(true);
-      component.polarSettingsForm.controls['angleInterval'].setValue('45');
-      expect(component.polarFormValuesChanges).toHaveBeenCalled();
-    });
+    component.polarSettingsForm.controls.polarCountEnabled.setValue(false);
+    component.polarSettingsForm.controls.angleInterval.setValue(15);
+
+    tick(499);
+    expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+      'canvasSettings.polarSettings',
+      {
+        polarCountEnabled: false,
+        angleInterval: 15,
+      },
+      {
+        success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+        error: 'settings.canvasSettings.updateUserAppSettingsError',
+      }
+    );
+  }));
+
+  it('should not call updateUserSettings when polarCountEnabled is set from facade on init', fakeAsync(() => {
+    createComponent();
+
+    tick(600);
+
+    expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+  }));
+
+  it('should call updateUserSettings with polarCountEnabled true when it is toggled on', fakeAsync(() => {
+    canvasSettingsSignal.set({
+      ...canvasSettingsSignal(),
+      polarSettings: {
+        polarCountEnabled: false,
+        angleInterval: 22.5,
+      },
+    } as CanvasSettings);
+
+    createComponent();
+
+    component.polarSettingsForm.controls.polarCountEnabled.setValue(true);
+
+    tick(500);
+
+    expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(
+      'canvasSettings.polarSettings',
+      {
+        polarCountEnabled: true,
+        angleInterval: 22.5,
+      },
+      {
+        success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+        error: 'settings.canvasSettings.updateUserAppSettingsError',
+      }
+    );
+  }));
+
+  it('should expose six polar options when component is created', () => {
+    createComponent();
+
+    expect(component.polarOptions).toHaveLength(6);
+    expect(component.polarOptions.some((option) => option.value === 90 && option.label.startsWith('90°'))).toBe(true);
   });
 });

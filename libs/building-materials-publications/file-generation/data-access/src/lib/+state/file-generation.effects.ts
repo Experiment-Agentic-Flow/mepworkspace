@@ -1,16 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, catchError, of, map } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import * as FileGenerationActions from './file-generation.actions';
-import * as FileGenerationFeature from './file-generation.reducer';
-import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import { ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { saveAs } from 'file-saver';
+import { EMPTY, catchError, map, mergeMap, of, switchMap, takeUntil, tap, timer, from } from 'rxjs';
+import { FileGenerationService } from '../services/file-generation/file-generation.service';
+import * as FileGenerationActions from './file-generation.actions';
 
 @Injectable()
 export class FileGenerationEffects {
   private actions$ = inject(Actions);
   private fileGenerationService = inject(FileGenerationService);
+
+  private readonly STATUS_POLLING_INTERVAL_MS = 20000;
 
   init$ = createEffect(() =>
     this.actions$.pipe(
@@ -33,6 +34,24 @@ export class FileGenerationEffects {
             of(
               FileGenerationActions.loadExportsFailure({
                 error: error?.message ?? 'Failed to load exports',
+              })
+            )
+          )
+        )
+      )
+    )
+  );
+
+  loadExport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExport),
+      mergeMap(({ exportId }) =>
+        this.fileGenerationService.getExport(exportId).pipe(
+          map((exportData) => FileGenerationActions.loadExportSuccess({ export: exportData })),
+          catchError((error) =>
+            of(
+              FileGenerationActions.loadExportFailure({
+                error: error?.message ?? 'Failed to load export',
               })
             )
           )
@@ -159,6 +178,25 @@ export class FileGenerationEffects {
           )
         )
       )
+    )
+  );
+
+  pollExportStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(FileGenerationActions.loadExportsSuccess, FileGenerationActions.loadExportSuccess),
+      switchMap((action) => {
+        const exports = 'exports' in action ? action.exports : [action.export];
+        const inProgressIds = exports.filter((e) => e.status === ExportFileStatus.InProgress).map((e) => e.id);
+
+        if (inProgressIds.length === 0) {
+          return EMPTY;
+        }
+
+        return timer(this.STATUS_POLLING_INTERVAL_MS).pipe(
+          takeUntil(this.actions$.pipe(ofType(FileGenerationActions.stopExportPolling))),
+          switchMap(() => from(inProgressIds.map((id) => FileGenerationActions.loadExport({ exportId: id }))))
+        );
+      })
     )
   );
 }
