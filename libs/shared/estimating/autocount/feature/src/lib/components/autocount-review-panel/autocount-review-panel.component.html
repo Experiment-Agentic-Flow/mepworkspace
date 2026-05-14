@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'autoCount.reviewPanel'">
   <div class="panel-body">
-     <div id="autoCountSidePanelCategorySection">
+    <div id="autoCountSidePanelCategorySection">
       <h3 id="autoCountSidePanelName">
         <mep-autocount-editable-name
           [search]="selectedSearch()"
@@ -10,26 +10,26 @@
       </h3>
 
       <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
+    </div>
 
-    </div>  
-    
-    <hr class="seperator"/>
+    <hr class="seperator" />
 
     <div id="autoCountSidePanelSelectionSection">
       <div class="selection-header">
         <label class="section-label">{{ t('selectionLabel') }}</label>
         @if (showMissedSymbolsToggle()) {
-         <div class="switch-container" (click)="toggleFromLabel()">
-            <dx-switch 
-                #addingMissedSymbolsSwitch
-                id="addMissedSymbolsToggle"
-                data-product-id="addMissedSymbolsToggle"
-                [value]="addingMissedSymbols$ | async"              
-                (onValueChanged)="onToggleAddingMissedSymbols($event)">
+          <div class="switch-container" (click)="toggleFromLabel()">
+            <dx-switch
+              #addingMissedSymbolsSwitch
+              id="addMissedSymbolsToggle"
+              data-product-id="addMissedSymbolsToggle"
+              [value]="addingMissedSymbols$ | async"
+              (onValueChanged)="onToggleAddingMissedSymbols($event)"
+            >
             </dx-switch>
-            
+
             <span class="switch-label">{{ t('addMissedSymbols') }}</span>
-        </div>
+          </div>
         }
       </div>
       <div class="selection-row">
@@ -42,7 +42,9 @@
           />
           <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
             <span class="selected-count-label">{{ t('selectedCountLabel') }}</span>
-            <span class="selected-count-value">{{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}</span>
+            <span class="selected-count-value">{{
+              t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() })
+            }}</span>
           </label>
         </div>
         <div title="{{ t('deleteSelectedResults') }}">
@@ -71,7 +73,6 @@
     </div>
     <hr />
     <div id="annotationOptions">
-          
       <label class="section-label">{{ t('annotationOptionsLabel') }}</label>
 
       <div id="autoCountLayer">
@@ -95,30 +96,35 @@
       </div>
     </div>
   </div>
-   @if (aiSymbolLibrary()) {
-     <div class="switch-container" (click)="toggleAddToAILibrary()">
-        <dx-switch 
-            #addToAiSymbolLibrarySwitch
-            id="addMissedSymbolsToggle"
-            data-product-id="addMissedSymbolsToggle"
-            [(value)]="addToAILibrary"  
-          >         
-        </dx-switch>
-        
-        <span class="switch-label">{{ t('addMissedSymbols') }}</span>
-        <i #autoCountAILibraryTooltipIcon class="modus-icons">help_outlined</i>
-        <dx-tooltip target="autoCountAILibraryTooltipIcon" position="top" showEvent="mouseenter" hideEvent="mouseleave">
+  <footer id="autoCountSearchResultButtons">
+    @if (aiSymbolLibrary()) {
+      <div class="ai-library-toggle-row" (click)="toggleAddToAILibrary()">
+        <dx-switch
+          #addToAiSymbolLibrarySwitch
+          id="addToAILibraryToggle"
+          data-product-id="addToAILibraryToggle"
+          [(value)]="addToAILibrary"
+          [width]="30"
+          [height]="16"
+        ></dx-switch>
+        <span class="switch-label">{{ t('addClassToAILibrary') }}</span>
+        <i #aiLibraryTooltipIcon class="modus-icons">help_outlined</i>
+        <dx-tooltip
+          [target]="aiLibraryTooltipIcon"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
           <div style="max-width: 272px; text-wrap: wrap">{{ t('addClassToAILibraryTooltip') }}</div>
         </dx-tooltip>
-    </div>
+      </div>
     }
-  <footer id="autoCountSearchResultButtons">
-    <div>
+    <div class="footer-buttons">
       <button
         id="autoCountSearchResultDrawAndContinueButton"
         data-product-id="autoCountSearchResultDrawAndContinueButton"
         type="button"
-        class="theme-button-secondary"
+        class="theme-button-primary-outline"
         (click)="onDrawAndContinue()"
       >
         {{ t('drawAndContinue') }}
