@@ -17,6 +17,7 @@ describe('FilesGridComponent', () => {
     downloadFile: jest.Mock;
     deleteExport: jest.Mock;
     deletedExportFileName$: any;
+    mergeExport: jest.Mock;
   };
   let notificationsManagerMock: { showInfo: jest.Mock; showSuccess: jest.Mock; showWarning: jest.Mock };
   let deletedExportFileName$: Subject<string | null>;
@@ -48,6 +49,7 @@ describe('FilesGridComponent', () => {
       downloadFile: jest.fn(),
       deleteExport: jest.fn(),
       deletedExportFileName$: deletedExportFileName$.asObservable(),
+      mergeExport: jest.fn(),
     };
 
     notificationsManagerMock = {
@@ -101,6 +103,16 @@ describe('FilesGridComponent', () => {
     component.executeFileAction(ExportFileActions.Delete, mockFiles[0]);
 
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
+  });
+
+  it('should call mergeExport when action is Merge', () => {
+    component.executeFileAction(ExportFileActions.Merge, mockFiles[0]);
+
+    expect(fileGenerationFacadeMock.mergeExport).toHaveBeenCalledWith('export-1');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
+      'Easton Bussman.pdf',
+      'file is merging. Please wait.'
+    );
   });
 
   describe('resetFilters', () => {
