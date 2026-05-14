@@ -367,5 +367,36 @@ describe('FileGeneration Selectors', () => {
 
       expect(result).toBeNull();
     });
+
+    it('selectDownloadingFileName() should return the current downloading file name', () => {
+      const stateWithDownloadingFileName: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          downloadingFileName: 'ED_Export_File.pdf',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectDownloadingFileName(stateWithDownloadingFileName);
+
+      expect(result).toBe('ED_Export_File.pdf');
+    });
+
+    it('selectLastProcessedExport() should return the last processed export', () => {
+      const lastProcessedExport: Export = {
+        id: '2',
+        publicationType: 'ES',
+        fileName: 'ES_Export_File.pdf',
+      } as Export;
+      const stateWithLastProcessedExport: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          lastProcessedExport,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectLastProcessedExport(stateWithLastProcessedExport);
+
+      expect(result).toEqual(lastProcessedExport);
+    });
   });
 });
