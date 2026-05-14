@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import {
@@ -22,7 +22,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   let effects: SplitWindowUpdateOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -31,8 +31,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
+    CoreTakeoffApi = MockService(CoreTakeoffApi);
+    CoreTakeoffApi.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
       id: '12354',
     } as ActiveTakeoff);
 
@@ -40,7 +40,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
         SplitWindowUpdateOrchestratorEffects,
         provideMockActions(() => actions$),
       ],

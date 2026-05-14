@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import {
@@ -18,7 +18,7 @@ import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.componen
 
 describe('LibraryTakeoffDetailComponent', () => {
   beforeEach(async () => {
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as any) });
+    const CoreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as any) });
 
     const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, {
       availableSizes$: of([]),
@@ -45,7 +45,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+      providers: [{ provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -83,8 +83,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+    CoreTakeoffApi.activeTakeoff$ = of({ description: expectedDescription } as any);
 
     const fixture = setupFixture();
 
@@ -97,8 +97,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item catalog number', () => {
     const expectedCatalogNo = 'item-catalog-no';
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
+    const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+    CoreTakeoffApi.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
 
     const fixture = setupFixture();
 

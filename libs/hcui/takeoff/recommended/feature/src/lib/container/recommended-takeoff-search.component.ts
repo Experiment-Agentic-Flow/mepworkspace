@@ -2,7 +2,7 @@ import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '../application-services/state.service';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject, take, takeUntil } from 'rxjs';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -25,7 +25,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   showCustomTakeoffPanel = false;
 
   constructor(
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private CoreTakeoffApi: CoreTakeoffApi,
     private stateService: TakeoffRecommendedFeatureStateServiceInterface,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
@@ -36,7 +36,7 @@ export class RecommendedTakeoffSearchComponent implements OnInit, OnDestroy  {
   ngOnInit() {
     this.providerConfigs$ = this.stateService.searchProviderConfigs$.pipe(takeUntil(this.destroyed$));
 
-    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
+    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.destroyed$)).subscribe(() => {
       this.showLibraryTakeoffPanel = false;
       this.showAssemblyTakeoffPanel = false;
       this.showCustomTakeoffPanel = false;

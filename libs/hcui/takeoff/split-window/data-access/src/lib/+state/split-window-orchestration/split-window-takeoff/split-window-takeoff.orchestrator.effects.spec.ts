@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffContext, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -24,7 +25,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   let effects: SplitWindowTakeOffOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -33,11 +34,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
+    CoreTakeoffApi = MockService(CoreTakeoffApi);
+    CoreTakeoffApi.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
       id: '12354',
     } as ActiveTakeoff);
-    coreTakeoffFacade.takeoffContext$ = new BehaviorSubject<TakeoffContext>({
+    CoreTakeoffApi.takeoffContext$ = new BehaviorSubject<TakeoffContext>({
       isTwoStageCommit: false,
       isLinkedMeasureCommitted: false,
     });
@@ -46,7 +47,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
         SplitWindowTakeOffOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -63,11 +64,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     it('should publish broadcastSetActiveTakeoff via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const expectedTakeoffIdValue = '0';
-      (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
+      (CoreTakeoffApi.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
         id: expectedTakeoffIdValue,
         mode: TakeoffMode.Add,
       } as ActiveTakeoff);
-      (coreTakeoffFacade.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
+      (CoreTakeoffApi.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
         isLinkedMeasureCommitted: false,
       } as any);
 
@@ -102,11 +103,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
 
     it('should include isTwoStageCommit from takeoffContext$ in broadcast payload', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
+      (CoreTakeoffApi.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
         id: '0',
         mode: TakeoffMode.Add,
       } as ActiveTakeoff);
-      (coreTakeoffFacade.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
+      (CoreTakeoffApi.takeoffContext$ as BehaviorSubject<TakeoffContext>).next({
         isTwoStageCommit: true,
         isLinkedMeasureCommitted: false,
       });

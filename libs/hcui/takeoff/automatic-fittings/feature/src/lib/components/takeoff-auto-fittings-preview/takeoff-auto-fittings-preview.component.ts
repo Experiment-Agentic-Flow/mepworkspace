@@ -7,7 +7,7 @@ import { filter } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -27,7 +27,7 @@ export class TakeoffAutoFittingsPreviewComponent {
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
     private autoFittingsFacade: AutomaticFittingsFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private CoreTakeoffApi: CoreTakeoffApi,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private customItemsTakeofFacade: CustomItemsTakeoffFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
@@ -36,7 +36,7 @@ export class TakeoffAutoFittingsPreviewComponent {
     this.setupGridOptions();
 
     combineLatest([
-      this.coreTakeoffFacade.activeTakeoff$,
+      this.CoreTakeoffApi.activeTakeoff$,
       this.libraryTakeoffFacade.selectedSize$,
       this.customItemsTakeofFacade.contentSize$,
       this.autoFittingsFacade.fittingsSolutions$,

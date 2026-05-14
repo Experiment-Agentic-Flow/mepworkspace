@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   HcuiTakeoffCoreFeatureModule,
   MEPFormTemplateDirective,
@@ -33,7 +33,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
     specializedAssemblyDescriptionChanged: jest.fn(),
   });
   const estimatesApiMock = MockService(EstimatesApi);
-  const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
+  const CoreTakeoffApiMock = MockService(CoreTakeoffApi);
   const navigationApiMock = MockService(NavigationApi);
 
   beforeEach(async () => {
@@ -43,7 +43,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
     // These values should not be used for test asssertions. Each test can and should override these values as needed.
     assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
     estimatesApiMock.currency = signal('');
-    coreTakeoffFacadeMock.activeTakeoff = signal({} as any);
+    CoreTakeoffApiMock.activeTakeoff = signal({} as any);
     navigationApiMock.sidebarWidth = signal('');
 
     await TestBed.configureTestingModule({
@@ -61,7 +61,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
         { provide: NavigationApi, useValue: navigationApiMock },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeMock },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApiMock },
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
@@ -150,7 +150,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
   describe('Base assembly', () => {
     describe('Accordian', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
-        coreTakeoffFacadeMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
+        CoreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
 
         expect(component.takeoffStages()[0].title).toBe('Assembly A');
