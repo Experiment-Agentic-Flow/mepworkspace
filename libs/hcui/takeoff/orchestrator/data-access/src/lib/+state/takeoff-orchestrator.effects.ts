@@ -201,7 +201,11 @@ export class TakeoffOrchestratorEffects {
             }[];
             estimateLineItemIds: string[];
           }>('UpdateTakeoffCompleted')
+
           .pipe(
+            tap(() => {
+              this.notifyService.notifyEstimateItemUpdate();
+            }),
             mergeMap((updateResultInformation) => {
               this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.successUpdate'));
 
