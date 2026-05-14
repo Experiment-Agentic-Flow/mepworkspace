@@ -263,6 +263,7 @@
         "projectNamePlaceholder": "Example: Skyline Tower",
         "projectType": "Project Type",
         "projectTypePlaceholder": "Mechanical, Electrical, HVAC…",
+        "generalContractor": "General Contractor",
         "sequence": "Sequence",
         "sequencePlaceholder": "00123",
         "startDate": "Start Date",
