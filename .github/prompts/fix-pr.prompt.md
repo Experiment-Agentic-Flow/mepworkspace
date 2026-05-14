@@ -148,8 +148,8 @@ export class ExampleComponent {
 // ✅ After: sanitize through Angular's safe pipe or sanitizer
 @Component({ template: '<div [innerHTML]="html"></div>' })
 export class ExampleComponent {
+  private readonly sanitizer = inject(DomSanitizer);
   readonly html = this.sanitizer.sanitize(SecurityContext.HTML, userInput) ?? '';
-  constructor(private readonly sanitizer: DomSanitizer) {}
 }
 
 // ❌ Before: hardcoded secret

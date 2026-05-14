@@ -1,6 +1,6 @@
 ---
 agent: 'Angular Reviewer'
-tools: [execute, read, agent, search, azure-mcp/search, 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
+tools: ['execute', 'read', 'agent', 'search', 'azure-mcp/search', 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
 description: 'Comprehensive review of a pull request from Bitbucket using PR ID'
 argument-hint: '<PR_ID>'
 ---
@@ -72,12 +72,17 @@ Execute the following tool calls in order:
    - `repository`: `mepworkspace`
    - `pullRequestId`: `<PR_ID>`
 
+4. **`etools/bitbucket_get-pr-activities`** — fetch reviewer comments and inline feedback
+   - `project`: `MP`
+   - `repository`: `mepworkspace`
+   - `pullRequestId`: `<PR_ID>`
+
 From the results, extract:
 
 - **PR Details**: Title, description, status, author, reviewers
 - **Branch Information**: Source and target branches, merge strategy
 - **Change Statistics**: Files changed, lines added/deleted, complexity metrics
-- **Review Status**: Approval count, pending reviews, review comments
+- **Review Status**: Approval count, pending reviews, inline annotations, reviewer comments
 - **Commit History**: Commit count, commit messages, author info
 
 ### 2. Analyze Code Changes
