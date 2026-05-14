@@ -1,20 +1,15 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { FormArray } from '@angular/forms';
 
 @Pipe({ name: 'availableFilters', standalone: false })
 export class AvailableFiltersPipe implements PipeTransform {
-  transform(options: any[], activeFilters: FormArray<any>): any[] {
-    if (!options || !activeFilters) return options;
+  transform(allOptions: any[], allActiveFilters: any[], currentId: string): any[] {
+    if (!allOptions) return [];
+    if (!allActiveFilters) return allOptions;
 
-    const selectedValues = activeFilters.controls
-      .map(filter => {
-        if (filter.get('id')?.value !== null && filter.get('id')?.value !== undefined) {
-          return filter.get('id')?.value;
-        }
-        return null;
-      })
-      .filter(val => val !== null);
+    const takenIds = allActiveFilters.map(f => f.id);
 
-    return options.filter(option => !selectedValues.includes(option.id));
+    return allOptions.filter(opt => {
+      return !takenIds.includes(opt.id) || opt.id === currentId;
+    });
   }
 }
