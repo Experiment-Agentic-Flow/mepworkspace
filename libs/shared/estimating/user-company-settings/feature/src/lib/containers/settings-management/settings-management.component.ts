@@ -1,20 +1,13 @@
 import { Location } from '@angular/common';
-import { Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, computed, inject, OnInit, Signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserCompanySettingsFeatures } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
-import {
-  CanvasSettings,
-  KeyboardShortcuts,
-  PerformanceSettings,
-  PolarSettings,
-  SettingsSection,
-} from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { SettingsSection } from '@hcworkspace/shared/estimating/user-company-settings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { Observable } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../featureFlags';
 
 @Component({
@@ -23,16 +16,13 @@ import { FeatureFlags } from '../../../../../featureFlags';
   styleUrls: ['./settings-management.component.scss'],
   standalone: false,
 })
-export class SettingsManagementComponent implements OnInit, OnDestroy {
-  alive = true;
-  canvasSettings$: Observable<CanvasSettings>;
-  canvasSettingsData: CanvasSettings;
-  polarSettingsData: PolarSettings;
-  performanceSettingsData: PerformanceSettings;
-  keyboardShortcuts: KeyboardShortcuts;
+export class SettingsManagementComponent implements OnInit {
+  performanceSettingsData = computed(
+    () => this.sharedUserCompanySettingsFacade.userCompanySettings().performanceSettings
+  );
+
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
-  userSettings$ = this.sharedUserCompanySettingsFacade.userCompanySettings$;
   private readonly isTruEst_DEV_Company_Details: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Company_Details
   );
@@ -48,27 +38,28 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    let companySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
-    let userSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+    const userSettingsSection: SettingsSection = {
+      name: 'canvasSettings.userSettings',
+      links: [
+        {
+          template: 'canvasSettings',
+          name: 'takeoff',
+          dataProductId: 'userSettingsTakeoffLink',
+        },
+        {
+          template: 'keyboardShortcuts',
+          name: 'keyboardShortcutsSettings.keyboardShortcuts',
+          dataProductId: 'userSettingsKeyboardShortcutsLink',
+        },
+        {
+          template: 'performance',
+          name: 'performanceSettings.performance',
+          dataProductId: 'userSettingsPerformanceLink',
+        },
+      ],
+    };
 
-    this.canvasSettings$ = this.userSettings$.pipe(
-      takeWhile(() => this.alive),
-      map((userSettings) => userSettings?.canvasSettings)
-    );
-    this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((canvasSettings) => {
-      this.canvasSettingsData = canvasSettings;
-      this.polarSettingsData = canvasSettings?.polarSettings;
-    });
-    this.userSettings$.pipe(takeWhile(() => this.alive)).subscribe((userSettings) => {
-      this.performanceSettingsData = userSettings?.performanceSettings;
-      this.keyboardShortcuts = userSettings?.keyboardShortcuts;
-    });
-
-    userSettingsSection.links.push({
-      template: 'canvasSettings',
-      name: 'takeoff',
-      dataProductId: 'userSettingsTakeoffLink',
-    });
+    const companySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
 
     if (this.isTruEst_DEV_Company_Details() && this.userCompanySettingsFeatures.companyDetails()) {
       companySettingsSection.links.push({
@@ -88,13 +79,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'canvasSettings.customSymbolPoints',
       dataProductId: 'companySettingsSymbolPointsLink',
     });
-
     companySettingsSection.links.push({
       template: 'stylesList',
       name: 'canvasSettings.stylesSettings',
       dataProductId: 'companySettingsStylesLink',
     });
-
     companySettingsSection.links.push({
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
@@ -108,17 +97,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         dataProductId: 'companySettingsAiSymbolLibraryLink',
       });
     }
-
-    userSettingsSection.links.push({
-      template: 'keyboardShortcuts',
-      name: 'keyboardShortcutsSettings.keyboardShortcuts',
-      dataProductId: 'userSettingsKeyboardShortcutsLink',
-    });
-    userSettingsSection.links.push({
-      template: 'performance',
-      name: 'performanceSettings.performance',
-      dataProductId: 'userSettingsPerformanceLink',
-    });
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);
@@ -149,23 +127,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCanvasSettingsChanged(event: { value: { canvasSettings: Partial<CanvasSettings> } }) {
-    const updatedCanvasSettings = { ...this.canvasSettingsData, ...event.value?.canvasSettings };
-
-    this.updateUserSettings('canvasSettings', updatedCanvasSettings);
-  }
-
-  onMaximumZoomLevelChanged(value: number) {
-    this.updateUserSettings('canvasSettings', {
-      ...this.canvasSettingsData,
-      maxZoomLevel: Number(value),
-    });
-  }
-
-  onPolarSettingsChanged(event: { value: { polarSettings: PolarSettings } }) {
-    this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
-  }
-
   onPerformanceSettingsChanged(event) {
     this.updateUserSettings('performanceSettings', event.value?.performanceSettings);
   }
@@ -183,9 +144,5 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   onSelectSetting(event: any) {
     this.selectedSettingLink = event;
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 }
