@@ -148,6 +148,28 @@ describe('FilesDashboardComponent', () => {
       expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith('Test.pdf', 'file is generating. Please wait.');
     });
 
+    it('should show success notification when a file is merged', () => {
+      const lastProcessedExport$ = new BehaviorSubject<Export | null>(null);
+      fileGenerationFacadeMock.lastProcessedExport$ = lastProcessedExport$.asObservable();
+      createComponent();
+
+      lastProcessedExport$.next({ ...mockExport, status: ExportFileStatus.Merged });
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showSuccess).toHaveBeenCalledWith('Test.pdf', 'file was merged.');
+    });
+
+    it('should show error notification when file merge fails', () => {
+      const lastProcessedExport$ = new BehaviorSubject<Export | null>(null);
+      fileGenerationFacadeMock.lastProcessedExport$ = lastProcessedExport$.asObservable();
+      createComponent();
+
+      lastProcessedExport$.next({ ...mockExport, status: ExportFileStatus.MergeFailed });
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showError).toHaveBeenCalledWith('Test.pdf', 'file merge failed.');
+    });
+
     it('should show error notification when a file generation fails', () => {
       const lastProcessedExport$ = new BehaviorSubject<Export | null>(null);
       fileGenerationFacadeMock.lastProcessedExport$ = lastProcessedExport$.asObservable();

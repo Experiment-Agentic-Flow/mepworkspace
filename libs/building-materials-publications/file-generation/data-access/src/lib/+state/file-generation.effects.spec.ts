@@ -15,6 +15,7 @@ import {
   FieldSet,
   Format,
   Manufacturer,
+  MergeExportResponse,
   PublicationType,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 
@@ -35,6 +36,7 @@ describe('FileGenerationEffects', () => {
     getManufacturers: jest.Mock;
     getFormats: jest.Mock;
     getFieldSets: jest.Mock;
+    mergeExport: jest.Mock;
   };
 
   const exports: Export[] = [{ id: '1', publicationType: 'ED', fileName: 'ED_Export_File.pdf' } as Export];
@@ -85,6 +87,7 @@ describe('FileGenerationEffects', () => {
       getManufacturers: jest.fn(),
       getFormats: jest.fn(),
       getFieldSets: jest.fn(),
+      mergeExport: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -508,6 +511,61 @@ describe('FileGenerationEffects', () => {
     });
   });
 
+  describe('mergeExport$', () => {
+    const exportId = 'export-123';
+
+    it('should dispatch mergeExportSuccess and loadExportSuccess when service calls succeed', (done) => {
+      const mergeResponse: MergeExportResponse = { id: 'merged-456' };
+      const exportData: Export = {
+        id: 'merged-456',
+        publicationType: 'ED',
+        fileName: 'ED_Export_File.pdf',
+      } as Export;
+      fileGenerationService.mergeExport.mockReturnValue(of(mergeResponse));
+      fileGenerationService.getExport.mockReturnValue(of(exportData));
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      const emittedActions: Action[] = [];
+      effects.mergeExport$.subscribe({
+        next: (action) => emittedActions.push(action),
+        complete: () => {
+          expect(fileGenerationService.mergeExport).toHaveBeenCalledWith(exportId);
+          expect(fileGenerationService.getExport).toHaveBeenCalledWith(mergeResponse.id);
+          expect(emittedActions).toEqual([
+            FileGenerationActions.mergeExportSuccess({ response: mergeResponse }),
+            FileGenerationActions.loadExportSuccess({ export: exportData }),
+          ]);
+          done();
+        },
+      });
+    });
+
+    it('should dispatch mergeExportFailure with service error message', (done) => {
+      fileGenerationService.mergeExport.mockReturnValue(
+        throwError(() => ({ message: 'Service failed to merge export' }))
+      );
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      effects.mergeExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.mergeExportFailure({ error: 'Service failed to merge export' }));
+        done();
+      });
+    });
+
+    it('should dispatch mergeExportFailure with fallback message when error message is missing', (done) => {
+      fileGenerationService.mergeExport.mockReturnValue(throwError(() => ({ status: 500 })));
+
+      actions$ = of(FileGenerationActions.mergeExport({ exportId }));
+
+      effects.mergeExport$.subscribe((action) => {
+        expect(action).toEqual(FileGenerationActions.mergeExportFailure({ error: 'Merge export failed' }));
+        done();
+      });
+    });
+  });
+
   describe('deleteExport$', () => {
     const exportId = 'export-123';
 
@@ -630,6 +688,30 @@ describe('FileGenerationEffects', () => {
 
       subscription.unsubscribe();
       actionsSubject.complete();
+    });
+
+    it('should emit loadExport actions after polling interval for exports with MergeInProgress status', () => {
+      jest.useFakeTimers();
+
+      const mergeInProgressExports: Export[] = [
+        {
+          id: '5',
+          publicationType: 'ED',
+          fileName: 'ED_Export_File.pdf',
+          status: ExportFileStatus.MergeInProgress,
+        } as Export,
+      ];
+      const emittedActions: Action[] = [];
+
+      actions$ = of(FileGenerationActions.loadExportsSuccess({ exports: mergeInProgressExports }));
+
+      const subscription = effects.pollExportStatus$.subscribe((action) => emittedActions.push(action));
+
+      jest.advanceTimersByTime(20000);
+
+      expect(emittedActions).toEqual([FileGenerationActions.loadExport({ exportId: '5' })]);
+
+      subscription.unsubscribe();
     });
 
     it('should emit loadExport action after polling interval when triggered by loadExportSuccess with an in-progress export', () => {

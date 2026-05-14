@@ -98,6 +98,7 @@
         caption="Merge Date"
         alignment="left"
         [allowSorting]="false"
+        cellTemplate="mergeDateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
@@ -143,61 +144,67 @@
         @if (cell.data?.statusDetails) {
           <modus-wc-tooltip [content]="cell.data?.statusDetails" position="bottom">
             <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
-              {{ cell.value }}
+              {{ ExportFileStatusLabel[cell.value] }}
             </span>
           </modus-wc-tooltip>
         } @else {
           <span [class]="`file-status-label ${cell.value.toLowerCase()}`">
-            {{ cell.value }}
+            {{ ExportFileStatusLabel[cell.value] }}
           </span>
         }
       </div>
 
       <div *dxTemplate="let cell of 'changesTemplate'">
-        <span
-          [id]="`file-changes-label-${cell.data.id}`"
-          class="file-changes-label"
-          [class]="{
-            'has-changes': cell.value,
-            'no-changes': !cell.value,
-          }"
-          >{{ cell.value ? (cell.data.changesDetails | fileChangesTotal) : 'No' }} changes
-          @if (cell.value) {
-            <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
-          }
-        </span>
+        @if (cell.data.status !== 'InProgress' && cell.data.status !== 'MergeInProgress') {
+          <span
+            [id]="`file-changes-label-${cell.data.id}`"
+            class="file-changes-label"
+            [class]="{
+              'has-changes': cell.value,
+              'no-changes': !cell.value,
+            }"
+            >{{ cell.value ? (cell.data.changesDetails | fileChangesTotal) : 'No' }} changes
+            @if (cell.value) {
+              <modus-wc-icon name="info_outlined" decorative size="xs"></modus-wc-icon>
+            }
+          </span>
 
-        @if (cell.value) {
-          <dx-tooltip
-            hideEvent="mouseleave"
-            showEvent="mouseenter"
-            minWidth="266px"
-            [hideOnOutsideClick]="false"
-            [target]="`#file-changes-label-${cell.data.id}`"
-            [wrapperAttr]="{ class: 'file-changes-tooltip' }"
-            [position]="{ offset: { x: 0, y: -4 } }"
-          >
-            <div *dxTemplate="let data = data of 'content'">
-              <div class="tooltip-title">File Summary</div>
-              <div class="tooltip-row">
-                <span>Price went up +</span>
-                <span>{{ cell.data.changesDetails.increase }} items</span>
+          @if (cell.value) {
+            <dx-tooltip
+              hideEvent="mouseleave"
+              showEvent="mouseenter"
+              minWidth="266px"
+              [hideOnOutsideClick]="false"
+              [target]="`#file-changes-label-${cell.data.id}`"
+              [wrapperAttr]="{ class: 'file-changes-tooltip' }"
+              [position]="{ offset: { x: 0, y: -4 } }"
+            >
+              <div *dxTemplate="let data = data of 'content'">
+                <div class="tooltip-title">File Summary</div>
+                <div class="tooltip-row">
+                  <span>Price went up +</span>
+                  <span>{{ cell.data.changesDetails.increase }} items</span>
+                </div>
+                <div class="tooltip-row">
+                  <span>Price went down -</span>
+                  <span>{{ cell.data.changesDetails.decrease }} items</span>
+                </div>
+                <div class="tooltip-row">
+                  <span>New item N</span>
+                  <span>{{ cell.data.changesDetails.new }} items</span>
+                </div>
+                <div class="tooltip-row">
+                  <span>Changes in the row X</span>
+                  <span>{{ cell.data.changesDetails.changed }} items</span>
+                </div>
               </div>
-              <div class="tooltip-row">
-                <span>Price went down -</span>
-                <span>{{ cell.data.changesDetails.decrease }} items</span>
-              </div>
-              <div class="tooltip-row">
-                <span>New item N</span>
-                <span>{{ cell.data.changesDetails.new }} items</span>
-              </div>
-              <div class="tooltip-row">
-                <span>Changes in the row X</span>
-                <span>{{ cell.data.changesDetails.changed }} items</span>
-              </div>
-            </div>
-          </dx-tooltip>
+            </dx-tooltip>
+          }
         }
+      </div>
+
+      <div *dxTemplate="let cell of 'mergeDateTemplate'">
+        <span>{{ cell.value | date: 'LLL d y hh:mm a' | uppercase }}</span>
       </div>
     </dx-data-grid>
   </div>
