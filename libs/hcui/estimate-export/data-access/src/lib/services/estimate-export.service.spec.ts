@@ -197,6 +197,39 @@ describe('EstimateExportService', () => {
     });
   });
 
+    it('should handle componentProperties being undefined', () => {
+      const lineItemSummary: any[] = [
+        {
+          itemType: 'test',
+          catalogNumber: 'test',
+          itemDescription: 'test',
+          sizeString: 'test',
+          manufacturer: 'test',
+          quantityCount: 1,
+          quantityLength: 2,
+          unitPrice: 1,
+          componentProperties: undefined,
+          discountMultiplier: 1,
+          netPrice: 1,
+          priceQuantity: 1,
+          laborQuantity: 1,
+          labor: 1,
+          priceTotal: 1,
+          laborTotal: 1,
+          supplier: 'test',
+        },
+      ];
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      const result = estimateExportService.getBomListSummary(lineItemSummary);
+
+      expect(result[0].installType).toBeUndefined();
+      expect(result[0].material).toBeUndefined();
+      expect(result[0].color).toBeUndefined();
+      expect(result[0].finish).toBeUndefined();
+    });
+  });
+
   describe('downloadEstimateReport', () => {
     it('should combine projectName and estimateName and strip bad characters before saving', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
