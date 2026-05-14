@@ -51,9 +51,9 @@ The comprehensive PR review follows this sequence:
 
 ### 1. Fetch PR Metadata
 
-**You MUST use the eTools MCP Bitbucket tools to fetch PR data. Do NOT skip this step or fabricate PR information.**
+**Context-first policy**: If the PR diff and metadata are already present in the current Copilot context window (e.g. this prompt was invoked from a chat session that already contains the diff), skip steps 1–4 and proceed directly to **Step 2 (Analyze Code Changes)**.
 
-**DO NOT USE Bitbucket API directly or any other method to obtain PR details. All information must come from the specified eTools MCP tools.**
+**If no diff is present in context**, use the eTools MCP Bitbucket tools to fetch PR data. Do NOT fabricate PR information and do NOT use the Bitbucket API directly.
 
 Execute the following tool calls in order:
 

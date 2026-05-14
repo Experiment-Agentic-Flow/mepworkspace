@@ -170,7 +170,7 @@ const API_KEY = environment.apiKey; // set via build-time environment files
 ```typescript
 // ❌ Before: Legacy patterns
 @Component({
-  selector: 'app-example',
+  selector: 'mep-example',  // workspace prefix is 'mep-'; never change existing selectors here
   templateUrl: './example.component.html',
 })
 export class ExampleComponent {
@@ -183,7 +183,7 @@ export class ExampleComponent {
 
 // ✅ After: Modern Angular 21+ patterns
 @Component({
-  selector: 'app-example',  // Keep existing selector — rename separately if needed
+  selector: 'mep-example',  // keep the existing selector unchanged — rename in a separate commit if needed
   templateUrl: './example.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -169,9 +169,17 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
 2. **Security Patterns**
 
    ```typescript
-   // ✓ Correct: Sanitize through Angular's sanitizer
+   // ✓ Correct: inject DomSanitizer and sanitize explicitly
+   import { inject } from '@angular/core';
    import { DomSanitizer, SecurityContext } from '@angular/platform-browser';
-   content = this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+
+   @Injectable({ providedIn: 'root' })
+   export class ExampleService {
+     private readonly sanitizer = inject(DomSanitizer);
+     sanitize(html: string): string {
+       return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+     }
+   }
 
    // ✗ Incorrect: Bypassing Angular security trust
    content = this.sanitizer.bypassSecurityTrustHtml(html); // Security risk
