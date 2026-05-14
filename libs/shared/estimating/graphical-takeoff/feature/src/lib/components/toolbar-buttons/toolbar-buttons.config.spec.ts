@@ -2983,7 +2983,7 @@ describe('ToolbarButtonsConfig', () => {
       config.measurementSummary.isActive$.subscribe((isActive) => {
         expect(isActive).toBeFalse();
         done();
-    });
+      });
     });
 
     it('should have the correct tooltip', async () => {
@@ -3082,6 +3082,13 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
     });
 
+    it('should be disabled when activeDrawingScale is isometric', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pathway.isDisabled$)).toBeTrue();
+    });
+
     it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
@@ -3166,6 +3173,13 @@ describe('ToolbarButtonsConfig', () => {
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
       detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is isometric', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId', scaleType: ScaleType.NoScale } as Scale);
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.avoidanceArea.isDisabled$)).toBeTrue();
     });
