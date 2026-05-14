@@ -106,7 +106,7 @@
 
   .dx-datagrid-headers {
     tr.dx-header-row {
-      td.dx-datagrid-action {
+      td {
         .dx-column-indicators {
           display: flex;
           align-items: center;
@@ -349,10 +349,6 @@
                   }
                 }
               }
-            }
-
-            &:last-child {
-              padding-bottom: 16px;
             }
           }
         }

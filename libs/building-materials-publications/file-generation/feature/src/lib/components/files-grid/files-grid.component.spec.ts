@@ -109,4 +109,58 @@ describe('FilesGridComponent', () => {
       'was successfully deleted.'
     );
   });
+
+  describe('resetFilters', () => {
+    it('should return early when dataGrid instance is not available', () => {
+      (component as any).dataGrid = undefined;
+
+      expect(() => component.resetFilters()).not.toThrow();
+    });
+
+    it('should clear filters and update isFilterApplied to false when no filter is active', () => {
+      const mockInstance = {
+        clearFilter: jest.fn(),
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+      };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      component.resetFilters();
+
+      expect(mockInstance.clearFilter).toHaveBeenCalled();
+      expect(component.isFilterApplied()).toBe(false);
+    });
+
+    it('should set isFilterApplied to true when a filter is active after reset', () => {
+      const mockInstance = {
+        clearFilter: jest.fn(),
+        getCombinedFilter: jest.fn().mockReturnValue(['someFilter']),
+      };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      component.resetFilters();
+
+      expect(mockInstance.clearFilter).toHaveBeenCalled();
+      expect(component.isFilterApplied()).toBe(true);
+    });
+  });
+
+  describe('updateFilterAppliedState', () => {
+    it('should set isFilterApplied to false when no combined filter exists', () => {
+      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(null) };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      (component as any).updateFilterAppliedState();
+
+      expect(component.isFilterApplied()).toBe(false);
+    });
+
+    it('should set isFilterApplied to true when a combined filter exists', () => {
+      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']) };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      (component as any).updateFilterAppliedState();
+
+      expect(component.isFilterApplied()).toBe(true);
+    });
+  });
 });

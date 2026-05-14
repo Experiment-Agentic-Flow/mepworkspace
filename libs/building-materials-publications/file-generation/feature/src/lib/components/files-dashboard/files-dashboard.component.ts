@@ -1,5 +1,5 @@
 import { I18nPluralPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -24,6 +24,7 @@ export class FilesDashboardComponent implements OnInit {
   });
   readonly totalFileItems = computed(() => this.exportFiles()?.length ?? 0);
   readonly loading = computed(() => !this.exportFiles());
+  readonly filesGrid = viewChild<FilesGridComponent>('filesGrid');
 
   protected readonly totalItemsMessageMapping: Record<string, string> = { '=1': '# file', other: '# files' };
 
