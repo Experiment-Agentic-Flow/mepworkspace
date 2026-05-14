@@ -2,8 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BusinessRulesConfigurationStepComponent } from './business-rules-configuration-step.component';
 import { DATA_TYPE_LABELS, FileCalculation } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
-import { of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
+import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 
 describe('BusinessRulesConfigurationStepComponent', () => {
   let component: BusinessRulesConfigurationStepComponent;
@@ -45,10 +46,21 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     },
   ];
 
-  async function setupComponent(calculations: FileCalculation[] | null = mockCalculations) {
+  async function setupComponent(
+    calculations: FileCalculation[] | null = mockCalculations,
+    overrides?: {
+      confirmCalculationsSuccess$?: Subject<void>;
+      confirmCalculationsFailure$?: Subject<void>;
+    }
+  ) {
+    const confirmCalculationsSuccess$ = overrides?.confirmCalculationsSuccess$ ?? new Subject<void>();
+    const confirmCalculationsFailure$ = overrides?.confirmCalculationsFailure$ ?? new Subject<void>();
     const mockFacade = {
       calculations$: of(calculations),
       getCalculations: jest.fn(),
+      confirmCalculations: jest.fn(),
+      confirmCalculationsSuccess$: confirmCalculationsSuccess$.asObservable(),
+      confirmCalculationsFailure$: confirmCalculationsFailure$.asObservable(),
     } as unknown as jest.Mocked<FileProcessingFacade>;
 
     TestBed.resetTestingModule();
@@ -68,6 +80,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
             },
           },
         },
+        StepStrategyRegistryService,
       ],
     }).compileComponents();
 
@@ -75,7 +88,13 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     const testComponent = testFixture.componentInstance;
     testFixture.detectChanges();
 
-    return { fixture: testFixture, component: testComponent, mockFacade };
+    return {
+      fixture: testFixture,
+      component: testComponent,
+      mockFacade,
+      confirmCalculationsSuccess$,
+      confirmCalculationsFailure$,
+    };
   }
 
   beforeEach(async () => {
@@ -172,11 +191,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     const host = document.createElement('div');
     const updateSpy = jest.spyOn(component.formulaTooltips, 'update');
 
-    component.checkFormulaOverflow(
-      { currentTarget: host } as unknown as MouseEvent,
-      null,
-      'PS_GROUP'
-    );
+    component.checkFormulaOverflow({ currentTarget: host } as unknown as MouseEvent, null, 'PS_GROUP');
 
     expect(updateSpy).not.toHaveBeenCalled();
   });
@@ -254,6 +269,116 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     expect(component.formulaTooltips()).toEqual({
       GTIN: 'existing-formula',
       INDV_WEIGHT: 'NULLIF("Wt.", 0.01)',
+    });
+  });
+
+  describe('FileProcessingStepStrategy signals', () => {
+    it('should have isSaving as false by default', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(c.isSaving()).toBe(false);
+    });
+
+    it('should have isContinueDisabled as false by default', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(c.isContinueDisabled()).toBe(false);
+    });
+
+    it('should have hasDraftSave as false', async () => {
+      const { component: c } = await setupComponent();
+
+      expect(c.hasDraftSave()).toBe(false);
+    });
+  });
+
+  describe('ngOnInit — registry', () => {
+    it('should register itself with StepStrategyRegistryService', async () => {
+      await setupComponent();
+      const registry = TestBed.inject(StepStrategyRegistryService);
+
+      expect(registry.currentStrategy()).toBeTruthy();
+    });
+  });
+
+  describe('onContinue()', () => {
+    it('should set isSaving to true and call confirmCalculations with fileId', async () => {
+      const { component: c, mockFacade } = await setupComponent();
+
+      c.onContinue();
+
+      expect(c.isSaving()).toBe(true);
+      expect(mockFacade.confirmCalculations).toHaveBeenCalledWith('test-file-id');
+    });
+
+    it('should not call confirmCalculations when fileId is null', async () => {
+      TestBed.resetTestingModule();
+      const facadeWithoutId = {
+        calculations$: of(mockCalculations),
+        getCalculations: jest.fn(),
+        confirmCalculations: jest.fn(),
+        confirmCalculationsSuccess$: EMPTY,
+        confirmCalculationsFailure$: EMPTY,
+      } as unknown as jest.Mocked<FileProcessingFacade>;
+
+      await TestBed.configureTestingModule({
+        imports: [BusinessRulesConfigurationStepComponent],
+        providers: [
+          { provide: FileProcessingFacade, useValue: facadeWithoutId },
+          {
+            provide: ActivatedRoute,
+            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue(null) } } } },
+          },
+          StepStrategyRegistryService,
+        ],
+      }).compileComponents();
+
+      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      testComponent.onContinue();
+
+      expect(facadeWithoutId.confirmCalculations).not.toHaveBeenCalled();
+      expect(testComponent.isSaving()).toBe(false);
+    });
+  });
+
+  describe('confirmCalculationsSuccess$ subscription', () => {
+    it('should set isSaving to false and notify registry when success emits', async () => {
+      const confirmCalculationsSuccess$ = new Subject<void>();
+      const { component: c } = await setupComponent(mockCalculations, { confirmCalculationsSuccess$ });
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      const notifySpy = jest.spyOn(registry, 'notifySuccess');
+      c.isSaving.set(true);
+
+      confirmCalculationsSuccess$.next();
+
+      expect(c.isSaving()).toBe(false);
+      expect(notifySpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('confirmCalculationsFailure$ subscription', () => {
+    it('should set isSaving to false when failure emits', async () => {
+      const confirmCalculationsFailure$ = new Subject<void>();
+      const { component: c } = await setupComponent(mockCalculations, { confirmCalculationsFailure$ });
+      c.isSaving.set(true);
+
+      confirmCalculationsFailure$.next();
+
+      expect(c.isSaving()).toBe(false);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should clear the registry on destroy', async () => {
+      const { fixture: f } = await setupComponent();
+      const registry = TestBed.inject(StepStrategyRegistryService);
+
+      f.destroy();
+
+      expect(registry.currentStrategy()).toBeNull();
     });
   });
 });

@@ -1,20 +1,32 @@
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import {
-  DxSliderTestDoubleComponent,
-  DxoTooltipTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { WritableSignal, provideZoneChangeDetection, signal } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { SharedUserCompanySettingsFacade } from '@hcworkspace/shared/estimating/user-company-settings/data-access';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Subscription } from 'rxjs';
+import { MockService } from 'ng-mocks';
 import { MaximumZoomLevelComponent } from './maximum-zoom-level.component';
 
 describe('MaximumZoomLevelComponent', () => {
   let component: MaximumZoomLevelComponent;
   let fixture: ComponentFixture<MaximumZoomLevelComponent>;
-  let zoomSubscription: Subscription;
+  let sharedUserCompanySettingsFacade: SharedUserCompanySettingsFacade;
+  let userSettingsApi: UserSettingsApi;
+  let canvasSettingsSignal: WritableSignal<CanvasSettings>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
+    canvasSettingsSignal = signal<CanvasSettings>({} as CanvasSettings);
+
+    sharedUserCompanySettingsFacade = MockService(SharedUserCompanySettingsFacade, {
+      canvasSettings: canvasSettingsSignal,
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      updateUserSettings: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -24,49 +36,57 @@ describe('MaximumZoomLevelComponent', () => {
             defaultLang: 'en',
           },
         }),
-        FormsModule,
+        MaximumZoomLevelComponent,
       ],
-      declarations: [DxSliderTestDoubleComponent, DxoTooltipTestDoubleComponent, MaximumZoomLevelComponent],
       providers: [
-        provideZoneChangeDetection()
-      ]
+        { provide: SharedUserCompanySettingsFacade, useValue: sharedUserCompanySettingsFacade },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
+        provideZoneChangeDetection(),
+      ],
     }).compileComponents();
+  });
 
+  const createComponent = () => {
     fixture = TestBed.createComponent(MaximumZoomLevelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  };
 
-    jest.spyOn(component.maximumZoomLevelChanged, 'emit');
-  });
+  const getZoomLabel = () => fixture.nativeElement.querySelector('.label-font') as HTMLElement;
 
-  it('should create', () => {
+  it('should create when component is initialized', () => {
+    createComponent();
+
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', () => {
-    it('should emit the latest value for canvas maximum zoom level', fakeAsync(() => {
-      component.onZoomChanged(1234);
-      tick(200);
+  it('should use default zoom level when facade does not provide maxZoomLevel', () => {
+    createComponent();
 
-      component.onZoomChanged(5678);
-      tick(301);
-
-      flush();
-
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledTimes(1);
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledWith(5678);
-    }));
+    expect(getZoomLabel().textContent?.trim()).toBe('500%');
   });
 
-  describe('onZoomChanged()', () => {
-    it('should emit the changed value for zoom level', fakeAsync(() => {
-      component.onZoomChanged(2345);
-      tick(301);
+  it('should update displayed zoom level when facade canvas settings change', () => {
+    createComponent();
 
-      flush();
+    canvasSettingsSignal.set({ maxZoomLevel: 8 } as CanvasSettings);
+    fixture.detectChanges();
 
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledTimes(1);
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledWith(2345);
-    }));
+    expect(getZoomLabel().textContent?.trim()).toBe('800%');
   });
+
+  it('should update user settings when zoom changes after debounce period', fakeAsync(() => {
+    createComponent();
+
+    component.onZoomChanged('7');
+
+    tick(499);
+    expect(userSettingsApi.updateUserSettings).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('canvasSettings.maxZoomLevel', 7, {
+      success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+      error: 'settings.canvasSettings.updateUserAppSettingsError',
+    });
+  }));
 });
