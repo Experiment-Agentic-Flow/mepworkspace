@@ -223,7 +223,7 @@ export class TakeoffOrchestratorEffects {
                   annotationGroupSaveObjects,
                   estimateLineItemIds: updateResultInformation.estimateLineItemIds,
                 }),
-                AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects)
+                AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObjects)
               );
             })
           );

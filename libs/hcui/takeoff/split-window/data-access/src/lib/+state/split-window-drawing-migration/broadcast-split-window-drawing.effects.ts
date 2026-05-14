@@ -57,13 +57,7 @@ export class BroadcastSplitWindowDrawingEffects {
         ofType(TakeoffOrchestratorEvents.updateTakeoffInProgress),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
-        tap(([action, _]) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress({
-              updateTakeoffInformation: action.updateTakeoffInformation,
-            })
-          )
-        )
+        tap(() => this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress()))
       ),
     { dispatch: false }
   );

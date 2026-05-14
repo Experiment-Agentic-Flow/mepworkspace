@@ -76,7 +76,7 @@ export class ConsumeSplitWindowTakeoffEffects {
         );
       }),
       mergeMap((action) => {
-        return [AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload)];
+        return [AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload)];
       })
     )
   );
