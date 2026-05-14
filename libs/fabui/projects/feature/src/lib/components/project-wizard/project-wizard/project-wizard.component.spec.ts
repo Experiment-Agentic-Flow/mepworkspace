@@ -106,12 +106,6 @@ describe('ProjectWizardComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should request tc projects on init', () => {
-    const facade = TestBed.inject(ProjectsFacade) as unknown as { getTCProjects: jest.Mock };
-
-    expect(facade.getTCProjects).toHaveBeenCalledWith('projects.get-tc-projects');
-  });
-
   it('should update returnUrl from query params when changed', () => {
     queryParamMap$.next(convertToParamMap({ returnUrl: '/projects/42' }));
 

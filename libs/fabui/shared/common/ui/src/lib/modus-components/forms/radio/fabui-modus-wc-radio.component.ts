@@ -113,14 +113,14 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
 
   // ---- Output ----
   /** In single/boolean mode: emits the checked boolean. In group mode: emits the radioValue string when checked. */
-  valueChange = output<any>();
+  valueChange = output<boolean | string>();
 
   // ---- Internal state ----
   currentValue = false;
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  private onChange: (value: any) => void = () => undefined;
+  private onChange: (value: boolean | string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   // ---- ControlValueAccessor ----

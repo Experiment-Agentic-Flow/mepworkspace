@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 import { ModusWcButton, ModusWcIcon, ModusWcTooltip } from '@trimble-oss/moduswebcomponents-angular';
 
@@ -50,7 +50,6 @@ const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
   selector: 'fabui-toolbar',
   standalone: true,
   imports: [CommonModule, ModusWcButton, ModusWcIcon, ModusWcTooltip],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
