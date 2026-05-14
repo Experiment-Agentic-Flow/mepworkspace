@@ -40,7 +40,9 @@
     "pointText": "Point Text",
     "showWhenSelected": "Show when selected",
     "showNever": "Show never",
-    "showAlways": "Show always"
+    "showAlways": "Show always",
+    "annotationDisplay": "Annotation Display",
+    "unlinkedTakeoffOpacity": "Unlinked takeoff opacity"
   },
   "canvasMaximumZoomSettings": {
     "maximumZoomLevel": "Maximum Zoom Level",

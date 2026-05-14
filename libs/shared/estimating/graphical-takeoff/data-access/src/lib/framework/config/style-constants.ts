@@ -42,7 +42,6 @@ export class StyleConstants {
 
   static readonly STYLE_OPTIONS = {
     highlighterOpacity: 40 / 100,
-    unlinkedOpacity: 40 / 100,
     circleOpacity: 10 / 100,
     fillOpacity: 10 / 100,
     penOpacity: 100 / 100,
