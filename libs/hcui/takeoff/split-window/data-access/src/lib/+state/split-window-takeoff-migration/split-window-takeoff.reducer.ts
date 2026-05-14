@@ -5,7 +5,6 @@ export const SPLIT_WINDOW_TAKEOFF_FEATURE_KEY = 'splitWindowTakeoff';
 
 export interface SplitWindowTakeoffState {
   scaleChangeInProgress: boolean;
-  updateTakeoffInProgress: boolean;
 }
 export interface SplitWindowTakeoffPartialState {
   readonly [SPLIT_WINDOW_TAKEOFF_FEATURE_KEY]: SplitWindowTakeoffState;
@@ -13,7 +12,6 @@ export interface SplitWindowTakeoffPartialState {
 
 export const initialState: SplitWindowTakeoffState = {
   scaleChangeInProgress: false,
-  updateTakeoffInProgress: false,
 };
 
 export const splitWindowTakeoffReducer = createReducer(
@@ -28,18 +26,6 @@ export const splitWindowTakeoffReducer = createReducer(
     (state) => ({
       ...state,
       scaleChangeInProgress: false,
-    })
-  ),
-  on(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress, (state) => ({
-    ...state,
-    updateTakeoffInProgress: true,
-  })),
-  on(
-    SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess,
-    SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed,
-    (state) => ({
-      ...state,
-      updateTakeoffInProgress: false,
     })
   )
 );

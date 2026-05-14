@@ -9,7 +9,6 @@ import {
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
 
@@ -97,8 +96,7 @@ export const broadcastUpdateTakeoffSuccess = createAction(
 );
 
 export const broadcastUpdateTakeoffInProgress = createAction(
-  '[Split Window Drawing Broadcast] Update Takeoff In Progress',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+  '[Split Window Drawing Broadcast] Update Takeoff In Progress'
 );
 
 export const broadcastUpdateTakeoffFailed = createAction(
