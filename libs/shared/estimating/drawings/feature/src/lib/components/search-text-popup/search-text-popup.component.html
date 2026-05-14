@@ -140,6 +140,7 @@
             <li
               class="search-all-drawings-item"
               [class.search-all-drawings-item--current]="result.drawing.id === currentDrawingIdValue()"
+              (click)="selectDrawingFromResults(result)"
             >
               <span class="search-all-drawings-item-name">{{ result.drawing.name }}</span>
               <span class="search-all-drawings-item-count">{{ result.count }}</span>
