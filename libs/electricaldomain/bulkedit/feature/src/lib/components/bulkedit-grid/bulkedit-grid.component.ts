@@ -30,8 +30,27 @@ export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
   gridOptions = input.required<BulkEditGridOptions>();
   columns = computed<BulkEditColumnOptions[]>(() =>
-    (this.gridOptions()?.columns || []).map((column) => this.withoutBlankHeaderFilter(column))
+    (this.gridOptions()?.columns || []).map((column) =>
+      this.withReadonlyCellStyle(this.withoutBlankHeaderFilter(column))
+    )
   );
+
+  private withReadonlyCellStyle(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    if (!column.disable) {
+      return column;
+    }
+
+    const readonlyClass = 'readonly-column';
+    const classes = (column.cssClass ?? '').split(' ').filter(Boolean);
+    if (classes.includes(readonlyClass)) {
+      return column;
+    }
+
+    return {
+      ...column,
+      cssClass: [...classes, readonlyClass].join(' '),
+    };
+  }
 
   /**
    * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 

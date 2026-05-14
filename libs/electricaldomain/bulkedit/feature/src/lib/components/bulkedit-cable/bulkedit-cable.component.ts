@@ -326,6 +326,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'name',
         caption: 'Name',
         allowEditing: true,
+        disable: false,
         width: 120,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
@@ -334,6 +335,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       { dataField: 'description',
         caption: 'Description',
         allowEditing: true,
+        disable: false,
         width: 130,
         minWidth: 120
       },
@@ -343,6 +345,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
+        disable: false,
         width: 350,
         minWidth: 300,
         lookup: {
@@ -360,6 +363,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
+        disable: false,
         width: 300,
         minWidth: 250,
         lookup: {
@@ -374,6 +378,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'euroClassification',
         caption: 'Euro Classification',
         allowEditing: true,
+        disable: false,
         width: 200,
         minWidth: 150,
         calculateDisplayValue: (rowData: any) => this.resolveEuroClassificationDisplayText(rowData),
@@ -385,6 +390,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
+        disable: false,
         width: 160,
         minWidth: 100,
         calculateDisplayValue: (rowData: any) => this.resolveCableSizeDisplayText(rowData),
@@ -394,6 +400,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'configurationValue',
         caption: 'Configuration',
         allowEditing: true,
+        disable: false,
         width: 150,
         minWidth: 140,
         lookup: {
@@ -407,6 +414,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'conduitTrunkingMaterialValue',
         caption: 'Conduit / Trunking',
         allowEditing: true,
+        disable: false,
         width: 120,
         minWidth: 120,
         lookup: {
@@ -421,6 +429,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'depthOfLay',
         caption: 'Depth of Lay (m)',
         allowEditing: true,
+        disable: false,
         width: 80,
         minWidth: 80,
         calculateDisplayValue: (rowData: any) => {
@@ -442,6 +451,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'soilThermalResistivityValue',
         caption: 'Soil Thermal Resistivity (K.m/W)',
         allowEditing: true,
+        disable: false,
         width: 115,
         minWidth: 110,
         lookup: {
@@ -460,6 +470,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             dataField: 'isInGroundDisplay',
             caption: 'Temp Mode',
             allowEditing: false,
+            disable: true,
             width: 90,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -471,6 +482,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             dataField: 'temperature', 
             caption: 'Temp (°C)',
             allowEditing: true,
+            disable: false,
             width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
@@ -495,6 +507,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'earthFaultValue',
         caption: 'Earth Fault Disconnection Limit',
         allowEditing: true,
+        disable: false,
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 180,
@@ -515,6 +528,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             dataField: 'distance',
             caption: 'Distance (mm)',
             allowEditing: true,
+            disable: false,
             width: 110,
             minWidth: 100,
             calculateDisplayValue: (rowData: any) => {
@@ -526,6 +540,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             dataField: 'ciMode',
             caption: 'Ci Mode',
             allowEditing: true,
+            disable: false,
             width: 100,
             minWidth: 80,
             lookup: {
@@ -545,6 +560,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             dataField: 'ciOverride',
             caption: 'Ci',
             allowEditing: true,
+            disable: false,
             width: 80,
             minWidth: 60,
             calculateDisplayValue: (rowData: any) => {
@@ -560,6 +576,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'cableNeutralSettingValue',
         caption: 'Neutral Conductor Sizing',
         allowEditing: true,
+        disable: false,
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 120,
@@ -575,6 +592,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'connectionType',
         caption: 'Connection Type',
         allowEditing: true,
+        disable: false,
         allowFiltering: true,
         allowHeaderFiltering: true,
         width: 200,
@@ -597,6 +615,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 90,
         minWidth: 70,
         lookup: {
@@ -618,6 +637,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 90,
         minWidth: 70,
         lookup: {
@@ -639,6 +659,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 90,
         minWidth: 70,
         lookup: {
@@ -663,6 +684,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       { dataField: 'length', 
         caption: 'Length (m)', 
         allowEditing: true,
+        disable: false,
         width: 100,
         minWidth: 70,
       },
@@ -676,6 +698,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 120,
         minWidth: 120,
         editorOptions: { showSpinButtons: true, step: 1, min: 1 },
@@ -690,6 +713,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 100,
         minWidth: 100,
         lookup: {
@@ -712,6 +736,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
+        disable: false,
         width: 120,
         minWidth: 120,
         editorOptions: { showSpinButtons: true, step: 1, min: 1 },
@@ -720,6 +745,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'groupingArrangementValue',
         caption: 'Grouping Arrangement',
         allowEditing: true,
+        disable: false,
         width: 180,
         minWidth: 150,
         lookup: {
@@ -733,6 +759,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'noOfSupports',
         caption: 'No. of Supports',
         allowEditing: true,
+        disable: false,
         width: 150,
         minWidth: 120,
         lookup: {
@@ -747,6 +774,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         caption: 'Number of supports per group',
         cssClass: 'readonly-column',
         allowEditing: false,
+        disable: true,
         width: 150,
         minWidth: 120,
       },
@@ -754,6 +782,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         dataField: 'spacing',
         caption: 'Spacing',
         allowEditing: true,
+        disable: false,
         width: 150,
         minWidth: 120,
         lookup: {
