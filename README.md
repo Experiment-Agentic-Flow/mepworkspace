@@ -18,10 +18,12 @@
       - [Configuration Files](#configuration-files)
       - [Special Instructions](#special-instructions)
       - [Quick Commands](#quick-commands)
+      - [Slash Prompt Commands](#slash-prompt-commands)
       - [Customization](#customization)
-    - [eTools MCP Setup](#etools-mcp-setup-bitbucket)
+    - [eTools MCP Setup (Bitbucket)](#etools-mcp-setup-bitbucket)
       - [Setup Instructions](#setup-instructions)
       - [Available Review Commands](#available-review-commands)
+      - [PR Fix Commands](#pr-fix-commands)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
       - [Required Software](#required-software)
@@ -35,6 +37,7 @@
     - [New Project](#new-project)
     - [Import Project](#import-project)
   - [About code owners](#about-code-owners)
+  - [About package owners](#about-package-owners)
   - [Troubleshooting problems building apps in the Monorepo](#troubleshooting-problems-building-apps-in-the-monorepo)
     - [Handling Javascript "heap out of memory" build failures](#handling-javascript-heap-out-of-memory-build-failures)
   - [Environment variables](#environment-variables)
@@ -167,6 +170,7 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
    - Coding conventions and standards
 
 2. **Security Patterns**
+    See also: [Security Practices Skill](.github/skills/security-practices/SKILL.md)
 
    ```typescript
    // ✓ Correct: inject DomSanitizer and sanitize explicitly
