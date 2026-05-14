@@ -5,6 +5,7 @@ import {
   ExportFileActions,
   ExportFileStatus,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
+import { Subject } from 'rxjs';
 import { NotificationsManagerService } from '../../services';
 
 import { FilesGridComponent } from './files-grid.component';
@@ -15,8 +16,10 @@ describe('FilesGridComponent', () => {
   let fileGenerationFacadeMock: {
     downloadFile: jest.Mock;
     deleteExport: jest.Mock;
+    deletedExportFileName$: any;
   };
   let notificationsManagerMock: { showInfo: jest.Mock; showSuccess: jest.Mock; showWarning: jest.Mock };
+  let deletedExportFileName$: Subject<string | null>;
 
   const mockFiles: Export[] = [
     {
@@ -39,9 +42,12 @@ describe('FilesGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    deletedExportFileName$ = new Subject<string | null>();
+
     fileGenerationFacadeMock = {
       downloadFile: jest.fn(),
       deleteExport: jest.fn(),
+      deletedExportFileName$: deletedExportFileName$.asObservable(),
     };
 
     notificationsManagerMock = {
@@ -148,6 +154,25 @@ describe('FilesGridComponent', () => {
       (component as any).updateFilterAppliedState();
 
       expect(component.isFilterApplied()).toBe(true);
+    });
+  });
+
+  describe('deletedFileName effect', () => {
+    it('should show success notification when a file is deleted', () => {
+      deletedExportFileName$.next('Easton Bussman.pdf');
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showSuccess).toHaveBeenCalledWith(
+        'Easton Bussman.pdf',
+        'was successfully deleted.'
+      );
+    });
+
+    it('should not show success notification when deletedFileName is null', () => {
+      deletedExportFileName$.next(null);
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showSuccess).not.toHaveBeenCalled();
     });
   });
 });
