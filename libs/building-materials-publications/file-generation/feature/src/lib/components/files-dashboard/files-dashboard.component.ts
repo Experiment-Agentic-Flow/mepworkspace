@@ -52,6 +52,12 @@ export class FilesDashboardComponent implements OnInit {
           case ExportFileStatus.Ready:
             this.notificationsManager.showSuccess(exportData.fileName, 'file was generated.');
             break;
+          case ExportFileStatus.Merged:
+            this.notificationsManager.showSuccess(exportData.fileName, 'file was merged.');
+            break;
+          case ExportFileStatus.MergeFailed:
+            this.notificationsManager.showError(exportData.fileName, 'file merge failed.');
+            break;
           case ExportFileStatus.Failed:
             this.notificationsManager.showError(exportData.fileName, 'file generation failed.');
             break;

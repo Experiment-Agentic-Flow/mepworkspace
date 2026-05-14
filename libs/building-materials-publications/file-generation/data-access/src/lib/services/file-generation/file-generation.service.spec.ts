@@ -242,4 +242,23 @@ describe('FileGenerationService', () => {
       expect(completed).toBe(true);
     });
   });
+
+  describe('mergeExport', () => {
+    it('should call merge export http endpoint', () => {
+      const exportId = 'export-123';
+      let completed = false;
+
+      service.mergeExport(exportId).subscribe(() => {
+        completed = true;
+      });
+
+      const request = httpTestingController.expectOne(`${baseUri}/Exports/${exportId}/merge`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toBeNull();
+
+      request.flush(null);
+
+      expect(completed).toBe(true);
+    });
+  });
 });

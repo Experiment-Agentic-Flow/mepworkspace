@@ -398,5 +398,31 @@ describe('FileGeneration Selectors', () => {
 
       expect(result).toEqual(lastProcessedExport);
     });
+
+    it('selectMergedExportId() should return the merged export id', () => {
+      const stateWithMergedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          mergedExportId: 'export-456',
+        },
+      };
+
+      const result = FileGenerationSelectors.selectMergedExportId(stateWithMergedExportId);
+
+      expect(result).toBe('export-456');
+    });
+
+    it('selectMergedExportId() should return null when no merged export id exists', () => {
+      const stateWithoutMergedExportId: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          mergedExportId: null,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectMergedExportId(stateWithoutMergedExportId);
+
+      expect(result).toBeNull();
+    });
   });
 });
