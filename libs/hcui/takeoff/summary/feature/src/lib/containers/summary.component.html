@@ -7,4 +7,11 @@
   </mep-summary-grid>
 
   <mep-toolbar id="summaryToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
+
+  @if (showUpdatePricesDialog()) {
+    <update-prices
+      (closed)="showUpdatePricesDialog.set(false)"
+      (confirmed)="onUpdatePricesConfirmed($event)"
+    ></update-prices>
+  }
 </div>
