@@ -53,9 +53,9 @@ export interface Drawing {
   versionText?: string;
   activeVersionId?: string;
   numberText?: string;
-  classificationDocumentType?: string;
+  classificationDocumentTypes?: string[];
   classificationDiscipline?: string;
-  classificationSubcategory?: string;
+  classificationSubcategories?: string[];
 }
 
 /**

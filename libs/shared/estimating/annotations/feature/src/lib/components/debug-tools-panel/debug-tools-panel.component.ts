@@ -8,8 +8,8 @@ import { StateService } from '../../application-services/state.service';
 
 type DrawingClassification = {
   discipline?: string;
-  subcategory?: string;
-  documentType?: string;
+  subcategories?: string[];
+  documentTypes?: string[];
 };
 
 @Component({
@@ -35,6 +35,14 @@ export class DebugToolsPanelComponent implements OnDestroy {
   subJobId = '';
   subJobName = '';
 
+  get subcategoryDisplay(): string {
+    return (this.classification?.subcategories ?? []).join(', ');
+  }
+
+  get documentTypeDisplay(): string {
+    return (this.classification?.documentTypes ?? []).join(', ');
+  }
+
   readingMouseOffset = false;
   canvasMouseX = -1;
   canvasMouseY = -1;
@@ -51,8 +59,8 @@ export class DebugToolsPanelComponent implements OnDestroy {
       this.classification = drawing
         ? {
             discipline: drawing.classificationDiscipline,
-            subcategory: drawing.classificationSubcategory,
-            documentType: drawing.classificationDocumentType,
+            subcategories: drawing.classificationSubcategories,
+            documentTypes: drawing.classificationDocumentTypes,
           }
         : null;
     });
