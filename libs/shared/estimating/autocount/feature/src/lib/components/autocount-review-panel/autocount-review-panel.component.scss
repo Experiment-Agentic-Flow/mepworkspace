@@ -209,6 +209,16 @@ hr {
   }
 }
 
+.selected-count-label {
+  font-weight: $font-weight-bold;
+  margin-right: 8px;
+}
+
+.selected-count-value {
+  font-weight: $font-weight-regular;
+}
+
+
 #autoCountSidePanelCategorySection {
   padding: 16px;
 }

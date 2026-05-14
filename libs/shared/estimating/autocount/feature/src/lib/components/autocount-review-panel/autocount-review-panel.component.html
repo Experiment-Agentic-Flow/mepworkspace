@@ -43,7 +43,8 @@
             (change)="selectAll($event.target['checked'])"
           />
           <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">
-            {{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}
+            <span class="selected-count-label">{{ t('selectedCountLabel') }}</span>
+            <span class="selected-count-value">{{ t('selectedCount', { selected: selectedMatchesCount(), total: totalMatchesCount() }) }}</span>
           </label>
         </div>
         <div title="{{ t('deleteSelectedResults') }}">
