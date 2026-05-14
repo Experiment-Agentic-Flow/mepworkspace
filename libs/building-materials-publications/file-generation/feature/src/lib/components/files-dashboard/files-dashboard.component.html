@@ -10,13 +10,13 @@
     </div>
     @if (!loading() && totalFileItems() > 0) {
       <div class="dashboard-actions">
-        @if (filesGrid()?.isFilterApplied()) {
+        @if (filesGrid?.isFilterApplied()) {
           <modus-wc-button
             color="primary"
             size="md"
             type="button"
             variant="borderless"
-            (buttonClick)="filesGrid()?.resetFilters()"
+            (buttonClick)="filesGrid?.resetFilters()"
           >
             Reset Filters
           </modus-wc-button>
