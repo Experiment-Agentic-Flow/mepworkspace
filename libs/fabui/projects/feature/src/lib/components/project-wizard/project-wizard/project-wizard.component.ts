@@ -120,8 +120,6 @@ export class ProjectWizardComponent {
   readonly canSubmit = computed(() => this.steps.every((step) => this.stepValidity()[step.id]));
 
   constructor() {
-    this.projectsFacade.getTCProjects('projects.get-tc-projects');
-
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.applyStepFromQuery(params.get('step'));
       const returnUrl = getReturnUrlParam(params);

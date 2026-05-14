@@ -60,7 +60,7 @@
     flex-direction: row;
     gap: 1rem;
     justify-content: center;
-    align-items: top;
+    align-items: flex-start;
     width: 100%;
 
     & .wizard-step-form__field {

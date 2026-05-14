@@ -79,10 +79,12 @@
 }
 
 .wizard__progress {
+  /*
   flex-grow: 1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  */
   display: none;// keep progress bar hidden (fabui-design style)
 }
 
