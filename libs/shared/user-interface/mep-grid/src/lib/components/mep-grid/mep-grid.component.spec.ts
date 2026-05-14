@@ -1776,7 +1776,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder.title).toEqual('no data title');
       });
 
-      fit('should NOT show when the datasource has data', () => {
+      it('should NOT show when the datasource has data', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
         fixture.detectChanges();
 
