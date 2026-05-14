@@ -213,9 +213,13 @@
 }
 
 .files-generation-grid {
-  .files-grid-actions-button-container {
-    modus-wc-button .modus-wc-btn:hover {
-      background-color: transparent;
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td.dx-command-edit {
+    .files-grid-actions-button-container {
+      .file-actions-menu-button {
+        button:hover {
+          background-color: transparent;
+        }
+      }
     }
   }
 }
