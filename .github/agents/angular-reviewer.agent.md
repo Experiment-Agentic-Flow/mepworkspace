@@ -1,7 +1,7 @@
 ---
 name: Angular Reviewer
 description: Review Angular 21+ / Nx monorepo changes for architecture, security, performance, and tests
-tools: [vscode, execute, read, search, web, azure-mcp/search, 'nx-mcp-server/*']
+tools: [vscode, execute, read, search, web, azure-mcp/search, 'nx-mcp-server/*', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_list-pull-requests']
 user-invocable: true
 disable-model-invocation: false
 handoffs:
