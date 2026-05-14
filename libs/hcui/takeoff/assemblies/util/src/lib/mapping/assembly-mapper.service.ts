@@ -68,15 +68,11 @@ export class AssemblyMapperService {
     return item;
   };
 
-  mapLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>): AssemblyItem => {
-    // when choosing a custom item from the custom item tab, you get an array of ids for the possibly multiple
-    // custom items that get grouped in that view.  So if we get an array, take the first element as the id
-    let estimateLineItemId = Array.isArray(lineItem.id) ? lineItem.id[0] : lineItem.id;
-
+  mapCustomLineItemToAssemblyItem = (lineItem: Partial<EstimateLineItem>): AssemblyItem => {
     const assemblyItem: AssemblyItem = {
-      estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
+      componentProperties: lineItem.componentProperties,
       calculationBase: this.getCalculationBaseType(lineItem),
       frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
@@ -229,6 +225,7 @@ export class AssemblyMapperService {
       laborType: item.laborType,
       laborValues: item.laborValues,
       manufacturer: item.manufacturer,
+      material: item.componentProperties?.material,
       measureType: item.measureType,
       netPrice: item.netPrice,
       origin: Origin.Manual,
