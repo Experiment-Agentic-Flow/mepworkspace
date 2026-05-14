@@ -29,7 +29,7 @@
       <label id="styleLabel">{{ t('styleLabel') }}</label>
       <mep-style-selector
         data-product-id="autoCountStyleSelector"
-        [selectedStyle]="selectedAutoCountStyleId()"
+        [selectedStyleId]="selectedAutoCountStyleId()"
         (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
         [dropdownPosition]="'top'"
       ></mep-style-selector>
