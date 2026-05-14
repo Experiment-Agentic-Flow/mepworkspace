@@ -19,7 +19,7 @@
       - [Special Instructions](#special-instructions)
       - [Quick Commands](#quick-commands)
       - [Customization](#customization)
-    - [Bitbucket MCP Setup](#bitbucket-mcp-setup)
+    - [eTools MCP Setup](#etools-mcp-setup-bitbucket)
       - [Setup Instructions](#setup-instructions)
       - [Available Review Commands](#available-review-commands)
   - [Getting Started](#getting-started)
@@ -273,23 +273,24 @@ Example `.copilotrc`:
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
 
-### Bitbucket MCP Setup
+### eTools MCP Setup (Bitbucket)
 
-The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) Bitbucket server.
+The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) eTools server.
 
 #### Setup Instructions
 
-The Bitbucket MCP server is pre-configured in `.vscode/mcp.json` and connects through a proxy server that handles authentication automatically. No additional configuration is required.
+The eTools MCP server is pre-configured in `.vscode/mcp.json` and provides Bitbucket access (as well as Jira and Confluence). No additional configuration is required.
 
 **Configuration Example:**
 
-The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
+The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
 
 ```json
 {
   "servers": {
-    "bitbucket": {
-      "url": "https://dev-mcpbitbucket.mepdevelopment.net/mcp"
+    "etools": {
+      "type": "http",
+      "url": "https://mcp.trimble.tools/mcp"
     }
   }
 }
@@ -316,7 +317,7 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 | `/review architecture` | Check Nx layering and dependencies |
 | `/review accessibility` | Accessibility compliance check |
 
-**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the eTools MCP server.
 
 #### PR Fix Commands
 
@@ -330,7 +331,7 @@ The `/fix pr` command helps PR authors automatically apply fixes based on review
 
 - **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
 - **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
-- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+- **Same Configuration**: Uses the same eTools MCP server configuration (`MP`/`mepworkspace`) as review commands
 
 **Typical Workflow:**
 
