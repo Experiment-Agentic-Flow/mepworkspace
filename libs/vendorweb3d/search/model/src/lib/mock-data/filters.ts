@@ -74,13 +74,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All InstallTypes',
-        value: 'InstallTypes: All',
+        field: 'All Install Types',
+        value: 'Install Types: All',
       },
       {
         key: 'Type1',
         field: 'Type1',
-        value: 'InstallTypes: Type1',
+        value: 'Install Types: Type1',
       },
     ],
   },
@@ -89,13 +89,13 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     data: [
       {
         key: 'all',
-        field: 'All ProductTypes',
-        value: 'ProductTypes: All',
+        field: 'All Product Types',
+        value: 'Product Types: All',
       },
       {
         key: 'ProductType1',
         field: 'ProductType1',
-        value: 'ProductTypes: ProductType1',
+        value: 'Product Types: ProductType1',
       },
     ],
   },
