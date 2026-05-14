@@ -77,8 +77,8 @@ hr {
 
   .selection-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: center;   
+    gap: 16px;
 
     .theme-checkbox-input {
       display: flex;
@@ -116,6 +116,10 @@ hr {
     @include h6text;
     margin: 0 0 2px 0;
   }
+}
+
+#autoCountSearchResultDeleteSelectedResults{
+  font-size: $font-size-14;
 }
 
 // --- Footer buttons (pinned to bottom) ---
@@ -216,10 +220,10 @@ hr {
 }
 
 .switch-label {
-    font-family: "Segoe UI", Roboto, sans-serif; /* Match your app's font */
-    font-size: 14px;
-    color: #666;         /* Match the greyish color in your screenshot */
-    cursor: pointer;     /* Makes it feel interactive */
+    font-family: "Segoe UI", Roboto, sans-serif; 
+    font-size: $font-size-12; 
+    color: $col_neutral_gray_8;  
+    cursor: pointer;  
 }
 
 

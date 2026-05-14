@@ -1,19 +1,17 @@
-<ng-template #headerTemplate>
-  <mep-autocount-review-header
-    *transloco="let t; read: 'autoCount.searchResult'"
-    [title]="t('autoCountLabel')"
-    [showMissedSymbolsToggle]="true"
-    (close)="onClose()"
-    (reviewInGrid)="onReviewInGrid()"
-  />
-</ng-template>
+  <ng-template #headerTemplate>
+    <mep-autocount-review-header
+      [showMissedSymbolsToggle]="true"
+      (close)="onClose()"
+      (reviewInGrid)="onReviewInGrid()"
+    />
+  </ng-template>
 
-<ng-template #contentTemplate>
-  <mep-autocount-review-panel
-    [primarySearchId]="primarySearchId"
-    [subSearchId]="subSearchId"
-    [drawingRotation]="drawingRotation"
-    [showMissedSymbolsToggle]="true"
-    (close)="onClose()"
-  />
-</ng-template>
+  <ng-template #contentTemplate>
+    <mep-autocount-review-panel
+      [primarySearchId]="primarySearchId"
+      [subSearchId]="subSearchId"
+      [drawingRotation]="drawingRotation"
+      [showMissedSymbolsToggle]="true"
+      (close)="onClose()"
+    />
+  </ng-template>

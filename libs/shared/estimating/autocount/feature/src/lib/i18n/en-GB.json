@@ -21,13 +21,23 @@
     "review": "Review"
   },
   "panel": {
-    "autoCountReviewLabel": "Auto count review",
     "scannedFromScheduleTooltip": "Scanned from schedule",
     "AISymbolRecognitionTooltip": "AI symbol recognition",
     "autoCount": "Auto Count",
     "newSearch": "New Search",
     "repeatSearch": "Repeat Search",
     "automateTakeoffCannotBeDeleted": "Searches found using the Automate Takeoff process cannot be deleted"
+  },
+  "reviewPanel": {
+    "autoCountReviewLabel": "Auto count review",    
+    "styleLabel": "Style",
+    "layerLabel": "Layer",
+    "selectionLabel": "Selection",
+    "selectedCount": "Selected: {{ selected }} / {{ total }}",
+    "annotationOptionsLabel": "Annotation options",
+    "confidenceLabel": "Confidence",
+    "drawAndContinue": "Draw & Continue",
+    "drawAndCloseResults": "Draw & Close"
   },
   "search": {
     "cancelButton": "Cancel",
@@ -56,7 +66,7 @@
     "editPrimarySearchLabel": "Edit Primary Search"
   },
   "searchResult": {
-    "autoCountLabel": "Auto Count",   
+    "autoCountLabel": "Auto Count",
     "primarySearchLabel": "Primary Search: ",
     "secondarySearchLabel": "Secondary Search: ",
     "automatedSearchLabel": "Automated Search: ",
@@ -75,10 +85,7 @@
     "addClassToAILibrary": "Add class to AI symbol library",
     "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.",
     "styleLabel": "Style",
-    "layerLabel": "Layer",
-    "selectionLabel": "Selection",
-    "selectedCount": "Selected: {{ selected }} / {{ total }}",
-    "annotationOptionsLabel": "Annotation options"
+    "layerLabel": "Layer"
   },
   "repeatSearch": {
     "cancelButton": "Cancel",
