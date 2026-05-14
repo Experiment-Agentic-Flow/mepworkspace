@@ -25,11 +25,11 @@ Architecture, Angular patterns, RxJS/NgRx hygiene, performance, security, access
 
 ## Scope
 
-Operates over: single file | staged diff.
+Operates over: single file | staged diff | Bitbucket Pull Request (via eTools MCP).
 
 ## Inputs/Outputs
 
-- Inputs: file diffs, comments.
+- Inputs: PR metadata, file diffs, comments. 
 - Outputs: Markdown review report, patch diff, risk score.
 
 ## Core Workflow
