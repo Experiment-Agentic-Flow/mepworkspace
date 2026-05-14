@@ -56,7 +56,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   selectedRowKeys = signal<string[]>([]);
 
   gridDataSource = computed(() => {const devices = this.bulkProtectiveDevicesSignal();
-    //console.log("Devices:", devices); 
     return devices.map(device => ({
     ...device,
     compositeKey: `${device.ownerId.toString()}|${device.locationId}` // Create a composite key for selection and updates
@@ -237,7 +236,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit {
   private onSelectionChanged(event: any): void {
     const keys = (event.selectedRowKeys ?? []) as string[];
     this.selectedRowKeys.set(keys);
-    console.log('Selected row keys:', keys);
   }
 
   /**
