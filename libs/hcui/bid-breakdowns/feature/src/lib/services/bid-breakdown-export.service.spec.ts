@@ -335,6 +335,26 @@ describe('BidBreakdownExportService', () => {
         expect(excelCell.numFmt).toBe('0.00');
       });
 
+      it('should format total footer columns with currency symbol when currencySymbol is provided', async () => {
+        await service.exportGrid({
+          gridInstance: mockGridInstance,
+          estimateName: 'Test',
+          bidBreakdownName: 'Test',
+          currencySymbol: '£',
+          columns: mockColumns,
+        });
+
+        const { customizeCell } = (exportDataGrid as jest.Mock).mock.calls[0][0];
+        const excelCell = { value: '', numFmt: '' } as { value: string | number; numFmt: string };
+        customizeCell({
+          gridCell: { rowType: 'totalFooter', value: 1234.56, column: { dataField: 'materialCost' } },
+          excelCell,
+        });
+
+        expect(excelCell.value).toBe(1234.56);
+        expect(excelCell.numFmt).toBe('"£"0.00');
+      });
+
       it('should format total footer hours columns with 0.000', async () => {
         await service.exportGrid({
           gridInstance: mockGridInstance,

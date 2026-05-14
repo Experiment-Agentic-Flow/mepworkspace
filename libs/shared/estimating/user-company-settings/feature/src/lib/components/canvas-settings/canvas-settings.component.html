@@ -1,202 +1,241 @@
 <div class="canvas-settings" id="canvas-settings" *transloco="let t; read: 'settings'">
-  @if (canvasSettingsForm) {
-    <form [formGroup]="canvasSettingsForm" novalidate class="settings-form">
-      @if (enableAddersElevationFeature()) {
-        <div class="form-group">
-          <label
-            >{{ t('canvasSettings.verticalLength') }}
-            @if (
-              canvasSettingsForm.get('verticalLength').errors &&
-              canvasSettingsForm.get('verticalLength').hasError('required')
-            ) {
-              <span class="text-danger">*</span>
-            }
-          </label>
-          <div>
-            <input
-              type="radio"
-              class="settings-radio-btn"
-              value="Elevation"
-              formControlName="verticalLength"
-              (change)="onVerticalLengthChange($event)"
-              [ngClass]="{
-                'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required,
-              }"
-            />
-            <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
-            <div class="margin-top">
+  <div id="canvas-settings-left-side">
+    @if (canvasSettingsForm) {
+      <form [formGroup]="canvasSettingsForm" novalidate class="settings-form">
+        @if (enableAddersElevationFeature()) {
+          <div class="form-group">
+            <label
+              >{{ t('canvasSettings.verticalLength') }}
+              @if (canvasSettingsForm.controls.verticalLength.errors?.required) {
+                <span class="text-danger">*</span>
+              }
+            </label>
+            <div>
               <input
                 type="radio"
                 class="settings-radio-btn"
-                value="Adder"
+                [value]="VerticalLength.elevation"
                 formControlName="verticalLength"
-                (change)="onVerticalLengthChange($event)"
+                (change)="onVerticalLengthChange()"
                 [ngClass]="{
                   'is-invalid':
-                    !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required,
+                    !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
                 }"
               />
-              <span class="label-text">{{ t('canvasSettings.adder') }}</span>
+              <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
+              <div class="margin-top">
+                <input
+                  type="radio"
+                  class="settings-radio-btn"
+                  [value]="VerticalLength.adder"
+                  formControlName="verticalLength"
+                  (change)="onVerticalLengthChange()"
+                  [ngClass]="{
+                    'is-invalid':
+                      !canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors?.required,
+                  }"
+                />
+                <span class="label-text">{{ t('canvasSettings.adder') }}</span>
+              </div>
             </div>
-          </div>
-          @if (!canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors) {
-            <div class="invalid">
-              {{ t('canvasSettings.verticalLengthRequired') }}
-            </div>
-          }
-        </div>
-      }
-
-      @if (enableAddersElevationFeature()) {
-        <div class="form-group">
-          <label
-            >{{ t('canvasSettings.adderValue') }}
-            @if (
-              canvasSettingsForm.get('adderValue').errors && canvasSettingsForm.get('adderValue').hasError('required')
-            ) {
-              <span class="text-danger">*</span>
+            @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.verticalLength.errors) {
+              <div class="invalid">
+                {{ t('canvasSettings.verticalLengthRequired') }}
+              </div>
             }
-          </label>
-          <dx-number-box
-            #adderValue
-            id="adderValue"
-            class="form-control adderValue"
-            [placeholder]="t('canvasSettings.adderValue')"
-            valueChangeEvent="keyup"
-            formControlName="adderValue"
-            [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors }"
-            format="#,##0.##"
-          >
-          </dx-number-box>
-          @if (!canvasSettingsForm.pristine && canvasSettingsForm.get('adderValue').errors) {
-            <div class="invalid-feedback">
-              @if (canvasSettingsForm.get('adderValue').errors.required) {
-                <div>
-                  {{ t('canvasSettings.adderValueRequired') }}
-                </div>
-              }
-              @if (
-                canvasSettingsForm.get('adderValue').errors.pattern || canvasSettingsForm.get('adderValue').errors.min
-              ) {
-                <div>
-                  {{ t('canvasSettings.adderValueValidation') }}
-                </div>
-              }
-            </div>
-          }
-        </div>
-      }
-
-      <div>
-        <h3>{{ t('canvasSettings.showOnCanvas') }}</h3>
+          </div>
+        }
 
         @if (enableAddersElevationFeature()) {
           <div class="form-group">
-            <label>{{ t('canvasSettings.verticalLength') }}</label>
+            <label
+              >{{ t('canvasSettings.adderValue') }}
+              @if (canvasSettingsForm.controls.adderValue.errors?.required) {
+                <span class="text-danger">*</span>
+              }
+            </label>
+            <dx-number-box
+              #adderValue
+              id="adderValue"
+              class="form-control adderValue"
+              [placeholder]="t('canvasSettings.adderValue')"
+              valueChangeEvent="keyup"
+              formControlName="adderValue"
+              [ngClass]="{
+                'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors,
+              }"
+              format="#,##0.##"
+            >
+            </dx-number-box>
+            @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.adderValue.errors) {
+              <div class="invalid-feedback">
+                @if (canvasSettingsForm.controls.adderValue.errors.required) {
+                  <div>
+                    {{ t('canvasSettings.adderValueRequired') }}
+                  </div>
+                }
+                @if (
+                  canvasSettingsForm.controls.adderValue.errors.pattern ||
+                  canvasSettingsForm.controls.adderValue.errors.min
+                ) {
+                  <div>
+                    {{ t('canvasSettings.adderValueValidation') }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div>
+          <h3>{{ t('canvasSettings.showOnCanvas') }}</h3>
+
+          @if (enableAddersElevationFeature()) {
+            <div class="form-group">
+              <label>{{ t('canvasSettings.verticalLength') }}</label>
+              <div>
+                <input
+                  type="radio"
+                  class="settings-radio-btn"
+                  [value]="VerticalLengths.showAlways"
+                  formControlName="showVerticalLength"
+                />
+                <span class="label-text">{{ t('canvasSettings.showAlways') }}</span>
+                <div class="margin-top">
+                  <input
+                    type="radio"
+                    class="settings-radio-btn"
+                    [value]="VerticalLengths.showWhenSelected"
+                    formControlName="showVerticalLength"
+                  />
+                  <span class="label-text">{{ t('canvasSettings.showWhenSelected') }}</span>
+                </div>
+              </div>
+            </div>
+          }
+
+          <div class="form-group">
+            <label>{{ t('canvasSettings.segmentLength') }}</label>
             <div>
-              <input type="radio" class="settings-radio-btn" value="Show always" formControlName="showVerticalLength" />
+              <input
+                type="radio"
+                class="settings-radio-btn"
+                [value]="SegmentLengths.showWhenSelected"
+                formControlName="showSegmentLength"
+              />
+              <span class="label-text">{{ t('canvasSettings.showWhenSelected') }}</span>
+              <div class="margin-top">
+                <input
+                  type="radio"
+                  class="settings-radio-btn"
+                  [value]="SegmentLengths.showNever"
+                  formControlName="showSegmentLength"
+                />
+                <span class="label-text">{{ t('canvasSettings.showNever') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{{ t('canvasSettings.pointText') }} </label>
+            <div>
+              <input
+                type="radio"
+                class="settings-radio-btn"
+                [value]="PointTexts.showAlways"
+                formControlName="showPointText"
+              />
               <span class="label-text">{{ t('canvasSettings.showAlways') }}</span>
               <div class="margin-top">
                 <input
                   type="radio"
                   class="settings-radio-btn"
-                  value="Show when selected"
-                  formControlName="showVerticalLength"
+                  [value]="PointTexts.showNever"
+                  formControlName="showPointText"
                 />
-                <span class="label-text">{{ t('canvasSettings.showWhenSelected') }}</span>
+                <span class="label-text">{{ t('canvasSettings.showNever') }}</span>
               </div>
             </div>
           </div>
-        }
+        </div>
 
+        <h3 class="selection-outline-header">{{ t('selectionOutlineSettings.selectionOutline') }}</h3>
         <div class="form-group">
-          <label>{{ t('canvasSettings.segmentLength') }}</label>
-          <div>
+          <label>{{ t('selectionOutlineSettings.showOutline') }}</label>
+          <mep-toggle-button
+            id="showOutlineToggle"
+            class="toggle-button"
+            [value]="canvasSettings().showOutline"
+            (valueChanged)="setIsShowOutlineToggled($event)"
+          >
+          </mep-toggle-button>
+          <div class="margin-top">
+            <label>{{ t('selectionOutlineSettings.outlineColor') }}</label>
             <input
-              type="radio"
-              class="settings-radio-btn"
-              value="Show when selected"
-              formControlName="showSegmentLength"
+              type="text"
+              class="colorPicker color-picker-box color-picker-text"
+              formControlName="outlineColor"
+              readonly
+              [colorPicker]="canvasSettingsForm.controls.outlineColor.value"
+              [cpPresetColors]="presetColors"
+              [value]="canvasSettingsForm.controls.outlineColor.value"
+              (colorPickerChange)="canvasSettingsForm.controls.outlineColor.setValue($event)"
+              [style.background]="canvasSettingsForm.controls.outlineColor.value"
+              cpPosition="top-right"
+              [cpDisabled]="!canvasSettings().showOutline"
             />
-            <span class="label-text">{{ t('canvasSettings.showWhenSelected') }}</span>
-            <div class="margin-top">
-              <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showSegmentLength" />
-              <span class="label-text">{{ t('canvasSettings.showNever') }}</span>
-            </div>
+          </div>
+          <div class="margin-top">
+            <label>{{ t('selectionOutlineSettings.strokeWidth') }}</label>
+            <input
+              type="number"
+              class="form-control stroke-width theme-input"
+              formControlName="strokeWidth"
+              placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
+              min="1"
+              max="50"
+              [ngClass]="{
+                'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors,
+              }"
+            />
+            @if (!canvasSettingsForm.pristine && canvasSettingsForm.controls.strokeWidth.errors) {
+              <div class="invalid-feedback">
+                @if (canvasSettingsForm.controls.strokeWidth.errors.required) {
+                  <div>
+                    {{ t('selectionOutlineSettings.strokeWidthRequired') }}
+                  </div>
+                }
+                @if (
+                  canvasSettingsForm.controls.strokeWidth.errors.pattern ||
+                  canvasSettingsForm.controls.strokeWidth.errors.min ||
+                  canvasSettingsForm.controls.strokeWidth.errors.max
+                ) {
+                  <div>
+                    {{ t('selectionOutlineSettings.strokeWidthValidation') }}
+                  </div>
+                }
+              </div>
+            }
           </div>
         </div>
 
-        <div class="form-group">
-          <label>{{ t('canvasSettings.pointText') }} </label>
-          <div>
-            <input type="radio" class="settings-radio-btn" value="Show always" formControlName="showPointText" />
-            <span class="label-text">{{ t('canvasSettings.showAlways') }}</span>
-            <div class="margin-top">
-              <input type="radio" class="settings-radio-btn" value="Show never" formControlName="showPointText" />
-              <span class="label-text">{{ t('canvasSettings.showNever') }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h3 class="selection-outline-header">{{ t('selectionOutlineSettings.selectionOutline') }}</h3>
-      <div class="form-group">
-        <label>{{ t('selectionOutlineSettings.showOutline') }}</label>
-        <mep-toggle-button
-          id="showOutlineToggle"
-          class="toggle-button"
-          [value]="canvasSettingsViewModel.showOutline"
-          (valueChanged)="setIsShowOutlineToggled($event)"
-        >
-        </mep-toggle-button>
-        <div class="margin-top">
-          <label>{{ t('selectionOutlineSettings.outlineColor') }}</label>
+        <h3 class="canvas-interaction-header">{{ t('canvasSettings.annotationDisplay') }}</h3>
+        <label>{{ t('canvasSettings.unlinkedTakeoffOpacity') }}</label>
+        <div class="form-group unlinked-takeoff-slider-container">
           <input
-            type="text"
-            class="colorPicker color-picker-box color-picker-text"
-            formControlName="outlineColor"
-            readonly
-            [colorPicker]="canvasSettingsForm.get('outlineColor').value"
-            [cpPresetColors]="presetColors"
-            [value]="canvasSettingsForm.get('outlineColor').value"
-            (colorPickerChange)="canvasSettingsForm.get('outlineColor').setValue($event)"
-            [style.background]="canvasSettingsForm.get('outlineColor').value"
-            cpPosition="top-right"
-            [cpDisabled]="!canvasSettingsViewModel.showOutline"
+            id="unlinkedTakeoffSlider"
+            type="range"
+            [min]="20"
+            [max]="100"
+            formControlName="unlinkedTakeoffOpacity"
           />
+          <span class="percent">{{ canvasSettingsForm.controls.unlinkedTakeoffOpacity.value }}%</span>
         </div>
-        <div class="margin-top">
-          <label>{{ t('selectionOutlineSettings.strokeWidth') }}</label>
-          <input
-            type="number"
-            class="form-control stroke-width theme-input"
-            formControlName="strokeWidth"
-            placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
-            min="1"
-            max="50"
-            [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors }"
-            [attr.disabled]="!canvasSettingsViewModel.showOutline ? '' : null"
-          />
-          @if (!canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors) {
-            <div class="invalid-feedback">
-              @if (canvasSettingsForm.get('strokeWidth').errors.required) {
-                <div>
-                  {{ t('selectionOutlineSettings.strokeWidthRequired') }}
-                </div>
-              }
-              @if (
-                canvasSettingsForm.get('strokeWidth').errors.pattern ||
-                canvasSettingsForm.get('strokeWidth').errors.min ||
-                canvasSettingsForm.get('strokeWidth').errors.max
-              ) {
-                <div>
-                  {{ t('selectionOutlineSettings.strokeWidthValidation') }}
-                </div>
-              }
-            </div>
-          }
-        </div>
-      </div>
-    </form>
-  }
+      </form>
+    }
+  </div>
+  <div id="canvas-settings-right-side">
+    <mep-polar-settings></mep-polar-settings>
+    <mep-maximum-zoom-level></mep-maximum-zoom-level>
+  </div>
 </div>
