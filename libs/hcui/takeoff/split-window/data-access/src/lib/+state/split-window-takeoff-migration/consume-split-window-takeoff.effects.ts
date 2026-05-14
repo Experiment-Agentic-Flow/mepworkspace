@@ -67,10 +67,7 @@ export class ConsumeSplitWindowTakeoffEffects {
         this.notifyService.notifyEstimateItemUpdate();
       }),
       mergeMap((action) => {
-        return [
-          AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload),
-          AnnotationCommands.reloadAnnotationGroups(),
-        ];
+        return [AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload)];
       })
     )
   );

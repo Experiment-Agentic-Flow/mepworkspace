@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -119,6 +121,14 @@ export class SplitWindowDrawingFacade {
   startDeleteTakeoff(estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string) {
     this.store.dispatch(
       SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId })
+    );
+  }
+
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(
+      TakeoffOrchestratorCommands.updateTakeoff({
+        updateTakeoffInformation,
+      })
     );
   }
 

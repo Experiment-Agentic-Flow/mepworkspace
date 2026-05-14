@@ -61,9 +61,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
     let isScaleChangeInProgress = this.splitWindowTakeoffFacade.isScaleChangeInProgress();
 
-    let isUpdateTakeoffInProgress = this.splitWindowTakeoffFacade.isUpdateTakeoffInProgress();
-
-    return !isWindowDrawingLoaded || isScaleChangeInProgress || isUpdateTakeoffInProgress;
+    return !isWindowDrawingLoaded || isScaleChangeInProgress;
   });
 
   ngOnInit(): void {
