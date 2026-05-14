@@ -1,4 +1,4 @@
-import { effect, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable, Injector } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
@@ -13,7 +13,10 @@ import { firstValueFrom } from 'rxjs';
 import { DefaultLayersProvider } from '../config/default-layers-provider';
 import * as LayersActions from './layers.actions';
 import * as fromLayers from './layers.reducer';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { layersQuery } from './layers.selectors';
+
+const activeLayerName_settingsKey = 'activeLayerName';
 
 @Injectable({ providedIn: 'root' })
 export class LayersFacade {
@@ -33,6 +36,12 @@ export class LayersFacade {
   activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
   activeLayerId = toSignal(this.activeLayerId$);
 
+  private readonly activeLayerName = this.store.selectSignal(layersQuery.getActiveLayerName);
+
+  private readonly activeLayerNameSetting = computed(
+    () => this.userSettingsApi.userSettings()[activeLayerName_settingsKey]
+  );
+
   layerTemplates$ = this.store.select(layersQuery.getLayerTemplates);
   isLayerTemplateSaveInProgress$ = this.store.select(layersQuery.getIsLayerTemplateSaveInProgress);
   isSaveTemplateDialogOpen$ = this.store.select(layersQuery.getIsSaveTemplateDialogOpen);
@@ -44,9 +53,12 @@ export class LayersFacade {
     private licenseApi: LicenseApi,
     private applicationSettingsApi: ApplicationSettingsApi,
     private defaultLayersProvider: DefaultLayersProvider,
+    private injector: Injector,
+    private userSettingsApi: UserSettingsApi,
     private annotationStylesApi: AnnotationStylesApi
   ) {
     this.createDefaultLayerTemplates();
+    this.syncActiveLayerNameWithUserSettings();
   }
 
   private createDefaultLayerTemplates() {
@@ -97,6 +109,25 @@ export class LayersFacade {
     });
   }
 
+  private async syncActiveLayerNameWithUserSettings() {
+    await this.userSettingsApi.loadedPromise;
+
+    const initialUserSettings = this.userSettingsApi.userSettings();
+    if (activeLayerName_settingsKey in initialUserSettings) {
+      const layerName = initialUserSettings[activeLayerName_settingsKey] as string;
+      this.setActiveLayerName(layerName);
+    }
+
+    effect(
+      () => {
+        if (this.activeLayerName() !== this.activeLayerNameSetting()) {
+          this.userSettingsApi.updateUserSettings(activeLayerName_settingsKey, this.activeLayerName());
+        }
+      },
+      { injector: this.injector }
+    );
+  }
+
   createLayer(layerName: string, styleId: string) {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }
@@ -107,10 +138,6 @@ export class LayersFacade {
 
   setLayerStyle(layerName: string, layerId: string, styleId: string) {
     this.store.dispatch(LayersActions.setLayerStyle({ layerName, layerId, styleId }));
-  }
-
-  resetActiveLayer() {
-    this.store.dispatch(LayersActions.resetActiveLayer());
   }
 
   toggleCreateLayerDialog(toggleDialog: boolean) {
@@ -135,6 +162,10 @@ export class LayersFacade {
 
   setActiveLayer(layerId: string) {
     this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
+  }
+
+  private setActiveLayerName(layerName: string) {
+    this.store.dispatch(LayersActions.setActiveLayerName({ layerName }));
   }
 
   toggleSaveLayerTemplateDialog() {

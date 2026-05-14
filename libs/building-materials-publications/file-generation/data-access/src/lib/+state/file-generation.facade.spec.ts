@@ -5,6 +5,8 @@ import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 
 import {
+  Export,
+  ExportFileStatus,
   ExportParameters,
   FieldSet,
   FileGenerationEntity,
@@ -25,6 +27,23 @@ interface TestSchema {
 describe('FileGenerationFacade', () => {
   let facade: FileGenerationFacade;
   let store: Store<TestSchema>;
+  const createExportEntity = (id: string, fileName = ''): Export => ({
+    id,
+    publicationType: 'ED',
+    section: 'Section A',
+    page: '1',
+    manufacturerName: 'Manufacturer A',
+    manufacturerUCC: 'UCC-A',
+    tscZone: 'TSC-A',
+    cancelDate: '2026-03-24',
+    status: ExportFileStatus.Ready,
+    changes: false,
+    createdAt: '2026-03-24T00:00:00Z',
+    createdByName: 'User A',
+    formatName: 'Format A',
+    fieldSetName: 'Field Set A',
+    fileName,
+  });
   const createFileGenerationEntity = (id: string, name = ''): FileGenerationEntity => ({
     id,
     name: name || `name-${id}`,
@@ -167,6 +186,15 @@ describe('FileGenerationFacade', () => {
       facade.getExports();
 
       expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExports());
+    });
+
+    it('should dispatch loadExport action when getExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+
+      facade.getExport(exportId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.loadExport({ exportId }));
     });
 
     it('should dispatch loadManufacturers action when getManufacturers() is called', () => {
@@ -408,6 +436,15 @@ describe('FileGenerationFacade', () => {
 
       result = await firstValueFrom(facade.isFailedToDownloadFile$);
       expect(result).toBe(true);
+    });
+
+    it('should dispatch mergeExport action when mergeExport() is called', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const exportId = 'export-123';
+
+      facade.mergeExport(exportId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(FileGenerationActions.mergeExport({ exportId }));
     });
   });
 });

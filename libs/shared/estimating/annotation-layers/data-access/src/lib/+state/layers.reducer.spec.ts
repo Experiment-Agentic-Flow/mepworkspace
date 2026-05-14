@@ -164,7 +164,6 @@ describe('Layers Reducer', () => {
         const state = {
           layers: [],
           nodesLoaded: false,
-          activeLayerId: 'id-1',
         };
         const mockPayload: LayerNode[] = <any>[
           {
@@ -189,7 +188,6 @@ describe('Layers Reducer', () => {
 
         expect(result.nodesLoaded).toBeTruthy();
         expect(result.layers).toEqual(allLayerNodes);
-        expect(result.activeLayerId).not.toEqual('default');
       }));
     });
 
@@ -345,7 +343,6 @@ describe('Layers Reducer', () => {
             deleted: false,
           },
         ],
-        activeLayerId: 'test-layer',
         selectedLayerId: 'layer-1',
         isLayerDeleteInProgress: true,
       };
@@ -367,7 +364,6 @@ describe('Layers Reducer', () => {
             deleted: true,
           },
         ],
-        activeLayerId: 'test-layer',
         selectedLayerId: null,
         isLayerDeleteInProgress: false,
       };
@@ -464,46 +460,35 @@ describe('Layers Reducer', () => {
       expect(result).toEqual(expectedState);
     }));
 
-    it('should update activeLayerId as default when it is same as deleted layer id', fakeAsync(() => {
+    it('setActiveLayer should set the activeLayerName when layer found', () => {
       const state = {
+        ...initialState,
         layers: [
-          <LayerNode>{
-            forestId: 'forest-id',
-            treeId: 'tree-id',
-            id: 'layer-1',
-            nodeName: 'nodeName',
-            deleted: false,
-          },
+          { id: 'id-1', nodeName: 'layer-name-1' } as LayerNode,
+          { id: 'id-2', nodeName: 'layer-name-2' } as LayerNode,
         ],
-        selectedLayerId: 'layer-1',
-        activeLayerId: 'layer-1',
-        isLayerDeleteInProgress: true,
       };
+      const result: LayersState = reducer(state, LayersActions.setActiveLayer({ layerId: 'id-1' }));
 
-      const treeInfo = <LayerNode>{
-        forestId: 'forest-id',
-        treeId: 'tree-id',
-        id: 'layer-1',
-      };
-      const result = reducer(<any>state, LayersActions.deleteLayerSuccess({ node: treeInfo }));
-      expect(result.activeLayerId).toBe('default');
-    }));
-
-    it('setActiveLayer should set the activeLayerId', () => {
-      const action = LayersActions.setActiveLayer({ layerId: '1' });
-      const result: LayersState = reducer(initialState, action);
-
-      expect(result).toBeDefined();
-      expect(result.activeLayerId).toEqual('1');
+      expect(result.activeLayerName).toEqual('layer-name-1');
     });
-  });
 
-  it('should set the activeLayerId on resetActiveLayer', () => {
-    const action = LayersActions.resetActiveLayer();
-    const result: LayersState = reducer(initialState, action);
+    it('setActiveLayer should not change state when layer not found', () => {
+      const state = {
+        ...initialState,
+        layers: [{ id: 'id', nodeName: 'layer-name' } as LayerNode],
+        activeLayerName: 'layer-name',
+      };
+      const result: LayersState = reducer(state, LayersActions.setActiveLayer({ layerId: 'other-id' }));
 
-    expect(result).toBeDefined();
-    expect(result.activeLayerId).toEqual('default');
+      expect(result.activeLayerName).toEqual('layer-name');
+    });
+
+    it('setActiveLayerName should set the activeLayerName', () => {
+      const result: LayersState = reducer(initialState, LayersActions.setActiveLayerName({ layerName: 'layer-name' }));
+
+      expect(result.activeLayerName).toEqual('layer-name');
+    });
   });
 
   describe('initializeLayerTemplatesForestSuccess', () => {
