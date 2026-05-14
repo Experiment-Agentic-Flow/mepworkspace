@@ -97,8 +97,8 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.getFile({ fileId }));
   }
 
-  getTargetFields(): void {
-    this.store.dispatch(FileProcessingActions.getTargetFields());
+  getTargetFields(fileId: string): void {
+    this.store.dispatch(FileProcessingActions.getTargetFields({ fileId }));
   }
 
   getFileMapping(fileId: string): void {

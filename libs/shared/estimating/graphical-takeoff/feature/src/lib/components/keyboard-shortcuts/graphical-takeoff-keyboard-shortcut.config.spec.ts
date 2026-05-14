@@ -278,6 +278,12 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(await firstValueFrom(uncount.combo$)).toBe('i');
       expect(uncount.description).toBe('sharedGraphicalTakeoffFeature.takeoff.uncount');
     });
+
+    it('should allow firing when an input element has focus', () => {
+      const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      expect(uncount.allowIn).toContain('INPUT');
+    });
   });
 
   describe('disconnect', () => {

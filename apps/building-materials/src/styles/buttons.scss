@@ -79,5 +79,11 @@
         pointer-events: none;
       }
     }
+
+    &.modus-wc-btn-outline {
+      &.modus-wc-btn-disabled {
+        background-color: transparent;
+      }
+    }
   }
 }
