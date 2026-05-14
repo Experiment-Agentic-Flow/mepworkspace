@@ -21,6 +21,7 @@
     "review": "Review"
   },
   "panel": {
+    "autoCountReviewLabel": "Auto count review",
     "scannedFromScheduleTooltip": "Scanned from schedule",
     "AISymbolRecognitionTooltip": "AI symbol recognition",
     "autoCount": "Auto Count",
@@ -55,8 +56,7 @@
     "editPrimarySearchLabel": "Edit Primary Search"
   },
   "searchResult": {
-    "autoCountLabel": "Auto Count",
-    "autoCountReviewLabel": "Auto count review",
+    "autoCountLabel": "Auto Count",   
     "primarySearchLabel": "Primary Search: ",
     "secondarySearchLabel": "Secondary Search: ",
     "automatedSearchLabel": "Automated Search: ",
