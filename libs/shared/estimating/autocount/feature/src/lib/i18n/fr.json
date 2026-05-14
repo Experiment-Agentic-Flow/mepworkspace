@@ -56,7 +56,6 @@
   },
   "searchResult": {
     "autoCountLabel": "Comptage automatique",
-    "autoCountReviewLabel": "Auto count review",
     "primarySearchLabel": "Recherche primaire: ",
     "secondarySearchLabel": "Recherche secondaire: ",
     "automatedSearchLabel": "Recherche automatisée: ",
@@ -75,10 +74,7 @@
     "addClassToAILibrary": "Ajouter la classe à la bibliothèque de symboles d'IA",
     "addClassToAILibraryTooltip": "Ajoutez cette classe de symboles à la bibliothèque de symboles d'IA de votre entreprise dans la section Comptage automatique de la page Dessins. Vous pouvez gérer les classes de symboles dans les Paramètres.",
     "styleLabel": "Style",
-    "layerLabel": "Calque",
-    "selectionLabel": "Sélection",
-    "selectedCount": "Sélectionné : {{ selected }} / {{ total }}",
-    "annotationOptionsLabel": "Options d'annotation"
+    "layerLabel": "Calque"
   },
   "repeatSearch": {
     "cancelButton": "Annuler",

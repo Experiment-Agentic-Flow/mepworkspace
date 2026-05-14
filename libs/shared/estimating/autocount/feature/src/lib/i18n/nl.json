@@ -56,7 +56,6 @@
   },
   "searchResult": {
     "autoCountLabel": "Auto Count",
-    "autoCountReviewLabel": "Auto count review",
     "primarySearchLabel": "Primaire zoekopdracht: ",
     "secondarySearchLabel": "Secundaire zoekopdracht: ",
     "automatedSearchLabel": "Automatische zoekopdracht: ",
@@ -75,10 +74,7 @@
     "addClassToAILibrary": "Voeg de klasse toe aan de AI-symboolbibliotheek",
     "addClassToAILibraryTooltip": "Voeg deze symboolklasse toe aan de AI-symboolbibliotheek van uw bedrijf om te gebruiken in Automatisch tellen vanaf de Tekeningen pagina. Symboolklassen kunnen worden beheerd in Instellingen.",
     "styleLabel": "Stijl",
-    "layerLabel": "Laag",
-    "selectionLabel": "Selectie",
-    "selectedCount": "Geselecteerd: {{ selected }} / {{ total }}",
-    "annotationOptionsLabel": "Annotatie-opties"
+    "layerLabel": "Laag"
   },
   "repeatSearch": {
     "cancelButton": "Annuleren",
