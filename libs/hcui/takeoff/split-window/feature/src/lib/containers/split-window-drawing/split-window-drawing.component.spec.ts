@@ -1,5 +1,4 @@
-import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { Component, EventEmitter, Output, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -107,6 +106,7 @@ describe('SplitWindowDrawingComponent', () => {
       cancelTakeoff: jest.fn(),
       combineWindowDrawing: jest.fn(),
       linkLineItemAnnotation: jest.fn(),
+      updateTakeoff: jest.fn(),
       selectDrawing: jest.fn(),
       setIsWindowDrawingDetached: jest.fn(),
       setIsWindowDrawingLoaded: jest.fn(),
@@ -1431,7 +1431,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should call updateTakeoffWithSaga', () => {
+      it('should call splitWindowDrawingFacade.updateTakeoff', () => {
         initComponent();
         const annotationGroupToUpdate = {
           id: 'annotationGroupId',
@@ -1466,7 +1466,7 @@ describe('SplitWindowDrawingComponent', () => {
         jest
           .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsForPersistence')
           .mockReturnValue(updateTakeoffSagaRequest);
-        const updateTakeoffWithSagaSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffWithSaga');
+        const updateTakeoffSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoff');
 
         estimatesApi.selectedEstimateId = signal('estimateId');
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
@@ -1478,7 +1478,7 @@ describe('SplitWindowDrawingComponent', () => {
           allData,
           'estimateId'
         );
-        expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
+        expect(updateTakeoffSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
       });
     });
   });
