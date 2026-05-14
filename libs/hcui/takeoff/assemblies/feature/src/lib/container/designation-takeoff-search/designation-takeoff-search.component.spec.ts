@@ -11,7 +11,7 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { Component, Input, provideZoneChangeDetection } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 @Component({
     selector: 'mep-takeoff-search',
@@ -27,7 +27,7 @@ describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
   let fixture: ComponentFixture<DesignationTakeoffSearchComponent>;
   let designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService;
-let coreTakeoffFacade: CoreTakeoffFacade;
+let CoreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
@@ -35,7 +35,7 @@ let coreTakeoffFacade: CoreTakeoffFacade;
     });
 
     const assemblyFacade = MockService(AssemblyFacade);
-	    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+	    CoreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY
     });
 	
@@ -61,7 +61,7 @@ let coreTakeoffFacade: CoreTakeoffFacade;
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         provideZoneChangeDetection()
       ]
     }).compileComponents();
@@ -107,7 +107,7 @@ let coreTakeoffFacade: CoreTakeoffFacade;
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
       component = fixture.componentInstance;

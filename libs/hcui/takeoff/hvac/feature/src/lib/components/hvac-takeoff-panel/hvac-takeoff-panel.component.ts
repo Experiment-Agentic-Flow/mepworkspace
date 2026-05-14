@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { Subject } from 'rxjs';
@@ -19,7 +19,7 @@ export class HvacTakeoffPanelComponent {
 
   constructor(
     private hvacTakeoffFacade: HvacTakeoffFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade
+    private CoreTakeoffApi: CoreTakeoffApi
   ) {}
 
   onTakeoffItemCommitted() {
@@ -27,7 +27,7 @@ export class HvacTakeoffPanelComponent {
   }
 
   ngOnInit(): void {
-    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+    this.CoreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
       //To make sure Dimensions is the default tab when opening the takeoff panel
       if (!this.takeoffDetail.id) {

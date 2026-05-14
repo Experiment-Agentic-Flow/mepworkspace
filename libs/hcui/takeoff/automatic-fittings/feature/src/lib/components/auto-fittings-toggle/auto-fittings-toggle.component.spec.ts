@@ -2,7 +2,7 @@ import { signal, provideZoneChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -11,7 +11,7 @@ import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.compo
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let CoreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade, {
@@ -21,7 +21,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       isFittingGenerationSupported: signal(false),
     });
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    CoreTakeoffApi = MockService(CoreTakeoffApi, {
       get isMeasureLinked$() {
         return of(false);
       },
@@ -40,7 +40,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       declarations: [TakeoffAutoFittingsToggleComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -92,21 +92,21 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
   describe('isToggleDisabled', () => {
     it('should return true if fitting generation is not supported', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(false));
-      jest.spyOn(coreTakeoffFacade, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
+      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(true);
     });
 
     it('should return true if measure is linked', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(true));
-      jest.spyOn(coreTakeoffFacade, 'isMeasureLinked$', 'get').mockReturnValue(of(true));
+      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(true));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(true);
     });
 
     it('should return false if fitting generation is supported and measure is not linked', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(true));
-      jest.spyOn(coreTakeoffFacade, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
+      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(false);
     });

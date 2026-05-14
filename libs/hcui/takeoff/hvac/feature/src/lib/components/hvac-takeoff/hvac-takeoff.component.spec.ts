@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { TakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import {
@@ -14,9 +14,9 @@ import { HvacTakeoffPanelComponent } from '../hvac-takeoff-panel/hvac-takeoff-pa
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
-   let coreTakeoffFacade: CoreTakeoffFacade;
+   let CoreTakeoffApi: CoreTakeoffApi;
   beforeEach(async () => {
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    CoreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
         description: 'Test_description',
@@ -42,7 +42,7 @@ describe('HvacTakeoffComponent', () => {
         MockComponent(HvacTakeoffPanelComponent),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
         provideZoneChangeDetection()
       ],
@@ -77,7 +77,7 @@ describe('HvacTakeoffComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       const component = fixture.componentInstance;

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CoreTakeoffBroadcast, CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffBroadcast, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -17,12 +18,12 @@ describe('LibraryTakeoffCalculationEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    const CoreTakeoffApi = MockService(CoreTakeoffApi);
 
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffCalculationEffects,
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
         provideMockActions(() => actions$),
         provideMockStore({ initialState: cloneDeep(initialState) }),
       ],
@@ -51,8 +52,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
     };
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -67,8 +68,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of({
           ...getRecalculatePricingTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -88,8 +89,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -104,8 +105,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of({
           ...getRecalculatePricingTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -126,10 +127,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('calculateTotalPrice', () => {
       it('should return the calulated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.price = 10.325786;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -145,10 +146,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if price is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.price = 0;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -164,10 +165,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if priceQuantity is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculatePricingTakeoffState();
         takeoffState.pricing.priceQuantity = 0;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
 
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
@@ -183,8 +184,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculatePricingTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -213,8 +214,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffCountChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -229,8 +230,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore count changes made for non library takeoff content', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of({
           ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -250,8 +251,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -266,8 +267,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should ignore length changes made for non library takeoff content', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of({
           ...getRecalculateLaborTakeoffState(),
           catalog: 'other-content-catalog',
         });
@@ -287,10 +288,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
     describe('calculateTotalLabor', () => {
       it('should return the calulated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.labor = 10.325786;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -305,10 +306,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if labor is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.labor = 0;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -323,10 +324,10 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if laborQuantity is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const takeoffState = getRecalculateLaborTakeoffState();
         takeoffState.labor.laborQuantity = 0;
-        coreTakeoffFacade.activeTakeoff$ = of(takeoffState);
+        CoreTakeoffApi.activeTakeoff$ = of(takeoffState);
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -341,8 +342,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
       });
 
       it('should return 0 if quantity is 0', () => {
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(getRecalculateLaborTakeoffState());
         const storeMock = TestBed.inject(MockStore);
         storeMock.overrideSelector(LibraryTakeoffQuery.getContentCatalog, 'catalog');
 
@@ -371,8 +372,8 @@ describe('LibraryTakeoffCalculationEffects', () => {
           laborHours: 5,
         });
 
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of(<any>{
+        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        CoreTakeoffApi.activeTakeoff$ = of(<any>{
           count: testCase.count,
           length: testCase.length,
           labor: {

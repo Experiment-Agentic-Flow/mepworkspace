@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
@@ -31,7 +31,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     fittingsSolutions$: of({}),
   } as AutomaticFittingsFacade;
 
-  const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+  const CoreTakeoffApiStub = MockService(CoreTakeoffApi, {
     activeTakeoff$: EMPTY,
   });
 
@@ -66,8 +66,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         { provide: TakeoffAutoFittingsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
         {
-          provide: CoreTakeoffFacade,
-          useFactory: () => coreTakeoffFacadeStub,
+          provide: CoreTakeoffApi,
+          useFactory: () => CoreTakeoffApiStub,
         },
         {
           provide: LibraryTakeoffFacade,
@@ -123,8 +123,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('should NOT populate the dataSource with items when activeTakeoff is null', () => {
-      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = of(null);
+      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      CoreTakeoffApi.activeTakeoff$ = of(null);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -146,8 +146,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('should NOT populate the dataSource with items when activeTakeoff.length is not defined', () => {
-      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -170,9 +170,9 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
     [Catalog.BuildingData, Catalog.Topaz].forEach((testCaseCatalog) => {
       it('dataSource should contain itemDetail.sizeString with selectedSize for content items', () => {
-        const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: testCaseCatalog };
-        coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
+        CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
         const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
         const expectedSelectedSize = '1/2';
@@ -201,9 +201,9 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('dataSource should contain itemDetail.sizeString with contentSize for custom items', () => {
-      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: Catalog.Custom };
-      coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
+      CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -231,13 +231,13 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('dataSource should contain the solutions in reverse order and the parent item at the end', () => {
-      const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const activeTakeoff = <ActiveTakeoff>{
         description: 'pipe description',
         length: 10,
         catalog: Catalog.TopazNaElectrical,
       };
-      coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
+      CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const expectedSelectedSize = '1/2';
@@ -275,8 +275,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
     describe('empty solutions condition', () => {
         it('should clear dataSource when solutions is null and multiPageRunInfo is undefined', () => {
-          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
           const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
           libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -298,8 +298,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         });
 
         it('should clear dataSource when solutions is an empty array and multiPageRunInfo is undefined', () => {
-          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
           const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
           libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -321,8 +321,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         });
 
         it('should NOT clear dataSource when solutions is empty but multiPageRunInfo is defined', () => {
-          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
           const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
           libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -348,8 +348,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         });
 
         it('should NOT clear dataSource when solutions has items regardless of multiPageRunInfo', () => {
-          const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
           const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
           libraryTakeoffFacade.selectedSize$ = of('1/2');

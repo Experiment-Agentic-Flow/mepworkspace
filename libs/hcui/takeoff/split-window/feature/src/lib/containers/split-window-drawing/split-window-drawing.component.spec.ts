@@ -940,7 +940,7 @@ describe('SplitWindowDrawingComponent', () => {
   describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
     describe('when takeoff is in progress', () => {
       describe('when creating new takeoff', () => {
-        it('should call commitTakeoff on coreTakeoffFacade', () => {
+        it('should call commitTakeoff on CoreTakeoffApi', () => {
           const annotationGroup = {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
