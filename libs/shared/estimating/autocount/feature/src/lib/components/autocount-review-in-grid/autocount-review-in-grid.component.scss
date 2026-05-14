@@ -62,80 +62,11 @@ aside#autoCountSidePanel {
     }
   }
 
-  > div {
-    flex: 1 1 0;
-    overflow-y: auto;
-    padding: $spacing-03 16px;
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-03;
-
-    &::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      width: 5px;
-      background-color: $col_neutral_gray_1;
-      border-radius: 3px;
-    }
-  }
-
   > div.panel-wrapper {
-    padding: 0;
+    flex: 1 1 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 0;
-  }
-}
-
-#autoCountSidePanelName {
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-
-hr {
-  border: none;
-  border-top: 1px solid $col_neutral_gray_1;
-  margin: 0;
-}
-
-.section-label {
-  @include h6text;
-  font-weight: $font-weight-semi-bold;
-  display: block;
-  margin-bottom: $spacing-01;
-}
-
-#autoCountSidePanelSelectionSection {
-  .selection-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    .theme-checkbox-input {
-      display: flex;
-      align-items: center;
-      gap: $spacing-02;
-
-      .theme-checkbox-label {
-        @include h6text;
-        margin: 0;
-      }
-    }
-  }
-}
-
-.action-icon {
-  @include trimble-toolbar-icon-wrapper;
-  cursor: pointer;
-  position: inherit;
-
-  &:disabled,
-  &:disabled:hover {
-    color: $col_neutral_gray_2;
   }
 }
 

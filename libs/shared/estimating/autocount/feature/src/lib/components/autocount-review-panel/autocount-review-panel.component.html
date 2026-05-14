@@ -19,18 +19,19 @@
       <div class="selection-header">
         <label class="section-label">{{ t('selectionLabel') }}</label>
         @if (showMissedSymbolsToggle()) {
-          <div class="switch-container" (click)="addingMissedSymbolsSwitch.instance.option('value', !addingMissedSymbolsSwitch.value)">
+         <div class="switch-container" (click)="toggleFromLabel()">
             <dx-switch 
-              #addingMissedSymbolsSwitch
-              id="addMissedSymbolsToggle"
-              data-product-id="addMissedSymbolsToggle"
-              [value]="addingMissedSymbols$ | async"
-              [width]="30" 
-              [height]="16"
-            >
+                #addingMissedSymbolsSwitch
+                id="addMissedSymbolsToggle"
+                data-product-id="addMissedSymbolsToggle"
+                [value]="addingMissedSymbols$ | async"
+                [width]="30" 
+                [height]="16"
+                (onValueChanged)="onToggleAddingMissedSymbols($event)">
             </dx-switch>
+            
             <span class="switch-label">Add missing symbols</span>
-          </div>
+        </div>
         }
       </div>
       <div class="selection-row">

@@ -4,7 +4,6 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 @Component({
   selector: 'mep-autocount-review-on-drawing',
   templateUrl: './autocount-review-on-drawing.component.html',
-  styleUrls: ['./autocount-review-on-drawing.component.scss'],
   standalone: false,
 })
 export class AutocountReviewOnDrawingComponent implements OnDestroy {

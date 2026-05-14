@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, input, linkedSignal, Output, untracked } from '@angular/core';
+import { Component, computed, effect, EventEmitter, input, linkedSignal, Output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -10,7 +10,6 @@ import {
   MatchSelection,
   ResultsToDraw,
   SearchPatch,
-  SearchResult,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -18,7 +17,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { debounceTime, map, take } from 'rxjs/operators';
-import { SearchResultService } from '../../application-services/search-result.service';
+import { DxSwitchComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-autocount-review-panel',
@@ -27,6 +26,8 @@ import { SearchResultService } from '../../application-services/search-result.se
   standalone: false,
 })
 export class AutocountReviewPanelComponent {
+  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly drawingRotation = input.required<number>();
@@ -57,6 +58,15 @@ export class AutocountReviewPanelComponent {
       this.autocountFacade.toggleAddingMissedSymbols();
     }
   }
+
+  toggleFromLabel() {
+    // We want to trigger the same logic as if the switch was clicked.
+    // We fetch the current state from the switch reference
+    const currentState = this.addingMissedSymbolsSwitch.value;
+    
+    // Manually call your toggle function with the flipped value
+    this.onToggleAddingMissedSymbols({ value: !currentState });
+}
 
   readonly searchResult = computed(() => {
     const primarySearch = this.primarySearch();
@@ -90,7 +100,6 @@ export class AutocountReviewPanelComponent {
     private layersFacade: LayersFacade,
     private logger: Logger,
     private mepDialogService: MepDialogService,
-    private searchResultService: SearchResultService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade
   ) {
@@ -144,7 +153,7 @@ export class AutocountReviewPanelComponent {
     this.drawSelectedMatches();
     this.close.emit();
   }
-
+  
   onChangedSearchConfidence(confidence: number) {
     clearTimeout(this.updateSelectedMatchesTimeoutId);
     const DEBOUNCE_TIME = 150;
@@ -252,13 +261,5 @@ export class AutocountReviewPanelComponent {
       });
     });
     return matchSelections;
-  }
-
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
-  }
-
-  formatConfidence(value: number) {
-    return value + '%';
   }
 }

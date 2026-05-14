@@ -26,7 +26,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { AutocountReviewOnDrawingComponent } from '../components/autocount-review-on-drawing/autocount-review-on-drawing.component';
-import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -42,8 +41,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingComponent;
 
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
-
-  @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelReviewTemplate') rightCanvasPanelReviewTemplate: TemplateRef<any>;
@@ -320,7 +317,7 @@ export class AutoCountContainerComponent implements OnDestroy {
         case AutocountContextType.ReviewingOnDrawing: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
-            title: this.translocoService.translate('autoCount.panel.autoCount'),
+            title: this.translocoService.translate('autoCount.panel.autoCountReviewLabel'),
             templateRef: this.rightCanvasPanelReviewTemplate,
             customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
@@ -338,7 +335,7 @@ export class AutoCountContainerComponent implements OnDestroy {
         case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
-            title: this.translocoService.translate('autoCount.panel.autoCount'),
+            title: this.translocoService.translate('autoCount.panel.autoCountReviewLabel'),
             templateRef: this.rightCanvasPanelReviewTemplate,
             customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
