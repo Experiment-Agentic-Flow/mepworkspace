@@ -53,7 +53,7 @@ export class TakeoffOrchestratorEffects {
   private readonly store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
   private readonly notifyService = inject(EstimateItemUpdateNotificationsService);
 
-  private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
+  private readonly linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
     AnnotationGroup[]
   >();
@@ -201,7 +201,6 @@ export class TakeoffOrchestratorEffects {
             }[];
             estimateLineItemIds: string[];
           }>('UpdateTakeoffCompleted')
-
           .pipe(
             tap(() => {
               this.notifyService.notifyEstimateItemUpdate();
