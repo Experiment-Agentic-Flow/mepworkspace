@@ -16,7 +16,6 @@ export const PRODUCT_DETAILS_MOCK = {
   ],
   id: 1,
   image: 'string',
-  isFergusonApproved: true,
   material: 'Test material',
   manufacturer: 'Test manufacturer',
   path: '/test/path',

@@ -20,9 +20,6 @@
       }
     </div>
     <div class="product-title">
-      @if (product?.isFergusonApproved) {
-        <div><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
-      }
       <div class="description" title="{{ product?.description }}">{{ product?.description }}</div>
       <div class="product-info">
         <div class="titles">

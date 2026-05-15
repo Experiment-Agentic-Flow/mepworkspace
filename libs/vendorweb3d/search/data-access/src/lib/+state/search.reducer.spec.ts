@@ -389,7 +389,6 @@ describe('Search Reducer', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -411,7 +410,6 @@ describe('Search Reducer', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -445,7 +443,6 @@ describe('Search Reducer', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
