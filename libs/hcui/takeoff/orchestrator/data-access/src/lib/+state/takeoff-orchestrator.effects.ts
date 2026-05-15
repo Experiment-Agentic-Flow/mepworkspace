@@ -537,7 +537,7 @@ export class TakeoffOrchestratorEffects {
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoff),
-      tap((action) => {
+      tap(() => {
         this.store.dispatch(TakeoffOrchestratorEvents.updateTakeoffInProgress());
       }),
       mergeMap((action) =>

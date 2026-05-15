@@ -120,6 +120,20 @@ describe('ConsumeSplitWindowTakeoffEffects', () => {
     });
   });
 
+  describe('broadcastUpdateTakeoffInProgress (no consumer effect)', () => {
+    it('should not call any service or emit any action when broadcastUpdateTakeoffInProgress is dispatched', () => {
+      actions$ = hot('-a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress(),
+      });
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(notifyService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
+        expect(mepToastService.success).not.toHaveBeenCalled();
+        expect(mepToastService.error).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('updateTakeoffSuccess$', () => {
     it('should notify estimate update, show success toast and dispatch syncSaveAnnotationGroupsSuccess', () => {
       const annotationGroupSaveObjects = [
