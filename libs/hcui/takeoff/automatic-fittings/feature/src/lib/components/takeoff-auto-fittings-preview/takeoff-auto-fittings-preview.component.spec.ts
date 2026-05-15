@@ -31,7 +31,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     fittingsSolutions$: of({}),
   } as AutomaticFittingsFacade;
 
-  const CoreTakeoffApiStub = MockService(CoreTakeoffApi, {
+  const coreTakeoffApiMockStub = MockService(CoreTakeoffApi, {
     activeTakeoff$: EMPTY,
   });
 
@@ -67,7 +67,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
         { provide: AutomaticFittingsFacade, useFactory: () => automaticFittingsFacadeStub },
         {
           provide: CoreTakeoffApi,
-          useFactory: () => CoreTakeoffApiStub,
+          useFactory: () => coreTakeoffApiMockStub,
         },
         {
           provide: LibraryTakeoffFacade,
@@ -81,7 +81,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
           provide: CustomItemsTakeoffFacade,
           useFactory: () => customItemsTakeofFacadeStub,
         },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
@@ -123,8 +123,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('should NOT populate the dataSource with items when activeTakeoff is null', () => {
-      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-      CoreTakeoffApi.activeTakeoff$ = of(null);
+      const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.activeTakeoff$ = of(null);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -146,8 +146,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('should NOT populate the dataSource with items when activeTakeoff.length is not defined', () => {
-      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-      CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      coreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -170,9 +170,9 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
     [Catalog.BuildingData, Catalog.Topaz].forEach((testCaseCatalog) => {
       it('dataSource should contain itemDetail.sizeString with selectedSize for content items', () => {
-        const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
         const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: testCaseCatalog };
-        CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
+        coreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
         const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
         const expectedSelectedSize = '1/2';
@@ -201,9 +201,9 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('dataSource should contain itemDetail.sizeString with contentSize for custom items', () => {
-      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const activeTakeoff = <ActiveTakeoff>{ description: 'pipe description', length: 10, catalog: Catalog.Custom };
-      CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
+      coreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       libraryTakeoffFacade.selectedSize$ = of('1/2');
@@ -231,13 +231,13 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     it('dataSource should contain the solutions in reverse order and the parent item at the end', () => {
-      const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const activeTakeoff = <ActiveTakeoff>{
         description: 'pipe description',
         length: 10,
         catalog: Catalog.TopazNaElectrical,
       };
-      CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
+      coreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
       const expectedSelectedSize = '1/2';
@@ -274,105 +274,104 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     });
 
     describe('empty solutions condition', () => {
-        it('should clear dataSource when solutions is null and multiPageRunInfo is undefined', () => {
-          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      it('should clear dataSource when solutions is null and multiPageRunInfo is undefined', () => {
+        const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
-          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-          libraryTakeoffFacade.selectedSize$ = of('1/2');
+        const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        libraryTakeoffFacade.selectedSize$ = of('1/2');
 
-          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
-          customItemsTakeoffFacade.contentSize$ = of('2');
+        const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+        customItemsTakeoffFacade.contentSize$ = of('2');
 
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          automaticFittingsFacade.fittingsSolutions$ = of(null);
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.fittingsSolutions$ = of(null);
 
-          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
-          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-          expect(component.gridOptions.dataSource).toEqual([]);
-        });
+        expect(component.gridOptions.dataSource).toEqual([]);
+      });
 
-        it('should clear dataSource when solutions is an empty array and multiPageRunInfo is undefined', () => {
-          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      it('should clear dataSource when solutions is an empty array and multiPageRunInfo is undefined', () => {
+        const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
-          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-          libraryTakeoffFacade.selectedSize$ = of('1/2');
+        const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        libraryTakeoffFacade.selectedSize$ = of('1/2');
 
-          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
-          customItemsTakeoffFacade.contentSize$ = of('2');
+        const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+        customItemsTakeoffFacade.contentSize$ = of('2');
 
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
 
-          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
-          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-          expect(component.gridOptions.dataSource).toEqual([]);
-        });
+        expect(component.gridOptions.dataSource).toEqual([]);
+      });
 
-        it('should NOT clear dataSource when solutions is empty but multiPageRunInfo is defined', () => {
-          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      it('should NOT clear dataSource when solutions is empty but multiPageRunInfo is defined', () => {
+        const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
-          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-          libraryTakeoffFacade.selectedSize$ = of('1/2');
+        const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        libraryTakeoffFacade.selectedSize$ = of('1/2');
 
-          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
-          customItemsTakeoffFacade.contentSize$ = of('2');
+        const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+        customItemsTakeoffFacade.contentSize$ = of('2');
 
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[]);
 
-          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-          jest
-            .spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo')
-            .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
+        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo')
+          .mockImplementation(signal({ multiPageId: 'multi-page-id' } as any));
 
-          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
-          component = fixture.componentInstance;
-          // Set initial dataSource to verify it's not cleared
-          component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+        component = fixture.componentInstance;
+        // Set initial dataSource to verify it's not cleared
+        component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
+        fixture.detectChanges();
 
-          expect(component.gridOptions.dataSource).not.toEqual([]);
-        });
+        expect(component.gridOptions.dataSource).not.toEqual([]);
+      });
 
-        it('should NOT clear dataSource when solutions has items regardless of multiPageRunInfo', () => {
-          const CoreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-          CoreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
+      it('should NOT clear dataSource when solutions has items regardless of multiPageRunInfo', () => {
+        const coreTakeoffApi: CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.activeTakeoff$ = of(<ActiveTakeoff>{ description: 'test' });
 
-          const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
-          libraryTakeoffFacade.selectedSize$ = of('1/2');
+        const libraryTakeoffFacade: LibraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        libraryTakeoffFacade.selectedSize$ = of('1/2');
 
-          const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
-          customItemsTakeoffFacade.contentSize$ = of('2');
+        const customItemsTakeoffFacade: CustomItemsTakeoffFacade = TestBed.inject(CustomItemsTakeoffFacade);
+        customItemsTakeoffFacade.contentSize$ = of('2');
 
-          const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
-          automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[
-            { annotationId: '1', itemDescription: 'pipe description 1' },
-          ]);
+        const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
+        automaticFittingsFacade.fittingsSolutions$ = of(<EstimateLineItem[]>[
+          { annotationId: '1', itemDescription: 'pipe description 1' },
+        ]);
 
-          const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-          jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
+        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo').mockImplementation(signal(undefined));
 
-          fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
-          component = fixture.componentInstance;
-          // Set initial dataSource to verify it's not cleared
-          component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(TakeoffAutoFittingsPreviewComponent);
+        component = fixture.componentInstance;
+        // Set initial dataSource to verify it's not cleared
+        component.gridOptions.dataSource = [{ itemDescription: 'existing data' }];
+        fixture.detectChanges();
 
-          expect(component.gridOptions.dataSource).not.toEqual([]);
-        });
+        expect(component.gridOptions.dataSource).not.toEqual([]);
       });
     });
   });

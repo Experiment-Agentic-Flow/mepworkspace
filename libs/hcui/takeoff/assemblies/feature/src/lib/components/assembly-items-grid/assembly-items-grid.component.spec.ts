@@ -624,8 +624,8 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-        CoreTakeoffApi.isMeasureLinked$ = of(true);
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.isMeasureLinked$ = of(true);
 
         component.ngOnInit();
 
@@ -645,8 +645,8 @@ describe('AssemblyItemsGridComponent', () => {
           const component = fixture.componentInstance;
           fixture.detectChanges();
 
-          const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-          CoreTakeoffApi.isMeasureLinked$ = of(testCase);
+          const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+          coreTakeoffApi.isMeasureLinked$ = of(testCase);
 
           component.isLinked = false;
 
@@ -662,8 +662,8 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-        CoreTakeoffApi.isMeasureLinked$ = of(false);
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.isMeasureLinked$ = of(false);
 
         component.isLinked = true;
 
