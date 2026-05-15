@@ -1,13 +1,13 @@
-import { DestroyRef, Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { of, merge } from 'rxjs';
-import { switchMap, mergeMap, exhaustMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { inject, Injectable } from '@angular/core';
+import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import * as BulkEditActions from './bulkedit.actions';
-import * as BulkEditSelectors from './bulkedit.selectors';
+import { of } from 'rxjs';
+import { catchError, exhaustMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BulkEditService } from '../services/bulkedit-service';
-import { BatchUpdateCablesRequest } from './bulkedit.models';
-import { CircuitProtectionDeviceType, DeviceCombination, ProtectiveDevice, WebViewService, BatchUpdateDeviceCombinationRequest } from '@hcworkspace/electricaldomain/common/data-access';
+import * as BulkEditActions from './bulkedit.actions';
+import { BatchUpdateCablesRequest, BatchUpdateDeviceCombinationRequest } from './bulkedit.models';
+import * as BulkEditSelectors from './bulkedit.selectors';
 
 @Injectable()
 export class BulkEditEffects {
