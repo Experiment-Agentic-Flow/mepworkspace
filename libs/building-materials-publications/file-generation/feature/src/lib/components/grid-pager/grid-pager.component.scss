@@ -6,22 +6,31 @@
   align-items: center;
   padding: 8px 16px;
 
-  &__left {
+  .grid-pager-left {
     display: flex;
     align-items: center;
     gap: 8px;
+
+    .grid-pager-label {
+      font-size: $font-size-14;
+      color: $col_neutral_gray_10;
+      white-space: nowrap;
+    }
   }
 
-  &__right {
+  .grid-pager-right {
     display: flex;
     align-items: center;
     gap: 24px;
-  }
 
-  &__label,
-  &__info {
-    font-size: $font-size-14;
-    color: $col_neutral_gray_10;
-    white-space: nowrap;
+    .grid-pager-info {
+      font-size: $font-size-14;
+      color: $col_neutral_gray_10;
+      white-space: nowrap;
+
+      .grid-pager-info-count {
+        font-weight: $font-weight-bold;
+      }
+    }
   }
 }
