@@ -208,3 +208,4 @@ Tag format explanation:
 - [Alexandra Runceanu](mailto:alexandra_runceanu@trimble.com)
 - [Dana Scanteie](mailto:dana_scanteie@trimble.com)
 - [Stefania Bariz](mailto:stefania_bariz@trimble.com)
+- [Stefan Cristea](mailto:stefan_cristea@trimble.com)
