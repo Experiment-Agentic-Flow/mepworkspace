@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
-import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { TranslocoModule } from '@jsverse/transloco';
+import { ModusWcTextInput } from '@trimble-oss/moduswebcomponents-angular';
 import { ActiveFiltersBarComponent } from './active-filters-bar/active-filters-bar.component';
 import { FilterChipsSectionComponent } from './filter-chips-section/filter-chips-section.component';
 import { FilterDateSectionComponent } from './filter-date-section/filter-date-section.component';
@@ -13,6 +13,7 @@ import {
   FilterSectionConfig,
   FilterSelectAllEvent,
   RangeFilterChangeEvent,
+  SectionExpandedChangeEvent,
 } from './filter-panel.models';
 import { FilterRangeSectionComponent } from './filter-range-section/filter-range-section.component';
 import { FilterSectionComponent } from './filter-section/filter-section.component';
@@ -46,6 +47,7 @@ export class FilterPanelComponent {
   readonly dateChanged = output<DateFilterChangeEvent>();
   readonly chipRemoved = output<ActiveFilterChip>();
   readonly clearAll = output<void>();
+  readonly sectionExpandedChanged = output<SectionExpandedChangeEvent>();
 
   readonly localSearchTerm = signal<string>('');
 
@@ -135,4 +137,7 @@ export class FilterPanelComponent {
     });
   }
 
+  onSectionExpandedChanged(sectionId: string, expanded: boolean): void {
+    this.sectionExpandedChanged.emit({ sectionId, expanded });
+  }
 }

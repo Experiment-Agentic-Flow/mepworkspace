@@ -20,6 +20,7 @@ export class AutocountResultMatchesComponent implements OnChanges {
   @Input() subSearchId?: string;
   @Input() matches: MatchExtended[];
   @Input() drawingRotation: number;
+  @Input() isAutomatedSearch: boolean = false;
   @Output() defineSecondarySearchArea: EventEmitter<Match> = new EventEmitter<Match>();
 
   lastState: boolean = false;
