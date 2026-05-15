@@ -11,7 +11,7 @@ import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.compo
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApiMock: CoreTakeoffApi;
 
   beforeEach(async () => {
     automaticFittingsToggleFacade = MockService(AutomaticFittingsToggleFacade, {
@@ -21,7 +21,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       isFittingGenerationSupported: signal(false),
     });
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApiMock = MockService(CoreTakeoffApi, {
       get isMeasureLinked$() {
         return of(false);
       },
@@ -40,7 +40,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       declarations: [TakeoffAutoFittingsToggleComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApiMock },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -92,21 +92,21 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
   describe('isToggleDisabled', () => {
     it('should return true if fitting generation is not supported', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(false));
-      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
+      jest.spyOn(coreTakeoffApiMock, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(true);
     });
 
     it('should return true if measure is linked', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(true));
-      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(true));
+      jest.spyOn(coreTakeoffApiMock, 'isMeasureLinked$', 'get').mockReturnValue(of(true));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(true);
     });
 
     it('should return false if fitting generation is supported and measure is not linked', () => {
       jest.spyOn(automaticFittingsToggleFacade, 'isFittingGenerationSupported').mockImplementation(signal(true));
-      jest.spyOn(CoreTakeoffApi, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
+      jest.spyOn(coreTakeoffApiMock, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
 
       expect(setupFixture().componentInstance.isToggleDisabled()).toEqual(false);
     });

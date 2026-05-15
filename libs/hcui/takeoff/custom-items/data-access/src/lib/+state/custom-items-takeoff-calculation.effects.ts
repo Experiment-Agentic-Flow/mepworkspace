@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import {
-  CoreTakeoffApi,
   CoreTakeoffBroadcast,
   CoreTakeoffAction,
 } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/core/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
