@@ -514,7 +514,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     ];
   }
 
-  private deleteTakeoffItem() {
+  private deleteTakeoffItems() {
     const dialogOptions = this.createDeleteDialogOptions();
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
@@ -1280,7 +1280,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           })
         ),
         itemClicked: () => {
-          this.deleteTakeoffItem();
+          this.deleteTakeoffItems();
         },
         hideItem$: this.quantityTakeoffGridsCoordinatorService.activeAddTakeoffWorkflow$.pipe(
           map((workflow) => workflow !== AddTakeoffWorkflow.None)

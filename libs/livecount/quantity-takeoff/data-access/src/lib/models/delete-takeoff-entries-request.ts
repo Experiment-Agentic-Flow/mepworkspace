@@ -2,7 +2,7 @@ import { ConnectFileItem } from "./connect-file-data.interface";
 
 export interface DeleteTakeoffEntriesRequest {
   estimateId: string;
-  deletions: DeletionItem[];
+  deletionEntries: DeletionDetail[];
   updatedParents: ConnectFileItem[];
   groupId: string;
   transactionId: string;
@@ -13,7 +13,7 @@ export interface TakeoffEntryIdentifier {
   parentId: string;
 }
 
-export interface DeletionItem {
+export interface DeletionDetail {
   deletionType: DeletionType;
   takeoffEntryIdentifiers: TakeoffEntryIdentifier[];
 }

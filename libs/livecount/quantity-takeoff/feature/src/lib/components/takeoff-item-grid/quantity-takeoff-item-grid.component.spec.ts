@@ -4337,7 +4337,7 @@ describe(TakeoffItemGridComponent.name, () => {
     });
   });
 
-  describe('deleteTakeoffItem', () => {
+  describe('deleteTakeoffItems', () => {
     let afterClosedSubject: Subject<boolean>;
     let deleteTakeoffEntriesResponseSubject: Subject<{ isSuccess: boolean }>;
     let dataSource: DataSource;

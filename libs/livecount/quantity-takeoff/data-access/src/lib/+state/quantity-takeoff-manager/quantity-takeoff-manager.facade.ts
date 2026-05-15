@@ -119,8 +119,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries, parentToUpdate }));
   }
 
-  deleteTakeoffEntries(itemsToDelete: ConnectFileItem[], updatedParents: ConnectFileItem[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntries({ itemsToDelete, updatedParents }));
+  deleteTakeoffEntries(entriesToDelete: ConnectFileItem[], updatedParents: ConnectFileItem[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.deleteTakeoffEntries({ entriesToDelete, updatedParents }));
   }
 
   createDeleteTakeoffEntriesSignalRConnection() {
