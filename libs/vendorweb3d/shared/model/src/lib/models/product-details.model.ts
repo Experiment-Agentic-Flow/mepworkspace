@@ -5,7 +5,6 @@ export interface ProductDetails {
   files: ProductDetailsFile[];
   id: number;
   image: string;
-  isFergusonApproved: boolean;
   material: string;
   manufacturer: string;
   path: string;
