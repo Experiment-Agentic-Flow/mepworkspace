@@ -20,12 +20,12 @@ import { debounceTime, map, take } from 'rxjs/operators';
 import { DxSwitchComponent } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-autocount-review-panel',
-  templateUrl: './autocount-review-panel.component.html',
-  styleUrls: ['./autocount-review-panel.component.scss'],
+  selector: 'mep-autocount-draw',
+  templateUrl: './autocount-draw.component.html',
+  styleUrls: ['./autocount-draw.component.scss'],
   standalone: false,
 })
-export class AutocountReviewPanelComponent {
+export class AutocountDrawComponent {
   @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
 
   readonly primarySearchId = input.required<string>();
