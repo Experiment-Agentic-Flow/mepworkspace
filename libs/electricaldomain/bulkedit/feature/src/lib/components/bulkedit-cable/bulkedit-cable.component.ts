@@ -1205,18 +1205,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.cpc = newData.cpc;
     }
 
-    // Cable Length
-    if ('cableLength' in newData) {
-      patch.cableLength = { ...patch.cableLength, length: newData.cableLength.length };
-    }
-
-    // Design Allowance
-    if ('designAllowance' in newData) {
-      patch.cableLength = { ...patch.cableLength, 
-                               overrideDesignAllowance: newData.designAllowance.overrideDesignAllowance,
-                               overrideDesignAllowanceType: newData.designAllowance.overrideDesignAllowanceType,
-                               shouldOverrideDesignAllowance: newData.designAllowance.shouldOverrideDesignAllowance,
-                          };
+    // IMPORTANT: process cableLength before designAllowance so the spread
+    // in the designAllowance block picks up the updated length value.
+    if ('cableLength' in newData || 'designAllowance' in newData) {
+      patch.cableLength = {
+        ...patch.cableLength,
+        ...('cableLength' in newData ? { length: newData.cableLength.length } : {}),
+        ...('designAllowance' in newData
+          ? {
+              overrideDesignAllowance: newData.designAllowance.overrideDesignAllowance,
+              overrideDesignAllowanceType: newData.designAllowance.overrideDesignAllowanceType,
+              shouldOverrideDesignAllowance: newData.designAllowance.shouldOverrideDesignAllowance,
+            }
+          : {}),
+      };
     }
 
     // Cable Neutral Setting
