@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
+import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -56,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Columns that support multi-edit propagation to other selected rows.
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
-    'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
+    'cableNeutralSettingValue', 'cableLength', 'designAllowance', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
     'noOfSupports', 'spacing'] as const;
@@ -207,8 +208,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       cpc: cable.cpc ?? null,
       cpcDisplayName: cable.cpcDisplayName ?? null,
 
-      length: cable.cableLength?.length ?? null,
-      
+      cableLength : cable.cableLength ?? null,
+
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
       isInGroundDisplay: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? (cable.cableThermalSettingsDisplayName?.isInGround === true ? 'Ground' : 'Air')
@@ -660,13 +661,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateDisplayValue: (rowData: any) => rowData.complianceRulesResult ?? '',
       },
 
-      { dataField: 'length', 
+      { dataField: 'cableLength.length', 
         caption: 'Length (m)', 
         allowEditing: true,
+        dataType: 'number',
         width: 100,
         minWidth: 70,
       },
-
+      getDesignAllowanceColumn(),
+      getTotalLengthColumn(),
       { dataField: 'noInParallel', 
         headerCellTemplate: (container) => {
           // Title of the column header 
@@ -1203,8 +1206,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }
 
     // Cable Length
-    if ('length' in newData) {
-      patch.cableLength = { length: newData.length };
+    if ('cableLength' in newData) {
+      patch.cableLength = { ...patch.cableLength, length: newData.cableLength.length };
+    }
+
+    // Design Allowance
+    if ('designAllowance' in newData) {
+      patch.cableLength = { ...patch.cableLength, 
+                               overrideDesignAllowance: newData.designAllowance.overrideDesignAllowance,
+                               overrideDesignAllowanceType: newData.designAllowance.overrideDesignAllowanceType,
+                               shouldOverrideDesignAllowance: newData.designAllowance.shouldOverrideDesignAllowance,
+                          };
     }
 
     // Cable Neutral Setting
@@ -1738,9 +1750,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       connectionType: rowData['connectionType'] != null
         ? rowData['connectionType']
         : originalCable?.connectionType,
-      cableLength: rowData['length'] != null
-        ? { ...originalCable?.cableLength, length: rowData['length'] }
-        : originalCable?.cableLength,
+      cableLength: rowData['cableLength'] != null ? rowData['cableLength'] : originalCable?.cableLength, //Deliberately omitted designAllowance since length will always be set and they both operate on the same object.
       cableThermalSettings: rowData['temperature'] != null
         ? { ...originalCable?.cableThermalSettings, temperature: rowData['temperature'] }
         : originalCable?.cableThermalSettings,
