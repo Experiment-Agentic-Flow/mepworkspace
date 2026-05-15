@@ -25,7 +25,8 @@
   </div>
 
   <!-- Data Grid -->
-  <dx-data-grid
+  <div class="grid-area">
+    <dx-data-grid
     #dataGrid
     [dataSource]="items"
     (onRowClick)="onRowClick($event)"
@@ -233,4 +234,5 @@
       {{ formatWeight(cell.data.totalWeight) }}
     </div>
   </dx-data-grid>
+  </div>
 </div>
