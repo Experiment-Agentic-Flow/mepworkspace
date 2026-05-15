@@ -6,18 +6,21 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  LeftCanvasPanelType,
+  ToolbarButtonData,
+  ToolbarButtonDataGroup,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
+import { SharedUserCompanySettingsApi } from '@hcworkspace/shared/estimating/user-company-settings/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ToolbarButtonData, ToolbarButtonDataGroup } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -156,10 +159,7 @@ export class ToolbarButtonsConfig {
       })
     ),
     isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
-      map(
-        ([canDraw, isScaleNotSetOrIso]) =>
-          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
-      )
+      map(([canDraw, isScaleNotSetOrIso]) => !canDraw || isScaleNotSetOrIso)
     ),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pathway'))),
     icon$: of({ svgSrc: this.assetPath('pathway.svg') }),
@@ -178,10 +178,7 @@ export class ToolbarButtonsConfig {
       })
     ),
     isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
-      map(
-        ([canDraw, isScaleNotSetOrIso]) =>
-          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
-      )
+      map(([canDraw, isScaleNotSetOrIso]) => !canDraw || isScaleNotSetOrIso)
     ),
     tooltipText$: of(this.translocoService.translate(this.translatePath('avoidanceArea'))),
     icon$: of({ svgSrc: this.assetPath('avoidance-area.svg') }),
@@ -539,7 +536,6 @@ export class ToolbarButtonsConfig {
     dataProductId: 'toggleSearchTextToolbarButton',
   };
 
-
   readonly crosshair: ToolbarButtonData = {
     onClick: () => {
       const isCrossHairEnabled = this.sharedUserCompanySettingsApi.canvasSettings().crossHairEnabled;
@@ -597,7 +593,7 @@ export class ToolbarButtonsConfig {
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-       if (this.measurementsFeatures.inAppSummary()) {
+      if (this.measurementsFeatures.inAppSummary()) {
         this.measurementsApi.setIsSummaryOpen(!isOpen);
       } else {
         this.measurementsApi.downloadSummary();
