@@ -83,6 +83,12 @@ export class Estimates {
   /**
    * Deletes an Estimate by its id via DELETE.
    *
+   * Token type: **access token** (`token.accessToken` from `mepauthenticate`).
+   * Confirmed against `DELETE /estimatedata/estimate/{id}` — the endpoint
+   * accepts the access token and returns HTTP 200 on success.
+   * Do NOT use the ID token here; `deleteestimateorchestrator` (a different,
+   * unused endpoint) was the source of the ID-token requirement rumour.
+   *
    * @param id - The server-assigned estimate identifier.
    */
   async deleteEstimate(id: string): Promise<void> {

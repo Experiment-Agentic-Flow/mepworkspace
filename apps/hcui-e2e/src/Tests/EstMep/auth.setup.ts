@@ -1,4 +1,26 @@
 /**
+ * @deprecated — THIS FILE IS DEAD CODE. It is never executed.
+ *
+ * `auth.setup.ts` was originally the `EstMep-setup` Playwright project that ran
+ * as a setup dependency before `EstMep-ProjectOwner` specs. That architecture has
+ * been replaced: authentication is now handled entirely in `global-setup.ts`, which
+ * Playwright invokes once in the main process before spawning any workers.
+ *
+ * What supersedes it:
+ *   global-setup.ts → ensureAuthState() — performs the same headless login,
+ *   freshness check (readTokenExpiry), and storageState write to
+ *   .auth/ProjectOwner.json before any test worker starts.
+ *
+ * testMatch note:
+ *   The `EstMep-ProjectOwner` project uses `testMatch: /EstMep[\/].*\.spec\.ts/`
+ *   which does NOT match `auth.setup.ts` (no `.spec.` segment). This file is
+ *   therefore never picked up or run by Playwright.
+ *
+ * To permanently remove this file:
+ *   git rm src/Tests/EstMep/auth.setup.ts
+ */
+
+/**
  * @file auth.setup.ts
  *
  * EstMep authentication setup — part of Playwright's "setup project" pattern.
@@ -43,6 +65,29 @@ import { loginToSite } from "../../Auth/login-helper";
 import { AUTH_FILE } from "../../Auth/constants";
 import { readTokenExpiry } from "../../Auth/token-helper";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
+
+/**
+ * Minimal shape of a Playwright storageState JSON file.
+ * Defined here so the reuse-branch code is fully typed without `as any`.
+ * Matches the subset of fields that `page.context().addCookies()` and
+ * `page.addInitScript()` actually consume.
+ */
+interface StorageStateFile {
+  cookies?: Array<{
+    name: string;
+    value: string;
+    domain: string;
+    path: string;
+    expires?: number;
+    httpOnly?: boolean;
+    secure?: boolean;
+    sameSite?: 'Strict' | 'Lax' | 'None';
+  }>;
+  origins?: Array<{
+    origin: string;
+    localStorage?: Array<{ name: string; value: string }>;
+  }>;
+}
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -105,8 +150,7 @@ setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
   if (isFresh) {
     // Restore existing cookies + localStorage into this browser context so we can
     // navigate as the authenticated user without performing a full re-login.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const saved = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8')) as any;
+    const saved = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8')) as StorageStateFile;
     if (saved.cookies?.length) {
       await page.context().addCookies(saved.cookies);
     }
@@ -140,8 +184,40 @@ setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
   // EstMep-ProjectOwner tests then start with this warmed-up state.
   console.log("[auth.setup] Navigating to All Estimates to warm up session state...");
   const allEstimatesPage = new AllEstimatesPage(page);
-  await allEstimatesPage.goto();
+
+  // goto() waits for the estimateinfo/allEstimates 200 response via Promise.all.
+  // If the session is expired the app redirects to a login page and that response
+  // never arrives — goto() times out. Catch that timeout and surface a clear
+  // "session expired" message rather than an opaque Playwright TimeoutError.
+  try {
+    await allEstimatesPage.goto();
+  } catch (navError) {
+    const currentUrl = page.url();
+    if (!currentUrl.startsWith(envConfig.baseUrl)) {
+      throw new Error(
+        `[auth.setup] Navigation failed — page landed on "${currentUrl}" ` +
+          `instead of "${envConfig.baseUrl}". ` +
+          `The cached session was likely invalidated server-side. ` +
+          `Delete .auth/ProjectOwner.json or set PLAYWRIGHT_FORCE_REAUTH=1 and re-run.`
+      );
+    }
+    throw navError;
+  }
+
   await allEstimatesPage.waitForGrid();
+
+  // Post-load health-check: even if goto() and waitForGrid() both succeeded,
+  // confirm we are still on the app and were not silently redirected mid-load.
+  const landedUrl = page.url();
+  if (!landedUrl.startsWith(envConfig.baseUrl)) {
+    throw new Error(
+      `[auth.setup] Health-check failed after grid load — page URL is ` +
+        `"${landedUrl}" (expected to start with "${envConfig.baseUrl}"). ` +
+        `The session may have been invalidated. ` +
+        `Set PLAYWRIGHT_FORCE_REAUTH=1 or delete .auth/ProjectOwner.json and re-run.`
+    );
+  }
+
   console.log("[auth.setup] All Estimates grid loaded — session is warm.");
 
   // Persist the enriched cookies + localStorage so EstMep workers can reuse it.

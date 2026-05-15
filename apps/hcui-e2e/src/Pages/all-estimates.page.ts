@@ -7,7 +7,7 @@ import { EstimateModalPage } from './estimate-modal.page';
  *
  * This is the first page a ProjectOwner user sees after a successful login.
  * It is used as the post-login assertion target in Login.spec.ts and
- * auth.setup.ts to confirm the Cognito authentication flow completed.
+ * global-setup.ts to confirm the Cognito authentication flow completed.
  *
  * Locator strategy (Phase 4 hierarchy):
  *   Priority 2 — getByLabel('breadcrumb') is a semantic ARIA landmark locator,
@@ -35,16 +35,14 @@ export class AllEstimatesPage extends BasePage {
   /**
    * Pencil icon in the grid toolbar; only enabled once a row is selected.
    *
-   * FIXME (locator-priority deviation): the HCUI app does not yet expose an
-   * `aria-label` on this button, so it is unreachable by
-   * `getByRole('button', { name: 'Edit' })`. As a temporary workaround we
-   * scope to the labelled `toolbar "Data grid toolbar"` and select
-   * positionally — the toolbar's button order must be confirmed via ARIA
-   * snapshot. Update the index if the order differs.
+   * The app does not expose an `aria-label` on this button, so it cannot be
+   * reached via `getByRole('button', { name: 'Edit' })`. The element carries
+   * the id `editEstimate` which is used as the selector, scoped to the
+   * labelled Data Grid toolbar to avoid matching any same-id element elsewhere.
    *
    * TODO: File a follow-up ticket to add `aria-label="Edit"` (or
    * `data-testid="edit-estimate-btn"`) to the toolbar edit button, then
-   * replace this with a named lookup.
+   * replace this locator with `this.gridToolbar.getByRole('button', { name: 'Edit' })`.
    */
   readonly editIconButton: Locator;
 
@@ -69,19 +67,22 @@ export class AllEstimatesPage extends BasePage {
       exact: true,
     });
 
-    // TODO: Confirm the positional index of the Edit button in the All Estimates
-    // toolbar via ARIA snapshot. The Projects page toolbar has Edit at index 2
-    // (Create Estimate=0, delete=1, Edit=2, Create Project=3). The All Estimates
-    // toolbar layout may differ.
-    this.editIconButton = this.page.locator('#editEstimate');
+    this.editIconButton = this.gridToolbar.locator('#editEstimate');
   }
 
   /**
    * Navigate directly to the All Estimates page and wait for the grid data
    * to be returned by the API.
    *
-   * Registering waitForResponse before page.goto ensures the listener is in
-   * place before the Angular app fires its GET estimates XHR.
+   * Registering waitForResponse before the navigation call ensures the listener
+   * is in place before the Angular app fires its GET estimates XHR.
+   *
+   * SPA guard: if the browser is already on /all-estimates, Angular's router
+   * may treat page.goto('/all-estimates') as a no-op (same route, no re-fetch).
+   * In that case the waitForResponse listener would never be satisfied because
+   * the XHR it is waiting for already fired before goto() was called. When the
+   * current pathname matches the target, page.reload() is used instead to force
+   * a full network cycle and guarantee a fresh API response.
    */
   async goto(): Promise<void> {
     const estimatesDataLoaded = this.page.waitForResponse(
@@ -91,10 +92,18 @@ export class AllEstimatesPage extends BasePage {
         resp.status() === 200,
       { timeout: 30_000 }
     );
-    await Promise.all([
-      this.page.goto('/all-estimates'),
-      estimatesDataLoaded,
-    ]);
+    // Determine whether we are already on the target route.
+    let currentPath: string;
+    try {
+      currentPath = new URL(this.page.url()).pathname;
+    } catch {
+      currentPath = '';
+    }
+    const navigate =
+      currentPath === '/all-estimates'
+        ? this.page.reload()
+        : this.page.goto('/all-estimates');
+    await Promise.all([navigate, estimatesDataLoaded]);
   }
 
   /**
