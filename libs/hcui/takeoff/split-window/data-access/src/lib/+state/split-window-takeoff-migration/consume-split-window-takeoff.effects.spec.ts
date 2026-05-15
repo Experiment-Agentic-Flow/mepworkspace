@@ -120,18 +120,6 @@ describe('ConsumeSplitWindowTakeoffEffects', () => {
     });
   });
 
-  // updateTakeoffInProgress$ effect is intentionally commented out — see consume-split-window-takeoff.effects.ts
-  // describe('updateTakeoffInProgress$', () => {
-  //   it('should pass through broadcastUpdateTakeoffInProgress without triggering side effects', () => {
-  //     const action = SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress();
-  //
-  //     actions$ = hot('-a', { a: action });
-  //
-  //     expect(effects.updateTakeoffInProgress$).toBeObservable(hot('-a', { a: action }));
-  //     expect(notifyService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
-  //   });
-  // });
-
   describe('updateTakeoffSuccess$', () => {
     it('should notify estimate update, show success toast and dispatch syncSaveAnnotationGroupsSuccess', () => {
       const annotationGroupSaveObjects = [
@@ -166,18 +154,28 @@ describe('ConsumeSplitWindowTakeoffEffects', () => {
   });
 
   describe('updateTakeoffFailed$', () => {
-    it('should dispatch reloadAnnotationGroups when update takeoff fails', () => {
+    it('should show error toast and dispatch reloadAnnotationGroups when update takeoff fails', () => {
+      const message = 'Failed to update the Audit Trail';
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockReturnValue(message as ReturnType<TranslocoService['translate']>);
+      const emittedActions: Action[] = [];
+
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed({
           updateTakeoffErrorInformation: { errorMessage: 'server error' },
         }),
       });
 
-      const expected = hot('-a', {
-        a: AnnotationCommands.reloadAnnotationGroups(),
-      });
+      effects.updateTakeoffFailed$.subscribe((action) => emittedActions.push(action));
 
-      expect(effects.updateTakeoffFailed$).toBeObservable(expected);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(translateSpy).toHaveBeenCalledWith(
+          'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+        );
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(emittedActions).toEqual([AnnotationCommands.reloadAnnotationGroups()]);
+      });
     });
   });
 });
