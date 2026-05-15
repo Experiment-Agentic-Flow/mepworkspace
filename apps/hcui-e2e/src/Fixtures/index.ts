@@ -24,8 +24,23 @@ export type AppFixtures = {
   estimatesApi: Estimates;
 };
 
-/** Safety guard: only allow known non-production hostnames for API mutation. */
-const ALLOWED_HOSTS = /\.stage\.|\b\.dev\.|localhost|\.stg\.|\btest\.|trimbleplatform\.ninja/i;
+/** Safety guard: only allow known non-production hostnames for API mutation.
+ *
+ * Alternatives are matched as follows:
+ *   \.stage\.          — e.g. app.stage.connect.trimble.com
+ *   \.stg\.            — e.g. any .stg. segment
+ *   \b\.dev\.          — e.g. any .dev. segment
+ *   \btest\.           — e.g. test.* hostnames
+ *   localhost          — local dev
+ *   (dev|stg|…)-[^.]+ — anchored prefix check: only subdomains whose first
+ *                        segment is a known non-production prefix are allowed.
+ *                        The trailing $ ensures the host ends with
+ *                        .trimbleplatform.ninja so an attacker-controlled
+ *                        name like evil-trimbleplatform.ninja.attacker.com
+ *                        (or a future prod-*.trimbleplatform.ninja) cannot pass.
+ */
+const ALLOWED_HOSTS =
+  /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
 
 /**
  * Extended test with app-specific fixtures.

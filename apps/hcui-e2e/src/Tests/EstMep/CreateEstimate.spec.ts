@@ -24,51 +24,23 @@ test.describe('Estimate creation (UI)', () => {
   let createdProjectId: string | undefined;
 
   // ── Cleanup ──────────────────────────────────────────────────────────────
-  // Delete the estimate first (via API using browser fetch), then delete the project via API.
-  // Order matters: the project delete may fail if estimates are still linked.
-  //
-  // Estimate API: DELETE /estimatedata/estimate/{id}  (response body: true)
-  //   Executed via page.evaluate() so it runs inside the browser's JavaScript
-  //   context. This ensures the browser automatically sends the correct Origin
-  //   and Sec-Fetch-* headers that the nginx/API-gateway layer requires. The
-  //   token is read from the live mepauthenticate localStorage entry (same
-  //   source Angular uses at runtime). The x-application: mep header is added
-  //   to satisfy the application-level gateway check.
-  // Project API:  DELETE via projectsApi.deleteProject
-  test.afterEach(async ({ page, projectsApi, envConfig }) => {
+  // Delete the estimate first, then the project. Order matters: the project
+  // delete may fail if estimates are still linked to it.
+  // Both API clients throw (via assertOk) on non-2xx responses, so cleanup
+  // failures surface immediately as test errors rather than silent warnings.
+  test.afterEach(async ({ projectsApi, estimatesApi }) => {
     if (createdEstimateId) {
       const estimateId = createdEstimateId;
-      const apiBaseUrl = envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
-      const result = await page.evaluate(
-        async ({ id, baseUrl }: { id: string; baseUrl: string }) => {
-          const raw = localStorage.getItem('mepauthenticate') ?? '{}';
-          const auth = JSON.parse(raw) as { token?: { accessToken?: string } };
-          const token = auth?.token?.accessToken ?? '';
-          try {
-            const resp = await fetch(`${baseUrl}/estimatedata/estimate/${id}`, {
-              method: 'DELETE',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'x-application': 'mep',
-                Accept: 'application/json, text/plain, */*',
-              },
-            });
-            const body = await resp.text();
-            return { ok: resp.ok, status: resp.status, body };
-          } catch (err) {
-            return { ok: false, status: 0, body: String(err) };
-          }
-        },
-        { id: estimateId, baseUrl: apiBaseUrl }
-      );
-      if (!result.ok) {
-        console.warn(`[cleanup] Estimate delete ${result.status}: ${result.body}`);
-      }
+      // Clear immediately so a retry never double-deletes, and so the ID is
+      // cleared even if deleteEstimate throws.
       createdEstimateId = undefined;
+      await estimatesApi.deleteEstimate(estimateId);
     }
     if (createdProjectId) {
-      await projectsApi.deleteProject(createdProjectId);
+      const projectId = createdProjectId;
+      // Clear before the async call for the same reason as above.
       createdProjectId = undefined;
+      await projectsApi.deleteProject(projectId);
     }
   });
 
@@ -151,8 +123,8 @@ test.describe('Estimate creation (UI)', () => {
           ? (body as Record<string, unknown[]>)['data'] as IEstimate[]
           : [];
       // Pick the most recently created estimate with this name.
-      const found = (list
-        .filter(e => e.name === estimateName) as Array<IEstimate & { createdDate?: string }>)
+      const found = list
+        .filter(e => e.name === estimateName)
         .sort((a, b) => new Date(b.createdDate ?? 0).getTime() - new Date(a.createdDate ?? 0).getTime())[0];
       if (found) {
         createdEstimateId = found.id;
@@ -163,11 +135,17 @@ test.describe('Estimate creation (UI)', () => {
     }
 
     // ── 8. Locate the estimate row ─────────────────────────────────────────
+    // Use getByRole('row').filter() rather than an XPath ancestor traversal so
+    // the locator stays resilient if the grid wraps cells in additional elements.
+    // The filter scopes to rows that contain a [data-test-field="name"] cell
+    // with the exact estimate name, avoiding false matches on the Project column
+    // which can display the same text.
     const estimateRow = allEstimatesPage.mainContent
-      .locator('[data-test-field="name"]')
-      .getByText(estimateName, { exact: true })
-      .first()
-      .locator('xpath=ancestor::tr[1]');
+      .getByRole('row')
+      .filter({
+        has: page.locator('[data-test-field="name"]').getByText(estimateName, { exact: true }),
+      })
+      .first();
 
     await expect(estimateRow).toBeVisible({ timeout: 15_000 });
 

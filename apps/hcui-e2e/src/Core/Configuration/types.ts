@@ -167,7 +167,8 @@ export interface IEstimate {
   /** ISO timestamp or date string for the submit-by date, e.g. "2026-06-12T00:00:00Z". */
   readonly submitByDate?: string;
   readonly projectId?: string;
-  readonly [key: string]: unknown;
+  /** ISO timestamp or date string for when the estimate was created, e.g. "2026-05-15T00:00:00Z". */
+  readonly createdDate?: string;
 }
 
 /**

@@ -27,7 +27,7 @@ function readStorageState(storageStatePath: string): StorageState {
   if (!fs.existsSync(storageStatePath)) {
     throw new Error(
       `[token-helper] storageState file not found at "${storageStatePath}". ` +
-        `Ensure the EstMep-setup project has run successfully (auth.setup.ts).`
+        `Ensure global-setup.ts has run (it is invoked automatically by Playwright before any worker starts).`
     );
   }
   try {
@@ -90,8 +90,17 @@ export function extractBearerToken(storageStatePath: string): string {
  * Reads a Playwright storageState JSON file and extracts the Cognito ID token
  * from the `mepauthenticate` localStorage entry (`token.idToken`).
  *
- * Some HCUI services (e.g. deleteestimateorchestrator) require the ID token
- * rather than the access token for authorization.
+ * ⚠ Token-type guidance for HCUI delete endpoints:
+ *
+ *   - `DELETE /estimatedata/estimate/{id}` — requires the **access token**
+ *     (`token.accessToken`). Confirmed by the passing `CreateEstimate.spec.ts`
+ *     afterEach which uses `page.evaluate()` with `accessToken` and succeeds
+ *     with HTTP 200. Use `extractBearerToken()` for this endpoint.
+ *
+ *   - `deleteestimateorchestrator` — an older orchestration endpoint that was
+ *     investigated during debugging. It may require the ID token, but it is
+ *     **not used** by the current automation suite. This function is retained
+ *     here should a future endpoint require the ID token.
  *
  * @param storageStatePath - Absolute path to the storageState JSON file.
  * @returns The raw id token string.
