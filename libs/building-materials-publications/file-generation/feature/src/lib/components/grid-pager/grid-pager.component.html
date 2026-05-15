@@ -1,6 +1,6 @@
 <div class="grid-pager">
-  <div class="grid-pager__left">
-    <span class="grid-pager__label">Results:</span>
+  <div class="grid-pager-left">
+    <span class="grid-pager-label">Results:</span>
     <modus-wc-select
       size="sm"
       [options]="pageSizeSelectOptions()"
@@ -10,9 +10,9 @@
     ></modus-wc-select>
   </div>
 
-  <div class="grid-pager__right">
-    <span class="grid-pager__info">
-      Showing <strong>{{ startRecord() }}-{{ endRecord() }} / {{ totalCount() }}</strong>
+  <div class="grid-pager-right">
+    <span class="grid-pager-info">
+      Showing <span class="grid-pager-info-count">{{ startRecord() }}-{{ endRecord() }} / {{ totalCount() }}</span>
     </span>
     <modus-wc-pagination
       size="md"
