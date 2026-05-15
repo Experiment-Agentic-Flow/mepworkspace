@@ -18,7 +18,7 @@
           keyExpr="docSelectKey"
           [dataSource]="manufacturers()"
           [showBorders]="true"
-          [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+          [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
           (onContentReady)="updateFilterAppliedState()"
