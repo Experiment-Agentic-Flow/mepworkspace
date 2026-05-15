@@ -1,5 +1,6 @@
-import { Component, computed, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, OnDestroy, Signal, TemplateRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -110,6 +111,7 @@ export class AutoCountContainerComponent implements OnDestroy {
   );
 
   allCountableAnnotations: Annotation[] = [];
+  readonly isManageLayersVisible: Signal<boolean>;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -117,8 +119,10 @@ export class AutoCountContainerComponent implements OnDestroy {
     private translocoService: TranslocoService,
     private drawingsApi: DrawingsApi,
     private annotationsFacade: AnnotationsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationLayersApi: AnnotationLayersApi
   ) {
+    this.isManageLayersVisible = toSignal(annotationLayersApi.isManageLayersVisible$, { initialValue: false });
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });
@@ -326,7 +330,11 @@ export class AutoCountContainerComponent implements OnDestroy {
                 type === AutocountContextType.ReviewingOnDrawing ||
                 type === AutocountContextType.AddingMissedSymbols
               ) {
-                this.autocountFacade.closeContext();
+                if (this.isManageLayersVisible()) {
+                  this.autocountFacade.resetContext();
+                } else {
+                  this.autocountFacade.closeContext();
+                }
               }
             },
           });
@@ -344,7 +352,11 @@ export class AutoCountContainerComponent implements OnDestroy {
                 type === AutocountContextType.ReviewingOnDrawing ||
                 type === AutocountContextType.AddingMissedSymbols
               ) {
-                this.autocountFacade.closeContext();
+                if (this.isManageLayersVisible()) {
+                  this.autocountFacade.resetContext();
+                } else {
+                  this.autocountFacade.closeContext();
+                }
               }
             },
           });
