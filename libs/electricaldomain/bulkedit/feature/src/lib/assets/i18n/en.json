@@ -23,7 +23,6 @@
     "designAllowance": {
       "label": "Design Allowance",
       "editorLabel": "Design Allowance Editor",
-      "shouldOverrideLabel": "Override Design Allowance",
       "resetDesignAllowance": "Reset design allowance",
       "setDesignAllowance": "Set design allowance",
       "meters": "meters",

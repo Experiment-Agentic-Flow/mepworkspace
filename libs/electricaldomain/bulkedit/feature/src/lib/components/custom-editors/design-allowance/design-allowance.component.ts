@@ -14,7 +14,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxButtonModule, DxLoadIndicatorModule } from 'devextreme-angular';
 import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
 import { isNumberValid } from '@hcworkspace/electricaldomain/common/data-access';
@@ -35,7 +34,6 @@ defineCustomElements();
     MatTooltipModule,
     MatSelectModule,
     OverrideButtonsComponent,
-    NumberWithUnitsPipe,
     DxLoadIndicatorModule,
     MatChipsModule
   ],
@@ -55,7 +53,6 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
  
   private readonly bulkEditFacade = inject(BulkEditFacade);
   readonly isDesignAllowanceValid = signal(true);
-  private shouldOverrideDesignAllowanceSignal = signal(true);
   private calcDesignAllowance: number = 0;
 
   showPopup = false;
@@ -69,7 +66,6 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
     this.showPopup = true;
     this.value = this.cellInfoIp().displayValue;
     this.length = structuredClone(this.lengthIp()); // Create a local deep copy of the input CPC to work with in the editor
-    this.shouldOverrideDesignAllowanceSignal.set(this.length.shouldOverrideDesignAllowance);
   }
 
   // Wait for the optionsEffect to populate the opts before allowing the user to interact with the editor, as the options are needed for validation and display logic
@@ -120,7 +116,6 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
 
   updateShouldOverrideDesignAllowance(overrideVal: boolean): void {
     this.length.shouldOverrideDesignAllowance = overrideVal;
-    this.shouldOverrideDesignAllowanceSignal.set(overrideVal);
     this.calculateLengths();
   }
 
