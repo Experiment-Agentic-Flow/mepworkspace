@@ -1,0 +1,24 @@
+<div class="grid-pager">
+  <div class="grid-pager__left">
+    <span class="grid-pager__label">Results:</span>
+    <modus-wc-select
+      size="sm"
+      [options]="pageSizeSelectOptions()"
+      [value]="pageSize().toString()"
+      [disabled]="totalCount() === 0"
+      (inputChange)="onPageSizeChange($event)"
+    ></modus-wc-select>
+  </div>
+
+  <div class="grid-pager__right">
+    <span class="grid-pager__info">
+      Showing <strong>{{ startRecord() }}-{{ endRecord() }} / {{ totalCount() }}</strong>
+    </span>
+    <modus-wc-pagination
+      size="md"
+      [count]="totalPages()"
+      [page]="currentPage()"
+      (pageChange)="onPageChange($event)"
+    ></modus-wc-pagination>
+  </div>
+</div>

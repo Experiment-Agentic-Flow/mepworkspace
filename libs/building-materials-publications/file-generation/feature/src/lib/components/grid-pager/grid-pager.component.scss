@@ -1,0 +1,27 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.grid-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  &__label,
+  &__info {
+    font-size: $font-size-14;
+    color: $col_neutral_gray_10;
+    white-space: nowrap;
+  }
+}
