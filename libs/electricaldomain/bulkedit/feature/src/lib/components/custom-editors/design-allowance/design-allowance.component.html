@@ -53,7 +53,7 @@
                 style="padding: 0px !important; height: 32px !important;"
                 [editable]="false"
                 [disabled]="length.shouldOverrideDesignAllowance === false 
-                                            || !this.checkIfDesignAllowanceValid()"
+                                            || !isDesignAllowanceValid()"
                 disableRipple="true"
                 [highlighted]="opt.value === length.overrideDesignAllowanceType"
                 [(ngModel)]="length.overrideDesignAllowanceType"
@@ -78,7 +78,7 @@
                     ({{unitsDetermination(length.overrideDesignAllowanceType)}})</label
                   >
                 </div>
-                <div class="input-container medium" [ngClass]="{'error' : !checkIfDesignAllowanceValid() }">
+                <div class="input-container medium" [ngClass]="{'error' : !isDesignAllowanceValid() }">
                   <input
                     id="beoverrideDesignAllowance"
                     name="{{overrideDesignAllowanceInputName}}"
@@ -90,7 +90,7 @@
                     (change)="onOverrideDesignAllowanceEditComplete()"
                   />
                 </div>
-                @if (!checkIfDesignAllowanceValid()) {
+                @if (!isDesignAllowanceValid()) {
                 <label class="sub-text error"
                   >{{t('bulkedit.customeditors.designAllowance.errors.overriddenDesignAllowance', {unit:
                   unitsDetermination(length.overrideDesignAllowanceType), min:
