@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, input, linkedSignal, Output, untracked, ViewChild } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, output, untracked, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -26,11 +26,25 @@ import { DxSwitchComponent } from 'devextreme-angular';
   standalone: false,
 })
 export class AutocountDrawComponent {
+ @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+
+  readonly showMissedSymbolsToggle = input<boolean>(false);
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
+  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
+  readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
+  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
+  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
+
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
-  readonly drawingRotation = input.required<number>();
 
-  @Output() close = new EventEmitter<void>();
+  readonly close = output();
+
+  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
+  );
 
   private readonly primarySearch = computed(() => {
     return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
@@ -99,7 +113,7 @@ export class AutocountDrawComponent {
     }
   }
 
-   private drawSelectedMatches() {
+  private drawSelectedMatches() {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
       // toggle adding missed symbols off to commit any pending symbols before drawing
       this.autocountFacade.toggleAddingMissedSymbols();
@@ -235,24 +249,6 @@ export class AutocountDrawComponent {
     return matchSelections;
   }
 
-  // --- New code ---
-
-  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
-
-  readonly showMissedSymbolsToggle = input<boolean>(false);
-
-  readonly selectedSearch = this.autocountFacade.selectedSearch;
-  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
-  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
-  readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
-  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
-  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
-
-  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
-    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
-    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
-  );
-
   toggleAddToAILibrary() {
     this.addToAILibrary = !this.addToAILibrary;
   }
@@ -273,7 +269,7 @@ export class AutocountDrawComponent {
     }
   }
 
-  toggleFromLabel() {
+  toggleAddingMissedSymbolsFromLabel() {
     const currentState = this.addingMissedSymbolsSwitch.value;
     this.onToggleAddingMissedSymbols({ value: !currentState });
   }

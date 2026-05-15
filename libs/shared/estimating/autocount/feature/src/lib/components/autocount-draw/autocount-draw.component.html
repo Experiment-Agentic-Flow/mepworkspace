@@ -18,7 +18,7 @@
       <div class="selection-header">
         <label class="section-label">{{ t('selectionLabel') }}</label>
         @if (showMissedSymbolsToggle()) {
-          <div class="switch-container" (click)="toggleFromLabel()">
+          <div class="switch-container" (click)="toggleAddingMissedSymbolsFromLabel()">
             <dx-switch
               #addingMissedSymbolsSwitch
               id="addMissedSymbolsToggle"
