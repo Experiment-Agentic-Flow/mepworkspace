@@ -9,6 +9,8 @@
     "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
     "loadingState": "Beveiligingsapparaten laden...",
     "fetchingState": "Gegevens ophalen...",
+    "applyingState": "Wijzigingen toepassen...",
+    "updatingState": "Bijwerken...",
     "columns": {
       "ownerName": "Naam eigenaar",
       "protectedComponentName": "Naam beschermd onderdeel",

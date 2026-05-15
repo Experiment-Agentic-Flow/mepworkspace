@@ -9,6 +9,8 @@
     "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
     "loadingState": "Schutzgeräte werden geladen...",
     "fetchingState": "Daten werden abgerufen...",
+    "applyingState": "Änderungen werden angewendet...",
+    "updatingState": "Aktualisierung...",
     "columns": {
       "ownerName": "Eigentümername",
       "protectedComponentName": "Name der geschützten Komponente",

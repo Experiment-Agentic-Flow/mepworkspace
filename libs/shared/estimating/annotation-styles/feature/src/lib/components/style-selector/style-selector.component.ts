@@ -3,9 +3,8 @@ import {
   Component,
   computed,
   ElementRef,
-  EventEmitter,
-  Input,
-  Output,
+  input,
+  output,
   signal,
   ViewChild,
 } from '@angular/core';
@@ -45,10 +44,10 @@ export class StyleSelectorComponent {
     );
   });
 
-  @Input() selectedStyle: string;
-  @Input() dropdownPosition: DropdownPosition = 'auto';
+  readonly selectedStyleId = input.required<string>();
+  readonly dropdownPosition = input<DropdownPosition>('auto');
 
-  @Output() styleSelectionChanged = new EventEmitter<string>();
+  readonly styleSelectionChanged = output<string>();
 
   constructor(
     private stylesFacade: StylesFacade,

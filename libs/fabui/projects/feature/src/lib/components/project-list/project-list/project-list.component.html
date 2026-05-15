@@ -1,13 +1,3 @@
-<!--
-	@if (loading()) {
-		
-	}
-  
-	@if (hasError()) {
-
-	}
--->
-
 @if (viewMode() === 'table') {
   <dx-data-grid
     class="PROJECTS__PROJECT-LIST--TABLE"
@@ -231,9 +221,6 @@
             <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
               <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
             </modus-wc-badge>
-            <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-              <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
-            </modus-wc-badge>
           </div>
           <div class="project-list__list-actions--bottom"></div>
         </div>
@@ -341,9 +328,6 @@
             <div class="project-list__card-actions">
               <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
                 <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
-              </modus-wc-badge>
-              <modus-wc-badge size="sm" color="{{ getPriorityColor(item.priority) }}" variant="text">
-                <span class="pn-txt-ellipsis">{{ ('projects.priority.' + item.priority) | transloco}}</span>
               </modus-wc-badge>
             </div>
           </div>

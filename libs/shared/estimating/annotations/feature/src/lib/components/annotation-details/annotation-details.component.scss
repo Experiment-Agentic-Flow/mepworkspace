@@ -93,19 +93,27 @@
   #annotation-set-as-endpoint-container {
     display: flex;
     cursor: pointer;
+    color: $col_blue;
+
+    &.disabled {
+      cursor: not-allowed;
+      color: $col_neutral_gray_4;
+    }
 
     .endpointIcon {
       width: $spacing-04;
       height: $spacing-04;
-      background-image: url('/assets/estimation/images/endpoint.svg');
-      background-position: center center;
-      background-repeat: no-repeat;
+      background-color: currentColor;
+      mask-position: center center;
+      mask-repeat: no-repeat;
+      mask-image: url('/assets/estimation/images/endpoint.svg');
     }
+
     .set-as-endpoint-link {
       font-family: 'Open Sans';
       font-style: normal;
       font-weight: $font-weight-semi-bold;
-      color: $col_blue;
+      color: inherit;
     }
   }
 
