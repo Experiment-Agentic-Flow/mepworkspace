@@ -2491,7 +2491,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
     it('should call deleteTakeoffEntries API with correct request and return NO_ACTION on success', (done) => {
       // Arrange
-      const itemsToDelete: ConnectFileItem[] = [
+      const entriesToDelete: ConnectFileItem[] = [
         { id: 'item-1', estimateId: 'est-1', origin: OriginType.manual } as ConnectFileItem,
         { id: 'item-2', estimateId: 'est-1', origin: OriginType.manual } as ConnectFileItem,
       ];
@@ -2502,7 +2502,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(quantityTakeoffService, 'deleteTakeoffEntries').mockReturnValue(of(true));
 
       // Act
-      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ itemsToDelete, updatedParents }));
+      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ entriesToDelete, updatedParents }));
 
       // Assert
       effects.deleteTakeoffEntries$.pipe(take(1)).subscribe((resultAction) => {
@@ -2510,7 +2510,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         expect(quantityTakeoffService.deleteTakeoffEntries).toHaveBeenCalledWith(
           expect.objectContaining({
             estimateId: 'test-estimate-id',
-            deletions: [{ deletionType: DeletionType.ManualTakeoff, takeoffEntryIdentifiers: [{ id: 'item-1', parentId: '' }, { id: 'item-2', parentId: '' }] }],
+            deletionEntries: [{ deletionType: DeletionType.ManualTakeoff, takeoffEntryIdentifiers: [{ id: 'item-1', parentId: '' }, { id: 'item-2', parentId: '' }] }],
             updatedParents,
           })
         );
@@ -2530,17 +2530,17 @@ describe('QuantityTakeoffManagerEffects', () => {
         estimateId: 'est-1',
         origin: OriginType.model3D,
       } as ConnectFileItem;
-      const itemsToDelete = [manualItem, modelItem];
+      const entriesToDelete = [manualItem, modelItem];
 
       jest.spyOn(quantityTakeoffService, 'deleteTakeoffEntries').mockReturnValue(of(true));
 
       // Act
-      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ itemsToDelete, updatedParents: [] }));
+      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ entriesToDelete, updatedParents: [] }));
 
       // Assert
       effects.deleteTakeoffEntries$.pipe(take(1)).subscribe(() => {
         const calledWith = (quantityTakeoffService.deleteTakeoffEntries as jest.Mock).mock.calls[0][0];
-        expect(calledWith.deletions).toEqual(
+        expect(calledWith.deletionEntries).toEqual(
           expect.arrayContaining([
             { deletionType: DeletionType.ManualTakeoff, takeoffEntryIdentifiers: [{ id: 'manual-1', parentId: '' }] },
             { deletionType: DeletionType.ChangeSet, takeoffEntryIdentifiers: [{ id: 'model-1', parentId: '' }] },
@@ -2552,7 +2552,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
     it('should only include manual-origin parents in updatedParents of the request', (done) => {
       // Arrange
-      const itemsToDelete: ConnectFileItem[] = [
+      const entriesToDelete: ConnectFileItem[] = [
         { id: 'elem-1', estimateId: 'est-1', origin: OriginType.manual, parentId: 'parent-1' } as ConnectFileItem,
       ];
       const manualParent: ConnectFileItem = {
@@ -2570,7 +2570,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       // Act
       actions$.next(
-        QuantityTakeoffAction.deleteTakeoffEntries({ itemsToDelete, updatedParents: [manualParent, modelParent] })
+        QuantityTakeoffAction.deleteTakeoffEntries({ entriesToDelete, updatedParents: [manualParent, modelParent] })
       );
 
       // Assert
@@ -2604,7 +2604,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       // Act
       actions$.next(
         QuantityTakeoffAction.deleteTakeoffEntries({
-          itemsToDelete: [parentItem, elementItem],
+          entriesToDelete: [parentItem, elementItem],
           updatedParents,
         })
       );
@@ -2631,14 +2631,14 @@ describe('QuantityTakeoffManagerEffects', () => {
       jest.spyOn(customerApi, 'selectedCustomerId').mockReturnValue('cust-1');
       jest.spyOn(authenticateApi, 'userId').mockReturnValue('user-1');
 
-      const itemsToDelete: ConnectFileItem[] = [
+      const entriesToDelete: ConnectFileItem[] = [
         { id: 'item-1', estimateId: 'est-1', origin: OriginType.manual } as ConnectFileItem,
       ];
 
       jest.spyOn(quantityTakeoffService, 'deleteTakeoffEntries').mockReturnValue(of(true));
 
       // Act
-      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ itemsToDelete, updatedParents: [] }));
+      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ entriesToDelete, updatedParents: [] }));
 
       // Assert
       effects.deleteTakeoffEntries$.pipe(take(1)).subscribe(() => {
@@ -2654,14 +2654,14 @@ describe('QuantityTakeoffManagerEffects', () => {
     it('should dispatch deleteTakeoffEntriesFailure when API call throws', (done) => {
       // Arrange
       const error = new Error('API error');
-      const itemsToDelete: ConnectFileItem[] = [
+      const entriesToDelete: ConnectFileItem[] = [
         { id: 'item-1', estimateId: 'est-1', origin: OriginType.manual } as ConnectFileItem,
       ];
 
       jest.spyOn(quantityTakeoffService, 'deleteTakeoffEntries').mockReturnValue(throwError(() => error));
 
       // Act
-      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ itemsToDelete, updatedParents: [] }));
+      actions$.next(QuantityTakeoffAction.deleteTakeoffEntries({ entriesToDelete, updatedParents: [] }));
 
       // Assert
       effects.deleteTakeoffEntries$.pipe(take(1)).subscribe((resultAction) => {

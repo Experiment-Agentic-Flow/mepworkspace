@@ -31,12 +31,11 @@ describe('QuantityTakeoffItemDetailReducer', () => {
 
   describe('rowsSelected', () => {
     it('should replace selectedRows when multiselectEnabled is false', () => {
-      const existing = { id: '0', parentId: null } as QuantityTakeoffItem;
+      const existing = { id: '0' } as QuantityTakeoffItem;
       const newRow = {
         id: '1',
         itemDescription: 'item',
         itemType: ArchitecturalItemTypes.objectType,
-        parentId: null,
       } as QuantityTakeoffItem;
       state.selectedRows = [existing];
 
@@ -288,12 +287,12 @@ describe('QuantityTakeoffItemDetailReducer', () => {
   describe('deleteTakeoffEntries', () => {
     it('should set isQuantityTakeoffLoading to true', () => {
       state.isQuantityTakeoffLoading = false;
-      const itemsToDelete = [{ id: 'item-1' }] as any[];
+      const entriesToDelete = [{ id: 'item-1' }] as any[];
       const updatedParents = [] as any[];
 
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.deleteTakeoffEntries({ itemsToDelete, updatedParents })
+        quantityTakeoffManagerAction.deleteTakeoffEntries({ entriesToDelete, updatedParents })
       );
 
       expect(result.isQuantityTakeoffLoading).toBe(true);

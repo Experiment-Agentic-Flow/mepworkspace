@@ -237,7 +237,7 @@ export const saveTakeoffWithAnnotationsSignalRFailure = createAction(
 
 export const deleteTakeoffEntries = createAction(
   QuantityTakeoffManagerActionTypes.DeleteTakeoffEntries,
-  props<{ itemsToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
+  props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
 );
 
 export const deleteTakeoffEntriesSuccess = createAction(

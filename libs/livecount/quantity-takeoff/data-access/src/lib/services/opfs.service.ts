@@ -642,7 +642,9 @@ export class OPFSService {
   }
 
   /**
-   * Replace one or more items in the estimate's items.json file
+   * Replace one or more items in the estimate's items.json file.
+   * Uses a Map for O(1) lookup and exits the loop early once all replacements are applied,
+   * avoiding unnecessary iteration over the remaining records.
    * @param estimateId The ID of the estimate
    * @param updatedItems A single item or an array of items to replace
    * @returns Promise resolving to true if replacement was successful, false otherwise
@@ -666,11 +668,13 @@ export class OPFSService {
       // Build a lookup map for O(1) access
       const updateMap = new Map(itemsToReplace.map((item) => [item.id, item]));
 
-      // Replace matching items in-place
-      for (let i = 0; i < records.length; i++) {
+      // Replace matching items in-place; break early once all replacements are applied
+      let replacedCount = 0;
+      for (let i = 0; i < records.length && replacedCount < updateMap.size; i++) {
         const replacement = updateMap.get(records[i].id);
         if (replacement) {
           records[i] = replacement;
+          replacedCount++;
         }
       }
 

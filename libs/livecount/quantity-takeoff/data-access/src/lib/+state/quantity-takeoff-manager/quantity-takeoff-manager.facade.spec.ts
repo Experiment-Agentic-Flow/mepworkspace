@@ -553,7 +553,7 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should dispatch deleteTakeoffEntries action with itemsToDelete and updatedParents', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const itemsToDelete: ConnectFileItem[] = [
+      const entriesToDelete: ConnectFileItem[] = [
         { id: 'item-1', estimateId: 'est1' } as ConnectFileItem,
         { id: 'item-2', estimateId: 'est1', parentId: 'item-1' } as ConnectFileItem,
       ];
@@ -562,10 +562,10 @@ describe('QuantityTakeoffManagerFacade', () => {
       ];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.deleteTakeoffEntries(itemsToDelete, updatedParents);
+      subject.deleteTakeoffEntries(entriesToDelete, updatedParents);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.deleteTakeoffEntries({ itemsToDelete, updatedParents })
+        QuantityTakeoffManagerAction.deleteTakeoffEntries({ entriesToDelete, updatedParents })
       );
     });
   });

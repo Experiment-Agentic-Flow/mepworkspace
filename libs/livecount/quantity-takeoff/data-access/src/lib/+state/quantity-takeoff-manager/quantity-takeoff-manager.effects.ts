@@ -61,6 +61,11 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
+  /**
+   * Tracks pending async deletion operations awaiting SignalR confirmation.
+   * Keyed by transactionId, stores the deletion context (parent item IDs, element IDs with their parents,
+   * and updated parent items) needed to perform OPFS cleanup once the backend confirms success.
+   */
   private readonly pendingAsyncDeletions = new Map<
     string,
     {
@@ -361,15 +366,15 @@ export class QuantityTakeoffManagerEffects {
   deleteTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.deleteTakeoffEntries),
-      switchMap(({ itemsToDelete, updatedParents }) => {
+      switchMap(({ entriesToDelete, updatedParents }) => {
         const estimateId = this.estimatesApi.selectedEstimateId();
         const groupId = this.getDeleteTakeoffEntriesGroupId();
         const transactionId = Guid.create().toString();
 
-        this.registerPendingDeletion(transactionId, itemsToDelete, updatedParents);
+        this.registerPendingDeletion(transactionId, entriesToDelete, updatedParents);
 
         const request = this.buildDeleteTakeoffEntriesRequest(
-          itemsToDelete,
+          entriesToDelete,
           updatedParents,
           estimateId,
           groupId,
@@ -388,17 +393,17 @@ export class QuantityTakeoffManagerEffects {
    * Registers a pending deletion in the async deletions map for later OPFS cleanup.
    * Separates parent items (no parentId) from elements (with parentId) and stores them by transactionId.
    * @param transactionId - Unique identifier linking the API call to the SignalR notification
-   * @param itemsToDelete - All items being deleted (parents and elements)
+   * @param entriesToDelete - All items being deleted (parents and elements)
    * @param updatedParents - Parent items that need their counts updated after deletion
    */
   private registerPendingDeletion(
     transactionId: string,
-    itemsToDelete: ConnectFileItem[],
+    entriesToDelete: ConnectFileItem[],
     updatedParents: ConnectFileItem[]
   ): void {
     this.pendingAsyncDeletions.set(transactionId, {
-      itemsToDelete: itemsToDelete.filter((item) => !item.parentId).map((item) => item.id!),
-      elementsToDelete: itemsToDelete
+      itemsToDelete: entriesToDelete.filter((item) => !item.parentId).map((item) => item.id!),
+      elementsToDelete: entriesToDelete
         .filter((item) => !!item.parentId)
         .map((item) => ({ id: item.id!, parentId: item.parentId! })),
       updatedParents,
@@ -408,7 +413,7 @@ export class QuantityTakeoffManagerEffects {
   /**
    * Builds the DeleteTakeoffEntriesRequest from the items to delete and request metadata.
    * Groups items by deletion type (ManualTakeoff vs ChangeSet) based on their origin.
-   * @param itemsToDelete - All items being deleted
+   * @param entriesToDelete - All items being deleted
    * @param updatedParents - Parent items requiring manual-origin updates after deletion
    * @param estimateId - Target estimate ID
    * @param groupId - SignalR group ID for routing backend notifications
@@ -416,27 +421,27 @@ export class QuantityTakeoffManagerEffects {
    * @returns Fully constructed DeleteTakeoffEntriesRequest
    */
   private buildDeleteTakeoffEntriesRequest(
-    itemsToDelete: ConnectFileItem[],
+    entriesToDelete: ConnectFileItem[],
     updatedParents: ConnectFileItem[],
     estimateId: string,
     groupId: string,
     transactionId: string
   ): DeleteTakeoffEntriesRequest {
-    const deletionsByType = new Map<DeletionType, TakeoffEntryIdentifier[]>();
-    for (const item of itemsToDelete) {
+    const groupedDeletions = new Map<DeletionType, TakeoffEntryIdentifier[]>();
+    for (const item of entriesToDelete) {
       const type = item.origin === OriginType.manual ? DeletionType.ManualTakeoff : DeletionType.ChangeSet;
-      const identifiers = deletionsByType.get(type) || [];
+      const identifiers = groupedDeletions.get(type) || [];
       identifiers.push({ id: item.id!, parentId: item.parentId ?? '' });
-      deletionsByType.set(type, identifiers);
+      groupedDeletions.set(type, identifiers);
     }
-    const deletions = Array.from(deletionsByType.entries()).map(([deletionType, takeoffEntryIdentifiers]) => ({
+    const deletionEntries = Array.from(groupedDeletions.entries()).map(([deletionType, takeoffEntryIdentifiers]) => ({
       deletionType,
       takeoffEntryIdentifiers,
     }));
 
     return {
       estimateId,
-      deletions,
+      deletionEntries,
       updatedParents: updatedParents.filter((parent) => parent.origin === OriginType.manual),
       groupId,
       transactionId,
@@ -537,8 +542,8 @@ export class QuantityTakeoffManagerEffects {
     // 3D model changeset API expects string representation
     // Numbers are JSON.stringified, strings are passed as-is, null remains null
     const changeSetRequest: ChangeSetUpdateRequest = {
-      id: itemToUpdate.id,
-      estimateId: itemToUpdate.estimateId,
+      id: itemToUpdate.id!,
+      estimateId: itemToUpdate.estimateId!,
       parentId: itemToUpdate.parentId ?? null,
       changeset: {
         fieldName: propertyName,

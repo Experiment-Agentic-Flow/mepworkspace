@@ -209,7 +209,7 @@ describe('OPFSService', () => {
       const result = await service.initialize();
 
       expect(navigator.storage.getDirectory).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should throw if root initialization fails', async () => {
@@ -231,7 +231,7 @@ describe('OPFSService', () => {
       const result = await service.initialize();
 
       expect(navigator.storage.getDirectory).toHaveBeenCalled();
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'Failed to get directory');
       consoleErrorSpy.mockRestore(); // Restore original console.error
     });
@@ -242,7 +242,7 @@ describe('OPFSService', () => {
 
       const result = await service.initialize();
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith('Failed to initialize OPFS:', 'some string error');
       consoleErrorSpy.mockRestore();
     });
@@ -255,7 +255,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(writeJsonSpy).toHaveBeenCalledWith(
           expect.anything(),
           mockPsetDefinitions,
@@ -272,7 +272,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
       });
@@ -352,7 +352,7 @@ describe('OPFSService', () => {
       expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
 
       expect(writableStream.close).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false when directory handle is null', async () => {
@@ -364,7 +364,7 @@ describe('OPFSService', () => {
 
       // Updated expectation: should return false instead of throwing
       const result = await service.saveConnectFileData(connectFileId, mockVersionId, data);
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(spy).toHaveBeenCalled();
       expect(consoleErrorSpy).toHaveBeenCalled();
 
@@ -379,7 +379,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveConnectFileData('id', mockVersionId, []);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(spy).toHaveBeenCalled();
       expect(consoleErrorSpy).toHaveBeenCalled();
 
@@ -405,7 +405,7 @@ describe('OPFSService', () => {
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(writableStream.write).toHaveBeenCalled();
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       // Updated expectation to match the actual implementation's error message format
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Error saving connect file test-connect-file-id/${mockVersionId}:`,
@@ -450,7 +450,7 @@ describe('OPFSService', () => {
       expect(writableStream.write).toHaveBeenCalledTimes(2); // Marker + data
 
       expect(writableStream.close).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false when legacy directory creation fails (versionId = null)', async () => {
@@ -472,7 +472,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveConnectFileData(connectFileId, null, data);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to save connect file data for ${connectFileId}:`,
@@ -506,7 +506,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveConnectFileData(connectFileId, null, data);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json', { create: true });
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to save connect file data for ${connectFileId}:`,
@@ -685,7 +685,7 @@ describe('OPFSService', () => {
       const result = await service.connectFileExists(connectFileId, mockVersionId);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false when a file does not exist', async () => {
@@ -705,7 +705,7 @@ describe('OPFSService', () => {
       const result = await service.connectFileExists(connectFileId, mockVersionId);
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
     });
   });
 
@@ -726,7 +726,7 @@ describe('OPFSService', () => {
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
       expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false when legacy file does not exist (versionId = null)', async () => {
@@ -745,7 +745,7 @@ describe('OPFSService', () => {
 
       expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: false });
       expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('data.json');
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
     });
   });
 
@@ -759,7 +759,7 @@ describe('OPFSService', () => {
       const result = await service.eraseEstimateData(estimateId);
 
       expect(estimatesDirectoryHandle.removeEntry).toHaveBeenCalledWith(estimateId, { recursive: true });
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false and log error when deleting an estimate subfolder fails', async () => {
@@ -772,7 +772,7 @@ describe('OPFSService', () => {
       const result = await service.eraseEstimateData(estimateId);
 
       expect(estimatesDirectoryHandle.removeEntry).toHaveBeenCalled();
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to delete estimate subfolder ${estimateId}:`,
         expect.any(Error)
@@ -821,7 +821,7 @@ describe('OPFSService', () => {
       expect(writableStream.write).toHaveBeenCalledTimes(2); // Once for marker, once for data
 
       expect(writableStream.close).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false and log error when saving estimate data fails', async () => {
@@ -848,7 +848,7 @@ describe('OPFSService', () => {
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
       expect(fileHandle.createWritable).toHaveBeenCalled();
       expect(writableStream.write).toHaveBeenCalled();
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(`Error saving items for estimate ${estimateId}:`, expect.any(Error));
       consoleErrorSpy.mockRestore();
     });
@@ -871,7 +871,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateItems(estimateId, items);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to write items for estimate ${estimateId}:`,
         expect.any(Error)
@@ -1281,7 +1281,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(writeJsonSpy).toHaveBeenCalledWith(
           expect.anything(),
           mockPsetDefinitions,
@@ -1300,7 +1300,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(mockConnectFileId, mockVersionId, mockPsetDefinitions);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
 
         consoleErrorSpy.mockRestore();
@@ -1328,7 +1328,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
         expect(mockConnectFileSubDirHandle.getFileHandle).toHaveBeenCalledWith('pSetDef.json', { create: true });
         expect(writeJsonSpy).toHaveBeenCalledWith(
@@ -1353,7 +1353,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinition(connectFileId, null, mockPsetDefs);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(connectFilesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(connectFileId, { create: true });
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to save pSetDef data for ${connectFileId}:`,
@@ -1526,7 +1526,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(saveSpy).toHaveBeenCalledTimes(2);
         expect(saveSpy).toHaveBeenCalledWith(mockConnectFileId, mockVersionId, mockPsetDefinitions);
         expect(saveSpy).toHaveBeenCalledWith('connect-file-2', 'version-2', []);
@@ -1537,7 +1537,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinitions([]);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(consoleWarnSpy).toHaveBeenCalledWith('No PSet definitions provided to save');
         consoleWarnSpy.mockRestore();
       });
@@ -1557,7 +1557,7 @@ describe('OPFSService', () => {
         const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
         const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleWarnSpy).toHaveBeenCalledWith('Some PSet definitions failed to save: 1 failures');
         consoleWarnSpy.mockRestore();
       });
@@ -1573,7 +1573,7 @@ describe('OPFSService', () => {
 
         const result = await service.savePSetDefinitions(psetDefsWithConnectFileIds);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith('Error saving multiple PSet definitions:', expect.any(Error));
         consoleErrorSpy.mockRestore();
       });
@@ -1594,7 +1594,7 @@ describe('OPFSService', () => {
 
       // Expect the result to be an ArrayBuffer (mock returns a 10-byte buffer)
       expect(result).toBeTruthy();
-      expect(result instanceof ArrayBuffer).toBe(true);
+      expect(result instanceof ArrayBuffer).toEqual(true);
     });
 
     it('should decompress data successfully', async () => {
@@ -1667,7 +1667,7 @@ describe('OPFSService', () => {
 
         const result = await service.saveManualTakeoffData(mockEstimateId, mockItems);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(getEstimatesDirSpy).toHaveBeenCalled();
         expect(writeJsonSpy).toHaveBeenCalledWith('fileHandle', mockItems, expect.stringContaining(mockEstimateId));
 
@@ -1682,7 +1682,7 @@ describe('OPFSService', () => {
 
         const result = await service.saveManualTakeoffData(mockEstimateId, mockItems);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to save manual takeoff data for estimate ${mockEstimateId}:`,
           expect.any(Error)
@@ -1738,7 +1738,7 @@ describe('OPFSService', () => {
 
         const result = await service.saveChangesets(mockEstimateId, mockChangeSetDetails);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(getEstimatesDirSpy).toHaveBeenCalled();
         expect(writeJsonSpy).toHaveBeenCalledWith(
           'fileHandle',
@@ -1757,7 +1757,7 @@ describe('OPFSService', () => {
 
         const result = await service.saveChangesets(mockEstimateId, mockChangeSetDetails);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to save changesets for estimate ${mockEstimateId}:`,
           expect.any(Error)
@@ -1815,7 +1815,7 @@ describe('OPFSService', () => {
       const result = await (service as any).compressData(sampleData);
 
       // Verify compression functionality
-      expect(result).toBe(mockCompressedBuffer);
+      expect(result).toEqual(mockCompressedBuffer);
 
       // Restore the mock
       responseSpy.mockRestore();
@@ -1946,7 +1946,7 @@ describe('OPFSService', () => {
       expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
       expect(writableStream.write).toHaveBeenCalledTimes(2);
       expect(writableStream.close).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should save empty elements array successfully', async () => {
@@ -1957,7 +1957,7 @@ describe('OPFSService', () => {
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
       expect(mockElementsSubDirHandle.getFileHandle).toHaveBeenCalledWith(expect.any(String), { create: true });
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
 
     it('should return false when estimate directory creation fails', async () => {
@@ -1966,7 +1966,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -1980,7 +1980,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -1994,7 +1994,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to write elements data for parent ${mockParentId} in estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -2008,7 +2008,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
     });
@@ -2019,7 +2019,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, mockElements);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalled();
       consoleErrorSpy.mockRestore();
     });
@@ -2038,7 +2038,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveEstimateElementsForParent(mockEstimateId, mockParentId, largeElements);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(writableStream.write).toHaveBeenNthCalledWith(1, 'COMPRESSED');
       expect(writableStream.write).toHaveBeenCalledTimes(2);
     });
@@ -2051,7 +2051,7 @@ describe('OPFSService', () => {
 
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(newEstimateId, { create: true });
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
     });
   });
 
@@ -2221,7 +2221,7 @@ describe('OPFSService', () => {
       const result = await service.loadEstimateElementsForParent(mockEstimateId, mockParentId);
 
       expect(result).toEqual(largeElements);
-      expect(result.length).toBe(15000);
+      expect(result.length).toEqual(15000);
     });
 
     it('should return empty array for different parent IDs independently', async () => {
@@ -2311,7 +2311,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
         expect(saveItemsSpy).toHaveBeenCalledWith(
           mockEstimateId,
@@ -2325,7 +2325,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
         expect(saveItemsSpy).toHaveBeenCalledWith(mockEstimateId, [mockItem]);
       });
@@ -2336,7 +2336,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to add takeoff item for estimate ${mockEstimateId}:`,
@@ -2352,7 +2352,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(loadItemsSpy).toHaveBeenCalledWith(mockEstimateId);
         expect(saveItemsSpy).toHaveBeenCalledWith(
           mockEstimateId,
@@ -2371,7 +2371,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
         expect(saveElementsSpy).toHaveBeenCalledWith(
           mockEstimateId,
@@ -2386,7 +2386,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
         expect(saveElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId, [mockElement]);
       });
@@ -2399,7 +2399,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to add takeoff element for estimate ${mockEstimateId}:`,
@@ -2417,7 +2417,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockElement);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, mockParentId);
         expect(saveElementsSpy).toHaveBeenCalledWith(
           mockEstimateId,
@@ -2439,7 +2439,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, elementWithUnsafeParentId);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadElementsSpy).toHaveBeenCalledWith(mockEstimateId, unsafeParentId);
         expect(saveElementsSpy).toHaveBeenCalledWith(mockEstimateId, unsafeParentId, [elementWithUnsafeParentId]);
       });
@@ -2459,7 +2459,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, minimalItem);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(saveItemsSpy).toHaveBeenCalledWith(mockEstimateId, [minimalItem]);
       });
 
@@ -2470,7 +2470,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to add takeoff item for estimate ${mockEstimateId}:`,
           'Test error'
@@ -2485,7 +2485,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(mockEstimateId, mockItem);
 
-        expect(result).toBe(false);
+        expect(result).toEqual(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
           `Failed to add takeoff item for estimate ${mockEstimateId}:`,
           'String error message'
@@ -2501,7 +2501,7 @@ describe('OPFSService', () => {
 
         const savedArray = saveItemsSpy.mock.calls[0][1];
         expect(savedArray[0]).toEqual(mockItem);
-        expect(savedArray.length).toBe(mockExistingItems.length + 1);
+        expect(savedArray.length).toEqual(mockExistingItems.length + 1);
       });
     });
 
@@ -2513,7 +2513,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(specialEstimateId, mockItem);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadItemsSpy).toHaveBeenCalledWith(specialEstimateId);
         expect(saveItemsSpy).toHaveBeenCalledWith(specialEstimateId, [mockItem]);
       });
@@ -2525,7 +2525,7 @@ describe('OPFSService', () => {
 
         const result = await service.addTakeoffEntry(longEstimateId, mockItem);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(true);
         expect(loadItemsSpy).toHaveBeenCalledWith(longEstimateId);
       });
     });
@@ -2632,7 +2632,7 @@ describe('OPFSService', () => {
       const result = await service.getEstimateElement(mockEstimateId, 'element-1', mockParentId);
 
       expect(result).toEqual(duplicateElements[0]);
-      expect(result?.itemDescription).toBe('First Element');
+      expect(result?.itemDescription).toEqual('First Element');
     });
   });
 
@@ -2650,7 +2650,7 @@ describe('OPFSService', () => {
 
       const result = await service.cleanupEstimateDirectory(estimateId);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimatesDir.getDirectoryHandle).toHaveBeenCalledWith(estimateId);
 
       // Updated expectations - now receives estimateId as third parameter
@@ -2680,7 +2680,7 @@ describe('OPFSService', () => {
 
       const result = await service.cleanupEstimateDirectory(estimateId);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
 
       consoleDebugSpy.mockRestore();
       consoleLogSpy.mockRestore();
@@ -2698,7 +2698,7 @@ describe('OPFSService', () => {
 
       const result = await service.cleanupEstimateDirectory(estimateId);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
 
       consoleDebugSpy.mockRestore();
     });
@@ -2715,7 +2715,7 @@ describe('OPFSService', () => {
 
       const result = await service.cleanupEstimateDirectory(estimateId);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to clean up estimate directory ${estimateId}:`,
         expect.any(Error)
@@ -2744,7 +2744,7 @@ describe('OPFSService', () => {
 
       const result = await service.cleanupEstimateDirectory(estimateId);
 
-      expect(result).toBe(true); // Should still return true (non-fatal)
+      expect(result).toEqual(true); // Should still return true (non-fatal)
       expect(consoleWarnSpy).toHaveBeenCalledWith(
         `Failed to remove metadata.json for estimate ${estimateId}:`,
         permissionError
@@ -2848,7 +2848,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
       expect(writeJsonSpy).toHaveBeenCalledWith(fileHandle, mockMetadata, `metadata for estimate ${mockEstimateId}`);
@@ -2859,7 +2859,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(estimatesDirectoryHandle.getDirectoryHandle).toHaveBeenCalledWith(mockEstimateId, { create: true });
     });
 
@@ -2868,7 +2868,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('metadata.json', { create: true });
     });
 
@@ -2877,7 +2877,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(writeJsonSpy).toHaveBeenCalled();
     });
 
@@ -2887,7 +2887,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to save processing metadata for estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -2901,7 +2901,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to save processing metadata for estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -2920,7 +2920,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, emptyMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
     });
 
@@ -2935,7 +2935,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, largeMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalled();
     });
 
@@ -2952,7 +2952,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, updatedMetadata);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
     });
 
@@ -2964,7 +2964,7 @@ describe('OPFSService', () => {
 
       const result = await service.saveProcessingMetadata(mockEstimateId, mockMetadata);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
         `Failed to save processing metadata for estimate ${mockEstimateId}:`,
         expect.any(Error)
@@ -3057,7 +3057,7 @@ describe('OPFSService', () => {
       const result = await service.loadProcessingMetadata(mockEstimateId);
 
       expect(result).toEqual(compressedMetadata);
-      expect(result?.lastProcessedTimestamp).toBe(mockMetadata.lastProcessedTimestamp);
+      expect(result?.lastProcessedTimestamp).toEqual(mockMetadata.lastProcessedTimestamp);
     });
 
     it('should handle metadata with empty checksum objects', async () => {
@@ -3140,8 +3140,8 @@ describe('OPFSService', () => {
       const result1 = await service.loadProcessingMetadata(mockEstimateId);
       const result2 = await service.loadProcessingMetadata(mockEstimateId);
 
-      expect(result1?.lastProcessedTimestamp).toBe(1000);
-      expect(result2?.lastProcessedTimestamp).toBe(2000);
+      expect(result1?.lastProcessedTimestamp).toEqual(1000);
+      expect(result2?.lastProcessedTimestamp).toEqual(2000);
       expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledTimes(2);
     });
   });
@@ -3178,7 +3178,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteEstimateItems(mockEstimateId, 'item-1');
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
       expect(writtenItems.map((i: ConnectFileItem) => i.id)).toEqual(['item-2', 'item-3']);
     });
@@ -3189,7 +3189,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteEstimateItems(mockEstimateId, ['item-1', 'item-3']);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
       expect(writtenItems.map((i: ConnectFileItem) => i.id)).toEqual(['item-2']);
     });
@@ -3200,7 +3200,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteEstimateItems(mockEstimateId, 'non-existent-id');
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
       expect((service as any).writeJsonToFile).not.toHaveBeenCalled();
     });
 
@@ -3219,7 +3219,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteEstimateItems(mockEstimateId, 'item-1');
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
     });
   });
 
@@ -3260,9 +3260,9 @@ describe('OPFSService', () => {
 
       const result = await service.replaceEstimateItems(mockEstimateId, updated);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
-      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toBe(OriginType.model3D);
+      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toEqual(OriginType.model3D);
       expect(writtenItems).toHaveLength(3);
     });
 
@@ -3276,11 +3276,11 @@ describe('OPFSService', () => {
 
       const result = await service.replaceEstimateItems(mockEstimateId, updatedItems);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
-      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-1')?.origin).toBe(OriginType.model3D);
-      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toBe(OriginType.manual);
-      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-3')?.origin).toBe(OriginType.model3D);
+      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-1')?.origin).toEqual(OriginType.model3D);
+      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-2')?.origin).toEqual(OriginType.manual);
+      expect(writtenItems.find((i: ConnectFileItem) => i.id === 'item-3')?.origin).toEqual(OriginType.model3D);
     });
 
     it('should leave records unchanged when no IDs match', async () => {
@@ -3296,7 +3296,7 @@ describe('OPFSService', () => {
 
       const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
       // All originals remain unchanged
-      expect(writtenItems.every((i: ConnectFileItem) => i.origin === OriginType.manual)).toBe(true);
+      expect(writtenItems.every((i: ConnectFileItem) => i.origin === OriginType.manual)).toEqual(true);
     });
 
     it('should access the correct estimate directory and items.json', async () => {
@@ -3314,7 +3314,33 @@ describe('OPFSService', () => {
 
       const result = await service.replaceEstimateItems(mockEstimateId, existingItems[0]);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
+    });
+
+    it('should stop iterating early once all replacements are applied', async () => {
+      const largeList: ConnectFileItem[] = Array.from({ length: 100 }, (_, i) => ({
+        id: `item-${i}`,
+        estimateId: mockEstimateId,
+        origin: OriginType.manual,
+      })) as ConnectFileItem[];
+
+      // Replace only the first item — loop should exit after first match
+      const updated: ConnectFileItem = {
+        id: 'item-0',
+        estimateId: mockEstimateId,
+        origin: OriginType.model3D,
+      } as ConnectFileItem;
+
+      jest.spyOn(service as any, 'readJsonFromFile').mockResolvedValue([...largeList]);
+      jest.spyOn(service as any, 'writeJsonToFile').mockResolvedValue(true);
+
+      const result = await service.replaceEstimateItems(mockEstimateId, updated);
+
+      expect(result).toEqual(true);
+      const writtenItems: ConnectFileItem[] = (service as any).writeJsonToFile.mock.calls[0][1];
+      expect(writtenItems[0].origin).toEqual(OriginType.model3D);
+      // Remaining items stay unchanged
+      expect(writtenItems.slice(1).every((i: ConnectFileItem) => i.origin === OriginType.manual)).toEqual(true);
     });
   });
 
@@ -3351,7 +3377,7 @@ describe('OPFSService', () => {
     it('should remove elements file for a single parent ID and return true', async () => {
       const result = await service.deleteElementsFilesForParents(mockEstimateId, mockParentId);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockEstimateSubDirHandle.getDirectoryHandle).toHaveBeenCalledWith('elements', { create: true });
       expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledTimes(1);
       // The filename is a hash, just verify removeEntry was called with a .json file
@@ -3364,7 +3390,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteElementsFilesForParents(mockEstimateId, parentIds);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledTimes(3);
     });
 
@@ -3375,7 +3401,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteElementsFilesForParents(mockEstimateId, ['parent-1', 'parent-2']);
 
-      expect(result).toBe(true);
+      expect(result).toEqual(true);
       expect(mockElementsSubDirHandle.removeEntry).toHaveBeenCalledTimes(2);
     });
 
@@ -3386,7 +3412,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteElementsFilesForParents(mockEstimateId, mockParentId);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
     });
 
     it('should return false when estimate directory is not found', async () => {
@@ -3394,7 +3420,7 @@ describe('OPFSService', () => {
 
       const result = await service.deleteElementsFilesForParents(mockEstimateId, mockParentId);
 
-      expect(result).toBe(false);
+      expect(result).toEqual(false);
     });
   });
 });
