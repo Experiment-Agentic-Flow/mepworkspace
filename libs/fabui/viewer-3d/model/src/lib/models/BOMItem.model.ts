@@ -1,7 +1,6 @@
 export interface BOMItem {
-  // Basic Info (Quick Create)
   id: string;
-  partNumber: string;
+  partId: string;
   name: string;
   category: string;
   quantity: number;
