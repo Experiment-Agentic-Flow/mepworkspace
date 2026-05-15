@@ -11,7 +11,7 @@
       />
       <input
         #versionTextInput
-        class="center-align"
+        class="text-center"
         type="text"
         name="versionText"
         [value]="'v' + version.versionNumber"
@@ -20,7 +20,7 @@
     </section>
 
     <section>
-      <span class="uploadedDate center-align">{{ formatUploadedDate(version.uploadedAt) }}</span>
+      <span class="uploadedDate text-center">{{ version.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
     </section>
   </div>
 }
