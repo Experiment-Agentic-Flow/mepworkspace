@@ -37,7 +37,6 @@ describe('RequestLicenseService', () => {
       companyName: 'Example Inc.',
       companyAddress: '123 Example Street',
       phoneNumber: '1234567890',
-      numberOfProcurementLicenses: 1,
       numberOfVdcLicenses: 1,
     };
 

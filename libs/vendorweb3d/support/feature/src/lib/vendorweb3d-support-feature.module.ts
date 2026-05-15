@@ -39,11 +39,7 @@ export const supportRoutes: Route[] = [
     children: [
       { path: 'help', component: HelpComponent },
       { path: 'contact-us', component: ContactUsComponent },
-      {
-        path: 'connect-applications',
-        canActivate: [ConnectApplicationsGuard],
-        component: ConnectApplicationsComponent,
-      },
+      { path: 'connect-applications', redirectTo: '/homepage', pathMatch: 'full' },
     ],
   },
 ];

@@ -14,7 +14,7 @@ VendorWeb3d is a web application in the MEP Workspace ecosystem designed to make
 
 ## Overview <a name="overview" id="overview"></a>
 
-Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors. Design/detailers can download Revit 2024, 2025, and 2026 families (RFA files) and ITM file downloads of products of the manufacturers Ferguson carries. These files are compatible with and can be used immediately in your Revit 2024, 2025, and 2026 or Autodesk Fabrication MEP software, respectively, and purchased from Ferguson.
+Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors. Design/detailers can download Revit 2024, 2025, and 2026 families (RFA files) and ITM file downloads of products from supported manufacturers. These files are compatible with and can be used immediately in your Revit 2024, 2025, and 2026 or Autodesk Fabrication MEP software, respectively.
 
 It supports practical workflows such as:
 
@@ -22,7 +22,7 @@ It supports practical workflows such as:
 - Searching products and applying filters/categories.
 - Browse for manufacturers.
 - Managing downloads list and downloads history.
-- Creating Bills of Materials from your VDC application for procurement in Ferguson Xchange.
+- Creating Bills of Materials from your VDC application for procurement.
 - Submitting request status for a specific file.
 - Accesing RFA and ITM files for pipes, valves and pipe fittings in an unlocked format.
 
@@ -147,7 +147,7 @@ For VendorWeb3d, the DevExtreme license is required for production deployments. 
 | [DEV](https://dev-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge into `develop` | Not required |
 | [STG](https://stg-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d), but only for STG, not for both STG and QA environments |
 | [QA](https://qa-vendorweb3d.mepdevelopment.net/homepage) | Merge event | merge from `develop` into `main/vendorweb3d` | tag latest commit on `main/vendorweb3d` using `vendorweb3d/stg/<year>.<week-number>.<deploy-number>` -> This action will automatically trigger a build and when the build is successfully finished, a manual judgement has to be accepted on this [pipeline](https://spinnaker.mepdevops.com/#/applications/mep-platform-portals/executions?pipeline=vendorweb3d-qa) |
-| [PROD](https://buildablecontent.com/homepage) | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/vendorweb3d` | `vendorweb3d/prod/<year>.<week-number>.<deploy-number>` -> In order to deploy to PROD, we need **Ferguson** approval (ask [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7)) |
+| [PROD](https://buildablecontent.com/homepage) | Tag event + Spinnaker manual judgment approval | tag latest commit on `main/vendorweb3d` | `vendorweb3d/prod/<year>.<week-number>.<deploy-number>` -> In order to deploy to PROD, a manual judgement has to be accepted (contact [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7)) |
 
 **STG merge flow (recommended)**:
 - Go to [Bitbucket](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse)
@@ -156,7 +156,7 @@ For VendorWeb3d, the DevExtreme license is required for production deployments. 
 - Change branch to [main/vendorweb3d](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse?at=refs%2Fheads%2Fmain%2Fvendorweb3d)
 - Find your latest commit and add specific tag
 
-**Production policy:** Before any PROD deployment, ask for **Ferguson** approval (ask [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7)). If the deployment is performed, notify them afterward.
+**Production policy:** Before any PROD deployment, contact [**Lewis**](mailto:lewis_wolcott@trimble.com) or [**Paige**](mailto:paige_dubreville@trimble.com) on [**VendorWeb3D Google Chat**](https://chat.google.com/room/AAAAtzHkf4s?cls=7) for deployment coordination. If the deployment is performed, notify them afterward.
 
 **PROD tag example:** `vendorweb3d/prod/2026.10.1`
 

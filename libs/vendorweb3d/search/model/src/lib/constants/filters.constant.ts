@@ -8,7 +8,6 @@ export const FILTERS_TYPES = [
   'productTypes',
   'materialSchedule',
   'pressureClass',
-  'fergusonFeatured',
 ];
 
 export const FILTERS_API_MAPPER_OBJ = {
@@ -17,7 +16,6 @@ export const FILTERS_API_MAPPER_OBJ = {
   materials: 'Material',
   installTypes: 'InstallType',
   productTypes: 'ProductType',
-  fergusonFeatured: 'FergusonApproved',
   materialSchedule: 'MaterialSchedule',
   pressureClass: 'PressureClass',
   path: 'path',
@@ -36,7 +34,5 @@ export const FILTER_INITIAL_STATE = {
   manufProductLine: null,
   touched: false,
 };
-
-export const FERGUSON_FEATURED_LABEL = 'fergusonFeatured';
 
 export const MIN_OPTIONS_TO_ENABLE_FILTER = 2;
