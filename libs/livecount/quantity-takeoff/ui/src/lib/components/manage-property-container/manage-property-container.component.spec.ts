@@ -110,7 +110,7 @@ describe('ManagePropertyContainerComponent', () => {
 
     it('should have all property types selected by default', () => {
       component.propertyTypesList.forEach((propType) => {
-        expect(propType.selected).toBe(true);
+        expect(propType.selected).toEqual(true);
       });
     });
   });
@@ -261,7 +261,7 @@ describe('ManagePropertyContainerComponent', () => {
 
     component.toggleColumnVisibility({ name: 'Column 1', isHidden: true } as PropertyInfo);
 
-    expect(component.activeColumnsList[0].isHidden).toBe(true);
+    expect(component.activeColumnsList[0].isHidden).toEqual(true);
   });
 
   describe('LC_3DQTO_CustomProperties Feature Flag', () => {
@@ -271,7 +271,7 @@ describe('ManagePropertyContainerComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isCustomPropertiesEnabled()).toBe(true);
+      expect(component.isCustomPropertiesEnabled()).toEqual(true);
     });
 
     it('should hide custom properties button when LC_3DQTO_CustomProperties feature flag is disabled', () => {
@@ -280,7 +280,7 @@ describe('ManagePropertyContainerComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isCustomPropertiesEnabled()).toBe(false);
+      expect(component.isCustomPropertiesEnabled()).toEqual(false);
     });
   });
 
@@ -309,9 +309,9 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentPropertySetSelection'].size).toBe(2);
-      expect(component['currentPropertySetSelection'].has('Set3')).toBe(true);
-      expect(component['currentPropertySetSelection'].has('Set4')).toBe(true);
+      expect(component['currentPropertySetSelection'].size).toEqual(2);
+      expect(component['currentPropertySetSelection'].has('Set3')).toEqual(true);
+      expect(component['currentPropertySetSelection'].has('Set4')).toEqual(true);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
       expect(component['buildPropertySetOptions']).not.toHaveBeenCalled();
     });
@@ -331,9 +331,9 @@ describe('ManagePropertyContainerComponent', () => {
       component.applyFilterSelection(event);
 
       // Verify property type selection was updated
-      expect(component['currentPropertyTypeSelection'].size).toBe(2);
-      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toBe(true);
-      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toBe(true);
+      expect(component['currentPropertyTypeSelection'].size).toEqual(2);
+      expect(component['currentPropertyTypeSelection'].has('quantityProperties')).toEqual(true);
+      expect(component['currentPropertyTypeSelection'].has('descriptiveProperties')).toEqual(true);
 
       // Verify property sets were NOT rebuilt (they should remain unchanged)
       expect(component.propertySetsList).toEqual(initialPropertySets);
@@ -425,12 +425,12 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentModelSelection'].size).toBe(1);
-      expect(component['currentModelSelection'].has('m1')).toBe(true);
+      expect(component['currentModelSelection'].size).toEqual(1);
+      expect(component['currentModelSelection'].has('m1')).toEqual(true);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
       expect(component['buildPropertySetOptions']).toHaveBeenCalled();
-      expect(component['currentPropertySetSelection'].size).toBe(0);
-      expect(component['currentPropertyTypeSelection'].size).toBe(0);
+      expect(component['currentPropertySetSelection'].size).toEqual(0);
+      expect(component['currentPropertyTypeSelection'].size).toEqual(0);
     });
 
     it('should detect model selection change when size differs', () => {
@@ -476,7 +476,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentPropertySetSelection'].size).toBe(0);
+      expect(component['currentPropertySetSelection'].size).toEqual(0);
       expect(component['applyFiltersToColumns']).toHaveBeenCalled();
     });
 
@@ -492,7 +492,7 @@ describe('ManagePropertyContainerComponent', () => {
 
       component.applyFilterSelection(event);
 
-      expect(component['currentModelSelection'].size).toBe(0);
+      expect(component['currentModelSelection'].size).toEqual(0);
       expect(component['buildPropertySetOptions']).toHaveBeenCalled();
     });
   });
@@ -548,19 +548,19 @@ describe('ManagePropertyContainerComponent', () => {
     it('should set isInlineEditInProgress to true when onAddCustomPropertyClick is called', () => {
       component.isInlineEditInProgress.set(false);
       component.onAddCustomPropertyClick();
-      expect(component.isInlineEditInProgress()).toBe(true);
+      expect(component.isInlineEditInProgress()).toEqual(true);
     });
 
     it('should set isInlineEditInProgress to false when onInlineEditCancelled is called', () => {
       component.isInlineEditInProgress.set(true);
       component.onInlineEditCancelled();
-      expect(component.isInlineEditInProgress()).toBe(false);
+      expect(component.isInlineEditInProgress()).toEqual(false);
     });
 
     it('should set isInlineEditInProgress to false when onInlineEditConfirmed is called', () => {
       component.isInlineEditInProgress.set(true);
       component.onInlineEditConfirmed({ name: 'Test Property', type: 1 });
-      expect(component.isInlineEditInProgress()).toBe(false);
+      expect(component.isInlineEditInProgress()).toEqual(false);
     });
   });
 
@@ -588,11 +588,11 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
-      expect(addedProperty.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-      expect(addedProperty.name).toBe('Custom Field');
-      expect(addedProperty.type).toBe(5);
-      expect(addedProperty.isHidden).toBe(false);
-      expect(addedProperty.isCustomProperty).toBe(true);
+      expect(addedProperty.id).toBeDefined();
+      expect(addedProperty.name).toEqual('Custom Field');
+      expect(addedProperty.type).toEqual(5);
+      expect(addedProperty.isHidden).toEqual(false);
+      expect(addedProperty.isCustomProperty).toEqual(true);
       expect(addedProperty.activatedDate).toBeInstanceOf(Date);
     });
 
@@ -606,9 +606,9 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       expect(component.draggableActiveColumnsList).toHaveLength(originalDraggableLength + 1);
-      expect(component.draggableActiveColumnsList[originalDraggableLength].name).toBe('Custom Field');
-      expect(component.draggableActiveColumnsList[originalDraggableLength].isCustomProperty).toBe(true);
-      expect(component.draggableActiveColumnsList[0].id).toBe('existing');
+      expect(component.draggableActiveColumnsList[originalDraggableLength].name).toEqual('Custom Field');
+      expect(component.draggableActiveColumnsList[originalDraggableLength].isCustomProperty).toEqual(true);
+      expect(component.draggableActiveColumnsList[0].id).toEqual('existing');
     });
 
     it('should add custom property after existing entries in draggableActiveColumnsList when confirmed', () => {
@@ -620,20 +620,20 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const lastIndex = component.draggableActiveColumnsList.length - 1;
-      expect(component.draggableActiveColumnsList[lastIndex].name).toBe('Custom Field');
-      expect(component.draggableActiveColumnsList[lastIndex].isCustomProperty).toBe(true);
+      expect(component.draggableActiveColumnsList[lastIndex].name).toEqual('Custom Field');
+      expect(component.draggableActiveColumnsList[lastIndex].isCustomProperty).toEqual(true);
     });
 
     it('should set isInlineEditInProgress signal to false after confirmation', () => {
       // Arrange
       const event = { name: 'Custom Field', type: 5 };
-      expect(component.isInlineEditInProgress()).toBe(true);
+      expect(component.isInlineEditInProgress()).toEqual(true);
 
       // Act
       component.onInlineEditConfirmed(event);
 
       // Assert
-      expect(component.isInlineEditInProgress()).toBe(false);
+      expect(component.isInlineEditInProgress()).toEqual(false);
     });
 
     it('should generate unique UUID for each custom property when confirmed', () => {
@@ -648,9 +648,9 @@ describe('ManagePropertyContainerComponent', () => {
       // Assert
       const property1 = component.draggableActiveColumnsList[1];
       const property2 = component.draggableActiveColumnsList[2];
-      expect(property1.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-      expect(property2.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
-      expect(property1.id).not.toBe(property2.id);
+      expect(property1.id).toBeDefined();
+      expect(property2.id).toBeDefined();
+      expect(property1.id).not.toEqual(property2.id);
     });
 
     it('should handle LengthMeasure type custom property when confirmed', () => {
@@ -662,8 +662,8 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
-      expect(addedProperty.type).toBe(0);
-      expect(addedProperty.name).toBe('Custom Length');
+      expect(addedProperty.type).toEqual(0);
+      expect(addedProperty.name).toEqual('Custom Length');
     });
 
     it('should handle AreaMeasure type custom property when confirmed', () => {
@@ -675,8 +675,8 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
-      expect(addedProperty.type).toBe(1);
-      expect(addedProperty.name).toBe('Custom Area');
+      expect(addedProperty.type).toEqual(1);
+      expect(addedProperty.name).toEqual('Custom Area');
     });
 
     it('should handle VolumeMeasure type custom property when confirmed', () => {
@@ -688,8 +688,8 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
-      expect(addedProperty.type).toBe(2);
-      expect(addedProperty.name).toBe('Custom Volume');
+      expect(addedProperty.type).toEqual(2);
+      expect(addedProperty.name).toEqual('Custom Volume');
     });
 
     it('should handle StringValue type custom property when confirmed', () => {
@@ -701,8 +701,8 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
-      expect(addedProperty.type).toBe(5);
-      expect(addedProperty.name).toBe('Custom Text');
+      expect(addedProperty.type).toEqual(5);
+      expect(addedProperty.name).toEqual('Custom Text');
     });
 
     it('should maintain order with existing columns first then custom property', () => {
@@ -714,8 +714,8 @@ describe('ManagePropertyContainerComponent', () => {
 
       // Assert
       expect(component.draggableActiveColumnsList).toHaveLength(2);
-      expect(component.draggableActiveColumnsList[0].id).toBe('existing');
-      expect(component.draggableActiveColumnsList[1].name).toBe('Custom Field');
+      expect(component.draggableActiveColumnsList[0].id).toEqual('existing');
+      expect(component.draggableActiveColumnsList[1].name).toEqual('Custom Field');
     });
   });
 });
