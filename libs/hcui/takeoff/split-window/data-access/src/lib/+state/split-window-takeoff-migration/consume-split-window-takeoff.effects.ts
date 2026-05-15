@@ -59,10 +59,13 @@ export class ConsumeSplitWindowTakeoffEffects {
     )
   );
 
-  updateTakeoffInProgress$ = createEffect(
-    () => this.actions$.pipe(ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress)),
-    { dispatch: false }
-  );
+  // No action is needed when the UpdateTakeoff operation is broadcast from the split-window tab
+  // and consumed here. At the moment we don't need to perform any changes such as starting a
+  // spinner or other UI updates, so this effect is intentionally commented out.
+  // updateTakeoffInProgress$ = createEffect(
+  //   () => this.actions$.pipe(ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress)),
+  //   { dispatch: false }
+  // );
 
   updateTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(

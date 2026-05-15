@@ -120,16 +120,17 @@ describe('ConsumeSplitWindowTakeoffEffects', () => {
     });
   });
 
-  describe('updateTakeoffInProgress$', () => {
-    it('should pass through broadcastUpdateTakeoffInProgress without triggering side effects', () => {
-      const action = SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress();
-
-      actions$ = hot('-a', { a: action });
-
-      expect(effects.updateTakeoffInProgress$).toBeObservable(hot('-a', { a: action }));
-      expect(notifyService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
-    });
-  });
+  // updateTakeoffInProgress$ effect is intentionally commented out — see consume-split-window-takeoff.effects.ts
+  // describe('updateTakeoffInProgress$', () => {
+  //   it('should pass through broadcastUpdateTakeoffInProgress without triggering side effects', () => {
+  //     const action = SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress();
+  //
+  //     actions$ = hot('-a', { a: action });
+  //
+  //     expect(effects.updateTakeoffInProgress$).toBeObservable(hot('-a', { a: action }));
+  //     expect(notifyService.notifyEstimateItemUpdate).not.toHaveBeenCalled();
+  //   });
+  // });
 
   describe('updateTakeoffSuccess$', () => {
     it('should notify estimate update, show success toast and dispatch syncSaveAnnotationGroupsSuccess', () => {
