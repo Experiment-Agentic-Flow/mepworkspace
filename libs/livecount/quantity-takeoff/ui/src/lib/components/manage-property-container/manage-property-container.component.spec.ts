@@ -22,6 +22,7 @@ describe('ManagePropertyContainerComponent', () => {
   let hasCustomPropertiesFeatureFlag: boolean;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     hasCustomPropertiesFeatureFlag = true;
     modelsFacadeMock = {
       models$: of([
@@ -560,6 +561,161 @@ describe('ManagePropertyContainerComponent', () => {
       component.isInlineEditInProgress.set(true);
       component.onInlineEditConfirmed({ name: 'Test Property', type: 1 });
       expect(component.isInlineEditInProgress()).toBe(false);
+    });
+  });
+
+  describe('onInlineEditConfirmed', () => {
+    beforeEach(() => {
+      component.fixedActiveColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+      ];
+      component.draggableActiveColumnsList = [{ id: 'existing', name: 'Existing Property' } as PropertyInfo];
+      component.activeColumnsList = [
+        { id: 'itemType', name: 'Item Type' } as PropertyInfo,
+        { id: 'itemDescription', name: 'Item Description' } as PropertyInfo,
+        { id: 'existing', name: 'Existing Property' } as PropertyInfo,
+      ];
+      component.isInlineEditInProgress.set(true);
+    });
+
+    it('should create PropertyInfo with correct properties when custom property is confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      expect(addedProperty.name).toBe('Custom Field');
+      expect(addedProperty.type).toBe(5);
+      expect(addedProperty.isHidden).toBe(false);
+      expect(addedProperty.isCustomProperty).toBe(true);
+      expect(addedProperty.activatedDate).toBeInstanceOf(Date);
+    });
+
+    it('should add custom property to end of draggableActiveColumnsList when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+      const originalDraggableLength = component.draggableActiveColumnsList.length;
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(component.draggableActiveColumnsList).toHaveLength(originalDraggableLength + 1);
+      expect(component.draggableActiveColumnsList[originalDraggableLength].name).toBe('Custom Field');
+      expect(component.draggableActiveColumnsList[originalDraggableLength].isCustomProperty).toBe(true);
+      expect(component.draggableActiveColumnsList[0].id).toBe('existing');
+    });
+
+    it('should add custom property after existing entries in draggableActiveColumnsList when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const lastIndex = component.draggableActiveColumnsList.length - 1;
+      expect(component.draggableActiveColumnsList[lastIndex].name).toBe('Custom Field');
+      expect(component.draggableActiveColumnsList[lastIndex].isCustomProperty).toBe(true);
+    });
+
+    it('should set isInlineEditInProgress signal to false after confirmation', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+      expect(component.isInlineEditInProgress()).toBe(true);
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(component.isInlineEditInProgress()).toBe(false);
+    });
+
+    it('should generate unique UUID for each custom property when confirmed', () => {
+      // Arrange
+      const event1 = { name: 'Custom Field 1', type: 5 };
+      const event2 = { name: 'Custom Field 2', type: 0 };
+
+      // Act
+      component.onInlineEditConfirmed(event1);
+      component.onInlineEditConfirmed(event2);
+
+      // Assert
+      const property1 = component.draggableActiveColumnsList[1];
+      const property2 = component.draggableActiveColumnsList[2];
+      expect(property1.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      expect(property2.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+      expect(property1.id).not.toBe(property2.id);
+    });
+
+    it('should handle LengthMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Length', type: 0 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toBe(0);
+      expect(addedProperty.name).toBe('Custom Length');
+    });
+
+    it('should handle AreaMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Area', type: 1 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toBe(1);
+      expect(addedProperty.name).toBe('Custom Area');
+    });
+
+    it('should handle VolumeMeasure type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Volume', type: 2 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toBe(2);
+      expect(addedProperty.name).toBe('Custom Volume');
+    });
+
+    it('should handle StringValue type custom property when confirmed', () => {
+      // Arrange
+      const event = { name: 'Custom Text', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      const addedProperty = component.draggableActiveColumnsList[component.draggableActiveColumnsList.length - 1];
+      expect(addedProperty.type).toBe(5);
+      expect(addedProperty.name).toBe('Custom Text');
+    });
+
+    it('should maintain order with existing columns first then custom property', () => {
+      // Arrange
+      const event = { name: 'Custom Field', type: 5 };
+
+      // Act
+      component.onInlineEditConfirmed(event);
+
+      // Assert
+      expect(component.draggableActiveColumnsList).toHaveLength(2);
+      expect(component.draggableActiveColumnsList[0].id).toBe('existing');
+      expect(component.draggableActiveColumnsList[1].name).toBe('Custom Field');
     });
   });
 });

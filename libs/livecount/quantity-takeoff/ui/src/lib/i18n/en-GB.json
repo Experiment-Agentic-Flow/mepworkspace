@@ -11,6 +11,7 @@
     "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance.",
     "hideColumn": "Hide column",
     "summationTooltip": "Quantity-based value",
+    "customPropertyTooltip": "Custom property",
     "filterResultsHeader": "Filter results",
     "searchPlaceholder": "Search",
     "noItemsToDisplay": "There are no items to display. Clear the filters."
