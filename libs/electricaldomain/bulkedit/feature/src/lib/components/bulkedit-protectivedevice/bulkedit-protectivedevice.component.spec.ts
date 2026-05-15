@@ -5,7 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import { SelectionChangedEvent, RowUpdatingEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
-import { BulkEditFacade, BulkEditFilterProviderService, BulkEditProtectiveDeviceRowOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditProtectiveDeviceRowOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { DeviceCombinationOptions, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -18,8 +18,13 @@ type MockedBulkEditFacade = Pick<
   | 'bulkProtectiveDevicesLoadedSignal'
   | 'isWaitingForFilterSignal'
   | 'protectiveDeviceRowOptionsSignal'
+  | 'batchUpdatingProtectiveDevicesSignal'
+  | 'batchApplyingProtectiveDevicesSignal'
+  | 'modifiedProtectiveDeviceKeysSignal'
   | 'getBulkProtectiveDevices'
   | 'updateBulkProtectiveDeviceRow'
+  | 'batchApplyProtectiveDevices'
+  | 'bulkChangeDevice'
 >;
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
@@ -41,6 +46,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let component: BulkEditProtectiveDeviceComponent;
   let fixture: ComponentFixture<BulkEditProtectiveDeviceComponent>;
   let bulkEditFacadeMock: MockedBulkEditFacade;
+  let bulkEditApplyServiceMock: Pick<BulkEditApplyService, 'register' | 'unregister'>;
   let filterProviderMock: MockedBulkEditFilterProviderService;
   let activatedRouteMock: MockedActivatedRoute;
   let navigationServiceMock: MockedProtectivedeviceSelectorNavigationService & { deviceCallerPath?: string; action?: any };
@@ -109,6 +115,8 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     paramMapGetMock = jest.fn().mockReturnValue(mockProjectId);
     filterSubject = new BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>(undefined);
 
@@ -117,8 +125,18 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       bulkProtectiveDevicesLoadedSignal: signal(false),
       isWaitingForFilterSignal: signal(false),
       protectiveDeviceRowOptionsSignal: signal<Record<string, BulkEditProtectiveDeviceRowOptions>>({}),
+      batchUpdatingProtectiveDevicesSignal: signal(false),
+      batchApplyingProtectiveDevicesSignal: signal(false),
+      modifiedProtectiveDeviceKeysSignal: signal<string[]>([]),
       getBulkProtectiveDevices: jest.fn(),
       updateBulkProtectiveDeviceRow: jest.fn(),
+      batchApplyProtectiveDevices: jest.fn(),
+      bulkChangeDevice: jest.fn(),
+    };
+
+    bulkEditApplyServiceMock = {
+      register: jest.fn(),
+      unregister: jest.fn(),
     };
 
     filterProviderMock = {
@@ -158,6 +176,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       ],
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
+        { provide: BulkEditApplyService, useValue: bulkEditApplyServiceMock },
         { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: BulkEditComponent, useValue: bulkEditComponentMock },
@@ -245,6 +264,50 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, ownershipFilter);
+    });
+  });
+
+  describe('grid state', () => {
+    it('should lock the grid when protective-device batch update is in progress', () => {
+      bulkEditFacadeMock.batchUpdatingProtectiveDevicesSignal = signal(true);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(component.gridLocked()).toBe(true);
+    });
+
+    it('should lock the grid when protective-device batch apply is in progress', () => {
+      bulkEditFacadeMock.batchApplyingProtectiveDevicesSignal = signal(true);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(component.gridLocked()).toBe(true);
+    });
+
+    it('should not lock the grid when no protective-device batch operation is running', () => {
+      expect(component.gridLocked()).toBe(false);
+    });
+
+    it('should return loading translation when protective-device batch update is in progress', () => {
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation((key: string) => `translated:${key}`);
+      bulkEditFacadeMock.batchUpdatingProtectiveDevicesSignal = signal(true);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.updatingState');
+    });
+
+    it('should return applying translation when protective-device batch apply is in progress', () => {
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation((key: string) => `translated:${key}`);
+      bulkEditFacadeMock.batchApplyingProtectiveDevicesSignal = signal(true);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.applyingState');
+    });
+
+    it('should return false when no protective-device batch operation is running', () => {
+      expect(component.gridLoadingMessage()).toBe(false);
     });
   });
 
@@ -664,6 +727,52 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       component.gridOptions.onSelectionChanged?.(event);
 
       expect(spyOnSelectionChanged).toHaveBeenCalledWith(event);
+    });
+  });
+
+  describe('applyDevicesChanges', () => {
+    it('should not batch apply when projectId is empty', () => {
+      paramMapGetMock.mockReturnValue('');
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      component['applyDevicesChanges']();
+
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
+    });
+
+    it('should not batch apply when no protective-device rows were modified', () => {
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal([]);
+
+      component['applyDevicesChanges']();
+
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
+    });
+
+    it('should not batch apply when modified keys do not match any device', () => {
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-9|loc-9']);
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner-1', locationId: 'loc-1' }]);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      component['applyDevicesChanges']();
+
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).not.toHaveBeenCalled();
+    });
+
+    it('should batch apply only the modified protective-device rows', () => {
+      const device1 = { ownerId: 'owner-1', locationId: 'loc-1', displayableOwnerName: 'Owner 1' };
+      const device2 = { ownerId: 'owner-2', locationId: 'loc-2', displayableOwnerName: 'Owner 2' };
+      bulkEditFacadeMock.modifiedProtectiveDeviceKeysSignal = signal(['owner-1|loc-1']);
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([device1, device2]);
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      component['applyDevicesChanges']();
+
+      expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1]);
     });
   });
 });

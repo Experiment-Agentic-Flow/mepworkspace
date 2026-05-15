@@ -4,17 +4,10 @@ import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MockService } from 'ng-mocks';
 import { LaborHoursCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/content';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
-    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
@@ -30,7 +23,6 @@ describe('ColumnFactory', () => {
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     });
   });
@@ -48,31 +40,37 @@ describe('ColumnFactory', () => {
       dataField: 'size',
       caption: 'c',
       customFilterKey: 'componentName',
+      allowFiltering: true,
     },
     {
       dataField: 'itemType',
       caption: 'd',
       customFilterKey: 'productType',
+      allowFiltering: true,
     },
     {
       dataField: 'manufacturerName',
       caption: 'e',
-      customFilterKey: 'manufacturerName'
+      customFilterKey: 'manufacturerName',
+      allowFiltering: true,
     },
     {
       dataField: 'material',
       caption: 'material',
       customFilterKey: 'material',
+      allowFiltering: true,
     },
     {
       dataField: 'color',
       caption: 'color',
       customFilterKey: 'color',
+      allowFiltering: true,
     },
     {
       dataField: 'finish',
       caption: 'finish',
       customFilterKey: 'finish',
+      allowFiltering: true,
     },
     {
       dataField: 'unitPrice',
@@ -87,7 +85,8 @@ describe('ColumnFactory', () => {
     {
       dataField: 'installationType',
       caption: 'h',
-      customFilterKey: 'installType'
+      customFilterKey: 'installType',
+      allowFiltering: true,
     },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {
@@ -125,56 +124,6 @@ describe('ColumnFactory', () => {
         })
       ])
     );
-  });
-
-  [
-    {
-      dataField: 'size',
-      columnName: 'Size'
-    },
-    {
-      dataField: 'itemType',
-      columnName: 'Installation Type'
-    },
-    {
-      dataField: 'itemType',
-      columnName: 'Installation Type'
-    },
-    {
-      dataField: 'manufacturerName',
-      columnName: 'Manufacturer'
-    },
-    {
-      dataField: 'material',
-      columnName: 'Material'
-    },
-    {
-      dataField: 'color',
-      columnName: 'Color'
-    },
-    {
-      dataField: 'finish',
-      columnName: 'Finish'
-    },
-  ].forEach((expectedColumn) => {
-    it(`should allow filtering on the ${expectedColumn.columnName} column if TruEst_DEV_FilterTopazResults is enabled`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === 'TruEst_DEV_FilterTopazResults') {
-          return signal(true);
-        }
-        return signal(false);
-      });
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-
-      // Act
-      subject.getColumns().subscribe((result) => (columns = result));
-
-      // Assert
-      const manufacturerColumn = columns.find((c) => c.dataField === expectedColumn.dataField);
-      expect(manufacturerColumn.allowFiltering).toEqual(true);
-    });
   });
 
   it(`should not leave any active translation subscriptions`, () => {

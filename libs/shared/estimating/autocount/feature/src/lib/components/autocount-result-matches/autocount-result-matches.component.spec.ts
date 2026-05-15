@@ -51,7 +51,7 @@ describe('AutocountResultMatchesComponent', () => {
         },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: AutocountImageService, useValue: autocountImageService },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -444,5 +444,61 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(autocountFacade.deletePatternSearchMatches).toHaveBeenCalledWith('_subSearchId_', ['match3']);
     }));
+  });
+
+  describe('secondary search icon', () => {
+    const match: MatchExtended = {
+      innerX: 20,
+      innerY: 20,
+      levelName: '',
+      className: 'match1',
+      centerX: 10,
+      centerY: 10,
+      parentCenterX: 10,
+      parentCenterY: 10,
+      hasSubMatch: false,
+      minX: 10,
+      minY: 10,
+      maxX: 10,
+      maxY: 10,
+      confidence: 0.8,
+      orientation: 10,
+      height: 10,
+      width: 10,
+      counted: false,
+      selected: false,
+      imgDataURL: '',
+    };
+
+    beforeEach(() => {
+      component.matches = [match];
+    });
+
+    it('should show the secondary search icon when not automated and no subSearchId', () => {
+      component.isAutomatedSearch = false;
+      component.subSearchId = undefined;
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).not.toBeNull();
+    });
+
+    it('should hide the secondary search icon when isAutomatedSearch is true', () => {
+      component.isAutomatedSearch = true;
+      component.subSearchId = undefined;
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).toBeNull();
+    });
+
+    it('should hide the secondary search icon when subSearchId is set', () => {
+      component.isAutomatedSearch = false;
+      component.subSearchId = 'sub-search-id';
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.ticons-search')).toBeNull();
+    });
   });
 });

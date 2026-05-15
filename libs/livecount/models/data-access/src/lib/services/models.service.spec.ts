@@ -24,7 +24,6 @@ import { signal } from '@angular/core';
 
 describe('ModelsService', () => {
   const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
-    transactionIdSignal: signal(''),
     notificationGroupIdSignal: signal(''),
     createHubConnection: jest.fn(),
     disconnectHub: jest.fn(),
@@ -102,7 +101,6 @@ describe('ModelsService', () => {
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
         notificationGroupId: '',
-        transactionId: '',
       });
     });
   });
@@ -201,7 +199,6 @@ describe('ModelsService', () => {
         name: 'updated_model.rvt',
         thumbnailPath: 'data:image/png;base64,abc123',
         notificationGroupId: '',
-        transactionId: '',
       });
     });
   });
