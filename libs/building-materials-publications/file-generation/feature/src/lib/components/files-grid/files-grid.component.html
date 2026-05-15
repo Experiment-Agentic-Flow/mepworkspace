@@ -10,7 +10,6 @@
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
       (onContentReady)="updateFilterAppliedState()"
     >
-      <dxo-data-grid-paging [pageSize]="gridPageSize" />
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxo-data-grid-header-filter
         [visible]="true"
@@ -19,6 +18,8 @@
         height="345"
       ></dxo-data-grid-header-filter>
 
+      <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
+      <dxo-pager [visible]="false" />
       <dxi-data-grid-column
         dataField="fileName"
         caption="File Name"
@@ -240,4 +241,5 @@
       </div>
     </dx-data-grid>
   </div>
+  <mep-grid-pager #pager [items]="files()" />
 </div>
