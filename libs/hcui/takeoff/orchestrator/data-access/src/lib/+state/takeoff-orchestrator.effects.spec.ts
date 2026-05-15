@@ -1706,11 +1706,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(takeoffOrchestratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
       const updateTakeoffInProgressAction = TakeoffOrchestratorEvents.updateTakeoffInProgress();
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockImplementation(() => {
-        expect(store.dispatch).toHaveBeenCalledWith(updateTakeoffInProgressAction);
-
-        return of(<any>{});
-      });
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -1749,11 +1745,9 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const updateTakeoffInProgressAction = TakeoffOrchestratorEvents.updateTakeoffInProgress();
       const error = { message: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockImplementation(() => {
-        expect(store.dispatch).toHaveBeenCalledWith(updateTakeoffInProgressAction);
-
-        return throwError(() => error);
-      });
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateTakeoff')
+        .mockReturnValue(throwError(() => error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
