@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
+import { Component, OnInit, input, inject, CUSTOM_ELEMENTS_SCHEMA, effect, signal, computed } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   AllowanceType,
-  CableFacade,
   CableLength,
   CableLengthOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -18,7 +17,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { NumberWithUnitsPipe } from 'libs/electricaldomain/common/pipes/numberWithUnits.pipe';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
-import { NumberOptions, isNumberValid } from '@hcworkspace/electricaldomain/common/data-access';
+import { isNumberValid } from '@hcworkspace/electricaldomain/common/data-access';
 
 defineCustomElements();
 
@@ -42,7 +41,7 @@ defineCustomElements();
   ],
 
   templateUrl: './design-allowance.component.html',
-  styleUrls: ['./design-allowance.component.scss'],
+  styleUrl: './design-allowance.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CustomDesignAllowanceEditorComponent implements OnInit {
@@ -51,18 +50,18 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
   selectedCableId = input.required<string>();
   lengthIp = input.required<CableLength>();
 
-  length: CableLength = null;
-  opts: CableLengthOptions = null;
+  length: CableLength | null = null;
+  opts: CableLengthOptions | null = null;
  
   private readonly bulkEditFacade = inject(BulkEditFacade);
-  private isDesignAllowanceValidSignal = signal(true);
+  readonly isDesignAllowanceValid = signal(true);
   private shouldOverrideDesignAllowanceSignal = signal(true);
   private calcDesignAllowance: number = 0;
 
   showPopup = false;
   value: string;
 
-  readonly isSaveDisabledSignal = computed(() => !this.isDesignAllowanceValidSignal());
+  readonly isSaveDisabledSignal = computed(() => !this.isDesignAllowanceValid());
   readonly cableLengthInputName: string = 'designLength';
   readonly overrideDesignAllowanceInputName: string = 'designAllowance';
 
@@ -75,7 +74,7 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
 
   // Wait for the optionsEffect to populate the opts before allowing the user to interact with the editor, as the options are needed for validation and display logic
   private readonly optionsEffect = effect(() => {
-    let cableId = this.selectedCableId();
+    const cableId = this.selectedCableId();
     const options = this.bulkEditFacade.rowOptionsSignal()[cableId ?? ''];
     this.opts = options?.options?.cableLength;
   });
@@ -101,7 +100,7 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
 
   onOverrideDesignAllowanceEditComplete(): void {
 
-    if ((this.length.overrideDesignAllowance !== null) && this.isDesignAllowanceValidSignal()) {
+    if ((this.length.overrideDesignAllowance !== null) && this.isDesignAllowanceValid()) {
       this.calculateLengths();
     }
     
@@ -110,11 +109,11 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
   private validateDesignAllowance(): boolean {
     let isValid = true;
     if (this.length.shouldOverrideDesignAllowance && this.length.overrideDesignAllowance !== null) {
-     isValid = this.length?.overrideDesignAllowance !== null && isNumberValid(this.length.overrideDesignAllowance, this.opts.overrideDesignAllowance);
-     this.isDesignAllowanceValidSignal.set(isValid); 
+     isValid = this.length.overrideDesignAllowance !== null && isNumberValid(this.length.overrideDesignAllowance, this.opts.overrideDesignAllowance);
+     this.isDesignAllowanceValid.set(isValid);
      return isValid;
     }
-    this.isDesignAllowanceValidSignal.set(isValid);
+    this.isDesignAllowanceValid.set(isValid);
     return isValid;
   }
 
@@ -128,10 +127,6 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
   updateOverrideDesignAllowanceType(allowanceType: AllowanceType): void {
     this.length.overrideDesignAllowanceType = allowanceType;
     this.calculateLengths();
-  }
-
-  checkIfDesignAllowanceValid(): boolean {    
-    return this.isDesignAllowanceValidSignal();
   }
 
   calculateLengths(): void {
