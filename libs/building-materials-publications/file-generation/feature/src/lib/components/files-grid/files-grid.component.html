@@ -7,7 +7,11 @@
       [dataSource]="files()"
       noDataText="No results found"
       [showBorders]="true"
-      [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+      [scrolling]="{
+        useNative: false,
+        showScrollbar: 'onHover',
+        rowRenderingMode: 'virtual',
+      }"
       (onContentReady)="updateFilterAppliedState()"
     >
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
