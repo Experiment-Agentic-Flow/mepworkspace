@@ -2,6 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import {
   createColumnOptions,
   createRequiredRule,
+  getDateFormatter,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
@@ -99,7 +100,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
-      format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
+      format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
       allowSorting: true,
@@ -111,7 +112,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',
-      width: 200,
+      width: 250,
       allowResizing: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
