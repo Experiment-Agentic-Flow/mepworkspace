@@ -21,7 +21,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { SchedulesApi } from '@hcworkspace/shared/estimating/schedules/api';
 import { AiScheduleReaderComponent } from '@hcworkspace/shared/estimating/schedules/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AIScheduleStatus } from '@hcworkspace/shared/estimating/schedules/model';
+import { AIScheduleStatus, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -436,7 +436,7 @@ describe('AssembliesComponent', () => {
         'Estimating:Designations',
         [
           {
-            designations: [{id: 'id1'}],
+            designations: [{id: 'id1', scheduleCategory: undefined}],
             contentList: {
               description: 'Schedule 1',
               parentId: null,
@@ -445,7 +445,7 @@ describe('AssembliesComponent', () => {
             drawingId: 'drawing1',
           },
           {
-            designations: [{id: 'id2'}],
+            designations: [{id: 'id2', scheduleCategory: undefined}],
             contentList: {
               description: 'Schedule 2',
               parentId: null,
@@ -455,8 +455,61 @@ describe('AssembliesComponent', () => {
           }
         ]
       );
-    }); 
-   });
+    });
+
+    it('should map schedule.category onto each designation as scheduleCategory', () => {
+      const schedulesApi: SchedulesApi = TestBed.inject(SchedulesApi);
+      const aiSchedules = [
+        {
+          id: '1',
+          drawingId: 'drawing1',
+          designations: [{ id: 'id1' }, { id: 'id2' }],
+          name: 'Schedule 1',
+          category: ScheduleCategory.Pipes,
+        },
+        {
+          id: '2',
+          drawingId: 'drawing2',
+          designations: [{ id: 'id3' }],
+          name: 'Schedule 2',
+          category: ScheduleCategory.Ducts,
+        },
+      ];
+
+      jest.spyOn(schedulesApi, 'createAiDesignationsAndContentList');
+      initComponent();
+
+      component.onProcessDesignations(aiSchedules as any);
+
+      expect(schedulesApi.createAiDesignationsAndContentList).toHaveBeenCalledWith(
+        '123456',
+        'Estimating:Designations',
+        [
+          {
+            designations: [
+              { id: 'id1', scheduleCategory: ScheduleCategory.Pipes },
+              { id: 'id2', scheduleCategory: ScheduleCategory.Pipes },
+            ],
+            contentList: {
+              description: 'Schedule 1',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing1',
+          },
+          {
+            designations: [{ id: 'id3', scheduleCategory: ScheduleCategory.Ducts }],
+            contentList: {
+              description: 'Schedule 2',
+              parentId: null,
+              entityId: '123456',
+            } as ContentList,
+            drawingId: 'drawing2',
+          },
+        ]
+      );
+    });
+  });
 
   describe('scheduleProcessing', () => {
     it('should close the pop up and show failure toast when all schedules are processed and some have failed', () => {

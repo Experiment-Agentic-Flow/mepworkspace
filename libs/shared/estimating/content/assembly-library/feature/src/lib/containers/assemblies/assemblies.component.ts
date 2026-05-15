@@ -183,7 +183,10 @@ export class AssembliesComponent {
     const estimateId = this.estimatesApi.selectedEstimateId();
 
     const batchSchedules = schedules.map(schedule => ({
-      designations: schedule.designations,
+      designations: schedule.designations.map(designation => ({
+        ...designation,
+        scheduleCategory: schedule.category,
+      })),
       contentList: {
         description: schedule.name,
         parentId: null,
