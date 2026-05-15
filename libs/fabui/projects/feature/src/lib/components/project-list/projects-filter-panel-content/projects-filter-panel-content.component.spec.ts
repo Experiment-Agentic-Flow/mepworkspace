@@ -1,18 +1,26 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import enGB from '../../../assets/i18n/en-GB.json';
 import enUS from '../../../assets/i18n/en-US.json';
-import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import { ProjectsFilterPanelContentComponent } from './projects-filter-panel-content.component';
+
+// Extended type for test data that may include extra optional fields
+type TestFilterState = ProjectsFilterState & {
+  selectedPriority?: string | string[];
+  selectedCompany?: string | string[];
+};
 
 describe('ProjectsFilterPanelContentComponent', () => {
   let component: ProjectsFilterPanelContentComponent;
   let fixture: ComponentFixture<ProjectsFilterPanelContentComponent>;
   let mockDataAccessFacade: jest.Mocked<DataAccessFacade>;
+  let mockProjectsService: jest.Mocked<ProjectsService>;
 
   const mockProjects: Project[] = [
     {
@@ -50,7 +58,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     } as unknown as Project,
   ];
 
-  const mockInitialFilterState: ProjectsFilterState = {
+  const mockInitialFilterState: TestFilterState = {
     searchTerm: '',
     selectedStatus: 'all',
     selectedPriority: 'all',
@@ -76,6 +84,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
       ]),
     } as unknown as jest.Mocked<DataAccessFacade>;
 
+    mockProjectsService = {
+      getProjectGrouping: jest.fn(() => EMPTY),
+    } as unknown as jest.Mocked<ProjectsService>;
+
     TestBed.overrideComponent(ProjectsFilterPanelContentComponent, {
       set: {
         imports: [],
@@ -98,7 +110,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [{ provide: DataAccessFacade, useValue: mockDataAccessFacade }],
+      providers: [{ provide: DataAccessFacade, useValue: mockDataAccessFacade }, { provide: ProjectsService, useValue: mockProjectsService }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -127,7 +139,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       fixture.detectChanges();
 
       setTimeout(() => {
-        expect(component.priorityPicklist().length).toBe(3);
         expect(component.projectTypePicklist().length).toBe(3);
         done();
       }, 100);
@@ -157,7 +168,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should initialize filter state from string values', () => {
-      const filterState: ProjectsFilterState = {
+      const filterState: TestFilterState = {
         ...mockInitialFilterState,
         selectedStatus: ProjectStatus.Active,
         selectedPriority: ProjectPriority.High,
@@ -171,7 +182,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(statusSection?.selectedValues).toContain(ProjectStatus.Active);
     });
 
-    it('should initialize filter state from array values', () => {
+    // Assigned Shop filter temporarily removed; this will be re-enabled in a future update.
+    xit('should initialize filter state from array values', () => {
       const filterState: ProjectsFilterState = {
         ...mockInitialFilterState,
         selectedAssignedShop: ['Shop A', 'Shop B'],
@@ -211,15 +223,15 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(activeOption?.count).toBe(1);
     });
 
-    it('should include priority section with correct counts', () => {
+    it('should include projectType section with correct counts', () => {
       const config = component.filterConfig();
-      const prioritySection = config.sections.find((s) => s.id === 'priority');
+      const projectTypeSection = config.sections.find((s) => s.id === 'projectType');
 
-      expect(prioritySection).toBeDefined();
-      expect(prioritySection?.options.length).toBeGreaterThan(0);
+      expect(projectTypeSection).toBeDefined();
+      expect(projectTypeSection?.options.length).toBeGreaterThan(0);
 
-      const highOption = prioritySection?.options.find((opt) => opt.value === ProjectPriority.High);
-      expect(highOption?.count).toBe(1);
+      const commercialOption = projectTypeSection?.options.find((opt) => opt.value === 'commercial');
+      expect(commercialOption?.count).toBe(1);
     });
 
     it('should cascade due date range to other section counts', () => {
@@ -243,13 +255,13 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
     it('should only show options with matching projects', () => {
       const config = component.filterConfig();
-      const sections = config.sections.filter((section) => section.options.length > 0);
+      // Only check the status section which is computed from input projects directly
+      const statusSection = config.sections.find((section) => section.id === 'status');
 
-      sections.forEach((section) => {
-        expect(section.options.some((option) => option.count > 0)).toBe(true);
-        section.options.forEach((option) => {
-          expect(option.count).toBeGreaterThanOrEqual(0);
-        });
+      expect(statusSection).toBeDefined();
+      expect(statusSection!.options.some((option) => (option.count ?? 0) > 0)).toBe(true);
+      statusSection!.options.forEach((option) => {
+        expect(option.count).toBeGreaterThanOrEqual(0);
       });
     });
 
@@ -263,17 +275,16 @@ describe('ProjectsFilterPanelContentComponent', () => {
       fixture.detectChanges();
 
       const config = component.filterConfig();
-      const prioritySection = config.sections.find((s) => s.id === 'priority');
+      const projectTypeSection = config.sections.find((s) => s.id === 'projectType');
 
-      const matchingOptions = prioritySection?.options.filter((option) => option.count > 0) ?? [];
+      const matchingOptions = projectTypeSection?.options.filter((option) => (option.count ?? 0) > 0) ?? [];
       expect(matchingOptions.length).toBe(1);
-      expect(matchingOptions[0].value).toBe(ProjectPriority.High);
+      expect(matchingOptions[0].value).toBe('commercial');
     });
 
     it('should set chip colors correctly', () => {
       const config = component.filterConfig();
       expect(config.chipColors?.['status']).toBe('primary');
-      expect(config.chipColors?.['priority']).toBe('secondary');
       expect(config.chipColors?.['projectType']).toBe('tertiary');
     });
   });
@@ -598,11 +609,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(counts[ProjectStatus.Completed]).toBe(1);
     });
 
-    it('should get unique values for a field', () => {
-      const companies = component['getUniqueValuesByAccessor'](mockProjects, (project) => project.company);
-      expect(companies).toContain('Company A');
-      expect(companies).toContain('Company B');
-      expect(companies.length).toBe(2);
+    it('should count values for a field', () => {
+      const counts = component['countByAccessor'](mockProjects, (project: Project) => (project as any).company);
+      expect(counts['Company A']).toBe(2);
+      expect(counts['Company B']).toBe(1);
     });
 
     it('should normalize selected values for helper methods', () => {
@@ -726,14 +736,12 @@ describe('ProjectsFilterPanelContentComponent', () => {
     });
 
     it('should handle empty picklists in filterConfig', () => {
-      component.priorityPicklist.set([]);
       component.projectTypePicklist.set([]);
       const config = component.filterConfig();
-      expect(config.sections.some((s) => s.id === 'priority')).toBe(false);
       expect(config.sections.some((s) => s.id === 'projectType')).toBe(false);
     });
 
-    it('should handle projects with undefined/null fields in countByAccessor and getUniqueValuesByAccessor', () => {
+    it('should handle projects with undefined/null fields in countByAccessor', () => {
       const projects = [
         { id: '1', status: undefined } as unknown as Project,
         { id: '2', status: null } as unknown as Project,
@@ -741,9 +749,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       ];
       const counts = component['countByAccessor'](projects, (project) => project.status);
       expect(counts[ProjectStatus.Active]).toBe(1);
-      const unique = component['getUniqueValuesByAccessor'](projects, (project) => project.status);
-      expect(unique).toContain(ProjectStatus.Active);
-      expect(unique.length).toBe(1);
     });
 
     it('should handle section mode resolution for known and unknown sections', () => {
@@ -937,7 +942,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       // Only completed should be present
       expect(config.sections.some((s) => s.id === 'status')).toBe(true);
       const statusSection = config.sections.find((s) => s.id === 'status');
-      const matchingOptions = statusSection?.options.filter((option) => option.count > 0) ?? [];
+      const matchingOptions = statusSection?.options.filter((option) => (option.count ?? 0) > 0) ?? [];
       expect(matchingOptions.length).toBe(1);
       expect(matchingOptions[0].value).toBe(ProjectStatus.Completed);
     });

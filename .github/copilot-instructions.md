@@ -19,4 +19,5 @@
 
 ## Repository Configuration
 - **Bitbucket Project:** `MP` | **Repository:** `mepworkspace`
-*(Used by Bitbucket MCP-enabled review commands `/review pr <id>` and `/fix pr <id>`)*
+
+> PR review commands: `/review pr <id>`, `/fix pr <id>` — requires eTools MCP (see README).

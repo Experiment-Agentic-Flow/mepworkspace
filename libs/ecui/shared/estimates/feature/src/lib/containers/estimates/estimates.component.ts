@@ -822,23 +822,19 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.importData = undefined;
     this.duplicateData = undefined;
 
-    EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    let newEst = this.estimates.find((me) => me.id === newId);
-    if ( ! newEst) {
-      newEst = new EstimateRow();
-      newEst.id = newId;
-      newEst.name = this.duplicatingEstimate.name;
-      newEst.createdDate = new Date();
-      newEst.modifiedDate = newEst.createdDate;
-      newEst.estimatorName = this.userName;
-      newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
-      const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
-      if (project) {
-        newEst.projectName = project.name;
-      }
-      this.estimates = [ newEst, ...this.estimates];
-      this.displayedEstimates = [...this.estimates];
+    let newEst = new EstimateRow();
+    newEst.id = newId;
+    newEst.name = this.duplicatingEstimate.name;
+    newEst.createdDate = new Date();
+    newEst.modifiedDate = newEst.createdDate;
+    newEst.estimatorName = this.userName;
+    newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
+    const project = this.projects.find((projectDto) => projectDto.id === this.duplicatingEstimate.sourceEstimate.projectId);
+    if (project) {
+      newEst.projectName = project.name;
     }
+    this.estimates = [ newEst, ...this.estimates];
+    this.columnHeadersLogic.rows = [...this.estimates];
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
       ([allHierarchyWbsTypes, allWbsItems]) => {
@@ -860,8 +856,10 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             }
             // Reset to stop spinner
             this.duplicatingEstimate = undefined;
+            
             // Sort rows to show new one
             this.columnHeadersLogic.sortRows();
+            this.displayedEstimates = [...this.columnHeadersLogic.rows];
           }
         );
 

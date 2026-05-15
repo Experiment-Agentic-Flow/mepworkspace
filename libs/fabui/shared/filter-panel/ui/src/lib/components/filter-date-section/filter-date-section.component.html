@@ -30,7 +30,6 @@
         @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
           <fab-date-picker
             [label]="dateFromLabel() || t('from')"
-            [format]="pickerDateFormat()"
             formControlName="dateFrom"
             (valueChange)="onDateFromChange($event)"
           ></fab-date-picker>
@@ -42,7 +41,6 @@
         @for (pickerKey of pickerInstanceKeys(); track pickerKey) {
           <fab-date-picker
             [label]="dateToLabel() || t('to')"
-            [format]="pickerDateFormat()"
             formControlName="dateTo"
             [minDate]="minDateTo()"
             (valueChange)="onDateToChange($event)"

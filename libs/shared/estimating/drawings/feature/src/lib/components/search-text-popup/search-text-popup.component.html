@@ -102,11 +102,6 @@
     </div>
 
     @if (isAllDrawingsDropdownOpen()) {
-      <div
-        class="search-all-drawings-backdrop"
-        (click)="closeAllDrawingsDropdown()"
-        aria-hidden="true"
-      ></div>
       <div class="search-all-drawings-panel" (click)="$event.stopPropagation()">
         <div class="search-all-drawings-filter-wrapper">
           <div class="search-all-drawings-filter-input-wrapper">
