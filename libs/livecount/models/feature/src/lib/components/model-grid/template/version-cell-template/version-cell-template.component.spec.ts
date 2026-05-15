@@ -52,36 +52,42 @@ describe('VersionCellTemplateComponent', () => {
   });
 
   describe('onAddVersionClick', () => {
-    it('should call triggerAddVersion with the provided model', () => {
+    it('should call triggerAddVersion with the provided model and stop event propagation', () => {
       const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.onAddVersionClick(model);
+      component.onAddVersionClick(mockEvent, model);
 
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
       expect(modelActionsService.triggerAddVersion).toHaveBeenCalledWith(model);
     });
 
     it('should call triggerAddVersion exactly once', () => {
       const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.onAddVersionClick(model);
+      component.onAddVersionClick(mockEvent, model);
 
       expect(modelActionsService.triggerAddVersion).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('onNewVersionAvailableClick', () => {
-    it('should call triggerUpdateVersion with the provided model', () => {
+    it('should call triggerUpdateVersion with the provided model and stop event propagation', () => {
       const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.onNewVersionAvailableClick(model);
+      component.onNewVersionAvailableClick(mockEvent, model);
 
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
       expect(modelActionsService.triggerUpdateVersion).toHaveBeenCalledWith(model);
     });
 
     it('should call triggerUpdateVersion exactly once', () => {
       const model = { id: 'model-1', name: 'Test Model.ifc' } as Model3D;
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as MouseEvent;
 
-      component.onNewVersionAvailableClick(model);
+      component.onNewVersionAvailableClick(mockEvent, model);
 
       expect(modelActionsService.triggerUpdateVersion).toHaveBeenCalledTimes(1);
     });

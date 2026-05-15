@@ -25,11 +25,13 @@ export class VersionCellTemplateComponent {
     return !!hovered && hovered.contains(containerEl);
   }
 
-  public onAddVersionClick(model: Model3D): void {
+  public onAddVersionClick(event: MouseEvent, model: Model3D): void {
+    event.stopPropagation();
     this.modelActionsService.triggerAddVersion(model);
   }
 
-  public onNewVersionAvailableClick(model: Model3D): void {
+  public onNewVersionAvailableClick(event: MouseEvent, model: Model3D): void {
+    event.stopPropagation();
     this.modelActionsService.triggerUpdateVersion(model);
   }
 }

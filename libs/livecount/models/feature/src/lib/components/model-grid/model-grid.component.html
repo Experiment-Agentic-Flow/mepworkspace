@@ -12,7 +12,7 @@
       (close)="onManageModelClose()">
     </mep-manage-models>
   }
-  @if (isUpdateVersionDialogVisible) {
+  @if (isUpdateVersionDialogVisible()) {
     <mep-update-model-version-dialog
       [model]="selectedModelForVersioning"
       (update)="onUpdateVersionConfirm()"
