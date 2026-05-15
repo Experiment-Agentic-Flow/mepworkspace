@@ -26,47 +26,15 @@ import { DxSwitchComponent } from 'devextreme-angular';
   standalone: false,
 })
 export class AutocountDrawComponent {
-  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
-
   readonly primarySearchId = input.required<string>();
   readonly subSearchId = input.required<string>();
   readonly drawingRotation = input.required<number>();
-  readonly showMissedSymbolsToggle = input<boolean>(false);
 
   @Output() close = new EventEmitter<void>();
 
-  readonly selectedSearch = this.autocountFacade.selectedSearch;
-  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
-  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
-  readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
-  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
-  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
-
-  // --- Draw logic (merged from AutocountDrawComponent) ---
   private readonly primarySearch = computed(() => {
     return this.autocountFacade.activeDrawingSearches().find((search) => search.searchId === this.primarySearchId());
   });
-
-   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
-    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
-    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
-  );
-
-  onToggleAddingMissedSymbols(e: { value?: boolean }) {
-    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
-    if (Boolean(e.value) !== wasAdding) {
-      this.autocountFacade.toggleAddingMissedSymbols();
-    }
-  }
-
-  toggleFromLabel() {
-    // We want to trigger the same logic as if the switch was clicked.
-    // We fetch the current state from the switch reference
-    const currentState = this.addingMissedSymbolsSwitch.value;
-    
-    // Manually call your toggle function with the flipped value
-    this.onToggleAddingMissedSymbols({ value: !currentState });
-  }
 
   readonly searchResult = computed(() => {
     const primarySearch = this.primarySearch();
@@ -114,30 +82,6 @@ export class AutocountDrawComponent {
     });
   }
 
-  selectAll(state: boolean) {
-    const confidence = state
-      ? -1
-      : 101;
-    this.updateSelectedMatches(confidence);
-  }
-
-  onClose() {
-    this.close.emit();
-  }
-
-  toggleAddToAILibrary(){
-    this.addToAILibrary = !this.addToAILibrary;
-  }
-
-  deleteSelectedMatches() {
-    const deleteDialog = this.mepDialogService.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.autocountFacade.deleteSelectedMatches();
-      }
-    });
-  }
-
   onSelectedAutoCountStyleChanged(styleId: string) {
     this.selectedAutoCountStyleId.set(styleId);
   }
@@ -148,25 +92,6 @@ export class AutocountDrawComponent {
       this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
     }
   }
-
-  onDrawAndContinue() {
-    this.drawSelectedMatches();
-  }
-
-  onDrawAndClose() {
-    this.drawSelectedMatches();
-    this.close.emit();
-  }
-  
-  onChangedSearchConfidence(confidence: number) {
-    clearTimeout(this.updateSelectedMatchesTimeoutId);
-    const DEBOUNCE_TIME = 150;
-    this.updateSelectedMatchesTimeoutId = setTimeout(() => {
-      this.updateSelectedMatches(confidence);
-    }, DEBOUNCE_TIME);
-  }
-
-  private updateSelectedMatchesTimeoutId: ReturnType<typeof setTimeout>;
 
   private drawSelectedMatches() {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
@@ -223,6 +148,19 @@ export class AutocountDrawComponent {
     });
   }
 
+  onClose() {
+    this.close.emit();
+  }
+
+  onDrawAndContinue() {
+    this.drawSelectedMatches();
+  }
+
+  onDrawAndClose() {
+    this.drawSelectedMatches();
+    this.close.emit();
+  }
+
   private getJobStyle(activeStyleId: string): Style {
     return this.stylesFacade.jobStyles().find((style) => style.id === activeStyleId);
   }
@@ -247,6 +185,27 @@ export class AutocountDrawComponent {
     }
   }
 
+  /**
+   * @param state true to select all, false to deselect all
+   */
+  selectAll(state: boolean) {
+    const confidence = state
+      ? -1 // select all (every match confidence is higher than -1)
+      : 101; // deselect all (every match confidence is lower than 101)
+    this.updateSelectedMatches(confidence);
+  }
+
+  private updateSelectedMatchesTimeoutId: ReturnType<typeof setTimeout>;
+
+  onChangedSearchConfidence(confidence: number) {
+    // using timeout for a debounce because updating selections and drawing review results is expensive and blocks the UI
+    clearTimeout(this.updateSelectedMatchesTimeoutId);
+    const DEBOUNCE_TIME = 150;
+    this.updateSelectedMatchesTimeoutId = setTimeout(() => {
+      this.updateSelectedMatches(confidence);
+    }, DEBOUNCE_TIME);
+  }
+
   private updateSelectedMatches(confidence: number) {
     const matchSelections = this.buildMatchSelections(confidence);
     this.autocountFacade.updateSelectedMatches(matchSelections);
@@ -265,5 +224,48 @@ export class AutocountDrawComponent {
       });
     });
     return matchSelections;
+  }
+
+  // --- New code ---
+
+  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
+
+  readonly showMissedSymbolsToggle = input<boolean>(false);
+
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
+  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
+  readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
+  readonly selectedMatchesCount = computed(() => this.uncountedMatches()?.filter((m) => m.selected).length ?? 0);
+  readonly totalMatchesCount = computed(() => this.uncountedMatches()?.length ?? 0);
+
+  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
+  );
+
+  toggleAddToAILibrary() {
+    this.addToAILibrary = !this.addToAILibrary;
+  }
+
+  deleteSelectedMatches() {
+    const deleteDialog = this.mepDialogService.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.autocountFacade.deleteSelectedMatches();
+      }
+    });
+  }
+
+  onToggleAddingMissedSymbols(e: { value?: boolean }) {
+    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
+    if (Boolean(e.value) !== wasAdding) {
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
+  }
+
+  toggleFromLabel() {
+    const currentState = this.addingMissedSymbolsSwitch.value;
+    this.onToggleAddingMissedSymbols({ value: !currentState });
   }
 }
