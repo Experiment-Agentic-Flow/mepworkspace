@@ -8,7 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { ProtectiveDevice, DefaultRegulation, DeviceCombinationOptions, ProtectiveDevice, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectiveDevice, DefaultRegulation, DeviceCombinationOptions, Regulation, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LV_AFDD_USE_CASE, LV_OCPD_USE_CASE, LV_RCD_USE_CASE } from 'libs/electricaldomain/common/data-access/src/lib/common.use-cases';
 import { getDeviceName, getDeviceUITypeName, getCircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -32,8 +32,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
-  private readonly isSelectionMade : boolean;
-  private readonly isCancelButtonClicked: boolean;
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
 
@@ -57,7 +55,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
   private readonly filterProvider = inject(BulkEditFilterProviderService);
-
   private readonly defaultColumnCaptions = {
     displayableOwnerName: 'Owner Name',
     protectedComponentName: 'Protected Component Name',
@@ -65,6 +62,11 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     rcd: 'RCD',
     afdd: 'AFDD',
   } as const;
+  private pendingBatchUpdate : {
+    devices: DisplayableDeviceCombination[],
+    selectedDevice: DisplayableDeviceCombination,
+    selectedKeys: string[],
+  } | null = null;
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -184,7 +186,12 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       // Collect the pre-edit DisplayableDeviceCombination for each target row
       const devices = this.bulkProtectiveDevicesSignal().filter(d => targetRows.some(row => row.ownerId === d.ownerId && row.locationId === d.locationId));
 
-      this.bulkEditFacade.batchUpdateProtectiveDevices(this.projectId, devices, selectedDevice);
+      // Capture — don't dispatch yet (grid isn't rendered)
+      this.pendingBatchUpdate = {
+        devices,
+        selectedDevice,
+        selectedKeys: [...this.navigationService.bulkEditSelectedKeys],
+      };
     }
   }
   ngOnInit(): void {
@@ -192,7 +199,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     if (projectId && this.navigationService.shouldLoadFresh()) {
       this.bulkEditFacade.getBulkProtectiveDevices(projectId, null);
     }
-    this.navigationService.action = NavigationServiceAction.NoAction;
 
     this.applyService.register(() => this.applyDevicesChanges());
   }
@@ -319,6 +325,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       }
 
       this.navigationService.deviceType = getCircuitProtectionDeviceType(dataField);
+      /* The device data is needed in the selector to be able to show the currently selected device and its details.
+         The navigation.selectedDevice.id is sent further as the payload for the apply endpoint, so it needs to be set based on the clicked cell.
+      */
       this.navigationService.selectedDevice = device;
 
       if(dataField === OCPD) {
@@ -341,14 +350,26 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
 
   private onContentReady(event : ContentReadyEvent): void {
-    if(this.navigationService.isReturningWithSelection() || this.navigationService.isReturningWithCancel()) {
-      const keys = this.navigationService.bulkEditSelectedKeys;
-      if(keys.length > 0) {
-        event.component.selectRows(keys, false);
-      }
-      // Investigate why is called twice
-      this.navigationService.clearNavigationState();
+    if (this.pendingBatchUpdate) {
+      const { devices, selectedDevice, selectedKeys } = this.pendingBatchUpdate;
+      this.pendingBatchUpdate = null;
+
+      this.bulkEditFacade.batchUpdateProtectiveDevices(this.projectId, devices, selectedDevice);
+      
+      this.preserveGridSelection(event.component, selectedKeys);
+      return;
     }
+    if (this.navigationService.isReturningWithCancel()) {
+      this.preserveGridSelection(event.component, this.navigationService.bulkEditSelectedKeys);
+    }
+    Promise.resolve().then(() => this.navigationService.clearNavigationState());
+  }
+
+  private preserveGridSelection(component: ContentReadyEvent[`component`], keys: string[]): void {
+    if(keys.length > 0) {
+        component.selectRows(keys, false);
+        this.selectedRowKeys.set(keys);
+      }
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
@@ -363,6 +384,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         },
         circuitProtectionDeviceType: this.navigationService.deviceType,
       },
+      id: this.navigationService.selectedDevice?.id ?? '',
       isAutoRating: this.navigationService.isAutoRating ?? false,
       rating: this.navigationService.rating ?? 0,
       family: this.navigationService.deviceData?.family ?? null,
@@ -372,8 +394,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       isExemptFromEarthFaultSelectivityChecks: false,
       } as ProtectiveDevice;
     }
-
-    
 
   private applyDevicesChanges(): void {
     const projectId = this.projectId;

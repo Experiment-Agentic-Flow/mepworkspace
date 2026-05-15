@@ -54,7 +54,6 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesLoaded: boolean;
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
-  bulkChangingDevices: boolean;
 }
 
 export interface BulkEditPartialState {
@@ -78,7 +77,6 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkProtectiveDevicesLoaded: false,
   bulkProtectiveDevicesError: null,
   protectiveDeviceRowOptions: {},
-  bulkChangingDevices: false,
   modifiedProtectiveDeviceKeys: [],
   batchUpdatingProtectiveDevices: false,
   batchApplyingProtectiveDevices: false,
@@ -263,10 +261,17 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: true,
     bulkProtectiveDevicesError: error
   })),
-  on(BulkEditActions.batchUpdateProtectiveDevices, (state) => ({
-    ...state,
-    bulkChangingDevices: true,
-  })),
+  on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) => {
+    const batchKeys = devices
+      .map((d) => `${d.ownerId}|${d.locationId}`)
+      .filter((key) => !state.modifiedProtectiveDeviceKeys.includes(key));
+
+    return {
+      ...state,
+      batchUpdatingProtectiveDevices: true,
+      modifiedProtectiveDeviceKeys: [...state.modifiedProtectiveDeviceKeys, ...batchKeys],
+    };
+  }),
   on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
     const updatedDevices = state.bulkProtectiveDevices.map((device) => {
       const result = response.results.find(
@@ -279,57 +284,14 @@ const reducer = createReducer(
 
     return {
       ...state,
-      bulkChangingDevices: false,
+      batchUpdatingProtectiveDevices: false,
       bulkProtectiveDevices: updatedDevices,
     };
   }),
   on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state) => ({
     ...state,
-    bulkChangingDevices: false,
-  })),
-
-  on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) =>  {
-    const batchKeys = devices.map(d => `${d.ownerId}|${d.locationId}`)
-    .filter((key): key is string => key != null && !state.modifiedProtectiveDeviceKeys.includes(key));
-
-    return {
-      ...state,
-      batchUpdatingProtectiveDevices: true,
-      modifiedProtectiveDeviceKeys: [...state.modifiedProtectiveDeviceKeys, ...batchKeys],
-    };
-  }),
-  on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
-    const updatedDevices = state.bulkProtectiveDevices.map((device) => {
-      const key = `${device.ownerId}|${device.locationId}`;
-      const result = response.results.find((r) => `${r.ownerId}|${r.locationId}` === key);
-      if (result?.currentState) {
-        return result.currentState;
-      }
-      return device;
-    });
-    const updatedRowOptions = { ...state.protectiveDeviceRowOptions };
-    for (const result of response.results) {
-      const key = `${result.ownerId}|${result.locationId}`;
-      if (updatedRowOptions[key]) {
-        updatedRowOptions[key] = {
-          ownerId: result.ownerId,
-          stateHash: null,
-          options: null,
-          loading: false,
-        };
-      }
-    }
-    return {
-      ...state,
-      batchUpdatingProtectiveDevices: false,
-      bulkProtectiveDevices: updatedDevices,
-      protectiveDeviceRowOptions: updatedRowOptions,
-    };
-  }),
-  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, { error }) => ({
-    ...state,
     batchUpdatingProtectiveDevices: false,
-  })), 
+  })),
 
   on(BulkEditActions.batchApplyProtectiveDevices, (state) => ({
     ...state,

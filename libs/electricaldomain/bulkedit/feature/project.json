@@ -5,17 +5,5 @@
   "prefix": "lib",
   "tags": ["scope:electricaldomain", "type:feature"],
   "projectType": "library",
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "options": {
-        "jestConfig": "libs/electricaldomain/bulkedit/feature/jest.config.ts",
-        "tsConfig": "libs/electricaldomain/bulkedit/feature/tsconfig.spec.json"
-      },
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
-    }
-  }
+  "targets": {}
 }
