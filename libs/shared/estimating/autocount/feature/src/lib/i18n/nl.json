@@ -41,7 +41,8 @@
     "drawAndCloseResults": "Tekenen en sluiten",
     "addMissedSymbols": "Gemiste symbolen toevoegen",
     "addClassToAILibrary": "Voeg de klasse toe aan de AI-symboolbibliotheek",
-    "addClassToAILibraryTooltip": "Voeg deze symboolklasse toe aan de AI-symboolbibliotheek van uw bedrijf om te gebruiken in Automatisch tellen vanaf de Tekeningen pagina. Symboolklassen kunnen worden beheerd in Instellingen."
+    "addClassToAILibraryTooltip": "Voeg deze symboolklasse toe aan de AI-symboolbibliotheek van uw bedrijf om te gebruiken in Automatisch tellen vanaf de Tekeningen pagina. Symboolklassen kunnen worden beheerd in Instellingen.",
+    "deleteSelectedResults": "Geselecteerde resultaten verwijderen"
   },
   "search": {
     "cancelButton": "Annuleren",
@@ -83,7 +84,6 @@
     "reviewInGrid": "In raster controleren",
     "reviewOnDrawingButton": "Op tekening reviewen",
     "selectAllResults": "Alle resultaten selecteren",
-    "deleteSelectedResults": "Geselecteerde resultaten verwijderen",
     "editSearchButton": "Zoekopdracht bewerken",
     "editSearchButtonDisabledTooltip": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden bewerkt",
     "addClassToAILibrary": "Voeg de klasse toe aan de AI-symboolbibliotheek",
