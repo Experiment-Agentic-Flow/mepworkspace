@@ -9,7 +9,7 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
   let fixture: ComponentFixture<ShowHidePreviousVersionsCellTemplateComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({cls
+    await TestBed.configureTestingModule({
       imports: [
         ShowHidePreviousVersionsCellTemplateComponent,
         TranslocoTestingModule.forRoot({
