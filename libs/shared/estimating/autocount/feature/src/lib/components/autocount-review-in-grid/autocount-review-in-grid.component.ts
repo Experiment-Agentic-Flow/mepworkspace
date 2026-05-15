@@ -15,6 +15,11 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   @Input() primarySearchId: string;
   @Input() subSearchId: string;
   @Input() drawingRotation: number;
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
+  readonly isAutomatedSearch = computed(() => Boolean(this.selectedSearch()?.isAutomated));
+  readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
+  readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
+  readonly remainingSelectionCount$ = this.autocountFacade.remainingSelectionCount$;
 
   @Output() close = new EventEmitter();
   @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();

@@ -85,14 +85,15 @@
         ></mep-layer-selector>
       </div>
 
-    <div id="autoCountStyle">
-      <label id="styleLabel">{{ t('styleLabel') }}</label>
-      <mep-style-selector
-        data-product-id="autoCountStyleSelector"
-        [selectedStyleId]="selectedAutoCountStyleId()"
-        (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
-        [dropdownPosition]="'top'"
-      ></mep-style-selector>
+      <div id="autoCountStyle">
+        <label id="styleLabel">{{ t('styleLabel') }}</label>
+        <mep-style-selector
+          data-product-id="autoCountStyleSelector"
+          [selectedStyleId]="selectedAutoCountStyleId()"
+          (styleSelectionChanged)="onSelectedAutoCountStyleChanged($event)"
+          [dropdownPosition]="'top'"
+        ></mep-style-selector>
+      </div>
     </div>
   </div>
   <footer id="autoCountSearchResultButtons">
