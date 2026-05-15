@@ -87,6 +87,90 @@ export function extractBearerToken(storageStatePath: string): string {
 }
 
 /**
+ * Reads a Playwright storageState JSON file and extracts the Cognito ID token
+ * from the `mepauthenticate` localStorage entry (`token.idToken`).
+ *
+ * Some HCUI services (e.g. deleteestimateorchestrator) require the ID token
+ * rather than the access token for authorization.
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file.
+ * @returns The raw id token string.
+ */
+export function extractIdToken(storageStatePath: string): string {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === AUTH_STATE_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: { token?: { idToken?: string } };
+    try {
+      parsed = JSON.parse(entry.value) as { token?: { idToken?: string } };
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${AUTH_STATE_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    const token = parsed?.token?.idToken;
+    if (token) return token;
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate token.idToken inside localStorage key "${AUTH_STATE_KEY}" ` +
+      `in storageState file "${storageStatePath}".`
+  );
+}
+
+/**
+ * Reads a Playwright storageState JSON file and extracts the display name
+ * of the authenticated user from the `mepauthenticate` localStorage entry
+ * (`token.name`).
+ *
+ * The `name` field is populated by the mepauthenticate library from the
+ * Trimble Identity Platform token at login time, so it reflects the actual
+ * user regardless of which account is configured for automation.
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file
+ *   (e.g. `.auth/ProjectOwner.json`).
+ * @returns The user's display name string (e.g. "Ajit CA Electrical").
+ * @throws If the file does not exist, the key is absent, or the name field
+ *   cannot be found at the expected path within the parsed value.
+ */
+export function extractDisplayName(storageStatePath: string): string {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === AUTH_STATE_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: { token?: { name?: string } };
+    try {
+      parsed = JSON.parse(entry.value) as { token?: { name?: string } };
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${AUTH_STATE_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    const name = parsed?.token?.name;
+    if (name) return name;
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate token.name inside localStorage key "${AUTH_STATE_KEY}" ` +
+      `in storageState file "${storageStatePath}". ` +
+      `Verify the mepauthenticate entry is present and the user is logged in.`
+  );
+}
+
+/**
  * The localStorage key that holds the projects state object, which includes
  * the Connect license id for the authenticated user's account.
  */
