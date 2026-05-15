@@ -39,9 +39,9 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
           },
         }),
         DxDataGridModule,
+        ShowHidePreviousVersionsCellTemplateComponent
       ],
       declarations: [
-        ShowHidePreviousVersionsCellTemplateComponent,
         DxTemplateTestDoubleDirective,
         WrapperComponent,
       ],

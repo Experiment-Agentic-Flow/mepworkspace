@@ -3,6 +3,7 @@ import { ComponentRef, provideZoneChangeDetection } from '@angular/core';
 import { PreviousVersionsComponent } from './previous-versions.component';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 
 const makeModel = (overrides: Partial<Model3D> = {}): Model3D => ({
   id: 'model-1',
@@ -48,7 +49,7 @@ describe('PreviousVersionsComponent', () => {
           translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
         }),
       ],
-      providers: [provideZoneChangeDetection()],
+      providers: [provideZoneChangeDetection(),provideTranslocoLocale()],
     }).compileComponents();
   });
 
@@ -111,50 +112,25 @@ describe('PreviousVersionsComponent', () => {
     });
   });
 
-  describe('formatUploadedDate', () => {
-    const testDate = new Date(2026, 0, 15); // 15 Jan 2026
-
-    it('should format date as MM/DD/YYYY when active lang is en-US', () => {
+  describe('activeLang', () => {
+    it('should return the active language from TranslocoService when en-US', () => {
       // Arrange
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.getActiveLang = () => 'en-US';
       createComponent(makeModel());
 
-      // Act
-      const result = component.formatUploadedDate(testDate);
-
       // Assert
-      expect(result).toBe('01/15/2026');
+      expect(component.activeLang).toBe('en-US');
     });
 
-    it('should format date as DD/MM/YYYY when active lang is en-GB', () => {
+    it('should return the active language from TranslocoService when en-GB', () => {
       // Arrange
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.getActiveLang = () => 'en-GB';
       createComponent(makeModel());
 
-      // Act
-      const result = component.formatUploadedDate(testDate);
-
       // Assert
-      expect(result).toBe('15/01/2026');
-    });
-
-    it('should produce different formats for en-US and en-GB', () => {
-      // Arrange
-      const translocoService = TestBed.inject(TranslocoService);
-      const date = new Date(2026, 0, 15);
-
-      translocoService.getActiveLang = () => 'en-US';
-      createComponent(makeModel());
-      const usResult = component.formatUploadedDate(date);
-
-      translocoService.getActiveLang = () => 'en-GB';
-      createComponent(makeModel());
-      const gbResult = component.formatUploadedDate(date);
-
-      // Assert
-      expect(usResult).not.toBe(gbResult);
+      expect(component.activeLang).toBe('en-GB');
     });
   });
 });
