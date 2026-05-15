@@ -40,7 +40,8 @@
     "TanksAndStorage": "Réservoirs et stockage",
     "TerminalUnits": "Unités terminales",
     "TrapsAndDrains": "Siphons et drains",
-    "Valves": "Vannes"
+    "Valves": "Vannes",
+    "Uncategorized": "Non classé"
   },
   "previewPanel": {
     "category": "Catégorie",

@@ -40,7 +40,8 @@
     "TanksAndStorage": "Vaten en opslag",
     "TerminalUnits": "Eindunits",
     "TrapsAndDrains": "Sifonnen en afvoeren",
-    "Valves": "Kleppen"
+    "Valves": "Kleppen",
+    "Uncategorized": "[Niet gecategoriseerd]"
   },
    "previewPanel": {
     "category": "Categorie",

@@ -6,7 +6,7 @@
     {{ currentSchedule()?.name }}
   </div>
 
-  @if (showScheduleCategories()) {
+  @if (showScheduleCategories() || designationLinkAutocount()) {
     <div class="category-name">
       {{ t('category') }}
     </div>
