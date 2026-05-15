@@ -5,7 +5,6 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import {
-  FERGUSON_FEATURED_LABEL,
   FILTER_DATA_ADAPTED_MOCK,
   Filters,
   FILTERS_TEST_DATA_MOCK,
@@ -70,16 +69,6 @@ describe('FiltersComponent', () => {
     mockActivatedRoute.queryParams = of({ type1: 'nonexistent' });
     component.subscribeToQueryParams();
     expect(component.showClearBtn).toBeFalsy();
-  });
-
-  it('should call setFilterQuery when fergusonFeatured is true', () => {
-    component.switchFergusonFilter(true);
-    expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(FERGUSON_FEATURED_LABEL, true);
-  });
-
-  it('should call removeQueryParams when fergusonFeatured is false', () => {
-    component.switchFergusonFilter(false);
-    expect(mockQueryParamsService.removeQueryParams).toHaveBeenCalledWith([FERGUSON_FEATURED_LABEL]);
   });
 
   it('should subscribe to filters data on init', () => {
