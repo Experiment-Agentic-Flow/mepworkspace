@@ -14,6 +14,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import {
   closeContext,
+  resetContext,
   commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
@@ -114,6 +115,9 @@ const reducer = createReducer(
           : { type: AutocountContextType.ListingResults },
     };
     return state;
+  }),
+  on(resetContext, (state) => {
+    return { ...state, activeContext: { type: AutocountContextType.None } };
   }),
   on(closeContext, (state) => {
     switch (state.activeContext.type) {
