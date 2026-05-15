@@ -5,7 +5,6 @@ import {
   FilterData,
   Filters,
   DEFAULT_FILTER_VALUE,
-  FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
   SubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
@@ -24,7 +23,6 @@ export class FiltersComponent implements OnInit, OnDestroy {
   filtersData: FilterData[];
   showClearBtn = false;
   showCategories = false;
-  fergusonFilter = false;
   defaultFilters: Filters = {
     categories: [],
     manufacturers: [],
@@ -67,19 +65,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
       this.showCategories = params['showCategories'];
-      this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
       this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
-  }
-
-  switchFergusonFilter(value: boolean): void {
-    this.fergusonFilter = value;
-    this.searchControlService.setIgnoreToggle(false);
-    if (this.fergusonFilter) {
-      this.queryParamsService.setFilterQuery(FERGUSON_FEATURED_LABEL, this.fergusonFilter);
-    } else {
-      this.queryParamsService.removeQueryParams([FERGUSON_FEATURED_LABEL]);
-    }
   }
 
   clearFilters(): void {

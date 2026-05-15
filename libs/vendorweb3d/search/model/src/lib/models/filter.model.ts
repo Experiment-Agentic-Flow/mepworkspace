@@ -18,7 +18,6 @@ export interface FiltersState {
   manufProductLine: number;
   materialSchedule: string;
   pressureClass: string;
-  fergusonFeatured?: string;
   touched?: boolean;
 }
 
