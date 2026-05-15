@@ -82,11 +82,11 @@
 
     <!-- Summary -->
     <dxo-data-grid-summary>
-      <!-- Visual-only: show selected-items count in PART # total cell for count-option visibility -->
+      <!-- Visual-only: show selected-items count in PART ID total cell for count-option visibility -->
       <dxi-data-grid-total-item
-        column="partNumber"
+        column="partId"
         summaryType="count"
-        [showInColumn]="'partNumber'"
+        [showInColumn]="'partId'"
         [customizeText]="formatSelectedItemsCount"
       ></dxi-data-grid-total-item>
 
@@ -136,15 +136,15 @@
         summaryType="count"
         [showInGroupFooter]="false"
         [alignByColumn]="true"
-        [showInColumn]="'partNumber'"
+        [showInColumn]="'partId'"
         [customizeText]="formatGroupCount"
       ></dxi-data-grid-group-item>
     </dxo-data-grid-summary>
 
     <!-- Columns -->
     <dxi-data-grid-column
-      dataField="partNumber"
-      [caption]="'viewer3D.columns.partNumber' | transloco"
+      dataField="partId"
+      [caption]="'viewer3D.columns.partId' | transloco"
       [width]="110"
       [minWidth]="80"
       sortOrder="asc"

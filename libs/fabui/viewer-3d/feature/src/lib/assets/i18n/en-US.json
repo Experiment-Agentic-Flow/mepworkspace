@@ -14,7 +14,7 @@
   "retry": "Retry",
   "refresh": "Refresh",
   "columns": {
-    "partNumber": "PART #",
+    "partId": "PART ID",
     "name": "NAME",
     "category": "CATEGORY",
     "quantity": "QTY",
