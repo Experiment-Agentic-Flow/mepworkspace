@@ -16,9 +16,11 @@ describe('FilesGridComponent', () => {
   let fileGenerationFacadeMock: {
     downloadFile: jest.Mock;
     deleteExport: jest.Mock;
-    deletedExportFileName$: Subject<string | null>;
+    deletedExportFileName$: any;
+    mergeExport: jest.Mock;
   };
   let notificationsManagerMock: { showInfo: jest.Mock; showSuccess: jest.Mock; showWarning: jest.Mock };
+  let deletedExportFileName$: Subject<string | null>;
 
   const mockFiles: Export[] = [
     {
@@ -41,10 +43,13 @@ describe('FilesGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    deletedExportFileName$ = new Subject<string | null>();
+
     fileGenerationFacadeMock = {
       downloadFile: jest.fn(),
       deleteExport: jest.fn(),
-      deletedExportFileName$: new Subject<string | null>(),
+      deletedExportFileName$: deletedExportFileName$.asObservable(),
+      mergeExport: jest.fn(),
     };
 
     notificationsManagerMock = {
@@ -100,13 +105,86 @@ describe('FilesGridComponent', () => {
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
   });
 
-  it('should show success notification when deletedExportFileName$ emits a value', () => {
-    fileGenerationFacadeMock.deletedExportFileName$.next('Easton Bussman.pdf');
-    fixture.detectChanges();
+  it('should call mergeExport when action is Merge', () => {
+    component.executeFileAction(ExportFileActions.Merge, mockFiles[0]);
 
-    expect(notificationsManagerMock.showSuccess).toHaveBeenCalledWith(
+    expect(fileGenerationFacadeMock.mergeExport).toHaveBeenCalledWith('export-1');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
       'Easton Bussman.pdf',
-      'was successfully deleted.'
+      'file is merging. Please wait.'
     );
+  });
+
+  describe('resetFilters', () => {
+    it('should return early when dataGrid instance is not available', () => {
+      (component as any).dataGrid = undefined;
+
+      expect(() => component.resetFilters()).not.toThrow();
+    });
+
+    it('should clear filters and update isFilterApplied to false when no filter is active', () => {
+      const mockInstance = {
+        clearFilter: jest.fn(),
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+      };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      component.resetFilters();
+
+      expect(mockInstance.clearFilter).toHaveBeenCalled();
+      expect(component.isFilterApplied()).toBe(false);
+    });
+
+    it('should set isFilterApplied to true when a filter is active after reset', () => {
+      const mockInstance = {
+        clearFilter: jest.fn(),
+        getCombinedFilter: jest.fn().mockReturnValue(['someFilter']),
+      };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      component.resetFilters();
+
+      expect(mockInstance.clearFilter).toHaveBeenCalled();
+      expect(component.isFilterApplied()).toBe(true);
+    });
+  });
+
+  describe('updateFilterAppliedState', () => {
+    it('should set isFilterApplied to false when no combined filter exists', () => {
+      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(null) };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      (component as any).updateFilterAppliedState();
+
+      expect(component.isFilterApplied()).toBe(false);
+    });
+
+    it('should set isFilterApplied to true when a combined filter exists', () => {
+      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']) };
+      (component as any).dataGrid = { instance: mockInstance };
+
+      (component as any).updateFilterAppliedState();
+
+      expect(component.isFilterApplied()).toBe(true);
+    });
+  });
+
+  describe('deletedFileName effect', () => {
+    it('should show success notification when a file is deleted', () => {
+      deletedExportFileName$.next('Easton Bussman.pdf');
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showSuccess).toHaveBeenCalledWith(
+        'Easton Bussman.pdf',
+        'was successfully deleted.'
+      );
+    });
+
+    it('should not show success notification when deletedFileName is null', () => {
+      deletedExportFileName$.next(null);
+      fixture.detectChanges();
+
+      expect(notificationsManagerMock.showSuccess).not.toHaveBeenCalled();
+    });
   });
 });

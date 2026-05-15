@@ -40,7 +40,7 @@ export const getAutoCountCategoriesByIndustry = (industry: Industry): readonly P
       return orderedMechanicalSheetMetalAutocountCategories;
     }
     default: {
-      return [];
+      return allAutocountCategories;
     }
   }
 };
