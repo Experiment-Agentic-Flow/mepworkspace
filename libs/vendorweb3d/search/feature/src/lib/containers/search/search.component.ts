@@ -420,7 +420,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const productTypes = params['productTypes'] || DEFAULT_FILTER_VALUE;
     const materialSchedule = params['materialSchedule'] || DEFAULT_FILTER_VALUE;
     const pressureClass = params['pressureClass'] || DEFAULT_FILTER_VALUE;
-    const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
@@ -433,10 +432,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       pressureClass,
       touched: true,
     };
-
-    if (fergusonFeatured) {
-      this.filtersState.fergusonFeatured = 'true';
-    }
 
     this.searchFacade.setFiltersState(this.filtersState);
 

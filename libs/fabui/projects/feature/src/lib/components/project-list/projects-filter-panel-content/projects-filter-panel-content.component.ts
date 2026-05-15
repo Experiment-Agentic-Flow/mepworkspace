@@ -1,7 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Project, ProjectStatus } from '@hcworkspace/fabui/projects/model';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import {
+  FilterElement,
+  FilterGroup,
+  GroupedProjectsRequest,
+  Project,
+  ProjectsFilterState,
+  ProjectStatus,
+  SearchCriteria,
+} from '@hcworkspace/fabui/projects/model';
 import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import {
   ActiveFilterChip,
@@ -16,27 +25,25 @@ import {
   FilterPanelConfig,
   FilterSectionConfig,
   FilterSelectAllEvent,
-  uniqueValuesByAccessor,
+  SectionExpandedChangeEvent,
 } from '@hcworkspace/fabui/shared/filter-panel';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { combineLatest } from 'rxjs';
+import { combineLatest, debounceTime, skip, take } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import {
   FilterAccessorKey,
-  PicklistKey,
   PICKLIST_SECTION_CONFIG,
+  PicklistKey,
   STATUS_OPTION_CONFIG,
   UNIQUE_SECTION_CONFIG,
 } from './projects-filter-panel-content.config';
-
-type ProjectFilterData = Project & {
-};
 import {
   buildDateRangeFromProjectsFilterState,
   buildProjectsFilterStateFromSelection,
   buildSelectionStateFromProjectsFilterState,
 } from './projects-filter-state.adapter';
+
+type ProjectFilterData = Project & {};
 
 @Component({
   selector: 'fabui-projects-filter-panel-content',
@@ -58,13 +65,12 @@ export class ProjectsFilterPanelContentComponent {
     ...this.filterProjectDefaults,
     ...project,
   });
+  private readonly projectsService = inject(ProjectsService);
   private readonly translocoService = inject(TranslocoService);
   private readonly filterAccessors: FilterAccessorMap<ProjectFilterData> = {
     status: (project) => this.normalizeStatus(project.status),
-    priority: (project) => project.priority,
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
-    company: (project) => project.company,
   };
 
   // Inputs
@@ -79,6 +85,18 @@ export class ProjectsFilterPanelContentComponent {
   private filterState = signal<Record<string, string[]>>({});
   private initialized = false;
 
+  // Section expanded state - tracks which sections are expanded
+  private readonly sectionExpandedStates = signal<Record<string, boolean>>({});
+
+  // Options fetched from the API per unique section — populated lazily on first accordion open
+  private readonly uniqueSectionOptionsCache = signal<
+    Record<string, { value: string; label: string; count: number }[]>
+  >({});
+
+  // Counts fetched from the API per picklist section — populated lazily on first accordion open.
+  // Inner record maps option value → count. All picklist options are shown even if their count is 0.
+  private readonly picklistCountsCache = signal<Record<string, Record<string, number>>>({});
+
   // Date range state for Due Date filter
   readonly dueDateFrom = signal<string | null>(null);
   readonly dueDateTo = signal<string | null>(null);
@@ -86,19 +104,20 @@ export class ProjectsFilterPanelContentComponent {
   // Main search term
   readonly mainSearchTerm = signal<string>('');
 
+  // Search criteria passed down from the page — keyword + fields used for grouped-project API calls
+  readonly searchCriteria = input<SearchCriteria | undefined>();
+
   // Picklists
   public readonly sharedFacade = inject(DataAccessFacade);
-  readonly priorityPicklist = signal<Array<{ value: string; label: string }>>([]);
   readonly projectTypePicklist = signal<Array<{ value: string; label: string }>>([]);
 
   constructor() {
     combineLatest({
-      priorityPicklist: this.sharedFacade.priorityPicklist$,
       projectTypePicklist: this.sharedFacade.projectTypePicklist$,
+      // Other picklists can be added here as needed
     })
       .pipe(takeUntilDestroyed())
-      .subscribe(({ priorityPicklist, projectTypePicklist }) => {
-        this.priorityPicklist.set(priorityPicklist.map((p) => ({ value: p.key, label: p.value })));
+      .subscribe(({ projectTypePicklist }) => {
         this.projectTypePicklist.set(projectTypePicklist.map((p) => ({ value: p.key, label: p.value })));
       });
 
@@ -115,6 +134,16 @@ export class ProjectsFilterPanelContentComponent {
         this.dueDateTo.set(dateRange.dateTo);
       }
     });
+
+    // Re-fetch already-loaded sections whenever filters, search criteria or date range change
+    combineLatest([
+      toObservable(this.filterState),
+      toObservable(this.searchCriteria),
+      toObservable(this.dueDateFrom),
+      toObservable(this.dueDateTo),
+    ])
+      .pipe(skip(1), debounceTime(300), takeUntilDestroyed())
+      .subscribe(() => this.refreshCachedSections());
   }
 
   // Filter panel configuration - computed from projects and current filter state
@@ -131,6 +160,49 @@ export class ProjectsFilterPanelContentComponent {
       definitions
     );
 
+    // Guarantee all picklist sections are visible when the picklist has options, regardless of
+    // cascading filter results. buildCascadingCheckboxSections drops sections with 0 options,
+    // which can happen transiently before the picklist store emits.
+    for (const picklistConfig of PICKLIST_SECTION_CONFIG) {
+      if (sections.some((s) => s.id === picklistConfig.id)) {
+        continue;
+      }
+      const picklist = this.getPicklist(picklistConfig.picklistKey);
+      if (picklist.length === 0) {
+        continue;
+      }
+      const cascadedItems = applyFiltersExcept(
+        filteredProjects,
+        this.filterState(),
+        this.filterAccessors,
+        picklistConfig.id
+      );
+      const cachedCounts = this.picklistCountsCache()[picklistConfig.id];
+      const counts = cachedCounts ?? this.countByAccessor(cascadedItems, this.getAccessor(picklistConfig.accessorKey));
+      const options = picklist.map((entry) => ({
+        value: entry.value,
+        label: this.translocoService.translate(`${picklistConfig.labelPrefix}.${entry.value}`),
+        count: counts[entry.value] ?? 0,
+      }));
+      const insertAfter = undefined; // Section Id to insert section after (e.g. 'projectType')
+      const insertIdx = insertAfter ? sections.findIndex((s) => s.id === insertAfter) : -1;
+      const newSection: FilterSectionConfig = {
+        id: picklistConfig.id,
+        title: this.translocoService.translate(picklistConfig.titleKey),
+        options,
+        selectedValues: this.getMultiSelectedValues(
+          picklistConfig.id,
+          this.normalizeSelectedValue(this.currentFilterState()?.[picklistConfig.selectedKey])
+        ),
+        expanded: this.sectionExpandedStates()[picklistConfig.id] ?? false,
+      };
+      if (insertIdx >= 0) {
+        sections.splice(insertIdx + 1, 0, newSection);
+      } else {
+        sections.push(newSection);
+      }
+    }
+
     const dueDateSection: FilterSectionConfig = {
       id: 'dueDate',
       title: this.translocoService.translate('projects.filter.dueDate'),
@@ -141,13 +213,7 @@ export class ProjectsFilterPanelContentComponent {
       dateFrom: this.dueDateFrom(),
       dateTo: this.dueDateTo(),
     };
-
-    const insertIndex = sections.findIndex((section) => section.id === 'priority');
-    if (insertIndex >= 0) {
-      sections.splice(insertIndex + 1, 0, dueDateSection);
-    } else {
-      sections.push(dueDateSection);
-    }
+    sections.push(dueDateSection);
 
     return {
       sections,
@@ -156,11 +222,9 @@ export class ProjectsFilterPanelContentComponent {
       mainSearchPlaceholder: this.translocoService.translate('projects.filter.searchFiltersPlaceholder'),
       chipColors: {
         status: 'primary',
-        priority: 'secondary',
         projectType: 'tertiary',
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
-        company: 'tertiary',
       },
     };
   });
@@ -190,9 +254,7 @@ export class ProjectsFilterPanelContentComponent {
       return [];
     }
 
-    return Array.isArray(normalized)
-      ? normalized.filter((value) => value !== 'all')
-      : [normalized];
+    return Array.isArray(normalized) ? normalized.filter((value) => value !== 'all') : [normalized];
   }
 
   // Helper methods
@@ -204,21 +266,15 @@ export class ProjectsFilterPanelContentComponent {
     return countByAccessor(projects, accessor);
   }
 
-  private getUniqueValuesByAccessor(
-    projects: ProjectFilterData[],
-    accessor: (project: ProjectFilterData) => string | null | undefined
-  ): string[] {
-    return uniqueValuesByAccessor(projects, accessor);
-  }
-
   private buildStatusOptions(projects: ProjectFilterData[]): { value: string; label: string; count: number }[] {
-    const counts = this.countByAccessor(projects, (project) => this.normalizeStatus(project.status));
-    return STATUS_OPTION_CONFIG
-      .map((status) => ({
-        value: status.value,
-        label: this.translocoService.translate(status.labelKey),
-        count: counts[status.value] || 0,
-      }));
+    // Use API counts when available; fall back to local project counts.
+    const cachedCounts = this.picklistCountsCache()['status'];
+    const counts = cachedCounts ?? this.countByAccessor(projects, (project) => this.normalizeStatus(project.status));
+    return STATUS_OPTION_CONFIG.map((status) => ({
+      value: status.value,
+      label: this.translocoService.translate(status.labelKey),
+      count: counts[status.value] ?? 0,
+    }));
   }
 
   private normalizeText(value: string | null | undefined): string | null {
@@ -235,20 +291,13 @@ export class ProjectsFilterPanelContentComponent {
     if (!normalized) {
       return null;
     }
-
     switch (normalized) {
-      case 'active':
       case 'in-progress':
-      case 'in progress':
         return ProjectStatus.Active;
       case 'on-hold':
-      case 'on hold':
-      case 'onhold':
         return ProjectStatus.OnHold;
       case 'completed':
-      case 'complete':
         return ProjectStatus.Completed;
-      case 'planning':
       case 'pending':
         return ProjectStatus.Planning;
       default:
@@ -260,31 +309,241 @@ export class ProjectsFilterPanelContentComponent {
     projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     picklist: Array<{ value: string; label: string }>,
-    labelPrefix: string
+    labelPrefix: string,
+    sectionId: string
   ): { value: string; label: string; count: number }[] {
-    const counts = this.countByAccessor(projects, accessor);
-    return picklist
-      .map((entry) => ({
-        value: entry.value,
-        label: this.translocoService.translate(`${labelPrefix}.${entry.value}`),
-        count: counts[entry.value] || 0,
-      }));
+    // Use API counts when available; fall back to local project counts so the section is always
+    // visible (buildCascadingCheckboxSections drops sections that return no options).
+    const cachedCounts = this.picklistCountsCache()[sectionId];
+    const counts = cachedCounts ?? this.countByAccessor(projects, accessor);
+    return picklist.map((entry) => ({
+      value: entry.value,
+      label: this.translocoService.translate(`${labelPrefix}.${entry.value}`),
+      count: counts[entry.value] ?? 0,
+    }));
   }
 
   private buildUniqueOptions(
-    projects: ProjectFilterData[],
-    accessor: (project: ProjectFilterData) => string | null | undefined
+    accessor: (project: ProjectFilterData) => string | null | undefined,
+    sectionId: string
   ): { value: string; label: string; count: number }[] {
-    const counts = this.countByAccessor(projects, accessor);
-    return this.getUniqueValuesByAccessor(projects, accessor)
-      .map((value) => ({
-        value,
-        label: value,
-        count: counts[value] || 0,
-      }))
-      .filter((option) => (option.count || 0) > 0);
+    const cached = this.uniqueSectionOptionsCache()[sectionId];
+    if (cached !== undefined) {
+      return cached;
+    }
+    // Not yet loaded — return a placeholder so the section is visible in the accordion.
+    // filterConfig will recompute automatically once the cache is populated.
+    return [{ value: '', label: '', count: 0 }];
   }
 
+  /**
+   * Fetches grouped-project options for a unique filter section from the API and stores
+   * them in `uniqueSectionOptionsCache`. Called once per section on first accordion open.
+   * The cache update causes `filterConfig` to recompute automatically.
+   */
+  private fetchUniqueOptions(apiField: string, sectionId: string, searchCriteria?: SearchCriteria): void {
+    const hadPriorData = this.uniqueSectionOptionsCache()[sectionId] !== undefined;
+    const request: GroupedProjectsRequest = {
+      search: searchCriteria,
+      pagination: {
+        type: 'offset',
+        pageIndex: 0,
+        pageSize: 500,
+      },
+      grouping: {
+        groupBy: [{ field: apiField }],
+        includeItems: false,
+      },
+    };
+
+    this.projectsService
+      .getProjectGrouping(request, 'projects.filter-panel')
+      .pipe(take(1))
+      .subscribe({
+        next: (response) => {
+          const options = response.data.map((group) => {
+            const value = group.groupKey[0]?.value ?? '';
+            return { value, label: value, count: group.itemCount };
+          });
+          this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: options }));
+        },
+        error: () => {
+          if (!hadPriorData) {
+            this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: [] }));
+          }
+        },
+      });
+  }
+
+  /**
+   * Fetches grouped-project counts for a picklist filter section from the API and stores
+   * them in `picklistCountsCache`. Called once per section on first accordion open.
+   * All picklist options are always shown; only their counts update when the cache is populated.
+   * The cache update causes `filterConfig` to recompute automatically.
+   */
+  private fetchPicklistCounts(apiField: string, sectionId: string, searchCriteria?: SearchCriteria): void {
+    const hadPriorData = this.picklistCountsCache()[sectionId] !== undefined;
+    const request: GroupedProjectsRequest = {
+      search: searchCriteria,
+      pagination: {
+        type: 'offset',
+        pageIndex: 0,
+        pageSize: 500,
+      },
+      grouping: {
+        groupBy: [{ field: apiField }],
+        includeItems: false,
+      },
+    };
+
+    this.projectsService
+      .getProjectGrouping(request, 'projects.filter-panel')
+      .pipe(take(1))
+      .subscribe({
+        next: (response) => {
+          const counts: Record<string, number> = {};
+          response.data.forEach((group) => {
+            const value = group.groupKey[0]?.value ?? '';
+            if (value) {
+              counts[value] = group.itemCount;
+            }
+          });
+          this.picklistCountsCache.update((cache) => ({ ...cache, [sectionId]: counts }));
+        },
+        error: () => {
+          if (!hadPriorData) {
+            this.picklistCountsCache.update((cache) => ({ ...cache, [sectionId]: {} }));
+          }
+        },
+      });
+  }
+
+  /**
+   * Fetches grouped-project counts for the status section from the API.
+   * API response values are run through normalizeStatus() so they match the ProjectStatus
+   * enum keys used by STATUS_OPTION_CONFIG. Multiple raw values that map to the same
+   * canonical status are summed.
+   */
+  private fetchStatusCounts(searchCriteria?: SearchCriteria): void {
+    const hadPriorData = this.picklistCountsCache()['status'] !== undefined;
+    const request: GroupedProjectsRequest = {
+      search: searchCriteria,
+      pagination: {
+        type: 'offset',
+        pageIndex: 0,
+        pageSize: 500,
+      },
+      grouping: {
+        groupBy: [{ field: 'status' }],
+        includeItems: false,
+      },
+    };
+
+    this.projectsService
+      .getProjectGrouping(request, 'projects.filter-panel')
+      .pipe(take(1))
+      .subscribe({
+        next: (response) => {
+          const counts: Record<string, number> = {};
+          response.data.forEach((group) => {
+            const raw = group.groupKey[0]?.value ?? '';
+            const canonical = this.normalizeStatus(raw);
+            if (canonical) {
+              counts[canonical] = (counts[canonical] ?? 0) + group.itemCount;
+            }
+          });
+          this.picklistCountsCache.update((cache) => ({ ...cache, status: counts }));
+        },
+        error: () => {
+          if (!hadPriorData) {
+            this.picklistCountsCache.update((cache) => ({ ...cache, status: {} }));
+          }
+        },
+      });
+  }
+
+  /**
+   * Re-fetches every already-loaded accordion section with full cascading search criteria.
+   * Each section excludes its own filter so counts reflect "what you could further narrow by".
+   */
+  private refreshCachedSections(): void {
+    if (this.picklistCountsCache()['status'] !== undefined) {
+      this.fetchStatusCounts(this.buildSearchCriteriaExcluding('status'));
+    }
+
+    for (const section of PICKLIST_SECTION_CONFIG) {
+      if (this.picklistCountsCache()[section.id] !== undefined) {
+        this.fetchPicklistCounts(section.apiField, section.id, this.buildSearchCriteriaExcluding(section.id));
+      }
+    }
+
+    for (const section of UNIQUE_SECTION_CONFIG) {
+      if (this.uniqueSectionOptionsCache()[section.id] !== undefined) {
+        this.fetchUniqueOptions(section.apiField, section.id, this.buildSearchCriteriaExcluding(section.id));
+      }
+    }
+  }
+
+  /**
+   * Builds a SearchCriteria that combines the current keyword search with all active filter
+   * selections EXCEPT the given section. This gives each section cascading counts — i.e.,
+   * "how many projects match all other active filters" for each of its own options.
+   */
+  private buildSearchCriteriaExcluding(excludeSectionId: string): SearchCriteria | undefined {
+    const keyword = this.searchCriteria()?.keyword;
+    const activeFilters = this.filterState();
+
+    // Maps internal section IDs to the lowercase API filter field names
+    const sectionToApiFilterField: Record<string, string> = {
+      status: 'status',
+      projectType: 'projecttype',
+      assignedShop: 'assignedshop',
+    };
+
+    const conditions: FilterElement[] = [];
+
+    for (const [sectionId, values] of Object.entries(activeFilters)) {
+      if (sectionId === excludeSectionId || values.length === 0) {
+        continue;
+      }
+      const apiField = sectionToApiFilterField[sectionId];
+      if (!apiField) {
+        continue;
+      }
+      const cleanValues = values.filter((v: string) => v !== '');
+      const hasBlank = cleanValues.length !== values.length;
+      if (hasBlank) {
+        const blankCondition: FilterElement = { field: apiField, operator: 'isBlank' };
+        if (cleanValues.length > 0) {
+          // Pass non-empty values with 'eq' and also match blank/null fields via 'isBlank'
+          conditions.push({ group: 'OR', conditions: [{ field: apiField, operator: 'eq', values: cleanValues }, blankCondition] });
+        } else {
+          conditions.push(blankCondition);
+        }
+      } else {
+        conditions.push({ field: apiField, operator: 'eq', values: cleanValues });
+      }
+    }
+
+    // Include due date filter
+    const dateFrom = this.dueDateFrom();
+    const dateTo = this.dueDateTo();
+    if (dateFrom && dateTo) {
+      conditions.push({ field: 'estimatedcompletion', operator: 'between', values: [dateFrom, dateTo] });
+    } else if (dateFrom) {
+      conditions.push({ field: 'estimatedcompletion', operator: 'gte', values: [dateFrom] });
+    } else if (dateTo) {
+      conditions.push({ field: 'estimatedcompletion', operator: 'lte', values: [dateTo] });
+    }
+
+    const filters: FilterGroup | undefined = conditions.length > 0 ? { group: 'AND', conditions } : undefined;
+
+    if (!keyword && !filters) {
+      return undefined;
+    }
+
+    return { keyword, filters };
+  }
 
   private buildDefinitions(filterState: ProjectsFilterState | undefined): CascadingSectionDefinition<Project>[] {
     const uniqueDefinitions = UNIQUE_SECTION_CONFIG.map((section) =>
@@ -293,16 +552,10 @@ export class ProjectsFilterPanelContentComponent {
         titleKey: section.titleKey,
         getSelectedValues: () =>
           section.mode === 'multi'
-            ? this.getMultiSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              )
-            : this.getSingleSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              ),
+            ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
+            : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
-          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey)),
+          this.buildUniqueOptions(this.getAccessor(section.accessorKey), section.id),
         collapseOnSelect: false,
       })
     );
@@ -313,20 +566,15 @@ export class ProjectsFilterPanelContentComponent {
         titleKey: section.titleKey,
         getSelectedValues: () =>
           section.mode === 'multi'
-            ? this.getMultiSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              )
-            : this.getSingleSelectedValues(
-                section.id,
-                this.normalizeSelectedValue(filterState?.[section.selectedKey])
-              ),
+            ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
+            : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
           this.buildPicklistOptions(
             projects,
             this.getAccessor(section.accessorKey),
             this.getPicklist(section.picklistKey),
-            section.labelPrefix
+            section.labelPrefix,
+            section.id
           ),
         collapseOnSelect: false,
       })
@@ -347,8 +595,6 @@ export class ProjectsFilterPanelContentComponent {
 
   private getPicklist(key: PicklistKey): Array<{ value: string; label: string }> {
     switch (key) {
-      case 'priorityPicklist':
-        return this.priorityPicklist();
       case 'projectTypePicklist':
         return this.projectTypePicklist();
       default:
@@ -383,9 +629,7 @@ export class ProjectsFilterPanelContentComponent {
     };
   }
 
-  private getAccessor(
-    key: FilterAccessorKey
-  ): (project: ProjectFilterData) => string | null | undefined {
+  private getAccessor(key: FilterAccessorKey): (project: ProjectFilterData) => string | null | undefined {
     return this.filterAccessors[key] as (project: ProjectFilterData) => string | null | undefined;
   }
 
@@ -561,6 +805,28 @@ export class ProjectsFilterPanelContentComponent {
     }
 
     this.onDueDateChanged({ dateFrom: event.dateFrom, dateTo: event.dateTo });
+  }
+
+  onSectionExpandedChanged(event: SectionExpandedChangeEvent): void {
+    this.sectionExpandedStates.update((states) => ({ ...states, [event.sectionId]: event.expanded }));
+
+    if (event.expanded) {
+      const criteria = this.buildSearchCriteriaExcluding(event.sectionId);
+
+      if (event.sectionId === 'status' && this.picklistCountsCache()['status'] === undefined) {
+        this.fetchStatusCounts(criteria);
+      }
+
+      const uniqueSection = UNIQUE_SECTION_CONFIG.find((s) => s.id === event.sectionId);
+      if (uniqueSection && this.uniqueSectionOptionsCache()[event.sectionId] === undefined) {
+        this.fetchUniqueOptions(uniqueSection.apiField, event.sectionId, criteria);
+      }
+
+      const picklistSection = PICKLIST_SECTION_CONFIG.find((s) => s.id === event.sectionId);
+      if (picklistSection && this.picklistCountsCache()[event.sectionId] === undefined) {
+        this.fetchPicklistCounts(picklistSection.apiField, event.sectionId, criteria);
+      }
+    }
   }
 
   // Clear Due Date range
