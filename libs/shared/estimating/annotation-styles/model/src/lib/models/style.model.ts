@@ -24,3 +24,6 @@ export interface Style {
   industries?: Industry[];
   sourceId?: string;
 }
+
+export const DEFAULT_STYLE_ID = 'default';
+export const DEFAULT_STYLE_NAME = 'Default';
