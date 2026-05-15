@@ -62,7 +62,6 @@ export class ConsumeSplitWindowTakeoffEffects {
   // No consumer effect needed for broadcastUpdateTakeoffInProgress:
   // no UI state changes (e.g., spinner) are required in the primary window
   // when the split-window tab begins an update.
-
   updateTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess),
@@ -83,12 +82,14 @@ export class ConsumeSplitWindowTakeoffEffects {
   updateTakeoffFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed),
-      mergeMap(() => {
+      tap(() => {
         this.toastService.error(
           this.translocoService.translate(
             'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
           )
         );
+      }),
+      mergeMap(() => {
         return [AnnotationCommands.reloadAnnotationGroups()];
       })
     )
