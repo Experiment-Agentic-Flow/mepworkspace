@@ -1,5 +1,5 @@
 import { I18nPluralPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit, ViewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
@@ -17,6 +17,8 @@ import { GenerateFileButtonComponent } from '../generate-file-button/generate-fi
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class FilesDashboardComponent implements OnInit {
+  @ViewChild('filesGrid') protected readonly filesGrid: FilesGridComponent;
+
   private readonly router = inject(Router);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
