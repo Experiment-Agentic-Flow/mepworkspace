@@ -2,12 +2,13 @@
   <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
     <span class="version-number-label">{{ cell.text }}</span>
     @if (cell.data.newestAvailableVersion != null) {
+      <!-- Stop propagation to prevent triggering cell edit mode when clicking the button -->
       <button
         #newVersionIcon
         class="new-version-available-button"
         type="button"
         [attr.aria-label]="t('newVersionAvailableTooltip')"
-        (click)="onNewVersionAvailableClick(cell.data)"
+        (click)="onNewVersionAvailableClick(cell.data); $event.stopPropagation()"
       >
         <img class="new-version-available-icon" src="assets/images/new-version-available.svg" />
       </button>
@@ -22,12 +23,13 @@
         <div *dxTemplate="let _ of 'content'">{{ t('newVersionAvailableTooltip') }}</div>
       </dx-tooltip>
     } @else {
+      <!-- Stop propagation to prevent triggering cell edit mode when clicking the button -->
       <button
         #addNewVersionBtn
         mepRowHoverInit
         ancestorSelector=".dx-data-row"
         (rowHoverChange)="onRowHover($event, addNewVersionBtn)"
-        (click)="onAddVersionClick(cell.data)"
+        (click)="onAddVersionClick(cell.data); $event.stopPropagation()"
         class="version-add-icon-button"
         [class.row-hovered]="isThisRowHovered(addNewVersionBtn)"
         type="button"
