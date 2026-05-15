@@ -82,6 +82,13 @@ export default defineConfig({
      */
     navigationTimeout: 30_000,
 
+    /**
+     * Run headless on CI, headed locally. Playwright already defaults to
+     * headless when CI=true, but being explicit here makes the intent clear
+     * and searchable.
+     */
+    headless: isCI,
+
     /** Collect a trace on the first retry of a failed test for debugging. */
     trace: 'on-first-retry',
 

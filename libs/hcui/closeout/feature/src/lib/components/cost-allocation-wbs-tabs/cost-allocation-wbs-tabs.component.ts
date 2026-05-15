@@ -172,6 +172,17 @@ export class CostAllocationWbsTabsComponent implements OnInit, AfterViewInit {
   /** Static cache of WBS cost allocations by tree name (populated once). */
   private readonly allWbsTagsByTree = signal(new Map<string, WbsCostAllocation[]>());
 
+  /** True when the active tab's WBS tree has at least one node (tag). */
+  hasWbsTags = computed(() => {
+    const activeTab = this.activeTabId();
+    if (!activeTab) return false;
+    const tree = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      ?.find((t) => this.getWbsDataFieldName(t.name) === activeTab);
+    if (!tree) return false;
+    return this.wbsApi.wbsNodesList().some((node) => node.treeId === tree.id);
+  });
+
   /**
    * Derives the current tab's cost items from the active tab
    * and the static WBS cost allocation cache.

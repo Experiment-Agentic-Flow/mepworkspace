@@ -2,13 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import {
   CreateProjectRequest,
+  GroupedProjectsRequest,
+  GroupedProjectsResponse,
   Project,
   SearchProjectsRequest,
   SearchProjectsResponse,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
-import { EMPTY, map, Observable, of } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { ProjectsDataAccessConfig } from '../config/projects.config';
 
 @Injectable({ providedIn: 'root' })
@@ -23,7 +25,7 @@ export class ProjectsService {
     );
   }
 
-  // Get Corsa projects
+  // Search for Corsa projects
   searchProjects(request: SearchProjectsRequest, apiMessagesContext?: string): Observable<SearchProjectsResponse> {
     const options = this.buildContextOptions(apiMessagesContext);
 
@@ -38,6 +40,22 @@ export class ProjectsService {
           totalAssembliesCount: result.totalAssembliesCount ?? 0,
           totalActiveProjects: result.totalActiveProjects ?? 0,
           totalAvgCompletion: result.totalAvgCompletion ?? 0,
+        }))
+      );
+  }
+
+  // Get Corsa projects grouping
+  getProjectGrouping(
+    request: GroupedProjectsRequest,
+    apiMessagesContext?: string
+  ): Observable<GroupedProjectsResponse> {
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient
+      .post<GroupedProjectsResponse>(`${this.dataAccessConfig.corsaApiUrl}/project/search/grouped`, request, options)
+      .pipe(
+        map((result) => ({
+          ...result,
+          data: result.data ?? [],
         }))
       );
   }
