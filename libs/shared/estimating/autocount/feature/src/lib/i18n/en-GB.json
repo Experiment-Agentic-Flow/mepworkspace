@@ -41,7 +41,8 @@
     "drawAndCloseResults": "Draw & Close",
     "addMissedSymbols": "Add Missed Symbols",
     "addClassToAILibrary": "Add class to AI symbol library",
-    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings."
+    "addClassToAILibraryTooltip": "Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.",
+    "deleteSelectedResults": "Delete Selected Results"
   },
   "search": {
     "cancelButton": "Cancel",
@@ -83,7 +84,6 @@
     "reviewInGrid": "Review in Grid",
     "reviewOnDrawingButton": "Review on Drawing",
     "selectAllResults": "Select All Results",
-    "deleteSelectedResults": "Delete Selected Results",
     "editSearchButton": "Edit Search",
     "editSearchButtonDisabledTooltip": "Searches found using the Automate Takeoff process cannot be edited",
     "addClassToAILibrary": "Add class to AI symbol library",
