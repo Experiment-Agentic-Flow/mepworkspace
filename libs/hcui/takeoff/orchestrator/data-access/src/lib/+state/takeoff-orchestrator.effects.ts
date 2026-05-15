@@ -41,17 +41,17 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
-  private actions$ = inject<Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>>(Actions as any);
-  private actionsHub$ = inject<Actions<HubAction>>(Actions as any);
-  private toastService = inject(MepToastService);
-  private translocoService = inject(TranslocoService);
-  private takeoffOrchestratorService = inject(TakeoffOrchestratorService);
-  private automaticFittingsFacade = inject(AutomaticFittingsFacade);
-  private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
-  private authenticateApi = inject(AuthenticateApi);
-  private takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
-  private store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
-  private notifyService = inject(EstimateItemUpdateNotificationsService);
+  private readonly actions$ = inject<Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>>(Actions as any);
+  private readonly actionsHub$ = inject<Actions<HubAction>>(Actions as any);
+  private readonly toastService = inject(MepToastService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly takeoffOrchestratorService = inject(TakeoffOrchestratorService);
+  private readonly automaticFittingsFacade = inject(AutomaticFittingsFacade);
+  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly takeoffSagaHub = inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) as { url: string; hubName: string };
+  private readonly store = inject(Store) as Store<TakeoffOrchestratorPartialState>;
+  private readonly notifyService = inject(EstimateItemUpdateNotificationsService);
 
   private linkLineItemAnnotation_annotationGroupsToSave: Map<string, AnnotationGroup[]> = new Map<
     string,
