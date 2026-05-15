@@ -6,7 +6,7 @@ export class IntegratedDistributorsFilterHelper {
     if (!distributors) return [];
     if (!filters) return distributors;
 
-    const companyTerm = filters.generalCompanyFilter?.toLowerCase().trim();
+    const companyTerm  = filters.generalCompanyFilter?.toLowerCase().trim();
     const activeCriteria = (Object.keys(filters) as Array<keyof IntegratedDistributorsFilters>)
       .filter(key => 
         key !== 'generalCompanyFilter' && 
@@ -15,7 +15,7 @@ export class IntegratedDistributorsFilterHelper {
         filters[key] !== ''
       );
 
-    const istrue = distributors.filter(item => {
+    return distributors.filter(item => {
       const matchesGeneral = !companyTerm || 
         item.companyName?.toLowerCase().includes(companyTerm) || 
         item.companyId?.toString().includes(companyTerm) ||
@@ -47,7 +47,5 @@ export class IntegratedDistributorsFilterHelper {
         }
       });
     });
-
-    return istrue;
   }
 }

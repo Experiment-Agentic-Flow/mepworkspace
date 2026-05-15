@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit } from "@angular/core";
 import { debounceTime, map, Observable, startWith, Subject, takeUntil } from "rxjs";
 import { StateService } from "../../application-services/state.service";
-import { IntegratedDistributorsFilters } from "@hcworkspace/admin-assist-portal/app";
+import { IntegratedDistributorsFilters } from "../../../../../../../../apps/admin-assist-portal/src/app/models/admin-assist-service/responses/integrated-distributors-filter.model";
 import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidationErrors } from "@angular/forms";
 import { TranslocoService } from "@jsverse/transloco";
 import { IntegratedDistributorsTranslocoLoadService } from "../../services/integrated-distributors-transloco-load.service";
-import { FilterTypePipe } from "@hcworkspace/admin-assist-portal/shared/feature";
+import { FilterTypePipe } from "../../../../../../shared/feature/src/lib/pipes/filter-type.pipe";
 import { DatePipe } from "@angular/common";
 
 @Component({
@@ -151,8 +151,8 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
       const value = control.get('value')?.value;
 
       if (id && this.filterTypePipe.transform(id) === 'date') {
-        const startDatePart = value?.startDate ? new Date(value.startDate).toLocaleDateString('en-CA').split('T')[0] : null;
-        const endDatePart = value?.endDate ? new Date(value.endDate).toLocaleDateString('en-CA').split('T')[0] : null;
+        const startDatePart = value?.startDate ? new Date(value.startDate).toLocaleDateString('en-CA').split('T')[0] : new Date().toLocaleDateString('en-CA').split('T')[0];
+        const endDatePart = value?.endDate ? new Date(value.endDate).toLocaleDateString('en-CA').split('T')[0] : new Date().toLocaleDateString('en-CA').split('T')[0];
         const startTimePart = value?.startTime ?? '00:00';
         const endTimePart = value?.endTime ?? '23:59';
         (newFilters as any)[id] = {
@@ -204,8 +204,8 @@ export class FilterPanelComponent implements OnInit, OnDestroy {
       const { startDate, endDate, startTime, endTime } = val;
       if (!startDate || !endDate) return null;
 
-      const startDatePart = startDate ? new Date(startDate).toLocaleDateString('en-CA').split('T')[0] : null;
-      const endDatePart = endDate ? new Date(endDate).toLocaleDateString('en-CA').split('T')[0] : null;
+      const startDatePart = new Date(startDate).toLocaleDateString('en-CA').split('T')[0];
+      const endDatePart = new Date(endDate).toLocaleDateString('en-CA').split('T')[0];
       const startTimePart = startTime ?? '00:00';
       const endTimePart = endTime ?? '23:59';
       const intervalStartTime = new Date(`${startDatePart}T${startTimePart}:00`);
