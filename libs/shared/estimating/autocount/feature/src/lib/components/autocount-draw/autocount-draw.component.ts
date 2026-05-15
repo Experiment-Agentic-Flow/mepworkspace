@@ -72,10 +72,15 @@ export class AutocountDrawComponent {
     private stylesFacade: StylesFacade
   ) {
     effect(() => {
+      // TODO: this effect is retrofitting the old "init" logic.
+      // There's likely a better way to reason about this with signals.
+
+      // when selecting a different search...
       this.primarySearchId();
       this.subSearchId();
       this.currentConfidence = this.currentSearchConfidence();
 
+      // ...reset selected matches
       untracked(() => {
         this.selectAll(true);
       });
@@ -88,13 +93,15 @@ export class AutocountDrawComponent {
 
   onSelectedAutoCountLayerChanged(layer: LayerNode) {
     this.selectedAutoCountLayerId.set(layer.id);
+    
     if (layer.metadata?.styleReferenceId) {
       this.selectedAutoCountStyleId.set(layer.metadata.styleReferenceId);
     }
   }
 
-  private drawSelectedMatches() {
+   private drawSelectedMatches() {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
+      // toggle adding missed symbols off to commit any pending symbols before drawing
       this.autocountFacade.toggleAddingMissedSymbols();
     }
 
@@ -144,6 +151,8 @@ export class AutocountDrawComponent {
       });
 
       this.updateSearchStyleAndLayer(style.id);
+
+      // we make sure that the results are deselected after drawing
       this.selectAll(false);
     });
   }
