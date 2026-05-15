@@ -42,6 +42,7 @@ import { test as setup } from "../../Core/Configuration/fixtures";
 import { loginToSite } from "../../Auth/login-helper";
 import { AUTH_FILE } from "../../Auth/constants";
 import { readTokenExpiry } from "../../Auth/token-helper";
+import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 
 /**
  * Default maximum age (in hours) before a cached session is considered stale.
@@ -99,22 +100,51 @@ function isAuthFileFresh(filePath: string, maxHours: number): boolean {
 }
 
 setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
-  // Skip login entirely if a fresh session is already cached on disk.
-  if (!FORCE_REAUTH && isAuthFileFresh(AUTH_FILE, maxAgeHours())) {
-    return;
-  }
+  const isFresh = !FORCE_REAUTH && isAuthFileFresh(AUTH_FILE, maxAgeHours());
 
-  if (FORCE_REAUTH) {
-    console.log("[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
+  if (isFresh) {
+    // Restore existing cookies + localStorage into this browser context so we can
+    // navigate as the authenticated user without performing a full re-login.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const saved = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf-8')) as any;
+    if (saved.cookies?.length) {
+      await page.context().addCookies(saved.cookies);
+    }
+    // Inject localStorage via an init script so the values are present before
+    // Angular bootstraps on the first navigation.
+    for (const origin of saved.origins ?? []) {
+      for (const item of origin.localStorage ?? []) {
+        await page.addInitScript(
+          ({ name, value }: { name: string; value: string }) => {
+            localStorage.setItem(name, value);
+          },
+          item
+        );
+      }
+    }
   } else {
-    console.log("[auth.setup] No fresh auth state found — performing login.");
+    if (FORCE_REAUTH) {
+      console.log("[auth.setup] PLAYWRIGHT_FORCE_REAUTH=1 — performing fresh login.");
+    } else {
+      console.log("[auth.setup] No fresh auth state found — performing login.");
+    }
+    // Credentials are already resolved by global-setup.ts (Azure App Config + Key Vault).
+    const login = getLogin("ProjectOwner");
+    await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
   }
 
-  // Credentials are already resolved by global-setup.ts (Azure App Config + Key Vault).
-  const login = getLogin("ProjectOwner");
-  await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
+  // Navigate to All Estimates and wait for the data grid to fully load.
+  // This keeps the auth window open until the session is fully populated —
+  // Angular will initialise user preferences (including WBS category state)
+  // and write them to localStorage before the auth state is saved.
+  // EstMep-ProjectOwner tests then start with this warmed-up state.
+  console.log("[auth.setup] Navigating to All Estimates to warm up session state...");
+  const allEstimatesPage = new AllEstimatesPage(page);
+  await allEstimatesPage.goto();
+  await allEstimatesPage.waitForGrid();
+  console.log("[auth.setup] All Estimates grid loaded — session is warm.");
 
-  // Persist cookies + localStorage so EstMep workers can reuse this session.
+  // Persist the enriched cookies + localStorage so EstMep workers can reuse it.
   await page.context().storageState({ path: AUTH_FILE });
   console.log(`[auth.setup] Saved auth state to "${AUTH_FILE}".`);
 });

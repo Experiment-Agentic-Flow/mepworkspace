@@ -42,6 +42,21 @@ export interface ILogin {
    * After resolution: the actual email address.
    */
   userName: string;
+  /**
+   * Optional display name as shown by the application (e.g. "Ajit CA Electrical").
+   *
+   * This field is intentionally **not read** by test assertions. The canonical
+   * source for the authenticated user's display name is the auth token file —
+   * use `extractDisplayName(AUTH_FILE)` from `src/Auth/token-helper.ts` instead.
+   * That function reads `mepauthenticate.token.name` from the Playwright
+   * storageState, which always reflects the actual account regardless of who
+   * runs the automation.
+   *
+   * The field is retained in the interface for documentation purposes and for
+   * any tooling that may need to render a human-readable label alongside the
+   * environment config (e.g. CLI scripts, reports).
+   */
+  displayName?: string;
   additionalUrlQueryParams?: IUrlQueryParam[];
 }
 
@@ -103,6 +118,59 @@ export interface IProject {
 }
 
 /**
+ * Fields surfaced in the Create / Edit Estimate modal in the UI.
+ *
+ * All dropdown values are stored as the option label text exactly as it
+ * appears in the UI (e.g. "Electrical", "Hours"). Confirm each value via
+ * an ARIA snapshot of the Create Estimate modal before running the test.
+ *
+ * submitByDate is stored as "MM/DD/YYYY" matching the date picker format.
+ * projectName is the display label of the project in the project dropdown.
+ */
+export interface IEstimateFormFields {
+  readonly name: string;
+  /** User-visible estimate identifier, e.g. "EST-abc123". */
+  readonly estimateId: string;
+  /** Dropdown option label, e.g. "Electrical". TODO: confirm valid option. */
+  readonly industry: string;
+  /** Dropdown option label, e.g. "Hours". TODO: confirm valid option. */
+  readonly laborUnits: string;
+  /** Dropdown option label, e.g. "Imperial". TODO: confirm valid option. */
+  readonly measurementUnits: string;
+  /** Dropdown option label, e.g. "In Progress". TODO: confirm valid option. */
+  readonly status: string;
+  /** Format the date picker renders: "MM/DD/YYYY". */
+  readonly submitByDate: string;
+  /**
+   * Display label of the project as shown in the project dropdown.
+   * When omitted, `fillForm()` clicks the "Create New Project" footer button
+   * so the HCUI orchestrator creates the Connect project together with the
+   * estimate (the only path that works for freshly-created Connect projects).
+   */
+  readonly projectName?: string;
+}
+
+/**
+ * Shape of an Estimate resource returned by the Estimates API (POST/GET response).
+ * Extend with additional server fields once the API contract is confirmed.
+ *
+ * TODO: Verify the exact field names against the real API response.
+ */
+export interface IEstimate {
+  readonly id: string;
+  readonly name: string;
+  readonly estimateId?: string;
+  readonly industry?: string;
+  readonly laborUnits?: string;
+  readonly measurementUnits?: string;
+  readonly status?: string;
+  /** ISO timestamp or date string for the submit-by date, e.g. "2026-06-12T00:00:00Z". */
+  readonly submitByDate?: string;
+  readonly projectId?: string;
+  readonly [key: string]: unknown;
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -137,6 +205,13 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   projectsApiBaseUrl?: string;
+  /**
+   * Base URL for the Estimates / MEP Platform Services API
+   * (e.g. "https://dev-services.trimbleplatform.ninja").
+   * This is a different host from `projectsApiBaseUrl`.
+   * Falls back to `projectsApiBaseUrl` then `baseUrl` when omitted.
+   */
+  estimatesApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };

@@ -8,6 +8,7 @@
 import { test as base, expect } from '../Core/Configuration/fixtures';
 import { HomePage } from '../Pages/home.page';
 import { Projects } from '../APIs/Projects/Projects';
+import { Estimates } from '../APIs/Estimates/Estimates';
 import { extractBearerToken } from '../Auth/token-helper';
 import { AUTH_FILE } from '../Auth/constants';
 
@@ -19,7 +20,12 @@ export type AppFixtures = {
   homePage: HomePage;
   /** Pre-configured Projects API client authenticated with the current session's Bearer token. */
   projectsApi: Projects;
+  /** Pre-configured Estimates API client authenticated with the current session's Bearer token. */
+  estimatesApi: Estimates;
 };
+
+/** Safety guard: only allow known non-production hostnames for API mutation. */
+const ALLOWED_HOSTS = /\.stage\.|\b\.dev\.|localhost|\.stg\.|\btest\.|trimbleplatform\.ninja/i;
 
 /**
  * Extended test with app-specific fixtures.
@@ -45,7 +51,6 @@ export const test = base.extend<AppFixtures>({
     // An allowlist approach ensures any unrecognised hostname (including future
     // prod URLs that may not contain the word "prod") is blocked by default,
     // preventing accidental POST/DELETE calls against real production data.
-    const ALLOWED_HOSTS = /\.stage\.|\.dev\.|localhost|\.stg\.|\.test\./i;
     const hostname = new URL(apiBaseUrl).hostname;
     if (!ALLOWED_HOSTS.test(hostname)) {
       throw new Error(
@@ -58,7 +63,25 @@ export const test = base.extend<AppFixtures>({
     const api = new Projects(request, token, apiBaseUrl);
     await use(api);
   },
+
+  estimatesApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+
+    const hostname = new URL(apiBaseUrl).hostname;
+    if (!ALLOWED_HOSTS.test(hostname)) {
+      throw new Error(
+        `[estimatesApi fixture] Hostname "${hostname}" is not a recognised non-production host. ` +
+          `Only dev, stage, and localhost URLs are permitted.`
+      );
+    }
+
+    const api = new Estimates(request, token, apiBaseUrl);
+    await use(api);
+  },
 });
 
 export { expect };
-
