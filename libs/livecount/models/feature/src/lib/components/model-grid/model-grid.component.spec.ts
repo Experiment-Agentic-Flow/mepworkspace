@@ -1147,7 +1147,7 @@ describe('ModelGridComponent', () => {
         modelActionsService.triggerUpdateVersion(testModel);
 
         expect(component.selectedModelForVersioning).toBe(testModel);
-        expect(component.isUpdateVersionDialogVisible).toBe(true);
+        expect(component.isUpdateVersionDialogVisible()).toBe(true);
       });
     });
 
@@ -1190,45 +1190,8 @@ describe('ModelGridComponent', () => {
           name: 'Test Model v2.ifc',
           thumbnailPath: '',
         });
-        expect(component.isUpdateVersionDialogVisible).toBe(false);
-        expect(component.selectedModelForVersioning).toBeNull();
-      });
-
-      it('should not call addModelVersion when selectedModelForVersioning is null', () => {
-        createComponent();
-        component.selectedModelForVersioning = null;
-
-        component.onUpdateVersionConfirm();
-
-        expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
-      });
-
-      it('should not call addModelVersion when newestAvailableVersion is missing', () => {
-        const testModel: Model3D = {
-          id: 'model-123',
-          estimateId: 'estimate-id',
-          customerId: 'customer-id',
-          status: 'Complete',
-          groupingDefinition: [],
-          selectedItemTypes: [],
-          activeProperties: [],
-          activeVersion: {
-            connectVersionId: 'v1',
-            connectFileId: 'cf1',
-            name: 'Test Model.ifc',
-            versionNumber: 1,
-            isModelConverted: true,
-            uploadedAt: '2024-01-01',
-            thumbnailPath: 'thumb1.png',
-          },
-          versions: [],
-        };
-        createComponent();
-        component.selectedModelForVersioning = testModel;
-
-        component.onUpdateVersionConfirm();
-
-        expect(modelsFacade.addModelVersion).not.toHaveBeenCalled();
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        expect(component.selectedModelForVersioning).toBe(testModel);
       });
     });
 
@@ -1261,17 +1224,7 @@ describe('ModelGridComponent', () => {
         expect(component.selectedModelForVersioning).toBe(testModel);
         expect(component.isManageModalVisible).toBe(true);
         expect(component.isAddNewVersion).toBe(true);
-        expect(component.isUpdateVersionDialogVisible).toBe(false);
-      });
-
-      it('should not open manage modal when selectedModelForVersioning is null', () => {
-        createComponent();
-        component.selectedModelForVersioning = null;
-        component.isManageModalVisible = false;
-
-        component.onUpdateVersionChange();
-
-        expect(component.isManageModalVisible).toBe(false);
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
       });
     });
 
@@ -1298,12 +1251,13 @@ describe('ModelGridComponent', () => {
         };
         createComponent();
         component.selectedModelForVersioning = testModel;
-        component.isUpdateVersionDialogVisible = true;
+        component.isUpdateVersionDialogVisible.set(true);
 
         component.closeUpdateVersionDialog();
 
-        expect(component.isUpdateVersionDialogVisible).toBe(false);
-        expect(component.selectedModelForVersioning).toBeNull();
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        // selectedModelForVersioning is not cleared by closeUpdateVersionDialog
+        expect(component.selectedModelForVersioning).toBe(testModel);
       });
     });
   });

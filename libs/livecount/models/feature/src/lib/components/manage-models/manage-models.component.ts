@@ -34,14 +34,9 @@ export class ManageModelsComponent implements OnDestroy {
   isMetricJob: boolean = false;
   selectedEstimateName = '';
   selectedModelDetails: {
-    allFilesPromises: Promise<{
-      fileName: string;
-      connectFileId: string;
-      versionId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
+    fileName: string;
+    connectFileId: string;
+    versionId: string;
   };
   isModelSelected = false;
   private unsubscribe$ = new Subject<void>();
@@ -62,16 +57,11 @@ export class ManageModelsComponent implements OnDestroy {
   }
 
   onModelSelected(modelDetails: {
-    allFilesPromises: Promise<{
-      fileName: string;
-      connectFileId: string;
-      versionId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
+    fileName: string;
+    connectFileId: string;
+    versionId: string;
   }): void {
-    this.isModelSelected = modelDetails.allFilesPromises.length > 0;
+    this.isModelSelected = !!modelDetails.connectFileId;
 
     if (this.isModelSelected) {
       // Update model details
@@ -90,7 +80,7 @@ export class ManageModelsComponent implements OnDestroy {
    * - **Add New Version Mode**: Resolves the selected file and dispatches an `addModelVersion` action.
    *   The effect will handle thumbnail fetching.
    */
-  async onConfirm(): Promise<void> {
+  onConfirm(): void {
     if (this.isAddNewVersion) {
       this.processModelVersion();
     } else {
@@ -104,51 +94,30 @@ export class ManageModelsComponent implements OnDestroy {
     this.emitClose();
   }
 
-  async processModelVersion(): Promise<void> {
-    Promise.all(this.selectedModelDetails.allFilesPromises)
-      .then((files) => {
-        if (files.length > 0) {
-          const file = files[0];
-          this.modelsFacade.addModelVersion({
-            modelId: this.modelId,
-            connectFileId: file.connectFileId,
-            versionId: file.versionId,
-            name: file.fileName,
-            thumbnailPath: '',
-          });
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  processModelVersion(): void {
+    this.modelsFacade.addModelVersion({
+      modelId: this.modelId,
+      connectFileId: this.selectedModelDetails.connectFileId,
+      versionId: this.selectedModelDetails.versionId,
+      name: this.selectedModelDetails.fileName,
+      thumbnailPath: '',
+    });
   }
 
-  async processModel(): Promise<void> {
-    Promise.all(this.selectedModelDetails.allFilesPromises)
-      .then((files) => {
-        if (files.length > 0) {
-          files.forEach((file) => {
-            const model: AddModelDetails = {
-              id: Guid.create().toString(),
-              connectFileId: file.connectFileId,
-              versionId: file.versionId,
-              name: file.fileName,
-              thumbnailPath: '',
-              status: '0',
-              createdDate: new Date().toUTCString(),
-              estimateId: this.selectedModelDetails.selectedEstimateId,
-              customerId: this.selectedModelDetails.selectedCustomerId,
-              groupingDefinition: [],
-              selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)),
-              activeProperties: [],
-            };
-            this.modelsFacade.addModel(model);
-          });
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
+  processModel(): void {
+    const model: AddModelDetails = {
+      id: Guid.create().toString(),
+      connectFileId: this.selectedModelDetails.connectFileId,
+      versionId: this.selectedModelDetails.versionId,
+      name: this.selectedModelDetails.fileName,
+      thumbnailPath: '',
+      status: '0',
+      createdDate: new Date().toUTCString(),
+      groupingDefinition: [],
+      selectedItemTypes: this.selectedItemTypes.map((item) => (typeof item === 'string' ? item : item.id)),
+      activeProperties: [],
+    };
+    this.modelsFacade.addModel(model);
   }
 
   private emitClose() {

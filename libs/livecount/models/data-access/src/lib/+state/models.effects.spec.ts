@@ -520,6 +520,42 @@ describe(ModelsEffects.name, () => {
         },
       });
     });
+
+    it('should retrieve estimateId and customerId from APIs and pass them to addModel', (done) => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const thumbnailBlob = new Blob(['fake-image'], { type: 'image/png' });
+      const addModelResponse: Model3D = {
+        ...model,
+        activeVersion: {
+          ...model.activeVersion,
+          fileDownloadUrl: 'https://example.com/model-download',
+          isModelConverted: false,
+        },
+      };
+      
+      jest.spyOn(serviceStub, 'loadConnectFileThumbnail').mockReturnValue(Promise.resolve(thumbnailBlob));
+      const serviceSpy = jest.spyOn(serviceStub, 'addModel').mockReturnValue(of(addModelResponse));
+      
+      const effects = TestBed.inject(ModelsEffects);
+      // addModel with model that doesn't have estimateId/customerId
+      const modelWithoutIds: AddModelDetails = {
+        ...addModel,
+        estimateId: undefined,
+        customerId: undefined,
+      };
+      actions$.next(ModelsActions.addModel({ model: modelWithoutIds }));
+
+      effects.add3DModelAndTakeoffItems$.subscribe((result) => {
+        // Verify that addModel was called with estimateId and customerId from APIs
+        expect(serviceSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            estimateId: 'estimateId', // From EstimatesApi mock
+            customerId: 'customerId', // From CustomerApi mock
+          })
+        );
+        done();
+      });
+    });
   });
 
   describe('deleteModels$', () => {

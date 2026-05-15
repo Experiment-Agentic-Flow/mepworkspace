@@ -3,7 +3,7 @@ import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 export interface AddModelDetails {
   id: string;
   customerId?: string;
-  estimateId: string;
+  estimateId?: string;
   connectFileId: string;
   versionId: string;
   name: string;

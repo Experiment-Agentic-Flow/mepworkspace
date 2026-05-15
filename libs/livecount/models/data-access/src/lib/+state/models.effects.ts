@@ -172,16 +172,20 @@ export class ModelsEffects {
   add3DModelAndTakeoffItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
-      concatMap((_action) => {
+      switchMap((_action) => {
         const model = _action.model;
         const { connectFileId, versionId } = model;
 
+        // Retrieve context IDs from APIs
+        const estimateId = this.estimatesApi.selectedEstimateId();
+        const customerId = this.customerApi.selectedCustomerId();
+
         // First, fetch the thumbnail using connectFileId and versionId
         return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
-          mergeMap((blob) => this.blobToBase64(blob)),
-          // Then add the model with the fetched thumbnail
-          mergeMap((thumbnailPath) =>
-            this.modelsService.addModel({ ...model, thumbnailPath }).pipe(
+          switchMap((blob) => this.blobToBase64(blob)),
+          // Then add the model with the fetched thumbnail and context IDs
+          switchMap((thumbnailPath) =>
+            this.modelsService.addModel({ ...model, thumbnailPath, estimateId, customerId }).pipe(
               concatMap((addModelResponse) => {
                 const isSuccess = addModelResponse != null;
                 const addSuccessAction = ModelsActions.addModelSuccess({ isSuccess, model: addModelResponse });
@@ -209,15 +213,15 @@ export class ModelsEffects {
   addModelVersion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addModelVersion),
-      concatMap((_action) => {
+      switchMap((_action) => {
         const details = _action.details;
         const { connectFileId, versionId } = details;
 
         // First, fetch the thumbnail using connectFileId and versionId
         return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
-          mergeMap((blob) => this.blobToBase64(blob)),
+          switchMap((blob) => this.blobToBase64(blob)),
           // Then add the model version with the fetched thumbnail
-          mergeMap((thumbnailPath) =>
+          switchMap((thumbnailPath) =>
             this.modelsService.addModelVersion({ ...details, thumbnailPath }).pipe(
               concatMap((response) => {
                 const successAction = ModelsActions.addModelVersionSuccess({ model: response });
