@@ -1,7 +1,7 @@
 <div id="estimateAssembliesTakeoffContainer" class="h-100">
   <mep-estimate-assemblies-takeoff-grid
     [gridStoreKey]="gridStoreKey"
-    (takeoffSelectedEstimateAssembly)="onTakeoffContentSelected($event)"
+    (takeoffAssemblyClicked)="onTakeoffAssemblyClicked($event)"
   ></mep-estimate-assemblies-takeoff-grid>
 
   @if (isTakeoffPanelVisible) {

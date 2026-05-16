@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -8,10 +8,11 @@ import {
   OptionChangedEvent,
   RowUpdatedEvent,
   RowUpdatingEvent,
+  RowValidatingEvent,
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
@@ -157,6 +158,7 @@ export interface BulkEditGridOptions {
   onSaved?: (event: SavedEvent) => void;
   onEditCanceled?: (event: EditCanceledEvent) => void;
   onFocusedCellChanged?: (event: FocusedCellChangedEvent) => void;
+  onRowValidating?: (event: RowValidatingEvent) => void;
 }
 
 export interface BulkEditChangeEvent {
@@ -180,7 +182,7 @@ export interface DisplayableViewCable extends ViewCable {
   cableNeutralSettingDisplayName?: DisplayableCableNeutral | null;
   cpcDisplayName?: DisplayableCpc | null;
   lastVerifiedDateTimeUtcDisplayName?: string | null;
-  isCableThermalInsulationAvailable?: boolean | null;
+  displayableCableThermalInsulation?: DisplayableCableThermalInsulation | null;
   cableThermalSettingsDisplayName?: DisplayableCableThermalSettings | null;
   displayableComplianceRules?: DisplayableComplianceRules | null;
   displayableInGroundProperties?: DisplayableInGroundProperties | null;
@@ -197,7 +199,16 @@ export interface DisplayableCableType {
 }
 
 export interface DisplayableCableLength {
+  lengthValidation?: NumberValidation | null;
   overrideDesignAllowanceTypeDisplayName?: string | null;
+}
+
+export interface NumberValidation {
+  mustBeInteger?: boolean | null;
+  minValue?: number | null;
+  minValueInclusive?: boolean | null;
+  maxValue?: number | null;
+  maxValueInclusive?: boolean | null;
 }
 
 export interface DisplayableCableEuroClassification {
@@ -222,9 +233,16 @@ export interface DisplayableCpc {
   separateConductorSizeDisplayName?: string | null;
 }
 
+export interface DisplayableCableThermalInsulation {
+  available?: boolean | null;
+  distanceValidation?: NumberValidation | null;
+  overrideCiValidation?: NumberValidation | null;
+}
+
 export interface DisplayableCableThermalSettings {
   available?: boolean | null;
   isInGround?: boolean | null;
+  temperatureValidation?: NumberValidation | null;
 }
 
 export interface DisplayableComplianceRules {
@@ -234,6 +252,7 @@ export interface DisplayableComplianceRules {
 
 export interface DisplayableInGroundProperties {
   depthOfLayAvailable?: boolean | null;
+  depthOfLayValidation?: NumberValidation | null;
   soilThermalResistivitySelOptionsAvailable?: boolean | null;
 }
 
@@ -248,10 +267,12 @@ export interface DisplayableConduitTrunkingMaterial {
 }
 
 export interface DisplayableParallelCablesSettings {
+  noInParallelValidation?: NumberValidation | null;
   isSpacedMoreThanTwoAvailable?: boolean | null;
 }
 
 export interface DisplayableGroupedCablesSettings {
+  noInGroupValidation?: NumberValidation | null;
   groupingArrangementAvailable?: boolean | null;
   groupingArrangementDisplayName?: string | null; 
   noOfSupportsAvailable?: boolean | null; 
@@ -311,7 +332,8 @@ export interface ViewCablePatch {
     groupingArrangement?: GroupingArrangement | null;
     noOfSupports?: number | null;
     spacing?: number | null;
-  } | null;
+    } | null;
+    cpc?: Cpc | null;
 }
 
 // Request body for PATCH batchupdate/{projectId}
@@ -389,6 +411,35 @@ export interface BulkEditProtectiveDeviceRowOptions {
 export interface DeviceOwnershipFilter {
   ownerId: string;
   locationId?: string;
+}
+
+/**
+ * Response from POST protectiveDevice/batchapply/{projectId}
+ */
+export interface ApplyResponseForMultipleProtectiveDevices extends ApplyResponse {
+  warningsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  errorsByProtectiveDeviceId: { [protectiveDeviceId: string]: string[] };
+  updatedProtectiveDeviceIds: string[];
+  failedProtectiveDeviceIds: string[];
+}
+
+/**
+ * The result of a batch apply operation for protective devices.
+ */
+export interface BatchUpdateProtectiveDevicesResponse {
+  results: BatchUpdateProtectiveDeviceResult[];
+}
+
+/**
+ * The result for a protective device inside the batch apply response.
+ */
+export interface BatchUpdateProtectiveDeviceResult {
+  ownerId: string;
+  locationId: string;
+  currentState: DisplayableDeviceCombination | null;
+  refusedFields: string[];
+  validations: string[];
+  coercedChanges: string[];
 }
 
 //#endregion

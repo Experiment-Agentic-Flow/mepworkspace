@@ -18,10 +18,12 @@
       - [Configuration Files](#configuration-files)
       - [Special Instructions](#special-instructions)
       - [Quick Commands](#quick-commands)
+      - [Slash Prompt Commands](#slash-prompt-commands)
       - [Customization](#customization)
-    - [Bitbucket MCP Setup](#bitbucket-mcp-setup)
+    - [eTools MCP Setup (Bitbucket)](#etools-mcp-setup-bitbucket)
       - [Setup Instructions](#setup-instructions)
       - [Available Review Commands](#available-review-commands)
+      - [PR Fix Commands](#pr-fix-commands)
   - [Getting Started](#getting-started)
     - [Prerequisites](#prerequisites)
       - [Required Software](#required-software)
@@ -35,6 +37,7 @@
     - [New Project](#new-project)
     - [Import Project](#import-project)
   - [About code owners](#about-code-owners)
+  - [About package owners](#about-package-owners)
   - [Troubleshooting problems building apps in the Monorepo](#troubleshooting-problems-building-apps-in-the-monorepo)
     - [Handling Javascript "heap out of memory" build failures](#handling-javascript-heap-out-of-memory-build-failures)
   - [Environment variables](#environment-variables)
@@ -167,11 +170,23 @@ The workspace includes custom GitHub Copilot configurations to enhance AI assist
    - Coding conventions and standards
 
 2. **Security Patterns**
+    See also: [Security Practices Skill](.github/skills/security-practices/SKILL.md)
 
    ```typescript
-   // ✓ Correct: Using Angular's built-in sanitizer
-   import { DomSanitizer } from '@angular/platform-browser';
-   content = this.sanitizer.bypassSecurityTrustHtml(html);
+   // ✓ Correct: inject DomSanitizer and sanitize explicitly
+   import { inject } from '@angular/core';
+   import { DomSanitizer, SecurityContext } from '@angular/platform-browser';
+
+   @Injectable({ providedIn: 'root' })
+   export class ExampleService {
+     private readonly sanitizer = inject(DomSanitizer);
+     sanitize(html: string): string {
+       return this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+     }
+   }
+
+   // ✗ Incorrect: Bypassing Angular security trust
+   content = this.sanitizer.bypassSecurityTrustHtml(html); // Security risk
 
    // ✗ Incorrect: Direct innerHTML assignment
    element.innerHTML = userContent; // Security risk
@@ -273,23 +288,24 @@ Example `.copilotrc`:
 
 For more details, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot).
 
-### Bitbucket MCP Setup
+### eTools MCP Setup (Bitbucket)
 
-The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) Bitbucket server.
+The workspace supports AI-assisted PR reviews via GitHub Copilot using the Model Context Protocol (MCP) eTools server.
 
 #### Setup Instructions
 
-The Bitbucket MCP server is pre-configured in `.vscode/mcp.json` and connects through a proxy server that handles authentication automatically. No additional configuration is required.
+The eTools MCP server is pre-configured in `.vscode/mcp.json` and provides Bitbucket access (as well as Jira and Confluence). No additional configuration is required.
 
 **Configuration Example:**
 
-The Bitbucket MCP server should be configured in `.vscode/mcp.json` as follows:
+The eTools MCP server should be configured in `.vscode/mcp.json` as follows:
 
 ```json
 {
   "servers": {
-    "bitbucket": {
-      "url": "https://dev-mcpbitbucket.mepdevelopment.net/mcp"
+    "etools": {
+      "type": "http",
+      "url": "https://mcp.trimble.tools/mcp"
     }
   }
 }
@@ -316,7 +332,7 @@ Once configured, you can use these commands in GitHub Copilot Chat:
 | `/review architecture` | Check Nx layering and dependencies |
 | `/review accessibility` | Accessibility compliance check |
 
-**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the Bitbucket MCP server.
+**Note:** When you use `/review pr <id>`, the system automatically includes the project (`MP`) and repository (`mepworkspace`) parameters when communicating with the eTools MCP server.
 
 #### PR Fix Commands
 
@@ -330,7 +346,7 @@ The `/fix pr` command helps PR authors automatically apply fixes based on review
 
 - **For PR Authors Only**: This command is intended for PR authors to fix their own PRs, not for reviewers to fix others' PRs
 - **Independent from `/review pr`**: This fixes human reviewer comments that are already on the PR, not AI-generated review output from `/review pr`
-- **Same Configuration**: Uses the same Bitbucket MCP server configuration (`MP`/`mepworkspace`) as review commands
+- **Same Configuration**: Uses the same eTools MCP server configuration (`MP`/`mepworkspace`) as review commands
 
 **Typical Workflow:**
 

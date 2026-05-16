@@ -16,10 +16,11 @@ import {
   CellClickEvent,
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
+import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent],
+  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent, CustomCpcEditorComponent],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -92,6 +93,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onContentReady = output<ContentReadyEvent>();
   onOptionChanged = output<OptionChangedEvent>();
   onFocusedCellChanged = output<FocusedCellChangedEvent>();
+  onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
@@ -136,6 +138,24 @@ export class BulkEditGridComponent implements OnDestroy {
   handleEditorPreparing(event: EditorPreparingEvent): void {
     // Keep filter-row UX consistent across columns: lookup cells use search text input too.
     const preparingEvent = event as any;
+
+    // For data row editors with spin buttons, validate on each value change
+    if (event.parentType === 'dataRow' && event.editorOptions?.showSpinButtons) {
+      const originalOnValueChanged = event.editorOptions.onValueChanged;
+      event.editorOptions.onValueChanged = (args: any) => {
+        if (originalOnValueChanged) {
+          originalOnValueChanged(args);
+        }
+        
+        // Only validate inline when triggered by a spin button click.
+        // Manual typing is validated by handleRowValidating when editing ends.
+        const isSpinButtonClick = !!args.event?.target?.closest?.('.dx-numberbox-spin-button');
+        if (isSpinButtonClick) {
+          this.validateSpinButtonValue(preparingEvent.dataField, preparingEvent.row?.data, args.value);
+        }
+      };
+    }
+
     if (event.parentType === 'filterRow' && !!preparingEvent.lookup) {
       const originalOnValueChanged = event.editorOptions?.onValueChanged;
       event.editorName = 'dxTextBox';
@@ -220,4 +240,47 @@ handleOptionChanged(event: OptionChangedEvent): void {
       instance.endCustomLoading();
     }
   });
+
+  //
+  // Validation error tracking
+  //
+
+  handleRowValidating(event: any): void {
+    this.gridOptions()?.onRowValidating?.(event);
+
+    // !event.isValid signifies that there are validation errors in the current edit.
+    this.onValidationErrorsChanged.emit(!event.isValid);
+  }
+
+  handleEditCanceled(event: any): void {
+    this.gridOptions()?.onEditCanceled?.(event);
+
+    // When the user escapes, the invalid edit is discarded — clear that row's error
+    this.onValidationErrorsChanged.emit(false);
+  }
+
+  private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
+    const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
+    if (!column?.validationRules?.length) return;
+
+    const isValid = column.validationRules.every((rule: any) => {
+      if (rule.type === 'custom' && rule.validationCallback) {
+        return rule.validationCallback({ data: rowData, value, rule });
+      }
+      return true;
+    });
+
+    this.onValidationErrorsChanged.emit(!isValid);
+  }
+
+  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
+    for (const col of columns) {
+      if (col.dataField === dataField) return col;
+      if (col.columns) {
+        const found = this.findColumnByDataField(col.columns, dataField);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
 }

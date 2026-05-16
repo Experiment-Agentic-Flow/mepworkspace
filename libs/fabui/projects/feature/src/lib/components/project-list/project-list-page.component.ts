@@ -1,31 +1,27 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
-import { featureScopeFactory } from '../../transloco.scope';
-import { ProjectListStatsComponent } from './project-list-stats/project-list-stats.component';
-import { ProjectListControlsComponent } from './project-list-controls/project-list-controls.component';
-import { ProjectListComponent } from './project-list/project-list.component';
-import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
-import { ProjectsFilterState } from './project-list-filter/project-list-filter.component';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { combineLatest, debounceTime, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import {
   KeywordSearchField,
   Project,
+  ProjectsFilterState,
   SearchCriteria,
-  SearchProjectsRequest,
   SortFieldKey,
   SortOrder,
   isKeywordSearchField,
   isSortFieldKey,
 } from '@hcworkspace/fabui/projects/model';
-import { ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { combineLatest, debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { featureScopeFactory } from '../../transloco.scope';
+import { ProjectListControlsComponent } from './project-list-controls/project-list-controls.component';
+import { ProjectListStatsComponent } from './project-list-stats/project-list-stats.component';
+import { ProjectListComponent } from './project-list/project-list.component';
+import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 
+import { PROJECT_LIST_FILTER_CONTEXT } from '@hcworkspace/fabui/projects/data-access';
+import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
-import {
-  PROJECT_LIST_FILTER_CONTEXT,
-  ProjectListFilterState,
-} from '@hcworkspace/fabui/projects/data-access';
 
 @Component({
   selector: 'fabui-project-list-page',
@@ -53,9 +49,7 @@ export class ProjectListPageComponent {
   private readonly route = inject(ActivatedRoute);
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly projectsService = inject(ProjectsService);
   private readonly syncingFromUrl = signal(false);
-  private readonly filterProjectsLoadId = signal(0);
 
   private readonly webStorage = inject(WebStorageService);
 
@@ -77,11 +71,9 @@ export class ProjectListPageComponent {
   readonly currentFilterState = signal<ProjectsFilterState>({
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
-    selectedCompany: 'all',
     selectedTags: [],
     sortBy: 'number',
   });
@@ -95,19 +87,22 @@ export class ProjectListPageComponent {
     } else if (state.selectedStatus !== 'all') {
       count++;
     }
-    if (Array.isArray(state.selectedPriority)) {
-      if (state.selectedPriority.length > 0 && state.selectedPriority.length < 4) count++;
-    } else if (state.selectedPriority !== 'all') {
-      count++;
-    }
     if (state.selectedProjectType !== 'all') count++;
     if (state.selectedDueDate !== 'all') count++;
     if (state.selectedAssignedShop !== 'all') count++;
-    if (state.selectedCompany !== 'all') count++;
     return count;
   });
 
+  readonly searchCriteria = computed<SearchCriteria | undefined>(() =>
+    this.buildFilterPanelSearch(this.debouncedSearchTerm(), this.searchFields(), this.debouncedSearchTags())
+  );
+
   constructor() {
+    const sharedFacade = inject(DataAccessFacade);
+    if (!sharedFacade.picklistsRead()) {
+      sharedFacade.getPicklists(['projectType']);
+    }
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
@@ -119,7 +114,7 @@ export class ProjectListPageComponent {
       const sortField = params.get('sort');
       const sortOrder = params.get('order');
 
-      const nextViewMode = this.isViewMode(viewMode) ? viewMode : (storedState?.viewMode ?? 'grid');
+      const nextViewMode = this.isViewMode(viewMode) ? viewMode : storedState?.viewMode ?? 'grid';
       if (this.viewMode() !== nextViewMode) {
         this.viewMode.set(nextViewMode);
       }
@@ -129,7 +124,7 @@ export class ProjectListPageComponent {
       }
 
       const rawTags = params.get('tags');
-      const tags = rawTags !== null ? this.parseSearchTags(rawTags) : (storedState?.searchTags ?? []);
+      const tags = rawTags !== null ? this.parseSearchTags(rawTags) : storedState?.searchTags ?? [];
       if (!this.arraysEqual(this.searchTags(), tags)) {
         this.searchTags.set(tags);
       }
@@ -141,19 +136,20 @@ export class ProjectListPageComponent {
         this.debouncedSearchTerm.set(searchTerm);
       }
 
-      const nextSearchFields = searchFields !== null
-        ? this.parseSearchFields(searchFields)
-        : (storedState?.searchFields ?? [...this.defaultSearchFields]);
+      const nextSearchFields =
+        searchFields !== null
+          ? this.parseSearchFields(searchFields)
+          : storedState?.searchFields ?? [...this.defaultSearchFields];
       if (!this.arraysEqual(this.searchFields(), nextSearchFields)) {
         this.searchFields.set(nextSearchFields);
       }
 
-      const nextSortField = this.isSortField(sortField) ? sortField : (storedState?.sortField ?? 'name');
+      const nextSortField = this.isSortField(sortField) ? sortField : storedState?.sortField ?? 'name';
       if (this.sortField() !== nextSortField) {
         this.sortField.set(nextSortField);
       }
 
-      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : (storedState?.sortOrder ?? 'asc');
+      const nextSortOrder = this.isSortOrder(sortOrder) ? sortOrder : storedState?.sortOrder ?? 'asc';
       if (this.sortOrder() !== nextSortOrder) {
         this.sortOrder.set(nextSortOrder);
       }
@@ -170,8 +166,7 @@ export class ProjectListPageComponent {
         map((tags) => this.normalizeSearchTags(tags)),
         debounceTime(300),
         distinctUntilChanged(
-          (prev, next) =>
-            prev.length === next.length && prev.every((value, index) => value === next[index])
+          (prev, next) => prev.length === next.length && prev.every((value, index) => value === next[index])
         ),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -202,11 +197,6 @@ export class ProjectListPageComponent {
       .subscribe(({ term, tags, fields }) => {
         this.loadFilterPanelProjects(term, tags, fields);
       });
-
-    const term = this.debouncedSearchTerm();
-    const tags = this.normalizeSearchTags(this.debouncedSearchTags());
-    const fields = this.searchFields();
-    this.loadFilterPanelProjects(term, tags, fields);
 
     effect(() => {
       if (this.syncingFromUrl()) {
@@ -271,11 +261,7 @@ export class ProjectListPageComponent {
   }
 
   onFilterPanelRetry(): void {
-    this.loadFilterPanelProjects(
-      this.debouncedSearchTerm(),
-      this.debouncedSearchTags(),
-      this.searchFields()
-    );
+    this.loadFilterPanelProjects(this.debouncedSearchTerm(), this.debouncedSearchTags(), this.searchFields());
   }
 
   private async loadFilterPanelProjects(
@@ -283,57 +269,7 @@ export class ProjectListPageComponent {
     searchTags: string[],
     searchFields: KeywordSearchField[]
   ): Promise<void> {
-    const loadId = this.filterProjectsLoadId() + 1;
-    this.filterProjectsLoadId.set(loadId);
-    this.filterPanelLoading.set(true);
-    this.filterPanelError.set(null);
-
-    try {
-      const search = this.buildFilterPanelSearch(searchTerm, searchFields, searchTags);
-      const pageSize = 500;
-      let pageIndex = 0;
-      let totalItems = 0;
-      let allProjects: Project[] = [];
-
-      do {
-        const request: SearchProjectsRequest = {
-          search,
-          sort: [{ field: 'name', order: 'asc' }],
-          pagination: {
-            type: 'offset',
-            pageIndex,
-            pageSize,
-          },
-        };
-
-        const response = await firstValueFrom(
-          this.projectsService.searchProjects(request, 'projects.filter-panel')
-        );
-
-        if (loadId !== this.filterProjectsLoadId()) {
-          return;
-        }
-
-        const data = response.data ?? [];
-        allProjects = allProjects.concat(data);
-        totalItems = response.pagination?.totalItems ?? allProjects.length;
-        pageIndex += 1;
-      } while (allProjects.length < totalItems);
-
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelProjects.set(allProjects);
-        this.filterPanelError.set(null);
-      }
-    } catch {
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelProjects.set([]);
-        this.filterPanelError.set('Failed to load filter counts.');
-      }
-    } finally {
-      if (loadId === this.filterProjectsLoadId()) {
-        this.filterPanelLoading.set(false);
-      }
-    }
+    this.filterPanelLoading.set(false);
   }
 
   private buildFilterPanelSearch(

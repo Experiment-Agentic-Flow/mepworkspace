@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, forwardRef, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  forwardRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 import { ModusWcDate } from '@trimble-oss/moduswebcomponents-angular';
@@ -52,8 +60,7 @@ export class FabDatePickerComponent implements ControlValueAccessor {
   displayValue = '';
   disabled = false;
   private hasInvalidTypedInput = false;
-
-  constructor(private changeDetectorRef: ChangeDetectorRef) {}
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   private onChange: (value: Date | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -78,7 +85,7 @@ export class FabDatePickerComponent implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const rawValue = extractModusDateValue(event);
-    const parsedDate = parsePickerInputToDate(rawValue, this.resolvedFormat());
+    const parsedDate = parsePickerInputToDate(rawValue, 'yyyy-mm-dd'); // onInputChange always receives ISO format from modus date component
     if (rawValue.trim() && !parsedDate) {
       this.hasInvalidTypedInput = true;
       return;
@@ -122,8 +129,8 @@ export class FabDatePickerComponent implements ControlValueAccessor {
       return inputFormat;
     }
 
-    const locale = typeof navigator !== 'undefined' ? navigator.language : '';
-    return locale.toLowerCase().startsWith('en-us') ? 'mm-dd-yyyy' : 'dd-mm-yyyy';
+    const locale: string = (navigator.language || 'en-us').toLowerCase();
+    return locale.startsWith('en-us') ? 'mm-dd-yyyy' : 'dd-mm-yyyy';
   }
 }
 
