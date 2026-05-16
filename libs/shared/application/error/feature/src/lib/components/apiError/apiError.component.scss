@@ -2,25 +2,16 @@
 
 #errorPageContainer {
   display: flex;
-  min-height: 100vh;
-  align-items: center;
+  padding: 32px;
   justify-content: center;
   font-family: $primary-font;
-  background-color: var(--modus-wc-color-base-page, #f9fafb);
-  padding: 32px;
 }
 
 #errorPageCard {
-  background-color: var(--modus-wc-color-base-100, #fff);
-  border: 1px solid var(--modus-wc-color-base-200, #e0e1e9);
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border: none;
+  border-radius: 0px;
+  box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.11);
   max-width: 360px;
-  width: 100%;
-}
-
-#errorPageCardBody {
-  padding: 24px;
 }
 
 #errorPageCardTitle {
@@ -30,12 +21,10 @@
   line-height: 27px;
   text-align: center;
   color: $col_trimble_brand_neutral_gray;
-  margin-bottom: 12px;
 }
 
 #errorPageCardText {
   padding-bottom: 16px;
-  color: var(--modus-wc-color-base-content-secondary, #6a6e79);
 }
 
 #errorPageCardButton {
