@@ -3,22 +3,23 @@ name: specs-validation
 description: Centralized validation gates and scoring rules for the Specs workflow (Technical Context and Spec quality).
 ---
 
+> **⚠️ Scope Notice:** This skill's authority is **limited to Technical Context validation** (RESEARCH step gates, backend validation requirements, and validation summary format). It does **not** own Spec document quality scoring or quality-bucket thresholds. Those are exclusively defined in [specs-quality-review/SKILL.md](../specs-quality-review/SKILL.md). Agents and orchestrators must consult that file for `qualityScore` calculation, `qualityBucket` thresholds, and Spec review output format.
+
 # Specs Validation Gates
 
-This skill is the single source of truth for validation logic across the Specs workflow. Agents and the orchestrator must reference this document instead of duplicating gate definitions.
+This skill covers Technical Context validation logic for the Specs workflow. Agents and the orchestrator must reference this document for RESEARCH-step gate decisions.
 
 ## Scope
 
 - Technical Context validation (RESEARCH -> GENERATE)
 - Backend validation requirements
-- Quality gate scoring and warning rules
 - Validation summary format
 
 ## Technical Context Validation (Tiered)
 
 ### Critical Gates (MUST PASS - blocking)
 
-- File `CONTEXT-{JIRA_KEY}.md` exists in repository root (no subdirectories)
+- File `docs/specs/{JIRA_KEY}/CONTEXT-{JIRA_KEY}.md` exists at the expected artifact path
 - File size > 1KB (substantive analysis)
 - Contains `Backend services required: Yes|No` declaration prominently
 - Contains at least 2 concrete file paths with no `{placeholder}` syntax

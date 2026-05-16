@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { LineStyleViewerComponent, PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -8,7 +8,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StyleSelectorComponent } from './style-selector.component';
 
 describe('StyleSelectorComponent', () => {
@@ -44,7 +44,7 @@ describe('StyleSelectorComponent', () => {
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: Router, useValue: router },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -54,6 +54,7 @@ describe('StyleSelectorComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(StyleSelectorComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectedStyleId', 'test-style-id');
     fixture.detectChanges();
   }
 
@@ -68,6 +69,7 @@ describe('StyleSelectorComponent', () => {
 
     fixture = TestBed.createComponent(StyleSelectorComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('selectedStyleId', 'selected-style-id');
     fixture.detectChanges();
 
     expect(component.filteredStyles()).toEqual(JOB_STYLES_MOCK);

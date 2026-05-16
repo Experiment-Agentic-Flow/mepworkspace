@@ -1,4 +1,4 @@
-import { Component, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnDestroy, AfterViewInit, inject, Signal, signal, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { take, takeUntil } from 'rxjs/operators';
@@ -7,8 +7,8 @@ import {
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { FeatureFlags } from '../../feature-flags';
 
 enum SystemTableType {
   laborRatesAndCrews = "laborRatesAndCrews",
@@ -28,6 +28,7 @@ class SystemTable {
   route: string;
 };
 
+// This component displays a list of system-level tables.
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
@@ -93,29 +94,22 @@ export class SystemlevelTablesComponent implements OnDestroy, AfterViewInit {
   deleteWbsHierarchy: WbsHierarchy;
   loading = false;
   private unsubscribe = new Subject<void>();
-  featureLaborRateTablesAndCrews = false;
-  featureEquipmentRateTablesAndFleets = false;
 
+  featureFlagsApi = inject(FeatureFlagsApi);
+  enableEquipmentRateTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_EquipmentRateTables);
+  enableLaborRateTables = this.featureFlagsApi.getFlagStatus(FeatureFlags.Twine_LaborRateTables);
+  
   constructor(
     public router: Router,
-    private costLibraryFacade: CostLibrariesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private costLibraryFacade: CostLibrariesFacade
   ) {
     this.systemTables = [...this.allSystemTables];
+    effect(() => {
+      if ( ! this.enableLaborRateTables())
+        this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
 
-    // do this first
-    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(data => {
-      if (data != undefined) {
-        this.featureLaborRateTablesAndCrews = data.Twine_LaborRateTables ?? false;
-        if ( ! this.featureLaborRateTablesAndCrews) {
-          this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.laborRatesAndCrews);
-        }
-
-        this.featureEquipmentRateTablesAndFleets = false;
-        if ( ! this.featureEquipmentRateTablesAndFleets) {
-          this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
-        }
-      }
+      if ( ! this.enableEquipmentRateTables())
+        this.systemTables = this.systemTables.filter(stt => stt.type !== SystemTableType.equipmentRatesAndFleets);
     });
   }
 
