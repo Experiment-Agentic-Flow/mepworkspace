@@ -17,12 +17,12 @@ import {
   WorkPackage,
   WorkPackageStatus,
   ShopStructureService,
+  STATUS_CONFIG,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { Project, Workshop, WorkArea } from '@hcworkspace/fabui-design/work-packages/data-access';
 import {
   ModusWcIconComponent,
   ModusWcButtonComponent,
-  ModusWcBadgeComponent,
 } from '@hcworkspace/fabui-design/ui-components';
 import { WorkPackageProjectCellComponent } from './cells/work-package-project-cell.component';
 import { WorkPackageProgressCellComponent } from './cells/work-package-progress-cell.component';
@@ -40,7 +40,6 @@ import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell
     DxDataGridModule,
     ModusWcIconComponent,
     ModusWcButtonComponent,
-    ModusWcBadgeComponent,
     WorkPackageProjectCellComponent,
     WorkPackageProgressCellComponent,
     WorkPackageMaterialsCellComponent,
@@ -54,6 +53,8 @@ import { WorkPackageGroupsCellComponent } from './cells/work-package-groups-cell
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesTableComponent implements AfterViewInit {
+  readonly statusConfig = STATUS_CONFIG;
+
   private shopStructure = inject(ShopStructureService);
   private elRef = inject(ElementRef);
   private ngZone = inject(NgZone);
@@ -148,24 +149,6 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   getWorkshop(slug: string): Workshop | undefined {
     return this.workshops().find((w) => w.slug === slug);
-  }
-
-  getStatusBadgeColor(status: WorkPackageStatus): string {
-    switch (status) {
-      case 'Complete':
-        return 'success';
-      case 'In Progress':
-        return 'primary';
-      case 'Ready':
-        return 'tertiary';
-      case 'At Risk':
-        return 'warning';
-      case 'Hold':
-        return 'danger';
-      case 'Draft':
-      default:
-        return 'secondary';
-    }
   }
 
   // DX event handlers

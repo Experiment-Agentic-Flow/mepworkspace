@@ -10,7 +10,7 @@
 
   <div class="wp-list">
     @for (wp of workPackages(); track wp.id) {
-      <div class="wp-row">
+      <button type="button" class="wp-row wp-row--action" (click)="onActivateWorkPackage(wp)">
         <modus-wc-tooltip [text]="wp.projectName" position="right">
           <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
         </modus-wc-tooltip>
@@ -24,13 +24,15 @@
           </modus-wc-icon>
           {{ wp.needByDate | date: 'MMM d' }}
         </div>
-        <modus-wc-badge [color]="statusConfig[wp.status].color" size="sm">
-          {{ statusConfig[wp.status].label }}
-        </modus-wc-badge>
-      </div>
+        <span
+          class="wp-status-badge"
+          [style.background-color]="statusConfig[wp.status].bgColor"
+          [style.color]="statusConfig[wp.status].textColor"
+        >{{ statusConfig[wp.status].label }}</span>
+      </button>
     } @empty {
       <div class="empty-state">
-        <modus-wc-icon name="assignment" decorative size="lg"></modus-wc-icon>
+        <modus-wc-icon name="clipboard_empty" decorative size="lg"></modus-wc-icon>
         <p>No active work packages</p>
       </div>
     }

@@ -3,7 +3,7 @@ import { IntegratedDistributorsComponent } from './integrated-distributors.compo
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { StateService } from '../application-services/state.service';
 import { of, Subject } from 'rxjs';
-import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor } from '@hcworkspace/admin-assist-portal/app';
+import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, IntegratedDistributorsFilters } from '@hcworkspace/admin-assist-portal/app';
 import { TranslocoService } from '@jsverse/transloco';
 import { IntegratedDistributorsGridComponent } from '../components/integrated-distributors-grid/integrated-distributors-grid.component';
 
@@ -72,6 +72,7 @@ describe('IntegratedDistributorsComponent', () => {
       extractReport: jest.fn(),
       filterIntegratedDistributors: jest.fn(),
       integratedDistributorsResults$: new Subject<IntegratedDistributor[]>(),
+      integratedDistributorsFilters$: new Subject<IntegratedDistributorsFilters>(),
       isExtractReportFailure$: failureSubject.asObservable()
     } as Partial<StateService>;
 
@@ -164,15 +165,49 @@ describe('IntegratedDistributorsComponent', () => {
       const stateService = TestBed.inject(StateService);
       const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
       const searchQuery = 'New Distributor';
+      const expectedFilters = new IntegratedDistributorsFilters();
+      expectedFilters.generalCompanyFilter = searchQuery;
 
+      component.filters = new IntegratedDistributorsFilters();
       component.searchChanged({ target: { value: searchQuery } });
 
-      expect(filterSpy).not.toHaveBeenCalledWith({ companyFilter: searchQuery });
+      expect(filterSpy).not.toHaveBeenCalledWith(expectedFilters);
 
       setTimeout(() => {
-        expect(filterSpy).toHaveBeenCalledWith({ companyFilter: searchQuery });
+        expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
         done();
       }, 305);
+    });
+
+    [null, undefined].forEach(value => {
+      it(`should call filterIntegratedDistributors when searchSubject emits a value and initialize a new IntegratedDistributorsFilters if the existing filter are ${value}`, (done) => {
+        const stateService = TestBed.inject(StateService);
+        const filterSpy = jest.spyOn(stateService, 'filterIntegratedDistributors');
+        const searchQuery = 'New Distributor';
+        const expectedFilters = new IntegratedDistributorsFilters();
+        expectedFilters.generalCompanyFilter = searchQuery;
+
+        component.filters = value as any;
+        component.searchChanged({ target: { value: searchQuery } });
+
+        expect(filterSpy).not.toHaveBeenCalledWith(expectedFilters);
+
+        setTimeout(() => {
+          expect(filterSpy).toHaveBeenCalledWith(expectedFilters);
+          done();
+        }, 305);
+      });
+    });
+
+    it('should update component filters when stateService emits new filters', () => {
+      const mockFilters = {
+        generalCompanyFilter: 'initial',
+        isActive: true
+      } as any;
+
+      (stateServiceStub.integratedDistributorsFilters$ as Subject<any>).next(mockFilters);
+
+      expect(component.filters).toEqual(mockFilters);
     });
   });
 
@@ -207,6 +242,16 @@ describe('IntegratedDistributorsComponent', () => {
       component.onExportClick();
 
       expect(exportToExcelSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onFiltersClick', () => {
+    it('should emit openFilterPanelEvent', () => {
+      const emitSpy = jest.spyOn(component.openFilterPanelEvent, 'emit');
+
+      component.onFiltersClick();
+
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 });

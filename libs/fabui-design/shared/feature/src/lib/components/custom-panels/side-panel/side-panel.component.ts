@@ -145,6 +145,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
 
   private mouseMoveBound = this.onMouseMove.bind(this);
   private mouseUpBound = this.onMouseUp.bind(this);
+  private readonly boundMessageHandler = this.handleMessage.bind(this);
 
   /**
    * Full-page transparent overlay used during resize/drag operations.
@@ -456,7 +457,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
     }
 
     // Set up message listener for cross-window communication
-    window.addEventListener('message', this.handleMessage.bind(this));
+    window.addEventListener('message', this.boundMessageHandler);
 
     // Check if detached window was closed
     if (this.detachedWindow) {
@@ -508,7 +509,7 @@ export class ModusWcSidePanelComponent implements OnInit, OnDestroy {
     this.stopResize();
     this.stopDrag();
     this.stopSheetDrag();
-    window.removeEventListener('message', this.handleMessage.bind(this));
+    window.removeEventListener('message', this.boundMessageHandler);
 
     // Clean up media query listener
     if (this.mediaQuery && this.mediaQueryHandler) {
