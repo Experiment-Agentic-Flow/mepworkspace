@@ -420,6 +420,8 @@ export class ConfigurationHelper {
       projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
       platformServicesApiBaseUrl:
         (raw["PlatformServicesApiBaseUrl"] as string | undefined) ?? undefined,
+      layersApiBaseUrl:
+        (raw["LayersApiBaseUrl"] as string | undefined) ?? undefined,
       users: {
         userList: ((users["UserList"] ?? []) as Record<string, unknown>[]).map(
           (u): ILogin => ({

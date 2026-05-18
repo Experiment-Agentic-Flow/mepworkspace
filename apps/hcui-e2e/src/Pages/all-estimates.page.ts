@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, type Locator, type Page } from "@playwright/test";
+import { errors, expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 
 /**
@@ -253,8 +253,15 @@ export class AllEstimatesPage extends BasePage {
         if (!projectPending) {
           return cell;
         }
-      } catch {
-        // name cell not visible yet — fall through to reload
+      } catch (err) {
+        // Only retry on a genuine "cell not visible yet" timeout. Anything
+        // else (page closed, context destroyed, selector syntax error,
+        // navigation aborted, etc.) is a real failure that masquerading as
+        // a poll-and-reload would obscure — surface it immediately so the
+        // root cause stays at the top of the stack trace.
+        if (!(err instanceof errors.TimeoutError)) {
+          throw err;
+        }
       }
       if (attempt < maxAttempts) {
         // The resolver caches its result for the lifetime of the route
