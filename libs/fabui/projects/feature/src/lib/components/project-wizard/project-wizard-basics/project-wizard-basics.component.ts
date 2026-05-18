@@ -10,9 +10,11 @@ import {
   ProjectStatus,
   TCProject,
 } from '@hcworkspace/fabui/projects/model';
-import { FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
+import { FabuiModusWCAutocomplete, FabuiModusWcDate } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
+import { GeneralContractorAssociation } from '@hcworkspace/fabui/shared/settings';
+import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
@@ -36,6 +38,7 @@ type BasicsFormGroup = FormGroup<{
   estimatedCompletion: FormControl<string | null>;
   projectType: FormControl<string | null>;
   materialType: FormControl<string | null>;
+  generalContractor: FormControl<GeneralContractorAssociation | null>;
   assignedShop: FormControl<string | null>;
   color: FormControl<string | null>;
   projectPhoto: FormControl<string | null>;
@@ -50,6 +53,7 @@ type BasicsFormGroup = FormGroup<{
     TranslocoModule,
     ModusWcFileDropzone,
     FabuiModusWcDate,
+    FabuiModusWCAutocomplete,
   ],
   providers: [
     {
@@ -73,6 +77,7 @@ export class ProjectWizardBasicsComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly pickListFacade = inject(PickListFacade);
   private readonly projectsFacade = inject(ProjectsFacade);
+  private readonly generalContractorService = inject(GeneralContractorService);
 
   readonly statuses = Object.values(ProjectStatus);
   readonly priorities = Object.values(ProjectPriority);
@@ -105,6 +110,7 @@ export class ProjectWizardBasicsComponent {
     materialType: this.formBuilder.control<string | null>(null, {
       validators: [Validators.required],
     }),
+    generalContractor: this.formBuilder.control<GeneralContractorAssociation | null>(null),
     assignedShop: this.formBuilder.control<string | null>(null),
     color: this.formBuilder.control<string | null>(null),
     projectPhoto: this.formBuilder.control<string | null>(null),
@@ -117,6 +123,11 @@ export class ProjectWizardBasicsComponent {
   readonly shopOptions = computed(() => this.buildOptions('shopOption'));
   readonly projectColors: ProjectColor[] = getProjectColors();
   readonly isLightColor = isLightColor;
+
+  readonly searchGeneralContractors = (nameFilter?: string) =>
+    this.generalContractorService.searchGeneralContractors(nameFilter, 'projects.wizard-basics.general-contractor-search');
+  readonly createGeneralContractor = (name: string) =>
+    this.generalContractorService.createGeneralContractor(name, 'projects.wizard-basics.general-contractor-create');
 
   constructor() {
     this.projectsFacade.tcProjects$.pipe(takeUntilDestroyed()).subscribe((tcProjects) => {
@@ -205,6 +216,7 @@ export class ProjectWizardBasicsComponent {
           estimatedCompletion: localEstimatedCompletion,
           projectType: draft.projectType ?? null,
           materialType: draft.materialType ?? null,
+          generalContractor: draft.generalContractor ?? null,
           assignedShop: draft.assignedShop ?? null,
           color: draft.color,
           projectPhoto: draft.projectPhoto ?? null,
@@ -272,6 +284,7 @@ export class ProjectWizardBasicsComponent {
       estimatedCompletion: utcEstimatedCompletion,
       projectType: value.projectType ?? null,
       materialType: value.materialType ?? null,
+      generalContractor: value.generalContractor ?? null,
       assignedShop: value.assignedShop ?? null,
       color: value.color ?? null,
       projectPhoto: value.projectPhoto ?? null,

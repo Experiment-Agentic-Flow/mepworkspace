@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from "@angular/core";
 import { StateService } from "../application-services/state.service";
 import { ExtractReport as ExtractReportRequest, ExtractTypeEnum, IntegratedDistributor, IntegratedDistributorsFilters, ToastMessageConfig } from '@hcworkspace/admin-assist-portal/app';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from "rxjs";
@@ -14,13 +14,17 @@ import { IntegratedDistributorsGridComponent } from "../components/integrated-di
 export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
   @ViewChild('integratedDistributorshGrid') integratedDistributorshGrid: IntegratedDistributorsGridComponent;
 
+  openFilterPanelEvent: EventEmitter<void> = new EventEmitter();
+
   private unsubscribe$ = new Subject<void>();
   private searchSubject$ = new Subject<string>();
   private readonly translationBaseSelector = 'integratedDistributors';
 
   isLoading: boolean = false;
+  isFilterPanelOpen: boolean = false;
   searchValue: string = '';
   integratedDistributors: IntegratedDistributor[] = [];
+  filters: IntegratedDistributorsFilters | null = null;
   integratedDistributorsStats = {
     directConnectEnabled: 0,
     isIntegratedForPricing: 0,
@@ -60,6 +64,10 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.stateService.integratedDistributorsFilters$.pipe(takeUntil(this.unsubscribe$)).subscribe(filters => {
+      this.filters = filters;
+    });
+
     this.stateService.isExtractReportFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isLoading = false;
       this.stateService.hideSpinner();
@@ -67,8 +75,11 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
     });
 
     this.searchSubject$.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.unsubscribe$)).subscribe(value => {
-      const filters: IntegratedDistributorsFilters = { companyFilter: value };
-      this.stateService.filterIntegratedDistributors(filters);
+      if (!this.filters) {
+        this.filters = new IntegratedDistributorsFilters();
+      }
+      this.filters = { ...this.filters, generalCompanyFilter: value };
+      this.stateService.filterIntegratedDistributors(this.filters);
     });
   }
 
@@ -83,5 +94,9 @@ export class IntegratedDistributorsComponent implements OnInit, OnDestroy {
 
   onExportClick() {
     this.integratedDistributorshGrid.exportToExcel();
+  }
+
+  onFiltersClick() {
+    this.openFilterPanelEvent.emit();
   }
 };
