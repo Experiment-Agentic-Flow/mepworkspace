@@ -23,6 +23,9 @@ export class BulkEditLoadComponent implements OnInit {
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
 
+  bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
+  bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
+
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
   }
@@ -38,18 +41,24 @@ export class BulkEditLoadComponent implements OnInit {
         loadTypeId: load.loadType?.id ?? null,
         loadTypeDisplayName: displayable.descriptionDisplayName ?? '',
 
-        isDomesticLighting: load.loadType?.isDomesticLighting ?? null,
-        isDomesticLightingAvailable: displayable.displayableLoadType?.isDomesticLightingAvailable ?? false,
-        lengthToFirstFitting: load.loadType?.lengthToFirstFitting ?? null,
-        lengthToFirstFittingAvailable: displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false,
-        socketIsForSpecificEquipment: load.loadType?.socketIsForSpecificEquipment ?? null,
-        socketIsForSpecificEquipmentAvailable: displayable.displayableLoadType?.socketIsForSpecificEquipmentAvailable ?? false,
-        socketUsedByInstructedOrSkilledPerson: load.loadType?.socketUsedByInstructedOrSkilledPerson ?? null,
-        socketUsedByInstructedOrSkilledPersonAvailable: displayable.displayableLoadType?.socketUsedByInstructedOrSkilledPersonAvailable ?? false,
-        socketUsedUnderSupervision: load.loadType?.socketUsedUnderSupervision ?? null,
-        socketUsedUnderSupervisionAvailable: displayable.displayableLoadType?.socketUsedUnderSupervisionAvailable ?? false,
-        socketNotInDwelling: load.loadType?.socketNotInDwelling ?? null,
-        socketNotInDwellingAvailable: displayable.displayableLoadType?.socketNotInDwellingAvailable ?? false,
+        isDomesticLighting: (displayable.displayableLoadType?.isDomesticLightingAvailable ?? false)
+          ? (load.loadType?.isDomesticLighting ?? null)
+          : null,
+        lengthToFirstFitting: (displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false)
+          ? (load.loadType?.lengthToFirstFitting ?? null)
+          : null,
+        socketIsForSpecificEquipment: (displayable.displayableLoadType?.socketIsForSpecificEquipmentAvailable ?? false)
+          ? (load.loadType?.socketIsForSpecificEquipment ?? null)
+          : null,
+        socketUsedByInstructedOrSkilledPerson: (displayable.displayableLoadType?.socketUsedByInstructedOrSkilledPersonAvailable ?? false)
+          ? (load.loadType?.socketUsedByInstructedOrSkilledPerson ?? null)
+          : null,
+        socketUsedUnderSupervision: (displayable.displayableLoadType?.socketUsedUnderSupervisionAvailable ?? false)
+          ? (load.loadType?.socketUsedUnderSupervision ?? null)
+          : null,
+        socketNotInDwelling: (displayable.displayableLoadType?.socketNotInDwellingAvailable ?? false)
+          ? (load.loadType?.socketNotInDwelling ?? null)
+          : null,
 
         connectionType: load.connectionType ?? null,
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
@@ -73,8 +82,9 @@ export class BulkEditLoadComponent implements OnInit {
         useGlobalVoltageDropLimit: load.voltageDrop?.useGlobalLimit ?? null,
         voltageDropLimitPercentage: load.voltageDrop?.limitPercentage ?? null,
 
-        installedInLocationWhichRequiresAfdd: load.loadType?.installedInLocationWhichRequiresAfdd ?? null,
-        installedInLocationWhichRequiresAfddAvailable: displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false,
+        installedInLocationWhichRequiresAfdd: (displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false)
+          ? (load.loadType?.installedInLocationWhichRequiresAfdd ?? null)
+          : null,
       };
     })
   );
@@ -146,10 +156,6 @@ export class BulkEditLoadComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'text',
         },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.isDomesticLightingAvailable) return '';
-          return rowData.isDomesticLighting != null ? (rowData.isDomesticLighting ? 'Yes' : 'No') : '';
-        },
       },
       {
         dataField: 'socketUsedByInstructedOrSkilledPerson',
@@ -165,10 +171,6 @@ export class BulkEditLoadComponent implements OnInit {
           ],
           valueExpr: 'value',
           displayExpr: 'text',
-        },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.socketUsedByInstructedOrSkilledPersonAvailable) return '';
-          return rowData.socketUsedByInstructedOrSkilledPerson != null ? (rowData.socketUsedByInstructedOrSkilledPerson ? 'Yes' : 'No') : '';
         },
       },
       {
@@ -186,10 +188,6 @@ export class BulkEditLoadComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'text',
         },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.socketNotInDwellingAvailable) return '';
-          return rowData.socketNotInDwelling != null ? (rowData.socketNotInDwelling ? 'Yes' : 'No') : '';
-        },
       },
       {
         dataField: 'socketUsedUnderSupervision',
@@ -205,10 +203,6 @@ export class BulkEditLoadComponent implements OnInit {
           ],
           valueExpr: 'value',
           displayExpr: 'text',
-        },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.socketUsedUnderSupervisionAvailable) return '';
-          return rowData.socketUsedUnderSupervision != null ? (rowData.socketUsedUnderSupervision ? 'Yes' : 'No') : '';
         },
       },
       {
@@ -226,10 +220,6 @@ export class BulkEditLoadComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'text',
         },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.socketIsForSpecificEquipmentAvailable) return '';
-          return rowData.socketIsForSpecificEquipment != null ? (rowData.socketIsForSpecificEquipment ? 'Yes' : 'No') : '';
-        },
       },
       {
         dataField: 'installedInLocationWhichRequiresAfdd',
@@ -246,10 +236,6 @@ export class BulkEditLoadComponent implements OnInit {
           valueExpr: 'value',
           displayExpr: 'text',
         },
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.installedInLocationWhichRequiresAfddAvailable) return '';
-          return rowData.installedInLocationWhichRequiresAfdd != null ? (rowData.installedInLocationWhichRequiresAfdd ? 'Yes' : 'No') : '';
-        },
       },
       {
         dataField: 'lengthToFirstFitting',
@@ -259,10 +245,7 @@ export class BulkEditLoadComponent implements OnInit {
         allowEditing: false,
         width: 110,
         minWidth: 90,
-        calculateDisplayValue: (rowData: any) => {
-          if (!rowData?.lengthToFirstFittingAvailable || !rowData?.isDomesticLighting) return '';
-          return rowData.lengthToFirstFitting != null ? rowData.lengthToFirstFitting : '';
-        },
+        calculateDisplayValue: (rowData: any) => rowData.lengthToFirstFitting != null ? rowData.lengthToFirstFitting : '',
       },
        // ── Loading
       { dataField: 'designCurrent', caption: 'Design Current (A)', dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },

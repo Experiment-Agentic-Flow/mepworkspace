@@ -1,4 +1,20 @@
-<bulkedit-grid
-  [dataSource]="gridDataSource()"
-  [gridOptions]="gridOptions"
-/>
+<!-- TODO: add @if(isWaitingForFilterSignal()) filtering — see bulkedit-cable.component.html -->
+@defer (when bulkLoadsLoadedSignal()) {
+  @if (bulkLoadsSignal().length === 0) {
+    <p>No loads found for this project.</p>
+  } @else {
+    <!-- TODO: add [loading]="gridLoadingMessage()" -->
+    <!-- TODO: add (onValidationErrorsChanged)="onValidationErrorsChanged($event)" -->
+    <bulkedit-grid
+      [dataSource]="gridDataSource()"
+      [gridOptions]="gridOptions"
+    >
+    </bulkedit-grid>
+  }
+} @loading {
+  <div>
+    <p>Loading loads...</p>
+  </div>
+} @placeholder {
+  <p>Fetching data...</p>
+}
