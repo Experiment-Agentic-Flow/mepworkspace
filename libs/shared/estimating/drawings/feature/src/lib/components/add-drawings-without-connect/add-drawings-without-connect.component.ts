@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { take } from 'rxjs/operators';
@@ -10,6 +10,8 @@ import { take } from 'rxjs/operators';
   standalone: false,
 })
 export class AddDrawingsWithoutConnectComponent {
+  readonly autoRenamePrefix = signal('');
+  readonly autoRenameSuffix = signal('');
   readonly isAutoRenameEnabled = this.drawingsFacade.isAutoRenameEnabled;
   readonly isDrawingExtractionEnabled = this.drawingsFacade.runTitleBlockExtraction;
   isDropZoneActive = false;
@@ -40,10 +42,16 @@ export class AddDrawingsWithoutConnectComponent {
     this.filesToUpload.push(fileToUpload);
 
     try {
+      const isAutoRenameEnabled = this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false;
+
       await this.drawingsFacade.uploadDrawings(
         [{ blob: file, fileName: file.name, connectFileId: null }],
-        this.selectedEstimateId,
-        this.isDrawingExtractionEnabled() ? this.isAutoRenameEnabled() : false
+        {
+          estimateId: this.selectedEstimateId,
+          autoRenameDrawings: isAutoRenameEnabled,
+          autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
+          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
+        }
       );
 
       fileToUpload.uploadInProgress = false;
