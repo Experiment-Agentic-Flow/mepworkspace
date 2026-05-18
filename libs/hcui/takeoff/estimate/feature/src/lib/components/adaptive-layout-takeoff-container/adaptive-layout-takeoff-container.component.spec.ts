@@ -24,7 +24,7 @@ class MockTakeoffAuditTrailComponent {
 describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let component: AdaptiveLayoutTakeoffContainerComponent;
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let takeoffCreatedSubject: Subject<any>;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
   let localStorageService = MockService(LocalStorageService);
@@ -37,7 +37,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
   beforeEach(() => {
     takeoffCreatedSubject = new Subject<any>();
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffCreated$: takeoffCreatedSubject.asObservable(),
     });
 
@@ -61,7 +61,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       declarations: [AdaptiveLayoutTakeoffContainerComponent],
       imports: [MockTakeoffAuditTrailComponent],
       providers: [
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: AuthenticateApi, useValue: authenticateApi },

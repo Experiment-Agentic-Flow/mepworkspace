@@ -13,7 +13,7 @@ import { LibraryTakeoffSearchComponent } from './library-takeoff-search.componen
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 describe('LibraryTakeoffSearchComponent', () => {
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   beforeEach(async () => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
@@ -21,7 +21,7 @@ describe('LibraryTakeoffSearchComponent', () => {
 
     const libraryTakeoffSearchFacade = MockService(LibraryTakeoffSearchFacade);
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY,
     });
     await TestBed.configureTestingModule({
@@ -41,13 +41,13 @@ describe('LibraryTakeoffSearchComponent', () => {
       ],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffSearchFacade, { useFactory: () => libraryTakeoffSearchFacade });
-    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => CoreTakeoffApi });
+    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApi });
   });
 
   afterEach(() => {
@@ -91,7 +91,10 @@ describe('LibraryTakeoffSearchComponent', () => {
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
 
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
+      takeoffSearchComponent.takeoffClicked.emit({
+        providerKey: 'provider', item: { id: 'item-id' },
+        filterKey: ''
+      });
 
       expect(searchFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
       expect(fixture.componentInstance.isTakeoffPanelVisible).toBeTrue();
@@ -101,7 +104,7 @@ describe('LibraryTakeoffSearchComponent', () => {
   describe('Auto Fittings', () => {
     it('should configure the takeoff panel with the automatic fittings enabled state', () => {
        const takeoffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       fixture.componentInstance.isAutoFittingsEnabled = true;
@@ -120,7 +123,7 @@ describe('LibraryTakeoffSearchComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(LibraryTakeoffSearchComponent);
       const component = fixture.componentInstance;

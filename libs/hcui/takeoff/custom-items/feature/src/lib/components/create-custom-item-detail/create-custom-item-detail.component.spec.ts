@@ -28,13 +28,13 @@ import { CreateCustomItemDetailComponent } from './create-custom-item-detail.com
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
-    CoreTakeoffApi = MockService(CoreTakeoffApi);
-    spyOnAllFunctions(CoreTakeoffApi);
-    CoreTakeoffApi.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
+    coreTakeoffApi = MockService(CoreTakeoffApi);
+    spyOnAllFunctions(coreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
     createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
     spyOnAllFunctions(createCustomItemDetailFacade);
@@ -71,7 +71,7 @@ describe('CreateCustomItemDetailComponent', () => {
         MockComponent(ItemManufacturerComponent),
       ],
       providers: [
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
@@ -86,6 +86,12 @@ describe('CreateCustomItemDetailComponent', () => {
     fixture = TestBed.createComponent(CreateCustomItemDetailComponent);
     component = fixture.componentInstance;
     component.takeoffForm = new FormGroup([]);
+    // MockService(CoreTakeoffApi) leaves abstract methods as undefined since they have no
+    // prototype implementation. Assign jest.fn() so the component can call them and tests assert.
+    coreTakeoffApi.descriptionUpdated = jest.fn();
+    coreTakeoffApi.catalogNumberUpdated = jest.fn();
+    coreTakeoffApi.itemTypeUpdated = jest.fn();
+    coreTakeoffApi.manufacturerUpdated = jest.fn();
     fixture.detectChanges();
   }
 
@@ -139,7 +145,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(CoreTakeoffApi.descriptionUpdated).toHaveBeenCalledWith(description);
+      expect(coreTakeoffApi.descriptionUpdated).toHaveBeenCalledWith(description);
     });
   });
 
@@ -160,7 +166,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(CoreTakeoffApi.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffApi.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
@@ -177,9 +183,6 @@ describe('CreateCustomItemDetailComponent', () => {
 
   describe('Item type', () => {
     it('should configure the itemType as editable', () => {
-      const itemType = 'itemType';
-      const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-      CoreTakeoffApi.activeTakeoff$ = of({ itemType: itemType } as any);
       initComponent();
 
       const itemTypeComponent = fixture.debugElement
@@ -190,14 +193,11 @@ describe('CreateCustomItemDetailComponent', () => {
     });
 
     it('should update state when item type is changed', () => {
-      const itemTypeInitial = 'itemType';
-      const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-      CoreTakeoffApi.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
       initComponent();
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(CoreTakeoffApi.itemTypeUpdated).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffApi.itemTypeUpdated).toHaveBeenCalledWith(itemType);
     });
   });
 
@@ -218,7 +218,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(CoreTakeoffApi.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffApi.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
     });
   });
 

@@ -27,13 +27,13 @@ describe('TakeoffContainerSwitcherComponent', () => {
   let featureFlagsApi: MockFeatureFlagsApi;
   let estimatesApi: MockEstimatesApi;
   let drawingsApi: MockDrawingsApi;
-  let CoreTakeoffApi: MockCoreTakeoffApi;
+  let coreTakeoffApi: MockCoreTakeoffApi;
 
   beforeEach(() => {
     featureFlagsApi = { getFlagStatus: jest.fn() };
     estimatesApi = { selectedEstimate: jest.fn() };
     drawingsApi = { selectedDrawing: jest.fn() };
-    CoreTakeoffApi = { activeTakeoff: jest.fn() };
+    coreTakeoffApi = { activeTakeoff: jest.fn() };
 
     TestBed.configureTestingModule({
       declarations: [TakeoffContainerSwitcherComponent],
@@ -50,7 +50,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     featureFlagsApi = TestBed.inject(FeatureFlagsApi) as unknown as MockFeatureFlagsApi;
     estimatesApi = TestBed.inject(EstimatesApi) as unknown as MockEstimatesApi;
     drawingsApi = TestBed.inject(DrawingsApi) as unknown as MockDrawingsApi;
-    CoreTakeoffApi = TestBed.inject(CoreTakeoffApi) as unknown as MockCoreTakeoffApi;
+    coreTakeoffApi = TestBed.inject(CoreTakeoffApi) as unknown as MockCoreTakeoffApi;
     featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
   });
 
@@ -107,7 +107,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     beforeEach(() => {
       estimatesApi.selectedEstimate.mockReturnValue({ id: '1' });
       drawingsApi.selectedDrawing.mockReturnValue({ id: '2' });
-      CoreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: ItemMeasureType.Length });
+      coreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: ItemMeasureType.Length });
       featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
     });
 
@@ -135,7 +135,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     });
 
     it('should be false if measureType is not Length', () => {
-      CoreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: 'Count' });
+      coreTakeoffApi.activeTakeoff.mockReturnValue({ measureType: 'Count' });
       initComponent();
       expect(component.isAutoFittingsEnabled()).toBe(false);
     });

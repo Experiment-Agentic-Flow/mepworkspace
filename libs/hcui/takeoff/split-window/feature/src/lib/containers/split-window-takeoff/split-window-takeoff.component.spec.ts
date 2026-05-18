@@ -30,7 +30,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
 
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let estimateTakeoffApi: EstimateTakeoffApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
@@ -74,14 +74,14 @@ describe('SplitWindowTakeoffComponent', () => {
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffStarted$: EMPTY,
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       takeoffError$: takeoffErrorSubject.asObservable(),
       linkedMeasureCommitRequested$: EMPTY,
       takeoffContext$: EMPTY,
     });
-    spyOnAllFunctions(CoreTakeoffApi);
+    spyOnAllFunctions(coreTakeoffApi);
 
     customItemsTakeoffApi = MockService(CustomItemsTakeoffApi, {
       loadCustomItems: jest.fn(),
@@ -100,7 +100,7 @@ describe('SplitWindowTakeoffComponent', () => {
       providers: [
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: SplitWindowTakeoffFacade, useValue: splitWindowTakeoffFacade },
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: PrimaryDrawingStateService, useValue: stateService },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
@@ -260,7 +260,7 @@ describe('SplitWindowTakeoffComponent', () => {
       { mode: TakeoffMode.Edit, isLinked: true, expectedWindowDrawingStatus: true },
     ].forEach((testCase) => {
       it('should dispatch splitWindowDrawingFacade.setIsWindowDrawingDisabled with correct values', () => {
-        CoreTakeoffApi.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
+        coreTakeoffApi.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 
@@ -278,7 +278,7 @@ describe('SplitWindowTakeoffComponent', () => {
     ].forEach((testCase) => {
       it('should toggle isTakeoffToolbarDisabled with correct value', () => {
         const spy = jest.spyOn(component.isTakeoffToolbarDisabled$, 'next');
-        CoreTakeoffApi.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
+        coreTakeoffApi.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 
@@ -387,8 +387,8 @@ describe('SplitWindowTakeoffComponent', () => {
     const activeTakeoffSubject = new Subject<ActiveTakeoff>();
 
     beforeEach(() => {
-      CoreTakeoffApi.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
-      CoreTakeoffApi.activeTakeoff$ = activeTakeoffSubject.asObservable();
+      coreTakeoffApi.linkedMeasureCommitRequested$ = linkedMeasureCommitRequestedSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = activeTakeoffSubject.asObservable();
     });
 
     it('should call commitGraphicalTakeoff when in Add mode', () => {
@@ -411,7 +411,7 @@ describe('SplitWindowTakeoffComponent', () => {
   describe('takeoffContext$ constructor subscription', () => {
     it('should gray out canvas when isTwoStageCommit and isLinkedMeasureCommitted is true', () => {
       const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
-      CoreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
+      coreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
 
       const localFixture = TestBed.createComponent(SplitWindowTakeoffComponent);
       localFixture.detectChanges();
@@ -423,7 +423,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     it('should un-gray canvas when isTwoStageCommit and isLinkedMeasureCommitted is false', () => {
       const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
-      CoreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
+      coreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
 
       const localFixture = TestBed.createComponent(SplitWindowTakeoffComponent);
       localFixture.detectChanges();
@@ -435,7 +435,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     it('should not call setIsWindowDrawingDisabled when isTwoStageCommit is false', () => {
       const takeoffContextSubject = new Subject<{ isTwoStageCommit: boolean; isLinkedMeasureCommitted: boolean }>();
-      CoreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
+      coreTakeoffApi.takeoffContext$ = takeoffContextSubject.asObservable();
 
       // Reset the spy call count
       (splitWindowDrawingFacade.setIsWindowDrawingDisabled as jest.Mock).mockClear();

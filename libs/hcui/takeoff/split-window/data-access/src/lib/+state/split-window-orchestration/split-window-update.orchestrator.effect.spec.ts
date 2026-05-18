@@ -22,7 +22,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   let effects: SplitWindowUpdateOrchestratorEffects;
   let broadcastService: BroadcastService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -31,8 +31,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi);
-    CoreTakeoffApi.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
+    coreTakeoffApi = MockService(CoreTakeoffApi);
+    coreTakeoffApi.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
       id: '12354',
     } as ActiveTakeoff);
 
@@ -40,7 +40,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         SplitWindowUpdateOrchestratorEffects,
         provideMockActions(() => actions$),
       ],

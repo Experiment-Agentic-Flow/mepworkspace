@@ -28,7 +28,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
     setCurrentAnnotationGroup: jest.fn(),
   });
 
-  const CoreTakeoffApi = MockService(CoreTakeoffApi, { takeoffFinished$: EMPTY });
+  const coreTakeoffApi = MockService(CoreTakeoffApi, { takeoffFinished$: EMPTY });
   const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
   const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade);
   const estimateAssembliesTakeoffFacade = MockService(EstimateAssembliesTakeoffFacade);
@@ -46,7 +46,7 @@ describe('RecommendedTakeoffSearchComponent', () => {
       providers: [
         provideMockStore({}),
         { provide: TakeoffRecommendedFeatureStateServiceInterface, useFactory: () => stateService },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: EstimateAssembliesTakeoffFacade, useFactory: () => estimateAssembliesTakeoffFacade },
@@ -82,9 +82,9 @@ describe('RecommendedTakeoffSearchComponent', () => {
     });
 
     it('should close all the panels if the takeoff has finished', () => {
-      const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+      const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
       const takeOffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeOffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeOffFinishedSubject.asObservable();
 
       fixture = TestBed.createComponent(RecommendedTakeoffSearchComponent);
       component = fixture.componentInstance;

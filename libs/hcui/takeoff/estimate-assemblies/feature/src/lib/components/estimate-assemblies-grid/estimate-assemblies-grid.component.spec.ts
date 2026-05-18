@@ -38,7 +38,7 @@ describe('EstimateAssembliesGridComponent', () => {
       },
     };
 
-    const CoreTakeoffApi = {
+    const coreTakeoffApi = {
       takeoffSaved$: new Subject(),
     };
 
@@ -75,7 +75,7 @@ describe('EstimateAssembliesGridComponent', () => {
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
         provideZoneChangeDetection()
       ],
@@ -115,9 +115,9 @@ describe('EstimateAssembliesGridComponent', () => {
     it('should refresh grid when the takeoffSaved$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSource');
-      const facade = TestBed.inject(CoreTakeoffApi);
+      const api = TestBed.inject(CoreTakeoffApi);
       let takeoffSavedSubject = new Subject<any>();
-      facade.takeoffSaved$ = takeoffSavedSubject.asObservable();
+      api.takeoffSaved$ = takeoffSavedSubject.asObservable();
 
       TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);

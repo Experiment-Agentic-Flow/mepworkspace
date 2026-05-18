@@ -13,12 +13,12 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
   let component: EstimateAssembliesTakeoffContainerComponent;
   let fixture: ComponentFixture<EstimateAssembliesTakeoffContainerComponent>;
   let estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     estimateAssembliesTakeoffContainerFacade = MockService(EstimateAssembliesTakeoffContainerFacade);
     estimateAssembliesTakeoffContainerFacade.isDisplayTakeoffEstimateAssemblyPanel$ = of(false);
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY,
     });
     await TestBed.configureTestingModule({
@@ -27,7 +27,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
         MockComponent(EstimateAssembliesGridComponent),
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
-      providers: [{ provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -37,7 +37,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
     });
 
     TestBed.overrideProvider(CoreTakeoffApi, {
-      useFactory: () => CoreTakeoffApi,
+      useFactory: () => coreTakeoffApi,
     });
 
     fixture = TestBed.createComponent(EstimateAssembliesTakeoffContainerComponent);
@@ -62,7 +62,7 @@ describe('EstimateAssembliesTakeoffContainerComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
       fixture = TestBed.createComponent(EstimateAssembliesTakeoffContainerComponent);
       component = fixture.componentInstance;
       component.isTakeoffPanelVisible = true;

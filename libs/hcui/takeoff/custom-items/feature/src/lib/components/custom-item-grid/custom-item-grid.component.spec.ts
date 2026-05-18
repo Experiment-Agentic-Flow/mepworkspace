@@ -26,7 +26,7 @@ describe('CustomItemGridComponent', () => {
   let mockDataSource: any;
   let customItemDataSourceBuilderService: CustomItemDataSourceBuilderService;
   let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   let customItemGridFacade: CustomItemGridFacade;
   let stateService: StateService;
@@ -42,7 +42,7 @@ describe('CustomItemGridComponent', () => {
     itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
     spyOnAllFunctions(itemUpdateNotificationsServiceMock);
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi);
+    coreTakeoffApi = MockService(CoreTakeoffApi);
 
     stateService = MockService(StateService, {
       contentViewType$: of(ContentViewType.UK),
@@ -69,7 +69,7 @@ describe('CustomItemGridComponent', () => {
     const gridConfigFactoryStub = MockService(CustomItemGridConfigFactory, {
       getGridOptions: () => <any>mockGridOptions(),
     });
-    CoreTakeoffApi.takeoffCreated$ = EMPTY;
+    coreTakeoffApi.takeoffCreated$ = EMPTY;
 
     customItemGridFacade = MockService(CustomItemGridFacade, {
       refreshCustomItems$: of(),
@@ -95,7 +95,7 @@ describe('CustomItemGridComponent', () => {
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
       ],
@@ -126,7 +126,7 @@ describe('CustomItemGridComponent', () => {
   describe('Grid refresh', () => {
     it('should refresh when the takeoff is created', () => {
       const takeoffCreatedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffCreated$ = takeoffCreatedSubject.asObservable();
+      coreTakeoffApi.takeoffCreated$ = takeoffCreatedSubject.asObservable();
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;

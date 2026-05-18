@@ -14,9 +14,9 @@ import { HvacTakeoffPanelComponent } from '../hvac-takeoff-panel/hvac-takeoff-pa
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
-   let CoreTakeoffApi: CoreTakeoffApi;
+   let coreTakeoffApi: CoreTakeoffApi;
   beforeEach(async () => {
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
         description: 'Test_description',
@@ -42,7 +42,7 @@ describe('HvacTakeoffComponent', () => {
         MockComponent(HvacTakeoffPanelComponent),
       ],
       providers: [
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
         provideZoneChangeDetection()
       ],
@@ -67,7 +67,10 @@ describe('HvacTakeoffComponent', () => {
         .query(By.directive(TakeoffSearchComponent))
         .injector.get(TakeoffSearchComponent);
 
-      takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
+      takeoffSearchComponent.takeoffClicked.emit({
+        providerKey: 'provider', item: { id: 'item-id' },
+        filterKey: ''
+      });
 
       expect(hvacFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
       expect(fixture.componentInstance.isTakeoffPanelVisible).toBeTruthy();
@@ -77,7 +80,7 @@ describe('HvacTakeoffComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       const component = fixture.componentInstance;

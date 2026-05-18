@@ -18,7 +18,7 @@ import { LibraryTakeoffDetailComponent } from './library-takeoff-detail.componen
 
 describe('LibraryTakeoffDetailComponent', () => {
   beforeEach(async () => {
-    const CoreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as any) });
+    const coreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as any) });
 
     const libraryTakeoffDetailFacade = MockService(LibraryTakeoffDetailFacade, {
       availableSizes$: of([]),
@@ -45,7 +45,7 @@ describe('LibraryTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockComponent(TakeoffMeasureComponent),
       ],
-      providers: [{ provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+      providers: [{ provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -83,8 +83,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item description', () => {
     const expectedDescription = 'item-description';
-    const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-    CoreTakeoffApi.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = of({ description: expectedDescription } as any);
 
     const fixture = setupFixture();
 
@@ -97,8 +97,8 @@ describe('LibraryTakeoffDetailComponent', () => {
 
   it('should display item catalog number', () => {
     const expectedCatalogNo = 'item-catalog-no';
-    const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-    CoreTakeoffApi.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
+    const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = of({ catalogNumber: expectedCatalogNo } as any);
 
     const fixture = setupFixture();
 

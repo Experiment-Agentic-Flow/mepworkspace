@@ -29,7 +29,7 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(() => {
     routerEvents$ = new BehaviorSubject<any>(null);
-    const CoreTakeoffApi = MockService(CoreTakeoffApi, { takeoffStarted$: of() });
+    const coreTakeoffApi = MockService(CoreTakeoffApi, { takeoffStarted$: of() });
 
     isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
     splitWindowDrawingFacadeMock = {
@@ -58,7 +58,7 @@ describe('EstimateTakeoffComponent', () => {
       ],
       providers: [
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
@@ -70,7 +70,7 @@ describe('EstimateTakeoffComponent', () => {
           providers: [
             {
               provide: CoreTakeoffApi,
-              useFactory: () => CoreTakeoffApi,
+              useFactory: () => coreTakeoffApi,
             },
           ],
         },
@@ -105,8 +105,8 @@ describe('EstimateTakeoffComponent', () => {
       { isLinked: true, isDisabled: true },
     ].forEach((testCase) => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
-        const CoreTakeoffApi = TestBed.inject(CoreTakeoffApi);
-        CoreTakeoffApi.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
+        const coreTakeoffApi = TestBed.inject(CoreTakeoffApi);
+        coreTakeoffApi.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
         initComponent();
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });

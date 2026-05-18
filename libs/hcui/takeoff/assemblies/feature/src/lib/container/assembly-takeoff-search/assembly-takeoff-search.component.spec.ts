@@ -15,12 +15,12 @@ import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 
 describe('AssemblyTakeoffSearchComponent', () => {
   let assembliesTakeoffSearchConfigFactoryService = MockService(AssembliesTakeoffSearchConfigFactoryService);
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   beforeEach(async () => {
     assembliesTakeoffSearchConfigFactoryService.searchProviderConfigs$ = EMPTY;
 
     const assemblyFacade = MockService(AssemblyFacade);
-    CoreTakeoffApi = MockService(CoreTakeoffApi, {
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
       takeoffFinished$: EMPTY,
     });
 
@@ -45,7 +45,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
           useFactory: () => assembliesTakeoffSearchConfigFactoryService,
         },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     })
@@ -123,6 +123,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
       takeoffSearchComponent.takeoffClicked.emit({
         providerKey: 'provider',
         item: { id: 'item-id', name: 'assembly-name' },
+        filterKey: ''
       });
 
       expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith(
@@ -138,7 +139,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
   describe('constructor', () => {
     it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
       const takeoffFinishedSubject = new Subject<void>();
-      CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       const component = fixture.componentInstance;
