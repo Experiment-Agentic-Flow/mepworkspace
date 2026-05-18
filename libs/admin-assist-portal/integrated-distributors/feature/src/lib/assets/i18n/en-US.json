@@ -51,7 +51,7 @@
     "noLabel": "No",
     "startDateLabel": "Start Date",
     "endDateLabel": "End Date",
-    "timeRangeLabe": "Select Time Range",
+    "timeRangeLabel": "Select Time Range",
     "startTimePlaceholder": "Start Time",
     "endTimePlaceholder": "End Time",
     "timeErrorMessage": "Start Time must be before end Time",
