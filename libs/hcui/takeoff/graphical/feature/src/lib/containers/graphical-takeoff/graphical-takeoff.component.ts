@@ -369,6 +369,11 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         filter((isPrimaryDrawingDetached) => isPrimaryDrawingDetached)
       )
       .subscribe((isPrimaryDrawingDetached) => {
+        if (this.sharedGraphicalTakeoffApi.isSearchTextVisible()) {
+          this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
+          this.sharedGraphicalTakeoffApi.toggleSearchText();
+        }
+
         const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
         window.name = 'PrimaryApplicationWindow';

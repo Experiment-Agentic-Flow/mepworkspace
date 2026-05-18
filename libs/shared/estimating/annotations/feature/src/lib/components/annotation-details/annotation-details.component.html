@@ -88,7 +88,11 @@
         </div>
       }
     } @else {
-      <div id="annotation-set-as-endpoint-container" (click)="setShowAddEndpointPopup(true)">
+      <div
+        id="annotation-set-as-endpoint-container"
+        [class.disabled]="isSetEndpointDisabled()"
+        (click)="setShowAddEndpointPopup(true)"
+      >
         <i class="ticons small-icon endpointIcon"></i>
         <span class="set-as-endpoint-link">{{ t('setAsEndpoint') }}</span>
       </div>

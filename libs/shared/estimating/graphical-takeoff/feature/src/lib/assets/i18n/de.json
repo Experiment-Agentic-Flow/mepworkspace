@@ -155,7 +155,8 @@
         "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
         "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
         "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing.",
+        "cannotPasteRestrictedAnnotationOnIsometricDrawing": "Cannot paste this annotation on a Not To Scale / Isometric drawing"
       }
     },
     "legend": {

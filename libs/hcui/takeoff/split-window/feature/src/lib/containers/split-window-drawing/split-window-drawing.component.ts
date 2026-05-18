@@ -294,7 +294,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private syncSearchTextStateToMainWindow(): void {
     const mainWindow = window.open('', PRIMARY_APPLICATION_WINDOW_NAME);
     if (mainWindow) {
-      mainWindow['returnStateOptions'] = { isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible() };
+      mainWindow['returnStateOptions'] = { isSearchTextVisible: false };
     }
   }
 

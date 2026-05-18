@@ -6,6 +6,7 @@
     "annotationFilters": "Filters",
     "users": "Users",
     "layers": "Layers",
+    "selectAllLayers": "Select all",
     "layerDefault": "Default",
     "annotationType": "Annotation Type",
     "nonTakeoff": "Non Takeoff",
