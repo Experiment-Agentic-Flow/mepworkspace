@@ -7,7 +7,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   Inject,
   input,
@@ -16,6 +15,7 @@ import {
   untracked,
   ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AssemblyCreateRequest,
@@ -29,6 +29,8 @@ import {
   IFabItem,
   ModelClassificationService,
   ViewerIntegrationService,
+  ViewerState,
+  VIEWER_STATE_CONFIGS,
   ViewerStateMachineService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ModalComponent } from '@hcworkspace/fabui-design/shared/feature';
@@ -303,12 +305,26 @@ export class ModelPanelContentComponent {
 
   private actions$ = inject(Actions);
 
+  private readonly onPointerDownOutside = (ev: Event) => {
+    if (!this.showProjectDropdown()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elementRef.nativeElement) return;
+    }
+    this.showProjectDropdown.set(false);
+  };
+
   constructor(
     private elementRef: ElementRef,
     private projectsFacade: ProjectsFacade,
     private httpClient: HttpClient,
     @Inject(TRIMBLE_CONNECT_API_URI) private connectURI: string
   ) {
+    document.addEventListener('pointerdown', this.onPointerDownOutside, true);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('pointerdown', this.onPointerDownOutside, true);
+    });
+
     wireModelPanelEffects({
       filterStateInput: () => this.filterStateInput(),
       setFilterState: (state) => this.filterState.set(state),
@@ -331,6 +347,10 @@ export class ModelPanelContentComponent {
       loadBOM: () => this.loadBOM(),
       selectedElementCount: () => this.selectedElementCount(),
       generatePreview: () => this.generatePreview(),
+    });
+
+    this.viewerStateMachine.visualRulesApplied.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      void this.reapplyBomFiltersAfterVisualRulesIfNeeded();
     });
 
     wireModelPanelSubscriptions({
@@ -479,6 +499,27 @@ export class ModelPanelContentComponent {
     } else {
       await this.viewerIntegration.showAllElements();
     }
+  }
+
+  /**
+   * `applyVisualRules` always calls `showAllElements()` first, which clears BOM-driven
+   * isolation. Re-apply the user's filter when not in a focus state that uses its own
+   * silent filter (matches effective config in ViewerStateMachineService.applyVisualRules).
+   */
+  private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
+    const state = this.viewerStateMachine.currentState();
+    const baseConfig = VIEWER_STATE_CONFIGS[state];
+    const subFocusActive =
+      this.viewerStateMachine.isAssemblySubFocusActive() && state === ViewerState.WorkPackageFocus;
+    const effectiveConfig = subFocusActive ? VIEWER_STATE_CONFIGS[ViewerState.AssemblyFocus] : baseConfig;
+    if (effectiveConfig.silentFilter) {
+      return;
+    }
+    const filterState = this.filterState();
+    if (!shouldApplyViewerFilter(filterState) || this.bomParts().length === 0) {
+      return;
+    }
+    await this.applyFiltersToViewer(filterState);
   }
 
   openAssembliesTab(): void {
@@ -771,12 +812,6 @@ export class ModelPanelContentComponent {
     });
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (shouldHideProjectDropdown(this.elementRef.nativeElement, event.target, this.showProjectDropdown())) {
-      this.showProjectDropdown.set(false);
-    }
-  }
 
   async checkConversionStatusForFiles(files: FSObject[]): Promise<void> {
     await checkConversionStatusForFiles(files, {

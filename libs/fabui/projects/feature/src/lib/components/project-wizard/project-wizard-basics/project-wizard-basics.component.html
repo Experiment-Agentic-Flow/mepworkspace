@@ -227,6 +227,18 @@
             </select>
           </label>
         </div>
+        <div class="wizard-step-form__field-group">
+          <label class="wizard-step-form__field">
+            <span class="wizard-step-form__label">{{ t('generalContractor') }}</span>
+            <fabui-modus-wc-autocomplete
+              formControlName="generalContractor"
+              [searchFn]="searchGeneralContractors"
+              [createFn]="createGeneralContractor"
+              [includeClear]="true"
+              [includeSearch]="false"
+              ></fabui-modus-wc-autocomplete>
+          </label>
+        </div>
       </div>
     </fieldset>
     <fieldset class="wizard-step-form__fieldset">
