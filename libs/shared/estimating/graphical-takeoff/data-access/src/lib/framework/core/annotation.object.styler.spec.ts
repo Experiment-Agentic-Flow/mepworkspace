@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/user-company-settings/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -11,17 +14,26 @@ import { AnnotationObjectStyler } from './annotation.object.styler';
 describe('AnnotationObjectStyler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let userSettingsApi: UserSettingsApi;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    userSettingsApi = MockService(UserSettingsApi, {
+      userSettings: signal({
+        canvasSettings: {
+          unlinkedTakeoffOpacity: 20,
+        } as CanvasSettings,
+      }),
+    });
+
     annotationObjectStyler = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObjectInfo,
-        },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     }).inject(AnnotationObjectStyler);
   });
@@ -174,6 +186,29 @@ describe('AnnotationObjectStyler', () => {
         expect.objectContaining({
           stroke: '#A0F1CD',
           fill: '#FFFF33',
+        })
+      );
+    });
+
+    it('should apply unlinked takeoff opacity when takeoff is counted and not linked', () => {
+      const obj = {
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        counted: true,
+        takeoffId: null,
+        groupType: 'pointGroup',
+        set: jest.fn().mockName('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as any) = jest.fn().mockReturnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenNthCalledWith(1, 'shadow', null);
+      expect(obj.set).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          stroke: 'rgba(160, 241, 205, 0.2)',
+          fill: 'rgba(255, 255, 51, 0.2)',
         })
       );
     });

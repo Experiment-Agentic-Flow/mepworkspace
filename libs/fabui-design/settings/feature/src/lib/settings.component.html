@@ -219,28 +219,6 @@
                   }
                 </p>
               </div>
-              <div class="setting-row">
-                <div class="setting-info">
-                  <modus-wc-input-label label-text="Modus icons set" size="md"></modus-wc-input-label>
-                  <p class="setting-description">
-                    Use mapped Modus CSS icons vs legacy Modus WC icons (stored per browser profile)
-                  </p>
-                </div>
-                <modus-wc-switch [value]="useNewModusCssIcons()" (inputChange)="onIconSetModeToggle()"> </modus-wc-switch>
-              </div>
-              <div class="setting-details">
-                <p class="setting-helper-text">
-                  <modus-wc-icon name="info" decorative size="sm"></modus-wc-icon>
-                  @if (useNewModusCssIcons()) {
-                    <span>
-                      Showing <strong>Modus CSS icons</strong> where a legacy ligature/name is mapped (<code>@trimble-oss/modus-icons-css</code>).
-                      Unmapped names remain on the legacy set.
-                    </span>
-                  } @else {
-                    <span>Showing default <strong>legacy</strong> icons from Modus Web Components.</span>
-                  }
-                </p>
-              </div>
             </div>
           </div>
           <div class="settings-actions">
