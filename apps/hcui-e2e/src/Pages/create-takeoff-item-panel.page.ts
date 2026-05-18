@@ -88,22 +88,35 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   /**
    * Fill the panel's description and count inputs.
    *
-   * Why no `fill()` for count?
-   *   The DevExtreme number box debounces value commits via blur; using
-   *   `fill()` then immediately clicking Commit can race the model update.
-   *   `pressSequentially` followed by `Tab` mirrors what the legacy
-   *   Selenium suite does (`SendKeys(quantity + Tab)`) and ensures the
-   *   model picks up the value before submission.
+   * Why `pressSequentially` (not `fill`) for count?
+   *   The DevExtreme number-box uses `valueChangeEvent="keyup"`, so it
+   *   only updates its internal model on real `keyup` events. Playwright's
+   *   `fill()` sets the native input value and dispatches `input` only —
+   *   never `keyup` — so the form control's value stays empty and
+   *   `isFormInvalid()` keeps the Commit button disabled. Using
+   *   `pressSequentially` issues real keystrokes (one keyup per char), and
+   *   the trailing `Tab` blurs the field so any debounced commit fires.
+   *   This mirrors what the legacy Selenium suite does (`SendKeys(qty + Tab)`).
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
     await this.descriptionInput.fill(fields.description);
     await this.countInput.click();
-    await this.countInput.fill(fields.count);
+    await this.countInput.pressSequentially(fields.count);
     await this.countInput.press("Tab");
   }
 
-  /** Submit the panel. Returns once the click dispatches; await network/UI separately. */
+  /**
+   * Submit the panel.
+   *
+   * The Create + Takeoff panel's content (description, catalog number,
+   * measure, sizes, item type, manufacturer, WBS select, pricing/labor)
+   * is taller than the viewport, so the Commit button sits below the
+   * fold inside an internal scroll container. Scroll it into view before
+   * clicking — Playwright's actionability checks would otherwise time out
+   * waiting for a button that is technically attached but off-screen.
+   */
   async clickCommit(): Promise<void> {
+    await this.commitButton.scrollIntoViewIfNeeded();
     await this.commitButton.click();
   }
 

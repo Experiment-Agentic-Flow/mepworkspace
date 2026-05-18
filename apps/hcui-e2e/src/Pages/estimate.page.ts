@@ -126,13 +126,26 @@ export class EstimatePage extends BasePage {
   }
 
   /**
-   * Click the Audit Trail tab and return its POM.
-   * Awaits visibility of the audit-trail grid so callers can immediately
-   * assert against rows / cells without an extra wait.
+   * Surface the Audit Trail grid and return its POM.
+   *
+   * Two takeoff layouts ship in the codebase. The legacy `mep-takeoff-
+   * container` (rare in dev/stg today) renders the audit trail behind a
+   * toolbar tab (`#estimateTakeoffAuditTrail`) — clicking it switches the
+   * `<router-outlet>` to the audit-trail view. The current `mep-adaptive-
+   * layout-takeoff-container` (default for `/estimate-takeoff`) embeds the
+   * audit-trail grid in a permanent bottom split-pane with `[showAuditTrail]
+   * ="false"` on its toolbar — so the tab is never rendered, but the grid
+   * (`#auditTrailGrid`) is already on screen.
+   *
+   * This method handles both: if the tab is present, click it; otherwise
+   * fall through directly to the grid POM. Either way callers can assert
+   * against rows / cells immediately on the returned POM.
    */
   async openAuditTrailTab(): Promise<AuditTrailGridPage> {
-    await this.auditTrailTabLink.click();
     const grid = new AuditTrailGridPage(this.page);
+    if (await this.auditTrailTabLink.isVisible()) {
+      await this.auditTrailTabLink.click();
+    }
     await grid.expectVisible();
     return grid;
   }

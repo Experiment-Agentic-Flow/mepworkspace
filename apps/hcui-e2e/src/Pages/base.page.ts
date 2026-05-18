@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Abstract base class for all Page Object Models in hcui-e2e.
@@ -49,4 +49,135 @@ export abstract class BasePage {
     await this.page.waitForLoadState('load');
   }
 
+  /**
+   * Resilient dblclick → navigation gesture for DevExtreme grids.
+   *
+   * Use instead of a raw `row.dblclick()` whenever the gesture needs to
+   * (a) cause an NgRx dispatch via DevExtreme's `onRowDblClick` AND
+   * (b) cause a router navigation as a side effect.
+   *
+   * A bare `await row.dblclick()` followed by `await page.waitForURL(...)`
+   * is unreliable for three reasons that all manifest as "the dblclick
+   * did nothing":
+   *
+   *   1. Spinner-overlay race — `<mep-spinner-background>` is injected
+   *      on the grid host while `isBusy()` is true. Playwright's
+   *      `dblclick` issues two synthetic clicks; the first toggles
+   *      `isBusy()`, the second hits the overlay, and `dxdblclick` is
+   *      never raised.
+   *   2. Virtual rendering — DevExtreme materialises rows lazily. A
+   *      row that exists in the data source may not yet have a DOM
+   *      node at the computed bounding box.
+   *   3. Guard / resolver first-emission — most downstream routes
+   *      guard on NgRx state (e.g. `selectedEstimate$`,
+   *      `customerForestId`). If the gesture fires before the bootstrap
+   *      chain has populated those slices, the resolver completes
+   *      silently and the router cancels.
+   *
+   * Layered mitigations (in order):
+   *   1. Listener registered BEFORE the gesture — never miss a fast
+   *      resolver landing (race-prevention pattern, §3 of `assertions.md`).
+   *   2. `scrollIntoViewIfNeeded()` — force the row into the viewport so
+   *      the virtual scroller materialises a DOM node for it.
+   *   3. `focus()` — DevExtreme attaches some pointer handlers lazily on
+   *      first focus; this primes the grid's internal event pipeline so
+   *      the very first synthetic mousedown is observed.
+   *   4. `dblclick({ force: true, delay: 50 })` — the 50 ms `delay`
+   *      issues two mousedown/mouseup pairs spaced inside DevExtreme's
+   *      ~300 ms `dxdblclick` threshold, AND `force: true` skips
+   *      Playwright's pointer-event-interception check so the spinner
+   *      overlay can no longer swallow the second click.
+   *   5. Diagnostic-rich timeout — surfaces the real cause instead of
+   *      a generic `waitForURL: Timeout 60000ms exceeded`, so a healing
+   *      run has signal to triage from.
+   *
+   * @param rowLocator - Locator scoped to the single grid row to open.
+   *   Caller is responsible for filtering by name / id (e.g.
+   *   `grid.locator('.dx-data-row').filter({ hasText: name }).first()`).
+   * @param expectedUrlPattern - Regex matched against `URL.pathname` of
+   *   the navigation target. Pass an alternation when multiple landings
+   *   are valid (e.g. `/(estimate-takeoff|graphical-takeoff|takeoff-options)/`).
+   * @param label - Short identifier included in the timeout error so the
+   *   call site is obvious without a stack trace (e.g. `goToEstimate(name)`).
+   * @param timeoutMs - Total budget for the post-dblclick navigation.
+   *   Defaults to 60 s so route resolvers that hit cold network paths
+   *   still have headroom.
+   */
+  async resilientDblClickRow(
+    rowLocator: Locator,
+    expectedUrlPattern: RegExp,
+    label: string,
+    timeoutMs: number = 60_000
+  ): Promise<void> {
+    // DevExtreme Resiliency: Wait for LoadPanel to detach before interaction.
+    // `.first()` keeps the check strict-mode safe on pages that render
+    // multiple DevExtreme grids (e.g. Estimate's items + audit-trail
+    // tabs); the grid we are about to interact with is always the
+    // topmost, so the first match is the relevant one.
+    await expect(
+      this.page.locator('.dx-loadpanel').first()
+    ).not.toBeVisible({ timeout: 15_000 });
+
+    // App-level overlay resiliency. In addition to DevExtreme's own
+    // `.dx-loadpanel`, two Trimble shells routinely sit over the grid and
+    // swallow synthetic clicks:
+    //
+    //   - `.mep-spinner-background` (or any `mep-spinner` host): rendered
+    //     while NgRx route data is hydrating. Playwright's dblclick lands
+    //     on the overlay div, so DevExtreme never sees `dxdblclick`.
+    //   - `mep-connection-interrupted`: shown when the app loses its auth
+    //     / SignalR socket. While visible, `loadAndSelectEstimate` is
+    //     dispatched but the orchestration effect can't reach the API and
+    //     the router stays put. Wait until it has retracted before
+    //     re-issuing the gesture.
+    //
+    // Both are scoped to the document root, so we use `.first()` to avoid
+    // strict-mode issues if multiple instances exist.
+    await expect(
+      this.page.locator('.mep-spinner-background').first()
+    ).toBeHidden({ timeout: 30_000 });
+    await expect(
+      this.page.locator('mep-connection-interrupted').first()
+    ).toBeHidden({ timeout: 30_000 });
+
+    const navigated = this.page.waitForURL(
+      (url) => expectedUrlPattern.test(url.pathname),
+      { timeout: timeoutMs }
+    );
+
+    await expect(rowLocator).toBeVisible({ timeout: 15_000 });
+    await rowLocator.scrollIntoViewIfNeeded();
+    // Prime & Execute: hover → focus → dblclick to let DevExtreme Store sync.
+    // `force: true` skips Playwright's pointer-event-interception check so
+    // a re-appearing spinner overlay can no longer swallow the second
+    // synthetic click (the comment block above documents this).
+    await rowLocator.hover();
+    await rowLocator.focus();
+    await rowLocator.dblclick({ force: true, delay: 100 });
+
+    try {
+      await navigated;
+    } catch (err) {
+      // Capture overlay state at the time of failure so the next triage
+      // pass has signal beyond "navigation never completed".
+      const spinnerVisible = await this.page
+        .locator('.mep-spinner-background')
+        .first()
+        .isVisible()
+        .catch(() => false);
+      const connectionInterruptedVisible = await this.page
+        .locator('mep-connection-interrupted')
+        .first()
+        .isVisible()
+        .catch(() => false);
+      throw new Error(
+        `[resilientDblClickRow:${label}] Navigation matching ` +
+          `${expectedUrlPattern} never completed within ${timeoutMs} ms. ` +
+          `Final URL: ${this.page.url()}. ` +
+          `mep-spinner-background visible: ${spinnerVisible}. ` +
+          `mep-connection-interrupted visible: ${connectionInterruptedVisible}. ` +
+          (err instanceof Error ? err.message : String(err))
+      );
+    }
+  }
 }

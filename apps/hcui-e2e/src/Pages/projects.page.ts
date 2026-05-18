@@ -1,4 +1,4 @@
-import { type Page, type Locator } from "@playwright/test";
+import { expect, type Page, type Locator } from "@playwright/test";
 import { ProjectModalPage } from "./project-modal.page";
 
 /**
@@ -222,7 +222,11 @@ export class ProjectsPage {
           `projects-listing API may be lagging behind the create.`
       );
     }
-    await row.dblclick();
+    // DevExtreme Resiliency: wait for LoadPanel, then Prime & Execute
+    await expect(this.page.locator('.dx-loadpanel')).not.toBeVisible({ timeout: 15_000 });
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await row.dblclick({ delay: 100 });
     await this.page.waitForURL(`**/${projectId}/estimates`, {
       timeout: 30_000,
     });
@@ -253,17 +257,19 @@ export class ProjectsPage {
     await this.page
       .locator("#estimateViewContainer")
       .waitFor({ state: "visible", timeout: 30_000 });
-    const nameCell = this.page
-      .locator("#estimateGrid")
-      .locator('[data-test-field="name"]')
+
+    // The takeoff suite does not exercise this path (it lands on
+    // `/all-estimates` and uses `AllEstimatesPage.goToEstimate`).
+    // We mirror the same `BasePage.resilientDblClickRow` recipe inline
+    // here — `focus()` + `dblclick({ force: true, delay: 50 })` —
+    // because `ProjectsPage` deliberately does NOT extend `BasePage`
+    // (the projects grid predates the BasePage Phase-4 refactor).
+    const row = this.page
+      .locator("#estimateGrid .dx-data-row")
       .filter({ hasText: name })
       .first();
-    await nameCell.waitFor({ state: "visible", timeout: 30_000 });
+    await row.waitFor({ state: "visible", timeout: 30_000 });
 
-    // Wait for the dblclick → orchestration → resolver chain to settle on
-    // one of the takeoff routes. The drawings resolver decides between
-    // `/estimate-takeoff` (digital drawings), `/graphical-takeoff`
-    // (count-only), and `/takeoff-options` (interstitial).
     const takeoffLanded = this.page.waitForURL(
       (url) =>
         /\/(estimate-takeoff|graphical-takeoff|takeoff-options|estimate-landing-page)/.test(
@@ -272,25 +278,12 @@ export class ProjectsPage {
       { timeout: 60_000 }
     );
 
-    // Drive the dblclick. DevExtreme's `onRowDblClick` callback fires when
-    // a `dblclick` DOM event bubbles up from any descendant of the row.
-    // Playwright's `locator.dblclick()` issues two click events with a
-    // proper synthetic `dblclick` event in between. Targeting a non-name
-    // read-only cell of the row avoids any chance of clicking a button
-    // overlay (e.g. checkbox / row-detail icon) inside the row container.
-    const row = this.page
-      .locator("#estimateGrid .dx-data-row")
-      .filter({ hasText: name })
-      .first();
-    await row.waitFor({ state: "visible", timeout: 15_000 });
-
-    // Single click first to select the row — some DevExtreme builds suppress
-    // `onRowDblClick` if a row was not already in the rendered viewport
-    // when the second click arrives. The select also fires a small
-    // `selectionChanged` event that primes the grid's event pipeline.
-    await row.click();
-    await this.page.waitForTimeout(100);
-    await row.dblclick();
+    // DevExtreme Resiliency: wait for LoadPanel, then Prime & Execute
+    await expect(this.page.locator('.dx-loadpanel')).not.toBeVisible({ timeout: 15_000 });
+    await row.scrollIntoViewIfNeeded();
+    await row.hover();
+    await row.focus();
+    await row.dblclick({ delay: 100 });
 
     await takeoffLanded;
   }
