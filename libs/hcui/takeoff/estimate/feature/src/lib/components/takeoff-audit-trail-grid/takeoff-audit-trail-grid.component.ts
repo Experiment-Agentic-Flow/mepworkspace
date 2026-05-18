@@ -145,7 +145,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   injector = inject(Injector);
   @Input() dataSource: DataSource;
 
-
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -757,10 +756,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.columnDefinitions.labor.dataField,
     ].includes(dataField);
 
-    const isQuantityField = [
-      this.columnDefinitions.count.dataField,
-      this.columnDefinitions.length.dataField,
-    ].includes(dataField);
+    const isQuantityField = [this.columnDefinitions.count.dataField, this.columnDefinitions.length.dataField].includes(
+      dataField
+    );
 
     if (rowType === 'data' && column.allowEditing) {
       const isTypical = data.catalog === Catalog.Typical;
