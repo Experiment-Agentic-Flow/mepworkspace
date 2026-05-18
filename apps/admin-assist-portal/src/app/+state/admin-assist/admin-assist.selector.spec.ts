@@ -131,7 +131,7 @@ describe('AdminAssistSelectors', () => {
   ];
 
   let mockIntegratedDistributorsFilters = {
-    companyFilter: 'Test Company'
+    generalCompanyFilter: 'Test Company'
   };
 
   beforeEach(() => {
