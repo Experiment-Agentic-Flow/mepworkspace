@@ -15,6 +15,8 @@
   "AutomationLogin": true,
   "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
   "_projectsApiBaseUrl_note": "Intentionally points to staging — no separate local/dev Connect API endpoint exists. DO NOT change to the production URL (app.connect.trimble.com); the fixture prod-guard will block it, but the data would be at risk.",
+  "PlatformServicesApiBaseUrl": "https://dev-services.trimbleplatform.ninja",
+  "_platformServicesApiBaseUrl_note": "Intentionally points to the dev platform-services backend — no separate local endpoint exists. Hosts /estimatedata, /estimatelineitem, /takefforchestrators. See libs/shared/platform/tokens.ts > platformServicesNaTokenFactory for resolution. DO NOT change to a production URL.",
   "Users": {
     "UserList": [
       {
