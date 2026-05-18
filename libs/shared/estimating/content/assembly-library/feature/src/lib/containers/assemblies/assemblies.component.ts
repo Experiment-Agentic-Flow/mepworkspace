@@ -1,4 +1,4 @@
-import { Component, Inject, Input, Signal } from '@angular/core';
+import { Component, Inject, Input, Signal, computed } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -73,9 +73,9 @@ export class AssembliesComponent {
     FeatureFlags.TruEst_DesignationLinkAutocount
   );
 
-  get showScheduleCategories(): boolean {
-    return this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount();
-  }
+  readonly showScheduleCategories = computed(
+    () => this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount()
+  );
 
   constructor(
     private assembliesFacade: AssembliesFacade,

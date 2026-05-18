@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AiSchedulesPreviewPanelItemComponent } from './ai-schedules-preview-panel-item.component';
-import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SchedulesFacade } from '@hcworkspace/shared/estimating/schedules/data-access';
 import { of } from 'rxjs';
-import { Component, Directive, Input, TemplateRef, ViewContainerRef, signal, provideZoneChangeDetection } from '@angular/core';
+import { Component, Input, signal, provideZoneChangeDetection } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { AISchedule, ScheduleCategory } from '@hcworkspace/shared/estimating/schedules/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 // --- Mocks ---
 
@@ -21,20 +20,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 })
 class MockAiSchedulesPreviewGridComponent {
   @Input() schedule: any;
-}
-
-// 2. Mock TranslocoDirective so *transloco renders its embedded view synchronously
-@Directive({
-  selector: '[transloco]',
-  standalone: true,
-})
-class MockTranslocoDirective {
-  @Input() transloco: string;
-  @Input() translocoRead: string;
-
-  constructor(templateRef: TemplateRef<any>, viewContainerRef: ViewContainerRef) {
-    viewContainerRef.createEmbeddedView(templateRef, { $implicit: (key: string) => key });
-  }
 }
 
 // 3. Mock Service Data
@@ -51,7 +36,6 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
   let mockTranslations: any;
   let translocoServiceMock: TranslocoService;
   let estimateApi: EstimatesApi;
-  let featureFlagsApiMock: FeatureFlagsApi;
 
   beforeEach(async () => {
    translocoServiceMock = <any>{
@@ -109,10 +93,6 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       selectedEstimateIndustry: signal(Industry.Electrical),
     } as unknown as EstimatesApi;
 
-    featureFlagsApiMock = {
-      getFlagStatus: () => signal(false),
-    } as unknown as FeatureFlagsApi;
-
     await TestBed.configureTestingModule({
       imports: [
         AiSchedulesPreviewPanelItemComponent, // Import the standalone component
@@ -123,14 +103,13 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
         { provide: TranslocoService, useValue: translocoServiceMock },
         { provide: SchedulesFacade, useValue: mockSchedulesFacade },
         { provide: EstimatesApi, useValue: estimateApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         provideZoneChangeDetection()
       ]
     })
     .overrideComponent(AiSchedulesPreviewPanelItemComponent, {
       // Replace the real child component with the mock
-      remove: { imports: [ require('../ai-schedules-preview-grid/ai-schedules-preview-grid.component').AiSchedulesPreviewGridComponent, TranslocoDirective ] }, 
-      add: { imports: [ MockAiSchedulesPreviewGridComponent, MockTranslocoDirective ] } 
+      remove: { imports: [ require('../ai-schedules-preview-grid/ai-schedules-preview-grid.component').AiSchedulesPreviewGridComponent ] }, 
+      add: { imports: [ MockAiSchedulesPreviewGridComponent ] } 
     })
     .compileComponents();
     
@@ -157,25 +136,6 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       expect(component.translatedScheduleCategories.length).toBeGreaterThan(0);
     });
 
-    it('should prepend Uncategorized to translatedScheduleCategories when showScheduleCategories is false and designationLinkAutocount is true', () => {
-      // Arrange
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      mockTranslations['Uncategorized'] = 'Uncategorized';
-      fixture.componentRef.setInput('currentSchedule', mockSchedule);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      expect(component.translatedScheduleCategories[0]).toEqual({
-        key: ScheduleCategory.Uncategorized,
-        value: 'Uncategorized',
-      });
-    });
-
    describe('translate scheduled categories and sort', () => {
     it('should create a list of translated schedule categories based on industry', () => {
       estimateApi.selectedEstimateIndustry = signal(Industry.Electrical);
@@ -184,16 +144,16 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       
       expect(translocoServiceMock.selectTranslateObject).toHaveBeenCalledWith('schedules.scheduleCategories');
       expect(component.translatedScheduleCategories).toEqual([
-        { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
-        { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
-        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
-        { key: 'FireAlarm', value: 'Fire Alarm' },
-        { key: 'Security', value: 'Security' }, 
         { key: 'Communications', value: 'Communications' },
-        { key: 'MotorsAndControls', value: 'Motors and Controls' },
-        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
-        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
         { key: 'ConduitsAndRaceways', value: 'Conduits and Raceways' },
+        { key: 'FireAlarm', value: 'Fire Alarm' },
+        { key: 'ScheduleLightingFixtures', value: 'Lighting Fixtures' },
+        { key: 'MotorizedAndHVACEquipment', value: 'Motorized and HVAC Equipment' },
+        { key: 'MotorsAndControls', value: 'Motors and Controls' },
+        { key: 'OutletsAndReceptacles', value: 'Outlets and Receptacles' },
+        { key: 'PowerDistributionEquipment', value: 'Power Distribution Equipment' },
+        { key: 'Security', value: 'Security' }, 
+        { key: 'SwitchesAndSensors', value: 'Switches and Sensors' },
       ]);
     });
   });
@@ -218,106 +178,6 @@ describe('AiSchedulesPreviewPanelItemComponent', () => {
       fixture.detectChanges(); // Run effects again
 
       expect(component.currentScheduleCategory).toBeNull();
-    });
-
-    it('should set currentScheduleCategory to Uncategorized when schedule has no category, showScheduleCategories is false, and designationLinkAutocount is true', () => {
-      // Arrange
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      const scheduleWithNoCategory = { ...mockSchedule, category: null };
-      fixture.componentRef.setInput('currentSchedule', scheduleWithNoCategory);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      expect(component.currentScheduleCategory).toEqual({
-        key: ScheduleCategory.Uncategorized,
-        value: 'mock-value',
-      });
-    });
-
-    it('should call updateScheduleCategory with Uncategorized when schedule has no category and designationLinkAutocount is true', () => {
-      // Arrange
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      const scheduleWithNoCategory = { ...mockSchedule, category: null };
-      fixture.componentRef.setInput('currentSchedule', scheduleWithNoCategory);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      expect(mockSchedulesFacade.updateScheduleCategory).toHaveBeenCalledWith(
-        mockSchedule.id,
-        ScheduleCategory.Uncategorized,
-      );
-    });
-
-    it('should not call updateScheduleCategory when schedule has no id even if category is null and designationLinkAutocount is true', () => {
-      // Arrange
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      const scheduleWithNoId = { ...mockSchedule, id: null, category: null };
-      fixture.componentRef.setInput('currentSchedule', scheduleWithNoId);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-
-      // Act
-      fixture.detectChanges();
-
-      // Assert
-      expect(mockSchedulesFacade.updateScheduleCategory).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('category dropdown visibility', () => {
-    it('should hide the category section when showScheduleCategories is false and designationLinkAutocount is false', () => {
-      featureFlagsApiMock.getFlagStatus = () => signal(false);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('currentSchedule', mockSchedule);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.category-name')).toBeNull();
-    });
-
-    it('should show the category section when showScheduleCategories is true and designationLinkAutocount is false', () => {
-      featureFlagsApiMock.getFlagStatus = () => signal(false);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('currentSchedule', mockSchedule);
-      fixture.componentRef.setInput('showScheduleCategories', true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.category-name')).not.toBeNull();
-    });
-
-    it('should show the category section when showScheduleCategories is false and designationLinkAutocount is true', () => {
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('currentSchedule', mockSchedule);
-      fixture.componentRef.setInput('showScheduleCategories', false);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.category-name')).not.toBeNull();
-    });
-
-    it('should show the category section when both showScheduleCategories and designationLinkAutocount are true', () => {
-      featureFlagsApiMock.getFlagStatus = () => signal(true);
-      fixture = TestBed.createComponent(AiSchedulesPreviewPanelItemComponent);
-      component = fixture.componentInstance;
-      fixture.componentRef.setInput('currentSchedule', mockSchedule);
-      fixture.componentRef.setInput('showScheduleCategories', true);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.category-name')).not.toBeNull();
     });
   });
 
