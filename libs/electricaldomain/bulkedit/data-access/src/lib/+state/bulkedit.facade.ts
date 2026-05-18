@@ -5,7 +5,6 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { CircuitProtectionDeviceType, DeviceDataId, DeviceCombination } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class BulkEditFacade {
@@ -116,11 +115,10 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
-  // In bulkedit.facade.ts
   batchUpdateProtectiveDevices(
     projectId: string,
     devices: DisplayableDeviceCombination[],
-    toBeAppliedState: DeviceCombination): void {
+    toBeAppliedState: DisplayableDeviceCombination): void {
       this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedState }));
   }
   
