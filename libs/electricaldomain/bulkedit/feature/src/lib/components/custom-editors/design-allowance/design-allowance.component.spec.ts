@@ -2,15 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   AllowanceType,
-  CableLength,
   CableLengthOptions,
 } from '@hcworkspace/electricaldomain/cable/data-access';
-import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CustomDesignAllowanceEditorComponent } from './design-allowance.component';
 
-const createLength = (overrides: Partial<CableLength> = {}): CableLength => ({
-  length: 100,
-  distance: 0,
+const createDesignAllowance = (overrides: Partial<DesignAllowance> = {}): DesignAllowance => ({
   overrideDesignAllowance: 10,
   overrideDesignAllowanceType: AllowanceType.Meters,
   shouldOverrideDesignAllowance: false,
@@ -91,7 +88,8 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
     fixture.componentRef.setInput('cellInfoIp', mockCellInfo as any);
     fixture.componentRef.setInput('selectedCableId', 'cable-1');
-    fixture.componentRef.setInput('lengthIp', createLength());
+    fixture.componentRef.setInput('lengthIp', 100);
+    fixture.componentRef.setInput('designAllowanceIp', createDesignAllowance());
     fixture.detectChanges();
   });
 
@@ -100,13 +98,13 @@ describe('CustomDesignAllowanceEditorComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should open the popup, capture the display value, and deep-clone the length input', () => {
-      const inputLength = component.lengthIp();
+    it('should open the popup, capture the display value, and deep-clone the designAllowance input', () => {
+      const inputDesignAllowance = component.designAllowanceIp();
 
       expect(component.showPopup).toBe(true);
       expect(component.value).toBe('initial-display');
-      expect(component.length).toEqual(inputLength);
-      expect(component.length).not.toBe(inputLength);
+      expect(component.designAllowance).toEqual(inputDesignAllowance);
+      expect(component.designAllowance).not.toBe(inputDesignAllowance);
     });
   });
 
@@ -121,7 +119,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
       component.onSave();
 
       expect(component.showPopup).toBe(false);
-      expect(mockCellInfo.setValue).toHaveBeenCalledWith(component.length);
+      expect(mockCellInfo.setValue).toHaveBeenCalledWith(component.designAllowance);
       expect(mockCellInfo.component.closeEditCell).toHaveBeenCalled();
     });
   });
@@ -152,7 +150,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
   describe('onOverrideDesignAllowanceEditing (validateDesignAllowance)', () => {
     it('should remain valid when shouldOverrideDesignAllowance is false', () => {
       component.isDesignAllowanceValid.set(false);
-      component.length.shouldOverrideDesignAllowance = false;
+      component.designAllowance!.shouldOverrideDesignAllowance = false;
 
       component.onOverrideDesignAllowanceEditing();
 
@@ -160,8 +158,8 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should remain valid when override is enabled but overrideDesignAllowance is null', () => {
-      component.length.shouldOverrideDesignAllowance = true;
-      component.length.overrideDesignAllowance = null as any;
+      component.designAllowance!.shouldOverrideDesignAllowance = true;
+      component.designAllowance!.overrideDesignAllowance = null as any;
 
       component.onOverrideDesignAllowanceEditing();
 
@@ -169,8 +167,8 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should set valid to true when override value is within the allowed range', () => {
-      component.length.shouldOverrideDesignAllowance = true;
-      component.length.overrideDesignAllowance = 10; // within opts max of 50
+      component.designAllowance!.shouldOverrideDesignAllowance = true;
+      component.designAllowance!.overrideDesignAllowance = 10; // within opts max of 50
 
       component.onOverrideDesignAllowanceEditing();
 
@@ -178,8 +176,8 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should set valid to false when override value exceeds the allowed range', () => {
-      component.length.shouldOverrideDesignAllowance = true;
-      component.length.overrideDesignAllowance = 100; // exceeds opts max of 50
+      component.designAllowance!.shouldOverrideDesignAllowance = true;
+      component.designAllowance!.overrideDesignAllowance = 100; // exceeds opts max of 50
 
       component.onOverrideDesignAllowanceEditing();
 
@@ -189,7 +187,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
   describe('onOverrideDesignAllowanceEditComplete', () => {
     it('should not recalculate when overrideDesignAllowance is null', () => {
-      component.length.overrideDesignAllowance = null as any;
+      component.designAllowance!.overrideDesignAllowance = null as any;
       const spy = jest.spyOn(component, 'calculateLengths');
 
       component.onOverrideDesignAllowanceEditComplete();
@@ -198,7 +196,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should not recalculate when the current value is invalid', () => {
-      component.length.overrideDesignAllowance = 10;
+      component.designAllowance!.overrideDesignAllowance = 10;
       component.isDesignAllowanceValid.set(false);
       const spy = jest.spyOn(component, 'calculateLengths');
 
@@ -208,7 +206,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should recalculate when overrideDesignAllowance is set and valid', () => {
-      component.length.overrideDesignAllowance = 10;
+      component.designAllowance!.overrideDesignAllowance = 10;
       component.isDesignAllowanceValid.set(true);
       const spy = jest.spyOn(component, 'calculateLengths');
 
@@ -224,7 +222,7 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
       component.updateShouldOverrideDesignAllowance(true);
 
-      expect(component.length.shouldOverrideDesignAllowance).toBe(true);
+      expect(component.designAllowance!.shouldOverrideDesignAllowance).toBe(true);
       expect(spy).toHaveBeenCalled();
     });
   });
@@ -235,23 +233,23 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
       component.updateOverrideDesignAllowanceType(AllowanceType.Percentage);
 
-      expect(component.length.overrideDesignAllowanceType).toBe(AllowanceType.Percentage);
+      expect(component.designAllowance!.overrideDesignAllowanceType).toBe(AllowanceType.Percentage);
       expect(spy).toHaveBeenCalled();
     });
   });
 
   describe('calculateDesignAllowance', () => {
     it('should return 0 when shouldOverrideDesignAllowance is false', () => {
-      component.length.shouldOverrideDesignAllowance = false;
+      component.designAllowance!.shouldOverrideDesignAllowance = false;
 
       expect(component.calculateDesignAllowance()).toBe(0);
     });
 
     it('should calculate allowance as a percentage of base length', () => {
-      component.length = {
-        ...component.length,
+      fixture.componentRef.setInput('lengthIp', 200);
+      component.designAllowance = {
+        ...component.designAllowance!,
         shouldOverrideDesignAllowance: true,
-        length: 200,
         overrideDesignAllowance: 10,
         overrideDesignAllowanceType: AllowanceType.Percentage,
       };
@@ -260,10 +258,10 @@ describe('CustomDesignAllowanceEditorComponent', () => {
     });
 
     it('should use the flat meter value when type is Meters', () => {
-      component.length = {
-        ...component.length,
+      fixture.componentRef.setInput('lengthIp', 200);
+      component.designAllowance = {
+        ...component.designAllowance!,
         shouldOverrideDesignAllowance: true,
-        length: 200,
         overrideDesignAllowance: 15,
         overrideDesignAllowanceType: AllowanceType.Meters,
       };
@@ -274,10 +272,10 @@ describe('CustomDesignAllowanceEditorComponent', () => {
 
   describe('totalLength', () => {
     it('should return the sum of the calculated design allowance and the base length', () => {
-      component.length = {
-        ...component.length,
+      fixture.componentRef.setInput('lengthIp', 100);
+      component.designAllowance = {
+        ...component.designAllowance!,
         shouldOverrideDesignAllowance: true,
-        length: 100,
         overrideDesignAllowance: 20,
         overrideDesignAllowanceType: AllowanceType.Meters,
       };
