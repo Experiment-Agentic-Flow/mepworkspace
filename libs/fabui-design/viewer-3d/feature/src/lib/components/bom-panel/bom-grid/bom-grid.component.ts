@@ -1166,14 +1166,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     tryReplaceIcon();
   }
 
-  // Add close button to column chooser when it's initialized
-  onColumnChooserInitialized(_e: unknown): void {
-    // Wait a bit for DOM to be ready, then replace the icon
-    setTimeout(() => {
-      this.addCloseButtonToColumnChooser();
-    }, UI_TIMING.short);
-  }
-
   // Grouping
   private applyGrouping(): void {
     if (!this.dataGrid?.instance) return;
