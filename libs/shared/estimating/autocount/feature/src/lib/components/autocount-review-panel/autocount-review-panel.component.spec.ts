@@ -30,11 +30,11 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from './autocount-draw.component';
+import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
 
-describe('AutocountDrawComponent', () => {
-  let component: AutocountDrawComponent;
-  let fixture: ComponentFixture<AutocountDrawComponent>;
+describe('AutocountReviewPanelComponent', () => {
+  let component: AutocountReviewPanelComponent;
+  let fixture: ComponentFixture<AutocountReviewPanelComponent>;
 
   let autocountFacade: AutocountFacade;
   let layersFacade: LayersFacade;
@@ -90,7 +90,7 @@ describe('AutocountDrawComponent', () => {
         FormsModule,
       ],
       declarations: [
-        AutocountDrawComponent,
+        AutocountReviewPanelComponent,
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
         DxSliderTestDoubleComponent,
@@ -116,7 +116,7 @@ describe('AutocountDrawComponent', () => {
   });
 
   function createComponent(inputs: { primarySearchId: string; subSearchId: string; drawingRotation: number }) {
-    fixture = TestBed.createComponent(AutocountDrawComponent);
+    fixture = TestBed.createComponent(AutocountReviewPanelComponent);
     component = fixture.componentInstance;
 
     fixture.componentRef.setInput('primarySearchId', inputs.primarySearchId);

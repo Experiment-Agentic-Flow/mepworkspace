@@ -1,0 +1,48 @@
+<ng-container *transloco="let t; read: 'autoCount.searchResult'">
+  <header>
+    <section class="title">
+      <div id="autoCountSearchResultName">
+        @if (selectedSearch()?.isAutomated) {
+          <span class="automated-search-icon">
+            <i class="modus-icons" aria-hidden="true">stars</i>
+          </span>
+        }
+        <mep-autocount-editable-name
+          [search]="selectedSearch()"
+          [primarySearchId]="primarySearchId"
+          textStyle="h3text"
+        ></mep-autocount-editable-name>
+      </div>
+      <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
+
+      <mep-autocount-editable-category [primarySearchId]="primarySearchId" />
+    </section>
+
+    <section class="inputs">
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        data-product-id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
+      ></mep-toggle-button>
+
+      <button
+        id="autoCountReviewInGridButton"
+        data-product-id="autoCountReviewInGridButton"
+        class="theme-button-outline-compact"
+        (click)="onReviewInGrid()"
+      >
+        <i class="modus-icons" aria-hidden="true">view_grid</i>
+        <div>{{ t('reviewInGrid') }}</div>
+      </button>
+    </section>
+  </header>
+
+  <mep-autocount-review-panel
+    [primarySearchId]="primarySearchId"
+    [subSearchId]="subSearchId"
+    [drawingRotation]="drawingRotation"
+    (close)="onClose()"
+  />
+</ng-container>
