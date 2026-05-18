@@ -19,7 +19,7 @@
  * ---------------------------------
  * The file is matched by the `EstMep-ProjectOwner` Playwright project in
  * `playwright.config.ts`, which:
- *   1. Depends on `EstMep-setup` (auth.setup.ts) to produce
+ *   1. Depends on `global-setup.ts` to produce
  *      `.auth/ProjectOwner.json`.
  *   2. Injects that storageState into every browser context so the user is
  *      already authenticated when the test starts.

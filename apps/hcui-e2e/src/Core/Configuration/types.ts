@@ -131,14 +131,14 @@ export interface IEstimateFormFields {
   readonly name: string;
   /** User-visible estimate identifier, e.g. "EST-abc123". */
   readonly estimateId: string;
-  /** Dropdown option label, e.g. "Electrical". TODO: confirm valid option. */
-  readonly industry: string;
-  /** Dropdown option label, e.g. "Hours". TODO: confirm valid option. */
-  readonly laborUnits: string;
+  /** Dropdown option label, e.g. "Electrical". When omitted, the modal default is kept. */
+  readonly industry?: string;
+  /** Dropdown option label, e.g. "Hours". When omitted, the modal default is kept. */
+  readonly laborUnits?: string;
   /** Dropdown option label, e.g. "Imperial". TODO: confirm valid option. */
   readonly measurementUnits: string;
-  /** Dropdown option label, e.g. "In Progress". TODO: confirm valid option. */
-  readonly status: string;
+  /** Dropdown option label, e.g. "Draft". When omitted, the modal default is kept. */
+  readonly status?: string;
   /** Format the date picker renders: "MM/DD/YYYY". */
   readonly submitByDate: string;
   /**

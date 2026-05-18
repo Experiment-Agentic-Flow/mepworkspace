@@ -133,13 +133,19 @@ export class EstimateModalPage extends BasePage {
     await this.nameInput.fill(fields.name);
     await this.estimateIdInput.fill(fields.estimateId);
 
-    await this.selectNgOption(this.industryContainer, fields.industry);
-    await this.selectNgOption(this.laborUnitsContainer, fields.laborUnits);
+    if (fields.industry) {
+      await this.selectNgOption(this.industryContainer, fields.industry);
+    }
+    if (fields.laborUnits) {
+      await this.selectNgOption(this.laborUnitsContainer, fields.laborUnits);
+    }
 
     // Measurement Units are radio buttons -- check by accessible label.
-    await this.page.getByLabel(fields.measurementUnits, { exact: true }).check();
+    await this.modal.getByLabel(fields.measurementUnits, { exact: true }).check();
 
-    await this.selectNgOption(this.statusContainer, fields.status);
+    if (fields.status) {
+      await this.selectNgOption(this.statusContainer, fields.status);
+    }
 
     // Fill the dx-date-box inner input and press Tab to commit.
     await this.submitByDateInput.fill(fields.submitByDate);
