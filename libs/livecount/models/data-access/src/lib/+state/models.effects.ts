@@ -182,7 +182,7 @@ export class ModelsEffects {
 
         // First, fetch the thumbnail using connectFileId and versionId
         return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
-          switchMap((blob) => this.blobToBase64(blob)),
+          mergeMap((blob) => this.blobToBase64(blob)),
           // Then add the model with the fetched thumbnail and context IDs
           switchMap((thumbnailPath) =>
             this.modelsService.addModel({ ...model, thumbnailPath, estimateId, customerId }).pipe(
@@ -219,7 +219,7 @@ export class ModelsEffects {
 
         // First, fetch the thumbnail using connectFileId and versionId
         return from(this.modelsService.loadConnectFileThumbnail(connectFileId, versionId)).pipe(
-          switchMap((blob) => this.blobToBase64(blob)),
+          mergeMap((blob) => this.blobToBase64(blob)),
           // Then add the model version with the fetched thumbnail
           switchMap((thumbnailPath) =>
             this.modelsService.addModelVersion({ ...details, thumbnailPath }).pipe(

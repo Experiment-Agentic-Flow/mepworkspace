@@ -1,13 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DxPopupModule } from 'devextreme-angular';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-update-model-version-dialog',
   templateUrl: './update-model-version-dialog.component.html',
   styleUrls: ['./update-model-version-dialog.component.scss'],
-  imports: [DxPopupModule, TranslocoDirective],
+  imports: [DxPopupModule, TranslocoModule],
 })
 export class UpdateModelVersionDialogComponent {
   @Input() model!: Model3D;
