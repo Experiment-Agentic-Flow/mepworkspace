@@ -98,10 +98,6 @@
 }
 
 :host ::ng-deep {
-  input:focus {
-    outline: none;
-  }
-
   .modus-wc-card-body {
     gap: 25px;
     padding: 20px;

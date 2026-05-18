@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   FILE_JOB_STEP_NAME_LABEL,
   FILE_JOB_STEP_STATUS_ICON,
+  FILE_JOB_STEP_STATUS_LABEL,
   FileJob,
   FileJobPriority,
   FileJobStatus,
@@ -71,5 +72,38 @@ describe('FileStatusPopupContentComponent', () => {
     fixture.detectChanges();
 
     expect(component.fileJobStepStatusIcon).toBe(FILE_JOB_STEP_STATUS_ICON);
+  });
+
+  describe('getStepTooltip()', () => {
+    it('should return base label when step has no statusDetail', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Ingestion, status: FileJobStepStatus.Completed, statusDetail: undefined };
+
+      const result = component.getStepTooltip(step as any);
+
+      expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
+    });
+
+    it('should append statusDetail when present', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.Failed, statusDetail: 'Missing columns' };
+
+      const result = component.getStepTooltip(step as any);
+
+      const base = `${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`;
+      expect(result).toBe(`${base}. Missing columns`);
+    });
+
+    it('should return base label when statusDetail is empty string', () => {
+      fixture.componentRef.setInput('file', makeFile());
+      fixture.detectChanges();
+      const step = { name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress, statusDetail: '' };
+
+      const result = component.getStepTooltip(step as any);
+
+      expect(result).toBe(`${FILE_JOB_STEP_NAME_LABEL[step.name]} ${FILE_JOB_STEP_STATUS_LABEL[step.status]}`);
+    });
   });
 });

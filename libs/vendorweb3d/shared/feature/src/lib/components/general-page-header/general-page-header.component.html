@@ -7,9 +7,6 @@
         </a>
       </div>
       <ng-content></ng-content>
-      @if (hasExtendedAccess) {
-        <mep-navbar-icon></mep-navbar-icon>
-      }
       <div class="list-icon" (click)="(hasBasicAccess || hasExtendedAccess) ? openDownloadsPopup() : openSingInPopup()">
         <img
           id="download-icon"

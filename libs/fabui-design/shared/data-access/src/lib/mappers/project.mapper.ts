@@ -118,6 +118,7 @@ function buildLocationLabel(p: FabuiProject): string | undefined {
 export function toProjectViewModel(api: FabuiProject, extras?: Partial<ProjectViewModel>): ProjectViewModel {
   const v: ProjectViewModel = {
     ...api,
+    generalContractor: api.generalContractor?.name ?? undefined,
     completion: extras?.completion ?? 0,
     teamSize: extras?.teamSize ?? 0,
     budget: extras?.budget ?? 0,

@@ -3,9 +3,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AISymbolClass } from '@hcworkspace/shared/estimating/autocount/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { DxPopupModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockModule, MockService } from 'ng-mocks';
 import { AiSymbolsMergeClassesPopupComponent } from './ai-symbols-merge-classes-popup.component';
-import { DxPopupModule } from 'devextreme-angular';
+
+validateDevExtremeLicense();
 
 describe('AiSymbolsMergeClassesPopupComponent', () => {
   let component: AiSymbolsMergeClassesPopupComponent;

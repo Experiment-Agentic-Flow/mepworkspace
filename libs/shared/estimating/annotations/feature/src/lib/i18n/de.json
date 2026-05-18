@@ -6,6 +6,7 @@
     "annotationFilters": "Filter",
     "users": "Benutzer",
     "layers": "Ebenen",
+    "selectAllLayers": "Alle auswählen",
     "layerDefault": "Standard",
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",

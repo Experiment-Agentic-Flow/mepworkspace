@@ -1,15 +1,17 @@
 import { NgModule } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { TranslocoService } from '@jsverse/transloco';
 
 import * as BulkEditActions from './bulkedit.actions';
+import { BulkEditDataAccessConfig } from '../config/bulkedit.config';
 import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditFacade } from './bulkedit.facade';
-import { BulkEditEntity } from './bulkedit.models';
-import { BULK_EDIT_FEATURE_KEY, BulkEditState, initialBulkEditState, bulkEditReducer } from './bulkedit.reducer';
-import * as BulkEditSelectors from './bulkedit.selectors';
+import { BulkEditEntity, DisplayableDeviceCombination } from './bulkedit.models';
+import { BulkEditState, bulkEditReducer } from './bulkedit.reducer';
+import { firstValueFrom } from 'rxjs';
 
 interface TestSchema {
   bulkEdit: BulkEditState;
@@ -18,19 +20,43 @@ interface TestSchema {
 describe('BulkEditFacade', () => {
   let facade: BulkEditFacade;
   let store: Store<TestSchema>;
+  let translocoServiceMock: Pick<TranslocoService, 'getActiveLang' | 'getDefaultLang'>;
   const createBulkEditEntity = (id: string, name = ''): BulkEditEntity => ({
     id,
     name: name || `name-${id}`,
   });
+  const createProtectiveDeviceCombination = (ownerId: string, locationId: string): DisplayableDeviceCombination => ({
+    ownerId,
+    locationId,
+  } as DisplayableDeviceCombination);
 
   describe('used in NgModule', () => {
     beforeEach(() => {
+      jest.resetAllMocks();
+
+      translocoServiceMock = {
+        getActiveLang: jest.fn().mockReturnValue('en'),
+        getDefaultLang: jest.fn().mockReturnValue('en'),
+      };
+
       @NgModule({
         imports: [
-          StoreModule.forFeature(BULK_EDIT_FEATURE_KEY, bulkEditReducer),
+          StoreModule.forFeature('bulkEdit', bulkEditReducer),
           EffectsModule.forFeature([BulkEditEffects]),
         ],
-        providers: [BulkEditFacade],
+        providers: [
+          BulkEditFacade,
+          provideHttpClient(),
+          {
+            provide: BulkEditDataAccessConfig,
+            useValue: {
+              production: false,
+              cableLogic_URI: 'http://test-cable',
+              protectiveDeviceLogic_URI: 'http://test-pd',
+            } satisfies BulkEditDataAccessConfig,
+          },
+          { provide: TranslocoService, useValue: translocoServiceMock },
+        ],
       })
       class CustomFeatureModule {}
 
@@ -48,16 +74,16 @@ describe('BulkEditFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allBulkEdit$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allBulkEdit$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       facade.init();
 
-      list = await readFirst(facade.allBulkEdit$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allBulkEdit$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(true);
@@ -67,8 +93,8 @@ describe('BulkEditFacade', () => {
      * Use `loadBulkEditSuccess` to manually update list
      */
     it('allBulkEdit$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allBulkEdit$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allBulkEdit$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -79,11 +105,26 @@ describe('BulkEditFacade', () => {
         })
       );
 
-      list = await readFirst(facade.allBulkEdit$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allBulkEdit$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
+    });
+
+    it('should dispatch batchApplyProtectiveDevices when batchApplyProtectiveDevices is called', () => {
+      // Arrange
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const projectId = 'proj-1';
+      const proposedStates = [createProtectiveDeviceCombination('owner-1', 'loc-1')];
+
+      // Act
+      facade.batchApplyProtectiveDevices(projectId, proposedStates);
+
+      // Assert
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates })
+      );
     });
   });
 });
