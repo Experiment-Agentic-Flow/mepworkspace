@@ -3,20 +3,17 @@
  */
 
 /**
- * @file Projects.seed.spec.ts
+ * @file CreateProject.seed.spec.ts
  *
- * Page-level seed test for the Playwright Agents loop (planner -> generator
- * -> healer). Bootstraps the browser into the canonical starting state for
- * any UI scenario that operates on the Projects listing page (Create, Edit,
- * Delete, Search, etc.).
+ * Seed test for the Playwright Agents loop (planner -> generator -> healer)
+ * for the "Create Project (UI)" scenario.
  *
  * What seed tests do
  * ------------------
  * Playwright Agents execute a seed test to bootstrap the browser into the
- * exact state a scenario starts from. The planner runs the seed once to
+ * exact state the scenario starts from. The planner runs the seed once to
  * explore from a realistic starting point; the generator includes the seed
- * file as context in the generated `.spec.ts` (`// seed: <path>` comment);
- * the healer uses it to reproduce the failing test's starting state.
+ * file as context in the generated `.spec.ts` (`// seed: <path>` comment).
  *
  * Why this seed lives under EstMep/
  * ---------------------------------
@@ -34,15 +31,13 @@
  * ------------
  * Lands on the Projects listing page and waits for the grid to render. This
  * is the canonical starting state for any UI test that creates / edits /
- * deletes / searches Projects via the UI. Reuse this seed for any future
- * Projects-page scenario; create a new `*.seed.spec.ts` only if the test
- * starts on a different page.
+ * deletes Projects via the UI.
  */
 
 import { test } from "../../Fixtures/index";
 import { ProjectsPage } from "../../Pages/projects.page";
 
-test.describe("Projects page seed", () => {
+test.describe("Create Project seed", () => {
   test("lands on the authenticated Projects page", async ({ page }) => {
     const projectsPage = new ProjectsPage(page);
     await projectsPage.goto();
