@@ -270,11 +270,8 @@ export class ViewerModelLoadingService {
             }
             this.perModelEntityIds.set(modelId, newIds);
 
-            if (this.connectedElementSelection.hasDetectedSpools()) {
-              const assemblies = this.buildAssembliesFromSpoolCache(modelId);
-              this.assemblyFacade.setAssemblyData(modelId, assemblies);
-              builtFromSpools = true;
-            }
+            // Auto-detection of assemblies from model spool tags is disabled.
+            // Assemblies are sourced from the seed registry or created manually.
           }
         }
       }
@@ -401,12 +398,9 @@ export class ViewerModelLoadingService {
         this.perModelEntityIds.set(modelId, ids);
       }
 
-      if (this.connectedElementSelection.hasDetectedSpools()) {
-        const assemblies = this.buildAssembliesFromSpoolCache(modelId);
-        this.assemblyFacade.setAssemblyData(modelId, assemblies);
-      } else {
-        this.assemblyFacade.loadAssemblyData(modelId);
-      }
+      // Auto-detection of assemblies from model spool tags is disabled.
+      // Assemblies are sourced from the seed registry or created manually.
+      this.assemblyFacade.loadAssemblyData(modelId);
 
       this.assemblyFacade.loadWorkPackageData(modelId);
     } catch {
