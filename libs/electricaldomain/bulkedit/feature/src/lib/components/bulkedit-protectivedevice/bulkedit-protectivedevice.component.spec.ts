@@ -2,7 +2,13 @@ import { signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditProtectiveDeviceRowOptions, DeviceOwnershipFilter } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import {
+  BulkEditApplyService,
+  BulkEditFacade,
+  BulkEditFilterProviderService,
+  BulkEditProtectiveDeviceRowOptions,
+  DeviceOwnershipFilter,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
@@ -27,8 +33,6 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { of } from 'rxjs';
 import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 import { BulkEditProtectiveDeviceComponent } from './bulkedit-protectivedevice.component';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { ProjectFacade } from 'libs/electricaldomain/controlpanel/data-access/src/lib/+state/project.facade';
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 type MockedBulkEditFacade = Pick<
@@ -49,7 +53,10 @@ type MockedBulkEditFacade = Pick<
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
 
-type MockedBulkEditFilterProviderService = Pick<BulkEditFilterProviderService, 'requestFilter' | 'filter$' | 'shouldWaitForFilter'>;
+type MockedBulkEditFilterProviderService = Pick<
+  BulkEditFilterProviderService,
+  'requestFilter' | 'filter$' | 'shouldWaitForFilter'
+>;
 
 type MockedProtectivedeviceSelectorNavigationService = Pick<ProtectivedeviceSelectorNavigationService, never>;
 
@@ -111,7 +118,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   let bulkEditApplyServiceMock: Pick<BulkEditApplyService, 'register' | 'unregister'>;
   let filterProviderMock: MockedBulkEditFilterProviderService;
   let activatedRouteMock: MockedActivatedRoute;
-  let navigationServiceMock: MockedProtectivedeviceSelectorNavigationService & { deviceCallerPath?: string; action?: any };
   let projectFacadeMock: MockedProjectFacade & { fetchedProject$?: any };
   let paramMapGetMock: jest.Mock<string | null, [string]>;
   let navigationServiceMock: jest.Mocked<ProtectivedeviceSelectorNavigationService>;
@@ -244,15 +250,12 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       shouldLoadFresh: jest.fn().mockReturnValue(false),
       clearNavigationState: jest.fn(),
       bulkEditSelectedKeys: [],
+      deviceCallerPath: '',
+      action: undefined,
     } as unknown as jest.Mocked<ProtectivedeviceSelectorNavigationService>;
 
     projectFacadeMock = {
       fetchedProject$: new BehaviorSubject<any>(null).asObservable(),
-    };
-
-    navigationServiceMock = {
-      deviceCallerPath: '',
-      action: undefined,
     };
 
     await TestBed.configureTestingModule({
@@ -280,167 +283,117 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
-  }
-  );
-
-  describe('constructor', () => {
-
-  // ── Branch 1: Not returning with selection → no batch update ──
-
-  it('should not call batchUpdateProtectiveDevices when not returning with a selection', () => {
-
-    expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).not.toHaveBeenCalled();
   });
 
-  // ── Branch 2: Returning with OCPD selection → ocpd filled, rcd/afdd null ──
+  describe('constructor', () => {
+    it('should not set pendingBatchUpdate when not returning with a selection', () => {
+      // navigationServiceMock.isReturningWithSelection returns false by default
+      expect(component['pendingBatchUpdate']).toBeNull();
+    });
 
-  it('should dispatch batchUpdateProtectiveDevices with ocpd device when returning with an OCPD selection', () => {
-    const targetDevice = { ownerId: 'owner1', locationId: 'loc1', ocpd: null, rcd: null, afdd: null };
-    bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([targetDevice] as any);
-
-    navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-    navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
-    navigationServiceMock.deviceType = CircuitProtectionDeviceType.Ocpd; // getDeviceUITypeName(0) → 'OCPD'
-    navigationServiceMock.hasRcd = true;
-    navigationServiceMock.hasAfdd = false;
-    navigationServiceMock.deviceDataId = { manufacturer: 'Siemens', family: '5SY', type: 'MCB', protection: 'Type B' };
-    navigationServiceMock.isAutoRating = false;
-    navigationServiceMock.rating = 16;
-    navigationServiceMock.deviceData = { manufacturer: 'Siemens', family: '5SY', type: 'MCB', protection: 'Type B' };
-
-    fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-    component = fixture.componentInstance;
-
-    expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).toHaveBeenCalledWith(
-      mockProjectId,
-      [targetDevice],
-      expect.objectContaining({
-        ocpd: expect.objectContaining({
+    describe.each([
+      {
+        deviceLabel: 'OCPD',
+        deviceType: CircuitProtectionDeviceType.Ocpd,
+        hasRcd: true,
+        hasAfdd: false,
+        expectedSelectedDevice: expect.objectContaining({
+          ocpd: expect.anything(),
+          rcd: null,
+          afdd: null,
+          hasRcd: true,
+          hasAfdd: false,
+        }),
+      },
+      {
+        deviceLabel: 'RCD',
+        deviceType: CircuitProtectionDeviceType.AddOnRcd,
+        hasRcd: null,
+        hasAfdd: null,
+        expectedSelectedDevice: expect.objectContaining({
+          ocpd: null,
+          rcd: expect.anything(),
+          afdd: null,
+          hasRcd: null,
+          hasAfdd: null,
+        }),
+      },
+      {
+        deviceLabel: 'AFDD',
+        deviceType: CircuitProtectionDeviceType.AddOnAfdd,
+        hasRcd: false,
+        hasAfdd: null,
+        expectedSelectedDevice: expect.objectContaining({
+          ocpd: null,
+          rcd: null,
+          afdd: expect.anything(),
+          hasRcd: false,
+          hasAfdd: null,
+        }),
+      },
+    ])('when returning with a $deviceLabel selection', ({ deviceType, hasRcd, hasAfdd, expectedSelectedDevice }) => {
+      beforeEach(() => {
+        bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([{ ownerId: 'owner1', locationId: 'loc1' }] as any);
+        navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
+        navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
+        navigationServiceMock.deviceType = deviceType;
+        navigationServiceMock.hasRcd = hasRcd;
+        navigationServiceMock.hasAfdd = hasAfdd;
+        navigationServiceMock.deviceDataId = {
           manufacturer: 'Siemens',
           family: '5SY',
           type: 'MCB',
           protection: 'Type B',
-          rating: 16,
-          isAutoRating: false,
-        }),
-        rcd: null,
-        afdd: null,
-        hasRcd: true,
-        hasAfdd: false,
-      })
-    );
+        };
+        navigationServiceMock.isAutoRating = false;
+        navigationServiceMock.rating = 16;
+        navigationServiceMock.deviceData = {
+          manufacturer: 'Siemens',
+          family: '5SY',
+          type: 'MCB',
+          protection: 'Type B',
+        };
+        navigationServiceMock.bulkEditSelectedKeys = ['owner1|loc1'];
+
+        fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+        component = fixture.componentInstance;
+      });
+
+      it('should set pendingBatchUpdate with the correct device field populated', () => {
+        expect(component['pendingBatchUpdate']?.selectedDevice).toEqual(expectedSelectedDevice);
+      });
+
+      it('should not dispatch batchUpdateProtectiveDevices in the constructor', () => {
+        expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).not.toHaveBeenCalled();
+      });
+
+      it('should preserve the selected keys in pendingBatchUpdate', () => {
+        expect(component['pendingBatchUpdate']?.selectedKeys).toEqual(['owner1|loc1']);
+      });
+    });
+
+    it('should only include devices matching the target rows in pendingBatchUpdate', () => {
+      const matchingDevice = { ownerId: 'owner1', locationId: 'loc1' };
+      const unmatchedDevice = { ownerId: 'owner2', locationId: 'loc2' };
+      bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([matchingDevice, unmatchedDevice] as any);
+      navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
+      navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
+      navigationServiceMock.deviceType = CircuitProtectionDeviceType.Ocpd;
+      navigationServiceMock.hasRcd = false;
+      navigationServiceMock.hasAfdd = false;
+      navigationServiceMock.deviceDataId = { manufacturer: '', family: '', type: '', protection: '' };
+      navigationServiceMock.isAutoRating = false;
+      navigationServiceMock.rating = 0;
+      navigationServiceMock.deviceData = null;
+      navigationServiceMock.bulkEditSelectedKeys = [];
+
+      fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
+      component = fixture.componentInstance;
+
+      expect(component['pendingBatchUpdate']?.devices).toHaveLength(1);
+      expect(component['pendingBatchUpdate']?.devices[0]).toBe(matchingDevice);
+    });
   });
-
-  // ── Branch 3: Returning with RCD selection → rcd filled, ocpd/afdd null ──
-
-  it('should dispatch batchUpdateProtectiveDevices with rcd device when returning with an RCD selection', () => {
-    const targetDevice = { ownerId: 'owner1', locationId: 'loc1' };
-    bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([targetDevice] as any);
-
-    navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-    navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
-    navigationServiceMock.deviceType = CircuitProtectionDeviceType.AddOnRcd; // getDeviceUITypeName(1) → 'RCD'
-    navigationServiceMock.hasRcd = null;
-    navigationServiceMock.hasAfdd = null;
-    navigationServiceMock.deviceDataId = { manufacturer: 'Hager', family: 'RCD', type: 'CCC', protection: '30mA' };
-    navigationServiceMock.isAutoRating = true;
-    navigationServiceMock.rating = -1;
-    navigationServiceMock.deviceData = { manufacturer: 'Hager', family: 'RCD', type: 'CCC', protection: '30mA' };
-
-    fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-    component = fixture.componentInstance;
-
-    expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).toHaveBeenCalledWith(
-      mockProjectId,
-      [targetDevice],
-      expect.objectContaining({
-        ocpd: null,
-        rcd: expect.objectContaining({ manufacturer: 'Hager', isAutoRating: true }),
-        afdd: null,
-      })
-    );
-  });
-
-  // ── Branch 4: Returning with AFDD selection → afdd filled, ocpd/rcd null ──
-
-  it('should dispatch batchUpdateProtectiveDevices with afdd device when returning with an AFDD selection', () => {
-    const targetDevice = { ownerId: 'owner1', locationId: 'loc1' };
-    bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([targetDevice] as any);
-
-    navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-    navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
-    navigationServiceMock.deviceType = CircuitProtectionDeviceType.AddOnAfdd; // getDeviceUITypeName(2) → 'AFDD'
-    navigationServiceMock.hasRcd = false;
-    navigationServiceMock.hasAfdd = null;
-    navigationServiceMock.deviceDataId = { manufacturer: 'Siemens', family: 'AFDD', type: '5SV6', protection: 'AFD' };
-    navigationServiceMock.isAutoRating = false;
-    navigationServiceMock.rating = 16;
-    navigationServiceMock.deviceData = { manufacturer: 'Siemens', family: 'AFDD', type: '5SV6', protection: 'AFD' };
-
-    fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-    component = fixture.componentInstance;
-
-    expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).toHaveBeenCalledWith(
-      mockProjectId,
-      [targetDevice],
-      expect.objectContaining({
-        ocpd: null,
-        rcd: null,
-        afdd: expect.objectContaining({ manufacturer: 'Siemens', family: 'AFDD' }),
-      })
-    );
-  });
-
-  // ── Branch 5: Target rows filtered — only matching devices are sent ──
-
-  it('should only include devices matching the target rows', () => {
-    const matchingDevice   = { ownerId: 'owner1', locationId: 'loc1' };
-    const unmatchedDevice  = { ownerId: 'owner2', locationId: 'loc2' };
-    bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([matchingDevice, unmatchedDevice] as any);
-
-    navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-    // Only target owner1/loc1
-    navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
-    navigationServiceMock.deviceType = CircuitProtectionDeviceType.Ocpd;
-    navigationServiceMock.hasRcd = false;
-    navigationServiceMock.hasAfdd = false;
-    navigationServiceMock.deviceDataId = { manufacturer: 'A', family: 'B', type: 'C', protection: 'D' };
-    navigationServiceMock.isAutoRating = false;
-    navigationServiceMock.rating = 10;
-    navigationServiceMock.deviceData = { manufacturer: 'A', family: 'B', type: 'C', protection: 'D' };
-
-    fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-    component = fixture.componentInstance;
-
-    const [, devicesArg] = (bulkEditFacadeMock.batchUpdateProtectiveDevices as jest.Mock).mock.calls[0];
-    expect(devicesArg).toHaveLength(1);
-    expect(devicesArg[0]).toBe(matchingDevice);
-  });
-
-  // ── Branch 6: No matching devices → empty array sent ──
-
-  it('should send empty devices array when no rows match the target rows', () => {
-    bulkEditFacadeMock.bulkProtectiveDevicesSignal = signal([
-      { ownerId: 'other', locationId: 'other-loc' },
-    ] as any);
-
-    navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-    navigationServiceMock.bulkEditTargetRows = [{ ownerId: 'owner1', locationId: 'loc1' }];
-    navigationServiceMock.deviceType = CircuitProtectionDeviceType.Ocpd;
-    navigationServiceMock.hasRcd = false;
-    navigationServiceMock.hasAfdd = false;
-    navigationServiceMock.deviceDataId = { manufacturer: '', family: '', type: '', protection: '' };
-    navigationServiceMock.isAutoRating = false;
-    navigationServiceMock.rating = 0;
-    navigationServiceMock.deviceData = null;
-
-    fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
-    component = fixture.componentInstance;
-
-    const [, devicesArg] = (bulkEditFacadeMock.batchUpdateProtectiveDevices as jest.Mock).mock.calls[0];
-    expect(devicesArg).toHaveLength(0);
-  });
-});
 
   describe('Component Initialization', () => {
     it('should create the component', () => {
@@ -477,7 +430,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('protectiveDevice');
       expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledTimes(1);
-      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null, null);
+      expect(bulkEditFacadeMock.getBulkProtectiveDevices).toHaveBeenCalledWith(mockProjectId, null);
     });
 
     it('should not call getBulkProtectiveDevices when projectId is empty', () => {
@@ -543,7 +496,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should return loading translation when protective-device batch update is in progress', () => {
-      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation((key: string) => `translated:${key}`);
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation(
+        (key: string) => `translated:${key}`
+      );
       bulkEditFacadeMock.batchUpdatingProtectiveDevicesSignal = signal(true);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
@@ -552,7 +507,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should return applying translation when protective-device batch apply is in progress', () => {
-      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation((key: string) => `translated:${key}`);
+      (bulkEditComponentMock.translocoService.translate as jest.Mock).mockImplementation(
+        (key: string) => `translated:${key}`
+      );
       bulkEditFacadeMock.batchApplyingProtectiveDevicesSignal = signal(true);
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
@@ -788,7 +745,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(component.selectedRowKeys()).toEqual([]);
     });
-    
+
     it('should replace previous selected rows with new selection', () => {
       component.selectedRowKeys.set(['old-1', 'old-2']);
       const event = { selectedRowKeys: ['new-1'] };
@@ -1213,77 +1170,137 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   });
 
   describe('onContentReady', () => {
-    // ── Branch 1: Not returning from selector → do nothing ──
+    // ── Branch 1: pendingBatchUpdate is set (just returned from selector with selection) ──
 
-    it('should do nothing when not returning from selector', () => {
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(false);
+    describe('when pendingBatchUpdate is set', () => {
+      const selectedKeys = ['owner1|loc1', 'owner2|loc2'];
+      let selectRowsMock: jest.Mock;
+
+      beforeEach(() => {
+        selectRowsMock = jest.fn();
+        component['pendingBatchUpdate'] = {
+          devices: [{ ownerId: 'owner1', locationId: 'loc1' } as any],
+          selectedDevice: { ocpd: mockOcpdDevice, rcd: null, afdd: null, hasRcd: false, hasAfdd: false } as any,
+          selectedKeys,
+        };
+      });
+
+      it('should dispatch batchUpdateProtectiveDevices with the pending devices and selected device', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).toHaveBeenCalledWith(
+          mockProjectId,
+          [expect.objectContaining({ ownerId: 'owner1', locationId: 'loc1' })],
+          expect.objectContaining({ ocpd: mockOcpdDevice, rcd: null, afdd: null })
+        );
+      });
+
+      it('should restore the grid selection to the pre-navigation selected keys', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(selectRowsMock).toHaveBeenCalledWith(selectedKeys, false);
+        expect(component.selectedRowKeys()).toEqual(selectedKeys);
+      });
+
+      it('should clear pendingBatchUpdate so it does not fire again on next render', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(component['pendingBatchUpdate']).toBeNull();
+      });
+
+      it('should return early and not check isReturningWithCancel', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(navigationServiceMock.isReturningWithCancel).not.toHaveBeenCalled();
+      });
+    });
+
+    // ── Branch 2: pendingBatchUpdate is null, user cancelled in the selector ──
+
+    describe('when returning with cancel', () => {
+      let selectRowsMock: jest.Mock;
+
+      beforeEach(() => {
+        selectRowsMock = jest.fn();
+        component['pendingBatchUpdate'] = null;
+        navigationServiceMock.isReturningWithCancel.mockReturnValue(true);
+        navigationServiceMock.bulkEditSelectedKeys = ['owner1|loc1', 'owner2|loc2'];
+      });
+
+      it('should restore the grid selection to the pre-navigation selected keys', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(selectRowsMock).toHaveBeenCalledWith(['owner1|loc1', 'owner2|loc2'], false);
+        expect(component.selectedRowKeys()).toEqual(['owner1|loc1', 'owner2|loc2']);
+      });
+
+      it('should not dispatch batchUpdateProtectiveDevices', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).not.toHaveBeenCalled();
+      });
+    });
+
+    // ── Branch 3: pendingBatchUpdate is null, normal grid render (no navigation state) ──
+
+    describe('when no navigation state is active', () => {
+      let selectRowsMock: jest.Mock;
+
+      beforeEach(() => {
+        selectRowsMock = jest.fn();
+        component['pendingBatchUpdate'] = null;
+        navigationServiceMock.isReturningWithCancel.mockReturnValue(false);
+      });
+
+      it('should not restore grid selection', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(selectRowsMock).not.toHaveBeenCalled();
+      });
+
+      it('should not dispatch batchUpdateProtectiveDevices', () => {
+        component['onContentReady'](createContentReadyEvent(selectRowsMock));
+
+        expect(bulkEditFacadeMock.batchUpdateProtectiveDevices).not.toHaveBeenCalled();
+      });
+    });
+
+    // ── Always: clearNavigationState is always called (deferred via Promise.resolve) ──
+
+    it('should always clear navigation state after handling', async () => {
+      component['pendingBatchUpdate'] = null;
       navigationServiceMock.isReturningWithCancel.mockReturnValue(false);
-      const selectRows = jest.fn();
-
-      component['onContentReady'](createContentReadyEvent(selectRows));
-
-      expect(selectRows).not.toHaveBeenCalled();
-      expect(navigationServiceMock.clearNavigationState).not.toHaveBeenCalled();
-    });
-
-    // ── Branch 2: Returning with selection + keys → restore checkboxes ──
-
-    it('should restore selected rows when returning with a device selection', () => {
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-      navigationServiceMock.isReturningWithCancel.mockReturnValue(false);
-      navigationServiceMock.bulkEditSelectedKeys = ['owner1|loc1', 'owner2|loc2'];
-      const selectRows = jest.fn();
-
-      component['onContentReady'](createContentReadyEvent(selectRows));
-
-      expect(selectRows).toHaveBeenCalledWith(['owner1|loc1', 'owner2|loc2'], false);
-    });
-
-    // ── Branch 3: Returning with cancel + keys → restore checkboxes ──
-
-    it('should restore selected rows when returning after cancelling selection', () => {
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(false);
-      navigationServiceMock.isReturningWithCancel.mockReturnValue(true);
-      navigationServiceMock.bulkEditSelectedKeys = ['owner1|loc1'];
-      const selectRows = jest.fn();
-
-      component['onContentReady'](createContentReadyEvent(selectRows));
-
-      expect(selectRows).toHaveBeenCalledWith(['owner1|loc1'], false);
-    });
-
-    // ── Branch 4: Returning but no saved keys → skip selectRows ──
-
-    it('should not call selectRows when there are no saved selected keys', () => {
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-      navigationServiceMock.isReturningWithCancel.mockReturnValue(false);
-      navigationServiceMock.bulkEditSelectedKeys = [];
-      const selectRows = jest.fn();
-
-      component['onContentReady'](createContentReadyEvent(selectRows));
-
-      expect(selectRows).not.toHaveBeenCalled();
-    });
-
-    // ── Branch 5: Navigation state is always cleared after restoration ──
-
-    it('should clear navigation state after restoring selection', () => {
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(true);
-      navigationServiceMock.bulkEditSelectedKeys = ['owner1|loc1'];
 
       component['onContentReady'](createContentReadyEvent());
+      await Promise.resolve(); // flush the microtask
 
-      expect(navigationServiceMock.clearNavigationState).toHaveBeenCalledTimes(1);
+      expect(navigationServiceMock.clearNavigationState).toHaveBeenCalled();
+    });
+  });
+
+  describe('preserveGridSelection', () => {
+    let selectRowsMock: jest.Mock;
+    let gridComponent: any;
+
+    beforeEach(() => {
+      selectRowsMock = jest.fn();
+      gridComponent = { selectRows: selectRowsMock };
     });
 
-    it('should clear navigation state even when no keys to restore', () => {
-      navigationServiceMock.isReturningWithCancel.mockReturnValue(true);
-      navigationServiceMock.isReturningWithSelection.mockReturnValue(false);
-      navigationServiceMock.bulkEditSelectedKeys = [];
+    it('should call selectRows and update selectedRowKeys when keys are provided', () => {
+      const keys = ['owner1|loc1', 'owner2|loc2'];
 
-      component['onContentReady'](createContentReadyEvent());
+      component['preserveGridSelection'](gridComponent, keys);
 
-      expect(navigationServiceMock.clearNavigationState).toHaveBeenCalledTimes(1);
+      expect(selectRowsMock).toHaveBeenCalledWith(keys, false);
+      expect(component.selectedRowKeys()).toEqual(keys);
+    });
+
+    it('should do nothing when the keys array is empty', () => {
+      component['preserveGridSelection'](gridComponent, []);
+
+      expect(selectRowsMock).not.toHaveBeenCalled();
+      expect(component.selectedRowKeys()).toEqual([]);
     });
   });
 
