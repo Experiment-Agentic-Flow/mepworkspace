@@ -326,7 +326,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
       this.navigationService.deviceType = getCircuitProtectionDeviceType(dataField);
       /* The device data is needed in the selector to be able to show the currently selected device and its details.
-         The navigation.selectedDevice.id is sent further as the payload for the apply endpoint, so it needs to be set based on the clicked cell.
+         The navigation.selectedDevice.id is sent further as part of the payload for the apply endpoint, so it needs to be set based on the clicked cell.
       */
       this.navigationService.selectedDevice = device;
 
