@@ -108,9 +108,10 @@ export class BulkEditService{
 
   getBulkLoads(projectId: string, loadIds?: string[]): Observable<DisplayableViewLoad[]> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    const params = (loadIds ?? []).map(id => `loadIds=${encodeURIComponent(id)}`).join('&');
-    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/getLoads/${projectId}${params ? '?' + params : ''}`;
-    return this.httpClient.get<DisplayableViewLoad[]>(url, { headers: { 'Accept-Language': lang } });
+    console.log('%cGetBulkLoads URL:', 'background: black; color: Orange');
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/getLoads/${projectId}`;
+    console.log(url);
+    return this.httpClient.post<DisplayableViewLoad[]>(url, loadIds ?? [], { headers: { 'Accept-Language': lang } });
   }
 
   /**
@@ -119,6 +120,8 @@ export class BulkEditService{
    */
   getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    //currenlty we cannot change the load type in bulk edit, so we set loadTypeChanged to false.
+    //In the next step, we will need to determine if the load type is changes and set this falg accordingly.
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
     return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
   }
