@@ -33,7 +33,7 @@ export class HeaderButtonsComponent {
       Prelims: 'closeoutFeature.allocatePrelimsTooltip',
       Overhead: 'closeoutFeature.allocateOverheadTooltip',
       IndirectLabor: 'closeoutFeature.allocateIndirectLaborTooltip',
-      SubContractor: 'closeoutFeature.allocateSubContractorsTooltip',
+      Subcontractor: 'closeoutFeature.allocateSubContractorsTooltip',
     };
 
     return tooltipMap[category as string] || null;
