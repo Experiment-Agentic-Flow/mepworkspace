@@ -139,6 +139,21 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   useIframeMode = signal<boolean>(this.getViewerModePreference());
 
   viewerInstance: ViewerInstanceLike | null = null; // Will hold the Web3D viewer instance
+  private themeObserver?: MutationObserver;
+  private toolbarIconPatchObserver?: MutationObserver;
+  private toolbarIconPatchInterval?: ReturnType<typeof setInterval>;
+
+  private readonly boundToolbarClickHandler = (event: Event) => {
+    const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
+    const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
+    if (buttonId === 'assembly' || rootId === 'assembly') {
+      this.onAssembliesButtonClick();
+    } else if (buttonId === 'properties' || rootId === 'properties') {
+      this.onPropertiesButtonClick();
+    } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
+      void this.onToolbarFitOrZoomClicked();
+    }
+  };
 
   /** Resolves once the viewer back-end (web component or iframe) is operational. */
   private viewerReadyPromise: Promise<void>;
@@ -429,6 +444,72 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // Clean up viewer area resize observer
     this.viewerAreaResizeObserver?.disconnect();
 
+    // Clean up toolbar button click listener
+    window.removeEventListener('toolbar-button-click', this.boundToolbarClickHandler);
+
+    // Clean up theme mutation observer
+    this.themeObserver?.disconnect();
+    this.toolbarIconPatchObserver?.disconnect();
+    if (this.toolbarIconPatchInterval) clearInterval(this.toolbarIconPatchInterval);
+  }
+
+  /**
+   * Patch missing icon names in the native tc-fab-viewer-3d toolbar.
+   * The package uses `box_select` which isn't in the current Modus Icons set;
+   * replace with the accepted alternative `polygon_drag_rectangle`.
+   *
+   * The toolbar is rendered by SolidJS and re-renders on state changes
+   * (e.g. selecting a tool). A one-shot patch gets reverted on re-render,
+   * so once the icons are found we attach a MutationObserver to re-patch
+   * whenever the subtree changes.
+   */
+  private patchToolbarIcons(viewer: HTMLElement): void {
+    const ICON_REPLACEMENTS: Record<string, string> = {
+      box_select: 'polygon_drag_rectangle',
+    };
+
+    const patchIcons = (root: ParentNode): boolean => {
+      let patched = false;
+      const icons = root.querySelectorAll('modus-wc-icon');
+      icons.forEach((icon) => {
+        const name = (icon as HTMLElement & { name?: string }).name;
+        if (name && ICON_REPLACEMENTS[name]) {
+          (icon as HTMLElement & { name?: string }).name = ICON_REPLACEMENTS[name];
+          patched = true;
+        }
+      });
+      return patched;
+    };
+
+    const startObserving = (root: ParentNode & Node): void => {
+      this.toolbarIconPatchObserver?.disconnect();
+      this.toolbarIconPatchObserver = new MutationObserver(() => patchIcons(root));
+      this.toolbarIconPatchObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['name'],
+      });
+    };
+
+    // Poll until patched (toolbar renders asynchronously via SolidJS),
+    // then attach a MutationObserver so re-renders are caught.
+    let attempts = 0;
+    this.toolbarIconPatchInterval = setInterval(() => {
+      attempts++;
+      const root = viewer.shadowRoot ?? viewer;
+      const patched = patchIcons(root);
+      if (patched) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+        startObserving(root);
+      } else if (attempts > 50) {
+        clearInterval(this.toolbarIconPatchInterval!);
+        this.toolbarIconPatchInterval = undefined;
+        // Toolbar never appeared — observe anyway so late renders are caught
+        startObserving(root);
+      }
+    }, 200);
   }
 
   /**
@@ -675,10 +756,10 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.initViewerAreaResizeObserver();
 
     this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
-    const themeObserver = new MutationObserver(() => {
+    this.themeObserver = new MutationObserver(() => {
       this.viewerTheme.updateBackgroundColorFromTheme(this.viewerInstance);
     });
-    themeObserver.observe(document.documentElement, {
+    this.themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
@@ -688,17 +769,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     // The Modus WC components handle their own theming via CSS variables
 
     // Listen for toolbar button clicks from the web component
-    window.addEventListener('toolbar-button-click', (event: Event) => {
-      const buttonId = (event as CustomEvent<ToolbarButtonClickDetail>).detail?.buttonId ?? '';
-      const rootId = buttonId.includes('.') ? buttonId.slice(0, buttonId.indexOf('.')) : buttonId;
-      if (buttonId === 'assembly' || rootId === 'assembly') {
-        this.onAssembliesButtonClick();
-      } else if (buttonId === 'properties' || rootId === 'properties') {
-        this.onPropertiesButtonClick();
-      } else if (rootId === 'fit-to-view' || rootId === 'fit' || rootId === 'zoom') {
-        void this.onToolbarFitOrZoomClicked();
-      }
-    });
+    window.addEventListener('toolbar-button-click', this.boundToolbarClickHandler);
 
     // Listen for viewer events
     if (this.viewerElement) {
@@ -728,6 +799,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
                 tcFabViewer.state = 'loaded';
               }
               tcFabViewer.showToolbar = true;
+              this.patchToolbarIcons(viewer);
 
               // Set default formatting settings for measurements
               const defaultFormattingSettings = {
