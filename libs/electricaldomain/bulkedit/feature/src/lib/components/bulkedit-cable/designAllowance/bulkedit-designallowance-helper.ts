@@ -1,4 +1,4 @@
-import { BulkEditColumnOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { AllowanceType, CableLength } from '@hcworkspace/electricaldomain/cable/data-access';
 
 export function getDesignAllowanceColumn(): BulkEditColumnOptions {
@@ -27,37 +27,37 @@ export function getTotalLengthColumn(): BulkEditColumnOptions {
 }
 
 export function resolveDesignAllowanceDisplayText(rowData: any): string {
-  if (!rowData.cableLength) {
+  if (!rowData.designAllowance) {
     return '';
   }
   let displayText = '';
 
-  const cableLength = rowData.cableLength as CableLength;
+  const designAllowance = rowData.designAllowance as DesignAllowance;
 
-  if (cableLength.shouldOverrideDesignAllowance) {
-    displayText = `${cableLength.overrideDesignAllowance} ${cableLength.overrideDesignAllowanceType === AllowanceType.Percentage ? '%' : 'm'}`;
+  if (designAllowance.shouldOverrideDesignAllowance) {
+    displayText = `${designAllowance.overrideDesignAllowance} ${designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage ? '%' : 'm'}`;
   }
 
   return displayText;
 }
 
 export function resolveTotalLengthDisplayText(rowData: any): string {
-  if (!rowData.cableLength) {
+  if (!rowData.designAllowance || !rowData.length ) {
     return '';
   }
   let displayText = '';
 
-  const cableLength = rowData.cableLength as CableLength;
+  const designAllowance = rowData.designAllowance as DesignAllowance;
 
-  if (cableLength.shouldOverrideDesignAllowance) {
-    if (cableLength.overrideDesignAllowanceType === AllowanceType.Percentage) {
-      const designAllowance = (cableLength.length * cableLength.overrideDesignAllowance) / 100;
-      displayText = `${cableLength.length + designAllowance}`;
+  if (designAllowance.shouldOverrideDesignAllowance) {
+    if (designAllowance.overrideDesignAllowanceType === AllowanceType.Percentage) {
+      const calculatedDesignAllowance = (rowData.length * designAllowance.overrideDesignAllowance) / 100;
+      displayText = `${rowData.length + calculatedDesignAllowance}`;
     } else {
-      displayText = `${cableLength.length + cableLength.overrideDesignAllowance}`;
+      displayText = `${rowData.length + designAllowance.overrideDesignAllowance}`;
     }
   } else {
-    displayText = `${cableLength.length}`;
+    displayText = `${rowData.length}`;
   }
 
   return displayText;
