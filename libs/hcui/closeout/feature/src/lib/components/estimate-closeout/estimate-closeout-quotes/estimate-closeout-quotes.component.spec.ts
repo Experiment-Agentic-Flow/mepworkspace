@@ -1254,8 +1254,11 @@ describe('EstimateCloseoutQuotesComponent', () => {
     it('should subscribe to closeoutQuotesFacade.quoteDeletedSuccess$ and remove the quote from the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const facade = TestBed.inject(CloseoutQuotesFacade);
-
       const component = fixture.componentInstance;
+
+      const dataSource = component.gridOptions.dataSource as DataSource;
+      jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId' }, { id: 'otherId' }] as any);
+      jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
 
       (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
         quoteId: 'quoteId'
@@ -1265,6 +1268,38 @@ describe('EstimateCloseoutQuotesComponent', () => {
         type: 'remove',
         key: 'quoteId'
       }]);
+    });
+
+    it('should reload the data source when the last quote is deleted', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      const component = fixture.componentInstance;
+
+      const dataSource = component.gridOptions.dataSource as DataSource;
+      jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId' }] as any);
+      const reloadSpy = jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
+
+      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
+        quoteId: 'quoteId'
+      });
+
+      expect(reloadSpy).toHaveBeenCalled();
+    });
+
+    it('should not reload the data source when there are still quotes remaining after deletion', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      const component = fixture.componentInstance;
+
+      const dataSource = component.gridOptions.dataSource as DataSource;
+      jest.spyOn(dataSource, 'items').mockReturnValue([{ id: 'quoteId1' }, { id: 'quoteId2' }] as any);
+      const reloadSpy = jest.spyOn(dataSource, 'reload').mockReturnValue(Promise.resolve());
+
+      (facade.quoteDeletedSuccess$ as Subject<{quoteId: string}>).next({
+        quoteId: 'quoteId1'
+      });
+
+      expect(reloadSpy).not.toHaveBeenCalled();
     });
   });
 

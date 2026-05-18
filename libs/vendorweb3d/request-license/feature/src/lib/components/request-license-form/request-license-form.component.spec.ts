@@ -69,7 +69,6 @@ describe('RequestLicenseFormComponent', () => {
     expect(component.companyName.value).toBe('');
     expect(component.companyAddress.value).toBe('');
     expect(component.phoneNumber.value).toBe('');
-    expect(component.numberOfProcurementLicenses.value).toBe(0);
     expect(component.numberOfVdcLicenses.value).toBe(0);
   });
 
@@ -89,7 +88,6 @@ describe('RequestLicenseFormComponent', () => {
       companyName: 'Company',
       companyAddress: 'Address',
       phoneNumber: '1212221212',
-      numberOfProcurementLicenses: 1,
       numberOfVdcLicenses: 1,
     });
     component.onSubmit();
@@ -106,7 +104,6 @@ describe('RequestLicenseFormComponent', () => {
       companyName: 'Company',
       companyAddress: 'Address',
       phoneNumber: '1212221212',
-      numberOfProcurementLicenses: 0,
       numberOfVdcLicenses: 0,
     });
     component.onSubmit();
@@ -132,14 +129,20 @@ describe('RequestLicenseFormComponent', () => {
   });
 
   it('should decrement license value on minusLicense call', () => {
-    component.requestLicenseForm.patchValue({ numberOfProcurementLicenses: 2 });
-    component.minusLicense('numberOfProcurementLicenses');
-    expect(component.numberOfProcurementLicenses.value).toBe(1);
+    component.requestLicenseForm.patchValue({ numberOfVdcLicenses: 2 });
+    component.minusLicense('numberOfVdcLicenses');
+    expect(component.numberOfVdcLicenses.value).toBe(1);
+  });
+
+  it('should not decrement license value below 0 on minusLicense call', () => {
+    component.requestLicenseForm.patchValue({ numberOfVdcLicenses: 0 });
+    component.minusLicense('numberOfVdcLicenses');
+    expect(component.numberOfVdcLicenses.value).toBe(0);
   });
 
   it('should increment license value on plusLicense call', () => {
-    component.requestLicenseForm.patchValue({ numberOfProcurementLicenses: 1 });
-    component.plusLicense('numberOfProcurementLicenses');
-    expect(component.numberOfProcurementLicenses.value).toBe(2);
+    component.requestLicenseForm.patchValue({ numberOfVdcLicenses: 1 });
+    component.plusLicense('numberOfVdcLicenses');
+    expect(component.numberOfVdcLicenses.value).toBe(2);
   });
 });
