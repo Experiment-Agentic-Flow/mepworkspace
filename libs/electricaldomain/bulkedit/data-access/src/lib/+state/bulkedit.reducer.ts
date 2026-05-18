@@ -29,6 +29,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Batch apply/update state for protective devices
   batchUpdatingProtectiveDevices: boolean;
+  batchUpdateProtectiveDevicesError?: string | null;
   batchApplyingProtectiveDevices: boolean;
   batchApplyErrorProtectiveDevices?: string | null;
   batchApplyResponseProtectiveDevices?: ApplyResponseForMultipleProtectiveDevices | null;
@@ -280,17 +281,16 @@ const reducer = createReducer(
       return result?.currentState ?? device;
     });
 
-    console.log('batchUpdateProtectiveDevicesSuccess - updatedDevices:', updatedDevices);
-
     return {
       ...state,
       batchUpdatingProtectiveDevices: false,
       bulkProtectiveDevices: updatedDevices,
     };
   }),
-  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state) => ({
+  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, {error}) => ({
     ...state,
     batchUpdatingProtectiveDevices: false,
+    batchUpdateProtectiveDevicesError: error
   })),
 
   on(BulkEditActions.batchApplyProtectiveDevices, (state) => ({

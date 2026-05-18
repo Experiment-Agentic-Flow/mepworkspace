@@ -1,20 +1,27 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, viewChild, OnDestroy } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableDeviceCombination, DeviceOwnershipFilter, BulkEditApplyService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
+import {
+  DefaultRegulation, 
+  DeviceCombinationOptions,
+  getCircuitProtectionDeviceType,
+  getDeviceName,
+  getDeviceUITypeName,
+  LV_AFDD_USE_CASE,
+  LV_OCPD_USE_CASE,
+  LV_RCD_USE_CASE,
+  ProtectiveDevice,
+  ProtectivedeviceSelectorNavigationService,
+  Regulation
+} from '@hcworkspace/electricaldomain/common/data-access';
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { ProtectiveDevice, DefaultRegulation, DeviceCombinationOptions, Regulation, NavigationServiceAction } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { LV_AFDD_USE_CASE, LV_OCPD_USE_CASE, LV_RCD_USE_CASE } from 'libs/electricaldomain/common/data-access/src/lib/common.use-cases';
-import { getDeviceName, getDeviceUITypeName, getCircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.functions';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { getTranslatedColumnCaption } from '../../utils/transloco.utils';
-import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
-import { BulkEditComponent } from '../bulkedit/bulkedit.component';
 
 @Component({
   selector: 'ed-bulkedit-protectivedevice',
