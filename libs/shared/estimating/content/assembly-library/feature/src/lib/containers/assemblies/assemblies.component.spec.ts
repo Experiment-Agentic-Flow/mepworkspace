@@ -224,6 +224,34 @@ describe('AssembliesComponent', () => {
 
       expect(component.customAddActions).toEqual([]);
     });
+
+    it('should set scheduleReaderTile, scheduleReaderDescription, and processButtonText when designations Auto Create is Enabled and is a designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.ngOnInit();
+
+      expect(component.scheduleReaderTile).toEqual('designationsAutoCreate.createDesignationsFromListTitle');
+      expect(component.scheduleReaderDescription).toEqual('designationsAutoCreate.createDesignationsFromListDescription');
+      expect(component.processButtonText).toEqual('designationsAutoCreate.processSchedulesButton');
+    });
+
+    it('should not set scheduleReaderTile when assembly category is not Designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+      component.ngOnInit();
+
+      expect(component.scheduleReaderTile).toEqual('');
+      expect(component.scheduleReaderDescription).toEqual('');
+      expect(component.processButtonText).toEqual('');
+    });
   });
 
   it('should have assembliesDragAndDropGroup set', () => {
@@ -342,6 +370,22 @@ describe('AssembliesComponent', () => {
 
       expect(assembliesFacade.moveAssembly).toHaveBeenCalledTimes(0);
     });
+
+    it('should cancel and not call moveAssembly when destinationList is falsy', () => {
+      const e: any = {
+        event: { itemData: { id: '1' } },
+        destinationList: null,
+        cancel: false,
+      };
+
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+      initComponent();
+
+      component.onDropElementToList(e);
+
+      expect(e.cancel).toBe(true);
+      expect(assembliesFacade.moveAssembly).not.toHaveBeenCalled();
+    });
   });
 
   describe('onCustomAddActionClicked', () => {
@@ -407,6 +451,36 @@ describe('AssembliesComponent', () => {
 
       expect(component.estimateId).toBeNull();
       expect(component.categories).toEqual(['Estimating:Assemblies']);
+    });
+  });
+
+  describe('showScheduleCategories', () => {
+    it('should return true when assemblyCategory is Designation and designationLinkAutocount is enabled', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_DesignationLinkAutocount');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      expect(component.showScheduleCategories()).toBe(true);
+    });
+
+    it('should return false when assemblyCategory is not Designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+        return signal(flag === 'TruEst_DesignationLinkAutocount');
+      };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+      expect(component.showScheduleCategories()).toBe(false);
+    });
+
+    it('should return false when designationLinkAutocount is disabled', () => {
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      expect(component.showScheduleCategories()).toBe(false);
     });
   });
 
@@ -508,6 +582,15 @@ describe('AssembliesComponent', () => {
           },
         ]
       );
+    });
+
+    it('should set showInProgressSpinner to true when called', () => {
+      initComponent();
+      expect(component.showInProgressSpinner).toBe(false);
+
+      component.onProcessDesignations([]);
+
+      expect(component.showInProgressSpinner).toBe(true);
     });
   });
 
