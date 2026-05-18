@@ -1,6 +1,6 @@
 <div *transloco="let t">
   <span class="displayValueSpan">{{ value }}</span>
-  <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="500" [width]="500" style="padding: 0px"
+  <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="350" [width]="500" style="padding: 0px"
     (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
     [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }" [showTitle]="true"
     titleTemplate="titleTemplate" [resizeEnabled]="false"
@@ -17,7 +17,7 @@
 
     @if(opts == undefined){
 
-    <div style="display: flex; justify-content: center; align-items: center; height: 100%">
+    <div style="display: flex; justify-content: center; align-items: center; height: 70%;">
       <dx-load-indicator id="large-indicator" height="60" width="60"></dx-load-indicator>
     </div>
 
@@ -32,7 +32,7 @@
           >
           <div class="override-button-container">
             <mep-electricaldomain-override-button
-              [shouldOverride]="length.shouldOverrideDesignAllowance"
+              [shouldOverride]="designAllowance.shouldOverrideDesignAllowance"
               (updateOverride)="updateShouldOverrideDesignAllowance($event)"
               [lockBtnToolTip]="t('bulkedit.customeditors.designAllowance.resetDesignAllowance')"
               [unlockBtnToolTip]="t('bulkedit.customeditors.designAllowance.setDesignAllowance')"
@@ -52,11 +52,11 @@
                 class="common-chip"
                 style="padding: 0px !important; height: 32px !important;"
                 [editable]="false"
-                [disabled]="length.shouldOverrideDesignAllowance === false 
+                [disabled]="designAllowance.shouldOverrideDesignAllowance === false 
                                             || !isDesignAllowanceValid()"
                 disableRipple="true"
-                [highlighted]="opt.value === length.overrideDesignAllowanceType"
-                [(ngModel)]="length.overrideDesignAllowanceType"
+                [highlighted]="opt.value === designAllowance.overrideDesignAllowanceType"
+                [(ngModel)]="designAllowance.overrideDesignAllowanceType"
                 (click)="updateOverrideDesignAllowanceType(opt.value)"
               >
                 {{opt.displayValue}}
@@ -69,13 +69,13 @@
               <!--Overidden Design allowance-->
               <div
                 class="modus-text-input"
-                [ngClass]="{'disabled': length.shouldOverrideDesignAllowance === false }"
+                [ngClass]="{'disabled': designAllowance.shouldOverrideDesignAllowance === false }"
                 style="padding: 0px"
               >
                 <div class="label-container length-inputtext-header design-input-header">
                   <label
                     >{{t('bulkedit.customeditors.designAllowance.overriddenDesignAllowance')}}
-                    ({{unitsDetermination(length.overrideDesignAllowanceType)}})</label
+                    ({{unitsDetermination(designAllowance.overrideDesignAllowanceType)}})</label
                   >
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : !isDesignAllowanceValid() }">
@@ -85,7 +85,7 @@
                     type="number"
                     maxlength="10"
                     #overrideDesignAllowanceModel="ngModel"
-                    [(ngModel)]="length.overrideDesignAllowance"
+                    [(ngModel)]="designAllowance.overrideDesignAllowance"
                     (input)="onOverrideDesignAllowanceEditing()"
                     (change)="onOverrideDesignAllowanceEditComplete()"
                   />
@@ -93,7 +93,7 @@
                 @if (!isDesignAllowanceValid()) {
                 <label class="sub-text error"
                   >{{t('bulkedit.customeditors.designAllowance.errors.overriddenDesignAllowance', {unit:
-                  unitsDetermination(length.overrideDesignAllowanceType), min:
+                  unitsDetermination(designAllowance.overrideDesignAllowanceType), min:
                   opts.overrideDesignAllowance.minValue, max:
                   opts.overrideDesignAllowance.maxValue} )}}</label
                 >
