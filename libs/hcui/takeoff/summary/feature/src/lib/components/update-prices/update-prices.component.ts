@@ -9,7 +9,7 @@ export interface UpdatePricesSelection {
 }
 
 @Component({
-  selector: 'update-prices',
+  selector: 'update-prices-dialog',
   templateUrl: './update-prices.component.html',
   styleUrls: ['./update-prices.component.scss'],
   imports: [TranslocoModule, DxPopupModule, FormsModule],

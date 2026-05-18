@@ -9,9 +9,9 @@
   <mep-toolbar id="summaryToolbar" [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
 
   @if (showUpdatePricesDialog()) {
-    <update-prices
+    <update-prices-dialog
       (closed)="showUpdatePricesDialog.set(false)"
       (confirmed)="onUpdatePricesConfirmed($event)"
-    ></update-prices>
+    ></update-prices-dialog>
   }
 </div>
