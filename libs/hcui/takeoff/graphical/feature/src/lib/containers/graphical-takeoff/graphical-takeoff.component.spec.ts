@@ -239,6 +239,7 @@ describe('GraphicalTakeoffComponent', () => {
         return signal(false);
       },
       toggleSearchText: jest.fn(),
+      clearOcrSearchHighlights: jest.fn(),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -2261,6 +2262,38 @@ describe('GraphicalTakeoffComponent', () => {
         expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
         expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
         expect(mockWindow.stateOptions).toHaveProperty('isSearchTextVisible', false);
+      });
+
+      it('should close search text and clear highlights before opening secondary window when search is visible', () => {
+        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(true);
+        const mockWindow = { stateOptions: {} };
+        jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+        jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      });
+
+      it('should not call clearOcrSearchHighlights or toggleSearchText when search is not visible on split', () => {
+        sharedGraphicalTakeoffApi.isSearchTextVisible = signal(false);
+        const mockWindow = { stateOptions: {} };
+        jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+        jest.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(<any>{});
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        (stateService.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        expect(sharedGraphicalTakeoffApi.clearOcrSearchHighlights).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).not.toHaveBeenCalled();
       });
     });
 

@@ -1,4 +1,4 @@
-import { signal, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
@@ -53,7 +53,7 @@ describe('AnnotationFiltersPanelComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
@@ -337,6 +337,160 @@ describe('AnnotationFiltersPanelComponent', () => {
     });
   });
 
+  describe('layers filters state', () => {
+    describe('isVisibleLayersFilter', () => {
+      it('should return true when at least one layer is visible', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: false, isVisible: false, name: 'layer-1' },
+            layerId2: { checked: true, isVisible: true, name: 'layer-2' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.isVisibleLayersFilter()).toBe(true);
+      });
+
+      it('should return false when all layers are hidden', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: false, isVisible: false, name: 'layer-1' },
+            layerId2: { checked: true, isVisible: false, name: 'layer-2' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.isVisibleLayersFilter()).toBe(false);
+      });
+    });
+
+    describe('areAllLayersChecked', () => {
+      it('should return true when all visible layers are checked', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: true, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: true, isVisible: true, name: 'layer-2' },
+            layerId3: { checked: true, isVisible: false, name: 'layer-3' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.areAllLayersChecked()).toBe(true);
+      });
+
+      it('should return false when a visible layer is unchecked', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: true, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: false, isVisible: true, name: 'layer-2' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.areAllLayersChecked()).toBe(false);
+      });
+    });
+
+    describe('areLayersPartiallyChecked', () => {
+      it('should return true when visible layers are mixed', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: true, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: false, isVisible: true, name: 'layer-2' },
+            layerId3: { checked: true, isVisible: false, name: 'layer-3' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.areLayersPartiallyChecked()).toBe(true);
+      });
+
+      it('should return false when all visible layers are checked', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: true, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: true, isVisible: true, name: 'layer-2' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters) as any);
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+
+        createComponent();
+
+        expect(component.areLayersPartiallyChecked()).toBe(false);
+      });
+    });
+  });
+
   describe('keyValueLayerNamesComparator', () => {
     it('should compare layer names', () => {
       const baseFilters = {
@@ -539,6 +693,41 @@ describe('AnnotationFiltersPanelComponent', () => {
           layerId: { checked: true, isVisible: true, name: 'layer-name' },
         } as Record<string, { checked: boolean; isVisible: boolean; name: string }>,
       } as AnnotationFilterState);
+    });
+  });
+
+  describe('onSelectAllLayersCheckboxChange', () => {
+    [true, false].forEach((isChecked) => {
+      it('should call updateAnnotationBaseFilters when select-all layers checkbox changes', () => {
+        const baseFilters = {
+          users: {} as AnnotationFilterState['users'],
+          layers: {
+            layerId1: { checked: false, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: true, isVisible: true, name: 'layer-2' },
+          } as AnnotationFilterState['layers'],
+          workspaces: {} as AnnotationFilterState['workspaces'],
+          pathways: {} as AnnotationFilterState['pathways'],
+          avoidanceAreas: {} as AnnotationFilterState['avoidanceAreas'],
+          isNonTakeoffChecked: true,
+          isLinkedChecked: true,
+          isUnlinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
+        annotationsFacade.annotationGroups$ = of([]);
+        annotationLayersApi.layers$ = of([]);
+        jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+
+        createComponent().onSelectAllLayersCheckboxChange(isChecked);
+
+        expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith({
+          ...baseFilters,
+          layers: {
+            layerId1: { checked: isChecked, isVisible: true, name: 'layer-1' },
+            layerId2: { checked: isChecked, isVisible: true, name: 'layer-2' },
+          },
+        });
+      });
     });
   });
 
