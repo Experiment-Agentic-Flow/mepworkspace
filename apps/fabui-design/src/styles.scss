@@ -119,6 +119,24 @@ modus-wc-collapse {
   margin-bottom: 0 !important;
 }
 
+// Collapse bordered: restore rounded full border in modus-modern theme.
+// Modus 1.4.0's modern theme renders [bordered] as a flat bottom-divider only.
+// This override aligns it with classic/connect themes: full rounded border card.
+[data-theme='modus-modern-light'] modus-wc-collapse .modus-wc-collapse.modus-wc-border,
+[data-theme='modus-modern-dark'] modus-wc-collapse .modus-wc-collapse.modus-wc-border {
+  border: var(--modus-wc-border-width-xs, 1px) solid var(--modus-wc-color-base-200) !important;
+  border-radius: var(--modus-wc-border-radius-box) !important;
+}
+
+// Collapse arrow caret: DaisyUI hardcodes top:1.9rem based on its own min-height:3.75rem.
+// Modus WC overrides min-height to unset, and our padding override makes the title shorter
+// (~48px) — so the hardcoded top value ends up below visual center.
+// Fix: use top:50% + translateY(-50%) so the caret is always vertically centered.
+modus-wc-collapse .modus-wc-collapse-arrow > .modus-wc-collapse-title::after {
+  top: 50% !important;
+  --tw-translate-y: -50% !important;
+}
+
 modus-wc-collapse details.modus-wc-collapse > summary {
   display: flex !important;
   width: 100% !important;
