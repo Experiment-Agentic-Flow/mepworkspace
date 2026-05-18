@@ -21,16 +21,16 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   let component: CustomItemsTakeoffDetailComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffDetailComponent>;
   let customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     customItemsTakeoffDetailFacade = MockService(CustomItemsTakeoffDetailFacade);
     spyOnAllFunctions(customItemsTakeoffDetailFacade);
     customItemsTakeoffDetailFacade.contentSize$ = EMPTY;
 
-    CoreTakeoffApi = MockService(CoreTakeoffApi);
-    spyOnAllFunctions(CoreTakeoffApi);
-    CoreTakeoffApi.activeTakeoff$ = EMPTY;
+    coreTakeoffApi = MockService(CoreTakeoffApi);
+    spyOnAllFunctions(coreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
@@ -42,7 +42,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -91,7 +91,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      CoreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       expect(component.catalogNumber).toEqual('catalogNumber');
@@ -118,7 +118,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      CoreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));

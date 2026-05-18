@@ -38,7 +38,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let activeTakeoff: any;
   const estimateId = 'est_1234';
   let hcuiWbsApi: HcuiWbsApi;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let automaticFittingsFacade: AutomaticFittingsFacade;
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
@@ -62,7 +62,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     };
 
     activeTakeoff = createMockActiveTakeoff();
-    CoreTakeoffApi = {
+    coreTakeoffApi = {
       activeTakeoff$: of(activeTakeoff),
     } as any;
 
@@ -90,7 +90,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateService },
@@ -139,7 +139,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch the createComponentLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
       activeTakeoff.measureType = ItemMeasureType.Count;
-      CoreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
+      coreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
       annotationGroupsSignal.set(annotationGroups);
@@ -337,7 +337,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
-      CoreTakeoffApi.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
 
       const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();

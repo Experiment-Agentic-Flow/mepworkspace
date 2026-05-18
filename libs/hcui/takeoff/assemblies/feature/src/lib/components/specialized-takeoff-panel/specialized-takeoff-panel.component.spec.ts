@@ -27,24 +27,25 @@ describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
 
-  const assemblyFacadeMock = MockService(AssemblyFacade, {
-    takeoffCommitted: jest.fn(),
-    assemblyItemsAddedToPreview: jest.fn(),
-    specializedAssemblyDescriptionChanged: jest.fn(),
-  });
-  const estimatesApiMock = MockService(EstimatesApi);
-  const CoreTakeoffApiMock = MockService(CoreTakeoffApi);
-  const navigationApiMock = MockService(NavigationApi);
+  let assemblyFacadeMock: AssemblyFacade;
+  let estimatesApiMock: EstimatesApi;
+  let coreTakeoffApiMock: CoreTakeoffApi;
+  let navigationApiMock: NavigationApi;
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
-    // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
-    estimatesApiMock.currency = signal('');
-    CoreTakeoffApiMock.activeTakeoff = signal({} as any);
-    navigationApiMock.sidebarWidth = signal('');
+    // Initialize mocks fresh each test with minimal default values.
+    // Each test can override these values as needed for its specific scenario.
+    assemblyFacadeMock = MockService(AssemblyFacade, {
+      takeoffCommitted: jest.fn(),
+      assemblyItemsAddedToPreview: jest.fn(),
+      specializedAssemblyDescriptionChanged: jest.fn(),
+      specializedAssemblyDescription: signal(undefined),
+    });
+    estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
+    coreTakeoffApiMock = MockService(CoreTakeoffApi, { activeTakeoff: signal({} as any) });
+    navigationApiMock = MockService(NavigationApi, { sidebarWidth: signal('') });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -61,7 +62,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
         { provide: NavigationApi, useValue: navigationApiMock },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApiMock },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApiMock },
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
@@ -96,6 +97,10 @@ describe('SpecializedTakeoffPanelComponent', () => {
   function createComponent(): void {
     fixture = TestBed.createComponent(SpecializedTakeoffPanelComponent);
     component = fixture.componentInstance;
+    // ng-mocks creates an independent clone per injection for abstract-class tokens,
+    // losing own properties on the useValue mock. Patch the component's private field
+    // directly so activeTakeoff is callable inside the computed signal.
+    (component as any).CoreTakeoffApi.activeTakeoff = coreTakeoffApiMock.activeTakeoff;
     fixture.detectChanges();
   }
 
@@ -150,7 +155,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
   describe('Base assembly', () => {
     describe('Accordian', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
-        CoreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
 
         expect(component.takeoffStages()[0].title).toBe('Assembly A');

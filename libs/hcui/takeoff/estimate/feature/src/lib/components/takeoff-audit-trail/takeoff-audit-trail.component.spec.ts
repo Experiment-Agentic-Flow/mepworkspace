@@ -25,7 +25,7 @@ describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let typicalsApi: TypicalsApi;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
@@ -58,7 +58,7 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-  CoreTakeoffApi = MockService(CoreTakeoffApi, {
+  coreTakeoffApi = MockService(CoreTakeoffApi, {
     takeoffFinished$: EMPTY,
     takeoffSaved$: EMPTY,
   });
@@ -103,7 +103,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
-        { provide: CoreTakeoffApi, useFactory: () => CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -538,7 +538,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
     const takeoffFinishedSubject = new Subject<void>();
-    CoreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+    coreTakeoffApi.takeoffFinished$ = takeoffFinishedSubject.asObservable();
     fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     component = fixture.componentInstance;
 
