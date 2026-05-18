@@ -98,6 +98,45 @@ export function mapWestminsterBomItemsToPanelParts(items: BOMItem[]): ModelPanel
   });
 }
 
+/**
+ * Lookup interface used by {@link enrichBomPartsWithSystemNames} to resolve a part's
+ * Revit `UniqueId`s to a per-instance "System Name" via the viewer's connectivity index.
+ *
+ * Kept as a small structural type so the BOM utils stay decoupled from `ConnectivityIndexService`.
+ */
+export interface SystemNameLookup {
+  uniqueIdToEntityId: ReadonlyMap<string, number>;
+  systemNameCache: ReadonlyMap<number, string>;
+}
+
+/**
+ * Stamps `systemName` onto each BOM part by walking its `revitElementIds` against the
+ * provided lookup. Parts that already carry a `systemName` (from `properties['System Name']`)
+ * are left untouched. Skips entirely when the lookup hasn't been built yet.
+ */
+export function enrichBomPartsWithSystemNames(
+  parts: ModelPanelBomPart[],
+  lookup: SystemNameLookup,
+): ModelPanelBomPart[] {
+  if (lookup.systemNameCache.size === 0 || lookup.uniqueIdToEntityId.size === 0) {
+    return parts;
+  }
+  return parts.map((part) => {
+    if (part.systemName) return part;
+    const ids = part.revitElementIds;
+    if (!ids?.length) return part;
+    for (const uid of ids) {
+      const entityId = uid ? lookup.uniqueIdToEntityId.get(uid) : undefined;
+      if (entityId === undefined) continue;
+      const systemName = lookup.systemNameCache.get(entityId);
+      if (systemName) {
+        return { ...part, systemName };
+      }
+    }
+    return part;
+  });
+}
+
 export function workPackagesToFabItems(workPackages: WorkPackage[]): IFabItem[] {
   return workPackages.map(
     (wp): IFabItem => ({
