@@ -9,7 +9,7 @@
   [showTitle]="true"
   [title]="t('title')"
   [wrapperAttr]="{ class: 'update-model-version-dialog' }"
-  (onHidden)="close.emit()"
+  (onHidden)="onClose()"
 >
   <div class="dialog-content">
     <p class="dialog-description">{{ t('description') }}</p>
