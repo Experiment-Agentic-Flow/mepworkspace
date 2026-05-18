@@ -5,9 +5,12 @@ import { AISymbol, AISymbolClass, PatternSymbolCategory } from '@hcworkspace/sha
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockModule, MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AISymbolsLibraryComponent } from './ai-symbols-library.component';
+
+validateDevExtremeLicense();
 
 describe('AiSymbolsLibraryComponent', () => {
   let component: AISymbolsLibraryComponent;

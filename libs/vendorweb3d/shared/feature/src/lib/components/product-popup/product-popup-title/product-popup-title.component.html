@@ -20,24 +20,15 @@
       }
     </div>
     <div class="product-title">
-      @if (product?.isFergusonApproved) {
-        <div><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Approved By Ferguson" /></div>
-      }
       <div class="description" title="{{ product?.description }}">{{ product?.description }}</div>
       <div class="product-info">
         <div class="titles">
           <div>Manufacturer</div>
-          @if (product?.brand) {
-            <div>Brand</div>
-          }
           <div>Product Line</div>
           <div>Material</div>
         </div>
-          <div class="values">
-          <div>{{ product?.alternateManufacturer || product?.manufacturer }}</div>
-          @if (product?.brand) {
-            <div>{{ product?.brand }}</div>
-          }
+        <div class="values">
+          <div>{{ product?.manufacturer }}</div>
           <div>{{ product?.productLine }}</div>
           <div>{{ product?.material }}</div>
         </div>

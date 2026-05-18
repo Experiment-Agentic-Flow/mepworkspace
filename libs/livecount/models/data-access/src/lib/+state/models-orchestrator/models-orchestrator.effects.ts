@@ -37,7 +37,6 @@ export class ModelsOrchestratorEffects {
     private authenticateApi: AuthenticateApi,
     private actionsHub$: Actions<HubAction>,
     private modelsOrchestratorApi: ModelsOrchestratorApi,
-    private modelsFacade: ModelsFacade
   ) {}
 
   createHubConnection$ = createEffect(() =>
@@ -103,8 +102,7 @@ export class ModelsOrchestratorEffects {
         ofType(ModelsOrchestratorActions.disconnectHubConnection),
         map(() => {
           return this.modelsOrchestratorApi.disconnectHub(
-            this.authenticateApi.userId(),
-            this.modelsOrchestratorApi.transactionIdSignal()
+            this.authenticateApi.userId()
           );
         })
       ),

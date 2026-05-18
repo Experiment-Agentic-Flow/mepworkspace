@@ -65,6 +65,8 @@ export class ProjectDashboardComponent {
   openViewer = output<void>();
   openModel = output<DashboardModel>();
   viewAllWorkPackages = output<void>();
+  /** Opens main viewer with soft WP focus (dashboard recent WP row). */
+  openWorkPackageInViewer = output<WorkPackage>();
 
   readonly statusConfig = STATUS_CONFIG;
 
@@ -183,5 +185,9 @@ export class ProjectDashboardComponent {
 
   onViewAllWorkPackages(): void {
     this.viewAllWorkPackages.emit();
+  }
+
+  onOpenWorkPackageInViewer(wp: WorkPackage): void {
+    this.openWorkPackageInViewer.emit(wp);
   }
 }

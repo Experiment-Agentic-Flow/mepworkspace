@@ -18,3 +18,4 @@ export * from './transformation-summary.model';
 export * from './paged-result.model';
 export * from './comparison-results-response.model';
 export * from './comparison-results-params.interface';
+export * from './file-processing-step-strategy.interface';
