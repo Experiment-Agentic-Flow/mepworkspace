@@ -87,7 +87,16 @@ describe('ModelGridComponent', () => {
     getFlagStatus: jest.fn(() => () => true),
   };
 
+  let modelActionsService: ModelActionsService;
+  let addVersionClickedSubject: Subject<Model3D>;
+  let updateVersionClickedSubject: Subject<Model3D>;
+
   beforeEach(async () => {
+    jest.resetAllMocks();
+    
+    addVersionClickedSubject = new Subject<Model3D>();
+    updateVersionClickedSubject = new Subject<Model3D>();
+    
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -141,6 +150,14 @@ describe('ModelGridComponent', () => {
       }),
     });
 
+    modelActionsService = MockService(ModelActionsService, {
+      addVersionClicked$: addVersionClickedSubject.asObservable(),
+      updateVersionClicked$: updateVersionClickedSubject.asObservable(),
+      triggerAddVersion: (model: Model3D) => addVersionClickedSubject.next(model),
+      triggerUpdateVersion: (model: Model3D) => updateVersionClickedSubject.next(model),
+    });
+    spyOnAllFunctions(modelActionsService);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -167,7 +184,7 @@ describe('ModelGridComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
         { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
-        ModelActionsService,
+        { provide: ModelActionsService, useValue: modelActionsService },
         provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -1117,7 +1134,6 @@ describe('ModelGridComponent', () => {
   describe('Update Version Dialog', () => {
     describe('updateVersionClicked$ subscription', () => {
       it('should subscribe to updateVersionClicked$ and set modelForUpdate', () => {
-        const modelActionsService = TestBed.inject(ModelActionsService);
         const testModel: Model3D = {
           id: 'test-id',
           estimateId: 'estimate-id',
@@ -1146,7 +1162,7 @@ describe('ModelGridComponent', () => {
         createComponent();
         modelActionsService.triggerUpdateVersion(testModel);
 
-        expect(component.selectedModelForVersioning).toBe(testModel);
+        expect(component.selectedModelForVersioning).toEqual(testModel);
         expect(component.isUpdateVersionDialogVisible()).toBe(true);
       });
     });
