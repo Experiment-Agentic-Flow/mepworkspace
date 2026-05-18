@@ -44,8 +44,8 @@ test.describe('Estimate creation (UI)', () => {
     }
   });
 
-  test('Create Estimate via UI', async ({ page, envConfig }) => {
-    const estimateName = 'Playwright E2E test';
+  test('Create Estimate via UI', async ({ page, envConfig }, testInfo) => {
+    const estimateName = `Playwright E2E test ${Date.now()}`;
     const estimateId   = 'Playwright Estimate Id';
 
     const today = new Date();
@@ -72,11 +72,15 @@ test.describe('Estimate creation (UI)', () => {
     await page.waitForLoadState('networkidle', { timeout: 30_000 });
 
     // ── 3. Fill the form ───────────────────────────────────────────────────
-    await createModal.nameInput.fill(estimateName);
-    await createModal.estimateIdInput.fill(estimateId);
-    await page.getByLabel('Imperial (feet, inches)', { exact: true }).check();
-    await createModal.submitByDateInput.fill(submitByDateStr);
-    await createModal.submitByDateInput.press('Tab');
+    await createModal.fillForm({
+      name: estimateName,
+      estimateId,
+      measurementUnits: 'Imperial (feet, inches)',
+      submitByDate: submitByDateStr,
+      // industry, laborUnits, status omitted — modal defaults are kept.
+      // projectName omitted — fillForm clicks "Create New Project" so the
+      // orchestrator provisions the Connect project together with the estimate.
+    });
 
     // ── 4. Submit ──────────────────────────────────────────────────────────
     await expect(createModal.createButton).toBeEnabled({ timeout: 10_000 });
@@ -114,25 +118,27 @@ test.describe('Estimate creation (UI)', () => {
     await allEstimatesPage.goto();
     await allEstimatesPage.waitForGrid();
 
-    try {
-      const resp = await idCapture;
-      const body = await resp.json() as unknown;
-      const list: IEstimate[] = Array.isArray(body)
-        ? body as IEstimate[]
-        : Array.isArray((body as Record<string, unknown>)['data'])
-          ? (body as Record<string, unknown[]>)['data'] as IEstimate[]
-          : [];
-      // Pick the most recently created estimate with this name.
-      const found = list
-        .filter(e => e.name === estimateName)
-        .sort((a, b) => new Date(b.createdDate ?? 0).getTime() - new Date(a.createdDate ?? 0).getTime())[0];
-      if (found) {
-        createdEstimateId = found.id;
-        createdProjectId  = found.projectId;
-      }
-    } catch (err) {
-      console.warn('[cleanup] Could not parse allEstimates response for IDs:', err);
-    }
+    const resp = await idCapture;
+    const body = await resp.json() as unknown;
+
+    await testInfo.attach('allEstimates response', {
+      body: Buffer.from(JSON.stringify(body, null, 2)),
+      contentType: 'application/json',
+    });
+
+    const list: IEstimate[] = Array.isArray(body)
+      ? body as IEstimate[]
+      : Array.isArray((body as Record<string, unknown>)['data'])
+        ? (body as Record<string, unknown[]>)['data'] as IEstimate[]
+        : [];
+    // Pick the most recently created estimate with this name.
+    const found = list
+      .filter(e => e.name === estimateName)
+      .sort((a, b) => new Date(b.createdDate ?? 0).getTime() - new Date(a.createdDate ?? 0).getTime())[0];
+
+    expect(found, 'failed to capture estimate id for cleanup — API response body is attached to this test').toBeDefined();
+    createdEstimateId = found!.id;
+    createdProjectId  = found!.projectId;
 
     // ── 8. Locate the estimate row ─────────────────────────────────────────
     // Use getByRole('row').filter() rather than an XPath ancestor traversal so

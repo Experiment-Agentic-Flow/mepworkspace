@@ -1,5 +1,4 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
-import type { IEstimate } from "../../Core/Configuration/types";
 
 /**
  * API client for the Estimates resource.
@@ -15,8 +14,6 @@ export class Estimates {
   private readonly bearerToken: string;
   private readonly apiBaseUrl: string;
 
-  /** POST path: create a new estimate. */
-  private readonly createPath = '/estimatedata/estimateorchestrator/estimate';
   /** DELETE path: delete an estimate. ID is appended as a path segment. */
   private readonly deletePath = '/estimatedata/estimate';
 
@@ -60,24 +57,6 @@ export class Estimates {
       );
     }
     return response;
-  }
-
-  /**
-   * Creates a new Estimate via POST.
-   *
-   * @param data - Estimate fields for the create request.
-   * @returns The created estimate including the server-assigned `id`.
-   */
-  async createEstimate(data: Record<string, unknown>): Promise<IEstimate> {
-    const response = await this.request.post(
-      `${this.apiBaseUrl}${this.createPath}`,
-      {
-        headers: this.authHeaders,
-        data,
-      }
-    );
-    await this.assertOk(response, `POST ${this.createPath}`);
-    return (await response.json()) as IEstimate;
   }
 
   /**
