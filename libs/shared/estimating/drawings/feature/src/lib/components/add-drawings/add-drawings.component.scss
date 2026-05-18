@@ -131,12 +131,13 @@
   }
 
   mep-drawing-file-uploader {
+    display: block;
     height: 330px;
     cursor: pointer;
   }
 
   dx-scroll-view {
-    flex: 1;
+    height: 330px;
   }
 
   .upload-status {
