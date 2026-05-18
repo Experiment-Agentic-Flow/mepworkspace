@@ -55,6 +55,8 @@ interface ViewerPartLike extends Partial<Omit<BOMItem, 'properties'>> {
   Zone?: string;
   System?: string;
   system?: string;
+  systemName?: string;
+  'System Name'?: string;
   Material?: string;
   material?: string;
   Length?: number;
@@ -271,6 +273,18 @@ export class FiltersTabComponent {
           part.properties?.System ||
           part.properties?.systemType;
         return system && state.systems.includes(system as SystemService);
+      });
+    }
+
+    // Apply system name filter (unless excluded)
+    if (excludeFilter !== 'systemName' && state.systemNames.length > 0) {
+      parts = parts.filter((part) => {
+        const systemName =
+          part.systemName ||
+          part['System Name'] ||
+          (part.properties?.['System Name'] as string | undefined) ||
+          (part.properties?.systemName as string | undefined);
+        return systemName && state.systemNames.includes(String(systemName));
       });
     }
 
@@ -622,6 +636,29 @@ export class FiltersTabComponent {
       }));
   });
 
+  // System Name Options (extract distinct per-instance "System Name" values from BOM data)
+  readonly systemNameOptions = computed<FilterOption[]>(() => {
+    const parts = this.getPartsExcludingFilter('systemName');
+    const counts = new Map<string, number>();
+
+    parts.forEach((part) => {
+      const systemName =
+        part.systemName ||
+        part['System Name'] ||
+        (part.properties?.['System Name'] as string | undefined) ||
+        (part.properties?.systemName as string | undefined);
+      if (systemName) {
+        const key = String(systemName);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+    });
+
+    return Array.from(counts.entries())
+      .filter(([_, count]) => count > 0)
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+  });
+
   // Material Options
   readonly materialOptions = computed<FilterOption[]>(() => {
     const parts = this.getPartsExcludingFilter('material');
@@ -966,6 +1003,17 @@ export class FiltersTabComponent {
       });
     });
 
+    // System Name chips
+    state.systemNames.forEach((systemName) => {
+      chips.push({
+        id: `systemName-${systemName}`,
+        sectionId: 'systemName',
+        value: systemName,
+        displayLabel: `System: ${systemName}`,
+        color: 'primary',
+      });
+    });
+
     // Material chips
     state.materials.forEach((material) => {
       chips.push({
@@ -1157,6 +1205,17 @@ export class FiltersTabComponent {
         category: 'system',
         value: system,
         displayLabel: system,
+        color: 'primary',
+      });
+    });
+
+    // System Name chips
+    state.systemNames.forEach((systemName) => {
+      chips.push({
+        id: `systemName-${systemName}`,
+        category: 'systemName',
+        value: systemName,
+        displayLabel: `System: ${systemName}`,
         color: 'primary',
       });
     });
@@ -1367,6 +1426,19 @@ export class FiltersTabComponent {
       });
     }
 
+    // System Name Section (per-instance, e.g. "HWS 20")
+    if (this.systemNameOptions().length > 0) {
+      sections.push({
+        id: 'systemName',
+        title: 'System Name',
+        options: this.systemNameOptions(),
+        selectedValues: state.systemNames,
+        showSearch: this.systemNameOptions().length > 8,
+        expanded: false,
+        visible: true,
+      });
+    }
+
     // Material Section
     if (this.materialOptions().length > 0) {
       sections.push({
@@ -1479,6 +1551,7 @@ export class FiltersTabComponent {
         area: 'tertiary',
         zone: 'tertiary',
         system: 'primary',
+        systemName: 'primary',
         material: 'secondary',
         size: 'tertiary',
         connectionType: 'primary',
@@ -1625,6 +1698,15 @@ export class FiltersTabComponent {
     const newState = selected
       ? { ...state, systems: [...new Set([...state.systems, system])] }
       : { ...state, systems: state.systems.filter((s) => s !== system) };
+    this.pendingFilterState.set(newState);
+  }
+
+  // System Name change handler - updates pendingFilterState
+  onSystemNameChange(systemName: string, selected: boolean): void {
+    const state = this.pendingFilterState();
+    const newState = selected
+      ? { ...state, systemNames: [...new Set([...state.systemNames, systemName])] }
+      : { ...state, systemNames: state.systemNames.filter((s) => s !== systemName) };
     this.pendingFilterState.set(newState);
   }
 
@@ -1877,6 +1959,24 @@ export class FiltersTabComponent {
     });
   }
 
+  // System Name Select All / Deselect All - update pendingFilterState
+  onSystemNameSelectAll(): void {
+    const state = this.pendingFilterState();
+    const allSystemNames = this.systemNameOptions().map((opt) => opt.value);
+    this.pendingFilterState.set({
+      ...state,
+      systemNames: allSystemNames,
+    });
+  }
+
+  onSystemNameDeselectAll(): void {
+    const state = this.pendingFilterState();
+    this.pendingFilterState.set({
+      ...state,
+      systemNames: [],
+    });
+  }
+
   // Material Select All / Deselect All - update pendingFilterState
   onMaterialSelectAll(): void {
     const state = this.pendingFilterState();
@@ -2001,6 +2101,9 @@ export class FiltersTabComponent {
       case 'system':
         this.onSystemChange(event.value as SystemService, event.selected);
         break;
+      case 'systemName':
+        this.onSystemNameChange(event.value, event.selected);
+        break;
       case 'material':
         this.onMaterialChange(event.value as MaterialType, event.selected);
         break;
@@ -2082,6 +2185,13 @@ export class FiltersTabComponent {
           this.onSystemSelectAll();
         } else {
           this.onSystemDeselectAll();
+        }
+        break;
+      case 'systemName':
+        if (event.selectAll) {
+          this.onSystemNameSelectAll();
+        } else {
+          this.onSystemNameDeselectAll();
         }
         break;
       case 'material':
@@ -2503,6 +2613,9 @@ export class FiltersTabComponent {
         break;
       case 'system':
         this.onSystemChange(chip.value as SystemService, false);
+        break;
+      case 'systemName':
+        this.onSystemNameChange(chip.value, false);
         break;
       case 'material':
         this.onMaterialChange(chip.value as MaterialType, false);

@@ -55,6 +55,15 @@ export function mapWestminsterBomItemsToPanelParts(items: BOMItem[]): ModelPanel
       (props['System Abbreviation'] as string | undefined) ||
       (props['system'] as string | undefined);
 
+    const systemNameRaw =
+      (props['System Name'] as string | undefined) ??
+      (props['systemName'] as string | undefined) ??
+      (props['SystemName'] as string | undefined);
+    const systemName =
+      typeof systemNameRaw === 'string' && systemNameRaw.trim() && systemNameRaw.trim() !== 'N/A'
+        ? systemNameRaw.trim()
+        : undefined;
+
     const sourceModel = item.sourceModels?.[0];
     return {
       id: item.id,
@@ -83,6 +92,7 @@ export function mapWestminsterBomItemsToPanelParts(items: BOMItem[]): ModelPanel
       zone: item.zone,
       type: item.category,
       system: systemAbbrev,
+      systemName,
       revitElementIds: item.revitElementIds,
     };
   });

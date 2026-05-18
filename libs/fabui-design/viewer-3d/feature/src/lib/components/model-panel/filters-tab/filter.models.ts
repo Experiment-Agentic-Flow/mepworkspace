@@ -165,6 +165,12 @@ export interface ModelFilterState {
   // System/Service filter
   systems: SystemService[];
 
+  /**
+   * Per-instance "System Name" filter (e.g. "HWS 20"). Dynamic values pulled from the
+   * Mechanical property set on each element — distinct from the curated `systems` enum.
+   */
+  systemNames: string[];
+
   // Material filter
   materials: MaterialType[];
 
@@ -197,6 +203,7 @@ export interface ModelFilterState {
   _hiddenAreas?: string[];
   _hiddenZones?: string[];
   _hiddenSystems?: SystemService[];
+  _hiddenSystemNames?: string[];
   _hiddenMaterials?: MaterialType[];
   _hiddenSizes?: string[];
   _hiddenConnectionTypes?: ConnectionType[];
@@ -219,6 +226,7 @@ export const DEFAULT_FILTER_STATE: ModelFilterState = {
   areas: [],
   zones: [],
   systems: [],
+  systemNames: [],
   materials: [],
   sizes: [],
   connectionTypes: [],
@@ -291,6 +299,7 @@ export function hasActiveFilters(state: ModelFilterState): boolean {
     state.areas.length > 0 ||
     state.zones.length > 0 ||
     state.systems.length > 0 ||
+    state.systemNames.length > 0 ||
     state.materials.length > 0 ||
     state.sizes.length > 0 ||
     state.connectionTypes.length > 0 ||
@@ -315,6 +324,7 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
   if (state.assemblies.length > 0 || state.includeUnassignedAssembly) count++;
   if (state.floors.length > 0 || state.areas.length > 0 || state.zones.length > 0) count++;
   if (state.systems.length > 0 && state.systems.length < ALL_SYSTEM_SERVICES.length) count++;
+  if (state.systemNames.length > 0) count++;
   if (state.materials.length > 0 && state.materials.length < ALL_MATERIAL_TYPES.length) count++;
   if (state.sizes.length > 0) count++;
   if (state.connectionTypes.length > 0 && state.connectionTypes.length < ALL_CONNECTION_TYPES.length) count++;
