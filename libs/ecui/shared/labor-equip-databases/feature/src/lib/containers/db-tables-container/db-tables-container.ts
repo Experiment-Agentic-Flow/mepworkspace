@@ -89,19 +89,19 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     });
 
     this.labEqDbsFacade.allTrades$.subscribe(dtos => {
-      this.trades = dtos;
+      this.trades = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.allCrews$.subscribe(dtos => {
-      this.crews = dtos;
+      this.crews = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.allRateTables$.subscribe(dtos => {
-      this.rateTables = dtos;
+      this.rateTables = cloneDeep(dtos);
     });
 
     this.labEqDbsFacade.databases$.subscribe(dtos => {
-      this.databases = dtos;
+      this.databases = cloneDeep(dtos);
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -117,7 +117,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   }
 
   setDatabase(database: LabEqDbDto) {
-    this.database = {...database};
+    this.database = cloneDeep(database);
     if (database) {
       this.isEquipment = this.database.type === LabEqType.Equipment;
       this.databaseNameLogic.value = this.database.name;
@@ -386,6 +386,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   updateLastModifiedDate() {
     if (this.database) {
+      this.database = cloneDeep(this.database);
       this.database.lastModified = new Date();
       this.labEqDbsFacade.updateLabEqDb(this.database);
     }

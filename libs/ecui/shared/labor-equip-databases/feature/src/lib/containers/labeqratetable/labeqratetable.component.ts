@@ -117,6 +117,7 @@ import { NgClass } from '@angular/common';
 import { LabEqRateTableInfoComponent } from './labeq-rate-table-info/labeq-rate-table-info-component';
 import { LabEqBaseRateColumnRowComponent } from '../../components/base-rate-column-row/base-rate-column-row.component';
 import { LabEqUserRateColumnRowComponent } from '../../components/user-rate-column-row/user-rate-column-row.component';
+import { cloneDeep } from 'lodash';
 
 export enum PtbItemNames {
   Info = 'info',
@@ -362,6 +363,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
               this.addBaseRateAndCustomRateColumnId(row);
             }
           });
+          members = cloneDeep(members);
           this.labEqDbsFacade.updateRateTableMember(members);
         } else {
           this.addBaseRateAndCustomRateColumnId(row);
@@ -993,7 +995,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
               ? allDatabases.find((dto) => dto.id == rateTable.databaseId)
               : undefined;
 
-            this.loadRateTableData(rateTable, database, allRateTables, allRateTableMembers, allTrades);
+            this.loadRateTableData(cloneDeep(rateTable), cloneDeep(database), cloneDeep(allRateTables), cloneDeep(allRateTableMembers), cloneDeep(allTrades));
 
             this.rateTableIsLoading = false;
           },
@@ -1037,6 +1039,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.allLabEqRateTableDtos = allRateTableDtos;
 
     if (rateTableDto && labEqDatabase) {
+      rateTableDto = cloneDeep(rateTableDto);
       this.allLabEqRateTableDtos = allRateTableDtos.filter((dto) => dto.databaseId === rateTableDto.databaseId);
       this.allLabEqTradeDtos = allTradeDtos
         .filter((t) => t.databaseId === rateTableDto.databaseId)
@@ -1059,7 +1062,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       }
 
       this.labEqRateTable = new LabEqRateTable(
-        {...rateTableDto},
+        rateTableDto,
         labEqDatabase ? labEqDatabase.name : '',
         labEqDatabase ? labEqDatabase.type : LabEqType.Labor
       );
@@ -2066,11 +2069,13 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     if (fieldName === FieldPath.nameof<UserRateColumnRow>('name')) {
       this.changeUserRateColumnName(userRateColumnRow, oldValue);
     } else {
+      console.log("updateUserRateColumnRow", fieldName, userRateColumnRow, oldValue);
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
       this.recalcOnChanges(true);
       this.getSelectedCellValue();
     }
   }
+  
   getSelectedCellValue() {
     const selection = this.viewState.getSelection();
     if (selection) {
@@ -2190,6 +2195,7 @@ export class BaseRateColumnRow {
   nameLogic: TextInputLogic;
 
   constructor(baseRateColumn: BaseRateColumn) {
+    baseRateColumn = cloneDeep(baseRateColumn);
     this.id = baseRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.baseRateColumn = baseRateColumn;
     this.nameLogic = new TextInputLogic();
@@ -2230,6 +2236,10 @@ export class UserRateColumnRow {
   public nameLogic: TextInputLogic;
 
   constructor(userRateColumn: UserRateColumn, memberUserRate?: MemberUserRate) {
+    userRateColumn = cloneDeep(userRateColumn);
+    if (memberUserRate) {
+      memberUserRate = cloneDeep(memberUserRate);
+    }
     this.id = userRateColumn.id; // this is just used for unique element ids, the record has no id of its own
     this.userRateColumn = userRateColumn;
     this.memberUserRate = memberUserRate;
