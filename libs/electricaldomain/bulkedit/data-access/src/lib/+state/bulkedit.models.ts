@@ -455,4 +455,15 @@ export interface DisplayableViewLoad extends ViewLoad {
   descriptionDisplayName?: string | null;
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  displayableLoadType?: DisplayableLoadType | null;
+}
+
+export interface DisplayableLoadType {
+  isDomesticLightingAvailable?: boolean | null;
+  lengthToFirstFittingAvailable?: boolean | null;
+  installedInLocationWhichRequiresAfddAvailable?: boolean | null;
+  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
+  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketNotInDwellingAvailable?: boolean | null;
 }

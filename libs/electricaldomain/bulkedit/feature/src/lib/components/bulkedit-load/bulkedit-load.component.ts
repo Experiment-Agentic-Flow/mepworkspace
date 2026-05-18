@@ -39,11 +39,17 @@ export class BulkEditLoadComponent implements OnInit {
         loadTypeDisplayName: displayable.descriptionDisplayName ?? '',
 
         isDomesticLighting: load.loadType?.isDomesticLighting ?? null,
+        isDomesticLightingAvailable: displayable.displayableLoadType?.isDomesticLightingAvailable ?? false,
         lengthToFirstFitting: load.loadType?.lengthToFirstFitting ?? null,
+        lengthToFirstFittingAvailable: displayable.displayableLoadType?.lengthToFirstFittingAvailable ?? false,
         socketIsForSpecificEquipment: load.loadType?.socketIsForSpecificEquipment ?? null,
+        socketIsForSpecificEquipmentAvailable: displayable.displayableLoadType?.socketIsForSpecificEquipmentAvailable ?? false,
         socketUsedByInstructedOrSkilledPerson: load.loadType?.socketUsedByInstructedOrSkilledPerson ?? null,
+        socketUsedByInstructedOrSkilledPersonAvailable: displayable.displayableLoadType?.socketUsedByInstructedOrSkilledPersonAvailable ?? false,
         socketUsedUnderSupervision: load.loadType?.socketUsedUnderSupervision ?? null,
+        socketUsedUnderSupervisionAvailable: displayable.displayableLoadType?.socketUsedUnderSupervisionAvailable ?? false,
         socketNotInDwelling: load.loadType?.socketNotInDwelling ?? null,
+        socketNotInDwellingAvailable: displayable.displayableLoadType?.socketNotInDwellingAvailable ?? false,
 
         connectionType: load.connectionType ?? null,
         connectionTypeDisplay: displayable.connectionTypeDisplayName ?? '',
@@ -68,6 +74,7 @@ export class BulkEditLoadComponent implements OnInit {
         voltageDropLimitPercentage: load.voltageDrop?.limitPercentage ?? null,
 
         installedInLocationWhichRequiresAfdd: load.loadType?.installedInLocationWhichRequiresAfdd ?? null,
+        installedInLocationWhichRequiresAfddAvailable: displayable.displayableLoadType?.installedInLocationWhichRequiresAfddAvailable ?? false,
       };
     })
   );
@@ -89,6 +96,8 @@ export class BulkEditLoadComponent implements OnInit {
     },
     height: '100%',
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
+    onRowClick: (event: any) => this.onRowClick(event),
+    onEditingStart: (event: any) => this.onEditingStart(event),
     columns: [
       {
         dataField: 'name',
@@ -126,9 +135,9 @@ export class BulkEditLoadComponent implements OnInit {
         dataField: 'isDomesticLighting',
         caption: 'Domestic Lighting',
         allowEditing: false,
-        width: 90,
-        minWidth: 70,
         cssClass: 'narrow-column-header',
+        width: 110,
+        minWidth: 90,
         lookup: {
           dataSource: [
             { value: true, text: 'Yes' },
@@ -136,6 +145,110 @@ export class BulkEditLoadComponent implements OnInit {
           ],
           valueExpr: 'value',
           displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.isDomesticLightingAvailable) return '';
+          return rowData.isDomesticLighting != null ? (rowData.isDomesticLighting ? 'Yes' : 'No') : '';
+        },
+      },
+      {
+        dataField: 'socketUsedByInstructedOrSkilledPerson',
+        caption: 'Socket — Instructed/Skilled Person',
+        cssClass: 'narrow-column-header',
+        allowEditing: false,
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.socketUsedByInstructedOrSkilledPersonAvailable) return '';
+          return rowData.socketUsedByInstructedOrSkilledPerson != null ? (rowData.socketUsedByInstructedOrSkilledPerson ? 'Yes' : 'No') : '';
+        },
+      },
+      {
+        dataField: 'socketNotInDwelling',
+        caption: 'Socket Not in Dwelling',
+        cssClass: 'narrow-column-header',
+        allowEditing: false,
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.socketNotInDwellingAvailable) return '';
+          return rowData.socketNotInDwelling != null ? (rowData.socketNotInDwelling ? 'Yes' : 'No') : '';
+        },
+      },
+      {
+        dataField: 'socketUsedUnderSupervision',
+        caption: 'Socket Under Supervision',
+        cssClass: 'narrow-column-header',
+        allowEditing: false,
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.socketUsedUnderSupervisionAvailable) return '';
+          return rowData.socketUsedUnderSupervision != null ? (rowData.socketUsedUnderSupervision ? 'Yes' : 'No') : '';
+        },
+      },
+      {
+        dataField: 'socketIsForSpecificEquipment',
+        caption: 'Socket for Specific Equipment',
+        allowEditing: false,
+        cssClass: 'narrow-column-header',
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.socketIsForSpecificEquipmentAvailable) return '';
+          return rowData.socketIsForSpecificEquipment != null ? (rowData.socketIsForSpecificEquipment ? 'Yes' : 'No') : '';
+        },
+      },
+      {
+        dataField: 'installedInLocationWhichRequiresAfdd',
+        caption: 'Requires AFDD Location',
+        cssClass: 'narrow-column-header',
+        allowEditing: false,
+        width: 110,
+        minWidth: 90,
+        lookup: {
+          dataSource: [
+            { value: true, text: 'Yes' },
+            { value: false, text: 'No' },
+          ],
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.installedInLocationWhichRequiresAfddAvailable) return '';
+          return rowData.installedInLocationWhichRequiresAfdd != null ? (rowData.installedInLocationWhichRequiresAfdd ? 'Yes' : 'No') : '';
         },
       },
       {
@@ -144,71 +257,11 @@ export class BulkEditLoadComponent implements OnInit {
         dataType: 'number',
         cssClass: 'narrow-column-header',
         allowEditing: false,
-        width: 90,
-        minWidth: 70,
-      },
-      {
-        dataField: 'socketIsForSpecificEquipment',
-        caption: 'Socket for Specific Equipment',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        cssClass: 'narrow-column-header',
-        lookup: {
-          dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: 'socketUsedByInstructedOrSkilledPerson',
-        caption: 'Socket — Instructed/Skilled Person',
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: 'socketUsedUnderSupervision',
-        caption: 'Socket Under Supervision',
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
-      {
-        dataField: 'socketNotInDwelling',
-        caption: 'Socket Not in Dwelling',
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
+        width: 110,
+        minWidth: 90,
+        calculateDisplayValue: (rowData: any) => {
+          if (!rowData?.lengthToFirstFittingAvailable || !rowData?.isDomesticLighting) return '';
+          return rowData.lengthToFirstFitting != null ? rowData.lengthToFirstFitting : '';
         },
       },
        // ── Loading
@@ -219,7 +272,7 @@ export class BulkEditLoadComponent implements OnInit {
       // ── Earth Fault Disconnection
       {
         dataField: 'earthFaultValue',
-        caption: 'Disconnection Time',
+        caption: 'Earth Fault Disconnection Limit',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -233,7 +286,6 @@ export class BulkEditLoadComponent implements OnInit {
         calculateDisplayValue: (rowData: any) => rowData.earthFaultDisplay || '',
       },
 
-      { dataField: 'diversityFactor', caption: 'Diversity Factor', dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
       {
         dataField: 'isDuty',
         caption: 'Duty / Standby',
@@ -250,6 +302,7 @@ export class BulkEditLoadComponent implements OnInit {
           displayExpr: 'text',
         },
       },
+      { dataField: 'diversityFactor', caption: 'Diversity', dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
       // ── Connection type
       {
         dataField: 'connectionType',
@@ -264,22 +317,6 @@ export class BulkEditLoadComponent implements OnInit {
         },
         calculateDisplayValue: (rowData: any) => rowData.connectionTypeDisplay || '',
       },
-      {
-        dataField: 'installedInLocationWhichRequiresAfdd',
-        caption: 'Requires AFDD Location',
-        cssClass: 'narrow-column-header',
-        allowEditing: false,
-        width: 90,
-        minWidth: 70,
-        lookup: {
-          dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
-          ],
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-      },
       // ── Voltage Drop
       { dataField: 'maxCableSize', caption: 'Max Cable Size (mm²)', dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
@@ -287,8 +324,8 @@ export class BulkEditLoadComponent implements OnInit {
         caption: 'Use Global VD Limit',
         cssClass: 'narrow-column-header',
         allowEditing: false,
-        width: 90,
-        minWidth: 70,
+        width: 110,
+        minWidth: 90,
         lookup: {
           dataSource: [
             { value: true, text: 'Yes' },
@@ -321,10 +358,7 @@ export class BulkEditLoadComponent implements OnInit {
     const currentCompositeValue = event.row?.data?.earthFaultValue as string | null;
     const currentDisplayText = event.row?.data?.earthFaultDisplay as string ?? '';
 
-    // Trigger a row options fetch for this load if not already cached
-    const currentState = this.buildViewLoad(event.row?.data);
-    const stateHash = currentCompositeValue ?? 'none';
-    this.bulkEditFacade.getRowLoadOptionsWithCurrentState(this.projectId, loadId, stateHash, currentState);
+    //todo: add all the other column editing options
 
     event.editorOptions = {
       ...event.editorOptions,
@@ -410,11 +444,46 @@ export class BulkEditLoadComponent implements OnInit {
    * Builds a minimal ViewLoad from a grid row for the options API call.
    */
   private buildViewLoad(rowData: any): any {
+    //todo: add proper implementation for all the columns
     return {
       id: rowData?.id,
       disconnection: rowData?.disconnectionTime != null
         ? { maxDisconnectionTimeMode: rowData.disconnectionTimeMode, disconnectionTime: rowData.disconnectionTime }
         : null,
     };
+  }
+
+  /**
+   * Fires on every row click (non-editable cells).
+   * Editable cells are covered by onEditingStart instead.
+   */
+  private onRowClick(event: any): void {
+    if (event.rowType !== 'data') return;
+    const loadId = event.data?.id as string;
+    //todo: add  if (this.gridLocked())...
+    if (!loadId) return;
+    this.ensureRowOptionsLoaded(loadId, event.data);
+  }
+
+  /**
+   * Fires whenever a cell enters edit mode.
+   */
+  private onEditingStart(event: any): void {
+    const loadId = event.data?.id as string;
+    if (!loadId) return;
+    //todo: add if (this.gridLocked()) ...
+    this.ensureRowOptionsLoaded(loadId, event.data);
+  }
+
+  /**
+   * Ensures row options are fetched for the given load row.
+   * Deferred via setTimeout to avoid DevExtreme change-detection cycle issues.
+   */
+  private ensureRowOptionsLoaded(loadId: string, rowData: any): void {
+    const currentState = this.buildViewLoad(rowData ?? {});
+    const stateHash = (rowData?.earthFaultValue as string) ?? 'none';
+    setTimeout(() => {
+      this.bulkEditFacade.getRowLoadOptionsWithCurrentState(this.projectId, loadId, stateHash, currentState);
+    });
   }
 }
