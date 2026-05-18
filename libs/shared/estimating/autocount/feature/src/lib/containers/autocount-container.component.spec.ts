@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection, signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
@@ -37,7 +38,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
 import { AutocountRepeatSearchComponent } from '../components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
-import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing/autocount-review-on-drawing.component';
+import { AutocountReviewOnDrawingComponent } from '../components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
 import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountContainerComponent } from './autocount-container.component';
@@ -48,10 +49,13 @@ describe('AutoCountContainerComponent', () => {
   let drawingsApi: DrawingsApi;
   let annotationsFacade: AnnotationsFacade;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationLayersApi: AnnotationLayersApi;
   let component: AutoCountContainerComponent;
   let fixture: ComponentFixture<AutoCountContainerComponent>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: EMPTY,
       activeContext: signal<AutocountContext>({ type: AutocountContextType.None }),
@@ -94,6 +98,9 @@ describe('AutoCountContainerComponent', () => {
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      isManageLayersVisible$: EMPTY,
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -110,7 +117,7 @@ describe('AutoCountContainerComponent', () => {
         AutoCountContainerComponent,
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AutoCountReviewInGridComponent),
-        MockComponent(AutocountReviewOnDrawingBottomPanelComponent),
+        MockComponent(AutocountReviewOnDrawingComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
@@ -121,6 +128,7 @@ describe('AutoCountContainerComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -386,6 +394,87 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
+    describe('on ReviewingOnDrawing', () => {
+      it('should set right canvas panel without closing it first', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+        (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockReset();
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockReset();
+
+        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
+        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
+
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'autoCount',
+            title: 'autoCount.panel.autoCountReviewLabel',
+            onClose: expect.any(Function),
+          })
+        );
+      });
+
+      it('should call closeContext on close when manage layers is NOT visible', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
+        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
+        onClose();
+
+        expect(autocountFacade.closeContext).toHaveBeenCalled();
+        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+      });
+
+      it('should call resetContext on close when manage layers IS visible', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+        annotationLayersApi.isManageLayersVisible$ = of(true);
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
+        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
+        onClose();
+
+        expect(autocountFacade.resetContext).toHaveBeenCalled();
+        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+      });
+
+      it('should not change context on close when context has already changed away', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
+        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
+        activeContext.set({ type: AutocountContextType.None });
+        onClose();
+
+        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+      });
+    });
+
     describe('on DrawingPrimarySearch', () => {
       it('should activate the autocount tool and primary search snackbar', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
@@ -544,19 +633,65 @@ describe('AutoCountContainerComponent', () => {
     });
 
     describe('on AddingMissedSymbols', () => {
-      it('should activate the missed symbols tool', () => {
+      it('should activate the missed symbols tool and set right canvas panel without closing it first', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
         createComponent();
+        (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockReset();
 
         activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
 
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
         expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
           {
             name: MiscFabricGroupType.autocountMissedSymbol,
           },
           false
         );
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'autoCount',
+            title: 'autoCount.panel.autoCountReviewLabel',
+            onClose: expect.any(Function),
+          })
+        );
+      });
+
+      it('should call closeContext on close when manage layers is NOT visible', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
+        activeContext.set({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
+        onClose();
+
+        expect(autocountFacade.closeContext).toHaveBeenCalled();
+        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+      });
+
+      it('should call resetContext on close when manage layers IS visible', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+        annotationLayersApi.isManageLayersVisible$ = of(true);
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
+        activeContext.set({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
+        onClose();
+
+        expect(autocountFacade.resetContext).toHaveBeenCalled();
+        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
       });
     });
   });
@@ -912,36 +1047,26 @@ describe('AutoCountContainerComponent', () => {
 
     it('should open search result dialog or review on drawing dialog', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
-      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
-      autocountFacade.review = jest.fn().mockName('review');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
       expect(autocountFacade.review).toHaveBeenCalled();
     });
 
-    it('should initialize search result dialog', () => {
+    it('should set review panel inputs for the search result', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
-      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
 
-      expect(component.autoCountReviewInGridComponent.init).toHaveBeenCalledWith(
-        searchResult.searchId,
-        'subSearchId',
-        90
-      );
+      expect(component.reviewPanelSearchId).toEqual(searchResult.searchId);
+      expect(component.reviewPanelSubSearchId).toEqual('subSearchId');
+      expect(component.reviewPanelDrawingRotation).toEqual(90);
     });
 
-    it('should reset active tool if not review on drawing is in progress', () => {
+    it('should cancel the active tool', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
-      component.autoCountReviewOnDrawingPanelComponent.init = jest.fn().mockName('init');
-      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       drawingsApi.selectedDrawing = signal({ pngPath: 'test-png-path', rotation: 90 } as Drawing);
 
       component.onShowAutoCountSearchResult(searchResult);

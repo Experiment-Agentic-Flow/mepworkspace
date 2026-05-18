@@ -1,38 +1,23 @@
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
-import { SearchResultService } from '../../application-services/search-result.service';
+import { AutocountReviewHeaderComponent } from '../autocount-review-header/autocount-review-header.component';
 import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
-import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
-import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountReviewOnDrawingComponent } from './autocount-review-on-drawing.component';
 
 describe('AutocountReviewOnDrawingComponent', () => {
   let component: AutocountReviewOnDrawingComponent;
   let fixture: ComponentFixture<AutocountReviewOnDrawingComponent>;
-  let searchResultService: SearchResultService;
   let autocountFacade: AutocountFacade;
 
   beforeEach(async () => {
-    autocountFacade = MockService(AutocountFacade, {
-      activeContext$: EMPTY,
-      get activeContext() {
-        return signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
-      },
-      selectedSearch: signal(undefined),
-      remainingSelectionCount$: EMPTY,
-    });
-    spyOnAllFunctions(autocountFacade);
+    jest.resetAllMocks();
 
-    searchResultService = MockService(SearchResultService);
-    spyOnAllFunctions(searchResultService);
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -46,27 +31,17 @@ describe('AutocountReviewOnDrawingComponent', () => {
       ],
       declarations: [
         AutocountReviewOnDrawingComponent,
-        MockComponent(AutoCountEditableCategoryComponent),
-        MockComponent(AutoCountEditableNameComponent),
+        MockComponent(AutocountReviewHeaderComponent),
         MockComponent(AutocountReviewPanelComponent),
-        MockComponent(ToggleButtonComponent),
       ],
       providers: [
-        {
-          provide: AutocountFacade,
-          useValue: autocountFacade,
-        },
-        {
-          provide: SearchResultService,
-          useValue: searchResultService,
-        },
+        { provide: AutocountFacade, useValue: autocountFacade },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    // making sure we don't reuse values from a previous test
     fixture = undefined;
     component = undefined;
   });
@@ -82,56 +57,8 @@ describe('AutocountReviewOnDrawingComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  it('addingMissedSymbols$ should emit true when activeContext is AddingMissedSymbols', async () => {
-    const activeContext$ = new BehaviorSubject<AutocountContext>({
-      type: AutocountContextType.AddingMissedSymbols,
-      radius: 50,
-    });
-    autocountFacade.activeContext$ = activeContext$;
-
-    createComponent();
-    expect(await firstValueFrom(component.addingMissedSymbols$)).toBe(true);
-
-    activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
-    expect(await firstValueFrom(component.addingMissedSymbols$)).toBe(false);
-  });
-
-  describe('init', () => {
-    it('primary search - happy', () => {
-      autocountFacade.selectedSearch = signal({ searchId: 'expectedSearchId' } as SearchResult);
-      autocountFacade.remainingSelectionCount$ = of(150);
-
-      createComponent();
-
-      component.init('searchId', undefined, 90);
-      fixture.detectChanges();
-
-      expect(component.primarySearchId).toEqual('searchId');
-      expect(component.subSearchId).toBeUndefined();
-      expect(component.drawingRotation).toEqual(90);
-      expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
-      expect(component.remainingSelectionCount).toEqual(150);
-    });
-
-    it('secondary search - happy', () => {
-      autocountFacade.selectedSearch = signal({ searchId: 'expectedSearchId' } as SearchResult);
-      autocountFacade.remainingSelectionCount$ = of(150);
-
-      createComponent();
-
-      component.init('searchId', 'subSearchId', 90);
-      fixture.detectChanges();
-
-      expect(component.primarySearchId).toEqual('searchId');
-      expect(component.subSearchId).toEqual('subSearchId');
-      expect(component.drawingRotation).toEqual(90);
-      expect(component.selectedSearch()).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
-      expect(component.remainingSelectionCount).toEqual(150);
-    });
-  });
-
   describe('onClose', () => {
-    it('should call closeContext on autocountFacade', () => {
+    it('should call closeContext on the facade', () => {
       createComponent();
 
       component.onClose();
@@ -140,52 +67,8 @@ describe('AutocountReviewOnDrawingComponent', () => {
     });
   });
 
-  describe('onToggleAddingMissedSymbols', () => {
-    [
-      {
-        eventValue: false,
-        contextType: AutocountContextType.AddingMissedSymbols,
-      },
-      {
-        eventValue: true,
-        contextType: AutocountContextType.ReviewingOnDrawing,
-      },
-    ].forEach(({ eventValue, contextType }) => {
-      it(`should toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
-        jest.spyOn(autocountFacade, 'activeContext').mockReturnValue({ type: contextType } as AutocountContext);
-
-        createComponent();
-
-        component.onToggleAddingMissedSymbols({ value: eventValue });
-
-        expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
-      });
-    });
-
-    [
-      {
-        eventValue: true,
-        contextType: AutocountContextType.AddingMissedSymbols,
-      },
-      {
-        eventValue: false,
-        contextType: AutocountContextType.ReviewingOnDrawing,
-      },
-    ].forEach(({ eventValue, contextType }) => {
-      it(`should NOT toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
-        jest.spyOn(autocountFacade, 'activeContext').mockReturnValue({ type: contextType } as AutocountContext);
-
-        createComponent();
-
-        component.onToggleAddingMissedSymbols({ value: eventValue });
-
-        expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('onReviewInGrid', () => {
-    it('should call reviewInGrid from autocountFacade', () => {
+    it('should call reviewInGrid on the facade', () => {
       createComponent();
 
       component.onReviewInGrid();
@@ -194,18 +77,8 @@ describe('AutocountReviewOnDrawingComponent', () => {
     });
   });
 
-  describe('getSearchTitle', () => {
-    it('should get title of search result', () => {
-      createComponent();
-
-      component.getSearchTitle({ name: 'expectedTitle' } as SearchResult);
-
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({ name: 'expectedTitle' } as SearchResult);
-    });
-  });
-
   describe('ngOnDestroy', () => {
-    it('should call closeContext on autoCountFacade', () => {
+    it('should call closeContext on the facade', () => {
       createComponent();
 
       component.ngOnDestroy();
