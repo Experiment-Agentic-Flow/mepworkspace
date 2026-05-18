@@ -83,7 +83,7 @@ export type AppFixtures = {
   projectsApi: Projects;
   /**
    * Pre-configured Estimates API client (estimatedata + estimatelineitem +
-   * takefforchestrators) authenticated with the current session's Bearer
+   * takeofforchestrators) authenticated with the current session's Bearer
    * token. Mirrors the {@link projectsApi} pattern, including the prod-host
    * guard.
    */
@@ -370,14 +370,14 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   },
 
   sharedTakeoffEstimate: [
-    async ({ envConfig, loggedInContext }, use) => {
-      // Explicitly depend on `loggedInContext` so the worker-scoped UI
-      // login runs to completion (and writes AUTH_FILE) BEFORE we try
-      // to extract the bearer token from disk below. The reference is
-      // deliberate even though we never use the value directly — it
-      // tells Playwright's fixture graph to wait on the dependency.
-      void loggedInContext;
-
+    // `loggedInContext` is destructured above purely to establish fixture
+    // ordering: Playwright awaits every destructured fixture before
+    // invoking this factory, so by listing it here we guarantee the
+    // worker-scoped UI login has already run to completion (and written
+    // AUTH_FILE) before we read the bearer token from disk below. The
+    // identifier is intentionally not referenced inside the body — the
+    // dependency is fully expressed by its presence in the parameter list.
+    async ({ envConfig, loggedInContext: _loggedInContext }, use) => {
       const token = extractBearerToken(AUTH_FILE);
       const licenseId = readConnectLicenseId(AUTH_FILE);
 
@@ -385,8 +385,24 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
       const platformServicesBaseUrl =
         envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
-      const layersApiBaseUrl =
-        envConfig.layersApiBaseUrl ?? DEFAULT_LAYERS_API_BASE_URL;
+      let layersApiBaseUrl = envConfig.layersApiBaseUrl;
+      if (!layersApiBaseUrl) {
+        layersApiBaseUrl = DEFAULT_LAYERS_API_BASE_URL;
+        // The fallback is pinned to US-East-1 stage. If the active env's
+        // test user lives in a different region (eu-west-1, ap-southeast-1,
+        // etc.) the layers tree will be written to the wrong forest and
+        // the takeoff route resolver's per-estimate fetch will silently
+        // 404. Warn loudly so the operator notices and adds an explicit
+        // LayersApiBaseUrl to the active environment JSON.
+        console.warn(
+          `[sharedTakeoffEstimate] envConfig.layersApiBaseUrl is unset — ` +
+            `falling back to the US-East-1 stage Trimble Connect Organisation ` +
+            `API (${DEFAULT_LAYERS_API_BASE_URL}). If the test user is not in ` +
+            `that region, set "LayersApiBaseUrl" in the active environment JSON ` +
+            `to the matching org-api host or the takeoff resolver will 404 on ` +
+            `the per-estimate LayersTree fetch.`
+        );
+      }
       assertNonProdHost(projectsApiBaseUrl, "sharedTakeoffEstimate (projects)");
       assertNonProdHost(
         platformServicesBaseUrl,

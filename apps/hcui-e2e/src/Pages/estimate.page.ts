@@ -83,26 +83,32 @@ export class EstimatePage extends BasePage {
    * Either way, this method exits once the Estimate Item tab is visible.
    */
   async waitForReady(): Promise<void> {
-    // Race the two possible landing states. Whichever surfaces first tells
-    // us which branch the resolver took. `Promise.race` keeps the wait
-    // bounded by the configured action timeout.
+    // Wait for whichever takeoff landing state appears first. Each leg is
+    // wrapped in `.catch(() => null)` so the LOSING leg's eventual 60 s
+    // timeout cannot surface as an unhandled rejection on a test that has
+    // already moved on — `Promise.race` only forwards the first settlement
+    // and the loser keeps running in the background until its waitFor
+    // rejects. Resolving to `null` on rejection turns each leg into a
+    // value-or-`null`, and the first non-null value tells us which
+    // branch the resolver took.
     const sidebarReady = this.estimateItemsTabLink
       .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "sidebar" as const);
+      .then(() => "sidebar" as const)
+      .catch(() => null);
     const optionsLanding = this.continueWithoutDrawingsButton
       .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "options" as const);
-    const winner = await Promise.race([sidebarReady, optionsLanding]).catch(
-      (err) => {
-        const url = this.page.url();
-        throw new Error(
-          `[EstimatePage] Neither the takeoff sidebar (#estimateTakeoffCustomItem) ` +
-            `nor the takeoff-options "Continue without drawings" button ` +
-            `(#btnNavigateAuditTrail) became visible within 60 s. Current URL: ${url}. ` +
-            `Original error: ${err instanceof Error ? err.message : String(err)}`
-        );
-      }
-    );
+      .then(() => "options" as const)
+      .catch(() => null);
+    const winner = await Promise.race([sidebarReady, optionsLanding]);
+
+    if (!winner) {
+      const url = this.page.url();
+      throw new Error(
+        `[EstimatePage] Neither the takeoff sidebar (#estimateTakeoffCustomItem) ` +
+          `nor the takeoff-options "Continue without drawings" button ` +
+          `(#btnNavigateAuditTrail) became visible within 60 s. Current URL: ${url}.`
+      );
+    }
 
     if (winner === "options") {
       await this.continueWithoutDrawingsButton.click();

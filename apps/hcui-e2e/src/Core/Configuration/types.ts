@@ -167,7 +167,7 @@ export interface IEstimateLineItem {
 }
 
 /**
- * Request body sent to POST /takefforchestrators/takefforchestrator/delete
+ * Request body sent to POST /takeofforchestrators/takeofforchestrator/delete
  * to remove one or more estimate line items (and any linked annotation
  * groups) from an estimate.
  *
@@ -220,11 +220,11 @@ export interface IEnvironmentConfiguration {
   projectsApiBaseUrl?: string;
   /**
    * Base URL for the platform services that host estimatedata,
-   * estimatelineitem, and takefforchestrators microservices
+   * estimatelineitem, and takeofforchestrators microservices
    * (e.g. "https://dev-services.trimbleplatform.ninja").
    *
    * The `estimatesApi` fixture composes the per-service paths
-   * (`/estimatedata/...`, `/takefforchestrators/...`) on top of this host.
+   * (`/estimatedata/...`, `/takeofforchestrators/...`) on top of this host.
    * Falls back to `baseUrl` when omitted.
    *
    * ⚠ Do NOT set this to a production hostname. The `estimatesApi` fixture

@@ -261,9 +261,15 @@ export class ProjectsPage {
     // The takeoff suite does not exercise this path (it lands on
     // `/all-estimates` and uses `AllEstimatesPage.goToEstimate`).
     // We mirror the same `BasePage.resilientDblClickRow` recipe inline
-    // here — `focus()` + `dblclick({ force: true, delay: 50 })` —
+    // here — `focus()` + `dblclick({ force: true, delay: 100 })` —
     // because `ProjectsPage` deliberately does NOT extend `BasePage`
-    // (the projects grid predates the BasePage Phase-4 refactor).
+    // (the projects grid predates the BasePage Phase-4 refactor). The
+    // `force: true` is critical: it skips Playwright's pointer-event
+    // interception check so the DevExtreme spinner overlay cannot
+    // swallow the second click, matching the hardened path in
+    // `BasePage.resilientDblClickRow`. TODO: once the projects grid
+    // is migrated to extend `BasePage`, replace this inline recipe
+    // with a single `this.resilientDblClickRow(...)` call.
     const row = this.page
       .locator("#estimateGrid .dx-data-row")
       .filter({ hasText: name })
@@ -283,7 +289,7 @@ export class ProjectsPage {
     await row.scrollIntoViewIfNeeded();
     await row.hover();
     await row.focus();
-    await row.dblclick({ delay: 100 });
+    await row.dblclick({ force: true, delay: 100 });
 
     await takeoffLanded;
   }
