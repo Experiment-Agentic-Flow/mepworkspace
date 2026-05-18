@@ -95,6 +95,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   }));
 
   navbarVisibility = {
+    logo: false,
     mainMenu: true,
     user: true,
     apps: false,
