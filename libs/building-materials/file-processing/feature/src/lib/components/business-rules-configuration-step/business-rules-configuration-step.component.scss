@@ -7,9 +7,18 @@
     justify-content: center;
 
     .source-field-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
       font-size: $font-size-14;
       font-weight: $font-weight-regular;
       line-height: 24px;
+
+      .source-fields-more {
+        cursor: pointer;
+        font-weight: $font-weight-bold;
+        white-space: nowrap;
+      }
     }
 
     .sample-values {
@@ -25,9 +34,19 @@
         white-space: nowrap;
       }
 
+      .sample-chip {
+        display: inline-block;
+        max-width: 240px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: bottom;
+      }
+
       .sample-values-more {
         color: $col_neutral_gray_6;
         cursor: pointer;
+        white-space: nowrap;
       }
     }
   }
@@ -79,3 +98,4 @@
     }
   }
 }
+
