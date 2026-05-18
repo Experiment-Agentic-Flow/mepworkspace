@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UpdateModelVersionDialogComponent } from './update-model-version-dialog.component';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockModule } from 'ng-mocks';
 import { DxPopupModule } from 'devextreme-angular';
 
 describe('UpdateModelVersionDialogComponent', () => {
@@ -12,7 +13,7 @@ describe('UpdateModelVersionDialogComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         UpdateModelVersionDialogComponent,
-        DxPopupModule,
+        MockModule(DxPopupModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
         }),
@@ -31,7 +32,21 @@ describe('UpdateModelVersionDialogComponent', () => {
     it('should accept model input', () => {
       const model = {
         id: 'model-1',
-        name: 'Test Model',
+        estimateId: 'estimate-1',
+        customerId: 'customer-1',
+        status: 'Complete',
+        activeProperties: [],
+        groupingDefinition: [],
+        selectedItemTypes: [],
+        activeVersion: {
+          connectVersionId: '1',
+          connectFileId: 'file-1',
+          name: 'Test Model',
+          versionNumber: 1,
+          isModelConverted: true,
+          uploadedAt: '2024-01-01',
+        },
+        versions: [],
         newestAvailableVersion: {
           id: 'version-2',
           versionId: 'v2',
@@ -47,37 +62,41 @@ describe('UpdateModelVersionDialogComponent', () => {
       } as Model3D;
 
       component.model = model;
+      fixture.detectChanges();
 
       expect(component.model).toEqual(model);
+      expect(component.model.id).toEqual('model-1');
+      expect(component.model.newestAvailableVersion?.name).toEqual('Test Model v2');
+      expect(component.model.baseVersionDetails?.name).toEqual('Test Model v1');
     });
   });
 
   describe('Output events', () => {
-    it('should emit update event', (done) => {
+    it('should emit update event when onUpdate is called', (done) => {
       component.update.subscribe(() => {
         expect(true).toBe(true);
         done();
       });
 
-      component.update.emit();
+      component.onUpdate();
     });
 
-    it('should emit close event', (done) => {
+    it('should emit close event when onClose is called', (done) => {
       component.close.subscribe(() => {
         expect(true).toBe(true);
         done();
       });
 
-      component.close.emit();
+      component.onClose();
     });
 
-    it('should emit change event', (done) => {
+    it('should emit change event when onChange is called', (done) => {
       component.change.subscribe(() => {
         expect(true).toBe(true);
         done();
       });
 
-      component.change.emit();
+      component.onChange();
     });
   });
 });

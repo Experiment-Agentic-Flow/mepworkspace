@@ -9,7 +9,7 @@
   [showTitle]="true"
   [title]="t('title')"
   [wrapperAttr]="{ class: 'update-model-version-dialog' }"
-  (visibleChange)="close.emit()"
+  (onHidden)="close.emit()"
 >
   <div class="dialog-content">
     <p class="dialog-description">{{ t('description') }}</p>
@@ -24,12 +24,12 @@
         <span class="version-name" [title]="model.newestAvailableVersion.name">{{ model.newestAvailableVersion.name }}</span>
         <span class="version-number">v{{ model.newestAvailableVersion.revision }}</span>
       </div>
-      <button class="change-link" type="button" (click)="change.emit()">{{ t('change') }}</button>
+      <button class="change-link" type="button" (click)="onChange()">{{ t('change') }}</button>
     </div>
 
     <div class="dialog-footer">
-      <button class="theme-button-outline" type="button" (click)="close.emit()">{{ t('notNow') }}</button>
-      <button class="theme-button-primary btn-primary" type="button" (click)="update.emit()">{{ t('updateBtn') }}</button>
+      <button class="theme-button-outline" type="button" (click)="onClose()">{{ t('notNow') }}</button>
+      <button class="theme-button-primary btn-primary" type="button" (click)="onUpdate()">{{ t('updateBtn') }}</button>
     </div>
   </div>
 </dx-popup> 
