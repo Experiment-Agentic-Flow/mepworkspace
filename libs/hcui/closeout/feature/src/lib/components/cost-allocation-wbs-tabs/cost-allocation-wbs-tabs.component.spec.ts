@@ -2984,4 +2984,46 @@ describe('CostAllocationWbsTabsComponent', () => {
       expect(updates[0].costAllocationId).toBe('cost-1');
     });
   });
+
+  describe('hasWbsTags', () => {
+    it('should return false when activeTabId is null', () => {
+      component.activeTabId.set(null);
+      expect(component.hasWbsTags()).toBe(false);
+    });
+
+    it('should return false when activeTabId does not match any tree', () => {
+      component.activeTabId.set('nonExistentTab');
+      expect(component.hasWbsTags()).toBe(false);
+    });
+
+    it('should return true when the active tree has at least one node', () => {
+      component.activeTabId.set('area');
+      // mockWbsNodes contains nodes with treeId '1' which maps to 'area'
+      expect(component.hasWbsTags()).toBe(true);
+    });
+
+    it('should return false when the active tree has no nodes', () => {
+      mockWbsApi.wbsNodesList = signal([]) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.activeTabId.set('area');
+      expect(newComponent.hasWbsTags()).toBe(false);
+    });
+
+    it('should return false when nodes exist only for a different tree', () => {
+      component.activeTabId.set('phase');
+      // Remove all phase nodes (treeId '2'), keep only area nodes (treeId '1')
+      mockWbsApi.wbsNodesList = signal(mockWbsNodes.filter((n) => n.treeId === '1')) as any;
+      const newFixture = TestBed.createComponent(CostAllocationWbsTabsComponent);
+      const newComponent = newFixture.componentInstance;
+      newComponent.activeTabId.set('phase');
+      expect(newComponent.hasWbsTags()).toBe(false);
+    });
+
+    it('should return true when switching tabs to a tree that has nodes', () => {
+      component.activeTabId.set('phase');
+      // mockWbsNodes has node-3 with treeId '2' (phase)
+      expect(component.hasWbsTags()).toBe(true);
+    });
+  });
 });

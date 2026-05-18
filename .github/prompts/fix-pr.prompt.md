@@ -1,13 +1,17 @@
 ---
 agent: 'Angular Reviewer'
-tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'bitbucket/*', 'execute']
+tools: ['read', 'edit', 'search', 'nx-mcp-server/*', 'agent', 'etools/bitbucket_get-pull-request', 'etools/bitbucket_get-pr-diff', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-activities', 'etools/bitbucket_get-file-content', 'etools/bitbucket_browse-files', 'etools/bitbucket_list-pull-requests', 'execute']
 description: 'Analyze and fix pull request feedback based on PR ID from Bitbucket'
-argument-hint: '<PR_ID> [--dry-run] [--skip-tests]'
+argument-hint: '<PR_ID> [--dry-run] [--skip-tests] [--auto-commit] [--priority=<level>] [-y]'
 ---
 
 # Fix PR
 
 Analyze Bitbucket pull request feedback and automatically apply fixes to address reviewer comments and CI failures.
+
+**You MUST use the etools MCP Bitbucket tools to fetch PR data. Do NOT skip this step or fabricate PR information.**
+
+**DO NOT USE Bitbucket API directly or any other method to obtain PR details. All information must come from the specified etools MCP tools.**
 
 ## Command Usage
 
@@ -17,7 +21,7 @@ Analyze Bitbucket pull request feedback and automatically apply fixes to address
 
 **Examples**:
 
-```bash
+```
 # Standard usage - analyze and fix PR issues
 /fix pr 4821
 
@@ -29,13 +33,15 @@ Analyze Bitbucket pull request feedback and automatically apply fixes to address
 
 # Auto-commit fixes after resolution
 /fix pr 4821 --auto-commit
+
+# Only fix critical and high priority issues
+/fix pr 4821 --priority=high
 ```
 
 ## Bitbucket Configuration
 
 - **Project**: `MP`
 - **Repository**: `mepworkspace`
-- **Base URL**: `https://bitbucket.org/trimbleprojectmep/MP/mepworkspace`
 
 ## Workflow Overview
 
@@ -49,7 +55,7 @@ The fix process follows this sequence:
        │                  │                  │                  │                  │
        ▼                  ▼                  ▼                  ▼                  ▼
   PR metadata       Review comments     Code edits        Run tests          Fix summary
-  Diff analysis     CI failures         Lint/format       Check lint         Next steps
+  Diff analysis     CI failures         Lint/format       Run lint           Next steps
   Branch info       Build errors        Security fixes    Verify build       Commit msg
 ```
 
@@ -57,24 +63,24 @@ The fix process follows this sequence:
 
 ### 1. Fetch PR Details
 
-Request PR information from the user or via manual Bitbucket access:
-- PR title, description, and status
-- Source and target branches
-- Review comments and inline feedback
-- CI/CD pipeline results and errors
-- Build/test failures
-- Changed files in the PR
+Call the following etools MCP tools in sequence to gather all PR data. Do NOT ask the user to supply this information manually.
 
-**User Prompt**:
-```
-Please provide the PR details for PR #<PR_ID>:
-1. Link to the PR: https://bitbucket.org/trimbleprojectmep/MP/mepworkspace/pull-requests/<PR_ID>
-2. Review comments (if any)
-3. CI/CD failures (if any)
-4. Any specific feedback to address
+1. **PR metadata and description**:
+   `etools/bitbucket_get-pull-request` — project: `MP`, repo: `mepworkspace`, prId: `<PR_ID>`
+   → Capture: title, description, status, source branch, target branch
 
-Or simply share the PR URL and I'll guide you through gathering the needed information.
-```
+2. **Changed files and diff**:
+   `etools/bitbucket_get-pr-diff` — project: `MP`, repo: `mepworkspace`, prId: `<PR_ID>`
+   → Capture: list of modified files and their diffs
+
+3. **Review comments and inline feedback**:
+   `etools/bitbucket_get-pr-activities` — project: `MP`, repo: `mepworkspace`, prId: `<PR_ID>`
+   → Capture: all reviewer comments, inline annotations, approval status
+
+4. **Commit history**:
+   `etools/bitbucket_get-commits` — project: `MP`, repo: `mepworkspace`, prId: `<PR_ID>`
+   → Capture: commit messages and authors
+
 
 ### 2. Analyze Feedback
 
@@ -99,7 +105,7 @@ Classify and prioritize issues:
 
 ### 3. Apply Fixes
 
-Execute fixes in priority order:
+Execute fixes in priority order. When `--priority=<level>` is set, run only sections at or above the specified level: `critical` runs 3.1 only; `high` runs 3.1–3.2; `medium` runs 3.1–3.3; `low` (default) runs all sections.
 
 #### 3.1 Critical Fixes (Automated)
 
@@ -112,7 +118,7 @@ npx nx build <affected-project> --verbose
 npm install <missing-package> --legacy-peer-deps
 
 # Verify workspace is in sync
-npx nx graph --affected
+npx nx graph --affected --base=origin/develop --head=HEAD
 ```
 
 **Test Failures**:
@@ -126,10 +132,32 @@ npx nx test <affected-project> --updateSnapshot
 ```
 
 **Security Issues**:
-- Remove exposed secrets/tokens immediately
 - Replace `bypassSecurityTrust*` with safe alternatives
-- Sanitize user inputs using Angular's DomSanitizer
+- Sanitize user inputs using Angular's `DomSanitizer`
+- Remove exposed secrets/tokens and move them to environment variables
 - Add CSP headers if missing
+
+```typescript
+// ❌ Before: unsafe DOM trust
+@Component({ template: '<div [innerHTML]="html"></div>' })
+export class ExampleComponent {
+  readonly html = this.sanitizer.bypassSecurityTrustHtml(userInput);
+  constructor(private sanitizer: DomSanitizer) {}
+}
+
+// ✅ After: sanitize through Angular's safe pipe or sanitizer
+@Component({ template: '<div [innerHTML]="html"></div>' })
+export class ExampleComponent {
+  private readonly sanitizer = inject(DomSanitizer);
+  readonly html = this.sanitizer.sanitize(SecurityContext.HTML, userInput) ?? '';
+}
+
+// ❌ Before: hardcoded secret
+const API_KEY = 'sk-abc123';
+
+// ✅ After: use environment variable
+const API_KEY = environment.apiKey; // set via build-time environment files
+```
 
 #### 3.2 High Priority Fixes
 
@@ -142,7 +170,7 @@ npx nx test <affected-project> --updateSnapshot
 ```typescript
 // ❌ Before: Legacy patterns
 @Component({
-  selector: 'app-example',
+  selector: 'mep-example',  // workspace prefix is 'mep-'; never change existing selectors here
   templateUrl: './example.component.html',
 })
 export class ExampleComponent {
@@ -155,7 +183,7 @@ export class ExampleComponent {
 
 // ✅ After: Modern Angular 21+ patterns
 @Component({
-  selector: 'mep-example',
+  selector: 'mep-example',  // keep the existing selector unchanged — rename in a separate commit if needed
   templateUrl: './example.component.html',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -191,8 +219,8 @@ export class ExampleComponent {
 # Auto-fix linting issues
 npx nx lint <affected-project> --fix
 
-# Format all changed files
-npx nx format:write --uncommitted
+# Format all changed files (formats all tracked files in scope)
+npx nx format:write
 ```
 
 **Missing readonly Modifiers**:
@@ -323,29 +351,12 @@ Generate a comprehensive fix report:
 
 ### Next Steps
 
-```bash
 # Review changes
 git diff origin/develop...HEAD
 
-# Commit fixes (if --auto-commit not used)
+# Commit fixes using the template below (skipped when --auto-commit is used)
 git add .
-git commit -m "fix(pr-<PR_ID>): Address review feedback
-
-- Fix build failures in affected projects
-- Migrate to Angular 21+ patterns
-- Add missing tests
-- Apply code formatting
-
-Resolves feedback from PR #<PR_ID>"
-
-# Push to feature branch
-git push origin <feature-branch>
-```
-
-### Commit Message Template
-
-```
-fix(pr-<PR_ID>): <Short description>
+git commit -m "fix(pr-<PR_ID>): <Short description>
 
 <Detailed description of changes>
 
@@ -354,19 +365,20 @@ fix(pr-<PR_ID>): <Short description>
 - Applied formatting and linting
 
 Addresses feedback from PR #<PR_ID>
-Reviewers: @<reviewer-names>
-```
-```
+Reviewers: @<reviewer-names>"
 
+# Push to feature branch
+git push origin <source-branch>
+```
 ## Flags & Options
 
 | Flag | Description |
 |------|-------------|
-| `--dry-run` | Analyze issues without applying fixes |
+| `--dry-run` | Analyze and report issues without applying any fixes. Output uses the same Step 5 report template with all items marked pending. Re-run without this flag to apply fixes. |
 | `--skip-tests` | Skip running tests after applying fixes |
-| `--auto-commit` | Automatically commit changes after successful fixes |
-| `--priority=<level>` | Only fix issues at or above priority level (critical, high, medium, low) |
-| `-y`, `--yes` | Skip confirmation prompts |
+| `--auto-commit` | Commit changes locally after all fixes pass verification. Does **not** push — push remains manual. |
+| `--priority=<level>` | Only fix issues at or above the specified level: `critical` (3.1 only), `high` (3.1–3.2), `medium` (3.1–3.3), `low` / default (all). |
+| `-y`, `--yes` | Skip any confirmation prompts (e.g. before applying security-related changes or bulk rewrites) |
 
 ## Review Focus Areas
 
@@ -384,14 +396,14 @@ The fix process addresses issues identified by the Angular Reviewer agent:
 ## Error Handling
 
 **PR Not Found**:
-```
+```markdown
 ❌ Error: PR #<PR_ID> not found in Bitbucket
 Please verify the PR ID and ensure you have access to the repository.
 Project: MP | Repository: mepworkspace
 ```
 
 **Merge Conflicts**:
-```
+```markdown
 ⚠️ Warning: Merge conflicts detected
 Please resolve conflicts manually before applying automated fixes.
 
@@ -401,9 +413,15 @@ Files with conflicts:
 ```
 
 **Build Failures After Fixes**:
-```
+```markdown
 ❌ Error: Build failed after applying fixes
-Reverting changes and generating diagnostic report...
+Reverting changes...
+
+# Stash changes to restore a clean working tree
+git stash
+
+# Or discard all unstaged changes
+git checkout -- .
 
 Check the error output above and address manually, or run with --dry-run to preview changes.
 ```
@@ -432,5 +450,3 @@ Check the error output above and address manually, or run with --dry-run to prev
 - [Nx Patterns Skill](../skills/nx-patterns/SKILL.md)
 - [Security Practices Skill](../skills/security-practices/SKILL.md)
 - [Review Branch Changes Prompt](./review-branch-changes.prompt.md)
-
-```

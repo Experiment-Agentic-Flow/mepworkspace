@@ -1,4 +1,4 @@
-import { inject, Injectable, TemplateRef } from '@angular/core';
+import { inject, Injectable, Signal, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { createGridOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -9,6 +9,8 @@ import { TranslocoService } from '@jsverse/transloco';
 import { defaultCustomHtmlToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { featureScopeName } from '../../../transloco.scope';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../bidbreakdown-flags';
 
 @Injectable()
 export class BidBreakdownGridConfig {
@@ -17,6 +19,11 @@ export class BidBreakdownGridConfig {
   private readonly applicationSettingsApi = inject(ApplicationSettingsApi);
   private readonly translocoService = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  private readonly bidBreakdownUnitPricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_BidBreakdown_UnitPricing
+  );
 
   getDefaultView(): View {
     return {
@@ -35,6 +42,8 @@ export class BidBreakdownGridConfig {
     customLoad?: () => Promise<unknown>,
     customSave?: (state: unknown) => void
   ): MEPGridOptions {
+
+    const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
     const options = createGridOptions({
       height: '100%',
       columns: this.columnDefinitions.getColumns(),
@@ -49,7 +58,7 @@ export class BidBreakdownGridConfig {
         showScrollbar: 'always',
         rowRenderingMode: 'virtual',
       },
-      currencySymbol: this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region()),
+      currencySymbol: currencySymbol,
       noDataInfoGraphic: {
         imageSrc: '',
         title: this.translocoService.translate('bidBreakdownFeature.bidBreakdownGrid.noDataTitle'),
@@ -58,7 +67,7 @@ export class BidBreakdownGridConfig {
         showOnlyOnInitialLoad: false,
       },
       summary: {
-        totalItems: this.getTotalSummaryItems(),
+        totalItems: this.getTotalSummaryItems(currencySymbol),
       },
       showContextMenu: true,
       showSortMenuItems: true,
@@ -71,20 +80,23 @@ export class BidBreakdownGridConfig {
     return options;
   }
 
-  private getTotalSummaryItems() {
+  private getTotalSummaryItems(currencySymbol: string) {
     const columns = this.columnDefinitions.getColumns();
     const numericColumns = columns.filter((column) => column.dataField && column.dataType === 'number');
 
-    return [
-      ...this.buildSummaryRow('revisedTotals', numericColumns),
-      ...this.buildSummaryRow('remainder', numericColumns),
-      ...this.buildSummaryRow('finalPrice', numericColumns),
-    ];
+    const summaryItems = [...this.buildSummaryRow('totals', numericColumns, currencySymbol)];
+
+    if (this.bidBreakdownUnitPricingEnabled()) {
+      summaryItems.push(...this.buildSummaryRow('remainder', numericColumns, currencySymbol));
+      summaryItems.push(...this.buildSummaryRow('finalPrice', numericColumns, currencySymbol));
+    }
+    return summaryItems;
   }
 
   private buildSummaryRow(
-    summaryRowKey: 'revisedTotals' | 'remainder' | 'finalPrice',
-    numericColumns: MEPColumnOptions[]
+    summaryRowKey: 'totals' | 'remainder' | 'finalPrice',
+    numericColumns: MEPColumnOptions[],
+    currencySymbol: string
   ) {
     const labelItem = {
       column: 'description',
@@ -92,16 +104,23 @@ export class BidBreakdownGridConfig {
       summaryType: 'sum' as const,
       name: `${summaryRowKey}Label`,
       cssClass: 'summary-row-label',
-      customizeText: () => this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
+      customizeText: () =>
+        this.translocoService.translate(`bidBreakdownFeature.bidBreakdownGrid.totals.${summaryRowKey}`),
     };
 
-    const valueItems = numericColumns.map((column) => ({
-      column: column.dataField,
-      showInColumn: column.dataField,
-      summaryType: 'sum' as const,
-      name: `${summaryRowKey}_${column.dataField}`,
-      customizeText: () => '0',
-    }));
+    const valueItems = numericColumns.map((column) => {
+      const decimals = column.cellTemplate === 'precisionThreeCell' ? 3 : 2;
+      const currencySymbolPrefix = column.headerCellTemplate === 'currencyHeaderCell' ? currencySymbol : '';
+
+      return {
+        column: column.dataField,
+        showInColumn: column.dataField,
+        summaryType: 'sum' as const,
+        name: `${summaryRowKey}_${column.dataField}`,
+        customizeText: ({ value }: { value?: number | null }) =>
+          value ? `${currencySymbolPrefix}${value.toFixed(decimals)}` : '',
+      };
+    });
 
     return [labelItem, ...valueItems];
   }

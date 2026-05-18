@@ -3,6 +3,9 @@ import { Signal, WritableSignal } from '@angular/core';
 export abstract class UserSettingsApi {
   abstract readonly userSettings: Signal<Record<string, any>>;
 
+  /** Resolved after user settings have loaded for the first time. */
+  abstract readonly loadedPromise: Promise<void>;
+
   abstract updateUserSettings(
     propertyKey: string,
     propertyValue: any,

@@ -104,6 +104,9 @@
     "amountDistributed": "Amount distributed",
     "fillBalance": "Fill Balance",
     "fillBalanceTooltipEnabled": "Allocate remaining cost evenly to selected breakdowns",
-    "fillBalanceTooltipDisabled": "Select rows to allocate remaining cost evenly"
+    "fillBalanceTooltipDisabled": "Select rows to allocate remaining cost evenly",
+    "createTagPromptPrefix": "Need more breakdown tags? Create a ",
+    "createTagLink": "New Breakdown Tag",
+    "createTagPromptSuffix": " for this estimate."
   }
 }
