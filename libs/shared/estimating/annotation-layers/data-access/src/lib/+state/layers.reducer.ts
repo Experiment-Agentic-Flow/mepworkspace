@@ -1,4 +1,10 @@
-import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import {
+  DEFAULT_LAYER_ID,
+  DEFAULT_LAYER_NAME,
+  LayerNode,
+  LayerTemplate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import * as LayersActions from './layers.actions';
@@ -18,7 +24,11 @@ export interface LayersState {
   isLayerSaveInProgress: boolean;
   isLayerDeleteInProgress: boolean;
   selectedLayerId: string;
-  activeLayerId: string;
+  /**
+   * The last set layer name (persisted in user settings).
+   * Selector will fallback to default if a layer with this name is not loaded.
+   */
+  activeLayerName: string;
   customerLayerTemplateForestId: string;
   layerTemplates: LayerTemplate[];
   isSaveTemplateDialogOpen: boolean;
@@ -40,7 +50,7 @@ export const initialState: LayersState = {
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
   selectedLayerId: null,
-  activeLayerId: 'default',
+  activeLayerName: DEFAULT_LAYER_NAME,
   customerLayerTemplateForestId: null,
   layerTemplates: [],
   isSaveTemplateDialogOpen: false,
@@ -49,8 +59,8 @@ export const initialState: LayersState = {
 };
 
 const defaultLayerNode: LayerNode = {
-  id: 'default',
-  nodeName: 'Default',
+  id: DEFAULT_LAYER_ID,
+  nodeName: DEFAULT_LAYER_NAME,
   metadata: { styleReferenceId: null },
   treeId: null,
   forestId: null,
@@ -121,8 +131,6 @@ const layersReducer = createReducer(
 
     return {
       ...state,
-      activeLayerId:
-        allLayerNodes.findIndex((x) => x.id === state.activeLayerId) === -1 ? allLayerNodes[0].id : state.activeLayerId,
       layers: allLayerNodes,
       nodesLoaded: true,
     };
@@ -158,12 +166,10 @@ const layersReducer = createReducer(
     ...state,
     selectedLayerId: null,
   })),
-  on(LayersActions.resetActiveLayer, (state) => {
-    return {
-      ...state,
-      activeLayerId: 'default',
-    };
-  }),
+  on(LayersActions.setActiveLayerName, (state, action) => ({
+    ...state,
+    activeLayerName: action.layerName,
+  })),
   on(LayersActions.deleteLayer, (state, action) => ({
     ...state,
     isLayerDeleteInProgress: true,
@@ -182,7 +188,6 @@ const layersReducer = createReducer(
     return {
       ...state,
       layers: updatedLayers,
-      activeLayerId: state.activeLayerId === action.node.id ? 'default' : state.activeLayerId,
       selectedLayerId: null,
       isLayerDeleteInProgress: false,
     };
@@ -231,9 +236,14 @@ const layersReducer = createReducer(
     isLayerSaveInProgress: false,
   })),
   on(LayersActions.setActiveLayer, (state, action) => {
+    const activeLayerName = state.layers.find((x) => x.id === action.layerId)?.nodeName;
+    if (!activeLayerName) {
+      return state;
+    }
+
     return {
       ...state,
-      activeLayerId: action.layerId,
+      activeLayerName,
     };
   }),
   on(LayersActions.initializeLayerTemplatesForestSuccess, (state, action) => ({
