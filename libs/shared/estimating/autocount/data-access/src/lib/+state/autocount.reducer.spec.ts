@@ -44,6 +44,7 @@ import {
   patchSubSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  resetContext,
   review,
   reviewInGrid,
   reviewOnDrawing,
@@ -129,6 +130,16 @@ describe('Autocount Reducer', () => {
       const result = autocountReducer(state, definePrimarySearch(area));
 
       expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningPrimarySearch, area });
+    });
+  });
+
+   describe('on resetContext', () => {
+    it(`should set context to None`, () => {
+      state.activeContext = { type: AutocountContextType.DrawingPrimarySearch };
+      
+      const result = autocountReducer(state, resetContext());
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.None });
     });
   });
 
