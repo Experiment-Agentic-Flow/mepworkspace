@@ -120,8 +120,8 @@ export class BulkEditService{
    */
   getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
     const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    //currenlty we cannot change the load type in bulk edit, so we set loadTypeChanged to false.
-    //In the next step, we will need to determine if the load type is changes and set this falg accordingly.
+    //getLoadOptionsWithCurrentState will only be called when the user clicks a row/cell, and will never be called 
+    //after a Load Type is changed so it is same to call the endpoint with `loadTypeChanged=false``
     const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
     return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
   }
