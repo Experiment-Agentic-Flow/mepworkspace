@@ -69,6 +69,14 @@ export class AssembliesComponent {
     FeatureFlags.TruEst_Designations_AutoCreate
   );
 
+  readonly designationLinkAutocount: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DesignationLinkAutocount
+  );
+
+  get showScheduleCategories(): boolean {
+    return this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount();
+  }
+
   constructor(
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
