@@ -16,7 +16,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
@@ -61,7 +61,7 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(AutocountResultMatchesComponent),
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
-        MockComponent(AutocountDrawComponent),
+        MockComponent(AutocountReviewPanelComponent),
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,

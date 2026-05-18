@@ -9,7 +9,7 @@ import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/sea
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
+import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
 import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountReviewOnDrawingComponent } from './autocount-review-on-drawing.component';
@@ -48,7 +48,7 @@ describe('AutocountReviewOnDrawingComponent', () => {
         AutocountReviewOnDrawingComponent,
         MockComponent(AutoCountEditableCategoryComponent),
         MockComponent(AutoCountEditableNameComponent),
-        MockComponent(AutocountDrawComponent),
+        MockComponent(AutocountReviewPanelComponent),
         MockComponent(ToggleButtonComponent),
       ],
       providers: [
