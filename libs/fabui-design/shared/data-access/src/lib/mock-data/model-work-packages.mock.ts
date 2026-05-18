@@ -1,10 +1,37 @@
 /**
- * Hardcoded model-linked work package + assembly seed (FAB-design-May26).
- * Single source for viewer store hydration, WorkPackagesService lists, and home/dashboard fallbacks.
+ * Model-linked work-package & assembly seed data.
  *
- * Seeds are pre-populated with representative WPs and assemblies so every user
- * sees example data immediately. Additional items created at runtime via
- * `appendRuntimeFabricationForModel` are merged on top.
+ * HOW TO UPDATE THIS FILE
+ * ─────────────────────────
+ * 1. Open the app and load the model you want to capture (e.g. "Westminster Pipe Demo 2024.trb").
+ * 2. Create / edit work packages and assemblies in the BOM panel until the data looks correct.
+ * 3. Open the browser console and run:
+ *      `exportStoreSnapshotForModel(panelModelId, workPackages, assemblies)`
+ *    This is wired to `window.__exportWpSnapshot()` when running in dev mode.
+ *    It prints a paste-ready TypeScript fragment.
+ * 4. Copy the output into a scratch file (e.g. "Corsa WP Seed.txt").
+ * 5. Replace the matching `build*Seed()` function below:
+ *    a. Update the `*_LOOSE` arrays — each array holds the numeric suffixes from
+ *       entity ids like `rsMneTzaHKY.trb-1980`. The `westminsterLoose()` helper
+ *       expands these into full `IFabItem` children.
+ *    b. Update the work-package objects (id, name, color, status, dates, materials, tags).
+ *    c. Update the assemblies array (id, name, itemIds, color, materials, workPackageId).
+ * 6. Run `nx build fabui-design` to verify — no other files need changing.
+ *
+ * ADDING A NEW MODEL
+ * ──────────────────
+ * 1. Create a new `build<Name>Seed(): ModelWpSeed` function following the pattern below.
+ * 2. Add it to the `MODEL_WP_SEED` array at the bottom of this section.
+ * 3. If the model uses a different entity-id prefix (not `rsMneTzaHKY.trb-`),
+ *    write a new loose-builder or parameterize `westminsterLoose`.
+ *
+ * ARCHITECTURE
+ * ────────────
+ * - Seeds hydrate the NgRx store via `resolveModelWpSeed()` when the viewer has no
+ *   property-set data (dev mode, demo, or offline).
+ * - Runtime additions (user-created WPs) are stored in `runtimeExtraByModelKey` and
+ *   merged on top via `appendRuntimeFabricationForModel()`.
+ * - `exportStoreSnapshotForModel()` serializes live store state back to seed format.
  */
 
 import { DomainType, IFabItem } from '../models/assembly.model';
@@ -23,6 +50,14 @@ export interface ModelWpSeed {
   workPackages: IFabItem[];
   assemblies: IFabItem[];
 }
+
+/*
+ * Loose-part entity suffixes per work package.
+ * Each number N maps to the viewer entity id `rsMneTzaHKY.trb-N`.
+ * The `westminsterLoose()` helper expands these into full IFabItem children.
+ * To regenerate: export a store snapshot (see file header), then extract the
+ * numeric suffix from each `lc` child's `itemIds[0]`.
+ */
 
 // prettier-ignore
 const WW_NW_001_LOOSE: number[] = [
@@ -170,42 +205,21 @@ const WW_NW_005_LOOSE: number[] = [
 ];
 
 // prettier-ignore
-const WW_NW_006_LOOSE: number[] = [
-  2349, 2292, 2355, 2361, 2337, 2343, 2340, 2331, 813, 816, 821, 800, 803, 808, 2346, 2358, 2334, 2610, 7306, 7301,
-  7311, 7316, 9353, 9354, 9333, 9341, 8997, 4365, 4370, 4375, 4382, 4386, 4391, 4353, 4358, 7262, 7267, 4396, 7279, 2619,
-  7272, 7284, 8602, 8593, 8604, 8605, 8606, 8594, 8601, 8600, 8596, 8607, 8608, 9344, 9347, 8599, 8610, 8611, 8609, 8598,
-  7289, 9348, 9349, 9351, 7296, 2289, 2352, 7184, 1472, 7179, 7189, 9332, 9330, 1477, 9328, 9329, 9331, 2286, 1469, 9325,
-  7170, 1456, 1459, 1464, 7141, 7136, 9322, 7153, 9313, 7131, 9312, 9321, 7146, 9315, 9327, 7174, 9326, 7163, 9324, 7158,
-  9319, 9318, 9317, 9320, 2607, 2616, 9350, 9352, 2322, 2325, 829, 2328, 2595, 4413, 4418, 4423, 4430, 4434, 4401, 4406,
-  7228, 4439, 4444, 7245, 7233, 7240, 8612, 8622, 839, 8625, 8624, 8627, 8626, 8613, 8621, 826, 8618, 8620, 8615, 834,
-  8619, 842, 8628, 847, 8629, 8630, 8631, 8617, 2604, 2613, 9340, 9339, 2601, 7250, 9342, 7257, 9336, 2394, 1593, 865,
-  4483, 8645, 868, 4466, 8642, 8632, 8633, 4449, 8641, 4471, 8644, 4476, 852, 4454, 8635, 8640, 4459, 8638, 8646, 4487,
-  8647, 4492, 8648, 855, 8639, 860, 2319, 2310, 873, 4497, 7206, 8649, 8650, 8651, 2316, 8637, 2592, 2313, 2304, 2598,
-  7199, 7216, 7211, 7223, 2307, 9334, 2301, 1869, 9343, 9337, 9335, 1866, 2298, 8998, 9338, 1863, 2295, 2382, 1875, 1872,
-  5691, 5696, 8392, 5686, 8472, 3971, 1887, 8395, 7408, 7403, 7194, 8471, 3978, 2391, 2493, 1890, 2490, 9002, 9381, 3340,
-  8318, 3736, 3119, 3733, 3748, 3104, 8251, 3745, 8254, 3739, 3124, 3742, 8253, 3750, 3109, 3753, 8249, 8250, 3756, 3759,
-  3114, 3950, 3939, 3953, 8247, 8248, 3947, 3914, 3934, 3919, 8987, 8990, 2388, 8317, 2379, 5637, 5632, 8989, 3944, 8469,
-  3910, 8470, 2376, 8988, 3933, 5647, 3930, 5666, 5671, 5674, 5677, 5680, 8289, 3334, 2385, 3965, 3962, 3968, 3961, 3956,
-  3925, 3129, 3922, 3895, 3902, 3905, 3913, 8985, 629, 627, 628, 626, 631, 625, 630, 2589, 2241, 2271, 2250, 1453,
-  1430, 1438, 1448, 1443, 1433, 7041, 9291, 7053, 9294, 7046, 9295, 7029, 9286, 9290, 9296, 7034, 9288, 7057, 9297, 9301,
-  9298, 7062, 9299, 9293, 9300, 9302, 7067, 9305, 7094, 7072, 2268, 2265, 2244, 2262, 9303, 9304, 2259, 2277, 2274, 2283,
-  2280, 2247, 7089, 7099, 2586, 2577, 2256, 7077, 7084, 2253, 6885, 6880, 1373, 1368, 6875, 1365, 6864, 6854, 6871, 6859,
-  1360, 1352, 6832, 6847, 1355, 6837, 6842, 7126, 9311, 9308, 7121, 9307, 9214, 7116, 9237, 9238, 7104, 9306, 9309, 2196,
-  9230, 9234, 9235, 9232, 9233, 9236, 7111, 9224, 9227, 9231, 9217, 9229, 9218, 9226, 9220, 9225, 9223, 9222, 2583, 2574,
-  9310, 9210, 1427, 6972, 9266, 6960, 9270, 6965, 9272, 9273, 1417, 6976, 9274, 6981, 9276, 9275, 9260, 6948, 9265, 1404,
-  9262, 6953, 9268, 1407, 9269, 1412, 2580, 2571, 2238, 2232, 7005, 7017, 7024, 7012, 2565, 2568, 2226, 2229, 2235, 2208,
-  2214, 1422, 6986, 6993, 7000, 9282, 9284, 9257, 9278, 2223, 9277, 9264, 9280, 2193, 9283, 2166, 6776, 2190, 2163, 9285,
-  9209, 9279, 9281, 9099, 5642, 8996, 1884, 5704, 2487, 5699, 2774, 2771, 1881, 2484, 1878, 1917, 1914, 4519, 4524, 4529,
-  4536, 4540, 4512, 4502, 4507, 4545, 5709, 1893, 917, 920, 4579, 907, 912, 4562, 4567, 4572, 4583, 4588, 4550, 4555,
-  5734, 5739, 1911, 1902, 1908, 925, 4593, 5744, 5749, 2475, 2481, 2472, 1896, 1905, 1899, 2478, 2469, 5766, 5754, 5761,
-  7369, 7386, 7381, 7398, 9377, 9378, 9003, 9022, 9379, 9380, 9375, 9376, 1596, 891, 894, 899, 5788, 5807, 5800, 5812,
-  5795, 8662, 8652, 8664, 8665, 8666, 8667, 8661, 8653, 8655, 8658, 8660, 8659, 878, 881, 886, 8668, 8669, 8657, 9024,
-  9020, 9023, 9021, 9001, 8999, 9014, 8679, 8681, 8670, 8683, 8682, 8671, 8678, 9009, 904, 8673, 8677, 8675, 8684, 8685,
-  8676, 8686, 8688, 9012, 8687, 9017, 9013, 9004, 5778, 2454, 5771, 5783, 9000, 9016, 9018, 9015, 9019, 2759, 2756, 2765,
-  2768, 2753, 7393, 7359, 7364, 7376, 2745, 7354, 2735, 2740, 7345, 2750, 7349, 7338, 7333, 2730, 2727, 7326, 7321, 2762,
-  9359, 9372, 9370, 9371, 9364, 9373, 9374, 9365, 9357, 9363, 9369, 9368, 9367, 9361, 9360, 9355,
+const HWS_L4_001_LOOSE: number[] = [
+  9286, 7029, 9290, 7034, 9301, 1448, 9293, 1433, 9302, 7094, 9303, 7099, 9308, 7089, 9307, 7077, 9210, 7005, 9306, 7084,
+  9237, 1360, 9224, 1355, 9223, 6842, 9222, 6837, 9225, 6847, 9220, 1352, 9226, 6832, 9218, 9282, 7012, 9278, 6986, 9264,
+  1412, 9269, 1407, 9268, 6953, 9262, 1404, 9265, 6948, 9260, 9279, 9283, 6776, 9209,
 ];
 
+// prettier-ignore
+const HWR_L4_001_LOOSE: number[] = [
+  9291, 7041, 9294, 7046, 9296, 7057, 9297, 1438, 9298, 7062, 9299, 1443, 9300, 7067, 9305, 7072, 9304, 7121, 9311, 7126,
+  9214, 7104, 9310, 7017, 9285, 9284, 7024, 9257, 6993, 9280, 7000, 9277, 1422, 9276, 6981, 9275, 1417, 9274, 6976, 9273,
+  6965, 9272, 1427, 9270, 6960, 9266, 9281, 9309, 7116, 9238, 7111, 9236, 6885, 9235, 1373, 9234, 6880, 9233, 1368, 9232,
+  6875, 9231, 6864, 9230, 1365, 9229, 6859, 9217, 6854, 9227,
+];
+
+/** Expand compact suffix arrays into the `loose` → `lc` child hierarchy expected by the BOM tree. */
 function westminsterLoose(wpId: string, suffixes: number[]): IFabItem[] {
   const prefix = 'rsMneTzaHKY.trb-';
   return [{
@@ -226,6 +240,11 @@ function westminsterLoose(wpId: string, suffixes: number[]): IFabItem[] {
   } as IFabItem];
 }
 
+/**
+ * Westminster Pipe Demo 2024 — Corsa snapshot from 2026-05-18.
+ * TC project `yo3lngPShY4`, file id `rsMneTzaHKY`.
+ * 7 WPs (WW-NW-001…005, HWS-L4-001, HWR-L4-001) + 11 assemblies.
+ */
 function buildWestminsterSeed(): ModelWpSeed {
   return {
     modelId: 'westminster-seed',
@@ -301,42 +320,45 @@ function buildWestminsterSeed(): ModelWpSeed {
       },
       {
         fabItemType: 'wp',
-        id: 'wp-1778587320210-snxr1q',
-        name: 'WW-NW-006',
+        id: 'wp-1779117183899-qexdec',
+        name: 'HWS-L4-001',
         workPackageColor: '#0984E3',
-        fabDataWorkPackage: { status: 'Hold' },
-        deliveryDate: new Date('2026-06-06T00:00:00.000Z'),
-        createdDate: new Date('2026-05-12T12:02:00.210Z'),
-        workshopSlug: 'pipe-shop',
-        tags: ['Level 1', 'Mechanical Room', 'Chilled Water'],
-        materials: ['Copper', 'Malleable'],
-        children: westminsterLoose('wp-1778587320210-snxr1q', WW_NW_006_LOOSE),
+        fabDataWorkPackage: { status: 'Draft' },
+        createdDate: new Date('2026-05-18T15:13:03.899Z'),
+        tags: ['Level 4', 'Hot Water Supply'],
+        children: westminsterLoose('wp-1779117183899-qexdec', HWS_L4_001_LOOSE),
+      },
+      {
+        fabItemType: 'wp',
+        id: 'wp-1779117351609-po0fph',
+        name: 'HWR-L4-001',
+        workPackageColor: '#B53471',
+        fabDataWorkPackage: { status: 'Draft' },
+        createdDate: new Date('2026-05-18T15:15:51.609Z'),
+        tags: ['Level 4', 'Hot Water Return'],
+        children: westminsterLoose('wp-1779117351609-po0fph', HWR_L4_001_LOOSE),
       },
     ],
     assemblies: [
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:TB-4-02',
-        name: 'TB-4-02',
-        domain: DomainType.Pipe,
+        id: 'rsMneTzaHKY::drawing-spool:Bathroom Group-001',
+        name: 'Bathroom Group-001',
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2789'],
-        assemblyColor: '#FDCB6E',
+        itemIds: ['rsMneTzaHKY.trb-32','rsMneTzaHKY.trb-33','rsMneTzaHKY.trb-34','rsMneTzaHKY.trb-35','rsMneTzaHKY.trb-36','rsMneTzaHKY.trb-37','rsMneTzaHKY.trb-38','rsMneTzaHKY.trb-3643','rsMneTzaHKY.trb-3650','rsMneTzaHKY.trb-3652','rsMneTzaHKY.trb-3655','rsMneTzaHKY.trb-3662','rsMneTzaHKY.trb-3665','rsMneTzaHKY.trb-3668','rsMneTzaHKY.trb-3672','rsMneTzaHKY.trb-3676','rsMneTzaHKY.trb-3680','rsMneTzaHKY.trb-3684','rsMneTzaHKY.trb-3689','rsMneTzaHKY.trb-3696','rsMneTzaHKY.trb-3703','rsMneTzaHKY.trb-3706','rsMneTzaHKY.trb-3709','rsMneTzaHKY.trb-3712','rsMneTzaHKY.trb-3715','rsMneTzaHKY.trb-3718','rsMneTzaHKY.trb-3721','rsMneTzaHKY.trb-3724','rsMneTzaHKY.trb-3727','rsMneTzaHKY.trb-3730','rsMneTzaHKY.trb-8396','rsMneTzaHKY.trb-8429','rsMneTzaHKY.trb-8430','rsMneTzaHKY.trb-8431','rsMneTzaHKY.trb-8432','rsMneTzaHKY.trb-8434','rsMneTzaHKY.trb-8435','rsMneTzaHKY.trb-8436','rsMneTzaHKY.trb-8437'],
+        assemblyColor: '#E63946',
         fabDataAssembly: { ready: false },
-        materials: ['Aluminum'],
-        workPackageId: 'wp-1778587255128-1dxcp0',
+        materials: ['Alloy', 'Carbon'],
+        workPackageId: 'wp-1778587294329-ro3ovy',
       },
       {
         fabItemType: 'assembly',
         id: 'rsMneTzaHKY::drawing-spool:HWR-002',
         name: 'HWR-002',
-        domain: DomainType.Pipe,
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-647', 'rsMneTzaHKY.trb-2788', 'rsMneTzaHKY.trb-3803',
-          'rsMneTzaHKY.trb-3849', 'rsMneTzaHKY.trb-3852', 'rsMneTzaHKY.trb-4040',
-          'rsMneTzaHKY.trb-8449', 'rsMneTzaHKY.trb-8450',
-        ],
+        itemIds: ['rsMneTzaHKY.trb-647','rsMneTzaHKY.trb-2788','rsMneTzaHKY.trb-3803','rsMneTzaHKY.trb-3849','rsMneTzaHKY.trb-3852','rsMneTzaHKY.trb-4040','rsMneTzaHKY.trb-8449','rsMneTzaHKY.trb-8450'],
         assemblyColor: '#F39C12',
         fabDataAssembly: { ready: false },
         materials: ['Carbon'],
@@ -344,80 +366,11 @@ function buildWestminsterSeed(): ModelWpSeed {
       },
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-001',
-        name: 'HWS-001',
-        domain: DomainType.Pipe,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2777', 'rsMneTzaHKY.trb-2778', 'rsMneTzaHKY.trb-3598',
-          'rsMneTzaHKY.trb-3792', 'rsMneTzaHKY.trb-3797', 'rsMneTzaHKY.trb-3800',
-          'rsMneTzaHKY.trb-7411', 'rsMneTzaHKY.trb-7416', 'rsMneTzaHKY.trb-7419',
-          'rsMneTzaHKY.trb-7424', 'rsMneTzaHKY.trb-7427', 'rsMneTzaHKY.trb-8409',
-          'rsMneTzaHKY.trb-8446', 'rsMneTzaHKY.trb-9382', 'rsMneTzaHKY.trb-9383',
-        ],
-        assemblyColor: '#1ABC9C',
-        fabDataAssembly: { ready: false },
-        materials: ['Aluminum'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-001',
-        name: 'HWR-001',
-        domain: DomainType.Pipe,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2786', 'rsMneTzaHKY.trb-2787', 'rsMneTzaHKY.trb-3787',
-          'rsMneTzaHKY.trb-3843', 'rsMneTzaHKY.trb-3846', 'rsMneTzaHKY.trb-7441',
-          'rsMneTzaHKY.trb-7446', 'rsMneTzaHKY.trb-7449', 'rsMneTzaHKY.trb-7454',
-          'rsMneTzaHKY.trb-7647', 'rsMneTzaHKY.trb-8246', 'rsMneTzaHKY.trb-8399',
-          'rsMneTzaHKY.trb-9384',
-        ],
-        assemblyColor: '#6C5CE7',
-        fabDataAssembly: { ready: false },
-        materials: ['Stainless', 'Copper'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-002',
-        name: 'HWS-002',
-        domain: DomainType.Pipe,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-665', 'rsMneTzaHKY.trb-2779', 'rsMneTzaHKY.trb-7430',
-          'rsMneTzaHKY.trb-7435', 'rsMneTzaHKY.trb-8451',
-        ],
-        assemblyColor: '#E84393',
-        fabDataAssembly: { ready: false },
-        materials: ['Malleable', 'Aluminum'],
-        workPackageId: 'wp-1778587280747-2nky13',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-004',
-        name: 'HWR-004',
-        domain: DomainType.Pipe,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2784', 'rsMneTzaHKY.trb-5822', 'rsMneTzaHKY.trb-5833',
-          'rsMneTzaHKY.trb-5836', 'rsMneTzaHKY.trb-9025', 'rsMneTzaHKY.trb-9389',
-        ],
-        assemblyColor: '#27AE60',
-        fabDataAssembly: { ready: false },
-        materials: ['PVC'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
         id: 'rsMneTzaHKY::drawing-spool:HWR-003',
         name: 'HWR-003',
-        domain: DomainType.Pipe,
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-653', 'rsMneTzaHKY.trb-2783', 'rsMneTzaHKY.trb-5817',
-          'rsMneTzaHKY.trb-5830', 'rsMneTzaHKY.trb-8487',
-        ],
+        itemIds: ['rsMneTzaHKY.trb-653','rsMneTzaHKY.trb-2783','rsMneTzaHKY.trb-5817','rsMneTzaHKY.trb-5830','rsMneTzaHKY.trb-8487'],
         assemblyColor: '#9B59B6',
         fabDataAssembly: { ready: false },
         materials: ['Alloy', 'Carbon'],
@@ -427,12 +380,9 @@ function buildWestminsterSeed(): ModelWpSeed {
         fabItemType: 'assembly',
         id: 'rsMneTzaHKY::drawing-spool:HWS-003',
         name: 'HWS-003',
-        domain: DomainType.Pipe,
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-659', 'rsMneTzaHKY.trb-2780', 'rsMneTzaHKY.trb-7460',
-          'rsMneTzaHKY.trb-7465', 'rsMneTzaHKY.trb-9385',
-        ],
+        itemIds: ['rsMneTzaHKY.trb-659','rsMneTzaHKY.trb-2780','rsMneTzaHKY.trb-7460','rsMneTzaHKY.trb-7465','rsMneTzaHKY.trb-9385'],
         assemblyColor: '#00BCD4',
         fabDataAssembly: { ready: false },
         materials: ['Copper'],
@@ -440,14 +390,35 @@ function buildWestminsterSeed(): ModelWpSeed {
       },
       {
         fabItemType: 'assembly',
+        id: 'rsMneTzaHKY::drawing-spool:HWS-002',
+        name: 'HWS-002',
+        domain: 'Pipe' as DomainType,
+        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
+        itemIds: ['rsMneTzaHKY.trb-665','rsMneTzaHKY.trb-2779','rsMneTzaHKY.trb-7430','rsMneTzaHKY.trb-7435','rsMneTzaHKY.trb-8451'],
+        assemblyColor: '#E84393',
+        fabDataAssembly: { ready: false },
+        materials: ['Malleable', 'Aluminum'],
+        workPackageId: 'wp-1778587280747-2nky13',
+      },
+      {
+        fabItemType: 'assembly',
+        id: 'rsMneTzaHKY::drawing-spool:HWS-001',
+        name: 'HWS-001',
+        domain: 'Pipe' as DomainType,
+        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
+        itemIds: ['rsMneTzaHKY.trb-2777','rsMneTzaHKY.trb-2778','rsMneTzaHKY.trb-3598','rsMneTzaHKY.trb-3792','rsMneTzaHKY.trb-3797','rsMneTzaHKY.trb-3800','rsMneTzaHKY.trb-7411','rsMneTzaHKY.trb-7416','rsMneTzaHKY.trb-7419','rsMneTzaHKY.trb-7424','rsMneTzaHKY.trb-7427','rsMneTzaHKY.trb-8409','rsMneTzaHKY.trb-8446','rsMneTzaHKY.trb-9382','rsMneTzaHKY.trb-9383'],
+        assemblyColor: '#1ABC9C',
+        fabDataAssembly: { ready: false },
+        materials: ['Aluminum'],
+        workPackageId: 'wp-1778587269151-wv2mqf',
+      },
+      {
+        fabItemType: 'assembly',
         id: 'rsMneTzaHKY::drawing-spool:HWS-004',
         name: 'HWS-004',
-        domain: DomainType.Pipe,
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2781', 'rsMneTzaHKY.trb-7471', 'rsMneTzaHKY.trb-7476',
-          'rsMneTzaHKY.trb-7479', 'rsMneTzaHKY.trb-9386', 'rsMneTzaHKY.trb-9388',
-        ],
+        itemIds: ['rsMneTzaHKY.trb-2781','rsMneTzaHKY.trb-7471','rsMneTzaHKY.trb-7476','rsMneTzaHKY.trb-7479','rsMneTzaHKY.trb-9386','rsMneTzaHKY.trb-9388'],
         assemblyColor: '#E67E22',
         fabDataAssembly: { ready: false },
         materials: ['Stainless', 'Copper'],
@@ -455,29 +426,11 @@ function buildWestminsterSeed(): ModelWpSeed {
       },
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-005',
-        name: 'HWR-005',
-        domain: DomainType.Pipe,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2785', 'rsMneTzaHKY.trb-7498', 'rsMneTzaHKY.trb-7506',
-          'rsMneTzaHKY.trb-9026',
-        ],
-        assemblyColor: '#D63031',
-        fabDataAssembly: { ready: false },
-        materials: ['Aluminum', 'PVC'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
         id: 'rsMneTzaHKY::drawing-spool:HWS-005',
         name: 'HWS-005',
-        domain: DomainType.Pipe,
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-2782', 'rsMneTzaHKY.trb-7487', 'rsMneTzaHKY.trb-7492',
-          'rsMneTzaHKY.trb-7495', 'rsMneTzaHKY.trb-8296', 'rsMneTzaHKY.trb-9387',
-        ],
+        itemIds: ['rsMneTzaHKY.trb-2782','rsMneTzaHKY.trb-7487','rsMneTzaHKY.trb-7492','rsMneTzaHKY.trb-7495','rsMneTzaHKY.trb-8296','rsMneTzaHKY.trb-9387'],
         assemblyColor: '#3F51B5',
         fabDataAssembly: { ready: false },
         materials: ['Carbon'],
@@ -485,56 +438,39 @@ function buildWestminsterSeed(): ModelWpSeed {
       },
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:Bathroom Group-001',
-        name: 'Bathroom Group-001',
-        domain: DomainType.Pipe,
+        id: 'rsMneTzaHKY::drawing-spool:HWR-004',
+        name: 'HWR-004',
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-32', 'rsMneTzaHKY.trb-33', 'rsMneTzaHKY.trb-34',
-          'rsMneTzaHKY.trb-35', 'rsMneTzaHKY.trb-36', 'rsMneTzaHKY.trb-37',
-          'rsMneTzaHKY.trb-38', 'rsMneTzaHKY.trb-3643', 'rsMneTzaHKY.trb-3650',
-          'rsMneTzaHKY.trb-3652', 'rsMneTzaHKY.trb-3655', 'rsMneTzaHKY.trb-3662',
-          'rsMneTzaHKY.trb-3665', 'rsMneTzaHKY.trb-3668', 'rsMneTzaHKY.trb-3672',
-          'rsMneTzaHKY.trb-3676', 'rsMneTzaHKY.trb-3680', 'rsMneTzaHKY.trb-3684',
-          'rsMneTzaHKY.trb-3689', 'rsMneTzaHKY.trb-3696', 'rsMneTzaHKY.trb-3703',
-          'rsMneTzaHKY.trb-3706', 'rsMneTzaHKY.trb-3709', 'rsMneTzaHKY.trb-3712',
-          'rsMneTzaHKY.trb-3715', 'rsMneTzaHKY.trb-3718', 'rsMneTzaHKY.trb-3721',
-          'rsMneTzaHKY.trb-3724', 'rsMneTzaHKY.trb-3727', 'rsMneTzaHKY.trb-3730',
-          'rsMneTzaHKY.trb-8396', 'rsMneTzaHKY.trb-8429', 'rsMneTzaHKY.trb-8430',
-          'rsMneTzaHKY.trb-8431', 'rsMneTzaHKY.trb-8432', 'rsMneTzaHKY.trb-8434',
-          'rsMneTzaHKY.trb-8435', 'rsMneTzaHKY.trb-8436', 'rsMneTzaHKY.trb-8437',
-        ],
-        assemblyColor: '#E63946',
+        itemIds: ['rsMneTzaHKY.trb-2784','rsMneTzaHKY.trb-5822','rsMneTzaHKY.trb-5833','rsMneTzaHKY.trb-5836','rsMneTzaHKY.trb-9025','rsMneTzaHKY.trb-9389'],
+        assemblyColor: '#27AE60',
         fabDataAssembly: { ready: false },
-        materials: ['Alloy', 'Carbon'],
-        workPackageId: 'wp-1778587294329-ro3ovy',
+        materials: ['PVC'],
+        workPackageId: 'wp-1778587269151-wv2mqf',
       },
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:EMT-2',
-        name: 'EMT-2',
-        domain: DomainType.Pipe,
+        id: 'rsMneTzaHKY::drawing-spool:HWR-005',
+        name: 'HWR-005',
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-630', 'rsMneTzaHKY.trb-631'],
-        assemblyColor: '#2ECC71',
+        itemIds: ['rsMneTzaHKY.trb-2785','rsMneTzaHKY.trb-7498','rsMneTzaHKY.trb-7506','rsMneTzaHKY.trb-9026'],
+        assemblyColor: '#D63031',
         fabDataAssembly: { ready: false },
-        materials: ['Copper', 'Malleable'],
-        workPackageId: 'wp-1778587320210-snxr1q',
+        materials: ['Aluminum', 'PVC'],
+        workPackageId: 'wp-1778587269151-wv2mqf',
       },
       {
         fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:MC-ROOM 401-01',
-        name: 'MC-ROOM 401-01',
-        domain: DomainType.Pipe,
+        id: 'rsMneTzaHKY::drawing-spool:HWR-001',
+        name: 'HWR-001',
+        domain: 'Pipe' as DomainType,
         modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: [
-          'rsMneTzaHKY.trb-625', 'rsMneTzaHKY.trb-626', 'rsMneTzaHKY.trb-627',
-          'rsMneTzaHKY.trb-628', 'rsMneTzaHKY.trb-629',
-        ],
-        assemblyColor: '#2196F3',
+        itemIds: ['rsMneTzaHKY.trb-2786','rsMneTzaHKY.trb-2787','rsMneTzaHKY.trb-3787','rsMneTzaHKY.trb-3843','rsMneTzaHKY.trb-3846','rsMneTzaHKY.trb-7441','rsMneTzaHKY.trb-7446','rsMneTzaHKY.trb-7449','rsMneTzaHKY.trb-7454','rsMneTzaHKY.trb-7647','rsMneTzaHKY.trb-8246','rsMneTzaHKY.trb-8399','rsMneTzaHKY.trb-9384'],
+        assemblyColor: '#6C5CE7',
         fabDataAssembly: { ready: false },
-        materials: ['Malleable', 'Aluminum'],
-        workPackageId: 'wp-1778587320210-snxr1q',
+        materials: ['Stainless', 'Copper'],
+        workPackageId: 'wp-1778587269151-wv2mqf',
       },
     ],
   };
