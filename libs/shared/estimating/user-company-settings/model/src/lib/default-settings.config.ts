@@ -1,7 +1,7 @@
 import { PointTexts, SegmentLengths, verticalLength, VerticalLengths } from './canvas-settings.model';
-import { UserCompanySettings } from './user-company-settings.model';
-import { KeyboardShortcutTriggerOption, KEY_BINDING_ACTION } from './keyboard-shortcuts.model';
+import { KEY_BINDING_ACTION, KeyboardShortcutTriggerOption } from './keyboard-shortcuts.model';
 import { PerformanceSettings } from './performance-settings.model';
+import { UserCompanySettings } from './user-company-settings.model';
 
 const INITIAL_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
 const REVISED_DRAWING_DEFAULT_OVERLAY_COLOR = '#012394';
@@ -32,13 +32,14 @@ export const defaultData: UserCompanySettings = {
     maxZoomLevel: 5,
     crossHairEnabled: false,
     polarModeEnabled: false,
+    unlinkedTakeoffOpacity: 40,
   },
   performanceSettings: defaultPerformanceData,
   keyboardShortcuts: null,
   overlaySettings: {
     initialDrawingColor: INITIAL_DRAWING_DEFAULT_OVERLAY_COLOR,
     revisedDrawingColor: REVISED_DRAWING_DEFAULT_OVERLAY_COLOR,
-  }
+  },
 };
 
 export const defaultKeyboardShortcuts = {

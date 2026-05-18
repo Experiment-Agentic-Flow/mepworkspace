@@ -40,11 +40,6 @@ export const fileProcessingRoutes: Route[] = [
         component: FileProcessingStepHeaderComponent,
         children: [
           {
-            path: '',
-            redirectTo: 'mapping',
-            pathMatch: 'full',
-          },
-          {
             path: 'mapping',
             component: MappingStepComponent,
             canDeactivate: [canDeactivate],
