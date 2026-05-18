@@ -29,7 +29,7 @@
  *
  * Why this seed lives under EstMep/
  * ---------------------------------
- * Same reason as `Projects.seed.spec.ts`: matched by the
+ * Same reason as `CreateProject.seed.spec.ts`: matched by the
  * `EstMep-ProjectOwner` Playwright project, depends on `EstMep-setup`
  * (auth.setup.ts) and inherits authenticated storageState. A seed at
  * project root would run unauthenticated and could not load the estimate.
