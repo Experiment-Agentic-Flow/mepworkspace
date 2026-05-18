@@ -446,18 +446,18 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(of(targetFields));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsSuccess({ targetFields }));
-      expect(targetFieldsService.getTargetFields).toHaveBeenCalled();
+      expect(targetFieldsService.getTargetFields).toHaveBeenCalledWith('file-abc');
     });
 
     it('should dispatch getTargetFieldsFailure with the error message when an Error is thrown', async () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => new Error('Network error')));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Network error' }));
@@ -467,7 +467,7 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => ({ code: 500 })));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));
@@ -477,7 +477,7 @@ describe('FileProcessingEffects', () => {
       targetFieldsService.getTargetFields.mockReturnValue(throwError(() => null));
 
       const resultPromise = firstValueFrom(effects.getTargetFields$);
-      actions$.next(FileProcessingActions.getTargetFields());
+      actions$.next(FileProcessingActions.getTargetFields({ fileId: 'file-abc' }));
       const result = await resultPromise;
 
       expect(result).toEqual(FileProcessingActions.getTargetFieldsFailure({ error: 'Failed to get target fields' }));

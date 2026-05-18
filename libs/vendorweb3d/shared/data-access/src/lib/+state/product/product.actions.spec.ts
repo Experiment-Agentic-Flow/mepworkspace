@@ -22,7 +22,6 @@ describe('Product Actions', () => {
         ],
         id: 1,
         image: 'string',
-        isFergusonApproved: true,
         material: 'Test',
         manufacturer: 'string;',
         path: '/test/test/test',

@@ -1465,7 +1465,8 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
   // View mode persistence
   private loadViewMode(): 'grid' | 'list' | 'table' {
     const saved = localStorage.getItem(STORAGE_KEYS.projectsViewMode);
-    return saved === 'list' || saved === 'grid' || saved === 'table' ? (saved as 'grid' | 'list' | 'table') : 'grid';
+    if (saved === 'grid' || saved === 'table') return saved;
+    return 'grid';
   }
 
   private saveViewMode(mode: 'grid' | 'list' | 'table'): void {
