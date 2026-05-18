@@ -1,4 +1,5 @@
 import { type Page, type Locator } from "@playwright/test";
+import { ProjectModalPage } from "./project-modal.page";
 
 /**
  * Page Object Model for the Projects listing page (/projects).
@@ -13,9 +14,66 @@ export class ProjectsPage {
   /** Present in the DOM only after Angular and mep-layout have fully bootstrapped. */
   readonly mainContent: Locator;
 
+  /** Data grid toolbar — the labelled wrapper around the action buttons. */
+  readonly gridToolbar: Locator;
+
+  /** Top-right "Create Project" button that opens the Create Project modal. */
+  readonly createProjectButton: Locator;
+
+  /**
+   * Pencil icon in the grid toolbar; only enabled once a row is selected.
+   *
+   * FIXME (locator-priority deviation): the HCUI app does not yet expose an
+   * `aria-label` on this button, so it is unreachable by
+   * `getByRole('button', { name: 'Edit' })`. As a temporary workaround we
+   * scope to the labelled `toolbar "Data grid toolbar"` and select
+   * positionally — the toolbar's button order is fixed:
+   *   index 0: "Create Estimate"
+   *   index 1: "delete"
+   *   index 2: "" (the pencil edit icon - this one)
+   *   index 3: "Create Project"
+   *
+   * Positional selectors are NOT in the project's documented locator
+   * priority hierarchy (Static IDs / data-testid > getByRole/Label/Text).
+   * They will silently misbind if the toolbar order ever changes.
+   *
+   * TODO: file a follow-up ticket on the HCUI app to add
+   * `aria-label="Edit"` (or `data-testid="edit-project-btn"`) to the
+   * toolbar pencil button, then switch this locator to a named lookup
+   * (`getByRole('button', { name: 'Edit' })`) and remove this FIXME.
+   *
+   * Current placement confirmed via Playwright ARIA snapshot.
+   */
+  readonly editIconButton: Locator;
+
+  /** Trash icon in the grid toolbar; only enabled once a row is selected. */
+  readonly deleteIconButton: Locator;
+
   constructor(page: Page) {
     this.page = page;
     this.mainContent = page.locator("#mainContent");
+    // "Data grid toolbar" is only present when the grid has rows. On the
+    // empty state the toolbar is unnamed with just Create Estimate + Create
+    // Project, so locators that depend on edit / delete actions must scope
+    // to this named toolbar and tests must ensure rows exist first.
+    this.gridToolbar = this.mainContent.getByRole("toolbar", {
+      name: "Data grid toolbar",
+    });
+    // The Create Project button exists in BOTH the empty-state toolbar and
+    // the labelled data-grid toolbar, so scope it to mainContent rather
+    // than the named toolbar.
+    this.createProjectButton = this.mainContent.getByRole("button", {
+      name: "Create Project",
+      exact: true,
+    });
+    // The delete icon renders its icon-font character as the accessible
+    // text "delete" (lowercase). Match exactly to avoid colliding with
+    // future buttons whose names contain the word.
+    this.deleteIconButton = this.gridToolbar.getByRole("button", {
+      name: "delete",
+      exact: true,
+    });
+    this.editIconButton = this.gridToolbar.getByRole("button").nth(2);
   }
 
   /**
@@ -71,5 +129,45 @@ export class ProjectsPage {
   gridText(text: string): Locator {
     return this.mainContent.getByText(text);
   }
-}
 
+  /**
+   * Click the grid row matching the given project name. The grid uses a
+   * single-select model — clicking a row highlights it and enables the
+   * toolbar's Edit and Delete icons.
+   *
+   * @param name - Exact project name to select.
+   */
+  async selectRow(name: string): Promise<void> {
+    await this.projectByName(name).click();
+  }
+
+  /**
+   * Open the Create Project modal and return a POM scoped to the dialog.
+   *
+   * The returned modal has already been awaited for visibility, so the test
+   * can immediately call `fillForm()` without an explicit wait.
+   */
+  async openCreateModal(): Promise<ProjectModalPage> {
+    await this.createProjectButton.click();
+    const modal = new ProjectModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
+  }
+
+  /**
+   * Select the named row, click the toolbar's Edit icon, and return a POM
+   * scoped to the resulting Edit Project modal.
+   *
+   * The grid's Edit icon is disabled until a row is selected, so this method
+   * always performs the selection first.
+   *
+   * @param name - Exact project name whose row should be edited.
+   */
+  async openEditModalFor(name: string): Promise<ProjectModalPage> {
+    await this.selectRow(name);
+    await this.editIconButton.click();
+    const modal = new ProjectModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
+  }
+}

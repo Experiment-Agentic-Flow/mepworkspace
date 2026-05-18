@@ -16,3 +16,12 @@ export const FILE_JOB_STEP_STATUS_ICON: Record<FileJobStepStatus, string> = {
   [FileJobStepStatus.Failed]: 'cancel_circle',
   [FileJobStepStatus.Warning]: 'alert',
 };
+
+export const FILE_JOB_STEP_STATUS_LABEL: Record<FileJobStepStatus, string> = {
+  [FileJobStepStatus.NotStarted]: 'Not Started',
+  [FileJobStepStatus.Processing]: 'Processing',
+  [FileJobStepStatus.InProgress]: 'In Progress',
+  [FileJobStepStatus.Completed]: 'Completed',
+  [FileJobStepStatus.Failed]: 'Failed',
+  [FileJobStepStatus.Warning]: 'Warning',
+};

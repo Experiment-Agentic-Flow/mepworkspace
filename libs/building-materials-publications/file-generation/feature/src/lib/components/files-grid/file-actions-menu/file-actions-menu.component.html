@@ -1,40 +1,41 @@
-<modus-wc-button
-  #dropdownElement
-  class="files-grid-actions-button"
-  variant="borderless"
-  color="tertiary"
-  size="48px"
-  (buttonClick)="toggleMenu()"
-  [disabled]="actions().length === 0"
->
-  <modus-wc-icon decorative name="more_vertical" size="sm"> </modus-wc-icon>
-</modus-wc-button>
+@if (actions().length > 0) {
+  <modus-wc-button
+    #dropdownElement
+    class="file-actions-menu-button"
+    variant="borderless"
+    color="tertiary"
+    size="48px"
+    (buttonClick)="toggleMenu()"
+  >
+    <modus-wc-icon decorative name="more_vertical" size="sm"> </modus-wc-icon>
+  </modus-wc-button>
 
-<dx-drop-down-box
-  width="180"
-  class="file-actions-menu-dropdown"
-  [opened]="menuOpened()"
-  [dropDownOptions]="{ wrapperAttr: { class: 'file-actions-menu-overlay' } }"
-  (onClosed)="toggleMenu(false)"
->
-  <div *dxTemplate="let data of 'content'" class="file-actions-menu-tems-container">
-    <dx-list [dataSource]="actions()" selectionMode="none">
-      <div *dxTemplate="let item of 'item'">
-        <div class="file-action-item" (click)="itemSelected(item.value)">
-          <modus-wc-icon [name]="item.icon" size="sm"></modus-wc-icon>
-          <span class="file-action-label">{{ item.label }}</span>
+  <dx-drop-down-box
+    width="180"
+    class="file-actions-menu-dropdown"
+    [opened]="menuOpened()"
+    [dropDownOptions]="{ wrapperAttr: { class: 'file-actions-menu-overlay' } }"
+    (onClosed)="toggleMenu(false)"
+  >
+    <div *dxTemplate="let data of 'content'" class="file-actions-menu-tems-container">
+      <dx-list [dataSource]="actions()" selectionMode="none">
+        <div *dxTemplate="let item of 'item'">
+          <div class="file-action-item" (click)="itemSelected(item.value)">
+            <modus-wc-icon [name]="item.icon" size="sm"></modus-wc-icon>
+            <span class="file-action-label">{{ item.label }}</span>
+          </div>
         </div>
-      </div>
-    </dx-list>
-  </div>
-</dx-drop-down-box>
+      </dx-list>
+    </div>
+  </dx-drop-down-box>
 
-<mep-confirmation-modal
-  title="Delete File"
-  message="Are you sure you want to delete a file?"
-  cancelButtonText="Cancel"
-  confirmButtonText="Delete File"
-  [(open)]="isShowConfirmationModal"
-  [stickToElement]="dropdownElement"
-  (confirmed)="confirmDeleteFile($event)"
-></mep-confirmation-modal>
+  <mep-confirmation-modal
+    [title]="confirmationModalConfig()?.title"
+    [message]="confirmationModalConfig()?.message"
+    [cancelButtonText]="confirmationModalConfig()?.cancelButtonText"
+    [confirmButtonText]="confirmationModalConfig()?.confirmButtonText"
+    [(open)]="isShowConfirmationModal"
+    [stickToElement]="dropdownElement"
+    (confirmed)="confirmFileAction($event)"
+  ></mep-confirmation-modal>
+}

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -17,8 +17,6 @@ import {
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchService } from '../../services/content-search.service';
 import { ContentSearchEventKeys } from '../../models/events/content-search-event-keys';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../unified-search-flags';
 import { IOutputData } from 'angular-split';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -50,17 +48,12 @@ export class ContentSearchComponent implements OnInit {
   showBreadcrumb$: Observable<boolean>;
   showSearchPanel$: Observable<boolean>;
   showSearchResultsToolbar$: Observable<boolean>;
-  isResultFilterPanelOpen$: Observable<boolean>;
   isFeatureScopeAdded = false;
   minSliderWidth = '285';
   maxSliderWidth = '855';
   currentSliderWidth = '285';
   localStorageName = 'mep-content-search-slider-width';
   filterKey: string;
-
-  readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_FilterTopazResults
-  );
 
   constructor(
     private contentSearchService: ContentSearchService,
@@ -71,15 +64,11 @@ export class ContentSearchComponent implements OnInit {
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
     private searchFilterFacade: SearchFilterFacade,
-    private resultFilterFacade: ResultFilterFacade,
     private resultFilterEffects: ResultFilterEffects,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.showSearchPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.keywordSearchSupported)
     );
-
-    this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
 
     this.showSearchFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
       map((provider) => provider.searchAdapter.filterCategoriesSupported)
@@ -107,7 +96,6 @@ export class ContentSearchComponent implements OnInit {
     }
     this.contentSearchService.addSearchProviders(this.options.providers, this.options.selectedProviderKey);
     this.isFeatureScopeAdded = true;
-    this.options.actions.resultsFilterIcon.isVisible = !this.newTopazResultsFilterEnabled();
   }
 
   ngAfterViewInit() {
