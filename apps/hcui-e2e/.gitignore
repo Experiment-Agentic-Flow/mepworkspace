@@ -19,6 +19,9 @@
 test-results/
 playwright-report/
 
+# Local scratch directory for ad-hoc test-run logs (run1.txt, run2.txt, …)
+.tmp-test-runs/
+
 # Environment config files (DevEnv.json, StgEnv.json, ProdEnv.json, LocalEnv.json) are
 # committed with Azure App Config KEY references only — never real credentials.
 # If you temporarily replace UserName / Password with real values for local testing,

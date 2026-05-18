@@ -114,6 +114,40 @@ setup("authenticate ProjectOwner", async ({ page, getLogin, envConfig }) => {
   const login = getLogin("ProjectOwner");
   await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
 
+  // Visit /projects so the app's bootstrap effects write the
+  // `applicationSettings` (industry/region/tenant) and `projects`
+  // (connectLicenseId) localStorage entries that the worker-scoped
+  // Estimate fixture needs to build orchestrator payloads. Without this,
+  // a freshly-logged-in user's storageState lacks those keys and
+  // `readUserApplicationSettings` throws on first test execution.
+  await page.goto(`${envConfig.baseUrl}/projects`);
+  // Only `region` and `tenant` are required at this gate. `industry` may
+  // be `null` for some provisioned test users where the platform has
+  // not stamped it onto applicationSettings. The orchestrator-payload
+  // fixture has its own fallback (env var or username-derived default)
+  // for that case, so blocking auth.setup on `industry` only hides the
+  // real issue and produces a 30 s timeout for an otherwise healthy login.
+  await page.waitForFunction(
+    () => {
+      const v = localStorage.getItem("applicationSettings");
+      if (!v) return false;
+      try {
+        const parsed = JSON.parse(v) as {
+          applicationSettings?: {
+            region?: string;
+            tenant?: string;
+          };
+        };
+        const inner = parsed?.applicationSettings;
+        return !!(inner?.region && inner?.tenant);
+      } catch {
+        return false;
+      }
+    },
+    null,
+    { timeout: 30_000 }
+  );
+
   // Persist cookies + localStorage so EstMep workers can reuse this session.
   await page.context().storageState({ path: AUTH_FILE });
   console.log(`[auth.setup] Saved auth state to "${AUTH_FILE}".`);

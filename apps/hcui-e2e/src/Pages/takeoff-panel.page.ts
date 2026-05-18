@@ -21,6 +21,9 @@ import { BasePage } from "./base.page";
  * if the DOM has both attached at once during a brief animation overlap.
  */
 export class TakeoffPanelPage extends BasePage {
+  /** The customItemTakeoffPanel container. */
+  readonly panel: Locator;
+
   /** Quantity / count numeric input. */
   readonly quantityInput: Locator;
 
@@ -29,14 +32,17 @@ export class TakeoffPanelPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.quantityInput = page
+    // The Takeoff button on the items grid opens the
+    // `mep-custom-items-takeoff-panel` (id="customItemTakeoffPanel"),
+    // distinct from the Create+Takeoff panel ("createCustomItemPanel").
+    // Scope every locator to it so we never collide with the items
+    // grid's own quantity column or another panel that might briefly
+    // co-exist during animation overlap.
+    this.panel = page.locator("#customItemTakeoffPanel");
+    this.quantityInput = this.panel
       .locator('[data-test-field="quantity"]')
-      .locator(".dx-texteditor-input-container input")
-      // Use `.last()` so when the panel briefly co-exists with the items
-      // grid (which renders its own quantity column), we always bind to the
-      // most-recently-rendered input — the takeoff panel.
-      .last();
-    this.commitButton = page.locator("#submitButton");
+      .locator(".dx-texteditor-input-container input");
+    this.commitButton = this.panel.locator("#submitButton");
   }
 
   /**
@@ -61,18 +67,30 @@ export class TakeoffPanelPage extends BasePage {
   }
 
   /**
-   * Fill the count quantity. Uses the same `fill()` + `Tab` pattern as the
-   * Create panel so the DevExtreme number box commits the value before the
-   * caller clicks Commit.
+   * Fill the count quantity.
+   *
+   * Uses `pressSequentially` (not `fill`) for the same reason as
+   * `CreateTakeoffItemPanelPage.fillForm`: the dx-number-box only commits
+   * its model on `keyup`, which `fill()` never dispatches. Real
+   * keystrokes + a trailing `Tab` ensure the form control picks up the
+   * value and `isFormInvalid()` flips to false before the caller clicks
+   * Commit.
    */
   async fillCount(count: string): Promise<void> {
     await this.quantityInput.click();
-    await this.quantityInput.fill(count);
+    await this.quantityInput.pressSequentially(count);
     await this.quantityInput.press("Tab");
   }
 
-  /** Submit the takeoff. */
+  /**
+   * Submit the takeoff.
+   *
+   * Same scroll-into-view treatment as `CreateTakeoffItemPanelPage` — the
+   * panel content can extend below the fold depending on the measure
+   * type, so we ensure the button is in the viewport before clicking.
+   */
   async clickCommit(): Promise<void> {
+    await this.commitButton.scrollIntoViewIfNeeded();
     await this.commitButton.click();
   }
 }

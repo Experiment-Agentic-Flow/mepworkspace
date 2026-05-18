@@ -121,7 +121,15 @@ export interface ICreateEstimateRequest {
     readonly estimatorName?: string;
     readonly [key: string]: unknown;
   };
-  readonly projectId: string;
+  /**
+   * Owning project's id. Optional because when `isNewProject` is true the
+   * orchestrator generates the project itself; sending an empty string
+   * here makes the saga treat it as a literal id and skip the create
+   * step. Mirrors the production `projectInfo.projectId` shape from
+   * `manage-estimate.component.ts` which leaves the field `undefined` in
+   * that path.
+   */
+  readonly projectId?: string;
   readonly projectName: string;
   readonly trimbleConnectLicenseId: string;
   readonly customerForestId?: string;
@@ -224,6 +232,27 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   platformServicesApiBaseUrl?: string;
+  /**
+   * Base URL for the Trimble Connect Organisation API that hosts the
+   * customer's per-estimate LayersTree forest, e.g.
+   * "https://org-api.us-east-1.stage.connect.trimble.com".
+   *
+   * Used by the `layersApi` fixture to recreate the LayersTree document
+   * that the HCUI "Create Estimate" wizard provisions after the
+   * orchestrator returns — without this, the takeoff route resolver
+   * cannot read `LayersTree_<estimateId>` and silently cancels
+   * navigation for orchestrator-API-seeded estimates.
+   *
+   * The Connect Org API is region-aware; pick the host whose region
+   * matches the test user's customer (`us-east-1` for the dev US
+   * tenant we currently run against). Falls back to the US-East stage
+   * host when omitted because that is the only region we have verified
+   * end-to-end against the e2e suite to date.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `layersApi` fixture
+   * applies the same allowlist guard as `projectsApi` / `estimatesApi`.
+   */
+  layersApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };

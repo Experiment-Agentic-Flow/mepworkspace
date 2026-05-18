@@ -3,7 +3,6 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { join } from 'path';
 import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
 
 /**
@@ -103,29 +102,43 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
-      // EstMep specs require authenticated storageState — they run exclusively
-      // under EstMep-ProjectOwner which provides it. Ignore them here to prevent
-      // unauthenticated runs that would time out waiting for protected API responses.
+      // EstMep specs go through the worker-scoped `loggedInContext`
+      // fixture in `src/Fixtures/index.ts` for their session, not the
+      // chromium project's default unauthenticated context. Skip them
+      // here so they only run under their own project below.
       testIgnore: /EstMep[\\/]/,
     },
 
-    // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json
-    {
-      name: 'EstMep-setup',
-      testMatch: /EstMep[\\/]auth\.setup\.ts/,
-      timeout: 90000,
-    },
-
-    // EstMep tests — run after auth setup, reuse stored session
+    // EstMep tests — each worker drives a fresh Cognito UI login on
+    // first use (see the `loggedInContext` worker fixture in
+    // `src/Fixtures/index.ts`) and reuses the resulting BrowserContext
+    // + Page for every test in the worker. We deliberately do NOT set
+    // `storageState` here: the previous `storageState`-replay design
+    // restored cookies + localStorage but lost the in-memory NgRx
+    // state populated by the login bootstrap chain, which the takeoff
+    // route resolver depends on. Keeping the live login context alive
+    // for the worker's lifetime is what the legacy Selenium suite does
+    // and is what makes the dblclick → takeoff navigation reliable.
     {
       name: 'EstMep-ProjectOwner',
       testMatch: /EstMep[\\/].*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         viewport: { width: 1920, height: 1080 },
-        storageState: join(__dirname, '.auth', 'ProjectOwner.json'),
       },
-      dependencies: ['EstMep-setup'],
+    },
+
+    // Standalone Cognito login validation. Kept for ad-hoc verification
+    // that the login flow itself still works (useful when triaging
+    // credential or Cognito changes), and as a way to regenerate
+    // `.auth/ProjectOwner.json` for non-EstMep flows that still rely on
+    // storageState. NOT a dependency of EstMep-ProjectOwner anymore —
+    // that project performs its own UI login via the worker fixture.
+    {
+      name: 'EstMep-setup',
+      testMatch: /EstMep[\\/]auth\.setup\.ts/,
+      timeout: 90000,
     },
   ],
 

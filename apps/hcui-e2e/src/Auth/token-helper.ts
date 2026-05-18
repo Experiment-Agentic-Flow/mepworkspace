@@ -158,16 +158,31 @@ export interface IUserApplicationSettings {
 }
 
 /**
+ * Default industry assumed when the user's `applicationSettings.industry`
+ * is `null` in localStorage AND no `PLAYWRIGHT_OVERRIDE_INDUSTRY` env var
+ * is set. The dev tenant we test against is electrical-only, so this is
+ * a safe assumption for ad-hoc credential overrides; CI runs that
+ * routinely cross industries should set the env var explicitly.
+ */
+const DEFAULT_INDUSTRY = "Electrical";
+
+/**
  * Reads a Playwright storageState JSON file and extracts the authenticated
  * user's region, industry, and tenant from the `applicationSettings`
  * localStorage entry.
  *
  * Used by the worker-scoped Estimate fixture to send orchestrator payloads
  * that match the user's customer settings — the saga silently rejects
- * mismatched values, so this is non-optional.
+ * mismatched values, so region/tenant are non-optional.
  *
- * @throws If the file does not exist, the key is absent, or any of the
- *   three fields is missing inside the parsed value.
+ * `industry` may legitimately be `null` for some provisioned users (e.g.
+ * dev US-Electrical accounts where the platform has not stamped a value).
+ * In that case we fall back to:
+ *   1. `PLAYWRIGHT_OVERRIDE_INDUSTRY` env var (highest priority).
+ *   2. `DEFAULT_INDUSTRY` (sensible value for the dev tenant).
+ *
+ * @throws If the file does not exist, the key is absent, or
+ *   region/tenant cannot be located inside the parsed value.
  */
 export function readUserApplicationSettings(
   storageStatePath: string
@@ -182,7 +197,7 @@ export function readUserApplicationSettings(
 
     let parsed: {
       applicationSettings?: {
-        industry?: string;
+        industry?: string | null;
         region?: string;
         tenant?: string;
       };
@@ -197,9 +212,20 @@ export function readUserApplicationSettings(
     }
 
     const inner = parsed?.applicationSettings;
-    if (inner?.industry && inner?.region && inner?.tenant) {
+    if (inner?.region && inner?.tenant) {
+      const resolvedIndustry =
+        inner.industry ||
+        process.env.PLAYWRIGHT_OVERRIDE_INDUSTRY ||
+        DEFAULT_INDUSTRY;
+      if (!inner.industry) {
+        console.warn(
+          `[token-helper] applicationSettings.industry is null for tenant ` +
+            `"${inner.tenant}" / region "${inner.region}". Falling back to ` +
+            `"${resolvedIndustry}". Set PLAYWRIGHT_OVERRIDE_INDUSTRY to override.`
+        );
+      }
       return {
-        industry: inner.industry,
+        industry: resolvedIndustry,
         region: inner.region,
         tenant: inner.tenant,
       };
@@ -207,7 +233,7 @@ export function readUserApplicationSettings(
   }
 
   throw new Error(
-    `[token-helper] Could not locate industry/region/tenant inside localStorage key ` +
+    `[token-helper] Could not locate region/tenant inside localStorage key ` +
       `"${APPLICATION_SETTINGS_KEY}" in storageState file "${storageStatePath}". ` +
       `Ensure the user has visited the projects page at least once so the app writes these values.`
   );

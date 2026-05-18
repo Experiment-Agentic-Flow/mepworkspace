@@ -36,92 +36,72 @@
  */
 
 import { test, expect } from "../../Fixtures/index";
-import { ProjectsPage } from "../../Pages/projects.page";
+import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
 
 test.describe("Estimate detail page seed", () => {
-  // The shared fixture provisions the Project + Estimate via API on first
-  // use; the Estimate orchestrator runs a saga that can take 30-60 s before
-  // the resource shows up in the listing API. Bumping the test timeout to
-  // 180 s gives the polling loop room to breathe and still leaves time for
-  // the page-navigation portion of this seed.
+  // The shared fixture provisions the Estimate (and its auto-generated
+  // Project, via `isNewProject: true`) through the orchestrator on first
+  // use; the saga can take 30-60 s before the resource shows up in the
+  // listing API. Bumping the test timeout to 180 s gives the polling loop
+  // room to breathe and still leaves time for the page-navigation portion
+  // of this seed.
   test.setTimeout(180_000);
 
   /**
    * Smoke variant of the seed.
    *
-   * Reaches the project's estimates listing via the same UI gesture the
-   * full takeoff seed uses (open `/projects`, double-click the project
-   * row), then verifies the worker-shared Estimate row is visible inside
-   * `#estimateGrid`. This proves:
-   *   1. The `sharedTakeoffEstimate` fixture creates Project + Estimate
-   *      via API and they propagate to the listing endpoints fast enough
-   *      for the UI guards to pass.
-   *   2. The single-click navigation path from `/projects` to
-   *      `/<projectId>/estimates` works end to end (Connect listing →
-   *      project select → estimates resolver → grid hydration).
+   * Lands on `/all-estimates` (the natural post-login home) and waits
+   * for the worker-shared Estimate row to appear in
+   * `#mepEstimateGrid`. The grid is hydrated by
+   * `AllEstimatesResolverService` rather than a SignalR hub, so for an
+   * estimate created out-of-band via the orchestrator we may need to
+   * re-resolve a couple of times before the projection catches up —
+   * `AllEstimatesPage.waitForEstimateRow` handles that polling
+   * deterministically.
    *
-   * Anything beyond the estimate-grid row (i.e. the dblclick → drawings
-   * resolver → takeoff page chain) is intentionally NOT exercised here —
-   * see the TODO in the second test below for why.
+   * Proves:
+   *   1. The `sharedTakeoffEstimate` fixture creates Project + Estimate
+   *      via the orchestrator (`isNewProject: true`) and they propagate
+   *      to the EstimateInfo projection fast enough to surface on
+   *      `/all-estimates` without manual intervention.
+   *   2. The post-login bootstrap chain settles on `/all-estimates` so
+   *      downstream takeoff navigation has the WBS state it needs.
    */
   test("estimate grid shows the shared takeoff Estimate", async ({
     page,
     sharedTakeoffEstimate,
   }) => {
-    const projectsPage = new ProjectsPage(page);
-    await projectsPage.goToProjectEstimates(
-      sharedTakeoffEstimate.projectId,
-      sharedTakeoffEstimate.projectName
+    const allEstimatesPage = new AllEstimatesPage(page);
+    await allEstimatesPage.goto();
+    const estimateRow = await allEstimatesPage.waitForEstimateRow(
+      sharedTakeoffEstimate.estimateName
     );
-
-    const estimateRow = page
-      .locator("#estimateGrid")
-      .locator('[data-test-field="name"]')
-      .filter({ hasText: sharedTakeoffEstimate.estimateName })
-      .first();
-    await expect(estimateRow).toBeVisible({ timeout: 30_000 });
+    await expect(estimateRow).toBeVisible();
   });
 
   /**
    * Full seed: lands on the Estimate detail page, Estimate Item tab.
    *
-   * TODO (HON-38253 follow-up): Currently fixme'd because the dblclick
-   * gesture on the DevExtreme estimate row does not reliably trigger the
-   * `loadAndSelectEstimate` → `OrchestrationEffects` → drawings resolver
-   * navigation chain in this Playwright environment. The dblclick lands
-   * on the row (verified visually in headed runs) but the URL does not
-   * change away from `/<projectId>/estimates` within 60 s, so
-   * `page.waitForURL` for any of the takeoff routes
-   * (`estimate-takeoff` / `graphical-takeoff` / `takeoff-options` /
-   * `estimate-landing-page`) times out. Multiple click strategies were
-   * attempted (Playwright's `locator.dblclick()`, manual mouse
-   * down/up × 2 with timing, single-click-then-dblclick) without
-   * success. The estimate's `loadAndSelectEstimate` API call is not seen
-   * in network logs, suggesting DevExtreme's `onRowDblClick` event is
-   * being swallowed by a focus / virtualization interaction Playwright
-   * cannot reproduce headlessly.
-   *
-   * Once the gesture is reliable, remove the `test.fixme(...)` and the
-   * full takeoff workflow (Estimate.seed → EstimateItemTakeoff) will
-   * unblock.
+   * Mirrors the production user gesture: open `/all-estimates`, wait
+   * for the API-seeded estimate row to surface, double-click it. The
+   * grid's `onRowDblClick` dispatches
+   * `estimatesFacade.loadAndSelectEstimate(estimate.id)` and the
+   * orchestration effect routes into the takeoff flow
+   * (`/estimate-takeoff`, `/graphical-takeoff`, or the
+   * `/takeoff-options` interstitial — `EstimatePage.waitForReady`
+   * handles all three).
    */
   test("lands on the Estimate Item tab of the shared takeoff Estimate", async ({
     page,
     sharedTakeoffEstimate,
   }) => {
-    test.fixme(
-      true,
-      "DevExtreme dblclick on estimate row does not trigger the navigation " +
-        "chain in Playwright. See TODO in this file."
+    const allEstimatesPage = new AllEstimatesPage(page);
+    await allEstimatesPage.goto();
+    await allEstimatesPage.waitForEstimateRow(
+      sharedTakeoffEstimate.estimateName
     );
-
-    const projectsPage = new ProjectsPage(page);
-    await projectsPage.goToProjectEstimates(
-      sharedTakeoffEstimate.projectId,
-      sharedTakeoffEstimate.projectName
-    );
-    await projectsPage.goToEstimate(sharedTakeoffEstimate.estimateName);
+    await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
 
     const estimatePage = new EstimatePage(page);
     await estimatePage.waitForReady();

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
 import { CreateTakeoffItemPanelPage } from "./create-takeoff-item-panel.page";
 import { TakeoffPanelPage } from "./takeoff-panel.page";
@@ -101,11 +101,34 @@ export class EstimateItemsTabPage extends BasePage {
   }
 
   /**
-   * Click the grid row matching the given description. Single-select grid:
-   * clicking a row enables the Takeoff button.
+   * Select the grid row matching the given description.
+   *
+   * The custom-item-grid is configured with
+   * `selection.showRowSelector = true`, which means single-row selection
+   * is driven by clicking the prepended `.row-selector` cell — clicking a
+   * data cell only positions the keyboard cursor, it does NOT fire
+   * `onSelectionChanged` and therefore leaves the Takeoff toolbar button
+   * disabled. We locate the row by its description, then click its
+   * row-selector cell.
    */
   async selectRow(description: string): Promise<void> {
-    await this.rowByDescription(description).first().click();
+    const row = this.container
+      .locator(".dx-data-row")
+      .filter({ hasText: description })
+      .first();
+    // DevExtreme Resiliency: wait for the items grid's own LoadPanel to
+    // disappear, then Prime & Execute. Scope to `this.container` so we
+    // do not collide with the audit-trail grid's parallel `.dx-loadpanel`
+    // (the Estimate page renders both grids in the same DOM tree, which
+    // would otherwise trigger Playwright's strict-mode violation on the
+    // multi-match selector).
+    await expect(
+      this.container.locator('.dx-loadpanel').first()
+    ).not.toBeVisible({ timeout: 15_000 });
+    const selector = row.locator(".row-selector");
+    await selector.scrollIntoViewIfNeeded();
+    await selector.hover();
+    await selector.click({ delay: 50 });
   }
 
   /**

@@ -74,6 +74,22 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
+   * Walk every description cell and return the row index whose trimmed
+   * text matches `description` exactly. Returns `-1` if no row matches —
+   * callers that need a row index for a downstream read should treat that
+   * as a transient state and retry (e.g. via `expect.poll`), since the
+   * grid hydrates incrementally.
+   */
+  private async findRowIndex(description: string): Promise<number> {
+    const total = await this.itemDescriptionCells.count();
+    for (let i = 0; i < total; i++) {
+      const text = (await this.itemDescriptionCells.nth(i).innerText()).trim();
+      if (text === description) return i;
+    }
+    return -1;
+  }
+
+  /**
    * Locator for the `<field>` cell on the row matching `description`.
    *
    * DevExtreme renders rows as flat `<div>`s with no DOM ancestor that
@@ -86,28 +102,51 @@ export class AuditTrailGridPage extends BasePage {
    * @param field - The column's `data-test-field` value (e.g. "count").
    */
   async cellOnRow(description: string, field: string): Promise<Locator> {
-    // Find the row's position by matching the description cell exactly.
-    const matching = this.itemDescriptionCells.filter({ hasText: description });
-    const count = await matching.count();
-    if (count === 0) {
+    const rowIndex = await this.findRowIndex(description);
+    if (rowIndex < 0) {
       throw new Error(
         `[AuditTrailGridPage] No row found with description "${description}".`
       );
     }
-    // Walk every description cell to find which index has our row.
-    const total = await this.itemDescriptionCells.count();
-    for (let i = 0; i < total; i++) {
-      const text = (await this.itemDescriptionCells.nth(i).innerText()).trim();
-      if (text === description) {
-        return this.grid
-          .locator(`[data-test-field="${field}"]`)
-          .nth(i);
+    return this.grid.locator(`[data-test-field="${field}"]`).nth(rowIndex);
+  }
+
+  /**
+   * Snapshot of every requested column's cell text for the row matching
+   * `description`, returned as a `{ field: trimmedText }` map. Reads happen
+   * in a single pass against the live DOM — much cheaper than calling
+   * `cellOnRow` once per field when you need to assert the whole row at
+   * once (HON-38253's audit-trail "verify-every-column" check).
+   *
+   * Returns `null` when no row matches the description yet. Callers should
+   * wrap this in `expect.poll(...)` so the read retries while the grid is
+   * still hydrating after a Commit.
+   *
+   * Hidden / column-picker-disabled columns produce no DOM cells at all
+   * (DevExtreme does not render them), so their entry in the result map
+   * is the empty string. If you need to assert against such a column,
+   * enable it via the column picker first.
+   *
+   * @param description - Exact description text of the target row.
+   * @param fields - `data-test-field` values to snapshot for the row.
+   */
+  async getCellValuesForRow(
+    description: string,
+    fields: readonly string[]
+  ): Promise<Record<string, string> | null> {
+    const rowIndex = await this.findRowIndex(description);
+    if (rowIndex < 0) return null;
+    const snapshot: Record<string, string> = {};
+    for (const field of fields) {
+      const cells = this.grid.locator(`[data-test-field="${field}"]`);
+      const cellCount = await cells.count();
+      if (rowIndex >= cellCount) {
+        snapshot[field] = "";
+        continue;
       }
+      snapshot[field] = (await cells.nth(rowIndex).innerText()).trim();
     }
-    throw new Error(
-      `[AuditTrailGridPage] Description "${description}" matched ${count} times ` +
-        `but the index walk found no exact match. Are the rows still rendering?`
-    );
+    return snapshot;
   }
 
   /**

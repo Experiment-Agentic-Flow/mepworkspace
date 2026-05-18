@@ -19,7 +19,7 @@ import type {
  * Three product-side services share this host:
  *   - `/estimatedata`           — Estimate CRUD (create, get, delete).
  *   - `/estimatelineitem`       — Estimate Line Item CRUD.
- *   - `/takefforchestrators/takefforchestrator` — Saga orchestrator that owns
+ *   - `/takeofforchestrators/takeofforchestrator` — Saga orchestrator that owns
  *     atomic line-item delete (DELETE includes annotation cleanup, so the UI
  *     drives this rather than DELETE on the line-item service directly).
  *
@@ -37,7 +37,7 @@ export class Estimates {
   /** Path prefix for the estimate-data microservice. */
   private readonly estimateDataPath = "/estimatedata";
   /** Path prefix for the takeoff orchestrator. */
-  private readonly takeoffOrchestratorPath = "/takefforchestrators/takefforchestrator";
+  private readonly takeoffOrchestratorPath = "/takeofforchestrators/takeofforchestrator";
 
   constructor(
     request: APIRequestContext,
@@ -131,23 +131,144 @@ export class Estimates {
       }
     }
 
-    return this.waitForEstimateByName(
+    const fromList = await this.waitForEstimateByName(
       data.projectId,
-      data.newEstimate.name as string
+      data.newEstimate.name as string,
+      data.isNewProject === true
+    );
+    // The LIST endpoint sometimes catches up before the DETAIL endpoint
+    // (`GET /estimate/{id}`) becomes 200. The UI's `loadAndSelectEstimate`
+    // → `loadAndSelectEstimateSuccess` → `navigateFromEstimateSelectedToDrawings$`
+    // chain pivots on that DETAIL call, so a freshly-saga'd estimate is
+    // visible in the grid yet a dblclick (or any programmatic dispatch
+    // through the facade) is silently dropped because `getEstimate(id)`
+    // 404s server-side. Wait until the DETAIL endpoint is hot before we
+    // hand the estimate back, so the UI dispatch path is reliable.
+    const detail = await this.waitForEstimateDetail(
+      fromList.id as string,
+      data.isNewProject === true
+    );
+
+    // When `isNewProject: true`, the saga creates the Project asynchronously
+    // and back-fills `projectId` on the estimate AFTER the LIST projection
+    // has already exposed the row. The DETAIL endpoint is the source of
+    // truth for the populated projectId, so prefer it when available so the
+    // caller can drive the project lifecycle (e.g. cleanup) deterministically.
+    if (
+      detail &&
+      typeof detail.projectId === "string" &&
+      detail.projectId.length > 0
+    ) {
+      return { ...fromList, ...detail } as IEstimate;
+    }
+    return fromList;
+  }
+
+  /**
+   * Polls `GET /estimatedata/estimate/{id}` until it returns 200 OK (and,
+   * when `requireProjectId` is true, until the response carries a populated
+   * `projectId`) or a 90 s deadline elapses. The estimate-data saga
+   * sometimes lags the `/estimate/list` projection — the LIST endpoint is
+   * fed by a denormalised read model that the saga refreshes before the
+   * per-id projection is materialised. Test runs that proceed straight
+   * into the UI as soon as the LIST shows the new row hit a window where
+   * double-clicking the estimate's grid row dispatches
+   * `loadAndSelectEstimate(id)`, the effect makes a `getEstimate(id)`
+   * HTTP call, the call 404s, and the orchestration effect therefore
+   * never fires `router.navigate(['drawings'])`. The row stays
+   * `[selected]` and the test times out on `waitForURL`. Probing the
+   * DETAIL endpoint here closes that race deterministically.
+   *
+   * When `requireProjectId` is true (the create call used
+   * `isNewProject: true`), the orchestrator returns a 2xx with the saga's
+   * provisional estimate document, but the linked Project is created in a
+   * follow-up saga step that asynchronously back-fills
+   * `estimate.projectId`. Returning before that field is populated leaves
+   * the caller without a key it needs to clean the resource up, so we
+   * keep polling until the DETAIL response actually carries a non-empty
+   * `projectId`.
+   *
+   * @returns the parsed estimate body once the deadline-or-condition
+   *   loop exits successfully, or `null` when the response cannot be
+   *   parsed as JSON. The caller is responsible for merging anything it
+   *   needs into the prior LIST snapshot.
+   */
+  private async waitForEstimateDetail(
+    id: string,
+    requireProjectId: boolean = false
+  ): Promise<IEstimate | null> {
+    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const start = Date.now();
+    const deadline = start + 90_000;
+    let pollCount = 0;
+    let lastStatus = 0;
+    let lastBodyHadProjectId = false;
+
+    while (Date.now() < deadline) {
+      pollCount++;
+      try {
+        const response = await this.request.get(url, {
+          headers: this.authHeaders,
+        });
+        lastStatus = response.status();
+        if (response.ok()) {
+          let parsed: IEstimate | null = null;
+          try {
+            parsed = (await response.json()) as IEstimate;
+          } catch {
+            parsed = null;
+          }
+          const projectIdReady =
+            parsed != null &&
+            typeof parsed.projectId === "string" &&
+            parsed.projectId.length > 0;
+          lastBodyHadProjectId = projectIdReady;
+
+          if (!requireProjectId || projectIdReady) {
+            console.log(
+              `[Estimates API] DETAIL endpoint ready after ${pollCount} polls ` +
+                `(${Math.round((Date.now() - start) / 1000)}s) — ${url}` +
+                (requireProjectId ? `, projectId="${parsed?.projectId}"` : "") +
+                `.`
+            );
+            return parsed;
+          }
+        }
+      } catch {
+        // ignore — retry until deadline
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+
+    throw new Error(
+      `[Estimates API] DETAIL endpoint never reached the required state after 90 s ` +
+        `(${pollCount} polls, last status: ${lastStatus}, ` +
+        `lastBodyHadProjectId=${lastBodyHadProjectId}, requireProjectId=${requireProjectId}). ` +
+        `id="${id}". The saga finished updating the LIST projection but the per-id ` +
+        `projection ${requireProjectId ? "never back-filled projectId" : "is not catching up"}.`
     );
   }
 
   /**
-   * Poll the customer-wide estimate list until an entry matching `name` +
-   * `projectId` appears, or a 90 s deadline elapses. We check both
-   * `/estimate/list` (returns the full Estimate model the UI uses for the
-   * Project Detail estimate grid) and `/estimateinfo/allEstimates` (the
-   * lighter EstimateInfo list) on every iteration so a single missing
-   * sync between the two stores does not falsely fail the test.
+   * Poll the customer-wide estimate list until an entry matching `name`
+   * (and, when supplied, `projectId`) appears, or a 90 s deadline elapses.
+   * We check both `/estimate/list` (returns the full Estimate model the UI
+   * uses for the Project Detail estimate grid) and
+   * `/estimateinfo/allEstimates` (the lighter EstimateInfo list) on every
+   * iteration so a single missing sync between the two stores does not
+   * falsely fail the test.
+   *
+   * When `nameOnly` is true (the create call used `isNewProject: true` and
+   * the saga is generating the project on the fly), the match ignores
+   * `projectId` because the orchestrator has not yet returned an id we can
+   * look up by. The estimate name is unique per worker invocation
+   * (suffixed with a random run id by the caller), so name-only matching
+   * is safe here.
    */
   private async waitForEstimateByName(
-    projectId: string,
-    name: string
+    projectId: string | undefined,
+    name: string,
+    nameOnly: boolean = false
   ): Promise<IEstimate> {
     const estimateListUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/list`;
     const allEstimatesUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
@@ -168,13 +289,18 @@ export class Estimates {
             continue;
           }
           const list = (await response.json()) as readonly IEstimate[];
-          const match = list.find(
-            (e) => e?.name === name && e?.projectId === projectId
-          );
+          const match = list.find((e) => {
+            if (e?.name !== name) return false;
+            return nameOnly ? true : e?.projectId === projectId;
+          });
           if (match) {
             console.log(
               `[Estimates API] Saga picked up new estimate after ${pollCount} polls ` +
-                `(${Math.round((Date.now() - start) / 1000)}s) via ${url}.`
+                `(${Math.round((Date.now() - start) / 1000)}s) via ${url}` +
+                (nameOnly
+                  ? ` (matched on name only — isNewProject=true)`
+                  : "") +
+                `.`
             );
             return match;
           }
@@ -190,7 +316,8 @@ export class Estimates {
 
     throw new Error(
       `[Estimates API] Estimate creation polling timed out after 90 s (${pollCount} polls). ` +
-        `name="${name}", projectId="${projectId}". Last status: ${lastErr}`
+        `name="${name}", projectId="${projectId}", nameOnly=${nameOnly}. ` +
+        `Last status: ${lastErr}`
     );
   }
 
@@ -233,7 +360,7 @@ export class Estimates {
    * orchestrator's saga. Mirrors the request shape the UI sends from
    * `TakeoffOrchestratorService.deleteTakeoff()`:
    *
-   *   POST /takefforchestrators/takefforchestrator/delete
+   *   POST /takeofforchestrators/takeofforchestrator/delete
    *   {
    *     estimateLineItemIdList,
    *     annotationGroupIdList,
