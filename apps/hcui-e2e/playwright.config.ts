@@ -109,23 +109,16 @@ export default defineConfig({
       testIgnore: /EstMep[\\/]/,
     },
 
-    // EstMep auth setup — runs auth.setup.ts first to generate .auth/ProjectOwner.json
-    {
-      name: 'EstMep-setup',
-      testMatch: /EstMep[\\/]auth\.setup\.ts/,
-      timeout: 90000,
-    },
-
-    // EstMep tests — run after auth setup, reuse stored session
+    // EstMep tests — auth is handled in global-setup.ts (always headless).
+    // storageState is written to .auth/ProjectOwner.json before any worker starts.
     {
       name: 'EstMep-ProjectOwner',
-      testMatch: /EstMep[\\/].*\.spec\.ts/,
+      testMatch: /EstMep[\/].*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 },
         storageState: join(__dirname, '.auth', 'ProjectOwner.json'),
       },
-      dependencies: ['EstMep-setup'],
     },
   ],
 

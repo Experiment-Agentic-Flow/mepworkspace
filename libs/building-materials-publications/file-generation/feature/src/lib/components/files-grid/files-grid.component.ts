@@ -11,11 +11,19 @@ import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/dat
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
+import { GridPagerComponent } from '../grid-pager/grid-pager.component';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
 @Component({
   selector: 'mep-files-grid',
-  imports: [CommonModule, DxDataGridModule, DxTooltipModule, FileActionsMenuComponent, FileChangesTotalPipe],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxTooltipModule,
+    FileActionsMenuComponent,
+    FileChangesTotalPipe,
+    GridPagerComponent,
+  ],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -26,7 +34,6 @@ export class FilesGridComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
 
-  protected readonly gridPageSize = 10;
   protected readonly ExportFileStatusLabel = ExportFileStatusLabel;
   protected readonly gridFiltersConfig = {
     changes: [
