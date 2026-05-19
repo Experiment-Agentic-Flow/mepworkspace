@@ -11,13 +11,24 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
 }
 
 /**
- * Default classification from filename when no override exists.
+ * Default classification when no session override exists.
  *
- * Returns `'new'` for files that look ambiguous (e.g. coordination views)
- * so they land in the "New model" triage section. Files with a clear
- * role get auto-classified to keep the triage list short.
+ * All models start as `'new'` so they land in the triage section
+ * behind the "Fetch New Models" scan gate.  The user explicitly
+ * classifies each model via the triage buttons (Fab / Ref / Other).
  */
-export function defaultClassificationFromFileName(fileName: string): ModelClassificationType {
+export function defaultClassificationFromFileName(_fileName: string): ModelClassificationType {
+  return 'new';
+}
+
+/**
+ * Filename-based **suggestion** shown in the triage UI
+ * ("Suggested: Fab", "Suggested: Reference", etc.).
+ *
+ * Does NOT drive the section a model lands in — that is always `'new'`
+ * until the user explicitly classifies it.
+ */
+export function suggestClassificationFromFileName(fileName: string): ModelClassificationType {
   const lower = (fileName || '').toLowerCase();
 
   if (lower.includes('westminster') || lower.includes('wesminster')) {
@@ -28,10 +39,6 @@ export function defaultClassificationFromFileName(fileName: string): ModelClassi
     lower.includes('architecture') || lower.includes('architectural');
   if (looksLikeArchitectureModel && (lower.includes('.rvt') || lower.includes('.trb'))) {
     return 'reference';
-  }
-
-  if (lower.includes('coordination')) {
-    return 'new';
   }
 
   return 'other';
@@ -116,7 +123,7 @@ export class ModelClassificationService {
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(fileName: string): ModelClassificationType {
-    return defaultClassificationFromFileName(fileName);
+    return suggestClassificationFromFileName(fileName);
   }
 
   classify(projectId: string, modelId: string, type: ModelClassificationType, fileName?: string): void {

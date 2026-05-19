@@ -183,10 +183,10 @@ describe('ProjectDashboardComponent', () => {
       fixture.detectChanges();
     });
 
-    it('routes filename-based classifications into the correct sections', () => {
-      expect(component.newSectionModels().map((m) => m.id)).toEqual(['m-new']);
-      expect(component.corsaSectionModels().map((m) => m.id)).toEqual(['m-corsa', 'm-ref']);
-      expect(component.otherSectionModels().map((m) => m.id)).toEqual(['m-other']);
+    it('all models start as new until explicitly classified', () => {
+      expect(component.newSectionModels().map((m) => m.id)).toEqual(['m-new', 'm-corsa', 'm-ref', 'm-other']);
+      expect(component.corsaSectionModels().map((m) => m.id)).toEqual([]);
+      expect(component.otherSectionModels().map((m) => m.id)).toEqual([]);
     });
 
     it('reports hasAnyModels true when any section is populated', () => {
@@ -199,11 +199,11 @@ describe('ProjectDashboardComponent', () => {
       expect(component.hasAnyModels()).toBe(false);
     });
 
-    it('returns CORSA / REF / null badges from getClassificationBadge', () => {
-      expect(component.getClassificationBadge(models[1])).toBe('CORSA');
-      expect(component.getClassificationBadge(models[2])).toBe('REF');
-      expect(component.getClassificationBadge(models[3])).toBeNull();
+    it('returns null badge for all unclassified models', () => {
       expect(component.getClassificationBadge(models[0])).toBeNull();
+      expect(component.getClassificationBadge(models[1])).toBeNull();
+      expect(component.getClassificationBadge(models[2])).toBeNull();
+      expect(component.getClassificationBadge(models[3])).toBeNull();
     });
   });
 
