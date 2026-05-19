@@ -1,4 +1,10 @@
-import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  DEFAULT_STYLE_ID,
+  DEFAULT_STYLE_NAME,
+  LinePatternType,
+  PopupType,
+  Style,
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { initialState, StylesPartialState } from './styles.reducer';
 import { stylesQuery } from './styles.selectors';
@@ -20,7 +26,6 @@ describe('Styles Selectors', () => {
     highlighterColor: '#ffff00',
     pointText: '',
     transparency: 0,
-    opacity: 1,
   };
 
   const COMPANY_STYLES_MOCK: Style[] = [
@@ -39,7 +44,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
     {
       id: '0',
@@ -55,7 +59,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
     {
       id: '2',
@@ -71,7 +74,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
   ];
 
@@ -90,7 +92,6 @@ describe('Styles Selectors', () => {
     highlighterColor: '#ffff00',
     pointText: '',
     transparency: 0,
-    opacity: 1,
   };
   const JOB_STYLES_MOCK = [
     DEFAULT_JOB_STYLE_MOCK,
@@ -109,7 +110,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
     {
       id: '0',
@@ -126,7 +126,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
     {
       id: '2',
@@ -143,7 +142,6 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
-      opacity: 0.77,
     },
   ];
 
@@ -206,45 +204,102 @@ describe('Styles Selectors', () => {
     });
 
     describe('getActiveStyleId()', () => {
-      it(' should return the selected job style id', () => {
+      it('should return the selected job style id', () => {
         storeState = {
           styles: {
             ...initialState,
-            companyStyles: COMPANY_STYLES_MOCK,
-            jobStyles: JOB_STYLES_MOCK,
-            activeStyleId: '1',
+            jobStyles: [
+              {
+                id: 'style-id-1',
+                name: 'active-style-name',
+              } as Style,
+              {
+                id: 'style-id-2',
+                name: 'other-style-name',
+              } as Style,
+            ],
+            activeStyleName: 'active-style-name',
           },
         };
+
         const result = stylesQuery.getActiveStyleId(storeState);
-        expect(result).toEqual('1');
+
+        expect(result).toEqual('style-id-1');
+      });
+    });
+
+    describe('getActiveStyleName()', () => {
+      it('should return the active style name from state', () => {
+        storeState = {
+          styles: {
+            ...initialState,
+            activeStyleName: 'active-style-name',
+          },
+        };
+
+        const result = stylesQuery.getActiveStyleName(storeState);
+
+        expect(result).toEqual('active-style-name');
       });
     });
 
     describe('getActiveStyle()', () => {
-      it('should return the default job style object when called from job context', () => {
+      it('should return the default job style object when activeStyleName cannot be found in styles list', () => {
         storeState = {
           styles: {
             ...initialState,
             companyStyles: COMPANY_STYLES_MOCK,
-            jobStyles: JOB_STYLES_MOCK,
-            activeStyleId: null,
+            jobStyles: [
+              {
+                id: 'style-id-1',
+                name: 'style-name-1',
+              } as Style,
+              {
+                id: 'style-id-2',
+                name: 'style-name-2',
+              } as Style,
+              {
+                id: DEFAULT_STYLE_ID,
+                name: DEFAULT_STYLE_NAME,
+              } as Style,
+            ],
+            activeStyleName: 'active-style-name',
           },
         };
+
         const result = stylesQuery.getActiveStyle(storeState);
-        expect(result).toEqual(DEFAULT_JOB_STYLE_MOCK);
+
+        expect(result).toEqual({
+          id: DEFAULT_STYLE_ID,
+          name: DEFAULT_STYLE_NAME,
+        } as Style);
       });
 
-      it('should return the selected job style object when called from job context', () => {
+      it('should return the selected job style object when activeStyleName matches', () => {
         storeState = {
           styles: {
             ...initialState,
             companyStyles: COMPANY_STYLES_MOCK,
-            jobStyles: JOB_STYLES_MOCK,
-            activeStyleId: '1',
+            jobStyles: [
+              {
+                id: 'style-id-1',
+                name: 'active-style-name',
+              } as Style,
+              {
+                id: 'style-id-2',
+                name: 'other-style-name',
+              } as Style,
+            ],
+            activeStyleName: 'active-style-name',
           },
         };
+
         const result = stylesQuery.getActiveStyle(storeState);
-        expect(result).toEqual(JOB_STYLES_MOCK[1]);
+
+        expect(result).toEqual({
+          id: 'style-id-1',
+          name: 'active-style-name',
+        } as Style);
       });
     });
   });

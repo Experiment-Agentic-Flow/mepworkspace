@@ -313,7 +313,7 @@ describe('Estimate Line Item Summary Service', () => {
   });
 
   describe('getSummary()', () => {
-    it('should get a list of estimates line item grouped by itemId and sizeString', () => {
+    it('should get a list of summary line items ordered by designation first', () => {
       const estimateId = 'estimateId';
       const rollUpKeys = ['itemId', 'sizeString', 'replacedId'];
 
@@ -323,17 +323,11 @@ describe('Estimate Line Item Summary Service', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne(
-        `${estimateLineItemURI}/summary/` +
-          estimateId +
-          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` +
-          `&sort=[{"selector":"isDesignation","desc":true}]`
+        `${estimateLineItemURI}/v1/${estimateId}/view/summary?sort=[{"selector":"isDesignation","desc":true}]`
       );
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual(
-        `${estimateLineItemURI}/summary/` +
-          estimateId +
-          `?rollUpKeys=${JSON.stringify([...rollUpKeys])}` +
-          `&sort=[{"selector":"isDesignation","desc":true}]`
+        `${estimateLineItemURI}/v1/${estimateId}/view/summary?sort=[{"selector":"isDesignation","desc":true}]`
       );
     });
   });

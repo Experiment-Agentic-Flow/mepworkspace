@@ -18,6 +18,7 @@ export type { FabuiPanelPosition, FabuiPanelDock } from './lib/components/panel/
 export { FabuiToolbarComponent } from './lib/components/toolbar/toolbar.component';
 export type { ToolbarToolId } from './lib/components/toolbar/toolbar.component';
 
+export { FabuiModusWCAutocomplete } from './lib/modus-components/forms/autocomplete/fabui-modus-wc-autocomplete.component';
 export { FabuiModusWcDate } from './lib/modus-components/forms/date/fabui-modus-wc-date.component';
 export {
 	FabuiModusWcModal,
