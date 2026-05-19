@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { HcuiTakeoffCoreFeatureModule, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -16,7 +16,6 @@ import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 
 
 describe('AssemblyTakeoffDetailComponent', () => {
@@ -26,6 +25,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
   beforeEach(async () => {
     coreTakeoffApi = MockService(CoreTakeoffApi, {
       activeTakeoff$: of({ description: 'assembly', catalog: Catalog.Assemblies } as ActiveTakeoff),
+      descriptionUpdated: jest.fn(),
+      generateNewItemId: jest.fn(),
+      measureTypeChanged: jest.fn(),
     });
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
@@ -63,7 +65,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
         AssemblyTakeoffDetailComponent,
       ],
       providers: [
-        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: AssemblyTakeoffService, useValue: assemblyTakeoffServiceSpy },
         { provide: EstimatesApi, useValue: estimatesApi },
         provideZoneChangeDetection(),
@@ -77,6 +78,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
       },
     });
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
+    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApi });
     await TestBed.compileComponents();
   });
 
@@ -84,13 +86,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
     const component = fixture.componentInstance;
     component.takeoffForm = new FormGroup([]);
-    // ng-mocks creates an independent clone per injection for abstract-class tokens, losing own
-    // properties (e.g. activeTakeoff$) and abstract methods. Patch the component's private instance
-    // directly so ngOnInit can subscribe and abstract methods exist before detectChanges() triggers it.
-    (component as any).CoreTakeoffApi.activeTakeoff$ = coreTakeoffApi.activeTakeoff$;
-    (component as any).CoreTakeoffApi.descriptionUpdated = jest.fn();
-    (component as any).CoreTakeoffApi.generateNewItemId = jest.fn();
-    (component as any).CoreTakeoffApi.measureTypeChanged = jest.fn();
     fixture.detectChanges();
     return fixture;
   };
@@ -122,7 +117,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
       component.showDescription = false;
-      (component as any).CoreTakeoffApi.activeTakeoff$ = coreTakeoffApi.activeTakeoff$;
+      jest.spyOn(coreTakeoffApi, 'descriptionUpdated').mockImplementation();
+
       fixture.detectChanges();
 
       expect(component.takeoffForm.contains('description')).toBe(false);
@@ -132,11 +128,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
     it('should not update description when showDescription is false', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
       const component = fixture.componentInstance;
+
+      const descriptionUpdatedSpy = jest.spyOn(coreTakeoffApi, 'descriptionUpdated').mockImplementation();
       component.takeoffForm = new FormGroup([]);
       component.showDescription = false;
-      (component as any).CoreTakeoffApi.activeTakeoff$ = coreTakeoffApi.activeTakeoff$;
-      (component as any).CoreTakeoffApi.descriptionUpdated = jest.fn();
-      const descriptionUpdatedSpy = (component as any).CoreTakeoffApi.descriptionUpdated;
       fixture.detectChanges();
 
       expect(descriptionUpdatedSpy).not.toHaveBeenCalled();
@@ -147,7 +142,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup([]);
       component.showDescription = false;
-      (component as any).CoreTakeoffApi.activeTakeoff$ = coreTakeoffApi.activeTakeoff$;
       fixture.detectChanges();
 
       jest.spyOn(component.takeoffForm, 'removeControl').mockImplementation();
@@ -491,56 +485,51 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
 
     it('should call measureTypeChanged with a measure type of length on the CoreTakeoffApi if the assembly type changes and the type is length', () => {
-      const fixture = setupFixture();
-      const api = (fixture.componentInstance as any).CoreTakeoffApi;
-      jest.spyOn(api, 'measureTypeChanged').mockImplementation();
+      setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.Length);
 
-      expect(api.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
-      expect(api.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should call measureTypeChanged with a measure type of length on the CoreTakeoffApi if the assembly type changes and the type is Length and count', () => {
-      const fixture = setupFixture();
-      const api = (fixture.componentInstance as any).CoreTakeoffApi;
-      jest.spyOn(api, 'measureTypeChanged').mockImplementation();
+      setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(api.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
-      expect(api.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should allow count values to be specified when the assembly type changes to Length and Count', () => {
-      const fixture = setupFixture();
-      const api = (fixture.componentInstance as any).CoreTakeoffApi;
-      jest.spyOn(api, 'measureTypeChanged').mockImplementation();
+      setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(api.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
     });
 
     it('should call measureTypeChanged with a measure type of count on the CoreTakeoffApi if the assembly type changes and the type is count', () => {
-      const fixture = setupFixture();
-      const api = (fixture.componentInstance as any).CoreTakeoffApi;
-      jest.spyOn(api, 'measureTypeChanged').mockImplementation();
+      setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(AssemblyType.Count);
 
-      expect(api.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
-      expect(api.measureTypeChanged).toHaveBeenCalledTimes(1);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Count);
+      expect(coreTakeoffApi.measureTypeChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
-      const fixture = setupFixture();
-      const api = (fixture.componentInstance as any).CoreTakeoffApi;
-      jest.spyOn(api, 'measureTypeChanged').mockImplementation();
+      setupFixture();
+      jest.spyOn(coreTakeoffApi, 'measureTypeChanged').mockImplementation();
 
       assemblyTypeSubject.next(undefined);
 
-      expect(api.measureTypeChanged).not.toHaveBeenCalled();
+      expect(coreTakeoffApi.measureTypeChanged).not.toHaveBeenCalled();
     });
 
     it('should set isFocused on true for takeoff measure component', () => {
