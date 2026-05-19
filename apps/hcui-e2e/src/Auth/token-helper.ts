@@ -19,6 +19,34 @@ interface StorageState {
 }
 
 /**
+ * The localStorage key that holds the authentication state object written by
+ * the app's `mepauthenticate` library.
+ */
+const AUTH_STATE_KEY = "mepauthenticate";
+
+/**
+ * The localStorage key that holds the projects state object, which includes
+ * the Connect license id for the authenticated user's account.
+ */
+const PROJECTS_STATE_KEY = "projects";
+
+/**
+ * The localStorage key holding the authenticated user's app-wide settings —
+ * region, industry, and tenant id — written by the HCUI app once the user
+ * first lands on /projects.
+ */
+const APPLICATION_SETTINGS_KEY = "applicationSettings";
+
+/**
+ * Default industry assumed when the user's `applicationSettings.industry`
+ * is `null` in localStorage AND no `PLAYWRIGHT_OVERRIDE_INDUSTRY` env var
+ * is set. The dev tenant we test against is electrical-only, so this is
+ * a safe assumption for ad-hoc credential overrides; CI runs that
+ * routinely cross industries should set the env var explicitly.
+ */
+const DEFAULT_INDUSTRY = "Electrical";
+
+/**
  * Reads, parses, and returns a Playwright storageState JSON file.
  * Centralises the existence check and JSON-parse error handling so the
  * exported functions only need to implement their own key-extraction logic.
@@ -27,7 +55,8 @@ function readStorageState(storageStatePath: string): StorageState {
   if (!fs.existsSync(storageStatePath)) {
     throw new Error(
       `[token-helper] storageState file not found at "${storageStatePath}". ` +
-        `Ensure global-setup.ts has run (it is invoked automatically by Playwright before any worker starts).`
+        `Ensure global-setup.ts has run (it is invoked automatically by Playwright before any worker starts) ` +
+        `or that the EstMep worker-scoped login fixture has executed.`
     );
   }
   try {
@@ -39,12 +68,6 @@ function readStorageState(storageStatePath: string): StorageState {
     );
   }
 }
-
-/**
- * The localStorage key that holds the authentication state object written by
- * the app's `mepauthenticate` library.
- */
-const AUTH_STATE_KEY = "mepauthenticate";
 
 /**
  * Reads a Playwright storageState JSON file and extracts the Bearer token
@@ -180,26 +203,6 @@ export function extractDisplayName(storageStatePath: string): string {
 }
 
 /**
- * The localStorage key that holds the projects state object, which includes
- * the Connect license id for the authenticated user's account.
- */
-const PROJECTS_STATE_KEY = "projects";
-
-/**
- * Reads a Playwright storageState JSON file and extracts the Connect license id
- * from the `projects` localStorage entry (`connectLicenseId`).
- *
- * The value is written by the app after the user's first page load and reflects
- * the license currently assigned to the authenticated account in the target
- * environment — so it is always correct without manual updates.
- *
- * @param storageStatePath - Absolute path to the storageState JSON file
- *   (e.g. `.auth/ProjectOwner.json`).
- * @returns The Connect license id string.
- * @throws If the file does not exist, the key is absent, or `connectLicenseId`
- *   cannot be found within the parsed value.
- */
-/**
  * Reads a Playwright storageState JSON file and returns the access token expiry
  * Date parsed from the `mepauthenticate` localStorage entry (`token.expires`).
  *
@@ -229,6 +232,20 @@ export function readTokenExpiry(storageStatePath: string): Date | null {
   return null;
 }
 
+/**
+ * Reads a Playwright storageState JSON file and extracts the Connect license id
+ * from the `projects` localStorage entry (`connectLicenseId`).
+ *
+ * The value is written by the app after the user's first page load and reflects
+ * the license currently assigned to the authenticated account in the target
+ * environment — so it is always correct without manual updates.
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file
+ *   (e.g. `.auth/ProjectOwner.json`).
+ * @returns The Connect license id string.
+ * @throws If the file does not exist, the key is absent, or `connectLicenseId`
+ *   cannot be found within the parsed value.
+ */
 export function readConnectLicenseId(storageStatePath: string): string {
   const state = readStorageState(storageStatePath);
 
@@ -258,3 +275,95 @@ export function readConnectLicenseId(storageStatePath: string): string {
   );
 }
 
+/**
+ * Subset of `applicationSettings.applicationSettings` that the test fixtures
+ * need to build orchestrator payloads. Only `industry`, `region`, and
+ * `tenant` are read; everything else is ignored.
+ */
+export interface IUserApplicationSettings {
+  /** Industry the user's customer is provisioned for, e.g. "Electrical". */
+  readonly industry: string;
+  /** Region of the user's customer, e.g. "CA". */
+  readonly region: string;
+  /** Customer / tenant id used to build forest ids etc. */
+  readonly tenant: string;
+}
+
+/**
+ * Reads a Playwright storageState JSON file and extracts the authenticated
+ * user's region, industry, and tenant from the `applicationSettings`
+ * localStorage entry.
+ *
+ * Used by the worker-scoped Estimate fixture to send orchestrator payloads
+ * that match the user's customer settings — the saga silently rejects
+ * mismatched values, so region/tenant are non-optional.
+ *
+ * `industry` may legitimately be `null` for some provisioned users (e.g.
+ * dev US-Electrical accounts where the platform has not stamped a value).
+ * In that case we fall back to:
+ *   1. `PLAYWRIGHT_OVERRIDE_INDUSTRY` env var (highest priority).
+ *   2. `DEFAULT_INDUSTRY` (sensible value for the dev tenant).
+ *
+ * @throws If the file does not exist, the key is absent, or
+ *   region/tenant cannot be located inside the parsed value.
+ */
+export function readUserApplicationSettings(
+  storageStatePath: string
+): IUserApplicationSettings {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === APPLICATION_SETTINGS_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: {
+      applicationSettings?: {
+        industry?: string | null;
+        region?: string;
+        tenant?: string;
+      };
+    };
+    try {
+      parsed = JSON.parse(entry.value) as {
+        applicationSettings?: {
+          industry?: string | null;
+          region?: string;
+          tenant?: string;
+        };
+      };
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${APPLICATION_SETTINGS_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    const inner = parsed?.applicationSettings;
+    if (inner?.region && inner?.tenant) {
+      const resolvedIndustry =
+        inner.industry ||
+        process.env.PLAYWRIGHT_OVERRIDE_INDUSTRY ||
+        DEFAULT_INDUSTRY;
+      if (!inner.industry) {
+        console.warn(
+          `[token-helper] applicationSettings.industry is null for tenant ` +
+            `"${inner.tenant}" / region "${inner.region}". Falling back to ` +
+            `"${resolvedIndustry}". Set PLAYWRIGHT_OVERRIDE_INDUSTRY to override.`
+        );
+      }
+      return {
+        industry: resolvedIndustry,
+        region: inner.region,
+        tenant: inner.tenant,
+      };
+    }
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate region/tenant inside localStorage key ` +
+      `"${APPLICATION_SETTINGS_KEY}" in storageState file "${storageStatePath}". ` +
+      `Ensure the user has visited the projects page at least once so the app writes these values.`
+  );
+}
