@@ -452,13 +452,13 @@ export interface BatchUpdateProtectiveDeviceResult {
 
 /** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
 export interface DisplayableViewLoad extends ViewLoad {
-  descriptionDisplayName?: string | null;
   connectionTypeDisplayName?: string | null;
   earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
   displayableLoadType?: DisplayableLoadType | null;
 }
 
 export interface DisplayableLoadType {
+  descriptionDisplayName?: string | null;
   isDomesticLightingAvailable?: boolean | null;
   lengthToFirstFittingAvailable?: boolean | null;
   installedInLocationWhichRequiresAfddAvailable?: boolean | null;

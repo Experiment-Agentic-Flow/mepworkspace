@@ -31,7 +31,7 @@ export class BulkEditLoadComponent implements OnInit {
   }
 
   readonly gridDataSource = computed(() =>
-    this.bulkEditFacade.bulkLoadsSignal().map((load) => {
+    this.bulkLoadsSignal().map((load) => {
       const displayable = load as DisplayableViewLoad;
       return {
         id: load.id ?? '',
@@ -39,7 +39,7 @@ export class BulkEditLoadComponent implements OnInit {
         description: load.description ?? '',
 
         loadTypeId: load.loadType?.id ?? null,
-        loadTypeDisplayName: displayable.descriptionDisplayName ?? '',
+        loadTypeDisplayName: displayable.displayableLoadType?.descriptionDisplayName ?? '',
 
         isDomesticLighting: (displayable.displayableLoadType?.isDomesticLightingAvailable ?? false)
           ? (load.loadType?.isDomesticLighting ?? null)
@@ -244,8 +244,7 @@ export class BulkEditLoadComponent implements OnInit {
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
-        minWidth: 90,
-        calculateDisplayValue: (rowData: any) => rowData.lengthToFirstFitting != null ? rowData.lengthToFirstFitting : '',
+        minWidth: 90
       },
        // ── Loading
       { dataField: 'designCurrent', caption: 'Design Current (A)', dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
