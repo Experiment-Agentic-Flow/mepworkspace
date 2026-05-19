@@ -220,7 +220,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
 import { EstimateCommandSpinnerController } from './estimate-command-spinner-controller';
 import { LinkedMeasurementsService } from './services/update-from-linked-measurements/linked-measurements.service';
-import { LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItemDto, LinkedAnnotationQuantitiesChangedData } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -1534,7 +1534,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsHierarchies: WbsHierarchyVM[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
-    estimateItemDtos: any,
+    estimateItemDtos: EstimateItemDto[],
     projectViews: ProjectViewDto[],
     totalsPageItemDtos: TotalsPageItemDto[],
     labEqAllData: LabEqAllData
@@ -1665,7 +1665,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.transition?.estimateViewRecManager;
   }
 
-  private estimateItemsLoaded(dtos: EstimateItem[]) {
+  private estimateItemsLoaded(dtos: EstimateItemDto[]) {
     if (dtos) {
       const estimateItems = [];
       EstimateItemHelper.endAssembly = this.translation.translate("estimates.estimate.endAssembly");

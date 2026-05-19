@@ -21,8 +21,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
-  WbsTypeService,
-  WbsItemDto,
   WbsLoadSaveService,
   WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -45,7 +43,6 @@ import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';

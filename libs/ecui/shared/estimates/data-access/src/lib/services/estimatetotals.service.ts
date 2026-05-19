@@ -29,4 +29,19 @@ export class EstimateTotalsService extends CrudService {
   updateEstimateTotalsById(totalsPageItemDto: TotalsPageItemDto): Observable<boolean> {
     return this.putRequest<boolean>('Update', totalsPageItemDto);
   }
+
+  // Update multiple TotalsPageItems
+  batchUpdateTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]): Observable<number> {
+    return this.putRequest<number>('batchupdate', totalsPageItemDtos);
+  }
+
+  // Add multiple TotalsPageItems
+  batchAddTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]): Observable<number> {
+    return this.postRequest<number>('batchadd', totalsPageItemDtos);
+  }
+
+  // delet multiple TotalsPageItems
+  batchDeleteTotalsPageItemsByIds(ids: string[]): Observable<number> {
+    return this.postRequest<number>('batchdelete', ids);
+  }  
 }

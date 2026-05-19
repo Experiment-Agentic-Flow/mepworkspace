@@ -165,6 +165,10 @@
   [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
 
+<bs-confirm-modal #confirmFailedDuplicateModal [id]="'bs-confirm-duplicate-failed'" (okClicked)="confirmDuplicateFailed($event)"
+  [isBubbleErrorToolTip]="true">
+</bs-confirm-modal>
+
 <bs-simple-modal
   #nowhereToMoveToModal
   [id]="'nowhereToMoveToModal'"
@@ -181,4 +185,4 @@
   </duplicate-estimate>
 </twineworkspace-bs-component-modal>
 
-<twineworkspace-spinner [loading]="!estimatesLoaded || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate || movingEstimateToProject"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="!estimatesLoaded || !!duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate || movingEstimateToProject"></twineworkspace-spinner>

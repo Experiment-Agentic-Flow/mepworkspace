@@ -854,8 +854,12 @@ export class WbsLoadSaveService {
     this.wbsItemsImportFailed$.next(null);
   }
 
-  clearLoadHierarchyFailed() {
+  clearLoadHierarchiesFailed() {
     this.wbsHierarchiesLoadFailed$.next(null);
+  }
+
+  clearLoadIntersectsFailed() {
+    this.wbsItemIntersectsLoadFailed$.next(null);
   }
 
   clearUpdatedWbsItemIntersects() {
@@ -902,6 +906,9 @@ export class WbsLoadSaveServiceStub {
     return of(undefined)
   };
 
+  get wbsItemIntersectsLoadFailed$() {
+    return of(undefined)
+  };
   get wbsItemIntersectsUpdated$() {
     return of(undefined)
   };
@@ -1027,6 +1034,12 @@ export class WbsLoadSaveServiceStub {
 
   clearImportedItems() {}
   clearImportItemsFailed() {}
+
+  clearLoadIntersectsFailed() {}
+  clearUpdatedWbsItemIntersects() {}
+  clearUpdateWbsItemIntersectsFailed() {}
+  clearDeletedWbsItemIntersects() {}
+  clearDeletedWbsItemIntersectsFailed() {}
 
   clearLoadHierarchyFailed() {}
 

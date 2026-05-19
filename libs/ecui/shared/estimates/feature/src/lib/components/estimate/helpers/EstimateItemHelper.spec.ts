@@ -1,6 +1,7 @@
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateItemHelper } from './EstimateItemHelper';
+import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('EstimateItemHelper', () => {
   describe('parseEstimateItems', () => {
@@ -16,7 +17,7 @@ describe('EstimateItemHelper', () => {
       // });
       // dtos.push(header);
 
-      const header = new EstimateItem(estimate.id,'1');
+      const header = { estimateId: estimate.id, id: '1'} as EstimateItemDto;
       header.description = 'Test';
       header.assemblyHeaderId = '1';
 
@@ -27,7 +28,7 @@ describe('EstimateItemHelper', () => {
       //     id: item.itemId, description: 'M1', assemblyHeaderId: header.itemId, assemblyMemberId: item.itemId, parentItemId: header.itemId
       // });
       // dtos.push(item);
-      const item1 = new EstimateItem(estimate.id,'2');
+      const item1 = { estimateId: estimate.id, id: '2'} as EstimateItemDto;
       item1.description = 'M1';
       item1.assemblyHeaderId = header.id,
       item1.assemblyMemberId = '2';
@@ -41,7 +42,7 @@ describe('EstimateItemHelper', () => {
       // });
       // dtos.push(item);
 
-      const item2 = new EstimateItem(estimate.id,'3');
+      const item2 = { estimateId: estimate.id, id: '3'} as EstimateItemDto;
       item2. description = 'M2';
       item2.assemblyHeaderId = header.id;
       item2.assemblyMemberId = '3';
@@ -54,11 +55,11 @@ describe('EstimateItemHelper', () => {
       //     id: footer.itemId, description: '(End Assembly: Test)', assemblyHeaderId: header.itemId
       // });
       // dtos.push(footer);
-      const footer = new EstimateItem(estimate.id,'4');
+      const footer = { estimateId: estimate.id, id: '4'} as EstimateItemDto;
       footer.description = '(End Assembly: Test)';
       footer.assemblyHeaderId = header.id;
 
-      const normal = new EstimateItem(estimate.id, '5');
+      const normal = { estimateId: estimate.id, id: '5'} as EstimateItemDto;
       normal.description = 'Normal';
 
       EstimateItemHelper.endAssembly = EstimateItemHelper.endAssemblyConst;

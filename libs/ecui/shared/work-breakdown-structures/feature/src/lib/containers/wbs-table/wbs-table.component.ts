@@ -192,7 +192,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
     this.disableTableCreateButton(true);
     this.showSnackbar(this.translate('loadFailed'), SnackbarEntryMessageType.Error);
     this.initializeEmptyState(error);
-    this.wbsLoadSave.clearLoadHierarchyFailed();
+    this.wbsLoadSave.clearLoadHierarchiesFailed();
   }
 
   initializeEmptyState(error?: HttpErrorResponse) {

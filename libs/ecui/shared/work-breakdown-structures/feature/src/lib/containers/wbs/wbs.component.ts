@@ -309,7 +309,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     const errorMessage = this.translation.translate("wbs.itemsContainer.loadFailed");
     this.showSnackbar(errorMessage, SnackbarEntryMessageType.Error);
     console.log(errorMessage + "  Error status code: " + error.error.status);
-    this.wbsLoadSave.clearLoadHierarchyFailed();
+    this.wbsLoadSave.clearLoadHierarchiesFailed();
   }
 
   wbsHierarchyWasUpdated(update: {wbsHierarchy: WbsHierarchy, patch: JsonPatch}) {

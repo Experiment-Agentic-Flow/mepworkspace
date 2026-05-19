@@ -64,7 +64,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
     this.wbsLoadSave.wbsHierarchyDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deletedId => {
       if (deletedId) {
-        if (deletedId === this.wbsHierarchyToDelete.id) {
+        if (deletedId === this.wbsHierarchyToDelete?.id) {
           this.wbsHierarchyWasDeleted(this.estimate, this.wbsHierarchyToDelete, this.estimateDataAccess);
           //this.wbsHierarchies = this.getEstimateHierarchies(this._estimate);
           this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.deleteSuccess'));
@@ -75,7 +75,7 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
 
     this.wbsLoadSave.wbsHierarchyDeleteFailed$.pipe(takeUntil(this.unsubscribe)).subscribe(failure => {
       if (failure) {
-        if (failure.id === this.wbsHierarchyToDelete.id) {
+        if (failure.id === this.wbsHierarchyToDelete?.id) {
           this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.deleteFailed'));
           this.wbsHierarchyToDelete = undefined;
         }

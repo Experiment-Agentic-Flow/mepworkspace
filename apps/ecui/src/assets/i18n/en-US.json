@@ -1387,6 +1387,10 @@
       "okButton": "OK",
       "cancelButton": "Cancel"
     },
+    "duplicateEstimateFailed": {
+      "title": "Duplicate Estimate Failed",
+      "message": "The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
@@ -2101,6 +2105,19 @@
     }
   },
 
+  "typeName": {
+    "estimateItem": "Estimate Item",
+    "estimateItems": "Estimate Items",
+    "totalsPageItem": "Totals Page Item",
+    "totalsPageItems": "Totals Page Items",
+    "wbsHierarchy": "WBS Hierarchy",
+    "wbsHierarchies": "WBS Hierarchies",
+    "wbsItem": "WBS Item",
+    "wbsItems": "WBS Items",
+    "wbsEstimateIntersect": "WBS Estimate Intersect",
+    "wbsEstimateIntersects": "WBS Estimate Intersects"
+  },
+
   "errorMessageForServiceFailures": {
     "errorFormulaService": "Error when communicating with Formula service",
     "loadingData": "Failed to load data",
@@ -2132,6 +2149,7 @@
     "updatingItems": "Failed to update items",
     "creatingItems": "Failed to create items",
     "deletingItems": "Failed to delete items",
+    "loadingItems": "Failed to load items",
     "creatingWbsItems": "Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "Failed to create, update, and or delete items",
