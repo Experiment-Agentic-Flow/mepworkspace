@@ -89,7 +89,7 @@
     </div>
   }
 
-  @if (!showCreateForm() && hasLoadedModels() && allAssemblies().length === 0) {
+  @if (!showCreateForm() && hasLoadedModels() && assemblyLoading()) {
     <div class="loading-state">
       <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assemblies"></modus-wc-loader>
       <p>Loading assemblies...</p>

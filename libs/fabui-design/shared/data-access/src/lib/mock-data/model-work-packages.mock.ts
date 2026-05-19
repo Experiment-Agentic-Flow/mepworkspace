@@ -34,7 +34,7 @@
  * - `exportStoreSnapshotForModel()` serializes live store state back to seed format.
  */
 
-import { DomainType, IFabItem } from '../models/assembly.model';
+import { IFabItem } from '../models/assembly.model';
 
 const westminsterModelFile = 'Westminster Pipe Demo 2024.trb';
 
@@ -243,7 +243,7 @@ function westminsterLoose(wpId: string, suffixes: number[]): IFabItem[] {
 /**
  * Westminster Pipe Demo 2024 — Corsa snapshot from 2026-05-18.
  * TC project `yo3lngPShY4`, file id `rsMneTzaHKY`.
- * 7 WPs (WW-NW-001…005, HWS-L4-001, HWR-L4-001) + 11 assemblies.
+ * 7 WPs (WW-NW-001…005, HWS-L4-001, HWR-L4-001), no seeded assemblies.
  */
 function buildWestminsterSeed(): ModelWpSeed {
   return {
@@ -339,140 +339,7 @@ function buildWestminsterSeed(): ModelWpSeed {
         children: westminsterLoose('wp-1779117351609-po0fph', HWR_L4_001_LOOSE),
       },
     ],
-    assemblies: [
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:Bathroom Group-001',
-        name: 'Bathroom Group-001',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-32','rsMneTzaHKY.trb-33','rsMneTzaHKY.trb-34','rsMneTzaHKY.trb-35','rsMneTzaHKY.trb-36','rsMneTzaHKY.trb-37','rsMneTzaHKY.trb-38','rsMneTzaHKY.trb-3643','rsMneTzaHKY.trb-3650','rsMneTzaHKY.trb-3652','rsMneTzaHKY.trb-3655','rsMneTzaHKY.trb-3662','rsMneTzaHKY.trb-3665','rsMneTzaHKY.trb-3668','rsMneTzaHKY.trb-3672','rsMneTzaHKY.trb-3676','rsMneTzaHKY.trb-3680','rsMneTzaHKY.trb-3684','rsMneTzaHKY.trb-3689','rsMneTzaHKY.trb-3696','rsMneTzaHKY.trb-3703','rsMneTzaHKY.trb-3706','rsMneTzaHKY.trb-3709','rsMneTzaHKY.trb-3712','rsMneTzaHKY.trb-3715','rsMneTzaHKY.trb-3718','rsMneTzaHKY.trb-3721','rsMneTzaHKY.trb-3724','rsMneTzaHKY.trb-3727','rsMneTzaHKY.trb-3730','rsMneTzaHKY.trb-8396','rsMneTzaHKY.trb-8429','rsMneTzaHKY.trb-8430','rsMneTzaHKY.trb-8431','rsMneTzaHKY.trb-8432','rsMneTzaHKY.trb-8434','rsMneTzaHKY.trb-8435','rsMneTzaHKY.trb-8436','rsMneTzaHKY.trb-8437'],
-        assemblyColor: '#E63946',
-        fabDataAssembly: { ready: false },
-        materials: ['Alloy', 'Carbon'],
-        workPackageId: 'wp-1778587294329-ro3ovy',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-002',
-        name: 'HWR-002',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-647','rsMneTzaHKY.trb-2788','rsMneTzaHKY.trb-3803','rsMneTzaHKY.trb-3849','rsMneTzaHKY.trb-3852','rsMneTzaHKY.trb-4040','rsMneTzaHKY.trb-8449','rsMneTzaHKY.trb-8450'],
-        assemblyColor: '#F39C12',
-        fabDataAssembly: { ready: false },
-        materials: ['Carbon'],
-        workPackageId: 'wp-1778587280747-2nky13',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-003',
-        name: 'HWR-003',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-653','rsMneTzaHKY.trb-2783','rsMneTzaHKY.trb-5817','rsMneTzaHKY.trb-5830','rsMneTzaHKY.trb-8487'],
-        assemblyColor: '#9B59B6',
-        fabDataAssembly: { ready: false },
-        materials: ['Alloy', 'Carbon'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-003',
-        name: 'HWS-003',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-659','rsMneTzaHKY.trb-2780','rsMneTzaHKY.trb-7460','rsMneTzaHKY.trb-7465','rsMneTzaHKY.trb-9385'],
-        assemblyColor: '#00BCD4',
-        fabDataAssembly: { ready: false },
-        materials: ['Copper'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-002',
-        name: 'HWS-002',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-665','rsMneTzaHKY.trb-2779','rsMneTzaHKY.trb-7430','rsMneTzaHKY.trb-7435','rsMneTzaHKY.trb-8451'],
-        assemblyColor: '#E84393',
-        fabDataAssembly: { ready: false },
-        materials: ['Malleable', 'Aluminum'],
-        workPackageId: 'wp-1778587280747-2nky13',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-001',
-        name: 'HWS-001',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2777','rsMneTzaHKY.trb-2778','rsMneTzaHKY.trb-3598','rsMneTzaHKY.trb-3792','rsMneTzaHKY.trb-3797','rsMneTzaHKY.trb-3800','rsMneTzaHKY.trb-7411','rsMneTzaHKY.trb-7416','rsMneTzaHKY.trb-7419','rsMneTzaHKY.trb-7424','rsMneTzaHKY.trb-7427','rsMneTzaHKY.trb-8409','rsMneTzaHKY.trb-8446','rsMneTzaHKY.trb-9382','rsMneTzaHKY.trb-9383'],
-        assemblyColor: '#1ABC9C',
-        fabDataAssembly: { ready: false },
-        materials: ['Aluminum'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-004',
-        name: 'HWS-004',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2781','rsMneTzaHKY.trb-7471','rsMneTzaHKY.trb-7476','rsMneTzaHKY.trb-7479','rsMneTzaHKY.trb-9386','rsMneTzaHKY.trb-9388'],
-        assemblyColor: '#E67E22',
-        fabDataAssembly: { ready: false },
-        materials: ['Stainless', 'Copper'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWS-005',
-        name: 'HWS-005',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2782','rsMneTzaHKY.trb-7487','rsMneTzaHKY.trb-7492','rsMneTzaHKY.trb-7495','rsMneTzaHKY.trb-8296','rsMneTzaHKY.trb-9387'],
-        assemblyColor: '#3F51B5',
-        fabDataAssembly: { ready: false },
-        materials: ['Carbon'],
-        workPackageId: 'wp-1778587255128-1dxcp0',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-004',
-        name: 'HWR-004',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2784','rsMneTzaHKY.trb-5822','rsMneTzaHKY.trb-5833','rsMneTzaHKY.trb-5836','rsMneTzaHKY.trb-9025','rsMneTzaHKY.trb-9389'],
-        assemblyColor: '#27AE60',
-        fabDataAssembly: { ready: false },
-        materials: ['PVC'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-005',
-        name: 'HWR-005',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2785','rsMneTzaHKY.trb-7498','rsMneTzaHKY.trb-7506','rsMneTzaHKY.trb-9026'],
-        assemblyColor: '#D63031',
-        fabDataAssembly: { ready: false },
-        materials: ['Aluminum', 'PVC'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-      {
-        fabItemType: 'assembly',
-        id: 'rsMneTzaHKY::drawing-spool:HWR-001',
-        name: 'HWR-001',
-        domain: 'Pipe' as DomainType,
-        modelInfo: { modelId: 'rsMneTzaHKY', versionId: '', name: 'rsMneTzaHKY', isLoaded: true },
-        itemIds: ['rsMneTzaHKY.trb-2786','rsMneTzaHKY.trb-2787','rsMneTzaHKY.trb-3787','rsMneTzaHKY.trb-3843','rsMneTzaHKY.trb-3846','rsMneTzaHKY.trb-7441','rsMneTzaHKY.trb-7446','rsMneTzaHKY.trb-7449','rsMneTzaHKY.trb-7454','rsMneTzaHKY.trb-7647','rsMneTzaHKY.trb-8246','rsMneTzaHKY.trb-8399','rsMneTzaHKY.trb-9384'],
-        assemblyColor: '#6C5CE7',
-        fabDataAssembly: { ready: false },
-        materials: ['Stainless', 'Copper'],
-        workPackageId: 'wp-1778587269151-wv2mqf',
-      },
-    ],
+    assemblies: [],
   };
 }
 
