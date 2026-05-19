@@ -290,9 +290,20 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
     await this.descriptionInput.fill(fields.description);
 
-    const measureType = fields.measureType ?? "count";
-    if (fields.measureType) {
-      await this.selectMeasureType(fields.measureType);
+    // Resolve once and gate every downstream decision on the same value.
+    // Previous shape split the two — `const measureType = fields.measureType
+    // ?? "count"` then `if (fields.measureType) selectMeasureType(...)` —
+    // which gave the misleading impression that mutating the `??` default
+    // would change which branch ran. It did not: the gate read the RAW
+    // `fields.measureType`, the branch read the RESOLVED one. Anyone
+    // editing the default-side later would silently leave the gate
+    // pointing at the old behaviour. The current form makes the resolved
+    // value the single source of truth and skips the redundant
+    // `selectMeasureType("count")` call when the panel is already on
+    // its default measure type (count).
+    const measureType: MeasureType = fields.measureType ?? "count";
+    if (measureType !== "count") {
+      await this.selectMeasureType(measureType);
     }
 
     if (measureType === "length") {

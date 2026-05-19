@@ -9,6 +9,7 @@ import { test, expect } from "../../Fixtures/index";
 import type { IEstimateLineItem } from "../../Core/Configuration/types";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
+import { generateRunId } from "../../Utils/run-id";
 
 /**
  * HON-38322 — Length-based Estimate Item Takeoff via UI (with pricing,
@@ -35,16 +36,6 @@ import { EstimatePage } from "../../Pages/estimate.page";
  *      matches and whose length / price / labor cells reflect what we
  *      typed.
  */
-
-/**
- * Generate a fresh per-invocation run id so multiple tests in the file
- * never collide on item description. Same construction as HON-38253 and
- * HON-38228 — per-call lazy + random suffix ensures the description is
- * unique even when two tests run within 1 ms.
- */
-function generateRunId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
 
 test.describe("Estimate Item Takeoff — length-based (UI)", () => {
   // Same 300 s budget as the count-based scenario. The length flow has one
