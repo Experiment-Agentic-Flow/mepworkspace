@@ -8,6 +8,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
 import { VersionCellTemplateComponent } from './components/model-grid/template/version-cell-template/version-cell-template.component';
+import { PreviousVersionsComponent } from './components/previous-versions/previous-versions.component';
 import {
   DxFileUploaderModule,
   DxListModule,
@@ -26,6 +27,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { ShowHidePreviousVersionsCellTemplateComponent } from './components/model-grid/template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -51,6 +53,8 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxTooltipModule,
     VersionCellTemplateComponent,
     ManageModelsComponent,
+    PreviousVersionsComponent,
+    ShowHidePreviousVersionsCellTemplateComponent
     UpdateModelVersionDialogComponent,
   ],
   declarations: [

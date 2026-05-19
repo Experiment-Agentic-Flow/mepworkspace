@@ -44,6 +44,10 @@ export interface Model3D {
   baseVersionDetails?: ConnectFileVersion | null;
 }
 
+export interface Model3DWithVersionsExpansionState extends Model3D {
+  isVersionsRowExpanded: boolean;
+}
+
 export enum StatusType {
   None,
   InProgress,
