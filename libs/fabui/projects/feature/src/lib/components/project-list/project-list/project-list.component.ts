@@ -9,6 +9,7 @@ import { LoadOptions } from 'devextreme/data/load_options';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { FormatDateTimePipe } from '@hcworkspace/fabui/shared/common/util';
 import {
+  isLightColor,
   FilterElement,
   FilterGroup,
   KeywordSearchField,
@@ -32,7 +33,6 @@ import {
 
 type ApiFilterField =
   | 'status'
-  | 'priority'
   | 'projecttype'
   | 'assignedshop'
   | 'company'
@@ -98,6 +98,8 @@ export class ProjectListComponent {
     sorting: true,
     filtering: true,
   };
+
+  public readonly isLightColor = isLightColor;
 
   public readonly projectsDataSource = computed(() => {
     const searchTerm = this.searchTerm().trim();
@@ -358,7 +360,6 @@ export class ProjectListComponent {
     const conditions: FilterElement[] = [];
 
     this.appendFilterCondition(conditions, 'status', filterState.selectedStatus);
-    this.appendFilterCondition(conditions, 'priority', filterState.selectedPriority);
     this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
     this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
     this.appendFilterCondition(conditions, 'company', filterState.selectedCompany);
@@ -500,22 +501,6 @@ export class ProjectListComponent {
       case 'completed':
         return 'success';
       case 'on-hold':
-        return 'danger';
-      default:
-        return '';
-    }
-  }
-
-  getPriorityColor(priority: string): string {
-    const normalized = (priority ?? '').toLowerCase();
-    switch (normalized) {
-      case 'low':
-        return 'tertiary';
-      case 'medium':
-        return 'warning';
-      case 'high':
-        return 'danger';
-      case 'critical':
         return 'danger';
       default:
         return '';

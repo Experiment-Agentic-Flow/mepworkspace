@@ -4,9 +4,7 @@ import { TrimbleConnectInfo } from './trimble-connect-info.model';
 
 export interface CreateProjectRequest {
   description: string;
-  materialType: string;
   name: string;
-  priority: string;
   projectType: string;
   startDate: string;
   status: string;
@@ -17,7 +15,6 @@ export interface CreateProjectRequest {
   notes?: string | null;
   number?: string | null;
   prefix?: string | null;
-  primaryMaterial?: string | null;
   projectPhoto?: string | null;
   sequence?: string | null;
   estimatedCompletion?: string | null;

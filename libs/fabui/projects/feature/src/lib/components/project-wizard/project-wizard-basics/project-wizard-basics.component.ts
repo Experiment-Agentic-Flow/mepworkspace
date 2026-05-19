@@ -6,7 +6,7 @@ import {
   getProjectColors,
   isLightColor,
   ProjectColor,
-  ProjectPriority,
+  Project,
   ProjectStatus,
   TCProject,
 } from '@hcworkspace/fabui/projects/model';
@@ -15,19 +15,19 @@ import {
   FabuiModusWcText,
   FabuiModusWcTextarea,
   FabuiModusWcSelect,
+  FabuiModusWcLabel,
 } from '@hcworkspace/fabui/shared/common/ui';
 import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem, PickListName } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
 
 import { TDateISODateTime } from '@hcworkspace/fabui/shared/common/model';
 
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { ModusWcFileDropzone } from '@trimble-oss/moduswebcomponents-angular';
-import { filter, take } from 'rxjs';
+import { ModusWcFileDropzone, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { filter } from 'rxjs';
 
 type BasicsFormGroup = FormGroup<{
   name: FormControl<string | null>;
@@ -37,11 +37,9 @@ type BasicsFormGroup = FormGroup<{
   number: FormControl<string | null>;
   description: FormControl<string | null>;
   status: FormControl<string | null>;
-  priority: FormControl<string | null>;
   startDate: FormControl<string | null>;
   estimatedCompletion: FormControl<string | null>;
   projectType: FormControl<string | null>;
-  materialType: FormControl<string | null>;
   assignedShop: FormControl<string | null>;
   color: FormControl<string | null>;
   projectPhoto: FormControl<string | null>;
@@ -58,10 +56,12 @@ type FeedbackMessage = { key: string; message: string };
     ReactiveFormsModule,
     TranslocoModule,
     ModusWcFileDropzone,
+    ModusWcIcon,
     FabuiModusWcDate,
     FabuiModusWcText,
     FabuiModusWcTextarea,
     FabuiModusWcSelect,
+    FabuiModusWcLabel,
   ],
   providers: [
     {
@@ -78,9 +78,9 @@ export class ProjectWizardBasicsComponent {
   tcProjects: TCProject[] = [];
   private firstTime = true;
   private readonly suggestedProjectColor = signal<string | null>(null);
-  readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
+  readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
 
-  readonly valueChange = output<Partial<ProjectWizardDraft>>();
+  readonly valueChange = output<Partial<Project>>();
   readonly validityChange = output<boolean>();
 
   private readonly formBuilder = inject(FormBuilder);
@@ -88,19 +88,14 @@ export class ProjectWizardBasicsComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
 
   readonly statuses = Object.values(ProjectStatus);
-  readonly priorities = Object.values(ProjectPriority);
   readonly picklists = signal<Record<string, PickListItem[]>>({});
   private readonly validationMessages: Partial<Record<BasicsControlName, FeedbackMessage[]>> = {
     name: [
       { key: 'required', message: 'validation.projectNameRequired' },
       { key: 'minlength', message: 'validation.projectNameMinLength' },
     ],
-    startDate: [{ key: 'required', message: 'validation.startDateRequired' }],
     status: [{ key: 'required', message: 'validation.statusRequired' }],
-    priority: [{ key: 'required', message: 'validation.priorityRequired' }],
-    projectType: [{ key: 'required', message: 'validation.projectTypeRequired' }],
-    materialType: [{ key: 'required', message: 'validation.materialTypeRequired' }],
-    description: [{ key: 'required', message: 'validation.descriptionRequired' }],
+    sequence: [{ key: 'required', message: 'validation.sequenceRequired' }],
   };
   readonly form: BasicsFormGroup = this.formBuilder.group({
     name: this.formBuilder.control<string | null>(null, {
@@ -108,37 +103,26 @@ export class ProjectWizardBasicsComponent {
       validators: [Validators.required, Validators.minLength(2)],
     }),
     prefix: this.formBuilder.control<string | null>(null),
-    sequence: this.formBuilder.control<string | null>(null),
-    suffix: this.formBuilder.control<string | null>(null),
-    number: this.formBuilder.control<string | null>({ value: null, disabled: true }),
-    description: this.formBuilder.control<string | null>(null, {
+    sequence: this.formBuilder.control<string | null>(null, {
       validators: [Validators.required],
     }),
+    suffix: this.formBuilder.control<string | null>(null),
+    number: this.formBuilder.control<string | null>({ value: null, disabled: true }),
+    description: this.formBuilder.control<string | null>(null),
     status: this.formBuilder.control<string | null>(null, {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    priority: this.formBuilder.control<string | null>(null, {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    startDate: this.formBuilder.control<string | null>(null, { validators: [Validators.required] }),
+    startDate: this.formBuilder.control<string | null>(null),
     estimatedCompletion: this.formBuilder.control<string | null>(null),
-    projectType: this.formBuilder.control<string | null>(null, {
-      validators: [Validators.required],
-    }),
-    materialType: this.formBuilder.control<string | null>(null, {
-      validators: [Validators.required],
-    }),
+    projectType: this.formBuilder.control<string | null>(null),
     assignedShop: this.formBuilder.control<string | null>(null),
     color: this.formBuilder.control<string | null>(null),
     projectPhoto: this.formBuilder.control<string | null>(null),
   });
 
   readonly statusOptions = computed(() => this.buildOptions('status'));
-  readonly priorityOptions = computed(() => this.buildOptions('priority'));
   readonly projectTypeOptions = computed(() => this.buildOptions('projectType'));
-  readonly materialTypeOptions = computed(() => this.buildOptions('materialType'));
   readonly shopOptions = computed(() => this.buildOptions('shopOption'));
   readonly projectColors: ProjectColor[] = getProjectColors();
   readonly isLightColor = isLightColor;
@@ -159,7 +143,7 @@ export class ProjectWizardBasicsComponent {
       });
     this.projectsFacade.getLatestProjectColor('projects.wizard-basics');
 
-    this.pickListFacade.getPickList(['status', 'priority', 'projectType', 'materialType', 'shopOption']);
+    this.pickListFacade.getPickList(['status', 'projectType', 'shopOption']);
     this.pickListFacade.picklist$.pipe(takeUntilDestroyed()).subscribe((picklists) => {
       const mapped: Record<string, PickListItem[]> = {};
       picklists.forEach((list) => {
@@ -185,18 +169,11 @@ export class ProjectWizardBasicsComponent {
       // Set relevant Corsa Project info from the selected TC Project
       if (this.firstTime) {
         this.firstTime = false;
-        const tcProjectId = this.project()?.trimbleConnectLinkedProjectId;
+        const tcProjectId = this.project()?.trimbleConnect?.projectId ?? null;
         const tcProject = this.tcProjects.find((p) => p.id === tcProjectId);
         if (tcProject) {
           this.updateCorsaProjectFromTCProject(tcProject);
-        } else {
-          draft.trimbleConnect = null;
         }
-      }
-
-      // Default start date to today if not set
-      if (!draft.startDate) {
-        draft.startDate = new Date().toISOString().split('T')[0];
       }
 
       //--- convert ISO UTC date string to local YYYY-MM-DD for modus date picker
@@ -225,11 +202,9 @@ export class ProjectWizardBasicsComponent {
           number,
           description: draft.description ?? null,
           status: draft.status ?? null,
-          priority: draft.priority ?? null,
           startDate: localStartDate,
           estimatedCompletion: localEstimatedCompletion,
           projectType: draft.projectType ?? null,
-          materialType: draft.materialType ?? null,
           assignedShop: draft.assignedShop ?? null,
           color: draft.color,
           projectPhoto: draft.projectPhoto ?? null,
@@ -269,7 +244,7 @@ export class ProjectWizardBasicsComponent {
     return [year, month, day].join('-');
   }
 
-  private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<ProjectWizardDraft> {
+  private mapFormValueToProject(value: BasicsFormGroup['value']): Partial<Project> {
     //--- convert local yyyy-mm-dd to ISO UTC suitable for backend storage
     //--- convert local YYYY-MM-DD from modus date picker to ISO UTC for backend storage
     let utcStartDate: TDateISODateTime | null = null;
@@ -292,11 +267,9 @@ export class ProjectWizardBasicsComponent {
       number: this.composeProjectNumber(value) ?? null,
       description: value.description ?? null,
       status: value.status ?? null,
-      priority: value.priority ?? null,
       startDate: utcStartDate,
       estimatedCompletion: utcEstimatedCompletion,
       projectType: value.projectType ?? null,
-      materialType: value.materialType ?? null,
       assignedShop: value.assignedShop ?? null,
       color: value.color ?? null,
       projectPhoto: value.projectPhoto ?? null,

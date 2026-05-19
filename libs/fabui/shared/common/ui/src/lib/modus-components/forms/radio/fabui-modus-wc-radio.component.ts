@@ -42,7 +42,7 @@ import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.compon
     <div class="fabui-control-row">
       <modus-wc-radio
         [customClass]="customClass()"
-        [disabled]="isDisabled"
+        [disabled]="isDisabled || radioDisabled()"
         [inputId]="inputId()"
         [inputTabIndex]="inputTabIndex()"
         [label]="label()"
@@ -78,6 +78,7 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   inputTabIndex = input<number | undefined>(undefined);
   label = input<string | undefined>(undefined);
   name = input<string | undefined>(undefined);
+  radioDisabled = input(false);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
 

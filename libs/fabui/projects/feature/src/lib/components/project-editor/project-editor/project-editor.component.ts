@@ -6,7 +6,6 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
 import { ProjectEditorBasicsComponent } from '../project-editor-basics/project-editor-basics.component';
 import { ProjectEditorIntegrationsComponent } from '../project-editor-integrations/project-editor-integrations.component';
 import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
@@ -60,7 +59,7 @@ export class ProjectEditorComponent {
 
   readonly projectId = signal<string | null>(null);
   readonly project = signal<Project | null>(null);
-  readonly draft = signal<Partial<ProjectWizardDraft>>({});
+  readonly draft = signal<Partial<Project>>({});
   readonly activeTab = signal<ProjectEditorTabId>('basics');
   readonly syncingFromUrl = signal(false);
   readonly returnUrl = signal<string | null>(null);
@@ -185,7 +184,7 @@ export class ProjectEditorComponent {
     this.activeTab.set(tabId);
   }
 
-  onDraftChange(partial: Partial<ProjectWizardDraft>): void {
+  onDraftChange(partial: Partial<Project>): void {
     if (!partial) {
       return;
     }
@@ -241,13 +240,11 @@ export class ProjectEditorComponent {
     return buildReturnUrlLink(this.router, this.returnUrl());
   }
 
-  private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {
+  private buildUpdateRequest(_base: Project | null, draft: Partial<Project>): UpdateProjectRequest {
 
     const payload = {
       description: draft.description ?? null,
-      materialType: draft.materialType ?? null,
       name: draft.name ?? null,
-      priority: draft.priority ?? null,
       startDate: draft.startDate ?? null,
       status: draft.status ?? null,
       assignedShop: draft.assignedShop ?? null,
@@ -257,7 +254,6 @@ export class ProjectEditorComponent {
       notes: draft.notes ?? null,
       number: draft.number ?? null,
       prefix: draft.prefix ?? null,
-      primaryMaterial: draft.primaryMaterial ?? null,
       projectPhoto: draft.projectPhoto ?? null,
       projectType: draft.projectType ?? null,
       sequence: draft.sequence ?? null,
@@ -270,37 +266,6 @@ export class ProjectEditorComponent {
     };
 
     return payload;
-
-    /*
-    const pick = (value: string | null | undefined, fallback: string | null | undefined): string =>
-    (value ?? fallback ?? '').toString();
-
-    return {
-      description: pick(draft.description ?? null, base?.description ?? null),
-      materialType: pick(draft.materialType ?? null, base?.materialType ?? null),
-      name: pick(draft.name ?? null, base?.name ?? null),
-      priority: pick(draft.priority ?? null, base?.priority ?? null),
-      startDate: pick(draft.startDate ?? null, base?.startDate ?? null),
-      status: pick(draft.status ?? null, base?.status ?? null),
-      assignedShop: draft.assignedShop ?? base?.assignedShop ?? null,
-      color: draft.color ?? base?.color ?? null,
-      company: draft.company ?? base?.company ?? null,
-      jobsiteAddress: draft.jobsiteAddress ?? base?.jobsiteAddress,
-      notes: draft.notes ?? base?.notes ?? null,
-      number: draft.number ?? base?.number ?? null,
-      prefix: draft.prefix ?? base?.prefix ?? null,
-      primaryMaterial: draft.primaryMaterial ?? base?.primaryMaterial ?? null,
-      projectPhoto: draft.projectPhoto ?? base?.projectPhoto ?? null,
-      projectType: draft.projectType ?? base?.projectType ?? null,
-      sequence: draft.sequence ?? base?.sequence ?? null,
-      estimatedCompletion: draft.estimatedCompletion ?? base?.estimatedCompletion ?? null,
-      actualCompletion: draft.actualCompletion ?? base?.actualCompletion ?? null,
-      suffix: draft.suffix ?? base?.suffix ?? null,
-      tags: draft.tags ?? base?.tags ?? null,
-      trimbleConnect: draft.trimbleConnect ?? base?.trimbleConnect,
-      projectManagement: draft.projectManagement ?? base?.projectManagement,
-    };
-    */
   }
 
   private isTabId(value: string | null): value is ProjectEditorTabId {

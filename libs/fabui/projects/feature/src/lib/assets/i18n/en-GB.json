@@ -71,12 +71,6 @@
       "onHold": "On Hold",
       "completed": "Completed"
     },
-    "priority": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
-      "critical": "Critical"
-    },
     "sortOptions": {
       "actualcompletion": "Actual Completion",
       "assignedshop": "Assigned Shop",
@@ -92,9 +86,6 @@
       "notes": "Notes",
       "number": "Project Number",
       "prefix": "Prefix",
-      "primarymaterial": "Primary Material",
-      "priority": "Priority",
-      "projectmaterialtype": "Project Material Type",
       "projecttype": "Project Type",
       "sequence": "Sequence",
       "startdate": "Start Date",
@@ -112,13 +103,6 @@
     "planning": "Planning",
     "pending": "Pending",
     "in-progress": "In Progress"
-  },
-  "priority": {
-    "all": "All Priority",
-    "critical": "Critical",
-    "high": "High",
-    "medium": "Medium",
-    "low": "Low"
   },
   "viewTable": {
     "columns": {
@@ -153,7 +137,6 @@
     "location": "Location",
     "metadata": "Metadata",
     "models": "Models",
-    "priority": "Priority",
     "progress": "Progress",
     "projectDetails": "Project Details",
     "projectManager": "Project Manager",
@@ -242,6 +225,9 @@
     "steps": {
       "basics": {
         "projectPhoto": "Project Photo",
+        "uploadPhotoPlaceholderText": "Drop image here",
+        "uploadPhotoPlaceholderSubtext": "or click to upload",
+        "projectColor": "Project Color",
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
@@ -255,9 +241,6 @@
         "assignedShop": "Assigned Shop",
         "prefix": "Prefix",
         "prefixPlaceholder": "FAB",
-        "primaryMaterial": "Primary Material",
-        "primaryMaterialPlaceholder": "Steel, Copper, PVC…",
-        "priority": "Priority",
         "projectIdentification": "Project Identification",
         "projectName": "Project Name",
         "projectNamePlaceholder": "Example: Skyline Tower",
@@ -273,22 +256,18 @@
         "validation": {
           "projectNameRequired": "Project name is required",
           "projectNameMinLength": "Project name must be at least 2 characters",
-          "startDateRequired": "Start date is required",
           "statusRequired": "Status is required",
-          "priorityRequired": "Priority is required",
-          "projectTypeRequired": "Project type is required",
-          "materialTypeRequired": "Primary material is required",
-          "descriptionRequired": "Description is required"
+          "sequenceRequired": "Sequence is required"
         }
       },
       "home": {
-        "connectExistingDescription": "Link to Project Sight or Trimble Connect.",
-        "connectExistingFeature1": "Link to Project Sight",
-        "connectExistingFeature2": "Link to Trimble Connect",
-        "connectExistingFeature3": "Sync existing data",
+        "connectExistingDescription": "Link to Trimble Connect.",
+        "connectExistingFeature1": "Link to Trimble Connect",
+        "connectExistingFeature2": "Sync existing data",
+        "connectExistingFeature3": "Reuse project settings",
         "connectExistingLabel": "Connect to Existing Project",
         "description": "Decide how you want to configure integrations.",
-        "formDescription": "Choose whether to configure ProjectSight and Trimble Connect during this wizard or complete that setup later.",
+        "formDescription": "Choose whether to configure Trimble Connect during this wizard or complete that setup later.",
         "formLabel": "How would you like to create your project?",
         "label": "Getting started",
         "newProjectDescription": "Set up a new project with all the details you need.",
@@ -300,7 +279,10 @@
       "integrations": {
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
         "cancel": "Cancel",
+        "warning": "Warning",
+        "changeTrimbleConnectProjectWarning": "Changing the Trimble Connect project could delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.",
         "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "confirmChangeTrimbleConnectProject": "Yes, Change Project",
         "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
         "createNewTCProject": "Create new Trimble Connect project",
@@ -310,10 +292,6 @@
         "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
         "noIntegration": "No integration",
-        "projectSight": "ProjectSight",
-        "projectSightModeAriaLabel": "ProjectSight mode",
-        "projectSightPortfolioLabel": "ProjectSight portfolio",
-        "projectSightPortfolioPlaceholder": "Existing ProjectSight portfolio or project ID",
         "projectToLink": "Project to link",
         "selectAnOption": "Select an option...",
         "trimbleConnect": "Trimble Connect",
@@ -325,9 +303,7 @@
         "addressLine1": "Address Line 1",
         "addressLine1Placeholder": "123 Industrial Way",
         "addressLine2": "Address Line 2",
-        "addressLine3": "Address Line 3",
         "addressLine2Placeholder": "Suite 400",
-        "addressLine3Placeholder": "Building A",
         "city": "City",
         "cityPlaceholder": "Denver",
         "country": "Country",
@@ -340,16 +316,7 @@
         "region": "Region",
         "regionPlaceholder": "Northeast",
         "stateProvince": "State / Province",
-        "stateProvincePlaceholder": "CO",
-        "validation": {
-          "countryRequired": "Country is required",
-          "addressLine1Required": "Address Line 1 is required",
-          "addressLine2Required": "Address Line 2 is required",
-          "addressLine3Required": "Address Line 3 is required",
-          "cityRequired": "City is required",
-          "stateProvinceRequired": "State / Province is required",
-          "postalCodeRequired": "Postal Code is required"
-        }
+        "stateProvincePlaceholder": "CO"
       },
       "tags": {
         "add": "Add",

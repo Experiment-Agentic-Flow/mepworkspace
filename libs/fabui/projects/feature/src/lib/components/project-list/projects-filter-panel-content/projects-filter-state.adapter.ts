@@ -8,14 +8,12 @@ export interface ProjectsFilterDateRange {
 
 type ProjectsFilterSectionId =
   | 'status'
-  | 'priority'
   | 'projectType'
   | 'assignedShop'
   | 'company';
 
 type ProjectsFilterMappedStateKey =
   | 'selectedStatus'
-  | 'selectedPriority'
   | 'selectedProjectType'
   | 'selectedAssignedShop'
   | 'selectedCompany';
@@ -29,7 +27,6 @@ type ProjectsFilterMappedState = Record<ProjectsFilterMappedStateKey, ProjectsFi
 
 const SECTION_MAPPINGS: ProjectsStateSectionMapping[] = [
   { sectionId: 'status', stateKey: 'selectedStatus' },
-  { sectionId: 'priority', stateKey: 'selectedPriority' },
   { sectionId: 'projectType', stateKey: 'selectedProjectType' },
   { sectionId: 'assignedShop', stateKey: 'selectedAssignedShop' },
   { sectionId: 'company', stateKey: 'selectedCompany' },
@@ -96,7 +93,6 @@ export function buildProjectsFilterStateFromSelection(
   const nextState: ProjectsFilterState = {
     searchTerm: currentState?.searchTerm || '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',

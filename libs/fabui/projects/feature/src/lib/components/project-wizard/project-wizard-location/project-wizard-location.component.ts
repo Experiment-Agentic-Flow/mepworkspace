@@ -6,9 +6,8 @@ import {
 	FormControl,
 	FormGroup,
 	ReactiveFormsModule,
-	Validators,
 } from '@angular/forms';
-import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -18,16 +17,12 @@ import {
   FabuiModusWcText,
   FabuiModusWcSelect,
 } from '@hcworkspace/fabui/shared/common/ui';
-import type { ISelectOption, IInputFeedbackProp } from '@hcworkspace/fabui/shared/common/ui';
-
-type LocationControlName = keyof LocationFormGroup['controls'];
-type FeedbackMessage = { key: string; message: string };
+import type { ISelectOption } from '@hcworkspace/fabui/shared/common/ui';
 
 type LocationFormGroup = FormGroup<{
 	region: FormControl<string | null>;
 	addressLine1: FormControl<string | null>;
 	addressLine2: FormControl<string | null>;
-	addressLine3: FormControl<string | null>;
 	city: FormControl<string | null>;
 	stateProvince: FormControl<string | null>;
 	postalCode: FormControl<string | null>;
@@ -43,9 +38,9 @@ type LocationFormGroup = FormGroup<{
 	styleUrls: ['./project-wizard-location.component.scss'],
 })
 export class ProjectWizardLocationComponent {
-	readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
+	readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
 
-	readonly valueChange = output<Partial<ProjectWizardDraft>>();
+	readonly valueChange = output<Partial<Project>>();
 	readonly validityChange = output<boolean>();
 
 	private readonly formBuilder = inject(FormBuilder);
@@ -55,7 +50,6 @@ export class ProjectWizardLocationComponent {
 		region: this.formBuilder.control<string | null>(null),
 		addressLine1: this.formBuilder.control<string | null>(null),
 		addressLine2: this.formBuilder.control<string | null>(null),
-		addressLine3: this.formBuilder.control<string | null>(null),
 		city: this.formBuilder.control<string | null>(null),
 		stateProvince: this.formBuilder.control<string | null>(null),
 		postalCode: this.formBuilder.control<string | null>(null),
@@ -65,22 +59,6 @@ export class ProjectWizardLocationComponent {
 	readonly picklists = signal<Record<string, PickListItem[]>>({});
 	readonly countryOptions = signal<PickListItem[]>([]);
 	readonly regionOptions = signal<PickListItem[]>([]);
-
-	readonly isAnyFieldFilled = signal(false);
-
-	private readonly locationFields: LocationControlName[] = [
-		'country', 'addressLine1', 'addressLine2', 'addressLine3', 'city', 'stateProvince', 'postalCode',
-	];
-
-	private readonly validationMessages: Partial<Record<LocationControlName, FeedbackMessage[]>> = {
-		country: [{ key: 'required', message: 'validation.countryRequired' }],
-		addressLine1: [{ key: 'required', message: 'validation.addressLine1Required' }],
-		addressLine2: [{ key: 'required', message: 'validation.addressLine2Required' }],
-		addressLine3: [{ key: 'required', message: 'validation.addressLine3Required' }],
-		city: [{ key: 'required', message: 'validation.cityRequired' }],
-		stateProvince: [{ key: 'required', message: 'validation.stateProvinceRequired' }],
-		postalCode: [{ key: 'required', message: 'validation.postalCodeRequired' }],
-	};
 
 	readonly countrySelectOptions = computed<ISelectOption[]>(() => [
 		{ label: '', value: '' },
@@ -108,7 +86,6 @@ export class ProjectWizardLocationComponent {
 			});
 
 		this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-			this.updateConditionalValidators();
 			this.valueChange.emit(this.mapFormValueToProject(value));
 			this.validityChange.emit(this.form.valid);
 		});
@@ -121,7 +98,6 @@ export class ProjectWizardLocationComponent {
 					region: jobsiteAddress.region ?? null,
 					addressLine1: jobsiteAddress.addressLine1 ?? null,
 					addressLine2: jobsiteAddress.addressLine2 ?? null,
-					addressLine3: jobsiteAddress.addressLine3 ?? null,
 					city: jobsiteAddress.city ?? null,
 					stateProvince: jobsiteAddress.stateProvince ?? null,
 					postalCode: jobsiteAddress.postalCode ?? null,
@@ -129,41 +105,9 @@ export class ProjectWizardLocationComponent {
 				},
 				{ emitEvent: false }
 			);
-			this.updateConditionalValidators();
+			this.form.updateValueAndValidity({ emitEvent: false });
 			this.validityChange.emit(this.form.valid);
 		});
-	}
-
-	private updateConditionalValidators(): void {
-		const anyFilled = this.locationFields.some((key) => {
-			const v = this.form.controls[key].value;
-			return v !== null && v !== '';
-		});
-		this.isAnyFieldFilled.set(anyFilled);
-		this.locationFields.forEach((key) => {
-			const control = this.form.controls[key];
-			if (anyFilled) {
-				control.setValidators(Validators.required);
-			} else {
-				control.clearValidators();
-			}
-			control.updateValueAndValidity({ emitEvent: false });
-		});
-		this.form.updateValueAndValidity({ emitEvent: false });
-	}
-
-	getFeedback(controlName: LocationControlName, t: (key: string) => string): IInputFeedbackProp | undefined {
-		const control = this.form.controls[controlName];
-		if (!control || !(control.dirty || control.touched) || !control.errors) {
-			return undefined;
-		}
-		const messages = this.validationMessages[controlName] ?? [];
-		for (const message of messages) {
-			if (control.hasError(message.key)) {
-				return { level: 'error', message: t(message.message) };
-			}
-		}
-		return { level: 'error' };
 	}
 
 	markAllAsTouched(): void {
@@ -171,13 +115,12 @@ export class ProjectWizardLocationComponent {
 		this.validityChange.emit(this.form.valid);
 	}
 
-	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<ProjectWizardDraft> {
+	private mapFormValueToProject(value: LocationFormGroup['value']): Partial<Project> {
 		return {
 			jobsiteAddress: {
 				region: value.region ?? null,
 				addressLine1: value.addressLine1 ?? null,
 				addressLine2: value.addressLine2 ?? null,
-				addressLine3: value.addressLine3 ?? null,
 				city: value.city ?? null,
 				stateProvince: value.stateProvince ?? null,
 				postalCode: value.postalCode ?? null,

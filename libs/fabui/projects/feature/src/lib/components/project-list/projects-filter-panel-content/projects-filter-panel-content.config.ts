@@ -3,12 +3,11 @@ import { ProjectsFilterState } from '../project-list-filter/project-list-filter.
 
 export type FilterAccessorKey =
   | 'status'
-  | 'priority'
   | 'projectType'
   | 'assignedShop'
   | 'company';
 
-export type PicklistKey = 'priorityPicklist' | 'projectTypePicklist';
+export type PicklistKey = 'projectTypePicklist';
 
 export type SelectionMode = 'single' | 'multi';
 
@@ -28,15 +27,6 @@ export const PICKLIST_SECTION_CONFIG: Array<{
   selectedKey: keyof ProjectsFilterState;
   mode: SelectionMode;
 }> = [
-  {
-    id: 'priority',
-    titleKey: 'projects.sidebar.priority',
-    accessorKey: 'priority',
-    picklistKey: 'priorityPicklist',
-    labelPrefix: 'projects.picklists.priority',
-    selectedKey: 'selectedPriority',
-    mode: 'multi',
-  },
   {
     id: 'projectType',
     titleKey: 'projects.filter.projectType',

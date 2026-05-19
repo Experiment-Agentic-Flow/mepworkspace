@@ -18,7 +18,7 @@ import { TagType } from '@hcworkspace/fabui/shared/tags/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { debounceTime, distinctUntilChanged, map, startWith } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectWizardDraft } from '../project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 
 import {
   FabuiModusWcText,
@@ -46,9 +46,9 @@ export class ProjectWizardTagsComponent {
   readonly maxTags = 5;
   readonly maxTagLength = 20;
 
-  readonly project: InputSignal<Partial<ProjectWizardDraft>> = input.required<Partial<ProjectWizardDraft>>();
+  readonly project: InputSignal<Partial<Project>> = input.required<Partial<Project>>();
 
-  readonly valueChange = output<Partial<ProjectWizardDraft>>();
+  readonly valueChange = output<Partial<Project>>();
   readonly validityChange = output<boolean>();
 
   private readonly formBuilder = inject(FormBuilder);

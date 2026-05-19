@@ -5,23 +5,40 @@
       <div class="wizard-step-form__grid photo-grid">
         <div class="wizard-step-form__field-group">
           <div class="wizard-step-form__field">
-            <span class="wizard-step-form__label">{{ t('projectPhoto') }}</span>
-            <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
-              @if (form.get('projectPhoto')?.value; as photoUrl) {
-                <img [src]="photoUrl" alt="Project photo preview" class="wizard-step-form__photo-preview-image" />
-              } @else {
-                <span class="wizard-step-form__photo-preview-placeholder">No photo selected</span>
-              }
-              <div class="modus-dz-container">
-                <modus-wc-file-dropzone
-                  [acceptFileTypes]="'.jpg,.png'"
-                  [maxFileCount]="1"
-                  [maxTotalFileSizeBytes]="20971520"
-                  [multiple]="false"
-                  [customClass]="'wizard-step-form__file-dropzone'"
-                  (fileSelect)="onPhotoChange($event)"
-                >
-                </modus-wc-file-dropzone>
+            <div>
+              <div>
+                <fabui-modus-wc-label
+                  [labelText]="t('projectPhoto')"
+                  [size]="'md'"
+                ></fabui-modus-wc-label>
+              </div>
+              <div class="wizard-step-form__photo-preview" (click)="onPhotoPreviewClick($event)">
+                @if (form.get('projectPhoto')?.value; as photoUrl) {
+                  <img [src]="photoUrl" alt="Project photo preview" class="wizard-step-form__photo-preview-image" />
+                } @else {
+                  <div class="wizard-step-form__photo-preview-placeholder">
+                    <div class="wizard-step-form__photo-preview-placeholder-icon">
+                      <modus-wc-icon [name]="'upload'" [size]="'lg'" [variant]="'solid'"></modus-wc-icon>
+                    </div>
+                    <div class="wizard-step-form__photo-preview-placeholder-text">
+                      {{ t('uploadPhotoPlaceholderText') }}
+                    </div>
+                    <div class="wizard-step-form__photo-preview-placeholder-subtext">
+                      {{ t('uploadPhotoPlaceholderSubtext') }}
+                    </div>
+                  </div>
+                }
+                <div class="modus-dz-container">
+                  <modus-wc-file-dropzone
+                    [acceptFileTypes]="'.jpg,.png'"
+                    [maxFileCount]="1"
+                    [maxTotalFileSizeBytes]="20971520"
+                    [multiple]="false"
+                    [customClass]="'wizard-step-form__file-dropzone'"
+                    (fileSelect)="onPhotoChange($event)"
+                  >
+                  </modus-wc-file-dropzone>
+                </div>
               </div>
             </div>
           </div>
@@ -46,20 +63,27 @@
       <div class="wizard-step-form__grid">
         <div class="wizard-step-form__field-group">
           <div class="wizard-step-form__field">
-            <span class="wizard-step-form__label" [style.display]="'none'">Quick Picks</span>
-            <div class="wizard-step-form__color-palette">
-              @for (color of projectColors; track color.id) {
-                <button
-                  type="button"
-                  class="wizard-step-form__color-swatch"
-                  [class.is-selected]="(form.get('color')?.value ?? '').toUpperCase() === color.hex"
-                  [style.background-color]="color.hex"
-                  [attr.data-tone]="isLightColor(color.hex) ? 'light' : 'dark'"
-                  [attr.aria-label]="color.name"
-                  [attr.title]="color.name"
-                  (click)="onPaletteColorSelect(color.hex)"
-                ></button>
-              }
+            <div>
+              <div>
+                <fabui-modus-wc-label
+                  [labelText]="t('projectColor')"
+                  [size]="'md'"
+                ></fabui-modus-wc-label>
+              </div>
+              <div class="wizard-step-form__color-palette">
+                @for (color of projectColors; track color.id) {
+                  <button
+                    type="button"
+                    class="wizard-step-form__color-swatch"
+                    [class.is-selected]="(form.get('color')?.value ?? '').toUpperCase() === color.hex"
+                    [style.background-color]="color.hex"
+                    [attr.data-tone]="isLightColor(color.hex) ? 'light' : 'dark'"
+                    [attr.aria-label]="color.name"
+                    [attr.title]="color.name"
+                    (click)="onPaletteColorSelect(color.hex)"
+                  ></button>
+                }
+              </div>
             </div>
           </div>
         </div>
@@ -103,6 +127,8 @@
               [size]="'md'"
               [placeholder]="t('sequencePlaceholder')"
               [customLabel]="t('sequence')"
+              [required]="true"
+              [customFeedback]="getFeedback('sequence', t)"
             ></fabui-modus-wc-text>
           </div>
           <div class="wizard-step-form__field">
@@ -138,9 +164,7 @@
               formControlName="startDate"
               [bordered]="true"
               [size]="'md'"
-              [required]="true"
               [customLabel]="t('startDate')"
-              [customFeedback]="getFeedback('startDate', t)"
             ></fabui-modus-wc-date>
           </div>
           <div class="wizard-step-form__field">
@@ -151,30 +175,6 @@
               [customLabel]="t('estimatedCompletion')"
               [min]="form.controls.startDate.value ?? undefined"
             ></fabui-modus-wc-date>
-          </div>
-        </div>
-        <div class="wizard-step-form__field-group">
-          <div class="wizard-step-form__field">
-            <fabui-modus-wc-select
-              formControlName="status"
-              [bordered]="true"
-              [size]="'md'"
-              [required]="true"
-              [customLabel]="t('status')"
-              [options]="statusOptions()"
-              [customFeedback]="getFeedback('status', t)"
-            ></fabui-modus-wc-select>
-          </div>
-          <div class="wizard-step-form__field">
-            <fabui-modus-wc-select
-              formControlName="priority"
-              [bordered]="true"
-              [size]="'md'"
-              [required]="true"
-              [customLabel]="t('priority')"
-              [options]="priorityOptions()"
-              [customFeedback]="getFeedback('priority', t)"
-            ></fabui-modus-wc-select>
           </div>
         </div>
       </div>
@@ -188,21 +188,19 @@
               formControlName="projectType"
               [bordered]="true"
               [size]="'md'"
-              [required]="true"
               [customLabel]="t('projectType')"
               [options]="projectTypeOptions()"
-              [customFeedback]="getFeedback('projectType', t)"
             ></fabui-modus-wc-select>
           </div>
           <div class="wizard-step-form__field">
             <fabui-modus-wc-select
-              formControlName="materialType"
+              formControlName="status"
               [bordered]="true"
               [size]="'md'"
               [required]="true"
-              [customLabel]="t('primaryMaterial')"
-              [options]="materialTypeOptions()"
-              [customFeedback]="getFeedback('materialType', t)"
+              [customLabel]="t('status')"
+              [options]="statusOptions()"
+              [customFeedback]="getFeedback('status', t)"
             ></fabui-modus-wc-select>
           </div>
           <!-- keep hidden for now as per requirements in FAB-234, remove when ready -->
@@ -227,11 +225,9 @@
               formControlName="description"
               [bordered]="true"
               [size]="'md'"
-              [required]="true"
               [customLabel]="t('description')"
               [placeholder]="t('descriptionPlaceholder')"
               [rows]="4"
-              [customFeedback]="getFeedback('description', t)"
             ></fabui-modus-wc-textarea>
           </div>
         </div>

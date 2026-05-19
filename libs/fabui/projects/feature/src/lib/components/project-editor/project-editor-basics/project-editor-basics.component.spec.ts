@@ -24,8 +24,8 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Project } from '@hcworkspace/fabui/projects/model';
 import { ProjectWizardBasicsComponent } from '../../project-wizard/project-wizard-basics/project-wizard-basics.component';
-import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
 import { ProjectEditorBasicsComponent } from './project-editor-basics.component';
 
 @Component({
@@ -34,8 +34,8 @@ import { ProjectEditorBasicsComponent } from './project-editor-basics.component'
   template: '',
 })
 class MockProjectWizardBasicsComponent {
-  @Input() project!: Partial<ProjectWizardDraft>;
-  @Output() valueChange = new EventEmitter<Partial<ProjectWizardDraft>>();
+  @Input() project!: Partial<Project>;
+  @Output() valueChange = new EventEmitter<Partial<Project>>();
   @Output() validityChange = new EventEmitter<boolean>();
 }
 
@@ -45,6 +45,7 @@ describe('ProjectEditorBasicsComponent', () => {
   let childComponent: MockProjectWizardBasicsComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     TestBed.overrideComponent(ProjectEditorBasicsComponent, {
       remove: { imports: [ProjectWizardBasicsComponent] },
       add: { imports: [MockProjectWizardBasicsComponent] },
@@ -67,7 +68,7 @@ describe('ProjectEditorBasicsComponent', () => {
   });
 
   it('should pass project input to child component when project changes', () => {
-    const project: Partial<ProjectWizardDraft> = { jobName: 'Test Project' };
+    const project: Partial<Project> = { name: 'Test Project' };
 
     fixture.componentRef.setInput('project', project);
     fixture.detectChanges();
@@ -77,7 +78,7 @@ describe('ProjectEditorBasicsComponent', () => {
 
   it('should emit valueChange when child emits valueChange', () => {
     const valueChangeSpy = jest.spyOn(component.valueChange, 'emit');
-    const updatedProject: Partial<ProjectWizardDraft> = { jobName: 'Updated Project' };
+    const updatedProject: Partial<Project> = { name: 'Updated Project' };
 
     childComponent.valueChange.emit(updatedProject);
 
