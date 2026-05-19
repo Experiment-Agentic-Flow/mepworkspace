@@ -28,9 +28,23 @@ export interface ICreateAndTakeoffItemFields {
   readonly description: string;
   /** Defaults to `"count"` when omitted (matches HCUI's panel default). */
   readonly measureType?: MeasureType;
-  /** Required when `measureType === "count"`; ignored otherwise. */
+  /**
+   * Required when `measureType === "count"` (or `measureType` is omitted,
+   * since `"count"` is the default); ignored otherwise. Stringified to match
+   * the DevExtreme number-box `<input>` value contract.
+   *
+   * Must be a numeric string the dx-number-box can parse (e.g. `"5"`,
+   * `"1.5"`). Non-numeric input (`"abc"`) never moves the form control off
+   * `undefined`, so the panel's internal `isFormInvalid()` stays `true`
+   * and the Commit button stays disabled — the test failure surfaces as
+   * a timeout on the post-commit network wait with no signal that the
+   * count was the cause. Caller must validate before passing.
+   */
   readonly count?: string;
-  /** Required when `measureType === "length"`; ignored otherwise. */
+  /**
+   * Required when `measureType === "length"`; ignored otherwise. Same
+   * numeric-string contract and silent-fail mode as `count`.
+   */
   readonly length?: string;
   /** Optional. Filled into the takeoff-pricing grid's `price` cell. */
   readonly price?: string;
@@ -101,9 +115,6 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   /** Primary action — creates the line item with an initial takeoff. */
   readonly commitButton: Locator;
 
-  /** Dismiss the panel without saving. */
-  readonly cancelButton: Locator;
-
   constructor(page: Page) {
     super(page);
     // Scoped to the panel by its data-test attribute so the count input is
@@ -118,6 +129,17 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // located on `page` rather than scoped to `this.panel`.
     this.measureTypeSelect = this.panel.locator("ng-select#measureType");
 
+    // Known fragility: `.dx-texteditor-input-container` is a
+    // DevExtreme-internal CSS class and will break silently on a
+    // DevExtreme major upgrade. The outer `[data-test-input]` anchor is
+    // under test-author control; the long-term fix is to add a
+    // `data-test-*` to the inner `<input>` via `[inputAttr]` in the
+    // app-side `takeoff-measure.component.html`, then drop the
+    // internal-class leg. Tracked as a follow-up rather than expanding
+    // this e2e PR into the HCUI app templates.
+    //
+    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
+    // re-check this selector chain after any DevExtreme major bump.
     this.countInput = this.panel
       .locator('[data-test-input="count"]')
       .locator(".dx-texteditor-input-container input");
@@ -129,7 +151,6 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     this.laborGrid = this.panel.locator("#takeoffLaborGrid");
 
     this.commitButton = this.panel.locator("#submitButton");
-    this.cancelButton = this.panel.locator("#cancelButton");
   }
 
   /**
@@ -187,9 +208,19 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    *   keystrokes (one keyup per char), and the trailing `Tab` blurs the
    *   field so any debounced commit fires. Mirrors the legacy Selenium
    *   suite's `SendKeys(qty + Tab)` recipe.
+   *
+   * Why `Control+a` after the focusing click?
+   *   The Create + Takeoff panel opens for a NEW line item so the count /
+   *   length fields are empty in the current flow — the select-all is
+   *   defensive not load-bearing here. Kept in sync with
+   *   `TakeoffPanelPage.fillCount` (where the field IS pre-populated from
+   *   the existing item) so both panels follow the same "select-all before
+   *   typing" idiom; a future reuse of this helper for an edit-mode panel
+   *   then does not silently append to a pre-existing value.
    */
   private async fillDxNumberBox(editor: Locator, value: string): Promise<void> {
     await editor.click();
+    await editor.press("Control+a");
     await editor.pressSequentially(value);
     await editor.press("Tab");
   }
@@ -309,10 +340,5 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   async clickCommit(): Promise<void> {
     await this.commitButton.scrollIntoViewIfNeeded();
     await this.commitButton.click();
-  }
-
-  /** Dismiss the panel without saving. */
-  async clickCancel(): Promise<void> {
-    await this.cancelButton.click();
   }
 }

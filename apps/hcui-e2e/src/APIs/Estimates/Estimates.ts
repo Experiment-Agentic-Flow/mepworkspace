@@ -8,13 +8,14 @@ import type {
 
 /**
  * API client for Estimate, Estimate Line Item, and Takeoff Orchestrator
- * resources hosted on the platform services host
+ * resources hosted on the Estimates / MEP Platform Services host
  * (`https://<env>-services.trimbleplatform.ninja`).
  *
  * Mirrors the architecture of {@link ../Projects/Projects.Projects} — uses
  * Playwright's `APIRequestContext` so every request flows through test-level
  * retries, tracing, and HAR capture, and authenticates with the same Bearer
- * token saved by `auth.setup.ts` into `.auth/ProjectOwner.json`.
+ * token saved into `.auth/ProjectOwner.json` by `global-setup.ts` (initial
+ * login) and re-written by the worker-scoped `loggedInContext` fixture.
  *
  * Three product-side services share this host:
  *   - `/estimatedata`           — Estimate CRUD (create, get, delete).
@@ -32,7 +33,7 @@ import type {
 export class Estimates {
   private readonly request: APIRequestContext;
   private readonly bearerToken: string;
-  private readonly platformServicesBaseUrl: string;
+  private readonly apiBaseUrl: string;
 
   /** Path prefix for the estimate-data microservice. */
   private readonly estimateDataPath = "/estimatedata";
@@ -42,18 +43,49 @@ export class Estimates {
   constructor(
     request: APIRequestContext,
     bearerToken: string,
-    platformServicesBaseUrl: string
+    apiBaseUrl: string
   ) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.platformServicesBaseUrl = platformServicesBaseUrl.replace(/\/$/, "");
+    // Strip trailing slash so path concatenation is consistent.
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
   }
 
-  /** Common headers added to every request. */
+  /**
+   * Common headers added to every POST/GET request.
+   *
+   * The `x-application: mep` header is required by the nginx/API Gateway
+   * layer for the platform services endpoints — without it some routes
+   * 404 because the gateway can't dispatch to the correct backend.
+   */
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
       "Content-Type": "application/json",
+      "x-application": "mep",
+    };
+  }
+
+  /**
+   * Headers for DELETE requests. Mirrors the headers the HCUI app sends from
+   * `EstimatesService.deleteEstimate` (and the `page.evaluate` call in
+   * `CreateEstimate.spec.ts`): a bare Authorization + `x-application` +
+   * Accept, with NO Content-Type. DELETE has no request body, so omitting
+   * Content-Type keeps the request shape identical to the production call —
+   * if the gateway ever starts rejecting requests with a stray
+   * `Content-Type: application/json` on bodyless DELETEs the tests will
+   * still match production behaviour.
+   *
+   * Limitation: this is observational, not contractual — the gateway's
+   * documented behaviour for Content-Type on DELETE has not been verified.
+   * If a future regression points at this header set, re-add
+   * `Content-Type: application/json` and re-test against the real backend.
+   */
+  private get deleteHeaders(): Record<string, string> {
+    return {
+      Authorization: `Bearer ${this.bearerToken}`,
+      "x-application": "mep",
+      Accept: "application/json, text/plain, */*",
     };
   }
 
@@ -102,7 +134,7 @@ export class Estimates {
    * instead of opening a hub connection from the test.
    */
   async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimateorchestrator/estimate`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimateorchestrator/estimate`;
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data,
@@ -133,7 +165,7 @@ export class Estimates {
 
     const fromList = await this.waitForEstimateByName(
       data.projectId,
-      data.newEstimate.name as string,
+      data.newEstimate.name,
       data.isNewProject === true
     );
     // The LIST endpoint sometimes catches up before the DETAIL endpoint
@@ -145,7 +177,7 @@ export class Estimates {
     // 404s server-side. Wait until the DETAIL endpoint is hot before we
     // hand the estimate back, so the UI dispatch path is reliable.
     const detail = await this.waitForEstimateDetail(
-      fromList.id as string,
+      fromList.id,
       data.isNewProject === true
     );
 
@@ -197,7 +229,7 @@ export class Estimates {
     id: string,
     requireProjectId: boolean = false
   ): Promise<IEstimate | null> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
     const start = Date.now();
     const deadline = start + 90_000;
     let pollCount = 0;
@@ -215,7 +247,19 @@ export class Estimates {
           let parsed: IEstimate | null = null;
           try {
             parsed = (await response.json()) as IEstimate;
-          } catch {
+          } catch (jsonErr) {
+            // 2xx + unreadable body is unexpected — the saga normally
+            // returns either 404 (still hydrating) or a parseable
+            // estimate document. Warn so the case is visible in CI
+            // logs rather than silently feeding `null` to the caller,
+            // which would then make a forward-progress decision on
+            // an absent projectId.
+            console.warn(
+              `[Estimates API] DETAIL endpoint returned ${response.status()} but ` +
+                `the body was not valid JSON on poll ${pollCount}: ` +
+                `${jsonErr instanceof Error ? jsonErr.message : String(jsonErr)}. ` +
+                `Treating as not-yet-ready and continuing to poll.`
+            );
             parsed = null;
           }
           const projectIdReady =
@@ -270,8 +314,8 @@ export class Estimates {
     name: string,
     nameOnly: boolean = false
   ): Promise<IEstimate> {
-    const estimateListUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/list`;
-    const allEstimatesUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
+    const estimateListUrl = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/list`;
+    const allEstimatesUrl = `${this.apiBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
     const start = Date.now();
     const deadline = start + 90_000;
     let lastErr = "";
@@ -288,7 +332,22 @@ export class Estimates {
             lastErr = `GET ${url} returned ${response.status()} on poll ${pollCount}.`;
             continue;
           }
-          const list = (await response.json()) as readonly IEstimate[];
+          // Guard against the API switching to a paginated envelope
+          // (`{ items: [...], total: N }`) or returning an error shape
+          // on a 2xx. Without this, `list.find` would throw a generic
+          // TypeError, the outer catch would silently re-enter the
+          // poll loop, and the test would emit a misleading "estimate
+          // not visible" timeout 90 s later instead of the actual
+          // shape change.
+          const parsed = (await response.json()) as unknown;
+          if (!Array.isArray(parsed)) {
+            lastErr =
+              `GET ${url} returned a non-array body on poll ${pollCount} ` +
+              `(typeof=${typeof parsed}). The endpoint contract may have ` +
+              `changed to a paginated envelope.`;
+            continue;
+          }
+          const list = parsed as readonly IEstimate[];
           const match = list.find((e) => {
             if (e?.name !== name) return false;
             return nameOnly ? true : e?.projectId === projectId;
@@ -317,7 +376,7 @@ export class Estimates {
     throw new Error(
       `[Estimates API] Estimate creation polling timed out after 90 s (${pollCount} polls). ` +
         `name="${name}", projectId="${projectId}", nameOnly=${nameOnly}. ` +
-        `Last status: ${lastErr}`
+        `Last error: ${lastErr}`
     );
   }
 
@@ -327,7 +386,7 @@ export class Estimates {
    * (status, currency, etc.) when the test needs them.
    */
   async getEstimate(id: string): Promise<IEstimate> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
     const response = await this.request.get(url, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${this.estimateDataPath}/estimate/${id}`);
     return (await response.json()) as IEstimate;
@@ -337,10 +396,20 @@ export class Estimates {
    * Deletes an Estimate by id. Idempotent in practice — the worker-scoped
    * fixture calls this in teardown so any test failure that leaves an
    * estimate around still gets cleaned up.
+   *
+   * Token type: **access token** (`token.accessToken` from `mepauthenticate`).
+   * Confirmed against `DELETE /estimatedata/estimate/{id}` — the endpoint
+   * accepts the access token and returns HTTP 200 on success. Do NOT use
+   * the ID token here; `deleteestimateorchestrator` (a different, unused
+   * endpoint) was the source of the ID-token requirement rumour.
+   *
+   * @param id - The server-assigned estimate identifier.
    */
   async deleteEstimate(id: string): Promise<void> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
-    const response = await this.request.delete(url, { headers: this.authHeaders });
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const response = await this.request.delete(url, {
+      headers: this.deleteHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.estimateDataPath}/estimate/${id}`);
   }
 
@@ -348,10 +417,20 @@ export class Estimates {
    * Belt-and-suspenders cleanup: removes every Estimate inside a Project at
    * once. Used by the worker-scoped fixture as a backup when the per-test
    * estimate teardown may have raced or partially failed.
+   *
+   * **No in-class prod guard.** This is a bulk-destructive DELETE that
+   * wipes an entire project's worth of estimates. The non-prod-host
+   * check lives in the fixture layer (`assertNonProdHost` in
+   * `Fixtures/index`), not in this client. If you call this method
+   * from anywhere outside the fixture graph (utility scripts,
+   * one-shot cleanup helpers, etc.) you MUST gate it on a non-prod
+   * host check yourself — there is no backstop here.
    */
   async deleteAllEstimatesForProject(projectId: string): Promise<void> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/project/${encodeURIComponent(projectId)}`;
-    const response = await this.request.delete(url, { headers: this.authHeaders });
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/project/${encodeURIComponent(projectId)}`;
+    const response = await this.request.delete(url, {
+      headers: this.deleteHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.estimateDataPath}/estimate/project/${projectId}`);
   }
 
@@ -390,7 +469,7 @@ export class Estimates {
       estimateId,
       correlationId: randomUUID(),
     };
-    const url = `${this.platformServicesBaseUrl}${this.takeoffOrchestratorPath}/delete`;
+    const url = `${this.apiBaseUrl}${this.takeoffOrchestratorPath}/delete`;
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: body,

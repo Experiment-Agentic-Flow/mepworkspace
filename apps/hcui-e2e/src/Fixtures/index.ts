@@ -39,11 +39,27 @@ const DEFAULT_LAYERS_API_BASE_URL =
 
 /**
  * Allowlist of non-production hostnames that the API fixtures will talk to.
- * Centralised here so the same guard protects both `projectsApi` and the new
- * `estimatesApi` / `sharedTakeoffEstimate` fixtures — anything that creates,
+ * Centralised here so the same guard protects both `projectsApi`,
+ * `estimatesApi`, and `sharedTakeoffEstimate` — anything that creates,
  * mutates, or deletes data must run through this gate.
+ *
+ * Patterns:
+ *   \.stage\.            — Trimble Connect stage hosts, e.g. app.stage.connect.trimble.com
+ *   \.stg\.              — alternate stage segment
+ *   \b\.dev\.            — any .dev. segment that follows a word boundary
+ *   \btest\.             — test.* hostnames
+ *   localhost            — local dev
+ *   (dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$
+ *                        — anchored prefix check: only subdomains whose first
+ *                          label starts with a known non-production prefix
+ *                          AND whose host ends with `.trimbleplatform.ninja`
+ *                          are allowed. Prevents an attacker-controlled name
+ *                          like `evil-trimbleplatform.ninja.attacker.com` (or
+ *                          a future `prod-*.trimbleplatform.ninja`) from
+ *                          passing the guard.
  */
-const ALLOWED_API_HOSTS = /\.stage\.|\.dev\.|localhost|\.stg\.|\.test\.|\.ninja(?:$|\/|:)/i;
+const ALLOWED_API_HOSTS =
+  /\.stage\.|\.stg\.|\b\.dev\.|\btest\.|localhost|\b(dev|stg|staging|test)-[^.]+\.trimbleplatform\.ninja$/i;
 
 /**
  * Asserts that `apiBaseUrl` resolves to a non-production hostname before the
@@ -56,7 +72,7 @@ function assertNonProdHost(apiBaseUrl: string, fixtureName: string): void {
   if (!ALLOWED_API_HOSTS.test(hostname)) {
     throw new Error(
       `[${fixtureName} fixture] Hostname "${hostname}" is not a recognised non-production host. ` +
-        `Only dev, stage, .ninja, .test., and localhost URLs are permitted. ` +
+        `Only dev, stage, .ninja non-prod subdomains, .test., and localhost URLs are permitted. ` +
         `Check the active environment JSON's *ApiBaseUrl values or target a non-production environment.`
     );
   }
@@ -100,13 +116,14 @@ export type AppWorkerFixtures = {
    *
    * Why this fixture exists (R2):
    *   The previous design used `storageState` replay — `auth.setup.ts`
-   *   logged in once, saved cookies + localStorage to disk, and every
-   *   subsequent test created a fresh BrowserContext that auto-loaded
-   *   that state. Cookies/localStorage came back, but the IN-MEMORY
-   *   NgRx slices populated by login-time effects (which only fire when
-   *   the OAuth callback route is traversed) did NOT. The takeoff route
-   *   resolver subscribes via `combineLatest(...) → take(1) → filter(...)`
-   *   on one of those slices, sat there waiting for an emission that
+   *   (now removed; replaced by `global-setup.ts`) logged in once,
+   *   saved cookies + localStorage to disk, and every subsequent test
+   *   created a fresh BrowserContext that auto-loaded that state.
+   *   Cookies/localStorage came back, but the IN-MEMORY NgRx slices
+   *   populated by login-time effects (which only fire when the OAuth
+   *   callback route is traversed) did NOT. The takeoff route resolver
+   *   subscribes via `combineLatest(...) → take(1) → filter(...)` on
+   *   one of those slices, sat there waiting for an emission that
    *   never came, and the dblclick "did nothing" symptom appeared.
    *
    *   This fixture replicates the Selenium suite's `Login()` behaviour:
@@ -167,13 +184,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *      goes false only after the full bootstrap chain finishes
    *      hydrating the slices the takeoff resolver requires, so
    *      waiting for ENABLED (not merely VISIBLE) is critical.
-   *   4. Visit `/projects` so the app writes `applicationSettings`
-   *      (industry/region/tenant) and `projects.connectLicenseId` to
-   *      localStorage — both are required by the AUTH_FILE-based API
-   *      helpers below.
+   *   4. Wait for `workBreakdownStructures.customerForest` to land in
+   *      localStorage — the real bootstrap-complete signal the takeoff
+   *      route resolver depends on.
    *   5. Persist storageState to AUTH_FILE so
    *      `extractBearerToken` / `readConnectLicenseId` /
    *      `readUserApplicationSettings` keep working without change.
+   *      (global-setup.ts also writes this file with an initial login
+   *      snapshot; this overwrite is the authoritative version used by
+   *      every API helper for the worker's lifetime.)
    */
   loggedInContext: [
     async ({ browser, getLogin, envConfig }, use) => {
@@ -274,26 +293,46 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // hydrated `customerForest`; on HCUI nothing re-fires the WBS
       // chain after a reload. Region/tenant are already persisted by
       // the time `customerForest` is set, so we can skip the extra hop
-      // entirely.
-      await page.waitForFunction(
-        () => {
-          const v = localStorage.getItem("applicationSettings");
-          if (!v) return false;
-          try {
-            const parsed = JSON.parse(v) as {
-              applicationSettings?: { region?: string; tenant?: string };
-            };
-            return !!(
-              parsed?.applicationSettings?.region &&
-              parsed?.applicationSettings?.tenant
-            );
-          } catch {
-            return false;
-          }
-        },
-        null,
-        { timeout: 10_000 }
-      );
+      // entirely. The 10s budget is short on purpose — by the time the
+      // WBS wait above resolves, region/tenant have almost always
+      // already been written by an earlier link in the bootstrap
+      // chain. Mirror the WBS wait's `.catch` wrapper so the rare
+      // timeout case surfaces actionable diagnostics rather than a
+      // generic Playwright timeout.
+      await page
+        .waitForFunction(
+          () => {
+            const v = localStorage.getItem("applicationSettings");
+            if (!v) return false;
+            try {
+              const parsed = JSON.parse(v) as {
+                applicationSettings?: { region?: string; tenant?: string };
+              };
+              return !!(
+                parsed?.applicationSettings?.region &&
+                parsed?.applicationSettings?.tenant
+              );
+            } catch {
+              return false;
+            }
+          },
+          null,
+          { timeout: 10_000 }
+        )
+        .catch((err: unknown) => {
+          throw new Error(
+            "[loggedInContext] Timed out waiting for the user's " +
+              "`applicationSettings` (region + tenant) to land in " +
+              "localStorage within 10s after the WBS bootstrap chain " +
+              "completed. These values are required by the API fixtures " +
+              "to build orchestrator payloads (see " +
+              "readUserApplicationSettings in Auth/token-helper). Most " +
+              "likely the platform-services applicationSettings call " +
+              "failed for this user, or the WBS chain raced ahead of " +
+              "the settings write. Underlying error: " +
+              (err instanceof Error ? err.message : String(err))
+          );
+        });
 
       await context.storageState({ path: AUTH_FILE });
       console.log(
@@ -363,7 +402,9 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
   estimatesApi: async ({ request, envConfig }, use) => {
     const token = extractBearerToken(AUTH_FILE);
     const apiBaseUrl =
-      envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, "estimatesApi");
     const api = new Estimates(request, token, apiBaseUrl);
     await use(api);
@@ -383,8 +424,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
 
       const projectsApiBaseUrl =
         envConfig.projectsApiBaseUrl ?? envConfig.baseUrl;
-      const platformServicesBaseUrl =
-        envConfig.platformServicesApiBaseUrl ?? envConfig.baseUrl;
+      const estimatesApiBaseUrl =
+        envConfig.estimatesApiBaseUrl ?? envConfig.baseUrl;
       let layersApiBaseUrl = envConfig.layersApiBaseUrl;
       if (!layersApiBaseUrl) {
         layersApiBaseUrl = DEFAULT_LAYERS_API_BASE_URL;
@@ -405,8 +446,8 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       }
       assertNonProdHost(projectsApiBaseUrl, "sharedTakeoffEstimate (projects)");
       assertNonProdHost(
-        platformServicesBaseUrl,
-        "sharedTakeoffEstimate (platform services)"
+        estimatesApiBaseUrl,
+        "sharedTakeoffEstimate (estimates)"
       );
       assertNonProdHost(
         layersApiBaseUrl,
@@ -418,7 +459,7 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       // outlives any single test. Disposed in teardown below.
       const ctx = await apiRequest.newContext();
       const projectsApi = new Projects(ctx, token, projectsApiBaseUrl);
-      const estimatesApi = new Estimates(ctx, token, platformServicesBaseUrl);
+      const estimatesApi = new Estimates(ctx, token, estimatesApiBaseUrl);
 
       // Per-invocation suffix so multiple workers and back-to-back runs
       // never collide on resource names.
@@ -520,11 +561,11 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             // downstream resolver/effect in HCUI parses this value and
             // silently aborts on any non-null/non-ISO format — and ISO
             // strings with milliseconds (`.943Z`) trip that path. The
-            // probe in `LayersTree.probe.spec.ts` confirmed `dueDate`
-            // is the *only* remaining structural difference between
-            // a wizard-created estimate and our API-seeded one once
-            // status is set to "Draft", so we match the wizard exactly
-            // by sending `null`.
+            // one-shot HON-38253 probe (since deleted) confirmed
+            // `dueDate` is the *only* remaining structural difference
+            // between a wizard-created estimate and our API-seeded one
+            // once status is set to "Draft", so we match the wizard
+            // exactly by sending `null`.
             //
             // ⚠ If a future test genuinely needs a non-null dueDate
             // it must round-trip through the same date-only formatter
@@ -567,9 +608,10 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
         // mep-spinner-background overlay. Calling `createLayersTree`
         // here matches the wizard's behaviour so test-seeded
         // estimates route into `/estimate-takeoff` identically to
-        // user-created ones. Confirmed via the LayersTree.probe.spec
+        // user-created ones. Confirmed during the one-shot HON-38253
         // network capture (`POST .../trees` → 201 right after the
-        // orchestrator POST in the UI flow).
+        // orchestrator POST in the UI flow; the probe spec itself has
+        // since been deleted).
         try {
           const existing = await layersApi.getLayersTree(estimateId);
           if (!existing) {
@@ -596,6 +638,22 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       } catch (e) {
         await ctx.dispose();
         throw e;
+      }
+
+      // At this point setup completed without throwing, so both ids are
+      // guaranteed string at runtime — the setup block above asserts and
+      // throws otherwise. TypeScript cannot carry that narrowing through
+      // the try/catch boundary, so the variables are still typed
+      // `string | undefined` here. Explicitly assert the invariant so the
+      // `use()` call below and the teardown DELETEs never get an
+      // `undefined` smuggled in as `encodeURIComponent("undefined")` if
+      // a future refactor adds a code path between the catch and here.
+      if (!projectId || !estimateId) {
+        await ctx.dispose();
+        throw new Error(
+          "[sharedTakeoffEstimate] BUG: setup completed without throwing but " +
+            `projectId="${projectId}" / estimateId="${estimateId}" — invariant violated.`
+        );
       }
 
       try {

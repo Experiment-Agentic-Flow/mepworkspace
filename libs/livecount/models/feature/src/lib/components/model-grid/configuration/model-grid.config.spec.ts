@@ -30,6 +30,9 @@ describe('ModelGridConfig', () => {
     uploaded: {
       dataField: 'createdDate',
     },
+    showHidePreviousVersions: {
+      dataField: 'previousVersions',
+    },
   };
 
   const featureFlagsApiStub = {
@@ -57,7 +60,7 @@ describe('ModelGridConfig', () => {
   });
 
   it('should provide the right columns when model versions feature flag is enabled', () => {
-    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'status', 'createdDate'];
+    const dataFields = ['', 'thumbnailPath', 'name', 'version', 'status', 'createdDate','previousVersions'];
     const config = TestBed.inject(ModelGridConfig);
 
     expect(featureFlagsApiStub.getFlagStatus).toHaveBeenCalledWith('LC_3DQTO_ModelVersions');

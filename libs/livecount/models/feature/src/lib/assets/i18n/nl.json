@@ -9,13 +9,14 @@
     "addNewVersionTooltip": "Nieuwe versie toevoegen",
     "newVersionAvailableTooltip": "Nieuwe versie beschikbaar",
     "status": "Status",
+    "showPreviousVersions": "Vorige versies tonen",
+    "hidePreviousVersions": "Vorige versies verbergen",
     "selectNewVersion": {
       "title": "Nieuwe versie selecteren",
       "description": "Selecteer een nieuwe versie voor model",
       "cancel": "Annuleren",
       "addVersionBtn": "Versie toevoegen"
     },
-    "dateFormat": "dd/mm/jjjj",
     "uploaded": "Geüpload",
     "modelStatus": {
       "none": "Geen",
@@ -48,7 +49,14 @@
     },
     "addModelSuccessMessage": "Model succesvol toegevoegd",
     "addModelFailureMessage": "Model kon niet worden toegevoegd",
-    "addedLabel": "Toegevoegd"
+    "addedLabel": "Toegevoegd",
+    "updateModelVersion": {
+      "title": "Modelversie bijwerken",
+      "description": "Er is een nieuwe modelversie beschikbaar via Trimble Connect. Wilt u bijwerken?",
+      "change": "Wijzigen",
+      "notNow": "Niet nu",
+      "updateBtn": "Bijwerken"
+    }
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"

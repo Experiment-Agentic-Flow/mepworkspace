@@ -42,6 +42,21 @@ export interface ILogin {
    * After resolution: the actual email address.
    */
   userName: string;
+  /**
+   * Optional display name as shown by the application (e.g. "Ajit CA Electrical").
+   *
+   * This field is intentionally **not read** by test assertions. The canonical
+   * source for the authenticated user's display name is the auth token file —
+   * use `extractDisplayName(AUTH_FILE)` from `src/Auth/token-helper.ts` instead.
+   * That function reads `mepauthenticate.token.name` from the Playwright
+   * storageState, which always reflects the actual account regardless of who
+   * runs the automation.
+   *
+   * The field is retained in the interface for documentation purposes and for
+   * any tooling that may need to render a human-readable label alongside the
+   * environment config (e.g. CLI scripts, reports).
+   */
+  displayName?: string;
   additionalUrlQueryParams?: IUrlQueryParam[];
 }
 
@@ -137,18 +152,65 @@ export interface ICreateEstimateRequest {
 }
 
 /**
+ * Fields surfaced in the Create / Edit Estimate modal in the UI.
+ *
+ * All dropdown values are stored as the option label text exactly as it
+ * appears in the UI (e.g. "Electrical", "Hours"). Confirm each value via
+ * an ARIA snapshot of the Create Estimate modal before running the test.
+ *
+ * submitByDate is stored as "MM/DD/YYYY" matching the date picker format.
+ * projectName is the display label of the project in the project dropdown.
+ */
+export interface IEstimateFormFields {
+  readonly name: string;
+  /** User-visible estimate identifier, e.g. "EST-abc123". */
+  readonly estimateId: string;
+  /** Dropdown option label, e.g. "Electrical". When omitted, the modal default is kept. */
+  readonly industry?: string;
+  /** Dropdown option label, e.g. "Hours". When omitted, the modal default is kept. */
+  readonly laborUnits?: string;
+  /** Dropdown option label, e.g. "Imperial". TODO: confirm valid option. */
+  readonly measurementUnits: string;
+  /** Dropdown option label, e.g. "Draft". When omitted, the modal default is kept. */
+  readonly status?: string;
+  /** Format the date picker renders: "MM/DD/YYYY". */
+  readonly submitByDate: string;
+  /**
+   * Display label of the project as shown in the project dropdown.
+   * When omitted, `fillForm()` clicks the "Create New Project" footer button
+   * so the HCUI orchestrator creates the Connect project together with the
+   * estimate (the only path that works for freshly-created Connect projects).
+   */
+  readonly projectName?: string;
+}
+
+/**
  * Shape of an Estimate resource returned by the Estimates API.
  *
- * Only the fields HON-38253 actively reads are typed. The wire response
- * carries many additional properties (status, currency, etc.); they are
- * accessible via index access but not part of the typed contract.
+ * Only the fields that test code actively reads are typed. The wire
+ * response carries many additional properties (status, currency, etc.); they
+ * are accessible via the open-ended index signature but not part of the
+ * typed contract.
+ *
+ * `id` and `name` are always populated on successful create/get; everything
+ * else is optional because the saga back-fills some fields asynchronously
+ * (e.g. `projectId` lags when `isNewProject: true`).
  */
 export interface IEstimate {
   readonly id: string;
   readonly name: string;
-  readonly projectId: string;
+  readonly projectId?: string;
   readonly projectName?: string;
   readonly estimatorName?: string;
+  readonly estimateId?: string;
+  readonly industry?: string;
+  readonly laborUnits?: string;
+  readonly measurementUnits?: string;
+  readonly status?: string;
+  /** ISO timestamp or date string for the submit-by date, e.g. "2026-06-12T00:00:00Z". */
+  readonly submitByDate?: string;
+  /** ISO timestamp or date string for when the estimate was created, e.g. "2026-05-15T00:00:00Z". */
+  readonly createdDate?: string;
   readonly [key: string]: unknown;
 }
 
@@ -219,19 +281,19 @@ export interface IEnvironmentConfiguration {
    */
   projectsApiBaseUrl?: string;
   /**
-   * Base URL for the platform services that host estimatedata,
-   * estimatelineitem, and takeofforchestrators microservices
-   * (e.g. "https://dev-services.trimbleplatform.ninja").
+   * Base URL for the Estimates / MEP Platform Services API
+   * (e.g. "https://dev-services.trimbleplatform.ninja"). This host serves
+   * `/estimatedata`, `/estimatelineitem`, and `/takeofforchestrators` in
+   * one origin — the test framework composes the per-service paths on
+   * top of this base URL.
    *
-   * The `estimatesApi` fixture composes the per-service paths
-   * (`/estimatedata/...`, `/takeofforchestrators/...`) on top of this host.
-   * Falls back to `baseUrl` when omitted.
+   * Falls back to `projectsApiBaseUrl` then `baseUrl` when omitted.
    *
    * ⚠ Do NOT set this to a production hostname. The `estimatesApi` fixture
    * applies the same allowlist guard as `projectsApi` to prevent accidental
    * data mutation against production.
    */
-  platformServicesApiBaseUrl?: string;
+  estimatesApiBaseUrl?: string;
   /**
    * Base URL for the Trimble Connect Organisation API that hosts the
    * customer's per-estimate LayersTree forest, e.g.
