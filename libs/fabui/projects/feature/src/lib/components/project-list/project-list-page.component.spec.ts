@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -16,12 +16,12 @@ describe('ProjectListPageComponent', () => {
 	let router: Router;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
 
 		TestBed.overrideComponent(ProjectListPageComponent, {
 			set: {
 				providers: [],
-				schemas: [NO_ERRORS_SCHEMA],
 				imports: [],
 				template: '',
 			},
@@ -69,7 +69,6 @@ describe('ProjectListPageComponent', () => {
 					},
 				},
 			],
-			schemas: [NO_ERRORS_SCHEMA],
 		});
 
 		await TestBed.compileComponents();
@@ -204,7 +203,6 @@ describe('ProjectListPageComponent', () => {
 		const defaultFilterState: ProjectsFilterState = {
 			searchTerm: '',
 			selectedStatus: 'all',
-			selectedPriority: 'all',
 			selectedProjectType: 'all',
 			selectedDueDate: 'all',
 			selectedAssignedShop: 'all',
@@ -241,23 +239,10 @@ describe('ProjectListPageComponent', () => {
 			expect(component.activeFilterCount()).toBe(1);
 		});
 
-		it('should count array selectedPriority with 1-3 items', () => {
-			component.currentFilterState.set({ ...defaultFilterState, selectedPriority: ['high'] });
-
-			expect(component.activeFilterCount()).toBe(1);
-		});
-
-		it('should count string selectedPriority that is not "all"', () => {
-			component.currentFilterState.set({ ...defaultFilterState, selectedPriority: 'high' });
-
-			expect(component.activeFilterCount()).toBe(1);
-		});
-
 		it('should count all active non-default filters', () => {
 			component.currentFilterState.set({
 				searchTerm: 'alpha',
 				selectedStatus: 'active',
-				selectedPriority: 'high',
 				selectedProjectType: 'type1',
 				selectedDueDate: 'overdue',
 				selectedAssignedShop: 'shop1',
@@ -266,7 +251,7 @@ describe('ProjectListPageComponent', () => {
 				sortBy: 'number',
 			});
 
-			expect(component.activeFilterCount()).toBe(7);
+			expect(component.activeFilterCount()).toBe(6);
 		});
 	});
 
@@ -302,7 +287,6 @@ describe('ProjectListPageComponent', () => {
 		const newState: ProjectsFilterState = {
 			searchTerm: 'test',
 			selectedStatus: 'active',
-			selectedPriority: 'all',
 			selectedProjectType: 'all',
 			selectedDueDate: 'all',
 			selectedAssignedShop: 'all',

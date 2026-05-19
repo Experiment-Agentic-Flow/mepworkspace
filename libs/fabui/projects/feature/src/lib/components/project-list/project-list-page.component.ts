@@ -77,7 +77,6 @@ export class ProjectListPageComponent {
   readonly currentFilterState = signal<ProjectsFilterState>({
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
@@ -93,11 +92,6 @@ export class ProjectListPageComponent {
     if (Array.isArray(state.selectedStatus)) {
       if (state.selectedStatus.length > 0 && state.selectedStatus.length < 4) count++;
     } else if (state.selectedStatus !== 'all') {
-      count++;
-    }
-    if (Array.isArray(state.selectedPriority)) {
-      if (state.selectedPriority.length > 0 && state.selectedPriority.length < 4) count++;
-    } else if (state.selectedPriority !== 'all') {
       count++;
     }
     if (state.selectedProjectType !== 'all') count++;

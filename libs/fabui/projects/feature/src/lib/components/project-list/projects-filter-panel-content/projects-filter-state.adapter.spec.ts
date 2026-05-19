@@ -10,7 +10,6 @@ describe('projects-filter-state.adapter', () => {
   const baseState: ProjectsFilterState = {
     searchTerm: 'abc',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
@@ -32,7 +31,6 @@ describe('projects-filter-state.adapter', () => {
     expect(selectionState['status']).toEqual(['active']);
     expect(selectionState['projectType']).toEqual(['commercial', 'industrial']);
     expect(selectionState['assignedShop']).toEqual(['Shop A']);
-    expect(selectionState['priority']).toEqual([]);
   });
 
   it('builds valid date range from projects filter state', () => {
@@ -60,7 +58,6 @@ describe('projects-filter-state.adapter', () => {
   it('builds projects filter state from selection and preserves non-panel fields', () => {
     const selectionState: FilterSelectionState = {
       status: ['active'],
-      priority: ['high'],
       projectType: [],
       assignedShop: [],
       company: ['Company A'],
@@ -73,7 +70,6 @@ describe('projects-filter-state.adapter', () => {
     );
 
     expect(result.selectedStatus).toEqual(['active']);
-    expect(result.selectedPriority).toEqual(['high']);
     expect(result.selectedProjectType).toBe('all');
     expect(result.selectedDueDate).toEqual(['2026-03-01', '']);
     expect(result.searchTerm).toBe('abc');

@@ -1,7 +1,6 @@
 export { TCProject } from './lib/models/tc-project.model';
 export { Project } from './lib/models/project.model';
 export { ProjectStatus } from './lib/models/project-status.model';
-export { ProjectPriority } from './lib/models/project-priority.model';
 export { AuditInfo } from './lib/models/audit-info.model';
 export { Location } from './lib/models/location.model';
 export { TrimbleConnectInfo } from './lib/models/trimble-connect-info.model';

@@ -54,6 +54,12 @@
     box-shadow: none;
     background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
     color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
+    & .text-light {
+      color: var(--fab-color-text-primary);
+    }
+    & .text-dark {
+      color: var(--fab-color-text-inverse);
+    }
     @media (prefers-color-scheme: dark) {
       background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
     }
@@ -247,6 +253,12 @@
     box-shadow: none;
     background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
     color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
+    & .text-light {
+      color: var(--fab-color-text-primary);
+    }
+    & .text-dark {
+      color: var(--fab-color-text-inverse);
+    }
     @media (prefers-color-scheme: dark) {
       background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
     }

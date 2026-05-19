@@ -47,6 +47,7 @@
       @if (activeTab() === 'integrations') {
         <fabui-project-editor-integrations
           [project]="draft()"
+          [initialProject]="project()"
           (valueChange)="onDraftChange($event)"
           (validityChange)="onValidityChange('integrations', $event)"
         ></fabui-project-editor-integrations>

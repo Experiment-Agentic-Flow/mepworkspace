@@ -26,7 +26,7 @@
       overflow: hidden;
       padding: 3px;
     }
-  
+
     &.wizard-step-form__form-group {
       flex-grow: 1;
       display: grid;
@@ -50,68 +50,50 @@
   }
 }
 
+.integrations--tc-edit-confirmation {
+  & .integrations--tc-edit-confirmation--toggle-form {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
 
-
-.connect-description {
-  margin-top: 0.125rem;
-  font-size: 0.875rem;
-  color: var(--fab-color-text-secondary);
-}
-
-.connect-title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--fab-color-text-primary);
-}
-
-.connected-project-display {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-
-  & .auto-sync-section {
-    width: 100%;
-    overflow: hidden;
-    padding: 3px;
+  & .integrations--tc-edit-confirmation--form {
+    & .integrations--tc-edit-confirmation--message {
+      margin-bottom: 1rem;
+    }
+    & .integrations--tc-edit-confirmation--actions {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
   }
 }
 
-.connected-project-section {
-  padding: 1rem;
-  border-radius: var(--rounded-box);
-  background-color: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-surface-tertiary);
-}
-
-.connected-project-title {
-  margin:0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--fab-color-text-secondary);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.connected-project-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.project-name {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--fab-color-text-primary);
-}
-
-.project-id {
-  font-size: 0.875rem;
-  color: var(--fab-color-text-secondary);
-}
-
-.change-project-action {
-  padding-top: 1rem;
-  display: flex;
-  justify-content: flex-end;
+.integrations--tc-connected-project-display {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-bottom: 1rem;
+  & .tc-project-section {
+    padding: 1rem;
+    border-radius: var(--rounded-box);
+    background-color: var(--fab-color-surface-primary);
+    border: 1px solid var(--fab-color-surface-tertiary);
+    & .tc-project-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      & .tc-project-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--fab-color-text-primary);
+      }
+      & .tc-project-id {
+        font-size: 0.75rem;
+        color: var(--fab-color-text-secondary);
+      }
+    }
+  }
 }

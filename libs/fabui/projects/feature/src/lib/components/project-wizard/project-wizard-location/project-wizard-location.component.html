@@ -8,9 +8,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('country')"
-            [required]="isAnyFieldFilled()"
             [options]="countrySelectOptions()"
-            [customFeedback]="getFeedback('country', t)"
           ></fabui-modus-wc-select>
         </div>
       </div>
@@ -21,9 +19,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('addressLine1')"
-            [required]="isAnyFieldFilled()"
             [placeholder]="t('addressLine1Placeholder')"
-            [customFeedback]="getFeedback('addressLine1', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -32,20 +28,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('addressLine2')"
-            [required]="isAnyFieldFilled()"
             [placeholder]="t('addressLine2Placeholder')"
-            [customFeedback]="getFeedback('addressLine2', t)"
-          ></fabui-modus-wc-text>
-        </div>
-        <div class="wizard-step-form__field">
-          <fabui-modus-wc-text
-            formControlName="addressLine3"
-            [bordered]="true"
-            [size]="'md'"
-            [customLabel]="t('addressLine3')"
-            [required]="isAnyFieldFilled()"
-            [placeholder]="t('addressLine3Placeholder')"
-            [customFeedback]="getFeedback('addressLine3', t)"
           ></fabui-modus-wc-text>
         </div>
       </div>
@@ -56,9 +39,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('city')"
-            [required]="isAnyFieldFilled()"
             [placeholder]="t('cityPlaceholder')"
-            [customFeedback]="getFeedback('city', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -67,9 +48,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('stateProvince')"
-            [required]="isAnyFieldFilled()"
             [placeholder]="t('stateProvincePlaceholder')"
-            [customFeedback]="getFeedback('stateProvince', t)"
           ></fabui-modus-wc-text>
         </div>
         <div class="wizard-step-form__field">
@@ -78,9 +57,7 @@
             [bordered]="true"
             [size]="'md'"
             [customLabel]="t('postalCode')"
-            [required]="isAnyFieldFilled()"
             [placeholder]="t('postalCodePlaceholder')"
-            [customFeedback]="getFeedback('postalCode', t)"
           ></fabui-modus-wc-text>
         </div>
       </div>

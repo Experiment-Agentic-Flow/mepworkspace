@@ -7,7 +7,6 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import {
   CreateProjectRequest,
   Project,
-  ProjectPriority,
   ProjectStatus,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
@@ -19,7 +18,6 @@ import { ProjectWizardHomeComponent } from '../project-wizard-home/project-wizar
 import { ProjectWizardIntegrationsComponent } from '../project-wizard-integrations/project-wizard-integrations.component';
 import { ProjectWizardLocationComponent } from '../project-wizard-location/project-wizard-location.component';
 import { ProjectWizardTagsComponent } from '../project-wizard-tags/project-wizard-tags.component';
-import { ProjectWizardDraft } from './project-wizard.models';
 
 import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
@@ -42,13 +40,11 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 ] as const;
 
 // Some initial values to make it easier to fill out the form
-const INITIAL_PROJECT_DRAFT: Partial<ProjectWizardDraft> = {
+const INITIAL_PROJECT_DRAFT: Partial<Project> = {
   color: undefined, // Note color will be set based on the last project's color
   status: ProjectStatus.Planning,
-  priority: ProjectPriority.Medium,
   // Note that startDate is now set in wizard basics component
   projectType: '',
-  materialType: '',
   tags: [],
 };
 
@@ -95,7 +91,7 @@ export class ProjectWizardComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  readonly draft: WritableSignal<Partial<ProjectWizardDraft>> = signal({ ...INITIAL_PROJECT_DRAFT });
+  readonly draft: WritableSignal<Partial<Project>> = signal({ ...INITIAL_PROJECT_DRAFT });
   readonly stepValidity: WritableSignal<Record<WizardStepId, boolean>> = signal({ ...INITIAL_STEP_VALIDITY });
   readonly currentStepIndex = signal(0);
   readonly furthestEnabledIndex = signal(0);
@@ -153,7 +149,7 @@ export class ProjectWizardComponent {
     this.projectsFacade.updateProjectSuccess$.pipe(takeUntilDestroyed()).subscribe(() => this.handleUpdateSuccess());
   }
 
-  onStepValueChange(stepId: WizardStepId, partial: Partial<ProjectWizardDraft>): void {
+  onStepValueChange(stepId: WizardStepId, partial: Partial<Project>): void {
     if (!partial) {
       return;
     }
@@ -486,9 +482,7 @@ export class ProjectWizardComponent {
     const currentDraft = this.draft();
     return {
       description: currentDraft.description as string,
-      materialType: currentDraft.materialType as string,
       name: currentDraft.name as string,
-      priority: currentDraft.priority as string,
       projectType: currentDraft.projectType as string,
       startDate: currentDraft.startDate as string,
       status: currentDraft.status as string,
@@ -499,7 +493,6 @@ export class ProjectWizardComponent {
       notes: currentDraft.notes ?? null,
       number: currentDraft.number ?? null,
       prefix: currentDraft.prefix ?? null,
-      primaryMaterial: currentDraft.primaryMaterial ?? null,
       projectPhoto: currentDraft.projectPhoto ?? null,
       sequence: currentDraft.sequence ?? null,
       estimatedCompletion: currentDraft.estimatedCompletion ?? null,
@@ -515,9 +508,7 @@ export class ProjectWizardComponent {
     const currentDraft = this.draft();
     return {
       description: currentDraft.description as string,
-      materialType: currentDraft.materialType as string,
       name: currentDraft.name as string,
-      priority: currentDraft.priority as string,
       projectType: currentDraft.projectType as string,
       startDate: currentDraft.startDate as string,
       status: currentDraft.status as string,
@@ -528,7 +519,6 @@ export class ProjectWizardComponent {
       notes: currentDraft.notes ?? null,
       number: currentDraft.number ?? null,
       prefix: currentDraft.prefix ?? null,
-      primaryMaterial: currentDraft.primaryMaterial ?? null,
       projectPhoto: currentDraft.projectPhoto ?? null,
       sequence: currentDraft.sequence ?? null,
       estimatedCompletion: currentDraft.estimatedCompletion ?? null,

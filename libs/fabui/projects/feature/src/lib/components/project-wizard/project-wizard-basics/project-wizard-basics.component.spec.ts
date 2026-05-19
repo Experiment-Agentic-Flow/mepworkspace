@@ -44,6 +44,7 @@ describe('ProjectWizardBasicsComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     picklist$ = new BehaviorSubject<any[]>([]);
     tcProjects$ = new BehaviorSubject<TCProject[]>([]);
     latestProjectColor$ = new Subject<string | null>();
@@ -187,23 +188,17 @@ describe('ProjectWizardBasicsComponent', () => {
   });
 
   it('should map picklist stream values for all option groups', () => {
-    const priorityItems: PickListItem[] = [{ value: 'High' } as PickListItem];
     const projectTypeItems: PickListItem[] = [{ value: 'Fabrication' } as PickListItem];
-    const materialTypeItems: PickListItem[] = [{ value: 'Steel' } as PickListItem];
     const shopItems: PickListItem[] = [{ value: 'Shop A' } as PickListItem];
 
     picklist$.next([
-      { name: 'priority', items: priorityItems },
       { name: 'projectType', items: projectTypeItems },
-      { name: 'materialType', items: materialTypeItems },
       { name: 'shopOption', items: shopItems },
       { name: undefined, items: [{ value: 'ignored' }] },
     ]);
 
     const emptyOpt = { label: '', value: '' };
-    expect(component.priorityOptions()).toEqual([emptyOpt, { label: 'High', value: 'High' }]);
     expect(component.projectTypeOptions()).toEqual([emptyOpt, { label: 'Fabrication', value: 'Fabrication' }]);
-    expect(component.materialTypeOptions()).toEqual([emptyOpt, { label: 'Steel', value: 'Steel' }]);
     expect(component.shopOptions()).toEqual([emptyOpt, { label: 'Shop A', value: 'Shop A' }]);
   });
 
@@ -253,16 +248,14 @@ describe('ProjectWizardBasicsComponent', () => {
     expect(component.form.controls.estimatedCompletion.value).toBe('2024-03-01');
   });
 
-  it('should default start date when draft startDate is missing', () => {
+  it('should leave start date empty when draft startDate is missing', () => {
     const draft: any = { name: 'No start date' };
 
     fixture.componentRef.setInput('project', draft);
     fixture.detectChanges();
 
-    expect(typeof draft.startDate).toBe('string');
-    expect(draft.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(typeof component.form.controls.startDate.value).toBe('string');
-    expect(component.form.controls.startDate.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(draft.startDate).toBeUndefined();
+    expect(component.form.controls.startDate.value).toBeNull();
   });
 
   it('should sync Corsa fields from selected TC project and preserve explicit draft dates', () => {
@@ -278,7 +271,7 @@ describe('ProjectWizardBasicsComponent', () => {
     ]);
 
     const draft: any = {
-      trimbleConnectLinkedProjectId: 'tc-1',
+      trimbleConnect: { projectId: 'tc-1', region: 'us-east-1' },
       startDate: '2025-01-15T00:00:00.000Z',
       estimatedCompletion: '2025-02-20T00:00:00.000Z',
     };
@@ -412,7 +405,6 @@ describe('ProjectWizardBasicsComponent', () => {
       name: 'Project A',
       description: 'Desc',
       projectType: 'Type',
-      materialType: 'Steel',
       prefix: 'ab',
       sequence: '12',
       startDate: new Date(2024, 1, 10),
@@ -432,7 +424,6 @@ describe('ProjectWizardBasicsComponent', () => {
       name: 'Project C',
       description: 'Desc',
       projectType: 'Type',
-      materialType: 'Steel',
       startDate: null,
       estimatedCompletion: null,
       prefix: null,

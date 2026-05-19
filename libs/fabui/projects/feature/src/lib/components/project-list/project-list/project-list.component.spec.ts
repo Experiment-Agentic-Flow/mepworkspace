@@ -11,6 +11,7 @@ describe('ProjectListComponent', () => {
 	let fixture: ComponentFixture<ProjectListComponent>;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectListComponent,
@@ -302,9 +303,8 @@ describe('ProjectListComponent', () => {
 		expect(emitSpy).toHaveBeenCalledWith(['alpha']);
 	});
 
-	it('should return status and priority mappings', () => {
+	it('should return status mappings', () => {
 		expect(component.getStatusColor('Completed')).toBe('success');
-		expect(component.getPriorityColor('low')).toBe('tertiary');
 	});
 
 	describe('getStatusColor', () => {
@@ -315,15 +315,6 @@ describe('ProjectListComponent', () => {
 			expect(component.getStatusColor('completed')).toBe('success');
 			expect(component.getStatusColor('on-hold')).toBe('danger');
 			expect(component.getStatusColor('unknown')).toBe('');
-		});
-	});
-
-	describe('getPriorityColor', () => {
-		it('should map all known priorities', () => {
-			expect(component.getPriorityColor('medium')).toBe('warning');
-			expect(component.getPriorityColor('high')).toBe('danger');
-			expect(component.getPriorityColor('critical')).toBe('danger');
-			expect(component.getPriorityColor('unknown')).toBe('');
 		});
 	});
 
@@ -339,12 +330,11 @@ describe('ProjectListComponent', () => {
 		const getSearchCriteriaFn = (comp: ProjectListComponent) =>
 			(comp as unknown as { getSearchCriteria: GetSearchCriteria }).getSearchCriteria;
 
-		it('should build filters for non-array string status and priority', () => {
+		it('should build filters for non-array string status', () => {
 			const getSearchCriteria = getSearchCriteriaFn(component);
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'active',
-				selectedPriority: 'high',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -355,17 +345,15 @@ describe('ProjectListComponent', () => {
 			expect(result?.filters?.conditions).toEqual(
 				expect.arrayContaining([
 					expect.objectContaining({ field: 'status', values: ['active'] }),
-					expect.objectContaining({ field: 'priority', values: ['high'] }),
 				])
 			);
 		});
 
-		it('should build filters for array status and priority values', () => {
+		it('should build filters for array status values', () => {
 			const getSearchCriteria = getSearchCriteriaFn(component);
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: ['active', 'pending'],
-				selectedPriority: ['high', 'medium'],
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -376,7 +364,6 @@ describe('ProjectListComponent', () => {
 			expect(result?.filters?.conditions).toEqual(
 				expect.arrayContaining([
 					expect.objectContaining({ field: 'status', values: ['active', 'pending'] }),
-					expect.objectContaining({ field: 'priority', values: ['high', 'medium'] }),
 				])
 			);
 		});
@@ -386,7 +373,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -402,7 +388,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: ['all'],
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -418,7 +403,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -438,7 +422,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -458,7 +441,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -478,7 +460,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
 				selectedCompany: 'all',
@@ -504,7 +485,6 @@ describe('ProjectListComponent', () => {
 
 			const result = getSearchCriteria.call(component, {}, '', [], [], {
 				selectedStatus: 'all',
-				selectedPriority: 'all',
 				selectedProjectType: 'type1',
 				selectedAssignedShop: 'shop1',
 				selectedCompany: 'company1',

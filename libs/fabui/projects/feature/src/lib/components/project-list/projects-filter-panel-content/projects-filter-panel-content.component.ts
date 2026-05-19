@@ -19,7 +19,6 @@ import {
   uniqueValuesByAccessor,
 } from '@hcworkspace/fabui/shared/filter-panel';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { combineLatest } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 import { ProjectsFilterState } from '../project-list-filter/project-list-filter.component';
 import {
@@ -30,8 +29,7 @@ import {
   UNIQUE_SECTION_CONFIG,
 } from './projects-filter-panel-content.config';
 
-type ProjectFilterData = Project & {
-};
+type ProjectFilterData = Project;
 import {
   buildDateRangeFromProjectsFilterState,
   buildProjectsFilterStateFromSelection,
@@ -61,7 +59,6 @@ export class ProjectsFilterPanelContentComponent {
   private readonly translocoService = inject(TranslocoService);
   private readonly filterAccessors: FilterAccessorMap<ProjectFilterData> = {
     status: (project) => this.normalizeStatus(project.status),
-    priority: (project) => project.priority,
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
     company: (project) => project.company,
@@ -88,17 +85,12 @@ export class ProjectsFilterPanelContentComponent {
 
   // Picklists
   public readonly sharedFacade = inject(DataAccessFacade);
-  readonly priorityPicklist = signal<Array<{ value: string; label: string }>>([]);
   readonly projectTypePicklist = signal<Array<{ value: string; label: string }>>([]);
 
   constructor() {
-    combineLatest({
-      priorityPicklist: this.sharedFacade.priorityPicklist$,
-      projectTypePicklist: this.sharedFacade.projectTypePicklist$,
-    })
+    this.sharedFacade.projectTypePicklist$
       .pipe(takeUntilDestroyed())
-      .subscribe(({ priorityPicklist, projectTypePicklist }) => {
-        this.priorityPicklist.set(priorityPicklist.map((p) => ({ value: p.key, label: p.value })));
+      .subscribe((projectTypePicklist) => {
         this.projectTypePicklist.set(projectTypePicklist.map((p) => ({ value: p.key, label: p.value })));
       });
 
@@ -142,7 +134,7 @@ export class ProjectsFilterPanelContentComponent {
       dateTo: this.dueDateTo(),
     };
 
-    const insertIndex = sections.findIndex((section) => section.id === 'priority');
+    const insertIndex = sections.findIndex((section) => section.id === 'status');
     if (insertIndex >= 0) {
       sections.splice(insertIndex + 1, 0, dueDateSection);
     } else {
@@ -156,7 +148,6 @@ export class ProjectsFilterPanelContentComponent {
       mainSearchPlaceholder: this.translocoService.translate('projects.filter.searchFiltersPlaceholder'),
       chipColors: {
         status: 'primary',
-        priority: 'secondary',
         projectType: 'tertiary',
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
@@ -347,8 +338,6 @@ export class ProjectsFilterPanelContentComponent {
 
   private getPicklist(key: PicklistKey): Array<{ value: string; label: string }> {
     switch (key) {
-      case 'priorityPicklist':
-        return this.priorityPicklist();
       case 'projectTypePicklist':
         return this.projectTypePicklist();
       default:
