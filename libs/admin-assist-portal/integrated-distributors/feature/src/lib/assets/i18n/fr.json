@@ -37,5 +37,26 @@
     "excelFileTitle": "Integrated Distributors Export",
     "cellTrue": "Yes",
     "cellFalse": "No"
+  },
+  "filterPanel": {
+    "title": "Filters",
+    "filterByLabel": "Filter by",
+    "filterByPlaceholder": "Select a filter",
+    "containsLabel": "Contains",
+    "containsPlaceholder": "Enter",
+    "countLabel": "Count",
+    "countPlaceholder": "Enter a number",
+    "equalsLabel": "Equals",
+    "yesLabel": "Yes",
+    "noLabel": "No",
+    "startDateLabel": "Start Date",
+    "endDateLabel": "End Date",
+    "timeRangeLabel": "Select Time Range",
+    "startTimePlaceholder": "Start Time",
+    "endTimePlaceholder": "End Time",
+    "timeErrorMessage": "Start Time must be before end Time",
+    "addFilterBtn": "Add Filter",
+    "resetBtn": "Reset to Default",
+    "submitBtn": "Submit"
   }
 }

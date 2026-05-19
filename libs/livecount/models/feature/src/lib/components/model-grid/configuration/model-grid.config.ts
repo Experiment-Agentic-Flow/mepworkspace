@@ -36,8 +36,16 @@ export class ModelGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, version, status, uploaded } = this.columnDefinitions;
+    const { selection, thumbnailPath, name, version, status, uploaded, showHidePreviousVersions } = this.columnDefinitions;
     const hasModelVersionsFeatureFlag = this.featureFlagsApi.getFlagStatus('LC_3DQTO_ModelVersions')();
-    return [selection, thumbnailPath, name, ...(hasModelVersionsFeatureFlag ? [version] : []), status, uploaded];
+    return [
+      selection, 
+      thumbnailPath, 
+      name, 
+      ...(hasModelVersionsFeatureFlag ? [version] : []), 
+      status, 
+      uploaded,
+      ...(hasModelVersionsFeatureFlag ? [showHidePreviousVersions] : []),
+    ];
   }
 }
