@@ -49,7 +49,14 @@
     },
     "addModelSuccessMessage": "Model successfully added",
     "addModelFailureMessage": "Failed to add model",
-    "addedLabel": "Added"
+    "addedLabel": "Added",
+    "updateModelVersion": {
+      "title": "Update model version",
+      "description": "There is a new model version available from Trimble Connect. Would you like to update?",
+      "change": "Change",
+      "notNow": "Not now",
+      "updateBtn": "Update"
+    }
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

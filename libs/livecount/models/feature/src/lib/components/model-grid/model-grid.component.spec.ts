@@ -19,6 +19,7 @@ import { NO_ERRORS_SCHEMA, signal, provideZoneChangeDetection } from '@angular/c
 import { featureScopeName } from '../../transloco.scope';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ModelGridConfig } from './configuration/model-grid.config';
+import { ModelActionsService } from '../../services/model-actions.service';
 
 // Native dummy mock for ManageModelsComponent — non-standalone so it goes in declarations
 // and avoids ng-mocks' global override triggering Angular's module scoping flush
@@ -86,7 +87,16 @@ describe('ModelGridComponent', () => {
     getFlagStatus: jest.fn(() => () => true),
   };
 
+  let modelActionsService: ModelActionsService;
+  let addVersionClickedSubject: Subject<Model3D>;
+  let updateVersionClickedSubject: Subject<Model3D>;
+
   beforeEach(async () => {
+    jest.resetAllMocks();
+    
+    addVersionClickedSubject = new Subject<Model3D>();
+    updateVersionClickedSubject = new Subject<Model3D>();
+    
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -140,6 +150,14 @@ describe('ModelGridComponent', () => {
       }),
     });
 
+    modelActionsService = MockService(ModelActionsService, {
+      addVersionClicked$: addVersionClickedSubject.asObservable(),
+      updateVersionClicked$: updateVersionClickedSubject.asObservable(),
+      triggerAddVersion: (model: Model3D) => addVersionClickedSubject.next(model),
+      triggerUpdateVersion: (model: Model3D) => updateVersionClickedSubject.next(model),
+    });
+    spyOnAllFunctions(modelActionsService);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -166,6 +184,7 @@ describe('ModelGridComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ModelsOrchestratorFacade, useFactory: () => modelsOrchestratorFacade },
         { provide: ModelGridConfig, useFactory: () => modelGridConfigMock },
+        { provide: ModelActionsService, useValue: modelActionsService },
         provideZoneChangeDetection(),
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -1320,6 +1339,153 @@ describe('ModelGridComponent', () => {
       component.onAddNewModel();
 
       expect(modelsFacade.addModelsButtonClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('Update Version Dialog', () => {
+    describe('updateVersionClicked$ subscription', () => {
+      it('should subscribe to updateVersionClicked$ and set modelForUpdate', () => {
+        const testModel: Model3D = {
+          id: 'test-id',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: '1',
+            connectFileId: 'connect-file-id',
+            name: 'Test Model',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumbnail.png',
+          },
+          versions: [],
+          newestAvailableVersion: {
+            id: 'fv2',
+            versionId: 'v-new',
+            revision: 2,
+          },
+        };
+
+        createComponent();
+        modelActionsService.triggerUpdateVersion(testModel);
+
+        expect(component.selectedModelForVersioning).toEqual(testModel);
+        expect(component.isUpdateVersionDialogVisible()).toBe(true);
+      });
+    });
+
+    describe('onUpdateVersionConfirm', () => {
+      it('should call addModelVersion with newest version details', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+          newestAvailableVersion: {
+            id: 'fv2',
+            versionId: 'v-new',
+            revision: 2,
+            name: 'Test Model v2.ifc',
+          },
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+
+        component.onUpdateVersionConfirm();
+
+        expect(modelsFacade.addModelVersion).toHaveBeenCalledWith({
+          modelId: 'model-123',
+          connectFileId: 'fv2',
+          versionId: 'v-new',
+          name: 'Test Model v2.ifc',
+          thumbnailPath: '',
+        });
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        expect(component.selectedModelForVersioning).toBe(testModel);
+      });
+    });
+
+    describe('onUpdateVersionChange', () => {
+      it('should open manage modal for adding new version', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+
+        component.onUpdateVersionChange();
+
+        expect(component.selectedModelForVersioning).toBe(testModel);
+        expect(component.isManageModalVisible).toBe(true);
+        expect(component.isAddNewVersion).toBe(true);
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+      });
+    });
+
+    describe('closeUpdateVersionDialog', () => {
+      it('should reset update dialog state', () => {
+        const testModel: Model3D = {
+          id: 'model-123',
+          estimateId: 'estimate-id',
+          customerId: 'customer-id',
+          status: 'Complete',
+          groupingDefinition: [],
+          selectedItemTypes: [],
+          activeProperties: [],
+          activeVersion: {
+            connectVersionId: 'v1',
+            connectFileId: 'cf1',
+            name: 'Test Model.ifc',
+            versionNumber: 1,
+            isModelConverted: true,
+            uploadedAt: '2024-01-01',
+            thumbnailPath: 'thumb1.png',
+          },
+          versions: [],
+        };
+        createComponent();
+        component.selectedModelForVersioning = testModel;
+        component.isUpdateVersionDialogVisible.set(true);
+
+        component.closeUpdateVersionDialog();
+
+        expect(component.isUpdateVersionDialogVisible()).toBe(false);
+        // selectedModelForVersioning is not cleared by closeUpdateVersionDialog
+        expect(component.selectedModelForVersioning).toBe(testModel);
+      });
     });
   });
 });
