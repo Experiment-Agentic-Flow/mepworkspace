@@ -4,6 +4,7 @@
 
 import { errors, expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { EstimateModalPage } from "./estimate-modal.page";
 
 /**
  * Page Object Model for the application landing page (`/all-estimates`).
@@ -17,6 +18,9 @@ import { BasePage } from "./base.page";
  * emit a value (otherwise the resolver completes silently and Angular
  * cancels the navigation — see HON-38253 healer notes).
  *
+ * This page is also used as the post-login assertion target in Login.spec.ts
+ * and global-setup.ts to confirm the Cognito authentication flow completed.
+ *
  * Markup landmarks (sourced from
  * `libs/hcui/estimates/feature/src/lib/components/all-estimate-grid/`):
  *   - `#allEstimatesPage`            — outermost container.
@@ -25,6 +29,8 @@ import { BasePage } from "./base.page";
  *   - `#mepEstimateGrid`             — DevExtreme grid (`mep-estimate-grid`)
  *                                      bound to `allEstimates`.
  *   - `[data-test-field="name"]`     — the cell holding each estimate's name.
+ *   - `#mainContent`                 — present once Angular and mep-layout
+ *                                      have fully bootstrapped.
  *
  * Why we do NOT round-trip through `/projects`:
  *   The takeoff-suite tests only need an estimate that is reachable by
@@ -43,6 +49,19 @@ export class AllEstimatesPage extends BasePage {
   readonly grid: Locator;
 
   /**
+   * "All Estimates" breadcrumb segment — visible only after a successful
+   * login redirect lands on this page. Used as the canonical post-login
+   * assertion to confirm the user is on the correct page.
+   */
+  readonly breadcrumb: Locator;
+
+  /** Present in the DOM only after Angular and mep-layout have fully bootstrapped. */
+  readonly mainContent: Locator;
+
+  /** Data grid toolbar — the labelled wrapper around the action buttons. */
+  readonly gridToolbar: Locator;
+
+  /**
    * Toolbar "Create Estimate" button. Used as the **bootstrap-complete
    * gate** in {@link waitForBootstrap}: the HCUI toolbar only enables this
    * button after the post-login NgRx bootstrap chain has populated every
@@ -55,15 +74,38 @@ export class AllEstimatesPage extends BasePage {
    */
   readonly createEstimateButton: Locator;
 
+  /**
+   * Pencil icon in the grid toolbar; only enabled once a row is selected.
+   *
+   * The app does not expose an `aria-label` on this button, so it cannot be
+   * reached via `getByRole('button', { name: 'Edit' })`. The element carries
+   * the id `editEstimate` which is used as the selector, scoped to the
+   * labelled Data Grid toolbar to avoid matching any same-id element elsewhere.
+   *
+   * TODO: File a follow-up ticket to add `aria-label="Edit"` (or
+   * `data-testid="edit-estimate-btn"`) to the toolbar edit button, then
+   * replace this locator with `this.gridToolbar.getByRole('button', { name: 'Edit' })`.
+   */
+  readonly editIconButton: Locator;
+
   constructor(page: Page) {
     super(page);
     this.pageContainer = page.locator("#allEstimatesPage");
     this.gridContainer = page.locator("#allEstimatesGrid");
     this.grid = page.locator("#mepEstimateGrid");
+    this.mainContent = page.locator("#mainContent");
+    this.breadcrumb = page
+      .getByLabel("breadcrumb")
+      .locator("span")
+      .filter({ hasText: "All Estimates" });
+    this.gridToolbar = this.mainContent.getByRole("toolbar", {
+      name: "Data grid toolbar",
+    });
     this.createEstimateButton = page.getByRole("button", {
       name: "Create Estimate",
       exact: true,
     });
+    this.editIconButton = this.gridToolbar.locator("#editEstimate");
   }
 
   /**
@@ -81,6 +123,14 @@ export class AllEstimatesPage extends BasePage {
    * response resolves, the next frame's render contains the new row,
    * so {@link waitForEstimateRow} can succeed on its first attempt
    * without polling.
+   *
+   * SPA guard: if the browser is already on `/all-estimates`, Angular's
+   * router treats `page.goto('/all-estimates')` as a no-op (same route,
+   * no re-fetch). In that case the resolver listener would never be
+   * satisfied because the XHR it is waiting for already fired before
+   * goto() was called. When the current pathname matches the target,
+   * `page.reload()` is used instead to force a full network cycle and
+   * guarantee a fresh API response.
    *
    * We previously also waited on `GET /wbsreferencedata/referencedata`
    * here. That wait was removed because the WBS bootstrap chain only
@@ -106,7 +156,20 @@ export class AllEstimatesPage extends BasePage {
       )
       .catch(() => undefined);
 
-    await this.page.goto("/all-estimates");
+    // Determine whether we are already on the target route so we can
+    // reload instead of issuing a no-op SPA navigation.
+    let currentPath: string;
+    try {
+      currentPath = new URL(this.page.url()).pathname;
+    } catch {
+      currentPath = "";
+    }
+    if (currentPath === "/all-estimates") {
+      await this.page.reload();
+    } else {
+      await this.page.goto("/all-estimates");
+    }
+
     await this.pageContainer.waitFor({
       state: "visible",
       timeout: 30_000,
@@ -171,6 +234,22 @@ export class AllEstimatesPage extends BasePage {
   }
 
   /**
+   * Wait for the All Estimates page to be fully rendered — both the breadcrumb
+   * (proves Angular routing has settled and mep-layout has painted) and the
+   * "Create Estimate" button (proves the page toolbar has mounted).
+   *
+   * Both waitFor calls use an explicit 60s timeout because `locator.waitFor()`
+   * defaults to the actionTimeout (10s), which is too tight for the Angular
+   * app's async bootstrapping and NgRx store hydration on the first cold load.
+   *
+   * Used by global-setup.ts and Login.spec.ts to confirm successful login.
+   */
+  async waitForGrid(): Promise<void> {
+    await this.breadcrumb.waitFor({ state: "visible", timeout: 60_000 });
+    await this.createEstimateButton.waitFor({ state: "visible", timeout: 60_000 });
+  }
+
+  /**
    * Locator for the cell that holds the estimate's name. Used both to
    * assert the row exists and as the dblclick target.
    *
@@ -180,6 +259,52 @@ export class AllEstimatesPage extends BasePage {
     return this.grid
       .locator('[data-test-field="name"]')
       .getByText(name, { exact: true });
+  }
+
+  /**
+   * Alias for {@link estimateNameCell} used by tests that only care about
+   * locating a row by name without semantic emphasis on it being a "cell".
+   *
+   * @param name - The exact estimate name to find in the grid.
+   */
+  estimateByName(name: string): Locator {
+    return this.estimateNameCell(name);
+  }
+
+  /**
+   * Locator for a grid column header whose text contains the given string.
+   *
+   * Scoped to `[data-test-header]` elements so it never matches data cells
+   * that happen to contain the same word (e.g. "Project" in a "Not Invited to
+   * Project" cell value).
+   *
+   * @param text - Text to match within a column header.
+   */
+  gridHeader(text: string): Locator {
+    return this.mainContent
+      .locator("[data-test-header]")
+      .filter({ hasText: text });
+  }
+
+  /**
+   * Locator for any element in the grid area containing the given text.
+   * Use this to assert cell values. For column headers, prefer `gridHeader()`.
+   *
+   * @param text - Text to search for within the main content area.
+   */
+  gridText(text: string): Locator {
+    return this.mainContent.getByText(text);
+  }
+
+  /**
+   * Click the grid row matching the given estimate name. The grid uses a
+   * single-select model — clicking a row highlights it and enables the
+   * toolbar's Edit icon.
+   *
+   * @param name - Exact estimate name to select.
+   */
+  async selectRow(name: string): Promise<void> {
+    await this.estimateByName(name).click();
   }
 
   /**
@@ -199,6 +324,36 @@ export class AllEstimatesPage extends BasePage {
     });
     await dialog.waitFor({ state: "visible", timeout: 10_000 });
     return dialog;
+  }
+
+  /**
+   * Open the Create Estimate modal and return a POM scoped to the dialog.
+   *
+   * The returned modal has already been awaited for visibility, so the test
+   * can immediately call `fillForm()` without an explicit wait.
+   */
+  async openCreateModal(): Promise<EstimateModalPage> {
+    // Ensure the bootstrap-complete gate has passed before clicking,
+    // otherwise the disabled toolbar button may consume the click.
+    await expect(this.createEstimateButton).toBeEnabled({ timeout: 15_000 });
+    await this.createEstimateButton.click();
+    const modal = new EstimateModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
+  }
+
+  /**
+   * Select the named row, click the toolbar's Edit icon, and return a POM
+   * scoped to the resulting Edit Estimate modal.
+   *
+   * @param name - Exact estimate name whose row should be edited.
+   */
+  async openEditModalFor(name: string): Promise<EstimateModalPage> {
+    await this.selectRow(name);
+    await this.editIconButton.click();
+    const modal = new EstimateModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
   }
 
   /**

@@ -285,7 +285,7 @@ export class TakeoffElementGridComponent implements OnInit, OnDestroy {
           const elementsDataSource = this.elementGrid.dxGrid.instance.getDataSource();
 
           if (isParentSelected && elementsDataSource.totalCount() !== selectedElementRowKeys.length) {
-            this.elementGrid.dxGrid.instance.selectRows(elementsDataSource.items().map((item) => item.id), false);
+            this.elementGrid.dxGrid.instance.selectAll();
           }
         }
       }
