@@ -133,7 +133,7 @@ export class Estimates {
 
     const fromList = await this.waitForEstimateByName(
       data.projectId,
-      data.newEstimate.name as string,
+      data.newEstimate.name,
       data.isNewProject === true
     );
     // The LIST endpoint sometimes catches up before the DETAIL endpoint
@@ -145,7 +145,7 @@ export class Estimates {
     // 404s server-side. Wait until the DETAIL endpoint is hot before we
     // hand the estimate back, so the UI dispatch path is reliable.
     const detail = await this.waitForEstimateDetail(
-      fromList.id as string,
+      fromList.id,
       data.isNewProject === true
     );
 
@@ -215,7 +215,19 @@ export class Estimates {
           let parsed: IEstimate | null = null;
           try {
             parsed = (await response.json()) as IEstimate;
-          } catch {
+          } catch (jsonErr) {
+            // 2xx + unreadable body is unexpected — the saga normally
+            // returns either 404 (still hydrating) or a parseable
+            // estimate document. Warn so the case is visible in CI
+            // logs rather than silently feeding `null` to the caller,
+            // which would then make a forward-progress decision on
+            // an absent projectId.
+            console.warn(
+              `[Estimates API] DETAIL endpoint returned ${response.status()} but ` +
+                `the body was not valid JSON on poll ${pollCount}: ` +
+                `${jsonErr instanceof Error ? jsonErr.message : String(jsonErr)}. ` +
+                `Treating as not-yet-ready and continuing to poll.`
+            );
             parsed = null;
           }
           const projectIdReady =
@@ -288,7 +300,22 @@ export class Estimates {
             lastErr = `GET ${url} returned ${response.status()} on poll ${pollCount}.`;
             continue;
           }
-          const list = (await response.json()) as readonly IEstimate[];
+          // Guard against the API switching to a paginated envelope
+          // (`{ items: [...], total: N }`) or returning an error shape
+          // on a 2xx. Without this, `list.find` would throw a generic
+          // TypeError, the outer catch would silently re-enter the
+          // poll loop, and the test would emit a misleading "estimate
+          // not visible" timeout 90 s later instead of the actual
+          // shape change.
+          const parsed = (await response.json()) as unknown;
+          if (!Array.isArray(parsed)) {
+            lastErr =
+              `GET ${url} returned a non-array body on poll ${pollCount} ` +
+              `(typeof=${typeof parsed}). The endpoint contract may have ` +
+              `changed to a paginated envelope.`;
+            continue;
+          }
+          const list = parsed as readonly IEstimate[];
           const match = list.find((e) => {
             if (e?.name !== name) return false;
             return nameOnly ? true : e?.projectId === projectId;
@@ -317,7 +344,7 @@ export class Estimates {
     throw new Error(
       `[Estimates API] Estimate creation polling timed out after 90 s (${pollCount} polls). ` +
         `name="${name}", projectId="${projectId}", nameOnly=${nameOnly}. ` +
-        `Last status: ${lastErr}`
+        `Last error: ${lastErr}`
     );
   }
 
@@ -348,6 +375,14 @@ export class Estimates {
    * Belt-and-suspenders cleanup: removes every Estimate inside a Project at
    * once. Used by the worker-scoped fixture as a backup when the per-test
    * estimate teardown may have raced or partially failed.
+   *
+   * **No in-class prod guard.** This is a bulk-destructive DELETE that
+   * wipes an entire project's worth of estimates. The non-prod-host
+   * check lives in the fixture layer (`assertNonProdHost` in
+   * `Fixtures/index`), not in this client. If you call this method
+   * from anywhere outside the fixture graph (utility scripts,
+   * one-shot cleanup helpers, etc.) you MUST gate it on a non-prod
+   * host check yourself — there is no backstop here.
    */
   async deleteAllEstimatesForProject(projectId: string): Promise<void> {
     const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/project/${encodeURIComponent(projectId)}`;

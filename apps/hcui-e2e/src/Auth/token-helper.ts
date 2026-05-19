@@ -87,26 +87,6 @@ export function extractBearerToken(storageStatePath: string): string {
 }
 
 /**
- * The localStorage key that holds the projects state object, which includes
- * the Connect license id for the authenticated user's account.
- */
-const PROJECTS_STATE_KEY = "projects";
-
-/**
- * Reads a Playwright storageState JSON file and extracts the Connect license id
- * from the `projects` localStorage entry (`connectLicenseId`).
- *
- * The value is written by the app after the user's first page load and reflects
- * the license currently assigned to the authenticated account in the target
- * environment — so it is always correct without manual updates.
- *
- * @param storageStatePath - Absolute path to the storageState JSON file
- *   (e.g. `.auth/ProjectOwner.json`).
- * @returns The Connect license id string.
- * @throws If the file does not exist, the key is absent, or `connectLicenseId`
- *   cannot be found within the parsed value.
- */
-/**
  * Reads a Playwright storageState JSON file and returns the access token expiry
  * Date parsed from the `mepauthenticate` localStorage entry (`token.expires`).
  *
@@ -134,6 +114,55 @@ export function readTokenExpiry(storageStatePath: string): Date | null {
     }
   }
   return null;
+}
+
+/**
+ * The localStorage key that holds the projects state object, which includes
+ * the Connect license id for the authenticated user's account.
+ */
+const PROJECTS_STATE_KEY = "projects";
+
+/**
+ * Reads a Playwright storageState JSON file and extracts the Connect license id
+ * from the `projects` localStorage entry (`connectLicenseId`).
+ *
+ * The value is written by the app after the user's first page load and reflects
+ * the license currently assigned to the authenticated account in the target
+ * environment — so it is always correct without manual updates.
+ *
+ * @param storageStatePath - Absolute path to the storageState JSON file
+ *   (e.g. `.auth/ProjectOwner.json`).
+ * @returns The Connect license id string.
+ * @throws If the file does not exist, the key is absent, or `connectLicenseId`
+ *   cannot be found within the parsed value.
+ */
+export function readConnectLicenseId(storageStatePath: string): string {
+  const state = readStorageState(storageStatePath);
+
+  for (const origin of state.origins ?? []) {
+    const entry = (origin.localStorage ?? []).find(
+      (item) => item.name === PROJECTS_STATE_KEY
+    );
+    if (!entry?.value) continue;
+
+    let parsed: { connectLicenseId?: string };
+    try {
+      parsed = JSON.parse(entry.value) as { connectLicenseId?: string };
+    } catch {
+      throw new Error(
+        `[token-helper] Could not parse value of localStorage key "${PROJECTS_STATE_KEY}" ` +
+          `in "${storageStatePath}" as JSON.`
+      );
+    }
+
+    if (parsed?.connectLicenseId) return parsed.connectLicenseId;
+  }
+
+  throw new Error(
+    `[token-helper] Could not locate connectLicenseId inside localStorage key "${PROJECTS_STATE_KEY}" ` +
+      `in storageState file "${storageStatePath}". ` +
+      `Ensure the user has visited the projects page at least once so the app writes this value.`
+  );
 }
 
 /**
@@ -203,7 +232,13 @@ export function readUserApplicationSettings(
       };
     };
     try {
-      parsed = JSON.parse(entry.value);
+      parsed = JSON.parse(entry.value) as {
+        applicationSettings?: {
+          industry?: string | null;
+          region?: string;
+          tenant?: string;
+        };
+      };
     } catch {
       throw new Error(
         `[token-helper] Could not parse value of localStorage key "${APPLICATION_SETTINGS_KEY}" ` +
@@ -236,35 +271,6 @@ export function readUserApplicationSettings(
     `[token-helper] Could not locate region/tenant inside localStorage key ` +
       `"${APPLICATION_SETTINGS_KEY}" in storageState file "${storageStatePath}". ` +
       `Ensure the user has visited the projects page at least once so the app writes these values.`
-  );
-}
-
-export function readConnectLicenseId(storageStatePath: string): string {
-  const state = readStorageState(storageStatePath);
-
-  for (const origin of state.origins ?? []) {
-    const entry = (origin.localStorage ?? []).find(
-      (item) => item.name === PROJECTS_STATE_KEY
-    );
-    if (!entry?.value) continue;
-
-    let parsed: { connectLicenseId?: string };
-    try {
-      parsed = JSON.parse(entry.value) as { connectLicenseId?: string };
-    } catch {
-      throw new Error(
-        `[token-helper] Could not parse value of localStorage key "${PROJECTS_STATE_KEY}" ` +
-          `in "${storageStatePath}" as JSON.`
-      );
-    }
-
-    if (parsed?.connectLicenseId) return parsed.connectLicenseId;
-  }
-
-  throw new Error(
-    `[token-helper] Could not locate connectLicenseId inside localStorage key "${PROJECTS_STATE_KEY}" ` +
-      `in storageState file "${storageStatePath}". ` +
-      `Ensure the user has visited the projects page at least once so the app writes this value.`
   );
 }
 
