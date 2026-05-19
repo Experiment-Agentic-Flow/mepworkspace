@@ -293,14 +293,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             const v = localStorage.getItem("workBreakdownStructures");
             if (!v) return false;
             try {
-              const parsed = JSON.parse(v) as {
-                customerForest?: string | null;
-                wbsReferenceDataList?: unknown[] | null;
-              };
-              return (
-                typeof parsed?.customerForest === "string" &&
-                parsed.customerForest.length > 0
-              );
+              // Honest cast: JSON.parse returns `unknown` at runtime. The
+              // shape annotation we used previously was TypeScript-only
+              // and did not guarantee the runtime structure; treat the
+              // value as `unknown` and narrow explicitly so the cast
+              // doesn't overstate what we know.
+              const parsed: unknown = JSON.parse(v);
+              if (!parsed || typeof parsed !== "object") return false;
+              const cf = (parsed as Record<string, unknown>).customerForest;
+              return typeof cf === "string" && cf.length > 0;
             } catch {
               return false;
             }
@@ -340,12 +341,22 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             const v = localStorage.getItem("applicationSettings");
             if (!v) return false;
             try {
-              const parsed = JSON.parse(v) as {
-                applicationSettings?: { region?: string; tenant?: string };
-              };
-              return !!(
-                parsed?.applicationSettings?.region &&
-                parsed?.applicationSettings?.tenant
+              // Honest cast: same rationale as the customerForest wait
+              // above — `JSON.parse` returns `unknown`, narrow each
+              // nested property explicitly instead of relying on a
+              // TypeScript-only shape annotation that the runtime
+              // cannot enforce.
+              const parsed: unknown = JSON.parse(v);
+              if (!parsed || typeof parsed !== "object") return false;
+              const settings = (parsed as Record<string, unknown>)
+                .applicationSettings;
+              if (!settings || typeof settings !== "object") return false;
+              const { region, tenant } = settings as Record<string, unknown>;
+              return (
+                typeof region === "string" &&
+                region.length > 0 &&
+                typeof tenant === "string" &&
+                tenant.length > 0
               );
             } catch {
               return false;
