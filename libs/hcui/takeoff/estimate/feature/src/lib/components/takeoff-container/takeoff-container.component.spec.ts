@@ -27,11 +27,11 @@ import { TakeoffContainerComponent } from './takeoff-container.component';
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
-  let CoreTakeoffApi: CoreTakeoffApi;
+  let coreTakeoffApi: CoreTakeoffApi;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
   beforeEach(() => {
-    CoreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as ActiveTakeoff) });
+    coreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as ActiveTakeoff) });
     takeoffToolbarItemsServiceMock = {
       showHvacTakeoff: signal(true),
       showAssembliesTakeoff: signal(false),
@@ -66,7 +66,7 @@ describe('TakeoffContainerComponent', () => {
         }),
       ],
       providers: [
-        { provide: CoreTakeoffApi, useValue: CoreTakeoffApi },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
