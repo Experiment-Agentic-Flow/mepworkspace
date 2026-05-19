@@ -287,4 +287,29 @@ export class BulkEditGridComponent implements OnDestroy {
       ? (this._document.defaultView ?? undefined)
       : undefined,
   };
+
+  private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
+    const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
+    if (!column?.validationRules?.length) return;
+
+    const isValid = column.validationRules.every((rule: any) => {
+      if (rule.type === 'custom' && rule.validationCallback) {
+        return rule.validationCallback({ data: rowData, value, rule });
+      }
+      return true;
+    });
+
+    this.onValidationErrorsChanged.emit(!isValid);
+  }
+
+  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
+    for (const col of columns) {
+      if (col.dataField === dataField) return col;
+      if (col.columns) {
+        const found = this.findColumnByDataField(col.columns, dataField);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
 }
