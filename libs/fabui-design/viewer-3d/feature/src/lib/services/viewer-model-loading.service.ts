@@ -1,6 +1,6 @@
 import { Injectable, signal, inject, WritableSignal, isDevMode } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
-import { catchError, filter, take, timeout } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -279,13 +279,8 @@ export class ViewerModelLoadingService {
       // silently ignored
     }
 
-    if (!builtFromSpools) {
-      this.assemblyFacade.loadAssemblyData(modelId);
-      this.assemblyFacade.loadWorkPackageData(modelId);
-      await this.waitForAssembliesForModel(modelId);
-    } else {
-      this.assemblyFacade.loadWorkPackageData(modelId);
-    }
+    this.assemblyFacade.loadAssemblyData(modelId);
+    this.assemblyFacade.loadWorkPackageData(modelId);
 
     // Wait for the WP load effect to finish before merging the seed —
     // loadWorkPackageDataSuccess replaces WPs for this modelId, so seed
@@ -299,22 +294,6 @@ export class ViewerModelLoadingService {
     this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
     await this.onFinishFocusFlow?.();
-  }
-
-  async waitForAssembliesForModel(modelId: string): Promise<void> {
-    const hasModelAssemblies = (assemblies: IFabItem[]): boolean =>
-      assemblies.some((a) =>
-        (a.itemIds ?? []).some((id) => id.startsWith(`${modelId}-`) || id.startsWith(`${modelId}.trb-`))
-      );
-
-    await firstValueFrom(
-      this.assemblyFacade.allAssemblies$.pipe(
-        filter((assemblies) => hasModelAssemblies(assemblies)),
-        take(1),
-        timeout(4000),
-        catchError(() => of(null))
-      )
-    );
   }
 
   buildAssembliesFromSpoolCache(modelId: string): IFabItem[] {
@@ -360,7 +339,6 @@ export class ViewerModelLoadingService {
       if (!viewer) {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
-        await this.waitForAssembliesForModel(modelId);
         await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
         this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
@@ -379,7 +357,6 @@ export class ViewerModelLoadingService {
       if (!model) {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
-        await this.waitForAssembliesForModel(modelId);
         await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
         this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
@@ -408,7 +385,6 @@ export class ViewerModelLoadingService {
       this.assemblyFacade.loadWorkPackageData(modelId);
     }
 
-    await this.waitForAssembliesForModel(modelId);
     await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
     this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
