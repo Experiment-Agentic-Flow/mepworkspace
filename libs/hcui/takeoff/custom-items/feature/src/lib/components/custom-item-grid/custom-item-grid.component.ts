@@ -58,6 +58,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   private isRefreshing = false;
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>(undefined);
@@ -67,7 +68,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private customItemGridFacade: CustomItemGridFacade,
     private viewContainerRef: ViewContainerRef
   ) {
@@ -105,7 +105,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.CoreTakeoffApi.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffApi.takeoffCreated$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 

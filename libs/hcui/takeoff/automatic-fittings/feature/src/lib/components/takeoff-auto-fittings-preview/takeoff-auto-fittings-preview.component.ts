@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MEPGridOptions, createEditingOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAutoFittingsGridColumnDefinition } from './configuration/takeoff-auto-fittings-preview-grid-column-definition';
@@ -23,11 +23,11 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 })
 export class TakeoffAutoFittingsPreviewComponent {
   gridOptions: MEPGridOptions;
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private columnDefinitions: TakeoffAutoFittingsGridColumnDefinition,
     private autoFittingsFacade: AutomaticFittingsFacade,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
     private customItemsTakeofFacade: CustomItemsTakeoffFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
@@ -36,7 +36,7 @@ export class TakeoffAutoFittingsPreviewComponent {
     this.setupGridOptions();
 
     combineLatest([
-      this.CoreTakeoffApi.activeTakeoff$,
+      this.coreTakeoffApi.activeTakeoff$,
       this.libraryTakeoffFacade.selectedSize$,
       this.customItemsTakeofFacade.contentSize$,
       this.autoFittingsFacade.fittingsSolutions$,

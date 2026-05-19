@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   CoreTakeoffBroadcast,
   CoreTakeoffAction,
@@ -12,10 +12,12 @@ import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
 
 @Injectable()
 export class CustomItemsTakeoffCalculationEffects {
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoreTakeoffBroadcast.takeoffCountChanged, CoreTakeoffBroadcast.takeoffLengthChanged),
-      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
@@ -42,7 +44,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffPriceCleared,
         CoreTakeoffBroadcast.takeoffPriceQuantityCleared,
       ),
-      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
@@ -68,7 +70,7 @@ export class CustomItemsTakeoffCalculationEffects {
         CoreTakeoffBroadcast.takeoffLaborCleared,
         CoreTakeoffBroadcast.takeoffLaborUnitCleared,
       ),
-      withLatestFrom(this.CoreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.customItemsTakeoffFacade.contentCatalog$),
       filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog),
       switchMap(([action, takeoff]) => {
         return of(
@@ -86,7 +88,6 @@ export class CustomItemsTakeoffCalculationEffects {
 
   constructor(
     private actions$: Actions,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade
   ) {}
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -52,10 +52,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   assemblyKey$ = this.assemblyFacade.assemblyKey$;
 
   private readonly assemblyParallelRuns$ = toObservable(this.assemblyFacade.assemblyParallelRuns);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private assemblyFacade: AssemblyFacade,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private estimatesApi: EstimatesApi
   ) {
@@ -78,7 +78,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       this.updateTakeoffOnFormEdit();
     }
 
-    this.CoreTakeoffApi.activeTakeoff$
+    this.coreTakeoffApi.activeTakeoff$
       .pipe(
         filter((takeoff) => takeoff?.catalog === Catalog.EstimateAssembly && !this.initialItemId),
         takeUntil(this.isDestroyed$)
@@ -97,7 +97,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private handleDescriptionChange() {
-    this.CoreTakeoffApi.activeTakeoff$
+    this.coreTakeoffApi.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.description),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
@@ -112,7 +112,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private handleCatalogChange() {
-    this.CoreTakeoffApi.activeTakeoff$
+    this.coreTakeoffApi.activeTakeoff$
       .pipe(
         filter((takeoff) => this.initialCatalog != takeoff?.catalog),
         map((takeoff) => takeoff.catalog),
@@ -125,7 +125,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private handleTakeoffLengthChange() {
-    this.CoreTakeoffApi.activeTakeoff$
+    this.coreTakeoffApi.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.length),
         map((activeTakeoff) => activeTakeoff.length),
@@ -141,7 +141,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private handleTakeoffCountChange() {
-    this.CoreTakeoffApi.activeTakeoff$
+    this.coreTakeoffApi.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.count),
         map((activeTakeoff) => activeTakeoff.count),
@@ -166,11 +166,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       )
       .subscribe((assemblyType) => {
         if (assemblyType === AssemblyType.Count) {
-          this.CoreTakeoffApi.measureTypeChanged(ItemMeasureType.Count);
+          this.coreTakeoffApi.measureTypeChanged(ItemMeasureType.Count);
         } else if (assemblyType === AssemblyType.Length) {
-          this.CoreTakeoffApi.measureTypeChanged(ItemMeasureType.Length);
+          this.coreTakeoffApi.measureTypeChanged(ItemMeasureType.Length);
         } else {
-          this.CoreTakeoffApi.measureTypeChanged(ItemMeasureType.Length, true);
+          this.coreTakeoffApi.measureTypeChanged(ItemMeasureType.Length, true);
         }
       });
   }
@@ -204,8 +204,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.isDestroyed$)).subscribe((description) => {
-      this.CoreTakeoffApi.descriptionUpdated(description);
-      this.CoreTakeoffApi.generateNewItemId();
+      this.coreTakeoffApi.descriptionUpdated(description);
+      this.coreTakeoffApi.generateNewItemId();
     });
   }
 

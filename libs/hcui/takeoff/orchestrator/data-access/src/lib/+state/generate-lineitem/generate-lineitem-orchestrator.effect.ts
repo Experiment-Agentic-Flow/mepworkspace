@@ -24,7 +24,7 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly lineItemMapper = inject(EstimateLineItemMapperService);
   private readonly actions$ = inject(Actions);
-  private readonly CoreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly automaticFittingsFacade = inject(AutomaticFittingsFacade);
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -42,7 +42,7 @@ export class GenerateLineItemOrchestratorEffects {
       ofType(generateLineItem),
       switchMap((action) => {
         return zip(
-          this.CoreTakeoffApi.activeTakeoff$,
+          this.coreTakeoffApi.activeTakeoff$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           of(this.hcuiWbsApi.suggestedTags()),

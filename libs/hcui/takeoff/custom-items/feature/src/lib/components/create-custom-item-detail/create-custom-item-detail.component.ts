@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import {
   CreateCustomItemDetailFacade,
@@ -21,9 +21,9 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
 
   private estimateId: string = null;
   private unsubscribe$ = new Subject<void>();
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
-    private CoreTakeoffApi: CoreTakeoffApi,
     private createCustomItemDetailFacade: CreateCustomItemDetailFacade,
     private customItemValidationService: CustomItemValidationService,
     private stateService: StateService
@@ -66,17 +66,17 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
 
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
-      this.CoreTakeoffApi.descriptionUpdated(description);
+      this.coreTakeoffApi.descriptionUpdated(description);
     });
 
     this.takeoffForm.controls.catalogNumber.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((catalogNumber) => {
-        this.CoreTakeoffApi.catalogNumberUpdated(catalogNumber);
+        this.coreTakeoffApi.catalogNumberUpdated(catalogNumber);
       });
 
     this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      this.CoreTakeoffApi.itemTypeUpdated(itemType);
+      this.coreTakeoffApi.itemTypeUpdated(itemType);
     });
 
     this.takeoffForm.controls.sizeDimensions.valueChanges
@@ -86,7 +86,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
       });
 
     this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
-      this.CoreTakeoffApi.manufacturerUpdated(manufacturer);
+      this.coreTakeoffApi.manufacturerUpdated(manufacturer);
     });
   }
 

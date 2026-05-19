@@ -21,7 +21,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly authenticateApi = inject(AuthenticateApi);
-  private readonly CoreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
   private readonly destroy = inject(DestroyRef);
   private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
@@ -41,7 +41,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor() {
-    this.CoreTakeoffApi.takeoffContext$
+    this.coreTakeoffApi.takeoffContext$
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe((ctx) => {
         if (ctx.isTwoStageCommit) {
@@ -85,20 +85,20 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
     });
 
-    this.CoreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
     });
 
-    this.CoreTakeoffApi.takeoffFinished$
+    this.coreTakeoffApi.takeoffFinished$
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe(() => {
         this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
         this.isTakeoffToolbarDisabled$.next(false);
       });
 
-    this.CoreTakeoffApi.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
@@ -108,8 +108,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
 
-    this.CoreTakeoffApi.linkedMeasureCommitRequested$
-      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.CoreTakeoffApi.activeTakeoff$))
+    this.coreTakeoffApi.linkedMeasureCommitRequested$
+      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffApi.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.mode === TakeoffMode.Add) {
           this.splitWindowDrawingFacade.commitGraphicalTakeoff();

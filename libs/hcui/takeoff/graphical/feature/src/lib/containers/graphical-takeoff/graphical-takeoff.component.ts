@@ -80,7 +80,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private drawingCompareApi = inject(DrawingCompareApi);
   private estimatesApi = inject(EstimatesApi);
   private linkedViewService = inject(LinkedViewService);
-  private CoreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   private customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private graphicalTakeoffFacade = inject(GraphicalTakeoffFacade);
   private localStorageService = inject(LocalStorageService);
@@ -225,8 +225,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     effect(() => {
       const qty = this.sharedGraphicalTakeoffApi.takeoffInProgressQty();
-      this.CoreTakeoffApi.updateTakeoffCount(qty?.countedCount || null);
-      this.CoreTakeoffApi.updateTakeoffLength(qty?.countedLength || null);
+      this.coreTakeoffApi.updateTakeoffCount(qty?.countedCount || null);
+      this.coreTakeoffApi.updateTakeoffLength(qty?.countedLength || null);
     });
 
     const returnedIsSearchTextVisible = (window['returnStateOptions'] as { isSearchTextVisible?: boolean })?.isSearchTextVisible;
@@ -244,7 +244,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   ngOnInit() {
-    this.CoreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
     });
 
@@ -411,7 +411,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private createRunOnTakeoffStarted() {
-    this.CoreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       if (this.activeContainer !== TakeoffContainerType.Specialized) {
         this.closeAndDisableBottomPanel();
       }
@@ -424,7 +424,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private resetOnTakeoffFinished() {
-    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
       this.sharedGraphicalTakeoffApi.cancelRun(true);
@@ -433,8 +433,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private commitTakeoffOnPanelCommitted() {
-    this.CoreTakeoffApi.linkedMeasureCommitRequested$
-      .pipe(withLatestFrom(this.CoreTakeoffApi.activeTakeoff$), takeUntil(this.unsubscribe$))
+    this.coreTakeoffApi.linkedMeasureCommitRequested$
+      .pipe(withLatestFrom(this.coreTakeoffApi.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.mode === TakeoffMode.Add) {
           this.sharedGraphicalTakeoffApi.commitTakeoff();
@@ -443,9 +443,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   private resetRunOnTakeoffMeasureChanged() {
-    this.CoreTakeoffApi.measureTypeChanged$
+    this.coreTakeoffApi.measureTypeChanged$
       .pipe(
-        withLatestFrom(this.CoreTakeoffApi.activeTakeoff$),
+        withLatestFrom(this.coreTakeoffApi.activeTakeoff$),
         filter(([_, takeoff]) => takeoff.mode === TakeoffMode.Add),
         takeUntil(this.unsubscribe$)
       )
@@ -457,8 +457,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private resetRunOnTakeoffQuantityCleared() {
     // Reset the current run when takeoff quantity is cleared
-    this.CoreTakeoffApi.takeoffQuantityCleared$
-      .pipe(withLatestFrom(this.CoreTakeoffApi.activeTakeoff$), takeUntil(this.unsubscribe$))
+    this.coreTakeoffApi.takeoffQuantityCleared$
+      .pipe(withLatestFrom(this.coreTakeoffApi.activeTakeoff$), takeUntil(this.unsubscribe$))
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.id, takeoff.measureType, takeoff.description);
         this.takeoffAutomaticFittingService.clearSolutions();
@@ -548,7 +548,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       const runCancelledWithContextMenuUndoCancel = data.isExternal === false;
       const inProgressRunCancelledWithEscapeKey = data.isExternal === undefined && !!data.groupId;
       if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
-        this.CoreTakeoffApi.cancelTakeoff();
+        this.coreTakeoffApi.cancelTakeoff();
       }
     });
   }
@@ -585,7 +585,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.linkAnnotationGroupToSelectedLineItem(data.groupsToSave, takeoffInProgress.isLinkToEstimatingStep);
     } else {
       this.takeoffOrchestratorApi.setTakeoffAnnotationGroups(data.groupsToSave as TakeoffAnnotationGroup[]);
-      this.CoreTakeoffApi.commitTakeoff();
+      this.coreTakeoffApi.commitTakeoff();
     }
   }
 

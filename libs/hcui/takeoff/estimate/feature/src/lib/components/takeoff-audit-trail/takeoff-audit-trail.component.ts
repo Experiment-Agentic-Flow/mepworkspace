@@ -56,7 +56,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Typicals);
   transactionId: string = Guid.create().toString();
-  private CoreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   @Input() hasGraphicalTakeoff: boolean;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -73,11 +73,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.isEditAssemblyTakeoffPanelOpen.set(false);
     });
 
-    this.CoreTakeoffApi.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
+    this.coreTakeoffApi.takeoffSaved$.pipe(takeUntilDestroyed()).subscribe((result) => {
       this.reloadAuditTrail();
     });
   }

@@ -52,12 +52,12 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
 
   private selectedRows = new BehaviorSubject<{ itemId: string; catalog: string }[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private columnDefinitions: EstimateAssembliesGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
     private estimateTakeoffApi: EstimateTakeoffApi,
@@ -98,7 +98,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.CoreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 

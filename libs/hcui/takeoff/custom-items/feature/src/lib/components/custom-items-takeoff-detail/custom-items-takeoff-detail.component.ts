@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -17,9 +17,9 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject<void>();
   catalogNumber: string;
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
-    private CoreTakeoffApi: CoreTakeoffApi,
     private customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade,
   ) {}
 
@@ -29,7 +29,7 @@ export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
     this.customItemsTakeoffDetailFacade.contentSize$.pipe(takeUntil(this.unsubscribe$)).subscribe((contentSize) => {
       this.takeoffForm.controls.size.setValue(contentSize, { emitEvent: false });
     });
-    this.CoreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+    this.coreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffForm.controls.description.setValue(activeTakeoff.description, { emitEvent: false });
       this.catalogNumber = activeTakeoff.catalogNumber;
     });

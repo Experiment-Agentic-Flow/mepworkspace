@@ -20,7 +20,7 @@ export class EstimateTakeoffComponent {
   disableTakeoff = false;
   activeContainer: TakeoffContainerType = TakeoffContainerType.AuditTrail;
 
-  private readonly CoreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly router = inject(Router);
   private readonly customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
@@ -45,7 +45,7 @@ export class EstimateTakeoffComponent {
         this.separateWindowsModeSubject.next(isDetached);
       });
 
-    this.CoreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
+    this.coreTakeoffApi.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe((takeoff) => {
       this.disableTakeoff = takeoff.isLinked;
     });
   }

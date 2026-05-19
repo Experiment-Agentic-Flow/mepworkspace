@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
@@ -16,18 +16,16 @@ export class HvacTakeoffPanelComponent {
   unsubscribe$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
   activeToolbarOption = HvacTakeoffToolbarOptions.Dimensions;
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
-  constructor(
-    private hvacTakeoffFacade: HvacTakeoffFacade,
-    private CoreTakeoffApi: CoreTakeoffApi
-  ) {}
+  constructor(private hvacTakeoffFacade: HvacTakeoffFacade) {}
 
   onTakeoffItemCommitted() {
     this.hvacTakeoffFacade.takeoffCommitted();
   }
 
   ngOnInit(): void {
-    this.CoreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
+    this.coreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
       //To make sure Dimensions is the default tab when opening the takeoff panel
       if (!this.takeoffDetail.id) {
