@@ -10,7 +10,7 @@ import { BulkEditEffects } from './bulkedit.effects';
 import { BulkEditService } from '../services/bulkedit-service';
 import { ApplyResponseForMultipleProtectiveDevices, DisplayableDeviceCombination } from './bulkedit.models';
 import { WebViewService } from '@hcworkspace/electricaldomain/common/data-access';
-import { ApplyResponseForMultipleCables } from './bulkedit.models';
+import { ApplyResponseForMultipleCables, DisplayableViewLoad } from './bulkedit.models';
 
 describe('BulkEditEffects', () => {
   let actions: Observable<Action>;
@@ -242,6 +242,36 @@ describe('BulkEditEffects', () => {
       });
 
       expect(effects.emitProtectiveDeviceTriggeredEvents$).toBeObservable(expected);
+    });
+  });
+
+  describe('getBulkLoads$', () => {
+    it('should dispatch getBulkLoadsSuccess when service returns loads', () => {
+      // Arrange
+      const loads: DisplayableViewLoad[] = [{ id: 'load-1', name: 'Load 1' } as DisplayableViewLoad];
+      const action = BulkEditActions.getBulkLoads({ projectId: 'proj-1' });
+      const outcome = BulkEditActions.getBulkLoadsSuccess({ loads });
+
+      actions = hot('a', { a: action });
+      const response = cold('-b|', { b: loads });
+      jest.spyOn(bulkEditService, 'getBulkLoads').mockReturnValue(response);
+
+      // Assert
+      expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
+    });
+
+    it('should dispatch getBulkLoadsFailure when service throws', () => {
+      // Arrange
+      const error = new Error('network error');
+      const action = BulkEditActions.getBulkLoads({ projectId: 'proj-1' });
+      const outcome = BulkEditActions.getBulkLoadsFailure({ error });
+
+      actions = hot('a', { a: action });
+      const response = cold('-#|', {}, error);
+      jest.spyOn(bulkEditService, 'getBulkLoads').mockReturnValue(response);
+
+      // Assert
+      expect(effects.getBulkLoads$).toBeObservable(cold('-b', { b: outcome }));
     });
   });
 });
