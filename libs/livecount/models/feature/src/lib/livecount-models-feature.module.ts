@@ -54,7 +54,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     VersionCellTemplateComponent,
     ManageModelsComponent,
     PreviousVersionsComponent,
-    ShowHidePreviousVersionsCellTemplateComponent
+    ShowHidePreviousVersionsCellTemplateComponent,
     UpdateModelVersionDialogComponent,
   ],
   declarations: [
