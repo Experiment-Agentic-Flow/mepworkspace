@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -24,7 +24,7 @@ describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService;
   let estimateAssembliesGridFacade: EstimateAssembliesGridFacade;
   let isAssemblyReplacedSignal: WritableSignal<boolean>;
-
+  let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
   beforeEach(() => {
     isAssemblyReplacedSignal = signal(false);
 
@@ -47,11 +47,12 @@ describe('EstimateAssembliesGridComponent', () => {
     };
 
     const estimateTakeoffApiMock = {
-      isAssemblyReplaced: isAssemblyReplacedSignal.asReadonly()
+      isAssemblyReplaced: isAssemblyReplacedSignal.asReadonly(),
     };
 
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
+    itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
 
     estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
 
@@ -77,12 +78,14 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
-        provideZoneChangeDetection()
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
     TestBed.overrideProvider(EstimateAssembliesGridFacade, { useFactory: () => estimateAssembliesGridFacade });
-    TestBed.overrideProvider(EstimateAssembliesDataSourceBuilderService, { useFactory: () => estimateAssembliesDataSourceBuilderService });
+    TestBed.overrideProvider(EstimateAssembliesDataSourceBuilderService, {
+      useFactory: () => estimateAssembliesDataSourceBuilderService,
+    });
   });
 
   it('should create', () => {
@@ -724,7 +727,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -761,7 +764,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -781,5 +784,17 @@ describe('EstimateAssembliesGridComponent', () => {
     });
   });
 
-  
+  describe('Grid Updates', () => {
+    it('should notify via notifcation service when a grid row is updated', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      itemUpdateNotificationsServiceMock.notifyEstimateItemUpdate = jest.fn();
+
+      fixture.detectChanges();
+
+      component.gridOptions.onRowUpdated({ error: undefined } as any);
+
+      expect(itemUpdateNotificationsServiceMock.notifyEstimateItemUpdate).toHaveBeenCalled();
+    });
+  });
 });
