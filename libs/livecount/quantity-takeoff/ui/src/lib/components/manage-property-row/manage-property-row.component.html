@@ -65,6 +65,17 @@
             <span [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
               {{ item.name }}
             </span>
+            @if (item.isCustomProperty) {
+              <span #customPropertyIcon class="custom-property-icon" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }"><i class="modus-icons">person</i></span>
+              <dx-tooltip
+                [target]="customPropertyIcon"
+                showEvent="mouseenter"
+                hideEvent="mouseleave"
+                position="top"
+              >
+                {{ t('customPropertyTooltip') }}
+              </dx-tooltip>
+            }
             @if (item.setName) {
               <span class="setNameStyle" [ngClass]="{ 'hidden-property': item.isHidden && isActiveList }">
                 {{ item.setName }}

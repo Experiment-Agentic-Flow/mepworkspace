@@ -9,13 +9,14 @@
     "addNewVersionTooltip": "Add new version",
     "newVersionAvailableTooltip": "New version available",
     "status": "Status",
+    "showPreviousVersions": "Show Previous Versions",
+    "hidePreviousVersions": "Hide Previous Versions",
     "selectNewVersion": {
       "title": "Select new version",
       "description": "Select a new version for the model",
       "cancel": "Cancel",
       "addVersionBtn": "Add version"
     },
-    "dateFormat": "MM/dd/yyyy",
     "uploaded": "Uploaded",
     "modelStatus": {
       "none": "None",
@@ -48,7 +49,14 @@
     },
     "addModelSuccessMessage": "Model successfully added",
     "addModelFailureMessage": "Failed to add model",
-    "addedLabel": "Added"
+    "addedLabel": "Added",
+    "updateModelVersion": {
+      "title": "Update model version",
+      "description": "There is a new model version available from Trimble Connect. Would you like to update?",
+      "change": "Change",
+      "notNow": "Not now",
+      "updateBtn": "Update"
+    }
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

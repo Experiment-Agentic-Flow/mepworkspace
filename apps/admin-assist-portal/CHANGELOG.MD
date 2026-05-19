@@ -60,3 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [2026.15.0] [04/24/2026]
 - UI Implementation - Integrated Distributors Page [CONHI-67481](https://jira.trimble.tools/browse/CONHI-67481)
+
+## [2026.16.0] [05/18/2026]
+- UI Implementation - Integrated Distributors Page Filter Panel [CONHI-67480](https://jira.trimble.tools/browse/CONHI-67480)
+- Update Admin Assist Hero Illustration and Three Icons [CONHI-69763](https://jira.trimble.tools/browse/CONHI-69763)
