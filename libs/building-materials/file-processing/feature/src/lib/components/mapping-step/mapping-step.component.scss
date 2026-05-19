@@ -48,6 +48,20 @@
 
       .dx-texteditor-container {
         min-height: 48px;
+
+        .dx-texteditor-input {
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 21px;
+          padding-bottom: 0;
+
+          &:focus {
+            border: none;
+            box-shadow: none;
+            outline: none;
+          }
+        }
+
         .dx-tag-container {
           padding-bottom: 8px;
 
