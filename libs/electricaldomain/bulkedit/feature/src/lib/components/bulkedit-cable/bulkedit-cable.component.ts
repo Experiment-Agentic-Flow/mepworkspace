@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, euroClassification, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import { getCpcColumn } from './cpc/bulkedit-cpc-helper';
+import { getDesignAllowanceColumn, getTotalLengthColumn } from './designAllowance/bulkedit-designallowance-helper';
 
 @Component({
   selector: 'ed-bulkedit-cable',
@@ -56,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Columns that support multi-edit propagation to other selected rows.
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
-    'cableNeutralSettingValue', 'length', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
+    'cableNeutralSettingValue', 'length', 'designAllowance', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
     'noOfSupports', 'spacing'] as const;
@@ -209,7 +210,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       length: cable.cableLength?.length ?? null,
       lengthValidation: cable.cableLengthDisplayName?.lengthValidation ?? null,
-      
+      designAllowance: { overrideDesignAllowance: cable.cableLength?.overrideDesignAllowance ?? null,
+                         overrideDesignAllowanceType: cable.cableLength?.overrideDesignAllowanceType ?? null,
+                         shouldOverrideDesignAllowance: cable.cableLength?.shouldOverrideDesignAllowance ?? false 
+                       } as DesignAllowance,              
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
       isInGroundDisplay: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? (cable.cableThermalSettingsDisplayName?.isInGround === true ? 'Ground' : 'Air')
@@ -692,6 +696,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       { dataField: 'length', 
         caption: this.headerTextLength, 
         allowEditing: true,
+        dataType: 'number',
         width: 100,
         minWidth: 70,
         validationRules: [
@@ -704,7 +709,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           },
         ],
       },
-
+      getDesignAllowanceColumn(),
+      getTotalLengthColumn(),
       { dataField: 'noInParallel', 
         headerCellTemplate: (container) => {
           // Title of the column header 
@@ -1258,9 +1264,20 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       patch.cpc = newData.cpc;
     }
 
-    // Cable Length
-    if ('length' in newData) {
-      patch.cableLength = { length: newData.length };
+    // IMPORTANT: process cableLength before designAllowance so the spread
+    // in the designAllowance block picks up the updated length value.
+    if ('length' in newData || 'designAllowance' in newData) {
+      patch.cableLength = {
+        ...patch.cableLength,
+        ...('length' in newData ? { length: newData.length } : {}),
+        ...('designAllowance' in newData
+          ? {
+              overrideDesignAllowance: newData.designAllowance.overrideDesignAllowance,
+              overrideDesignAllowanceType: newData.designAllowance.overrideDesignAllowanceType,
+              shouldOverrideDesignAllowance: newData.designAllowance.shouldOverrideDesignAllowance,
+            }
+          : {}),
+      };
     }
 
     // Cable Neutral Setting
@@ -1794,8 +1811,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       connectionType: rowData['connectionType'] != null
         ? rowData['connectionType']
         : originalCable?.connectionType,
-      cableLength: rowData['length'] != null
-        ? { ...originalCable?.cableLength, length: rowData['length'] }
+      cableLength: (rowData['length'] != null || rowData['designAllowance'] != null)
+        ? {
+          ...originalCable?.cableLength,
+          ...(rowData['length'] != null && { length: rowData['length'] }),
+          ...(rowData['designAllowance'] != null && {
+            overrideDesignAllowance: rowData['designAllowance'].overrideDesignAllowance,
+            overrideDesignAllowanceType: rowData['designAllowance'].overrideDesignAllowanceType,
+            shouldOverrideDesignAllowance: rowData['designAllowance'].shouldOverrideDesignAllowance,
+          }),
+        }
         : originalCable?.cableLength,
       cableThermalSettings: rowData['temperature'] != null
         ? { ...originalCable?.cableThermalSettings, temperature: rowData['temperature'] }

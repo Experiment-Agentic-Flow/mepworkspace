@@ -23,7 +23,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 export class AddCustomPropertyComponent implements AfterViewInit {
   @ViewChild('nameInput') nameInput!: ElementRef<HTMLInputElement>;
   @Output() cancelled = new EventEmitter<void>();
-  @Output() confirmed = new EventEmitter<{ name: string; type: number }>();
+  @Output() confirmed = new EventEmitter<{ name: string; type: PropertyType }>();
 
   readonly PropertyType = PropertyType;
 
@@ -32,7 +32,7 @@ export class AddCustomPropertyComponent implements AfterViewInit {
   typeOptions = [
     { key: PropertyType.StringValue, labelKey: 'descriptive' },
     { key: PropertyType.AreaMeasure, labelKey: 'area' },
-    { key: PropertyType.Number, labelKey: 'count' },
+    { key: PropertyType.Count, labelKey: 'count' },
     { key: PropertyType.LengthMeasure, labelKey: 'length' },
     { key: PropertyType.VolumeMeasure, labelKey: 'volume' },
   ];

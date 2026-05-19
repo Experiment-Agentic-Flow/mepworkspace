@@ -15,6 +15,7 @@
   "AutomationLogin": true,
   "ProjectsApiBaseUrl": "https://app.stage.connect.trimble.com",
   "_projectsApiBaseUrl_note": "Staging Connect API — matches the environment. DO NOT change to the production URL (app.connect.trimble.com); the fixture prod-guard will block it, but the data would be at risk.",
+  "EstimatesApiBaseUrl": "https://stg-services.trimbleplatform.ninja",
   "Users": {
     "UserList": [
       {

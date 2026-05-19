@@ -23,6 +23,7 @@ export interface PropertyInfo {
   modelName?: string;
   modelId?: string;
   activatedDate?: Date | string;
+  isCustomProperty?: boolean;
 }
 
 export interface ActivePropertiesInfo {
@@ -71,5 +72,6 @@ export enum PropertyType {
   DateTime = 8,
   Logical = 9,
   Boolean = 10,
-  Number = 11 
+  Number = 11,
+  Count = 12
 }
