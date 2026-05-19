@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { ApplyResponseForMultipleProtectiveDevices, DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
@@ -9,7 +9,7 @@ import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data
 import { DeviceCombination, DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
-const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
+const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
 
 @Injectable({
     providedIn: 'root'
@@ -52,6 +52,18 @@ export class BulkEditService{
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchupdate/${projectId}`;
     console.log(url);
     return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': lang } });
+  }
+
+    /**
+   * Batch-updates multiple protective devices with a partial patch.
+   * PATCH devicecombination/batchupdate/{projectId}
+   */
+  batchUpdateDeviceCombinations(projectId: string, request: BatchUpdateDeviceCombinationRequest): Observable<BatchUpdateDeviceCombinationResponse> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cBatchUpdateDeviceCombinations URL:', 'background: black; color: Orange');
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/batchUpdate/${projectId}`;
+    console.log(url);
+    return this.httpClient.patch<BatchUpdateDeviceCombinationResponse>(url, request, { headers: { 'Accept-Language': lang } });
   }
 
   /**
