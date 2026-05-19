@@ -12,5 +12,10 @@
       (close)="onManageModelClose()">
     </mep-manage-models>
   }
-  <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid id="newModelListGrid" [gridOptions]="gridOptions">
+    <mep-previous-versions 
+      *mepTemplate="let itemData of 'previousVersionsTemplate'" 
+      [model]="itemData.data"
+    />
+  </mep-grid>
 </div>
