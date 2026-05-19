@@ -44,9 +44,9 @@ export class SpecializedTakeoffPanelComponent {
   private navigationApi = inject(NavigationApi);
   private assemblyFacade = inject(AssemblyFacade);
   private estimatesApi = inject(EstimatesApi);
-  private CoreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   private translocoService = inject(TranslocoService);
-  private baseAssemblyDescription = computed(() => this.CoreTakeoffApi.activeTakeoff().description || '');
+  private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
 
   featureScope = featureScopeName;
   visible = model<boolean>(true);

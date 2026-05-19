@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
@@ -46,6 +46,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @Input() assemblyCategory: AssemblyCategory;
   @Output() addItemClicked = new EventEmitter<void>();
 
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   gridOptions: MEPGridOptions;
   deleteTooltipText$: Observable<string>;
   deleteIsDisabled$: Observable<boolean>;
@@ -75,14 +76,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
-    private CoreTakeoffApi: CoreTakeoffApi,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService) {
 
-    this.CoreTakeoffApi.takeoffStarted$
+    this.coreTakeoffApi.takeoffStarted$
       .pipe(takeUntilDestroyed(), withLatestFrom(this.assemblyFacade.assemblyType$, this.assemblyItemsFacade.assemblyItems$))
       .subscribe(([takeoff, assemblyType, items]) => {
         this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
@@ -90,7 +90,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.configureGridFromAssemblyData(assemblyType, items);
       });
 
-    this.CoreTakeoffApi.contentLoadFailed$
+    this.coreTakeoffApi.contentLoadFailed$
       .pipe(
         takeUntilDestroyed(),
         filter((contentLoadFailed) => contentLoadFailed)
@@ -135,7 +135,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.configureGridFromAssemblyData(assemblyType, items);
       });
 
-    this.CoreTakeoffApi.isMeasureLinked$.pipe(
+    this.coreTakeoffApi.isMeasureLinked$.pipe(
       filter(isMeasureLinked => isMeasureLinked != undefined || isMeasureLinked != null),
       distinctUntilChanged(),
       withLatestFrom(this.assemblyFacade.assemblyType$, this.assemblyItemsFacade.assemblyItems$),

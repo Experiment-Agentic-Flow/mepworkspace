@@ -2,71 +2,97 @@ import { inject, Injectable, Signal } from '@angular/core';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffContext } from '@hcworkspace/hcui/takeoff/core/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { CoreTakeoffFacade } from '../+state/core-takeoff.facade';
+import { switchMap, take } from 'rxjs/operators';
+import * as CoreTakeoffAction from '../+state/core-takeoff.actions';
+import * as TakeoffQuery from '../+state/core-takeoff.selectors';
+import * as TakeoffMeasureAction from '../+state/takeoff-measure/takeoff-measure.actions';
+import * as TakeoffMeasureQuery from '../+state/takeoff-measure/takeoff-measure.selectors';
+import * as TakeoffPanelAction from '../+state/takeoff-panel/takeoff-panel.actions';
+import * as TakeoffPanelQuery from '../+state/takeoff-panel/takeoff-panel.selectors';
+import * as TakeoffContextQuery from '../+state/takeoff-context/takeoff-context.selectors';
 
 /**
  * `CoreTakeoffApiService`
  * Implements the CoreTakeoffApi abstract class that provides access to core takeoff state and operations.
- * @remarks Delegates to CoreTakeoffFacade internally. Provided as CoreTakeoffApi in HcuiTakeoffCoreDataAccessModule.
+ * @remarks Accesses NgRx store and actions directly. Provided as CoreTakeoffApi in HcuiTakeoffCoreDataAccessModule.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class CoreTakeoffApiService implements CoreTakeoffApi {
-  private readonly facade = inject(CoreTakeoffFacade);
+  private readonly store = inject(Store<any>);
+  private readonly actions$ = inject(Actions);
 
-  activeTakeoff$: Observable<ActiveTakeoff> = this.facade.activeTakeoff$;
-  activeTakeoff: Signal<ActiveTakeoff> = this.facade.activeTakeoff;
-  isMeasureLinked$: Observable<boolean> = this.facade.isMeasureLinked$;
-  takeoffContext$: Observable<TakeoffContext> = this.facade.takeoffContext$;
-  contentLoadFailed$: Observable<boolean> = this.facade.contentLoadFailed$;
-  linkedMeasureCommitRequested$: Observable<void> = this.facade.linkedMeasureCommitRequested$;
-  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }> = this.facade.measureTypeChanged$;
-  takeoffQuantityCleared$: Observable<void> = this.facade.takeoffQuantityCleared$;
-  takeoffStarted$: Observable<ActiveTakeoff> = this.facade.takeoffStarted$;
-  takeoffFinished$: Observable<void> = this.facade.takeoffFinished$;
-  takeoffCreated$: Observable<void> = this.facade.takeoffCreated$;
-  takeoffError$: Observable<void> = this.facade.takeoffError$;
-  takeoffSaved$: Observable<void> = this.facade.takeoffSaved$;
+  activeTakeoff$: Observable<ActiveTakeoff> = this.store.select(TakeoffQuery.getTakeoff);
+  activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
+  isMeasureLinked$: Observable<boolean> = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
+  takeoffContext$: Observable<TakeoffContext> = this.store.select(TakeoffContextQuery.getTakeoffContext);
+  contentLoadFailed$: Observable<boolean> = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
+  linkedMeasureCommitRequested$: Observable<void> = this.actions$.pipe(ofType(TakeoffPanelAction.requestLinkedMeasureCommit));
+  measureTypeChanged$: Observable<{ measureType: ItemMeasureType }> = this.actions$.pipe(
+    ofType(TakeoffMeasureAction.measureTypeSelected, CoreTakeoffAction.measureTypeChanged)
+  );
+  takeoffQuantityCleared$: Observable<void> = this.actions$.pipe(
+    ofType(TakeoffMeasureAction.countCleared, TakeoffMeasureAction.lengthCleared)
+  );
+  takeoffStarted$: Observable<ActiveTakeoff> = this.actions$.pipe(
+    ofType(CoreTakeoffAction.detailsLoaded),
+    switchMap(() => this.store.select(TakeoffQuery.getTakeoff).pipe(take(1)))
+  );
+  takeoffFinished$: Observable<void> = this.actions$.pipe(
+    ofType(
+      TakeoffPanelAction.panelCancelled,
+      TakeoffPanelAction.panelClosed,
+      CoreTakeoffAction.takeoffCommitSuccess,
+      CoreTakeoffAction.takeoffEditSuccess
+    )
+  );
+  takeoffCreated$: Observable<void> = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
+  takeoffError$: Observable<void> = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
+  takeoffSaved$: Observable<void> = this.actions$.pipe(
+    ofType(CoreTakeoffAction.takeoffEditSuccess, CoreTakeoffAction.takeoffCommitSuccess)
+  );
 
   cancelTakeoff(): void {
-    this.facade.cancelTakeoff();
+    this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
   commitTakeoff(): void {
-    this.facade.commitTakeoff();
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
   }
 
   updateTakeoffCount(quantity: number): void {
-    this.facade.updateTakeoffCount(quantity);
+    this.store.dispatch(CoreTakeoffAction.updateTakeoffCount({ quantity }));
   }
 
   updateTakeoffLength(quantity: number): void {
-    this.facade.updateTakeoffLength(quantity);
+    this.store.dispatch(CoreTakeoffAction.updateTakeoffLength({ quantity }));
   }
 
   descriptionUpdated(description: string): void {
-    this.facade.descriptionUpdated(description);
+    this.store.dispatch(CoreTakeoffAction.descriptionUpdated({ description }));
   }
 
   catalogNumberUpdated(catalogNumber: string): void {
-    this.facade.catalogNumberUpdated(catalogNumber);
+    this.store.dispatch(CoreTakeoffAction.catalogNumberUpdated({ catalogNumber }));
   }
 
   itemTypeUpdated(itemType: string): void {
-    this.facade.itemTypeUpdated(itemType);
+    this.store.dispatch(CoreTakeoffAction.itemTypeUpdated({ itemType }));
   }
 
   manufacturerUpdated(manufacturer: string): void {
-    this.facade.manufacturerUpdated(manufacturer);
+    this.store.dispatch(CoreTakeoffAction.manufacturerUpdated({ manufacturer }));
   }
 
   measureTypeChanged(measureType: ItemMeasureType, isLengthAndCount: boolean = false): void {
-    this.facade.measureTypeChanged(measureType, isLengthAndCount);
+    this.store.dispatch(CoreTakeoffAction.measureTypeChanged({ measureType, isLengthAndCount }));
   }
 
   generateNewItemId(): void {
-    this.facade.generateNewItemId();
+    this.store.dispatch(CoreTakeoffAction.generateNewItemId());
   }
 }

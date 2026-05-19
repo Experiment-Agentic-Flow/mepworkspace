@@ -16,10 +16,10 @@ export class EstimateAssembliesTakeoffContainerComponent implements OnInit {
 
   isDisplayTakeoffEstimateAssemblyPanel$: Observable<boolean>;
   isTakeoffPanelVisible = false;
-  private CoreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(private estimateAssembliesTakeoffContainerFacade: EstimateAssembliesTakeoffContainerFacade) {
-    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }

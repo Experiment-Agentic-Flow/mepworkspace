@@ -14,10 +14,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class HvacTakeoffComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   isTakeoffPanelVisible = false;
-  private CoreTakeoffApi = inject(CoreTakeoffApi);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(private hvacTakeoffFacade: HvacTakeoffFacade) {
-    this.CoreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+    this.coreTakeoffApi.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
   }
