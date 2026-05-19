@@ -9,6 +9,7 @@ import { FocusNavigationContextService } from './focus-navigation-context.servic
 import {
   findRuntimeModelKeyForWorkPackageId,
   findSeedForWorkPackageId,
+  ModelWpSeed,
 } from '../mock-data/model-work-packages.mock';
 
 /** Corsa project or WP-domain mock project shape — enough to resolve TC display name */
@@ -189,7 +190,33 @@ export class WpFocusContextService {
   }
 
   /**
+   * Resolve TC project + model from static seed data when live TC API is unavailable.
+   * Returns null when no seed exists for this work package.
+   */
+  private resolveFocusFromSeed(
+    workPackageId: string,
+    parentProject: WpFocusParentProjectRef | undefined
+  ): { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null {
+    const seed: ModelWpSeed | undefined = findSeedForWorkPackageId(workPackageId);
+    if (!seed) return null;
+
+    const tcProjectId =
+      seed.trimbleConnectProjectId || parentProject?.trimbleConnect?.projectId?.trim();
+    if (!tcProjectId) return null;
+
+    const modelId = seed.trimbleFileId || seed.modelId;
+    if (!modelId) return null;
+
+    return {
+      trimbleConnectProjectUuid: tcProjectId,
+      modelId,
+      modelName: seed.modelFileName,
+    };
+  }
+
+  /**
    * Open the FAB Focus page for a work package (single-WP context), resolving TC project + model file.
+   * Falls back to seed data when the live TC API is unreachable.
    */
   navigateWorkPackageToFocusPage(
     wp: { id: string; name: string; assemblyCount: number; totalItems: number },
@@ -205,13 +232,9 @@ export class WpFocusContextService {
       return;
     }
 
-    const finishNavigate = (
-      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null
+    const navigateToFocus = (
+      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string }
     ): void => {
-      if (!resolved) {
-        toast.warning('Could not find model files for this Trimble Connect project.');
-        return;
-      }
       this.dashboardModelCtx.getAndClear();
       this.focusNav.setContext({
         focusType: 'workPackage',
@@ -223,28 +246,51 @@ export class WpFocusContextService {
       void router.navigate(['/focus'], { queryParams: { focusContext: 'true' } });
     };
 
+    const finishNavigate = (
+      resolved: { trimbleConnectProjectUuid: string; modelId: string; modelName: string } | null
+    ): void => {
+      if (resolved) {
+        navigateToFocus(resolved);
+        return;
+      }
+      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      if (seedFallback) {
+        navigateToFocus(seedFallback);
+        return;
+      }
+      toast.warning('Could not find model files for this Trimble Connect project.');
+    };
+
+    const handleError = (): void => {
+      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      if (seedFallback) {
+        navigateToFocus(seedFallback);
+        return;
+      }
+      toast.error('Failed to load Trimble Connect files for Focus navigation.');
+    };
+
     if (useDirectConnectProjectId && nestedPid) {
       this.resolveFirstModelForTrimbleProjectUuid(nestedPid, wp.id)
         .pipe(take(1))
-        .subscribe({
-          next: finishNavigate,
-          error: () => toast.error('Failed to load Trimble Connect files for Focus navigation.'),
-        });
+        .subscribe({ next: finishNavigate, error: handleError });
       return;
     }
 
     const tcName = wpFocusTrimbleDisplayName(parentProject);
     if (!tcName) {
+      const seedFallback = this.resolveFocusFromSeed(wp.id, parentProject);
+      if (seedFallback) {
+        navigateToFocus(seedFallback);
+        return;
+      }
       toast.warning('Cannot open Focus: project has no Trimble Connect mapping.');
       return;
     }
 
     this.resolveTrimbleProjectAndFirstModel(tcName, wp.id)
       .pipe(take(1))
-      .subscribe({
-        next: finishNavigate,
-        error: () => toast.error('Failed to resolve Trimble Connect project for Focus navigation.'),
-      });
+      .subscribe({ next: finishNavigate, error: handleError });
   }
 
   /**
