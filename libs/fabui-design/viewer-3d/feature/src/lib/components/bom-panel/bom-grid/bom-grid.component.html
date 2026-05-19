@@ -491,9 +491,11 @@
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
-        <modus-wc-badge [color]="getStatusBadgeColor(cell.data.status)" size="sm">
-          {{ cell.data.status }}
-        </modus-wc-badge>
+        @if (cell.data.status) {
+          <modus-wc-badge [color]="getStatusBadgeColor(cell.data.status)" size="sm">
+            {{ cell.data.status }}
+          </modus-wc-badge>
+        }
       </div>
 
       <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
