@@ -152,8 +152,11 @@ export function enrichBomPartsWithWorkPackages(
   }
 
   const entityIdToWpId = new Map<number, string>();
+  const wpStatusById = new Map<string, string>();
   for (const wp of workPackages) {
     collectEntityIdsFromChildren(wp.children, wp.id, entityIdToWpId);
+    const wpStatus = wp.fabDataWorkPackage?.status;
+    if (wpStatus) wpStatusById.set(wp.id, wpStatus.toLowerCase());
   }
   if (entityIdToWpId.size === 0) return parts;
 
@@ -166,7 +169,8 @@ export function enrichBomPartsWithWorkPackages(
       if (entityId === undefined) continue;
       const wpId = entityIdToWpId.get(entityId);
       if (wpId) {
-        return { ...part, workPackageId: wpId };
+        const status = wpStatusById.get(wpId);
+        return { ...part, workPackageId: wpId, ...(status ? { status } : {}) };
       }
     }
     return part;
