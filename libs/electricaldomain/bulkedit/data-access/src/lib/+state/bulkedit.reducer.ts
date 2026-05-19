@@ -2,7 +2,7 @@ import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as BulkEditActions from './bulkedit.actions';
-import { BulkEditEntity, DisplayableViewCable, BulkEditCableRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, BulkEditCableRowOptions, BulkEditLoadRowOptions, ApplyResponseForMultipleCables, DisplayableDeviceCombination, BulkEditProtectiveDeviceRowOptions, ApplyResponseForMultipleProtectiveDevices } from './bulkedit.models';
 
 export const BULKEDIT_FEATURE_KEY = 'bulkEdit';
 
@@ -29,6 +29,7 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
 
   // Batch apply/update state for protective devices
   batchUpdatingProtectiveDevices: boolean;
+  batchUpdateProtectiveDevicesError?: string | null;
   batchApplyingProtectiveDevices: boolean;
   batchApplyErrorProtectiveDevices?: string | null;
   batchApplyResponseProtectiveDevices?: ApplyResponseForMultipleProtectiveDevices | null;
@@ -54,7 +55,14 @@ export interface BulkEditState extends EntityState<BulkEditEntity> {
   bulkProtectiveDevicesLoaded: boolean;
   bulkProtectiveDevicesError?: string | null;
   protectiveDeviceRowOptions: { [ownerId: string]: BulkEditProtectiveDeviceRowOptions };
-  bulkChangingDevices: boolean;
+
+  // Bulk loads
+  bulkLoads: DisplayableViewLoad[];
+  bulkLoadsLoaded: boolean;
+  bulkLoadsError?: string | null;
+
+  // Per-row cached load options, keyed by load ID
+  loadRowOptions: { [loadId: string]: BulkEditLoadRowOptions };
 }
 
 export interface BulkEditPartialState {
@@ -78,7 +86,10 @@ export const initialBulkEditState: BulkEditState = bulkEditAdapter.getInitialSta
   bulkProtectiveDevicesLoaded: false,
   bulkProtectiveDevicesError: null,
   protectiveDeviceRowOptions: {},
-  bulkChangingDevices: false,
+  bulkLoads: [],
+  bulkLoadsLoaded: false,
+  bulkLoadsError: null,
+  loadRowOptions: {},
   modifiedProtectiveDeviceKeys: [],
   batchUpdatingProtectiveDevices: false,
   batchApplyingProtectiveDevices: false,
@@ -263,60 +274,10 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: true,
     bulkProtectiveDevicesError: error
   })),
-
-  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
-    ...state,
-    // Using a Set keeps lookup O(1) during the map pass.
-    bulkProtectiveDevices: (() => {
-      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
-      return state.bulkProtectiveDevices.map((device) => {
-        const key = `${device.ownerId}|${device.locationId}`;
-        return targetSet.has(key) ? { ...device, ...changes } : device;
-      });
-    })(),
-    modifiedProtectiveDeviceKeys: [
-      ...state.modifiedProtectiveDeviceKeys,
-      ...targetRows.map(row => `${row.ownerId}|${row.locationId}`).filter(key => !state.modifiedProtectiveDeviceKeys.includes(key))
-    ],
-  })),
-
-  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
-    ...state,
-    bulkChangingDevices: true,
-  })),
-
-  on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
-    const modifiedKey = `${ownerId}|${locationId}`;
-    const updatedDevices = state.bulkProtectiveDevices.map((device) =>
-      device.ownerId?.toString() === ownerId && device.locationId === locationId
-        ? 
-          { 
-            ...device, ...deviceCombinationEntity.currentState,
-            hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
-            hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd,
-            error: null,
-          } // update with new state from server
-        : device
-    );
-    
-    return {
-      ...state,
-      bulkProtectiveDevices: updatedDevices,
-      bulkChangingDevices: false,
-      modifiedProtectiveDeviceKeys: state.modifiedProtectiveDeviceKeys.includes(modifiedKey)
-        ? state.modifiedProtectiveDeviceKeys
-        : [...state.modifiedProtectiveDeviceKeys, modifiedKey],
-    };
-  }),
-
-  on(BulkEditActions.bulkChangeDeviceRowFailure, (state, { ownerId, locationId, error }) => ({
-    ...state,
-    bulkChangingDevices: false,
-  })),
-
-  on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) =>  {
-    const batchKeys = devices.map(d => `${d.ownerId}|${d.locationId}`)
-    .filter((key): key is string => key != null && !state.modifiedProtectiveDeviceKeys.includes(key));
+  on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) => {
+    const batchKeys = devices
+      .map((d) => `${d.ownerId}|${d.locationId}`)
+      .filter((key) => !state.modifiedProtectiveDeviceKeys.includes(key));
 
     return {
       ...state,
@@ -326,36 +287,23 @@ const reducer = createReducer(
   }),
   on(BulkEditActions.batchUpdateProtectiveDevicesSuccess, (state, { response }) => {
     const updatedDevices = state.bulkProtectiveDevices.map((device) => {
-      const key = `${device.ownerId}|${device.locationId}`;
-      const result = response.results.find((r) => `${r.ownerId}|${r.locationId}` === key);
-      if (result?.currentState) {
-        return result.currentState;
-      }
-      return device;
+      const result = response.results.find(
+        r => r.currentState?.ownerId === device.ownerId && r.currentState?.locationId === device.locationId
+      );
+      return result?.currentState ?? device;
     });
-    const updatedRowOptions = { ...state.protectiveDeviceRowOptions };
-    for (const result of response.results) {
-      const key = `${result.ownerId}|${result.locationId}`;
-      if (updatedRowOptions[key]) {
-        updatedRowOptions[key] = {
-          ownerId: result.ownerId,
-          stateHash: null,
-          options: null,
-          loading: false,
-        };
-      }
-    }
+
     return {
       ...state,
       batchUpdatingProtectiveDevices: false,
       bulkProtectiveDevices: updatedDevices,
-      protectiveDeviceRowOptions: updatedRowOptions,
     };
   }),
-  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, { error }) => ({
+  on(BulkEditActions.batchUpdateProtectiveDevicesFailure, (state, {error}) => ({
     ...state,
     batchUpdatingProtectiveDevices: false,
-  })), 
+    batchUpdateProtectiveDevicesError: error
+  })),
 
   on(BulkEditActions.batchApplyProtectiveDevices, (state) => ({
     ...state,
@@ -378,6 +326,62 @@ const reducer = createReducer(
   })),
 
   //#endregion
+
+  // Bulk loads
+  on(BulkEditActions.getBulkLoads, (state) => ({
+    ...state,
+    bulkLoadsLoaded: false,
+    bulkLoadsError: null,
+  })),
+  on(BulkEditActions.getBulkLoadsSuccess, (state, { loads }) => ({
+    ...state,
+    bulkLoads: loads,
+    bulkLoadsLoaded: true,
+  })),
+  on(BulkEditActions.getBulkLoadsFailure, (state, { error }) => ({
+    ...state,
+    bulkLoadsLoaded: true,
+    bulkLoadsError: error,
+  })),
+
+  // Load row options with current state
+  on(BulkEditActions.getRowLoadOptionsWithCurrentState, (state, { loadId }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        loadId,
+        stateHash: state.loadRowOptions[loadId]?.stateHash ?? null,
+        options: state.loadRowOptions[loadId]?.options ?? null,
+        loading: true,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowLoadOptionsWithCurrentStateSuccess, (state, { loadId, stateHash, options }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        loadId,
+        stateHash,
+        options,
+        loading: false,
+        error: null,
+      },
+    },
+  })),
+  on(BulkEditActions.getRowLoadOptionsWithCurrentStateFailure, (state, { loadId, error }) => ({
+    ...state,
+    loadRowOptions: {
+      ...state.loadRowOptions,
+      [loadId]: {
+        ...state.loadRowOptions[loadId],
+        loading: false,
+        error,
+      },
+    },
+  })),
 );
 
 export function bulkEditReducer(state: BulkEditState | undefined, action: Action) {
