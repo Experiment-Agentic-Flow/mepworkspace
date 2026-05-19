@@ -1,0 +1,26 @@
+@for (previousVersion of previousVersions(); track previousVersion.versionNumber) {
+  <div class="row">
+    <section>
+      <input
+        #modelNameInput
+        type="text"
+        name="modelName"
+        max="250"
+        [value]="previousVersion.name"
+        readonly
+      />
+      <input
+        #versionTextInput
+        class="text-center"
+        type="text"
+        name="versionText"
+        [value]="previousVersion.versionText"
+        readonly
+      />
+    </section>
+
+    <section>
+      <span class="uploadedDate text-center">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
+    </section>
+  </div>
+}
