@@ -8,8 +8,8 @@
   "updatePricesEmptyListTooltip": "To update prices, the estimate must contain items",
   "updatePricesTooltip": "Update prices from Item Library",
   "updatePricesDialog":{
-    "title": "Update Prices and Labour",
-    "description": "Update all takeoff items with the latest pricing from the My Content - Item Library.",
+    "title": "Update Prices",
+    "description": "Update all takeoff items with the latest pricing from My Content - Item Library.",
     "updatePrices": "Update prices",
     "overwritePrices": "Overwrite supplier prices, discount multipliers, and net price set by user in this estimate",
     "updateButton": "Update",
