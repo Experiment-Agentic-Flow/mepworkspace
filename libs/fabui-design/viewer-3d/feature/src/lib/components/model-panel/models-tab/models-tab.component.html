@@ -45,19 +45,52 @@
     @if (!loadingTCFiles()) {
       @if (filteredNewFiles().length > 0) {
         <section class="models-section models-section-new">
-          <button type="button" class="models-section-toggle" (click)="toggleNewSection()">
-            <modus-wc-icon [name]="newSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
-            <span>New model ({{ filteredNewFiles().length }})</span>
-            <span class="new-count-badge">{{ filteredNewFiles().length }}</span>
-          </button>
-          @if (!newSectionCollapsed()) {
-            <p class="models-section-hint">New models — classify them to add to your Corsa project.</p>
-            @for (file of filteredNewFiles(); track file.id) {
-              <div
-                class="model-item model-item--triage"
-                [class.model-item--last-in-section]="$last"
-                [class.model-item--ingesting]="isIngesting(file.id)"
-              >
+          @switch (newModelScanState()) {
+            @case ('idle') {
+              <div class="new-models-fetch-panel">
+                <modus-wc-button variant="outlined" color="primary" size="md" full-width (buttonClick)="onFetchNewModels($event)">
+                  <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                  Fetch New Models
+                </modus-wc-button>
+                <p class="models-section-hint">Check Trimble Connect for new models.</p>
+              </div>
+            }
+            @case ('scanning') {
+              <div class="new-model-connect-scan" role="status" aria-live="polite">
+                <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Scanning for new models"></modus-wc-loader>
+                <p class="new-model-connect-scan__text">Scanning Trimble Connect for new models…</p>
+                <div class="new-model-connect-scan__bar" [style.--scan-duration]="newModelScanDurationMs + 'ms'">
+                  <span class="new-model-connect-scan__bar-fill"></span>
+                </div>
+              </div>
+            }
+            @case ('scanned') {
+              <div class="models-section-new-header-row">
+                <button type="button" class="models-section-toggle models-section-toggle--stretch" (click)="toggleNewSection()">
+                  <modus-wc-icon [name]="newSectionCollapsed() ? 'chevron_right' : 'expand_more'" decorative size="sm"></modus-wc-icon>
+                  <span>New model ({{ filteredNewFiles().length }})</span>
+                  <span class="new-count-badge">{{ filteredNewFiles().length }}</span>
+                </button>
+                <modus-wc-button
+                  variant="borderless"
+                  color="tertiary"
+                  size="xs"
+                  shape="square"
+                  aria-label="Check Trimble Connect for new models."
+                  attr.title="Check Trimble Connect for new models."
+                  (buttonClick)="onFetchNewModels($event)"
+                >
+                  <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
+                </modus-wc-button>
+              </div>
+              @if (!newSectionCollapsed()) {
+                <p class="models-section-hint">New models — classify them to add to your Corsa project.</p>
+                @for (file of filteredNewFiles(); track file.id) {
+                  <div
+                    class="model-item model-item--triage"
+                    [class.model-item--last-in-section]="$last"
+                    [class.model-item--ingesting]="isIngesting(file.id)"
+                  >
                 <div class="model-info">
                   <div
                     class="model-icon"
@@ -137,6 +170,8 @@
                   </div>
                 }
               </div>
+            }
+          }
             }
           }
         </section>
