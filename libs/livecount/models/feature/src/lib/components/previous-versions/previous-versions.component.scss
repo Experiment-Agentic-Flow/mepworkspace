@@ -1,0 +1,40 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.row {
+  background: white;
+  display: grid;
+  grid-template-columns: 27fr 9fr 13fr 22fr 32fr;
+  align-items: center;
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 8px;
+  padding: 16px 0px;
+  padding-left: 23px;
+  margin-bottom: 8px;
+  margin-left: 16%;
+  margin-right: 16px;
+
+  section {
+    display: contents; // Makes children participate in parent grid
+  }
+
+  input {
+    padding: 8px 0px;
+    border-color: transparent;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  input[name='modelName'] {
+    grid-column: 1; // Name column
+  }
+
+  input[name='versionText'] {
+    grid-column: 2; // Version column
+    padding-left: 2px;
+  }
+
+  .uploadedDate {
+    grid-column: 4; // Uploaded column (skip status at column 3)
+    padding-left: 2px;
+  }
+}

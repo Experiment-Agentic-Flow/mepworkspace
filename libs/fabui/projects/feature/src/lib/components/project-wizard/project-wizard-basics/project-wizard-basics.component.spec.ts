@@ -4,6 +4,7 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { TCProject } from '@hcworkspace/fabui/projects/model';
 import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
+import { GeneralContractorService } from '@hcworkspace/fabui/shared/settings/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ProjectWizardBasicsComponent } from './project-wizard-basics.component';
@@ -50,6 +51,13 @@ describe('ProjectWizardBasicsComponent', () => {
         {
           provide: ProjectsFacade,
           useValue: projectsFacadeMock,
+        },
+        {
+          provide: GeneralContractorService,
+          useValue: {
+            searchGeneralContractors: jest.fn().mockReturnValue(new BehaviorSubject([]).asObservable()),
+            createGeneralContractor: jest.fn(),
+          },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -390,5 +398,22 @@ describe('ProjectWizardBasicsComponent', () => {
     expect(lastCall?.number).toBeNull();
     expect(lastCall?.startDate).toBeNull();
     expect(lastCall?.estimatedCompletion).toBeNull();
+  });
+
+  it('should emit selected general contractor from form value', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+
+    component.form.patchValue({
+      generalContractor: {
+        id: 'gc-1',
+        name: 'Alpha Mechanical',
+      },
+    });
+
+    const lastCall = emitSpy.mock.calls[emitSpy.mock.calls.length - 1]?.[0];
+    expect(lastCall?.generalContractor).toEqual({
+      id: 'gc-1',
+      name: 'Alpha Mechanical',
+    });
   });
 });

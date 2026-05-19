@@ -406,6 +406,35 @@ describe('FileProcessing Reducer', () => {
     });
   });
 
+  describe('getFile', () => {
+    it('should reset fileProcessingJob to null', () => {
+      const previousState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: { id: 'existing-file', fileName: 'old.xlsx', steps: [] } as any,
+      };
+      const action = FileProcessingActions.getFile({ fileId: 'new-file-id' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJob).toBeNull();
+    });
+
+    it('should preserve all other state properties when resetting fileProcessingJob', () => {
+      const previousState = {
+        ...initialFileProcessingState,
+        fileProcessingJob: { id: 'existing-file' } as any,
+        fileProcessingJobs: [{ id: 'job1' }] as any,
+        calculations: [{ id: 'calc1' }] as any,
+      };
+      const action = FileProcessingActions.getFile({ fileId: 'new-file-id' });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toEqual(previousState.fileProcessingJobs);
+      expect(result.calculations).toEqual(previousState.calculations);
+    });
+  });
+
   describe('getFileSuccess', () => {
     it('should set fileProcessingJob with the returned file', () => {
       const file = { id: '1' } as any;

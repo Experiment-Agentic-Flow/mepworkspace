@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { BulkEditEntity, DisplayableViewCable, DisplayableViewLoad, ViewCablePatch, BatchUpdateCablesResponse, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateProtectiveDevicesResponse } from './bulkedit.models';
+import { BulkEditEntity, DisplayableViewCable, ViewCablePatch, BatchUpdateCablesResponse, DisplayableViewLoad, ApplyResponseForMultipleCables, DisplayableDeviceCombination, DeviceOwnershipFilter, ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationResponse } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -51,6 +51,19 @@ export const batchUpdateCablesSuccess = createAction(
 );
 export const batchUpdateCablesFailure = createAction(
   '[BulkEdit] Batch Update Cables Failure',
+  props<{ error: any }>()
+);
+
+export const batchUpdateProtectiveDevices = createAction(
+  '[BulkEdit] Batch Update Protective Devices',
+  props<{ projectId: string; devices: DisplayableDeviceCombination[]; toBeAppliedState: DisplayableDeviceCombination }>()
+);
+export const batchUpdateProtectiveDevicesSuccess = createAction(
+  '[BulkEdit] Batch Update Protective Devices Success',
+  props<{ response: BatchUpdateDeviceCombinationResponse }>()
+);
+export const batchUpdateProtectiveDevicesFailure = createAction(
+  '[BulkEdit] Batch Update Protective Devices Failure',
   props<{ error: any }>()
 );
 
@@ -115,20 +128,6 @@ export const bulkChangeDeviceRowSuccess = createAction(
 export const bulkChangeDeviceRowFailure = createAction(
   '[BulkEdit] Bulk Change Device Row Failure',
   props<{ ownerId: string; locationId: string; error: any }>()
-);
-
-// Batch update for protective devices actions
-export const batchUpdateProtectiveDevices = createAction(
-  '[BulkEdit] Batch Update Protective Devices',
-  props<{ projectId: string; devices: DisplayableDeviceCombination[]; patch: Partial<DisplayableDeviceCombination> }>()
-);
-export const batchUpdateProtectiveDevicesSuccess = createAction(
-  '[BulkEdit] Batch Update Protective Devices Success',
-  props<{ response: BatchUpdateProtectiveDevicesResponse }>()
-);
-export const batchUpdateProtectiveDevicesFailure = createAction(
-  '[BulkEdit] Batch Update Protective Devices Failure',
-  props<{ error: any }>()
 );
 
 // Batch apply for protective devices actions

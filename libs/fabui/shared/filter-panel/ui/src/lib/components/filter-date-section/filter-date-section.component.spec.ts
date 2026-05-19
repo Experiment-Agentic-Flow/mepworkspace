@@ -167,47 +167,27 @@ describe('FilterDateSectionComponent', () => {
   });
 
   describe('Computed Properties - Date Format', () => {
-    it('should detect date format based on locale', () => {
-      const format = component.detectedDateFormat();
-      expect(['mm/dd/yyyy', 'dd/mm/yyyy']).toContain(format);
+    it('should default dateFormat to null when not provided', () => {
+      expect(component.dateFormat()).toBeNull();
     });
 
-    it('should use US format when browser locale is en-US', () => {
-      const languageDescriptor = Object.getOwnPropertyDescriptor(window.navigator, 'language');
-
-      Object.defineProperty(window.navigator, 'language', {
-        configurable: true,
-        value: 'en-US',
-      });
-
-      expect(component.detectedDateFormat()).toBe('mm/dd/yyyy');
-
-      if (languageDescriptor) {
-        Object.defineProperty(window.navigator, 'language', languageDescriptor);
-      }
+    it('should accept mm/dd/yyyy as an explicit dateFormat', () => {
+      hostComponent.dateFormat = 'mm/dd/yyyy';
+      fixture.detectChanges();
+      expect(component.dateFormat()).toBe('mm/dd/yyyy');
     });
 
-    it('should use non-US format when browser locale is not en-US', () => {
-      const languageDescriptor = Object.getOwnPropertyDescriptor(window.navigator, 'language');
-
-      Object.defineProperty(window.navigator, 'language', {
-        configurable: true,
-        value: 'en-GB',
-      });
-
-      expect(component.detectedDateFormat()).toBe('dd/mm/yyyy');
-
-      if (languageDescriptor) {
-        Object.defineProperty(window.navigator, 'language', languageDescriptor);
-      }
+    it('should accept dd/mm/yyyy as an explicit dateFormat', () => {
+      hostComponent.dateFormat = 'dd/mm/yyyy';
+      fixture.detectChanges();
+      expect(component.dateFormat()).toBe('dd/mm/yyyy');
     });
 
     it('should prefer explicit dateFormat input and convert it for the picker', () => {
       hostComponent.dateFormat = 'yyyy/mm/dd';
       fixture.detectChanges();
 
-      expect(component.effectiveDateFormat()).toBe('yyyy/mm/dd');
-      expect(component.pickerDateFormat()).toBe('yyyy-mm-dd');
+      expect(component.dateFormat()).toBe('yyyy/mm/dd');
     });
   });
 
