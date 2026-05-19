@@ -1,6 +1,11 @@
+:host {
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+}
+
 .project-selector-container {
   position: relative;
   padding: 0.75rem 1rem;
+  background: var(--fab-color-surface-primary);
   border-bottom: 1px solid var(--fab-color-border-default);
   flex-shrink: 0;
 }
