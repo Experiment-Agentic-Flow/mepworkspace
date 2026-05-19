@@ -117,9 +117,15 @@ export class EstimateModalPage extends BasePage {
       .click();
   }
 
-  /** Read the currently selected label from an ng-select. */
+  /** Read the currently selected label from an ng-select.
+   * Returns an empty string when no option is selected (ng-select renders
+   * .ng-placeholder instead of .ng-value-label in that case). */
   private async getNgValue(container: Locator): Promise<string> {
-    return (await container.locator(".ng-value-label").textContent()) ?? "";
+    const label = container.locator(".ng-value-label");
+    // count() reflects the current DOM state without retrying — safe to use
+    // as a guard before textContent(), which would otherwise time out waiting
+    // for an element that will never appear when the dropdown has no selection.
+    return (await label.count()) > 0 ? ((await label.textContent()) ?? "") : "";
   }
 
   /**
