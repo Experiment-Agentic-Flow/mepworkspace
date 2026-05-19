@@ -495,13 +495,11 @@ export class FiltersTabComponent {
       return !wpName;
     }).length;
 
-    const options: FilterOption[] = wps
-      .map((wp) => ({
-        value: wp.id,
-        label: wp.name,
-        count: counts.get(wp.id) || counts.get(wp.name) || 0,
-      }))
-      .filter((opt) => opt.count > 0);
+    const options: FilterOption[] = wps.map((wp) => ({
+      value: wp.id,
+      label: wp.name,
+      count: counts.get(wp.id) || counts.get(wp.name) || 0,
+    }));
 
     if (unassignedCount > 0) {
       options.unshift({
@@ -532,13 +530,11 @@ export class FiltersTabComponent {
       return !assemblyName;
     }).length;
 
-    const options: FilterOption[] = assemblies
-      .map((assy) => ({
-        value: assy.id,
-        label: assy.name,
-        count: counts.get(assy.id) || counts.get(assy.name) || 0,
-      }))
-      .filter((opt) => opt.count > 0);
+    const options: FilterOption[] = assemblies.map((assy) => ({
+      value: assy.id,
+      label: assy.name,
+      count: counts.get(assy.id) || counts.get(assy.name) || 0,
+    }));
 
     if (unassignedCount > 0) {
       options.unshift({

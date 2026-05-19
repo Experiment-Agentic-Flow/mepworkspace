@@ -137,6 +137,62 @@ export function enrichBomPartsWithSystemNames(
   });
 }
 
+/**
+ * Stamps `workPackageId` onto each BOM part by cross-referencing its viewer entity ID
+ * against the WP children hierarchy. WP `lc` children carry `itemIds` like
+ * `rsMneTzaHKY.trb-3748` where the numeric suffix is the viewer entity ID.
+ */
+export function enrichBomPartsWithWorkPackages(
+  parts: ModelPanelBomPart[],
+  workPackages: IFabItem[],
+  uniqueIdToEntityId: ReadonlyMap<string, number>,
+): ModelPanelBomPart[] {
+  if (workPackages.length === 0 || uniqueIdToEntityId.size === 0) {
+    return parts;
+  }
+
+  const entityIdToWpId = new Map<number, string>();
+  for (const wp of workPackages) {
+    collectEntityIdsFromChildren(wp.children, wp.id, entityIdToWpId);
+  }
+  if (entityIdToWpId.size === 0) return parts;
+
+  return parts.map((part) => {
+    if (part.workPackageId) return part;
+    const ids = part.revitElementIds;
+    if (!ids?.length) return part;
+    for (const uid of ids) {
+      const entityId = uid ? uniqueIdToEntityId.get(uid) : undefined;
+      if (entityId === undefined) continue;
+      const wpId = entityIdToWpId.get(entityId);
+      if (wpId) {
+        return { ...part, workPackageId: wpId };
+      }
+    }
+    return part;
+  });
+}
+
+function collectEntityIdsFromChildren(
+  children: IFabItem[] | undefined,
+  wpId: string,
+  out: Map<number, string>,
+): void {
+  if (!children) return;
+  for (const child of children) {
+    if (child.itemIds) {
+      for (const eid of child.itemIds) {
+        const dashIdx = eid.lastIndexOf('-');
+        if (dashIdx >= 0) {
+          const num = Number(eid.substring(dashIdx + 1));
+          if (!isNaN(num)) out.set(num, wpId);
+        }
+      }
+    }
+    collectEntityIdsFromChildren(child.children, wpId, out);
+  }
+}
+
 export function workPackagesToFabItems(workPackages: WorkPackage[]): IFabItem[] {
   return workPackages.map(
     (wp): IFabItem => ({
