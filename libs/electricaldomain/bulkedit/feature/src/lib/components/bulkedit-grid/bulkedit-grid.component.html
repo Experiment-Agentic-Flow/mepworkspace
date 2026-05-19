@@ -101,6 +101,15 @@
     </custom-cpc-editor>
   </div>
 
+  <div #customDesignAllowanceCellTemplate *dxTemplate="let cellInfo of 'designAllowanceCellTemplate'">
+    <custom-design-allowance-editor
+      [cellInfoIp]="cellInfo"
+      [lengthIp]="cellInfo.data.length"
+      [designAllowanceIp]="cellInfo.data.designAllowance"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-design-allowance-editor>
+  </div>
+
   <ng-content></ng-content>
   </dx-data-grid>
 
