@@ -86,7 +86,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
     });
   }
   
-  setOriginalCostLibraryName() {
+  private setOriginalCostLibraryName() {
     this.originalCLName = this.translation.translate("repriceItems.originalCostlibrary");
 
     const entry = this.costLibraries.find((x) => x.id === this.originalCLId);
@@ -95,7 +95,7 @@ export class RepriceComponent implements OnInit, AfterViewChecked, OnDestroy, Mo
     }
   }
 
-  languageChanged() {
+  private languageChanged() {
     this.setOriginalCostLibraryName();
   }
 
