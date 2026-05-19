@@ -129,7 +129,8 @@
       "projectType": "Type",
       "status": "Status",
       "estimatedCompletion": "End Date",
-      "tags": "Tags"
+      "tags": "Tags",
+      "generalContractor": "General Contractor"
     }
   },
   "common": {

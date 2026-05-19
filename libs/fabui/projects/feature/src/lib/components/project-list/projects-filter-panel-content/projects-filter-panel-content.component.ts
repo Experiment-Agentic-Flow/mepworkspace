@@ -71,7 +71,12 @@ export class ProjectsFilterPanelContentComponent {
     status: (project) => this.normalizeStatus(project.status),
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
+    generalContractor: (project) => this.getGeneralContractorName(project),
   };
+
+  private getGeneralContractorName(project: ProjectFilterData): string | null {
+    return project.generalContractor?.name ?? null;
+  }
 
   // Inputs
   readonly projects = input<ProjectFilterData[]>([]);
@@ -225,6 +230,7 @@ export class ProjectsFilterPanelContentComponent {
         projectType: 'tertiary',
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
+        generalContractor: 'tertiary',
       },
     };
   });
