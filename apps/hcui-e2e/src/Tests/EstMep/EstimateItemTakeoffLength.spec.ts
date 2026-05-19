@@ -48,6 +48,16 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
   /** Cached for cleanup so we don't have to re-resolve from the fixture. */
   let estimateIdForCleanup: string | undefined;
 
+  // Defensive reset at the start of each test — same rationale as the
+  // count-based spec (EstimateItemTakeoff.spec.ts). The `afterEach` below
+  // is the primary reset; the `beforeEach` is belt-and-braces so a
+  // future test that throws before assigning these vars cannot inherit
+  // a stale id from a previous run.
+  test.beforeEach(() => {
+    createdLineItemId = undefined;
+    estimateIdForCleanup = undefined;
+  });
+
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {

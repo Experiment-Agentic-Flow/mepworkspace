@@ -48,6 +48,21 @@ test.describe("Estimate Item Takeoff (UI)", () => {
   /** Cached for cleanup so we don't have to re-resolve from the fixture. */
   let estimateIdForCleanup: string | undefined;
 
+  // Reset cleanup state at the START of each test in addition to the end-of-
+  // test reset in `afterEach` below. The `afterEach` reset is the primary
+  // guard, but a defensive beforeEach makes each test self-contained:
+  // a future test added to this describe block that throws before assigning
+  // `estimateIdForCleanup` cannot accidentally inherit a stale id from a
+  // previous test's run (e.g. if a worker-crash refactor ever drops the
+  // afterEach reset, or if a future helper short-circuits the afterEach
+  // body before reaching the reset lines). Cheap belt-and-braces against
+  // a class of failure modes that produces misleading "already deleted"
+  // 404 warnings instead of the actual cleanup error.
+  test.beforeEach(() => {
+    createdLineItemId = undefined;
+    estimateIdForCleanup = undefined;
+  });
+
   test.afterEach(async ({ estimatesApi }) => {
     if (createdLineItemId && estimateIdForCleanup) {
       try {
