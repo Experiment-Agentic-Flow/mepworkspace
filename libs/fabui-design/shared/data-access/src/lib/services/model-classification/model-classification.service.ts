@@ -11,24 +11,14 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
 }
 
 /**
- * Default classification when no session override exists.
+ * Default classification from filename when no session override exists.
  *
- * All models start as `'new'` so they land in the triage section
- * behind the "Fetch New Models" scan gate.  The user explicitly
- * classifies each model via the triage buttons (Fab / Ref / Other).
+ * Auto-classifies known filenames so Corsa / Reference / Other sections
+ * are pre-populated for testing.  Ambiguous files (e.g. coordination
+ * views) return `'new'` so they land in the triage section behind the
+ * "Fetch New Models" scan gate.
  */
-export function defaultClassificationFromFileName(_fileName: string): ModelClassificationType {
-  return 'new';
-}
-
-/**
- * Filename-based **suggestion** shown in the triage UI
- * ("Suggested: Fab", "Suggested: Reference", etc.).
- *
- * Does NOT drive the section a model lands in — that is always `'new'`
- * until the user explicitly classifies it.
- */
-export function suggestClassificationFromFileName(fileName: string): ModelClassificationType {
+export function defaultClassificationFromFileName(fileName: string): ModelClassificationType {
   const lower = (fileName || '').toLowerCase();
 
   if (lower.includes('westminster') || lower.includes('wesminster')) {
@@ -41,7 +31,19 @@ export function suggestClassificationFromFileName(fileName: string): ModelClassi
     return 'reference';
   }
 
+  if (lower.includes('coordination')) {
+    return 'new';
+  }
+
   return 'other';
+}
+
+/**
+ * Filename-based **suggestion** shown in the triage UI
+ * ("Suggested: Fab", "Suggested: Reference", etc.).
+ */
+export function suggestClassificationFromFileName(fileName: string): ModelClassificationType {
+  return defaultClassificationFromFileName(fileName);
 }
 
 /**
