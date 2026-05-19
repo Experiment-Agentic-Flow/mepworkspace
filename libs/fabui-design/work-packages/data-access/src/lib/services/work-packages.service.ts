@@ -121,6 +121,9 @@ export interface CreateWorkPackagePayload {
   workshopSlug?: string;
 }
 
+/** Prototype: workshop slug for fabrication packages that should load already released on the WP list. */
+const PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG = 'pipe-shop';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -142,7 +145,43 @@ export class WorkPackagesService {
   }
 
   // Internal state using signals for reactivity
-  private workPackagesSignal = signal<WorkPackage[]>(WorkPackagesService.buildInitialWorkPackagesFromRegistry());
+  private workPackagesSignal = signal<WorkPackage[]>([]);
+
+  constructor() {
+    const raw = WorkPackagesService.buildInitialWorkPackagesFromRegistry();
+    this.workPackagesSignal.set(this.applyPrototypeAutoReleasedPipeShop(raw));
+  }
+
+  /**
+   * Prototype seed: Pipe Shop work packages load already released (with routing-based work areas)
+   * so prioritize/board views show real columns without a manual bulk release.
+   */
+  private applyPrototypeAutoReleasedPipeShop(packages: WorkPackage[]): WorkPackage[] {
+    const now = new Date();
+    return packages.map((wp) => {
+      const isPipeShop = wp.workshopAssignments.some(
+        (a) => a.workshopSlug === PROTOTYPE_AUTO_RELEASE_WORKSHOP_SLUG
+      );
+      if (!isPipeShop || wp.isReleasedToShop || !wp.dueDate) {
+        return wp;
+      }
+      const workAreaSlugs = this.calculateAutoWorkAreaAssignments(wp);
+      const workshopAssignments =
+        workAreaSlugs.length > 0
+          ? this.deriveWorkshopAssignments(workAreaSlugs, wp.workshopAssignments, now)
+          : [];
+      return {
+        ...wp,
+        isReleasedToShop: true,
+        releasedAt: now,
+        releasedBy: 'Prototype',
+        status: wp.status === 'Draft' ? 'Ready' : wp.status,
+        workAreaSlugs,
+        workshopAssignments,
+      };
+    });
+  }
+
   private projectsSignal = signal<Project[]>([...MOCK_PROJECTS]);
 
   // Public readonly signals
