@@ -1,4 +1,5 @@
 import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
+import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -280,6 +281,19 @@ export interface DisplayableGroupedCablesSettings {
 }
 
 /**
+ * Cached load options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewLoad currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditLoadRowOptions {
+  loadId: string;
+  stateHash: string | null;
+  options: LoadOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+/**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
  * so we know when to re-fetch.
@@ -461,3 +475,22 @@ export interface BatchUpdateProtectiveDeviceResult {
 }
 
 //#endregion
+
+
+/** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
+export interface DisplayableViewLoad extends ViewLoad {
+  connectionTypeDisplayName?: string | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  displayableLoadType?: DisplayableLoadType | null;
+}
+
+export interface DisplayableLoadType {
+  descriptionDisplayName?: string | null;
+  isDomesticLightingAvailable?: boolean | null;
+  lengthToFirstFittingAvailable?: boolean | null;
+  installedInLocationWhichRequiresAfddAvailable?: boolean | null;
+  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
+  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketNotInDwellingAvailable?: boolean | null;
+}
