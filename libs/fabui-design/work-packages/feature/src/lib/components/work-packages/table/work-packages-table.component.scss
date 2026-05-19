@@ -135,9 +135,12 @@
             background-color: transparent !important;
           }
 
-          > .dx-template-wrapper > div,
-          > .dx-template-wrapper > span,
-          > .dx-template-wrapper > a {
+          > .dx-template-wrapper > div:not(.status-chip),
+          > .dx-template-wrapper > span:not(.status-chip),
+          > .dx-template-wrapper > a:not(.status-chip),
+          > .dx-template-wrapper > div > div:not(.status-chip),
+          > .dx-template-wrapper > div > span:not(.status-chip),
+          > .dx-template-wrapper > div > a:not(.status-chip) {
             background-color: transparent !important;
           }
         }
@@ -570,7 +573,8 @@
   padding: 2rem;
 
   .empty-icon {
-    color: var(--fab-color-text-secondary, #6a6e79);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    --modus-wc-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     opacity: 0.5;
   }
 
@@ -749,5 +753,32 @@
   }
   100% {
     background-color: var(--fab-color-surface-primary, transparent);
+  }
+}
+
+// ============================================
+// STATUS CHIPS — placed last to beat all DX overrides
+// ============================================
+
+::ng-deep #workPackagesGrid .col-status {
+  .dx-template-wrapper,
+  .dx-template-wrapper > div {
+    background-color: transparent !important;
+    overflow: visible;
+  }
+
+  .status-chip,
+  span.status-chip {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.4;
+    background-color: var(--chip-bg, #6a6e79) !important;
+    color: var(--chip-color, #ffffff) !important;
   }
 }
