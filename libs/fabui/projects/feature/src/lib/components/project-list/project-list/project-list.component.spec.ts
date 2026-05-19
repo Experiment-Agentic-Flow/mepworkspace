@@ -368,6 +368,7 @@ describe('ProjectListComponent', () => {
 				selectedStatus: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
+				selectedGeneralContractor: 'all',
 				selectedDueDate: 'all',
 			};
 			expect(buildFilters(filterState, [])).toBeUndefined();
@@ -380,7 +381,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: 'all',
 				selectedDueDate: 'all',
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'status', operator: 'eq', values: ['Active'] }],
@@ -394,7 +395,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: 'all',
 				selectedDueDate: 'all',
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'status', operator: 'eq', values: ['Active', 'Completed'] }],
@@ -408,7 +409,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: '',
 				selectedDueDate: 'all',
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'assignedshop', operator: 'isBlank' }],
@@ -422,7 +423,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: ['Shop A', ''],
 				selectedDueDate: 'all',
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [
@@ -444,7 +445,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: 'all',
 				selectedDueDate: ['2026-01-01', '2026-12-31'],
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'estimatedcompletion', operator: 'between', values: ['2026-01-01', '2026-12-31'] }],
@@ -458,7 +459,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: 'all',
 				selectedDueDate: ['2026-01-01', ''],
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'estimatedcompletion', operator: 'gte', values: ['2026-01-01'] }],
@@ -472,7 +473,7 @@ describe('ProjectListComponent', () => {
 				selectedAssignedShop: 'all',
 				selectedDueDate: ['', '2026-12-31'],
 			};
-			const result = buildFilters(filterState, []) as any;
+			const result = buildFilters({ ...filterState, selectedGeneralContractor: 'all' }, []) as any;
 			expect(result).toEqual({
 				group: 'AND',
 				conditions: [{ field: 'estimatedcompletion', operator: 'lte', values: ['2026-12-31'] }],
@@ -484,6 +485,7 @@ describe('ProjectListComponent', () => {
 				selectedStatus: 'all',
 				selectedProjectType: 'all',
 				selectedAssignedShop: 'all',
+				selectedGeneralContractor: 'all',
 				selectedDueDate: '2026-06-15',
 			};
 			const result = buildFilters(filterState, []) as any;
@@ -491,6 +493,51 @@ describe('ProjectListComponent', () => {
 				group: 'AND',
 				conditions: [{ field: 'estimatedcompletion', operator: 'eq', values: ['2026-06-15'] }],
 			});
+		});
+
+		it('should add generalcontractor.name condition for single GC value', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedGeneralContractor: 'ABC Contractors',
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'generalcontractor.name', operator: 'eq', values: ['ABC Contractors'] }],
+			});
+		});
+
+		it('should add generalcontractor.name condition for multiple GC values', () => {
+			const filterState = {
+				selectedStatus: 'all',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedGeneralContractor: ['ABC Contractors', 'XYZ Corp'],
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result).toEqual({
+				group: 'AND',
+				conditions: [{ field: 'generalcontractor.name', operator: 'eq', values: ['ABC Contractors', 'XYZ Corp'] }],
+			});
+		});
+
+		it('should combine status and generalcontractor filters', () => {
+			const filterState = {
+				selectedStatus: 'Active',
+				selectedProjectType: 'all',
+				selectedAssignedShop: 'all',
+				selectedGeneralContractor: 'Main Contractor',
+				selectedDueDate: 'all',
+			};
+			const result = buildFilters(filterState, []) as any;
+			expect(result.group).toBe('AND');
+			expect(result.conditions).toHaveLength(2);
+			expect(result.conditions).toContainEqual({ field: 'status', operator: 'eq', values: ['Active'] });
+			expect(result.conditions).toContainEqual({ field: 'generalcontractor.name', operator: 'eq', values: ['Main Contractor'] });
 		});
 	});
 
