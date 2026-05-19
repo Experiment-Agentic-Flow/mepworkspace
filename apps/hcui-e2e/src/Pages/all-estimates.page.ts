@@ -239,6 +239,11 @@ export class AllEstimatesPage extends BasePage {
     maxAttempts = 3
   ): Promise<Locator> {
     const cell = this.estimateNameCell(name);
+    // Tracks which residual race fired on the last attempt so the
+    // terminal error message can describe the ACTUAL failure mode
+    // ("row never appeared" vs. "row appeared but unjoinable") rather
+    // than conflating both into a single inaccurate string.
+    let lastFailureWasProjectPending = false;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         await cell.waitFor({ state: "visible", timeout: 6_000 });
@@ -249,10 +254,21 @@ export class AllEstimatesPage extends BasePage {
           .filter({ hasText: name })
           .first();
         const notInvited = row.getByText("Not Invited to", { exact: false });
-        const projectPending = await notInvited.isVisible().catch(() => false);
+        // No `.catch(() => false)` here on purpose. Playwright's
+        // `Locator.isVisible()` returns `false` for missing / detached
+        // elements without throwing, so the catch wouldn't shield a
+        // normal failure. The only case where it would fire is a
+        // page-closed / context-destroyed mid-execution edge — but
+        // we're in the HAPPY PATH (before the success return), so
+        // swallowing that error and setting `projectPending = false`
+        // would return the cell on a dead page. The outer
+        // `catch (err)` already rethrows non-TimeoutErrors, which is
+        // the right place for page-closed to surface.
+        const projectPending = await notInvited.isVisible();
         if (!projectPending) {
           return cell;
         }
+        lastFailureWasProjectPending = true;
       } catch (err) {
         // Only retry on a genuine "cell not visible yet" timeout. Anything
         // else (page closed, context destroyed, selector syntax error,
@@ -274,11 +290,14 @@ export class AllEstimatesPage extends BasePage {
     }
     throw new Error(
       `[AllEstimatesPage] Estimate "${name}" did not appear in the ` +
-        `#mepEstimateGrid after ${maxAttempts} reload attempts. The ` +
-        `orchestrator saga may not have persisted the estimate yet, or ` +
-        `the AllEstimatesResolverService returned a stale snapshot, or ` +
-        `the Trimble Connect project membership has not propagated ` +
-        `(row showed "Not Invited to Project" on every attempt).`
+        `#mepEstimateGrid after ${maxAttempts} reload attempts. ` +
+        (lastFailureWasProjectPending
+          ? `The row was visible but showed "Not Invited to Project" ` +
+            `on the last attempt — Trimble Connect project membership ` +
+            `has not propagated for the test user.`
+          : `The row was never visible — the orchestrator saga may not ` +
+            `have persisted the estimate yet, or AllEstimatesResolverService ` +
+            `returned a stale snapshot.`)
     );
   }
 
@@ -326,13 +345,14 @@ export class AllEstimatesPage extends BasePage {
       // DevExtreme bubbles cell-level dblclicks up to `onRowDblClick`, so
       // the production handler still fires; targeting the cell gives us a
       // tighter, name-unique locator than `.dx-data-row` filtered by text.
+      //
+      // No explicit `nameCell.waitFor` or `.dx-loadpanel` wait here:
+      // `resilientDblClickRow` opens with the canonical preamble
+      // (LoadPanel-not-visible + mep-spinner-background-hidden +
+      // mep-connection-interrupted-hidden + row-toBeVisible), so a
+      // duplicate local copy would double-check the same gates and
+      // burn the per-attempt budget without adding coverage.
       const nameCell = this.estimateNameCell(name);
-      await nameCell.waitFor({ state: "visible", timeout: 30_000 });
-
-      // DevExtreme Resiliency: ensure LoadPanel is fully gone before row interaction
-      await expect(
-        this.page.locator('.dx-loadpanel').first()
-      ).not.toBeVisible({ timeout: 15_000 });
 
       try {
         await this.resilientDblClickRow(
@@ -355,5 +375,15 @@ export class AllEstimatesPage extends BasePage {
         await this.goto();
       }
     }
+    // Unreachable on the current `maxAttempts = 2` (the loop always
+    // returns on success or throws on the final attempt), but the
+    // compiler can't prove that from a numeric constant. Defensive
+    // throw makes the invariant explicit so a future refactor that
+    // makes `maxAttempts` a parameter can't silently regress to
+    // `return undefined`.
+    throw new Error(
+      `[AllEstimatesPage] BUG: goToEstimate("${name}") loop exited ` +
+        `without navigating — check maxAttempts (currently ${maxAttempts}).`
+    );
   }
 }

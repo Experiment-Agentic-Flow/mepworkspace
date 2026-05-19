@@ -78,6 +78,12 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     page,
     sharedTakeoffEstimate,
   }) => {
+    // Assigned BEFORE any UI step so `afterEach` can still delete the
+    // line item if the test throws during navigation (e.g. the
+    // /estimate-takeoff resolver cancels, or the dblclick retries are
+    // exhausted). The matching `createdLineItemId` is set later, ONLY
+    // after the id-truthy assertion passes — see the explanatory
+    // comment further down for the second half of this invariant.
     estimateIdForCleanup = sharedTakeoffEstimate.estimateId;
 
     const description = `E2E-LineItem-${generateRunId()}`;
@@ -114,12 +120,19 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // Capture the line-item create POST BEFORE clicking Commit so the
     // listener is registered before the request fires (same race-prevention
     // pattern HON-38228 introduced for project creation).
+    //
+    // The predicate intentionally matches on URL + method only, NOT on
+    // status. Including `resp.status() >= 200 && < 300` here would mean
+    // a 4xx response (validation failure, expired bearer, etc.) would
+    // never satisfy the predicate, `waitForResponse` would keep waiting
+    // for a non-existent successful response, and the test would emit a
+    // generic 30 s timeout instead of the actual HTTP error returned by
+    // the server. Asserting `response.ok()` AFTER the wait resolves
+    // surfaces the real status + body in the failure message.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST" &&
-        resp.status() >= 200 &&
-        resp.status() < 300,
+        resp.request().method() === "POST",
       { timeout: 30_000 }
     );
 
@@ -127,11 +140,33 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     await createPanel.fillForm({ description, count: initialCount });
     await createPanel.clickCommit();
 
-    const created = (await (await createLineItemResponse).json()) as IEstimateLineItem;
+    // Unpack the response in two steps so the intent is legible at a
+    // glance: `waitForResponse` resolves to a Playwright `Response`, and
+    // `.json()` then resolves the body. Inline `(await (await ...).json())`
+    // hides that pipeline and forces a re-read on every review.
+    const createResponse = await createLineItemResponse;
+    if (!createResponse.ok()) {
+      // Capture the body so the test fails with the server's actual error
+      // (validation message, auth hint, etc.) rather than a downstream
+      // JSON-parse exception when the next line tries to read an
+      // error-shaped payload as an `IEstimateLineItem`.
+      const body = await createResponse.text().catch(() => "<unreadable body>");
+      throw new Error(
+        `[EstimateItemTakeoff] POST /estimatelineitem/v1/.../components/create returned ` +
+          `${createResponse.status()} ${createResponse.statusText()} — ${body}`
+      );
+    }
+    const created = (await createResponse.json()) as IEstimateLineItem;
     expect(
       created.id,
       "POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup"
     ).toBeTruthy();
+    // `createdLineItemId` is assigned ONLY after the id-truthy assertion
+    // passes — that way the `afterEach` cleanup guard
+    // (`if (createdLineItemId && estimateIdForCleanup)`) correctly skips
+    // the DELETE when the POST returned no id, while still acting on
+    // every other failure path (see the `estimateIdForCleanup` setup
+    // note at the top of this test).
     createdLineItemId = created.id;
 
     // The panel auto-closes once the create succeeds — confirm before
@@ -162,6 +197,21 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // would catch this too, but its message would be a giant diff against
     // an empty record — the explicit `count > 0` check gives a focused
     // failure message ("no row matched description") at the right moment.
+    //
+    // Budget note: this poll and the cell-value poll below carry
+    // independent 30 s windows, for a combined worst-case wait of 60 s
+    // before a failure surfaces — well within the test's 300 s
+    // `setTimeout`. The two-stage design is deliberate: the existence
+    // gate handles the "row never showed up" case with a readable
+    // message, and the cell-value poll handles the "row was here but
+    // its cells aren't fully hydrated yet" case (or, post-hardening,
+    // the "row briefly disappeared during a transient re-render"
+    // case — `getCellValuesForRow` returns null and the poll re-tries).
+    // If the row disappears between the two polls and never returns,
+    // the cell-value poll times out with `Received: null`; the
+    // existence-gate failure message would have been clearer, but this
+    // path is rare enough that the simpler two-stage structure is
+    // worth keeping.
     await expect
       .poll(
         async () => auditTrail.rowByDescription(description).count(),
@@ -215,6 +265,19 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     // count-based items and renders no text — `Number("")` would yield
     // 0 and false-positive the assertion, so we keep `length` as a
     // string compare on the empty value.
+    //
+    // The same `Number("") === 0` false-positive risk applies in
+    // principle to every zero-expected numeric column above
+    // (`unitPrice`, `discountMultiplier`, `netPrice`, `labor`,
+    // `priceTotal`, `laborTotal`): if the column were absent from the
+    // grid (feature-flag toggle or template change), an empty string
+    // would silently coerce to 0 and pass the assertion. That risk is
+    // mitigated by `AuditTrailGridPage.getCellValuesForRow`, which
+    // returns `null` (not an empty string) when any requested column
+    // has zero cells — the poll then retries, and a genuine structural
+    // regression surfaces as `Received: null` once the timeout
+    // elapses. See the JSDoc on `getCellValuesForRow` for the full
+    // contract.
     const expectedTextCells: Readonly<Record<string, string>> = {
       itemDescription: description,
       catalog: "Estimate Items",
@@ -245,9 +308,11 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     const numericFields = Object.keys(expectedNumericCells);
     const allFields = [...textFields, ...numericFields];
 
-    // One snapshot per poll iteration — cheaper than 21 separate
-    // `cellOnRow` calls per retry, and `toEqual` produces a diff that
-    // pinpoints every mismatched column on failure.
+    // One batched snapshot per poll iteration — `getCellValuesForRow`
+    // collapses the 21-column read into one `allInnerTexts()` round-trip
+    // per column (vs. one per cell with index-walking helpers), and
+    // `toEqual` produces a diff that pinpoints every mismatched column
+    // on failure.
     await expect
       .poll(
         async () => {

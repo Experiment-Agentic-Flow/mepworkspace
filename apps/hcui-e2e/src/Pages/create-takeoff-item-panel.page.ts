@@ -15,7 +15,16 @@ import { BasePage } from "./base.page";
  */
 export interface ICreateAndTakeoffItemFields {
   readonly description: string;
-  /** Stringified to match the DevExtreme number-box `<input>` value contract. */
+  /**
+   * Stringified to match the DevExtreme number-box `<input>` value contract.
+   *
+   * Must be a numeric string the dx-number-box can parse (e.g. `"5"`,
+   * `"1.5"`). Non-numeric input (`"abc"`) never moves the form control off
+   * `undefined`, so the panel's internal `isFormInvalid()` stays `true`
+   * and the Commit button stays disabled — the test failure surfaces as
+   * a timeout on the post-commit network wait with no signal that the
+   * count was the cause. Caller must validate before passing.
+   */
   readonly count: string;
 }
 
@@ -47,9 +56,6 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   /** Primary action — creates the line item with an initial takeoff. */
   readonly commitButton: Locator;
 
-  /** Dismiss the panel without saving. */
-  readonly cancelButton: Locator;
-
   constructor(page: Page) {
     super(page);
     // Scoped to the panel by its data-test attribute so the count input is
@@ -57,11 +63,21 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // takeoff page underneath.
     this.panel = page.locator('[data-test="createCustomItemPanel"]');
     this.descriptionInput = this.panel.locator("#itemDescriptionTextArea");
+    // Known fragility: `.dx-texteditor-input-container` is a
+    // DevExtreme-internal CSS class and will break silently on a
+    // DevExtreme major upgrade. The outer `[data-test-field="quantity"]`
+    // anchor is under test-author control; the long-term fix is to add
+    // a `data-test-*` to the inner `<input>` via `[inputAttr]` in the
+    // app-side `takeoff-measure.component.html`, then drop the
+    // internal-class leg. Tracked as a follow-up rather than expanding
+    // this e2e PR into the HCUI app templates.
+    //
+    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
+    // re-check this selector chain after any DevExtreme major bump.
     this.countInput = this.panel
       .locator('[data-test-field="quantity"]')
       .locator(".dx-texteditor-input-container input");
     this.commitButton = this.panel.locator("#submitButton");
-    this.cancelButton = this.panel.locator("#cancelButton");
   }
 
   /**
@@ -97,10 +113,20 @@ export class CreateTakeoffItemPanelPage extends BasePage {
    *   `pressSequentially` issues real keystrokes (one keyup per char), and
    *   the trailing `Tab` blurs the field so any debounced commit fires.
    *   This mirrors what the legacy Selenium suite does (`SendKeys(qty + Tab)`).
+   *
+   * Why `Control+a` after the focusing click?
+   *   The Create + Takeoff panel opens for a NEW line item so the count
+   *   field is empty in the current flow — the select-all is defensive
+   *   not load-bearing here. Kept in sync with `TakeoffPanelPage.fillCount`
+   *   (where the field IS pre-populated from the existing item) so both
+   *   panels follow the same "select-all before typing" idiom and a
+   *   future reuse of this helper for an edit-mode panel does not
+   *   silently append to a pre-existing value.
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
     await this.descriptionInput.fill(fields.description);
     await this.countInput.click();
+    await this.countInput.press("Control+a");
     await this.countInput.pressSequentially(fields.count);
     await this.countInput.press("Tab");
   }
@@ -118,10 +144,5 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   async clickCommit(): Promise<void> {
     await this.commitButton.scrollIntoViewIfNeeded();
     await this.commitButton.click();
-  }
-
-  /** Dismiss the panel without saving. */
-  async clickCancel(): Promise<void> {
-    await this.cancelButton.click();
   }
 }
