@@ -34,7 +34,7 @@ export class AssemblyTakeoffService {
 
   getAssemblyDefinition(estimateId: string, itemId: string) {
     return this.httpClient.get<AssemblyDefinition>(
-      `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/${itemId}/definition`
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/definitions/${itemId}`
     );
   }
 
