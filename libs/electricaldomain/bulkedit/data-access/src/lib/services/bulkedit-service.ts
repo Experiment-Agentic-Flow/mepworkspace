@@ -1,15 +1,17 @@
 import { Inject, Injectable } from "@angular/core";
 import { HttpClient } from '@angular/common/http';
 import { BulkEditDataAccessConfig } from "../config/bulkedit.config";
-import { ApplyResponseForMultipleProtectiveDevices, DeviceOwnershipFilter, DisplayableDeviceCombination } from "../+state/bulkedit.models";
+import { ApplyResponseForMultipleProtectiveDevices, BatchUpdateDeviceCombinationRequest, BatchUpdateDeviceCombinationResponse, DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewLoad } from "../+state/bulkedit.models";
 import { TranslocoService } from "@jsverse/transloco";
 import { Observable } from 'rxjs';
 import { DisplayableViewCable, BatchUpdateCablesRequest, BatchUpdateCablesResponse, ApplyResponseForMultipleCables } from "../+state/bulkedit.models";
 import { CableEntity, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { LoadEntity, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import { DeviceCombination, DeviceCombinationEntity } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 const CABLE_ENDPOINT = 'cable';
-const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
+const LOAD_ENDPOINT = 'load';
+const DEVICECOMBINATION_ENDPOINT = 'devicecombination';
 
 @Injectable({
     providedIn: 'root'
@@ -52,6 +54,18 @@ export class BulkEditService{
     const url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/batchupdate/${projectId}`;
     console.log(url);
     return this.httpClient.patch<BatchUpdateCablesResponse>(url, request, { headers: { 'Accept-Language': lang } });
+  }
+
+    /**
+   * Batch-updates multiple protective devices with a partial patch.
+   * PATCH devicecombination/batchupdate/{projectId}
+   */
+  batchUpdateDeviceCombinations(projectId: string, request: BatchUpdateDeviceCombinationRequest): Observable<BatchUpdateDeviceCombinationResponse> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cBatchUpdateDeviceCombinations URL:', 'background: black; color: Orange');
+    const url = `${this.env.protectiveDeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/batchUpdate/${projectId}`;
+    console.log(url);
+    return this.httpClient.patch<BatchUpdateDeviceCombinationResponse>(url, request, { headers: { 'Accept-Language': lang } });
   }
 
   /**
@@ -100,6 +114,28 @@ export class BulkEditService{
     console.log(url);
     console.log('%cBatchApplyProtectiveDevices Payload:', 'background: black; color: Orange');
     return this.httpClient.post<ApplyResponseForMultipleProtectiveDevices>(url, payload);
+  }
+
+  //#region Private methods
+
+  getBulkLoads(projectId: string, loadIds?: string[]): Observable<DisplayableViewLoad[]> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    console.log('%cGetBulkLoads URL:', 'background: black; color: Orange');
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/getLoads/${projectId}`;
+    console.log(url);
+    return this.httpClient.post<DisplayableViewLoad[]>(url, loadIds ?? [], { headers: { 'Accept-Language': lang } });
+  }
+
+  /**
+   * Gets load options for the current state of a load.
+   * Same endpoint as LoadService.getLoadOptionsWithCurrentState — POSTs the ViewLoad body.
+   */
+  getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
+    const lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    //getLoadOptionsWithCurrentState will only be called when the user clicks a row/cell, and will never be called 
+    //after a Load Type is changed so it is same to call the endpoint with `loadTypeChanged=false``
+    const url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=false`;
+    return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
   }
 
   //#region Private methods
