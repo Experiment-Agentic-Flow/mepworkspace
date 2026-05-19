@@ -32,9 +32,14 @@ describe('CreateCustomItemDetailComponent', () => {
   let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
-    coreTakeoffApi = MockService(CoreTakeoffApi);
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
+      activeTakeoff$: of({ description: '', catalogNumber: '' } as ActiveTakeoff),
+      descriptionUpdated: jest.fn(),
+      catalogNumberUpdated: jest.fn(),
+      itemTypeUpdated: jest.fn(),
+      manufacturerUpdated: jest.fn(),
+    });
     spyOnAllFunctions(coreTakeoffApi);
-    coreTakeoffApi.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
 
     createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
     spyOnAllFunctions(createCustomItemDetailFacade);
@@ -71,7 +76,6 @@ describe('CreateCustomItemDetailComponent', () => {
         MockComponent(ItemManufacturerComponent),
       ],
       providers: [
-        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
@@ -80,18 +84,13 @@ describe('CreateCustomItemDetailComponent', () => {
     }).compileComponents();
 
     TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
+    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApi });
   });
 
   function initComponent() {
     fixture = TestBed.createComponent(CreateCustomItemDetailComponent);
     component = fixture.componentInstance;
     component.takeoffForm = new FormGroup([]);
-    // MockService(CoreTakeoffApi) leaves abstract methods as undefined since they have no
-    // prototype implementation. Assign jest.fn() so the component can call them and tests assert.
-    coreTakeoffApi.descriptionUpdated = jest.fn();
-    coreTakeoffApi.catalogNumberUpdated = jest.fn();
-    coreTakeoffApi.itemTypeUpdated = jest.fn();
-    coreTakeoffApi.manufacturerUpdated = jest.fn();
     fixture.detectChanges();
   }
 

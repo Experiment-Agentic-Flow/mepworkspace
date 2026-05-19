@@ -11,7 +11,7 @@ import {
   ReactiveFormsModule,
 } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -39,6 +39,9 @@ describe('TakeoffPanelComponent', () => {
       isLinkedMeasureCommitted: signal(false),
       isTwoStageCommit: signal(false),
       isMeasureLinked: signal(false),
+    });
+
+    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       takeoffError$: takeoffErrorSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
@@ -84,6 +87,7 @@ describe('TakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: MepDialogService, useFactory: () => mepDialogService },
         provideZoneChangeDetection(),
       ],
