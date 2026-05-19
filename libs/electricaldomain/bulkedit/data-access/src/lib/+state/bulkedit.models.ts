@@ -343,6 +343,19 @@ export interface BatchUpdateCablesRequest {
   patch: ViewCablePatch;
 }
 
+// Request body for PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationRequest {
+  devicesToUpdate: DisplayableDeviceCombination[];
+  appliedState: DisplayableDeviceCombination;
+}
+
+export interface BatchUpdateDeviceCombinationResult {
+  currentState: DisplayableDeviceCombination | null; // server-computed full row after merge
+  //refusedFields: string[];   // fields the server rejected (e.g., user tried to set RCD but OCPD has it built-in)
+  validations: string[];     // validation messages for this row
+  coercedChanges: string[];  // fields the server changed beyond what was requested
+}
+
 // A single cable result inside the batch response.
 export interface BatchUpdateCableResult {
   cableId: string;
@@ -356,6 +369,11 @@ export interface BatchUpdateCableResult {
 export interface BatchUpdateCablesResponse {
   results: BatchUpdateCableResult[];
   activeCableOptions: CableOptions | null;
+}
+
+// Response from PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationResponse{
+  results: BatchUpdateDeviceCombinationResult[];
 }
 
 // Response from POST cable/batchapply/{projectId}
