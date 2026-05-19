@@ -30,8 +30,19 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   let component: EstimateCloseoutCostAllocationComponent;
   let fixture: ComponentFixture<EstimateCloseoutCostAllocationComponent>;
   let localStorageService: LocalStorageService;
+  let capturedResizeCallback: ResizeObserverCallback | undefined;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+    capturedResizeCallback = undefined;
+
+    // ResizeObserver is used instead of window.resize to detect zoom and container changes.
+    // Capture the callback so tests can simulate resize events.
+    global.ResizeObserver = jest.fn().mockImplementation((callback: ResizeObserverCallback) => {
+      capturedResizeCallback = callback;
+      return { observe: jest.fn(), disconnect: jest.fn(), unobserve: jest.fn() };
+    }) as unknown as typeof ResizeObserver;
+
     await TestBed.configureTestingModule({
       imports: [
         EstimateCloseoutCostAllocationComponent,
@@ -65,6 +76,9 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     fixture.detectChanges();
   });
+
+  /** Simulate a container resize / browser zoom via the ResizeObserver callback. */
+  const triggerResize = () => capturedResizeCallback?.([], {} as ResizeObserver);
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -136,158 +150,190 @@ describe('EstimateCloseoutCostAllocationComponent', () => {
   });
 
   describe('localStorage persistence', () => {
-    it('should load saved bottom panel size from localStorage', () => {
-      const savedSize = 40;
-      (localStorageService.get as jest.Mock).mockReturnValue(savedSize);
+    it('should load saved bottom panel percent from localStorage', () => {
+      // Arrange
+      (localStorageService.get as jest.Mock).mockReturnValue(40);
 
-      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
-      const newComponent = newFixture.componentInstance;
+      // Act
+      const newComponent = TestBed.createComponent(EstimateCloseoutCostAllocationComponent).componentInstance;
 
-      expect(newComponent.bottomPanelSize).toBe(savedSize);
+      // Assert
+      expect(newComponent.bottomPanelPercent).toBe(40);
+      expect(newComponent.gridAreaPercent).toBe(60);
     });
-    it('should use 50% of window height as default size when no saved value exists', () => {
-      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      const newFixture = TestBed.createComponent(EstimateCloseoutCostAllocationComponent);
-      const newComponent = newFixture.componentInstance;
 
-      expect(newComponent.bottomPanelSize).toBe(Math.floor(800 * 0.5));
+    it('should use 50 as default percent when no saved value exists', () => {
+      // Arrange
+      (localStorageService.get as jest.Mock).mockReturnValue(null);
+
+      // Act
+      const newComponent = TestBed.createComponent(EstimateCloseoutCostAllocationComponent).componentInstance;
+
+      // Assert
+      expect(newComponent.bottomPanelPercent).toBe(50);
+      expect(newComponent.gridAreaPercent).toBe(50);
+    });
+
+    it('should ignore legacy pixel values (> 100) from localStorage and use default percent', () => {
+      // Arrange — old format stored pixels, e.g. 400px
+      (localStorageService.get as jest.Mock).mockReturnValue(400);
+
+      // Act
+      const newComponent = TestBed.createComponent(EstimateCloseoutCostAllocationComponent).componentInstance;
+
+      // Assert
+      expect(newComponent.bottomPanelPercent).toBe(50);
+      expect(newComponent.gridAreaPercent).toBe(50);
     });
   });
 
   describe('Lifecycle hooks', () => {
-    it('should unsubscribe from resize events on destroy', fakeAsync(() => {
+    it('should stop processing resizes after component is destroyed', fakeAsync(() => {
+      // Arrange
       const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
 
+      // Act
       fixture.destroy();
-
-      window.dispatchEvent(new Event('resize'));
+      triggerResize();
       tick(200);
 
+      // Assert — takeUntilDestroyed unsubscribed the resize pipeline
       expect(spy).not.toHaveBeenCalled();
     }));
   });
 
-  describe('maxBottomPanelSize', () => {
-    it('should calculate max bottom panel size based on window height and MIN_GRID_AREA_SIZE', fakeAsync(() => {
+  describe('maxBottomPanelPercent', () => {
+    it('should calculate max bottom panel percent based on container height and MIN_GRID_AREA_SIZE', fakeAsync(() => {
+      // Arrange
       Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
-      window.dispatchEvent(new Event('resize'));
-      tick(150);
-      const expectedMax = 1000 - 200;
 
-      expect(component.maxBottomPanelSize).toBe(expectedMax);
+      // Act
+      triggerResize();
+      tick(150);
+
+      // Assert: Math.floor((1000 - 200) / 1000 * 100) = 80
+      expect(component.maxBottomPanelPercent).toBe(80);
     }));
 
-    it('should update when window height changes', fakeAsync(() => {
+    it('should update max bottom panel percent when container height changes', fakeAsync(() => {
+      // Arrange & Act — first container height
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      window.dispatchEvent(new Event('resize'));
+      triggerResize();
       tick(150);
-      const expectedMax1 = 800 - 200;
-      expect(component.maxBottomPanelSize).toBe(expectedMax1);
+      // Math.floor((800 - 200) / 800 * 100) = 75
+      expect(component.maxBottomPanelPercent).toBe(75);
 
+      // Arrange & Act — second container height
       Object.defineProperty(window, 'innerHeight', { value: 1200, writable: true });
-      window.dispatchEvent(new Event('resize'));
+      triggerResize();
       tick(150);
-      const expectedMax2 = 1200 - 200;
-      expect(component.maxBottomPanelSize).toBe(expectedMax2);
+      // Math.floor((1200 - 200) / 1200 * 100) = Math.floor(83.33) = 83
+      expect(component.maxBottomPanelPercent).toBe(83);
     }));
   });
 
   describe('onDragEnd', () => {
-    it('should update bottom panel size and save to localStorage', () => {
-      const event = { gutterNum: 1, sizes: [500, 300] } as IOutputData;
+    it('should update bottom panel percent and save to localStorage when drag ends', () => {
+      // Arrange
+      const event = { gutterNum: 1, sizes: [65, 35] } as IOutputData;
 
+      // Act
       component.onDragEnd(event);
 
-      expect(component.bottomPanelSize).toBe(300);
-      expect(component.gridAreaSize).toBe(500);
+      // Assert
+      expect(component.bottomPanelPercent).toBe(35);
+      expect(component.gridAreaPercent).toBe(65);
       expect(localStorageService.set).toHaveBeenCalledWith(
         expect.stringContaining('cost-allocation-containers-user-state'),
-        300
+        35
       );
     });
 
-    it('should handle different split sizes', () => {
-      const event = { gutterNum: 1, sizes: [400, 400] } as IOutputData;
+    it('should handle equal split sizes', () => {
+      // Arrange
+      const event = { gutterNum: 1, sizes: [50, 50] } as IOutputData;
 
+      // Act
       component.onDragEnd(event);
 
-      expect(component.bottomPanelSize).toBe(400);
-      expect(component.gridAreaSize).toBe(400);
-      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 400);
+      // Assert
+      expect(component.bottomPanelPercent).toBe(50);
+      expect(component.gridAreaPercent).toBe(50);
+      expect(localStorageService.set).toHaveBeenCalledWith(expect.any(String), 50);
     });
 
     it('should trigger grid refresh after drag end', fakeAsync(() => {
+      // Arrange
       const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
-      const event = { gutterNum: 1, sizes: [500, 300] } as IOutputData;
+      const event = { gutterNum: 1, sizes: [60, 40] } as IOutputData;
 
+      // Act
       component.onDragEnd(event);
       tick();
 
+      // Assert
       expect(spy).toHaveBeenCalled();
     }));
-
-    it('should limit bottom panel size to maxBottomPanelSize', () => {
-      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      const maxSize = component.maxBottomPanelSize;
-      const event = { gutterNum: 1, sizes: [0, maxSize + 100] } as IOutputData;
-
-      component.onDragEnd(event);
-
-      expect(component.bottomPanelSize).toBe(maxSize);
-    });
   });
 
   describe('resize behaviour (applyLatestSplitSize)', () => {
-    it('should correctly calculate sizes', fakeAsync(() => {
+    it('should recalculate maxBottomPanelPercent on resize without changing panel percents when within range', fakeAsync(() => {
+      // Arrange
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      component.bottomPanelSize = 300;
+      component.bottomPanelPercent = 30;
 
-      window.dispatchEvent(new Event('resize'));
+      // Act
+      triggerResize();
       tick(150);
 
-      expect(component.gridAreaSize).toBe(800 - 300); // window height - bottom panel
-      expect(component.bottomPanelSize).toBe(300);
+      // Assert: max = 75%; 30 < 75 so no clamping
+      expect(component.maxBottomPanelPercent).toBe(75);
+      expect(component.bottomPanelPercent).toBe(30);
     }));
 
-    it('should limit bottom panel size when it exceeds maximum allowed', fakeAsync(() => {
+    it('should clamp bottom panel percent and save to localStorage when it exceeds the max allowed', fakeAsync(() => {
+      // Arrange
       Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      const maxAllowedSize = 800 - 200;
-      component.bottomPanelSize = 1000; // Exceeds max allowed
+      component.bottomPanelPercent = 90; // exceeds max of 75%
 
-      window.dispatchEvent(new Event('resize'));
+      // Act
+      triggerResize();
       tick(150);
 
-      expect(component.bottomPanelSize).toBe(maxAllowedSize);
+      // Assert: clamped to Math.floor((800-200)/800*100) = 75
+      expect(component.bottomPanelPercent).toBe(75);
+      expect(component.gridAreaPercent).toBe(25);
       expect(localStorageService.set).toHaveBeenCalled();
     }));
 
-    it('should recalculate sizes when window dimensions change', fakeAsync(() => {
-      Object.defineProperty(window, 'innerHeight', { value: 800, writable: true });
-      component.bottomPanelSize = 300;
-      window.dispatchEvent(new Event('resize'));
-      tick(150);
-      const initialGridAreaSize = component.gridAreaSize;
-
-      // Change window height
+    it('should not modify percent values when they are within the allowed range', fakeAsync(() => {
+      // Arrange
       Object.defineProperty(window, 'innerHeight', { value: 1000, writable: true });
-      window.dispatchEvent(new Event('resize'));
+      component.bottomPanelPercent = 40;
+      component.gridAreaPercent = 60;
+
+      // Act
+      triggerResize();
       tick(150);
 
-      // Grid area should increase by 200px while bottom panel remains the same
-      expect(component.gridAreaSize).toBe(initialGridAreaSize + 200);
-      expect(component.bottomPanelSize).toBe(300);
+      // Assert: max = 80%; 40 < 80 so values unchanged
+      expect(component.bottomPanelPercent).toBe(40);
+      expect(component.gridAreaPercent).toBe(60);
     }));
   });
 
-  describe('grid refresh on window resize', () => {
-    it('should call refreshGrid on window resize after debounce', fakeAsync(() => {
+  describe('grid refresh on container resize', () => {
+    it('should call refreshGridDimensions after resize debounce completes', fakeAsync(() => {
+      // Arrange
       const spy = jest.spyOn(component.costAllocationGrid, 'refreshGridDimensions');
 
-      window.dispatchEvent(new Event('resize'));
-      tick(100); // before debounce completes
+      // Act — trigger before debounce (150 ms) completes
+      triggerResize();
+      tick(100);
       expect(spy).not.toHaveBeenCalled();
 
-      tick(100); // after debounce (150ms total > 150ms threshold)
+      // Act — let debounce and the internal setTimeout(0) in refreshGrid both fire
+      tick(100);
       expect(spy).toHaveBeenCalled();
     }));
   });

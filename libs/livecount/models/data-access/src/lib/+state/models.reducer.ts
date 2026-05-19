@@ -121,9 +121,7 @@ export const partialModelsReducer = createReducer<ModelsState>(
   })),
   on(ModelsActions.addModelVersionSuccess, (state, action) => ({
     ...state,
-    modelsList: state.modelsList.map((model) =>
-      model.id === action.model.id ? action.model : model
-    ),
+    modelsList: state.modelsList.map((model) => (model.id === action.model.id ? action.model : model)),
     model3DTakeoffItemsAdded: action.model.activeVersion?.isModelConverted === true ? true : undefined,
     modelConversionInProgress: action.model.activeVersion?.isModelConverted ? 100 : state.modelConversionInProgress,
   })),
@@ -146,11 +144,31 @@ export const partialModelsReducer = createReducer<ModelsState>(
         if (!tcVersions?.length) return { ...model, newestAvailableVersion: null };
 
         const latestTcVersion = tcVersions.reduce((latest, curr) => (curr.revision > latest.revision ? curr : latest));
-        const versionExistsInList = [model.activeVersion, ...(model.versions ?? [])].some(
+        const latestVersionAvailableInList = [model.activeVersion, ...(model.versions || [])].some(
           (v) => v.connectVersionId === latestTcVersion.versionId
         );
 
-        return { ...model, newestAvailableVersion: versionExistsInList ? null : latestTcVersion };
+        // If user already has the latest version, no update needed - skip base version computation
+        if (latestVersionAvailableInList) {
+          return {
+            ...model,
+            newestAvailableVersion: null,
+            baseVersionDetails: null,
+          };
+        }
+
+        // Update is available - compute base version for the update dialog
+        const baseVersion = model.versions?.length
+          ? model.versions.reduce((min, v) => (v.versionNumber < min.versionNumber ? v : min))
+          : model.activeVersion;
+
+        const baseTcVersion = tcVersions.find((v) => v.versionId === baseVersion.connectVersionId);
+
+        return {
+          ...model,
+          newestAvailableVersion: latestTcVersion,
+          baseVersionDetails: baseTcVersion || null,
+        };
       }),
     };
   })

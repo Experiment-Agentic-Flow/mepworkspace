@@ -405,12 +405,15 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     let context: string | null | undefined;
 
     this.navigationService.action = NavigationServiceAction.Select;
+    this.navigationService.deviceData = selectionDevice.deviceData;
 
     if (selectionDevice.deviceData.id !== null) {
       this.navigationService.deviceDataId = selectionDevice.deviceData.id;
     }
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
+    this.navigationService.hasRcd = selectionDevice.deviceData.hasRcd;
+    this.navigationService.hasAfdd = selectionDevice.deviceData.hasAfdd;
 
     const path = this.navigationService.deviceCallerPath;
     ({ context, componentId } = this.extractComponentIdAndContext(path));

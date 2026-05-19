@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, ElementRef, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, ElementRef, inject, DestroyRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   ModusWcSwitchComponent,
@@ -24,7 +24,7 @@ import { ModeSettingsOverride, SelectionMode, ViewerStateConfig } from '@hcworks
   styleUrl: './mode-settings-dropdown.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ModeSettingsDropdownComponent {
+export class ModeSettingsDropdownComponent implements OnDestroy {
   private readonly elRef = inject(ElementRef);
 
   isOpen = input.required<boolean>();
@@ -34,20 +34,29 @@ export class ModeSettingsDropdownComponent {
   overrideChanged = output<ModeSettingsOverride>();
   closed = output<void>();
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
+  private readonly onPointerDown = (ev: Event) => {
     if (!this.isOpen()) return;
-    const clickedInside = this.elRef.nativeElement.contains(event.target);
-    if (!clickedInside) {
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    for (const node of ev.composedPath()) {
+      if (node === this.elRef.nativeElement) return;
+    }
+    this.closed.emit();
+  };
+
+  private readonly onKeyDown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape' && this.isOpen()) {
       this.closed.emit();
     }
+  };
+
+  constructor() {
+    document.addEventListener('pointerdown', this.onPointerDown, true);
+    document.addEventListener('keydown', this.onKeyDown);
   }
 
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isOpen()) {
-      this.closed.emit();
-    }
+  ngOnDestroy(): void {
+    document.removeEventListener('pointerdown', this.onPointerDown, true);
+    document.removeEventListener('keydown', this.onKeyDown);
   }
 
   onColorizeToggle(): void {

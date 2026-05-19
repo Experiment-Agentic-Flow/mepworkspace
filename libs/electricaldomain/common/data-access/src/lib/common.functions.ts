@@ -1,8 +1,8 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@jsverse/transloco";
 import { Observable, throwError } from "rxjs";
-import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
-import { UICONFIG_TOKEN } from './common.constants';
+import { CircuitProtectionDeviceType, DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { AFDD, OCPD, RCD, UICONFIG_TOKEN } from './common.constants';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -559,6 +559,15 @@ export function getDeviceUITypeName(deviceType: number): string {
       default:
         return 'Unknown';
     }
+}
+
+export function getCircuitProtectionDeviceType (deviceField: string): CircuitProtectionDeviceType {
+  switch(deviceField) {
+    case OCPD: return CircuitProtectionDeviceType.Ocpd;
+    case RCD: return CircuitProtectionDeviceType.AddOnRcd;
+    case AFDD: return CircuitProtectionDeviceType.AddOnAfdd;
+    default: return "unknown" as any;
+  }
 }
 
 /**

@@ -8,6 +8,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
 import { VersionCellTemplateComponent } from './components/model-grid/template/version-cell-template/version-cell-template.component';
+import { PreviousVersionsComponent } from './components/previous-versions/previous-versions.component';
 import {
   DxFileUploaderModule,
   DxListModule,
@@ -20,11 +21,13 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { ManageModelsComponent } from './components/manage-models/manage-models.component';
+import { UpdateModelVersionDialogComponent } from './components/update-model-version-dialog/update-model-version-dialog.component';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { ShowHidePreviousVersionsCellTemplateComponent } from './components/model-grid/template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -50,6 +53,9 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxTooltipModule,
     VersionCellTemplateComponent,
     ManageModelsComponent,
+    PreviousVersionsComponent,
+    ShowHidePreviousVersionsCellTemplateComponent,
+    UpdateModelVersionDialogComponent,
   ],
   declarations: [
     ModelsContainerComponent,

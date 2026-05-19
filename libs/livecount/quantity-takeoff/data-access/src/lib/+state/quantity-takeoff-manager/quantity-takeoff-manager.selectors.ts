@@ -7,11 +7,6 @@ export const getQuantityTakeoffManagerState = createFeatureSelector<QuantityTake
   QUANTITY_TAKEOFF_MANAGER_FEATURE_KEY
 );
 
-export const getIsTakeoffItemDeleted = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
-);
-
 export const getCurrentGridState = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.currentGridState

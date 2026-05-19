@@ -30,10 +30,9 @@ describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
   let fixture: ComponentFixture<TakeoffElementGridComponent>;
   let actions$: Observable<any>;
-  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let featureFlagsApi: jest.Mocked<FeatureFlagsApi>;
 
-  const takeoffManagerFacade = MockService<QuantityTakeoffManagerFacade>(QuantityTakeoffManagerFacade);
+  const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade);
   const selectedRowsSignal = signal<any[]>([]);
 
   beforeEach(() => {
@@ -130,7 +129,6 @@ describe('TakeoffElementGridComponent', () => {
   });
 
   function createComponent() {
-    quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
@@ -834,7 +832,7 @@ describe('TakeoffElementGridComponent', () => {
         component.gridOptions.onContentReady({} as any);
 
         // Second selectRows call selects all element keys from the data source
-        expect(component.elementGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['elem-1', 'elem-2'], false);
+        expect(component.elementGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
       });
 
       it('should NOT make a second selectRows call when all elements are already selected', () => {

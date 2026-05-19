@@ -53,7 +53,7 @@ describe('AddCustomPropertyComponent', () => {
       expect(component.typeOptions.map((o) => o.key)).toEqual([
         PropertyType.StringValue,
         PropertyType.AreaMeasure,
-        PropertyType.Number,
+        PropertyType.Count,
         PropertyType.LengthMeasure,
         PropertyType.VolumeMeasure,
       ]);
@@ -93,9 +93,9 @@ describe('AddCustomPropertyComponent', () => {
       expect(component.selectedType).toBe(PropertyType.VolumeMeasure);
     });
 
-    it('should update selectedType to Number', () => {
-      component.onTypeChanged({ value: PropertyType.Number });
-      expect(component.selectedType).toBe(PropertyType.Number);
+    it('should update selectedType to Count', () => {
+      component.onTypeChanged({ value: PropertyType.Count });
+      expect(component.selectedType).toBe(PropertyType.Count);
     });
 
     it('should update selectedType back to StringValue', () => {
@@ -163,9 +163,9 @@ describe('AddCustomPropertyComponent', () => {
       component.onConfirm();
       expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.StringValue });
 
-      component.selectedType = PropertyType.Number;
+      component.selectedType = PropertyType.Count;
       component.onConfirm();
-      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.Number });
+      expect(confirmSpy).toHaveBeenCalledWith({ name: 'Test', type: PropertyType.Count });
 
       component.selectedType = PropertyType.VolumeMeasure;
       component.onConfirm();
