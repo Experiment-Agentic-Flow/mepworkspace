@@ -32,7 +32,7 @@ import { SettingsTeamMembersComponent } from './settings-team-members.component'
 import { SettingsTagsComponent } from './settings-tags.component';
 import { SettingsTemplatesComponent } from './settings-templates.component';
 import { SettingsTagStorybookComponent } from './settings-tag-storybook.component';
-import { ThemeService, ThemePreference, STORAGE_KEYS, extractModusValue, IconModeService } from '@hcworkspace/fabui-design/shared/util';
+import { ThemeService, ThemePreference, STORAGE_KEYS, extractModusValue } from '@hcworkspace/fabui-design/shared/util';
 import { DataAccessFacade } from '@hcworkspace/fabui-design/shared/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ShopStructureService } from '@hcworkspace/fabui-design/work-packages/data-access';
@@ -271,7 +271,6 @@ interface PermissionMatrix {
 export class SettingsComponent implements OnInit, OnDestroy {
   // Inject services
   private themeService = inject(ThemeService);
-  private iconModeService = inject(IconModeService);
   private destroyRef = inject(DestroyRef);
   private dataAccessFacade = inject(DataAccessFacade);
   private toastService = inject(MepToastService);
@@ -299,13 +298,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
       this.useIframeViewer.set(false); // Default to tarball/bundled
     }
 
-    this.useNewModusCssIcons.set(this.iconModeService.getMode() === 'new');
-    this.iconModeService
-      .observeMode()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((mode) => {
-        this.useNewModusCssIcons.set(mode === 'new');
-      });
   }
 
   ngOnInit(): void {
@@ -428,7 +420,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
   useMockData = signal<boolean>(true); // Default to mock data mode for sandbox
   useIframeViewer = signal<boolean>(false); // Default to tarball (bundled) viewer mode
   /** When true, renders Modus CSS icons (`@trimble-oss/modus-icons-css`) for mapped `modus-wc-icon` hosts. */
-  useNewModusCssIcons = signal<boolean>(false);
 
   // Preferences dropdown options
   languageOptions = [
@@ -1482,15 +1473,6 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.useIframeViewer.set(newValue);
     localStorage.setItem(STORAGE_KEYS.viewerMode, newValue ? 'iframe' : 'tarball');
     this.toastService.info(`Switched to ${newValue ? 'federated (iframe)' : 'tarball (bundled)'} viewer`);
-  }
-
-  onIconSetModeToggle(): void {
-    const next = this.iconModeService.getMode() === 'legacy' ? 'new' : 'legacy';
-    this.iconModeService.setMode(next);
-    this.useNewModusCssIcons.set(next === 'new');
-    this.toastService.info(
-      next === 'new' ? 'Using new Modus CSS icons (mapped from your accepted decisions)' : 'Using legacy Modus web component icons',
-    );
   }
 
   // --- Notification handlers ---

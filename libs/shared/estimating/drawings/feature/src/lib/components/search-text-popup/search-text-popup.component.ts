@@ -62,6 +62,8 @@ export class SearchTextPopupComponent {
 
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
+  /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
+  private isNavigatingFromSearch = false;
 
   private readonly injector = inject(Injector);
   private readonly drawingsFacade = inject(DrawingsFacade);
@@ -90,7 +92,12 @@ export class SearchTextPopupComponent {
       const curr = this.currentDrawingId();
       const prev = this.previousDrawingId();
       if (curr && prev && curr !== prev && this.hasSearchBeenPerformed()) {
-        this.switchToDrawing(curr);
+        if (this.isNavigatingFromSearch) {
+          this.isNavigatingFromSearch = false;
+          this.switchToDrawing(curr);
+        } else {
+          this.closeSearchTextContainer();
+        }
       }
       this.previousDrawingId.set(curr);
     });
@@ -160,6 +167,7 @@ export class SearchTextPopupComponent {
   selectDrawingFromResults(result: DrawingSearchResult): void {
     this.closeAllDrawingsDropdown();
     if (result.drawing.id !== this.currentDrawingId()) {
+      this.isNavigatingFromSearch = true;
       this.drawingsFacade.selectDrawing(result.drawing.id);
     }
   }

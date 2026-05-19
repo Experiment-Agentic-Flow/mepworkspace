@@ -104,6 +104,9 @@
     "amountDistributed": "Montant distribué",
     "fillBalance": "Solde de remplissage",
     "fillBalanceTooltipEnabled": "Répartir le coût restant de manière égale entre les éléments sélectionnés",
-    "fillBalanceTooltipDisabled": "Sélectionnez les lignes pour répartir le coût restant de manière égale"
+    "fillBalanceTooltipDisabled": "Sélectionnez les lignes pour répartir le coût restant de manière égale",
+    "createTagPromptPrefix": "Besoin de plus d'étiquettes de subdivision ? Créer une ",
+    "createTagLink": "Nouvelle étiquette",
+    "createTagPromptSuffix": " pour cette estimation."
   }
 }

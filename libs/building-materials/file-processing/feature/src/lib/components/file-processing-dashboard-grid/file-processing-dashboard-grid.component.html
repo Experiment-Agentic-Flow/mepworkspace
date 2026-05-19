@@ -68,25 +68,17 @@
       </div>
       <dx-tooltip
         class="active-step-tooltip"
-        hideEvent="mouseleave"
-        showEvent="mouseenter"
-        [hideOnOutsideClick]="false"
+        showEvent="click"
+        [animation]="{ hide: { duration: 0 } }"
+        [hideOnOutsideClick]="true"
         [target]="'#file-name-' + cell.data.fileId"
+        (onShowing)="activeTooltipId.set(cell.data.fileId)"
+        (onHidden)="clearTooltipId(cell.data.fileId)"
       >
         <div *dxTemplate="let data = data of 'content'">
-          <div class="d-flex flex-column">
-            @for (step of cell.data.steps; track step.name) {
-              <div [class]="'step-row d-flex p-1 ' + (step.status?.toLowerCase() || '')">
-                <modus-wc-icon
-                  custom-class="mr-2"
-                  size="xs"
-                  [name]="fileJobStepStatusIcon[step.status]"
-                  [variant]="step.status === FileJobStepStatus.InProgress ? 'outlined' : 'solid'"
-                ></modus-wc-icon>
-                <span>{{ fileJobStepNameLabel[step.name] }}</span>
-              </div>
-            }
-          </div>
+          @if (activeTooltipId() === cell.data.fileId) {
+            <mep-file-status-popup-content [file]="cell.data" />
+          }
         </div>
       </dx-tooltip>
     </div>
