@@ -25,7 +25,9 @@ describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesGridFacade: EstimateAssembliesGridFacade;
   let isAssemblyReplacedSignal: WritableSignal<boolean>;
   let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
+
   beforeEach(() => {
+    jest.resetAllMocks();
     isAssemblyReplacedSignal = signal(false);
 
     const stateService = {
@@ -52,7 +54,9 @@ describe('EstimateAssembliesGridComponent', () => {
 
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
-    itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService);
+    itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService, {
+      notifyEstimateItemUpdate: jest.fn(),
+    });
 
     estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
 
@@ -78,6 +82,7 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
+        { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -788,8 +793,6 @@ describe('EstimateAssembliesGridComponent', () => {
     it('should notify via notifcation service when a grid row is updated', () => {
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
-      itemUpdateNotificationsServiceMock.notifyEstimateItemUpdate = jest.fn();
-
       fixture.detectChanges();
 
       component.gridOptions.onRowUpdated({ error: undefined } as any);

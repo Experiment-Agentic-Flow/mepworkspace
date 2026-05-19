@@ -100,6 +100,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     });
 
     this.gridOptions.onRowUpdated = (e) => {
+      console.log('Row updated', e);
       this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
     };
 
