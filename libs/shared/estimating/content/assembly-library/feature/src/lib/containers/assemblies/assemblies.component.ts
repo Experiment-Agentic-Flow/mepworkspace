@@ -1,4 +1,4 @@
-import { Component, Inject, Input, Signal } from '@angular/core';
+import { Component, Inject, Input, Signal, computed } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -67,6 +67,14 @@ export class AssembliesComponent {
 
   readonly designationsAutoCreateEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_Designations_AutoCreate
+  );
+
+  readonly designationLinkAutocount: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DesignationLinkAutocount
+  );
+
+  readonly showScheduleCategories = computed(
+    () => this.assemblyCategory === AssemblyCategory.Designation && this.designationLinkAutocount()
   );
 
   constructor(
@@ -183,7 +191,10 @@ export class AssembliesComponent {
     const estimateId = this.estimatesApi.selectedEstimateId();
 
     const batchSchedules = schedules.map(schedule => ({
-      designations: schedule.designations,
+      designations: schedule.designations.map(designation => ({
+        ...designation,
+        scheduleCategory: schedule.category,
+      })),
       contentList: {
         description: schedule.name,
         parentId: null,

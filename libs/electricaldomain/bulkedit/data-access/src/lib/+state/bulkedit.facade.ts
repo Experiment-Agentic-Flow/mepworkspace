@@ -126,4 +126,21 @@ export class BulkEditFacade {
     this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
   }
   //#endregion
+
+  // Bulk loads
+  bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
+  bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
+  loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
+
+  getBulkLoads(projectId: string, loadIds?: string[]) {
+    this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
+  }
+
+  getRowLoadOptionsWithCurrentState(projectId: string, loadId: string, stateHash: string, currentState: any) {
+    this.store.dispatch(BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState }));
+  }
+
+  getRowOptionsForLoad(loadId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
+  }
 }
