@@ -85,7 +85,7 @@ describe('ViewOptionsComponent', () => {
 
   it('on Save as option Click', () => {
     createComponent();
-    component.onItemClick({ itemData: { id: component.optionsIds.saveAs } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.saveAs } } });
 
     expect(gridViewsFacade.showCreateViewDialog).toHaveBeenCalledWith(true);
   });
@@ -98,7 +98,7 @@ describe('ViewOptionsComponent', () => {
     const discardChangesSpy = jest.spyOn(component.discardViewChanges, 'emit');
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
 
-    component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.discardChanges } } });
 
     expect(gridViewsFacade.setGridEdited).toHaveBeenCalledWith(false);
     expect(discardChangesSpy).toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('ViewOptionsComponent', () => {
     createComponent();
     const saveViewChangesSpy = jest.spyOn(component.saveViewChanges, 'emit');
 
-    component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.saveChanges } } });
 
     expect(saveViewChangesSpy).toHaveBeenCalled();
   });
@@ -150,7 +150,7 @@ describe('ViewOptionsComponent', () => {
     createComponent();
 
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-    component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
+    component.onItemClick({ itemData: { linkAttr: { 'data-id': component.optionsIds.deleteView } } });
 
     expect(gridViewsFacade.deleteGridView).toHaveBeenCalledWith(component.currentView.id);
   });
