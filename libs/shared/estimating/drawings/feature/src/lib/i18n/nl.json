@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "U kunt tekening niet verwijderen",
       "removeSavedDrawingSecondPart": "omdat er al hoeveelheden gelinkt zijn aan deze tekening.",
       "autoRenameDrawings": "Tekening(en) automatisch hernoemen",
-      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening."
+      "autoRenameDrawingsTooltip": "Stelt de naam van de tekening in op basis van gegevens uit het titelblok van de tekening.",
+      "prefix": "Voorvoegsel",
+      "suffix": "Achtervoegsel",
+      "drawingNamePreview": "tekeningnaam",
+      "previewLabel": "Voorbeeld"
     },
     "drawingScale": {
       "chooseAScale": "Kies een schaal",

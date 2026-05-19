@@ -1,0 +1,149 @@
+<div *transloco="let t">
+  <span class="displayValueSpan">{{ value }}</span>
+  <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="400" [width]="500" style="padding: 0px"
+    (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
+    [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }" [showTitle]="true"
+    titleTemplate="titleTemplate" [resizeEnabled]="false"
+    [animation]="{ show: { type: 'fade', duration: 1000 }, hide: { type: 'slide', duration: 1000 } }"
+    >
+    <div *dxTemplate="let data of 'titleTemplate'">
+      <div style="width: 100%; flex-shrink: 0; padding: 0px">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
+          <span class="common-toolbar-text">{{ t('bulkedit.customeditors.designAllowance.editorLabel') }}</span>
+          <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+      </div>
+    </div>
+
+    @if(opts == undefined){
+
+    <div style="display: flex; justify-content: center; align-items: center; height: 80%;">
+      <dx-load-indicator id="large-indicator" height="60" width="60"></dx-load-indicator>
+    </div>
+
+    } @else {
+    <div class="common-window-container"
+      style="padding: 16px; gap: 16px; width: 100%; height: 100%; display: flex; flex-direction: column">
+              <div style="display: flex; flex-direction: row">
+          <label
+            class="length-section-designallowance-header-text"
+            style="display: flex; align-self: center; width: 120px"
+            >{{t('bulkedit.customeditors.designAllowance.label')}}</label
+          >
+          <div class="override-button-container">
+            <mep-electricaldomain-override-button
+              [shouldOverride]="designAllowance.shouldOverrideDesignAllowance"
+              (updateOverride)="updateShouldOverrideDesignAllowance($event)"
+              [lockBtnToolTip]="t('bulkedit.customeditors.designAllowance.resetDesignAllowance')"
+              [unlockBtnToolTip]="t('bulkedit.customeditors.designAllowance.setDesignAllowance')"
+            >
+            </mep-electricaldomain-override-button>
+          </div>
+        </div>
+        <div>
+          <div>
+            @if (opts.overrideDesignAllowanceType !== null &&
+            opts.overrideDesignAllowanceType.available === true) {
+            <mat-chip-list class="common-chips-section">
+              @for (opt of opts.overrideDesignAllowanceType.availableOptions; track opt) {
+              <mat-chip
+              ngDefaultControl
+                id="be_allowance_{{opt.value}}"
+                class="common-chip"
+                style="padding: 0px !important; height: 32px !important;"
+                [editable]="false"
+                [disabled]="designAllowance.shouldOverrideDesignAllowance === false 
+                                            || !isDesignAllowanceValid()"
+                disableRipple="true"
+                [highlighted]="opt.value === designAllowance.overrideDesignAllowanceType"
+                [(ngModel)]="designAllowance.overrideDesignAllowanceType"
+                (click)="updateOverrideDesignAllowanceType(opt.value)"
+              >
+                {{opt.displayValue}}
+              </mat-chip>
+              }
+            </mat-chip-list>
+            }
+
+            <div class="length-section-container">
+              <!--Overidden Design allowance-->
+              <div
+                class="modus-text-input"
+                [ngClass]="{'disabled': designAllowance.shouldOverrideDesignAllowance === false }"
+                style="padding: 0px"
+              >
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label
+                    >{{t('bulkedit.customeditors.designAllowance.overriddenDesignAllowance')}}
+                    ({{unitsDetermination(designAllowance.overrideDesignAllowanceType)}})</label
+                  >
+                </div>
+                <div class="input-container medium" [ngClass]="{'error' : !isDesignAllowanceValid() }">
+                  <input
+                    id="beoverrideDesignAllowance"
+                    name="{{overrideDesignAllowanceInputName}}"
+                    type="number"
+                    maxlength="10"
+                    #overrideDesignAllowanceModel="ngModel"
+                    [(ngModel)]="designAllowance.overrideDesignAllowance"
+                    (input)="onOverrideDesignAllowanceEditing()"
+                    (change)="onOverrideDesignAllowanceEditComplete()"
+                  />
+                </div>
+                @if (!isDesignAllowanceValid()) {
+                <label class="sub-text error"
+                  >{{t('bulkedit.customeditors.designAllowance.errors.overriddenDesignAllowance', {unit:
+                  unitsDetermination(designAllowance.overrideDesignAllowanceType), min:
+                  opts.overrideDesignAllowance.minValue, max:
+                  opts.overrideDesignAllowance.maxValue} )}}</label
+                >
+                }
+              </div>
+
+              <!--Calc design allowance-->
+              <div class="modus-text-input" [ngClass]="{'disabled' : true }">
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label>{{t('bulkedit.customeditors.designAllowance.calcDesignAllowance')}}</label>
+                </div>
+                <div class="input-container medium">
+                  <input
+                    id="calcDesignAllowance"
+                    name="calcDesignAllowance"
+                    type="text"
+                    maxlength="10"
+                    disabled="true"
+                    [value]="calculateDesignAllowance() | number: '0.0-2'"
+                  />
+                </div>
+              </div>
+
+              <!--Total Length-->
+              <div class="modus-text-input" [ngClass]="{'disabled' : true}">
+                <div class="label-container length-inputtext-header design-input-header">
+                  <label style="line-height: 32px">{{t('bulkedit.customeditors.designAllowance.totalLength')}}</label>
+                </div>
+                <div class="input-container medium">
+                  <input
+                    id="totalLength"
+                    name="totalLength"
+                    type="text"
+                    maxlength="10"
+                    disabled="true"
+                    [value]="totalLength() | number: '0.0-2'"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+    }
+    <div class="common-footer">
+      <div class="common-footer-button-container">
+        <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" [disabled]="isSaveDisabledSignal()"
+          style="margin-right: 10px"></dx-button>
+        <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
+      </div>
+    </div>
+  </dx-popup>
+</div>

@@ -418,8 +418,8 @@ export class ConfigurationHelper {
         : undefined,
       automationLogin: (raw["AutomationLogin"] as boolean | undefined) ?? undefined,
       projectsApiBaseUrl: (raw["ProjectsApiBaseUrl"] as string | undefined) ?? undefined,
-      platformServicesApiBaseUrl:
-        (raw["PlatformServicesApiBaseUrl"] as string | undefined) ?? undefined,
+      estimatesApiBaseUrl:
+        (raw["EstimatesApiBaseUrl"] as string | undefined) ?? undefined,
       layersApiBaseUrl:
         (raw["LayersApiBaseUrl"] as string | undefined) ?? undefined,
       users: {
@@ -431,6 +431,7 @@ export class ConfigurationHelper {
             regionIndustryId: (u["RegionIndustryId"] as string) ?? "",
             userAccountType: (u["UserAccountType"] as string) ?? "",
             userName: (u["UserName"] as string) ?? "",
+            displayName: (u["DisplayName"] as string | undefined) ?? undefined,
             additionalUrlQueryParams: ((u["AdditionalUrlQueryParams"] ?? []) as Record<string, string>[]).map(
               (p): IUrlQueryParam => ({
                 name: p["Name"],

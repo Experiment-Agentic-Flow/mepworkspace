@@ -38,19 +38,19 @@ export class EstimateItemsTabPage extends BasePage {
   /** Item-description cells in the grid (one locator that matches every row). */
   readonly itemDescriptionCells: Locator;
 
-  /** Row-selector cells (clicking one selects the row). */
-  readonly rowSelectorCells: Locator;
-
   constructor(page: Page) {
     super(page);
     this.container = page.locator("#customItemsTakeoffContainer");
-    this.createItemButton = page.locator("#secondaryButtonContainer");
-    this.takeoffButton = page.locator("#createContainer");
+    // All locators below are anchored to `this.container` to honor the
+    // class JSDoc's "every locator here is scoped to
+    // #customItemsTakeoffContainer" contract — Angular keeps tab DOM
+    // attached even when hidden, so an unscoped `#secondaryButtonContainer`
+    // could resolve to a button in another tab and `expectVisible()`
+    // would pass before this tab actually rendered.
+    this.createItemButton = this.container.locator("#secondaryButtonContainer");
+    this.takeoffButton = this.container.locator("#createContainer");
     this.itemDescriptionCells = this.container.locator(
       '[data-test-field="itemDescription"]'
-    );
-    this.rowSelectorCells = this.container.locator(
-      ".row-selector.read-only-cell"
     );
   }
 
@@ -90,17 +90,6 @@ export class EstimateItemsTabPage extends BasePage {
   }
 
   /**
-   * Locator for the item-description cell of the row matching `description`.
-   * Scoped to the items grid so it cannot accidentally match a row in the
-   * audit-trail grid.
-   */
-  rowByDescription(description: string): Locator {
-    return this.container
-      .locator('[data-test-field="itemDescription"]')
-      .filter({ hasText: description });
-  }
-
-  /**
    * Select the grid row matching the given description.
    *
    * The custom-item-grid is configured with
@@ -110,11 +99,22 @@ export class EstimateItemsTabPage extends BasePage {
    * `onSelectionChanged` and therefore leaves the Takeoff toolbar button
    * disabled. We locate the row by its description, then click its
    * row-selector cell.
+   *
+   * Row match is exact on the description cell — `filter({ hasText })`
+   * alone would substring-match against the row's concatenated cell text
+   * and silently bind to a wrong row if the description appeared inside
+   * another cell (e.g. catalog number, size). The `has:` scope with
+   * `getByText(..., { exact: true })` is the same exactness pattern
+   * `AuditTrailGridPage.findRowIndex` enforces by walking cells.
    */
   async selectRow(description: string): Promise<void> {
     const row = this.container
       .locator(".dx-data-row")
-      .filter({ hasText: description })
+      .filter({
+        has: this.container
+          .locator('[data-test-field="itemDescription"]')
+          .getByText(description, { exact: true }),
+      })
       .first();
     // DevExtreme Resiliency: wait for the items grid's own LoadPanel to
     // disappear, then Prime & Execute. Scope to `this.container` so we

@@ -4,11 +4,16 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ConnectFilePsetDefinition, ConnectFileVersion, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ConnectFilePsetDefinition,
+  ConnectFileVersion,
+  QuantityTakeoffItem,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { ManualTakeoffBatchModificationRequest } from '../models/manual-takeoff-batch-modification-request.interface';
+import { DeleteTakeoffEntriesRequest } from '../models/delete-takeoff-entries-request';
 
 @Injectable({
   providedIn: 'root',
@@ -59,10 +64,6 @@ export class QuantityTakeoffService {
     );
   }
 
-  deleteTakeoffItem(id: string) {
-    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${id}`);
-  }
-
   getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
     return this.httpClient.get<number[]>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
@@ -109,5 +110,9 @@ export class QuantityTakeoffService {
 
   getChangeSetsForEstimate(estimateId: string): Observable<ChangeSetDetails[]> {
     return this.httpClient.get<ChangeSetDetails[]>(`${this.quantityTakeoffBaseURI}/Changeset/${estimateId}`);
+  }
+
+  deleteTakeoffEntries(request: DeleteTakeoffEntriesRequest): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/managetakeoff/deletetakeoffentries`, request);
   }
 }

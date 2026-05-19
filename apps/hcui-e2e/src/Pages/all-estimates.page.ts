@@ -4,6 +4,7 @@
 
 import { errors, expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { EstimateModalPage } from "./estimate-modal.page";
 
 /**
  * Page Object Model for the application landing page (`/all-estimates`).
@@ -17,6 +18,9 @@ import { BasePage } from "./base.page";
  * emit a value (otherwise the resolver completes silently and Angular
  * cancels the navigation — see HON-38253 healer notes).
  *
+ * This page is also used as the post-login assertion target in Login.spec.ts
+ * and global-setup.ts to confirm the Cognito authentication flow completed.
+ *
  * Markup landmarks (sourced from
  * `libs/hcui/estimates/feature/src/lib/components/all-estimate-grid/`):
  *   - `#allEstimatesPage`            — outermost container.
@@ -25,6 +29,8 @@ import { BasePage } from "./base.page";
  *   - `#mepEstimateGrid`             — DevExtreme grid (`mep-estimate-grid`)
  *                                      bound to `allEstimates`.
  *   - `[data-test-field="name"]`     — the cell holding each estimate's name.
+ *   - `#mainContent`                 — present once Angular and mep-layout
+ *                                      have fully bootstrapped.
  *
  * Why we do NOT round-trip through `/projects`:
  *   The takeoff-suite tests only need an estimate that is reachable by
@@ -43,6 +49,19 @@ export class AllEstimatesPage extends BasePage {
   readonly grid: Locator;
 
   /**
+   * "All Estimates" breadcrumb segment — visible only after a successful
+   * login redirect lands on this page. Used as the canonical post-login
+   * assertion to confirm the user is on the correct page.
+   */
+  readonly breadcrumb: Locator;
+
+  /** Present in the DOM only after Angular and mep-layout have fully bootstrapped. */
+  readonly mainContent: Locator;
+
+  /** Data grid toolbar — the labelled wrapper around the action buttons. */
+  readonly gridToolbar: Locator;
+
+  /**
    * Toolbar "Create Estimate" button. Used as the **bootstrap-complete
    * gate** in {@link waitForBootstrap}: the HCUI toolbar only enables this
    * button after the post-login NgRx bootstrap chain has populated every
@@ -55,15 +74,38 @@ export class AllEstimatesPage extends BasePage {
    */
   readonly createEstimateButton: Locator;
 
+  /**
+   * Pencil icon in the grid toolbar; only enabled once a row is selected.
+   *
+   * The app does not expose an `aria-label` on this button, so it cannot be
+   * reached via `getByRole('button', { name: 'Edit' })`. The element carries
+   * the id `editEstimate` which is used as the selector, scoped to the
+   * labelled Data Grid toolbar to avoid matching any same-id element elsewhere.
+   *
+   * TODO: File a follow-up ticket to add `aria-label="Edit"` (or
+   * `data-testid="edit-estimate-btn"`) to the toolbar edit button, then
+   * replace this locator with `this.gridToolbar.getByRole('button', { name: 'Edit' })`.
+   */
+  readonly editIconButton: Locator;
+
   constructor(page: Page) {
     super(page);
     this.pageContainer = page.locator("#allEstimatesPage");
     this.gridContainer = page.locator("#allEstimatesGrid");
     this.grid = page.locator("#mepEstimateGrid");
+    this.mainContent = page.locator("#mainContent");
+    this.breadcrumb = page
+      .getByLabel("breadcrumb")
+      .locator("span")
+      .filter({ hasText: "All Estimates" });
+    this.gridToolbar = this.mainContent.getByRole("toolbar", {
+      name: "Data grid toolbar",
+    });
     this.createEstimateButton = page.getByRole("button", {
       name: "Create Estimate",
       exact: true,
     });
+    this.editIconButton = this.gridToolbar.locator("#editEstimate");
   }
 
   /**
@@ -81,6 +123,14 @@ export class AllEstimatesPage extends BasePage {
    * response resolves, the next frame's render contains the new row,
    * so {@link waitForEstimateRow} can succeed on its first attempt
    * without polling.
+   *
+   * SPA guard: if the browser is already on `/all-estimates`, Angular's
+   * router treats `page.goto('/all-estimates')` as a no-op (same route,
+   * no re-fetch). In that case the resolver listener would never be
+   * satisfied because the XHR it is waiting for already fired before
+   * goto() was called. When the current pathname matches the target,
+   * `page.reload()` is used instead to force a full network cycle and
+   * guarantee a fresh API response.
    *
    * We previously also waited on `GET /wbsreferencedata/referencedata`
    * here. That wait was removed because the WBS bootstrap chain only
@@ -106,7 +156,20 @@ export class AllEstimatesPage extends BasePage {
       )
       .catch(() => undefined);
 
-    await this.page.goto("/all-estimates");
+    // Determine whether we are already on the target route so we can
+    // reload instead of issuing a no-op SPA navigation.
+    let currentPath: string;
+    try {
+      currentPath = new URL(this.page.url()).pathname;
+    } catch {
+      currentPath = "";
+    }
+    if (currentPath === "/all-estimates") {
+      await this.page.reload();
+    } else {
+      await this.page.goto("/all-estimates");
+    }
+
     await this.pageContainer.waitFor({
       state: "visible",
       timeout: 30_000,
@@ -171,8 +234,28 @@ export class AllEstimatesPage extends BasePage {
   }
 
   /**
+   * Wait for the All Estimates page to be fully rendered — both the breadcrumb
+   * (proves Angular routing has settled and mep-layout has painted) and the
+   * "Create Estimate" button (proves the page toolbar has mounted).
+   *
+   * Both waitFor calls use an explicit 60s timeout because `locator.waitFor()`
+   * defaults to the actionTimeout (10s), which is too tight for the Angular
+   * app's async bootstrapping and NgRx store hydration on the first cold load.
+   *
+   * Used by global-setup.ts and Login.spec.ts to confirm successful login.
+   */
+  async waitForGrid(): Promise<void> {
+    await this.breadcrumb.waitFor({ state: "visible", timeout: 60_000 });
+    await this.createEstimateButton.waitFor({ state: "visible", timeout: 60_000 });
+  }
+
+  /**
    * Locator for the cell that holds the estimate's name. Used both to
-   * assert the row exists and as the dblclick target.
+   * assert the row exists, as a single-click target for row selection,
+   * and as the dblclick target for navigating into the takeoff flow.
+   *
+   * Exact text match avoids substring collisions when one estimate's
+   * name is a prefix of another's.
    *
    * @param name - Exact estimate name to look for in the grid.
    */
@@ -183,22 +266,69 @@ export class AllEstimatesPage extends BasePage {
   }
 
   /**
-   * Open the Create Estimate dialog and return the dialog locator
-   * (without populating any fields). Tests that need to drive the
-   * full wizard flow programmatically should use this helper as the
-   * entry point. The button is targeted by accessible name because
-   * there is no stable test id on it yet.
+   * Locator for a grid column header whose text contains the given string.
+   *
+   * Scoped to `[data-test-header]` elements so it never matches data cells
+   * that happen to contain the same word (e.g. "Project" in a "Not Invited to
+   * Project" cell value).
+   *
+   * @param text - Text to match within a column header.
    */
-  async openCreateEstimateDialog(): Promise<Locator> {
-    // The button must be enabled, not just visible — see {@link
-    // waitForBootstrap} for the bootstrap-completion rationale.
+  gridHeader(text: string): Locator {
+    return this.mainContent
+      .locator("[data-test-header]")
+      .filter({ hasText: text });
+  }
+
+  /**
+   * Locator for any element in the grid area containing the given text.
+   * Use this to assert cell values. For column headers, prefer `gridHeader()`.
+   *
+   * @param text - Text to search for within the main content area.
+   */
+  gridText(text: string): Locator {
+    return this.mainContent.getByText(text);
+  }
+
+  /**
+   * Click the grid row matching the given estimate name. The grid uses a
+   * single-select model — clicking a row highlights it and enables the
+   * toolbar's Edit icon.
+   *
+   * @param name - Exact estimate name to select.
+   */
+  async selectRow(name: string): Promise<void> {
+    await this.estimateNameCell(name).click();
+  }
+
+  /**
+   * Open the Create Estimate modal and return a POM scoped to the dialog.
+   *
+   * The returned modal has already been awaited for visibility, so the test
+   * can immediately call `fillForm()` without an explicit wait.
+   */
+  async openCreateModal(): Promise<EstimateModalPage> {
+    // Ensure the bootstrap-complete gate has passed before clicking,
+    // otherwise the disabled toolbar button may consume the click.
     await expect(this.createEstimateButton).toBeEnabled({ timeout: 15_000 });
     await this.createEstimateButton.click();
-    const dialog = this.page.getByRole("dialog", {
-      name: "Create Estimate",
-    });
-    await dialog.waitFor({ state: "visible", timeout: 10_000 });
-    return dialog;
+    const modal = new EstimateModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
+  }
+
+  /**
+   * Select the named row, click the toolbar's Edit icon, and return a POM
+   * scoped to the resulting Edit Estimate modal.
+   *
+   * @param name - Exact estimate name whose row should be edited.
+   */
+  async openEditModalFor(name: string): Promise<EstimateModalPage> {
+    await this.selectRow(name);
+    await this.editIconButton.click();
+    const modal = new EstimateModalPage(this.page);
+    await modal.expectVisible();
+    return modal;
   }
 
   /**
@@ -239,6 +369,11 @@ export class AllEstimatesPage extends BasePage {
     maxAttempts = 3
   ): Promise<Locator> {
     const cell = this.estimateNameCell(name);
+    // Tracks which residual race fired on the last attempt so the
+    // terminal error message can describe the ACTUAL failure mode
+    // ("row never appeared" vs. "row appeared but unjoinable") rather
+    // than conflating both into a single inaccurate string.
+    let lastFailureWasProjectPending = false;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         await cell.waitFor({ state: "visible", timeout: 6_000 });
@@ -249,10 +384,21 @@ export class AllEstimatesPage extends BasePage {
           .filter({ hasText: name })
           .first();
         const notInvited = row.getByText("Not Invited to", { exact: false });
-        const projectPending = await notInvited.isVisible().catch(() => false);
+        // No `.catch(() => false)` here on purpose. Playwright's
+        // `Locator.isVisible()` returns `false` for missing / detached
+        // elements without throwing, so the catch wouldn't shield a
+        // normal failure. The only case where it would fire is a
+        // page-closed / context-destroyed mid-execution edge — but
+        // we're in the HAPPY PATH (before the success return), so
+        // swallowing that error and setting `projectPending = false`
+        // would return the cell on a dead page. The outer
+        // `catch (err)` already rethrows non-TimeoutErrors, which is
+        // the right place for page-closed to surface.
+        const projectPending = await notInvited.isVisible();
         if (!projectPending) {
           return cell;
         }
+        lastFailureWasProjectPending = true;
       } catch (err) {
         // Only retry on a genuine "cell not visible yet" timeout. Anything
         // else (page closed, context destroyed, selector syntax error,
@@ -274,11 +420,14 @@ export class AllEstimatesPage extends BasePage {
     }
     throw new Error(
       `[AllEstimatesPage] Estimate "${name}" did not appear in the ` +
-        `#mepEstimateGrid after ${maxAttempts} reload attempts. The ` +
-        `orchestrator saga may not have persisted the estimate yet, or ` +
-        `the AllEstimatesResolverService returned a stale snapshot, or ` +
-        `the Trimble Connect project membership has not propagated ` +
-        `(row showed "Not Invited to Project" on every attempt).`
+        `#mepEstimateGrid after ${maxAttempts} reload attempts. ` +
+        (lastFailureWasProjectPending
+          ? `The row was visible but showed "Not Invited to Project" ` +
+            `on the last attempt — Trimble Connect project membership ` +
+            `has not propagated for the test user.`
+          : `The row was never visible — the orchestrator saga may not ` +
+            `have persisted the estimate yet, or AllEstimatesResolverService ` +
+            `returned a stale snapshot.`)
     );
   }
 
@@ -326,13 +475,14 @@ export class AllEstimatesPage extends BasePage {
       // DevExtreme bubbles cell-level dblclicks up to `onRowDblClick`, so
       // the production handler still fires; targeting the cell gives us a
       // tighter, name-unique locator than `.dx-data-row` filtered by text.
+      //
+      // No explicit `nameCell.waitFor` or `.dx-loadpanel` wait here:
+      // `resilientDblClickRow` opens with the canonical preamble
+      // (LoadPanel-not-visible + mep-spinner-background-hidden +
+      // mep-connection-interrupted-hidden + row-toBeVisible), so a
+      // duplicate local copy would double-check the same gates and
+      // burn the per-attempt budget without adding coverage.
       const nameCell = this.estimateNameCell(name);
-      await nameCell.waitFor({ state: "visible", timeout: 30_000 });
-
-      // DevExtreme Resiliency: ensure LoadPanel is fully gone before row interaction
-      await expect(
-        this.page.locator('.dx-loadpanel').first()
-      ).not.toBeVisible({ timeout: 15_000 });
 
       try {
         await this.resilientDblClickRow(
@@ -355,5 +505,15 @@ export class AllEstimatesPage extends BasePage {
         await this.goto();
       }
     }
+    // Unreachable on the current `maxAttempts = 2` (the loop always
+    // returns on success or throws on the final attempt), but the
+    // compiler can't prove that from a numeric constant. Defensive
+    // throw makes the invariant explicit so a future refactor that
+    // makes `maxAttempts` a parameter can't silently regress to
+    // `return undefined`.
+    throw new Error(
+      `[AllEstimatesPage] BUG: goToEstimate("${name}") loop exited ` +
+        `without navigating — check maxAttempts (currently ${maxAttempts}).`
+    );
   }
 }

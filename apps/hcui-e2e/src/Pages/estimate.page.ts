@@ -63,7 +63,9 @@ export class EstimatePage extends BasePage {
   async goto(): Promise<void> {
     throw new Error(
       "EstimatePage is not reachable via direct navigation. " +
-        "Open it via ProjectsPage → /<projectId>/estimates and double-click the row."
+        "Open it via AllEstimatesPage.goToEstimate(estimateName) — the resilient " +
+        "dblclick + resolver chain primes selectedEstimate state before the " +
+        "router lands on /estimate-takeoff."
     );
   }
 
@@ -91,6 +93,16 @@ export class EstimatePage extends BasePage {
     // rejects. Resolving to `null` on rejection turns each leg into a
     // value-or-`null`, and the first non-null value tells us which
     // branch the resolver took.
+    //
+    // Known limitation: `Promise.race` returns the first SETTLEMENT,
+    // including a `null` from a leg whose `.waitFor` timed out. If leg A
+    // times out a millisecond before leg B would have fulfilled, the
+    // race returns `null` and we throw "neither became visible" even
+    // though leg B was about to succeed. Both legs share the same 60 s
+    // budget and start simultaneously, so the window where this matters
+    // is at most a few milliseconds and effectively means the resolver
+    // is genuinely stuck — but it is technically possible to false-
+    // negative in that window.
     const sidebarReady = this.estimateItemsTabLink
       .waitFor({ state: "visible", timeout: 60_000 })
       .then(() => "sidebar" as const)
@@ -112,10 +124,22 @@ export class EstimatePage extends BasePage {
 
     if (winner === "options") {
       await this.continueWithoutDrawingsButton.click();
-      await this.estimateItemsTabLink.waitFor({
-        state: "visible",
-        timeout: 30_000,
-      });
+      // Match the main race's diagnostic-rich pattern: a bare 30 s
+      // timeout here would surface as "Locator.waitFor: Timeout 30000ms
+      // exceeded" with no context about which transition failed. Wrap
+      // with the same URL-aware error shape.
+      await this.estimateItemsTabLink
+        .waitFor({ state: "visible", timeout: 30_000 })
+        .catch(() => {
+          const url = this.page.url();
+          throw new Error(
+            `[EstimatePage] After clicking "Continue without drawings" ` +
+              `(#btnNavigateAuditTrail), the takeoff sidebar ` +
+              `(#estimateTakeoffCustomItem) did not appear within 30 s. ` +
+              `Current URL: ${url}. The /estimate-takeoff resolver chain may ` +
+              `be stalled — check NgRx state for the selected estimate.`
+          );
+        });
     }
   }
 
@@ -149,10 +173,25 @@ export class EstimatePage extends BasePage {
    */
   async openAuditTrailTab(): Promise<AuditTrailGridPage> {
     const grid = new AuditTrailGridPage(this.page);
-    if (await this.auditTrailTabLink.isVisible()) {
+    const usedTab = await this.auditTrailTabLink.isVisible();
+    if (usedTab) {
       await this.auditTrailTabLink.click();
     }
-    await grid.expectVisible();
+    // Diagnostic-rich error matching `waitForReady`'s shape. A bare
+    // `expectVisible()` failure here would surface as a generic
+    // `Locator.waitFor: Timeout` with no context. Include the layout
+    // branch we took so a triage developer knows whether the click
+    // landed (legacy tab layout) or whether the split-pane should have
+    // had the grid mounted already (adaptive layout).
+    await grid.expectVisible().catch(() => {
+      const url = this.page.url();
+      throw new Error(
+        `[EstimatePage] #auditTrailGrid did not appear within the expected ` +
+          `timeout. Current URL: ${url}. Layout branch: ` +
+          `${usedTab ? "legacy tab (clicked #estimateTakeoffAuditTrail)" : "adaptive split-pane (no tab click)"}. ` +
+          `Ensure waitForReady() completed before calling openAuditTrailTab().`
+      );
+    });
     return grid;
   }
 }

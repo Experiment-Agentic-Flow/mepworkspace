@@ -82,7 +82,7 @@ export abstract class BasePage {
    *   3. `focus()` — DevExtreme attaches some pointer handlers lazily on
    *      first focus; this primes the grid's internal event pipeline so
    *      the very first synthetic mousedown is observed.
-   *   4. `dblclick({ force: true, delay: 50 })` — the 50 ms `delay`
+   *   4. `dblclick({ force: true, delay: 100 })` — the 100 ms `delay`
    *      issues two mousedown/mouseup pairs spaced inside DevExtreme's
    *      ~300 ms `dxdblclick` threshold, AND `force: true` skips
    *      Playwright's pointer-event-interception check so the spinner
@@ -99,7 +99,18 @@ export abstract class BasePage {
    *   are valid (e.g. `/(estimate-takeoff|graphical-takeoff|takeoff-options)/`).
    * @param label - Short identifier included in the timeout error so the
    *   call site is obvious without a stack trace (e.g. `goToEstimate(name)`).
-   * @param timeoutMs - Total budget for the post-dblclick navigation.
+   * @param timeoutMs - Budget for the `waitForURL` listener, measured
+   *   from the listener registration (just before the row-visibility
+   *   wait and the dblclick gesture) through the navigation completing.
+   *   This INCLUDES the post-registration pre-gesture overhead — the
+   *   row-visibility wait (15 s budget), `scrollIntoViewIfNeeded`,
+   *   `hover`, `focus`, and the dblclick itself (Playwright actionability
+   *   defaults, ~5-10 s each in pathological cases). Realistic worst-
+   *   case post-registration pre-gesture consumption is ~25 s; the
+   *   default 60 s leaves ~35 s for the actual route resolver. The
+   *   pre-gesture OVERLAY waits (`.dx-loadpanel`, `.mep-spinner-
+   *   background`, `mep-connection-interrupted`) all complete BEFORE
+   *   the listener is registered and do NOT consume this budget.
    *   Defaults to 60 s so route resolvers that hit cold network paths
    *   still have headroom.
    */
@@ -114,6 +125,15 @@ export abstract class BasePage {
     // multiple DevExtreme grids (e.g. Estimate's items + audit-trail
     // tabs); the grid we are about to interact with is always the
     // topmost, so the first match is the relevant one.
+    //
+    // Assumption: at MOST one `.dx-loadpanel` is actively visible at
+    // interaction time. If two grids on the same page were simultaneously
+    // loading, `.first()` could match the one for the other grid (which
+    // is already not-visible) and pass while the grid we care about is
+    // still busy. The subsequent `.mep-spinner-background` wait + the
+    // `force: true` dblclick provide a fallback today; revisit this
+    // selector if a future test interacts with a page that has two
+    // simultaneously-busy DevExtreme grids.
     await expect(
       this.page.locator('.dx-loadpanel').first()
     ).not.toBeVisible({ timeout: 15_000 });
@@ -160,6 +180,17 @@ export abstract class BasePage {
     } catch (err) {
       // Capture overlay state at the time of failure so the next triage
       // pass has signal beyond "navigation never completed".
+      //
+      // The `.catch(() => false)` is NOT defending against isVisible()
+      // itself rejecting — Playwright's `Locator.isVisible()` returns
+      // `false` for missing / detached elements and never throws on
+      // that path. It defends against the page or browser context
+      // having already been closed by the time the error handler
+      // runs (e.g. when the outer test timeout closed the page
+      // mid-navigation). In that case `isVisible()` rejects with
+      // "Target page, context or browser has been closed" and we
+      // want to still surface the augmented error rather than
+      // losing the original cause to a secondary throw.
       const spinnerVisible = await this.page
         .locator('.mep-spinner-background')
         .first()

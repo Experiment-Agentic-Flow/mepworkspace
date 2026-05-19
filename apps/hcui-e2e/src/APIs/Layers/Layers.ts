@@ -26,8 +26,9 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
  * gap so test-seeded estimates behave identically to user-created ones
  * from the takeoff routing point of view.
  *
- * Endpoint shape captured live via the Playwright MCP network probe
- * (see `LayersTree.probe.spec.ts`):
+ * Endpoint shape captured live via a one-shot Playwright MCP network
+ * probe during HON-38253 (the probe spec was deleted once the wizard
+ * payload was captured — there is no surviving file in the workspace):
  *
  *   POST {orgApiBaseUrl}/v1/forests/{layersForestId}/trees
  *   Content-Type: application/json
@@ -149,10 +150,12 @@ export class Layers {
 
   /**
    * Creates the per-estimate LayersTree document inside the customer's
-   * layers forest. Idempotent in practice: if the tree already exists
-   * the server returns 4xx and we surface that as a thrown error so the
-   * caller can decide whether to ignore (the fixture treats "already
-   * exists" as a soft success — see implementation in `Fixtures/index`).
+   * layers forest. **Not idempotent** — if the tree already exists the
+   * server returns 4xx and this method throws. Callers that want
+   * idempotent behaviour should probe via {@link getLayersTree} first
+   * and skip this call when it returns non-null. The
+   * `sharedTakeoffEstimate` fixture in `Fixtures/index` follows that
+   * probe-then-create pattern explicitly.
    */
   async createLayersTree(
     estimateId: string,
@@ -174,12 +177,22 @@ export class Layers {
 
   /**
    * Probes the per-estimate LayersTree. Returns the parsed body on
-   * 2xx, `null` on 404, or throws on any other status. Used by tests
-   * to assert the tree is in place before driving the UI takeoff
-   * dblclick, and to skip the `createLayersTree` call when the tree
-   * was already provisioned by an earlier saga step.
+   * 2xx, `null` ONLY on 404, or throws on any other status (including
+   * a 2xx whose body is not valid JSON). Used by tests to assert the
+   * tree is in place before driving the UI takeoff dblclick, and to
+   * skip the `createLayersTree` call when the tree was already
+   * provisioned by an earlier saga step.
+   *
+   * Return type is `Record<string, unknown> | null` — not
+   * `unknown | null` — because `null` is assignable to `unknown` and
+   * the union would collapse to plain `unknown`, leaving callers
+   * without a nullability contract. The body shape is otherwise
+   * opaque to this client (the fixture only branches on
+   * present-vs-absent), so the value type stays as a generic record.
    */
-  async getLayersTree(estimateId: string): Promise<unknown | null> {
+  async getLayersTree(
+    estimateId: string
+  ): Promise<Record<string, unknown> | null> {
     const url = `${this.orgApiBaseUrl}/v1/forests/${encodeURIComponent(
       this.layersForestId
     )}/trees/LayersTree_${encodeURIComponent(estimateId)}`;
@@ -191,10 +204,20 @@ export class Layers {
       response,
       `GET /v1/forests/${this.layersForestId}/trees/LayersTree_${estimateId}`
     );
+    // Distinguish "tree absent" (404 above) from "tree present but the
+    // server returned an unreadable body". The fixture treats `null`
+    // here as "create the tree", so returning null on a 2xx + bad JSON
+    // would cause a subsequent `createLayersTree` call to fail with a
+    // misleading "tree already exists" error rather than the actual
+    // contract violation. Re-throw so the root cause is obvious.
     try {
-      return (await response.json()) as unknown;
-    } catch {
-      return null;
+      return (await response.json()) as Record<string, unknown>;
+    } catch (e) {
+      throw new Error(
+        `[Layers API] GET /v1/forests/${this.layersForestId}/trees/LayersTree_${estimateId} ` +
+          `returned ${response.status()} but the body was not valid JSON: ` +
+          `${e instanceof Error ? e.message : String(e)}`
+      );
     }
   }
 }

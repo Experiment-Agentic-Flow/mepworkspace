@@ -30,23 +30,49 @@
  * Why this seed lives under EstMep/
  * ---------------------------------
  * Same reason as `CreateProject.seed.spec.ts`: matched by the
- * `EstMep-ProjectOwner` Playwright project, depends on `EstMep-setup`
- * (auth.setup.ts) and inherits authenticated storageState. A seed at
- * project root would run unauthenticated and could not load the estimate.
+ * `EstMep-ProjectOwner` Playwright project, which uses the worker-scoped
+ * `loggedInContext` fixture (see `src/Fixtures/index.ts`) for its
+ * authenticated session. `global-setup.ts` writes an initial storageState
+ * at workspace start, and `loggedInContext` then performs a per-worker UI
+ * login to hydrate the in-memory NgRx slices the takeoff route resolver
+ * depends on. A seed at project root would run unauthenticated and could
+ * not load the estimate.
  */
 
-import { test, expect } from "../../Fixtures/index";
+import { test } from "../../Fixtures/index";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
 
 test.describe("Estimate detail page seed", () => {
-  // The shared fixture provisions the Estimate (and its auto-generated
-  // Project, via `isNewProject: true`) through the orchestrator on first
-  // use; the saga can take 30-60 s before the resource shows up in the
-  // listing API. Bumping the test timeout to 180 s gives the polling loop
-  // room to breathe and still leaves time for the page-navigation portion
-  // of this seed.
-  test.setTimeout(180_000);
+  // Sequential worst-case budget for the second test:
+  //   goto()                  ≤  45 s  (15 s waitForResponse + 30 s nav)
+  //   waitForEstimateRow()    ≤  90 s  (3 attempts with reload retries)
+  //   goToEstimate()          ≤ 180 s  (2 × 90 s per-attempt window)
+  //   waitForReady()          ≤  60 s  (Promise.race legs)
+  //   openEstimateItemsTab()  ≤  15 s
+  //                           ─────────
+  //                           ≤ 375 s
+  // Real-world the first goToEstimate attempt succeeds in 5-10 s and the
+  // whole seed completes in ~30 s. The 360 s ceiling is for the retry
+  // path: when goToEstimate's first attempt times out and the second
+  // attempt fires, a 180 s parent budget bursts mid-retry and reports a
+  // generic timeout instead of `goToEstimate`'s structured error. 360 s
+  // gives the slowest nested helper room to surface its own failure.
+  //
+  // Why we also use 360 s for the first (smoke) test: both share the
+  // `sharedTakeoffEstimate` fixture, and the first test in a worker pays
+  // the ~60 s estimate-orchestrator saga cost on top. 360 s is generous
+  // for the smoke variant but not wasteful — the test exits on the first
+  // `waitForEstimateRow` success.
+  //
+  // Preamble duplication across the two tests is intentional. Seed specs
+  // are standalone artifacts that the Playwright Agents framework
+  // consumes (planner / generator / healer) — coupling them via a shared
+  // `beforeEach` would force the framework to read multiple file scopes
+  // to reconstruct a single seed's bootstrap state. The cost is a
+  // 3-line repeat; the value is each seed test being readable as a
+  // self-contained recipe.
+  test.setTimeout(360_000);
 
   /**
    * Smoke variant of the seed.
@@ -65,8 +91,20 @@ test.describe("Estimate detail page seed", () => {
    *      via the orchestrator (`isNewProject: true`) and they propagate
    *      to the EstimateInfo projection fast enough to surface on
    *      `/all-estimates` without manual intervention.
-   *   2. The post-login bootstrap chain settles on `/all-estimates` so
-   *      downstream takeoff navigation has the WBS state it needs.
+   *   2. After an explicit `page.goto('/all-estimates')`, the toolbar
+   *      bootstrap-complete gate (`waitForBootstrap`, i.e. the
+   *      "Create Estimate" button becoming ENABLED) confirms the NgRx
+   *      slices the takeoff route resolver depends on are hydrated.
+   *      The natural-landing-after-login property is exercised by
+   *      `loggedInContext` (and the workspace-level `global-setup.ts`),
+   *      not by this test.
+   *
+   * Note on assertions: `waitForEstimateRow` returns only after its own
+   * `cell.waitFor({ state: "visible" })` succeeds — the act of it
+   * returning IS the assertion. A second `expect(...).toBeVisible()`
+   * on the returned locator would be a no-op (cannot fail because the
+   * helper already enforced the post-condition) and is deliberately
+   * omitted.
    */
   test("estimate grid shows the shared takeoff Estimate", async ({
     page,
@@ -74,10 +112,9 @@ test.describe("Estimate detail page seed", () => {
   }) => {
     const allEstimatesPage = new AllEstimatesPage(page);
     await allEstimatesPage.goto();
-    const estimateRow = await allEstimatesPage.waitForEstimateRow(
+    await allEstimatesPage.waitForEstimateRow(
       sharedTakeoffEstimate.estimateName
     );
-    await expect(estimateRow).toBeVisible();
   });
 
   /**

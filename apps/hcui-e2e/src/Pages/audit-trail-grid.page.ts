@@ -10,9 +10,10 @@ import { BasePage } from "./base.page";
  * page (`#auditTrailGrid` — DevExtreme).
  *
  * Each row is a takeoff entry (one entry per Commit on the Create or
- * Takeoff side panel). Columns expose stable `data-test-field` selectors
- * mirroring the legacy Selenium inventory at
- * `automation/apps/hcui-e2e/hcui-e2e/Pages/AuditTrail/AuditTrailPage.cs`.
+ * Takeoff side panel). Columns are addressable through stable
+ * `data-test-field` attributes; rather than declaring a `Locator` per
+ * column, this POM exposes `getCellValuesForRow(description, fields)`
+ * which snapshots the requested columns in a single batched read.
  *
  * Selector strategy: scope every cell locator to `#auditTrailGrid` so we
  * never accidentally match a same-named cell rendered by the Estimate Item
@@ -23,33 +24,15 @@ export class AuditTrailGridPage extends BasePage {
   /** The audit-trail grid container. */
   readonly grid: Locator;
 
-  /** Toolbar that contains the Delete action for selected rows. */
-  readonly toolbar: Locator;
-
   /** All item-description cells in the grid. */
   readonly itemDescriptionCells: Locator;
-
-  /** All count cells. */
-  readonly countCells: Locator;
-
-  /** All catalog-number cells. */
-  readonly catalogNumberCells: Locator;
-
-  /** All origin cells (where the takeoff came from — UI / API / etc.). */
-  readonly originCells: Locator;
 
   constructor(page: Page) {
     super(page);
     this.grid = page.locator("#auditTrailGrid");
-    this.toolbar = page.locator("#auditTrailGridToolbar");
     this.itemDescriptionCells = this.grid.locator(
       '[data-test-field="itemDescription"]'
     );
-    this.countCells = this.grid.locator('[data-test-field="count"]');
-    this.catalogNumberCells = this.grid.locator(
-      '[data-test-field="catalogNumber"]'
-    );
-    this.originCells = this.grid.locator('[data-test-field="origin"]');
   }
 
   /**
@@ -74,58 +57,51 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
-   * Walk every description cell and return the row index whose trimmed
-   * text matches `description` exactly. Returns `-1` if no row matches —
-   * callers that need a row index for a downstream read should treat that
-   * as a transient state and retry (e.g. via `expect.poll`), since the
-   * grid hydrates incrementally.
+   * Return the row index whose trimmed description matches `description`
+   * exactly. Returns `-1` when no row matches — callers that need a row
+   * index for a downstream read should treat that as a transient state
+   * and retry (e.g. via `expect.poll`), since the grid hydrates
+   * incrementally.
+   *
+   * Uses `allInnerTexts()` to batch the column read into a single
+   * cross-process round-trip. The previous implementation walked
+   * `nth(i).innerText()` one row at a time, costing N+1 round-trips per
+   * call; that compounds inside `expect.poll` and reduces the effective
+   * number of retry attempts the timeout budget can fit.
    */
   private async findRowIndex(description: string): Promise<number> {
-    const total = await this.itemDescriptionCells.count();
-    for (let i = 0; i < total; i++) {
-      const text = (await this.itemDescriptionCells.nth(i).innerText()).trim();
-      if (text === description) return i;
-    }
-    return -1;
-  }
-
-  /**
-   * Locator for the `<field>` cell on the row matching `description`.
-   *
-   * DevExtreme renders rows as flat `<div>`s with no DOM ancestor that
-   * groups all of a row's cells together, so we cannot use a CSS parent
-   * selector. Instead we filter the column's cells by row index — the
-   * description cell's index in the description column equals the row's
-   * index in any other column.
-   *
-   * @param description - Exact description text of the target row.
-   * @param field - The column's `data-test-field` value (e.g. "count").
-   */
-  async cellOnRow(description: string, field: string): Promise<Locator> {
-    const rowIndex = await this.findRowIndex(description);
-    if (rowIndex < 0) {
-      throw new Error(
-        `[AuditTrailGridPage] No row found with description "${description}".`
-      );
-    }
-    return this.grid.locator(`[data-test-field="${field}"]`).nth(rowIndex);
+    const texts = await this.itemDescriptionCells.allInnerTexts();
+    return texts.findIndex((t) => t.trim() === description);
   }
 
   /**
    * Snapshot of every requested column's cell text for the row matching
    * `description`, returned as a `{ field: trimmedText }` map. Reads happen
-   * in a single pass against the live DOM — much cheaper than calling
-   * `cellOnRow` once per field when you need to assert the whole row at
-   * once (HON-38253's audit-trail "verify-every-column" check).
+   * in a single pass against the live DOM — one batched `allInnerTexts()`
+   * per field, no per-cell `count()` round-trip — much cheaper than
+   * locating each cell individually inside an `expect.poll` retry loop
+   * (HON-38253's audit-trail "verify-every-column" check).
    *
-   * Returns `null` when no row matches the description yet. Callers should
-   * wrap this in `expect.poll(...)` so the read retries while the grid is
-   * still hydrating after a Commit.
+   * Returns `null` in two cases:
    *
-   * Hidden / column-picker-disabled columns produce no DOM cells at all
-   * (DevExtreme does not render them), so their entry in the result map
-   * is the empty string. If you need to assert against such a column,
-   * enable it via the column picker first.
+   *   1. **No row matches `description` yet.** The grid is still hydrating
+   *      after a Commit; callers should re-poll.
+   *   2. **A requested column has zero cells, or fewer cells than the row
+   *      we matched.** Either the column is absent from the grid entirely
+   *      (e.g. hidden by a feature flag or removed in a template change),
+   *      or the row hydrated in the description column before the others
+   *      caught up (transient re-render race). We deliberately do NOT
+   *      emit an empty string in this case: an empty cell would round-trip
+   *      to `Number("") === 0` in the caller, silently passing any
+   *      zero-expected numeric assertion (`unitPrice`, `discountMultiplier`,
+   *      `netPrice`, `labor`, `priceTotal`, `laborTotal`). Returning
+   *      `null` makes the polling caller either retry (transient case) or
+   *      surface a clean `Received: null` failure once the timeout elapses
+   *      (structural regression case) — never silently pass.
+   *
+   * Hidden / column-picker-disabled columns are NOT supported by this
+   * helper. If you need to assert against such a column, enable it via
+   * the column picker first.
    *
    * @param description - Exact description text of the target row.
    * @param fields - `data-test-field` values to snapshot for the row.
@@ -138,21 +114,39 @@ export class AuditTrailGridPage extends BasePage {
     if (rowIndex < 0) return null;
     const snapshot: Record<string, string> = {};
     for (const field of fields) {
-      const cells = this.grid.locator(`[data-test-field="${field}"]`);
-      const cellCount = await cells.count();
-      if (rowIndex >= cellCount) {
-        snapshot[field] = "";
-        continue;
+      const texts = await this.grid
+        .locator(`[data-test-field="${field}"]`)
+        .allInnerTexts();
+      if (texts.length === 0 || rowIndex >= texts.length) {
+        // Absent column or partially-hydrated row — see the JSDoc on
+        // this method for why we return null instead of "" here.
+        return null;
       }
-      snapshot[field] = (await cells.nth(rowIndex).innerText()).trim();
+      snapshot[field] = texts[rowIndex].trim();
     }
     return snapshot;
   }
 
   /**
-   * Locator for the entire row (description cell only) matching the given
-   * description. Used as a visibility probe — the row is "in the grid" once
-   * its description cell is visible.
+   * Locator for description cells whose text CONTAINS `description`. Used
+   * as a row-existence probe — the row is "in the grid" once this locator
+   * resolves to ≥1 element.
+   *
+   * SUBSTRING MATCH, NOT EXACT. `filter({ hasText })` uses Playwright's
+   * substring semantics, which match against `textContent` (including
+   * any DevExtreme-injected controls inside the cell, e.g. edit icons).
+   * Anchored-regex exact matching would seem more robust but in practice
+   * the cell's `textContent` includes hidden control text that doesn't
+   * appear in `.innerText()` — a `/^description$/` regex then fails to
+   * match while `findRowIndex` (which uses `.innerText().trim() ===`)
+   * succeeds.
+   *
+   * Callers that need exact matching for a downstream read should use
+   * {@link findRowIndex} via {@link getCellValuesForRow} instead. This
+   * helper is intentionally loose because its callers (`expect.poll`
+   * existence gates) pair unique-per-test-run descriptions with the
+   * exact-match cell-value poll that runs immediately after — substring
+   * collision in the gate would still be caught by the exact-match poll.
    */
   rowByDescription(description: string): Locator {
     return this.itemDescriptionCells.filter({ hasText: description });

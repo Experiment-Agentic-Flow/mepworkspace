@@ -30,6 +30,12 @@ export default defineConfig({
   testDir: './src/Tests',
 
   // Resolve Azure App Config credentials once before any worker starts.
+  // global-setup.ts ALSO performs an initial headless Cognito login and writes
+  // .auth/ProjectOwner.json so tests that read AUTH_FILE before the worker
+  // fixture has run (none in the EstMep suite, but defensive) still see a
+  // valid storageState. The EstMep-ProjectOwner project additionally re-logs
+  // in per worker via the `loggedInContext` worker fixture in src/Fixtures
+  // (preserves the in-memory NgRx state the takeoff route resolver needs).
   globalSetup: require.resolve('./global-setup'),
 
   /**
@@ -127,18 +133,6 @@ export default defineConfig({
         channel: 'chrome',
         viewport: { width: 1920, height: 1080 },
       },
-    },
-
-    // Standalone Cognito login validation. Kept for ad-hoc verification
-    // that the login flow itself still works (useful when triaging
-    // credential or Cognito changes), and as a way to regenerate
-    // `.auth/ProjectOwner.json` for non-EstMep flows that still rely on
-    // storageState. NOT a dependency of EstMep-ProjectOwner anymore —
-    // that project performs its own UI login via the worker fixture.
-    {
-      name: 'EstMep-setup',
-      testMatch: /EstMep[\\/]auth\.setup\.ts/,
-      timeout: 90000,
     },
   ],
 
