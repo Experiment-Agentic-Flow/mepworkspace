@@ -57,7 +57,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
    * Columns that support multi-edit propagation to other selected rows.
    */
     private readonly multiEditColumns = ['name', 'description', 'cableTypeId', 'installationMethodId', 'euroClassification', 'cpc', 'connectionType',
-    'cableNeutralSettingValue', 'cableLength', 'designAllowance', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
+    'cableNeutralSettingValue', 'length', 'designAllowance', 'temperature', 'distance', 'ciMode', 'ciOverride', 'sizeValue', 'earthFaultValue',
     'compliesTo5226201Or5226204', 'compliesTo5226202Or5226203', 'compliesTo5226204', 'depthOfLay', 'soilThermalResistivityValue',
     'configurationValue', 'conduitTrunkingMaterialValue', 'noInParallel', 'isSpacedMoreThanTwo', 'noInGroup', 'groupingArrangementValue',
     'noOfSupports', 'spacing'] as const;
