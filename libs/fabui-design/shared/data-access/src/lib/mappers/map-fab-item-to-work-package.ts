@@ -41,6 +41,24 @@ export type FabMappedWorkPackage = {
 
 const WP_PRIORITY_FROM_MODEL = 5;
 
+/** Corsa material tags derived from common MEP system name prefixes when WP has no explicit materials. */
+const SYSTEM_PREFIX_MATERIALS: Record<string, string[]> = {
+  HWS: ['Copper'],
+  HWR: ['Copper'],
+  CWS: ['Copper'],
+  CWR: ['Copper'],
+  RFS: ['Copper'],
+  RFL: ['Copper'],
+  GAS: ['Carbon'],
+  VNT: ['Aluminum'],
+  HNG: ['Carbon', 'Stainless'],
+};
+
+function deriveMaterialsFromName(name: string): string[] {
+  const prefix = name.split('-')[0]?.toUpperCase() ?? '';
+  return SYSTEM_PREFIX_MATERIALS[prefix] ?? [];
+}
+
 function mapFabricStatusToWorkPackageStatus(raw: string | undefined): FabMappedWorkPackage['status'] {
   const s = (raw ?? '').trim().toLowerCase();
   switch (s) {
@@ -123,7 +141,7 @@ export function mapFabItemToCorsaWorkPackage(wp: IFabItem, corsaProjectId: strin
     totalItems: sumItemIdsFromChildren(wp),
     tags: wp.tags ?? [],
     workAreaSlugs: [],
-    materials: (wp.materials ?? []) as FabMappedWorkPackage['materials'],
+    materials: ((wp.materials?.length ? wp.materials : deriveMaterialsFromName(wp.name)) as FabMappedWorkPackage['materials']),
     createdAt: wp.createdDate ?? now(),
     updatedAt: wp.createdDate ?? now(),
     notes: undefined,
