@@ -1,7 +1,28 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, input, output, ViewChild, OnInit, OnChanges, OnDestroy, SimpleChanges, computed, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  signal,
+  input,
+  output,
+  ViewChild,
+  OnInit,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  computed,
+  effect,
+  Signal,
+  inject,
+  PLATFORM_ID
+} from '@angular/core';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DxDataGridModule, DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { BulkEditColumnOptions, BulkEditGridOptions, BulkEditChangeEvent } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { DxLoadPanelModule } from 'devextreme-angular/ui/load-panel';
+import {
+  BulkEditColumnOptions,
+  BulkEditGridOptions,
+  BulkEditChangeEvent,
+} from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
   ContentReadyEvent,
@@ -20,11 +41,18 @@ import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
 
 @Component({
   selector: 'bulkedit-grid',
-  imports: [CommonModule, DxDataGridModule, BulkEditFilterHeaderBtnDirective, CustomEuroClassEditorComponent, CustomCpcEditorComponent],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxLoadPanelModule,
+    BulkEditFilterHeaderBtnDirective,
+    CustomEuroClassEditorComponent,
+    CustomCpcEditorComponent
+  ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true
+  standalone: true,
 })
 export class BulkEditGridComponent implements OnDestroy {
   dataSource = input.required<any[]>();
@@ -34,8 +62,8 @@ export class BulkEditGridComponent implements OnDestroy {
   );
 
   /**
-   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values, 
-   * but in bulk edit scenarios this can be confusing and isn't typically useful. 
+   * DevExtreme's header filter shows a '(Blanks)' option for null/undefined values,
+   * but in bulk edit scenarios this can be confusing and isn't typically useful.
    * This method wraps the column's header filter data source to filter out the '(Blanks)' option.
    * @param column The column configuration object
    * @returns A new column configuration object with the modified header filter
@@ -58,9 +86,7 @@ export class BulkEditGridComponent implements OnDestroy {
 
           const previousPostProcess = source.postProcess;
           source.postProcess = (results: any[]) => {
-            const processed = typeof previousPostProcess === 'function'
-              ? previousPostProcess(results)
-              : results;
+            const processed = typeof previousPostProcess === 'function' ? previousPostProcess(results) : results;
 
             /**
              * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
@@ -96,7 +122,8 @@ export class BulkEditGridComponent implements OnDestroy {
   onValidationErrorsChanged = output<boolean>();
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
-  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false }) private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
+  @ViewChild(BulkEditFilterHeaderBtnDirective, { static: false })
+  private filterBtnDir?: BulkEditFilterHeaderBtnDirective;
 
   selectedRowKeys = signal<(string | number)[]>([]);
 
@@ -196,21 +223,21 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
- handleContentReady(event: ContentReadyEvent): void {
-  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
-  this.gridOptions()?.onContentReady?.(event);
-  this.onContentReady.emit(event);
-}
-
-handleOptionChanged(event: OptionChangedEvent): void {
-  if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+  handleContentReady(event: ContentReadyEvent): void {
     const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
     if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+    this.gridOptions()?.onContentReady?.(event);
+    this.onContentReady.emit(event);
   }
-  this.gridOptions()?.onOptionChanged?.(event);
-  this.onOptionChanged.emit(event);
-}
+
+  handleOptionChanged(event: OptionChangedEvent): void {
+    if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
+      const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+      if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+    }
+    this.gridOptions()?.onOptionChanged?.(event);
+    this.onOptionChanged.emit(event);
+  }
 
   handleSaved(event: SavedEvent): void {
     this.gridOptions()?.onSaved?.(event);
@@ -222,65 +249,42 @@ handleOptionChanged(event: OptionChangedEvent): void {
     this.onFocusedCellChanged.emit(event);
   }
 
-  //
-  // loadingEffect
-  //
-
-  loading = input<string | false>(false);
-  
-  private loadingEffect = effect(() => {
-    const loadingMessage = this.loading();
-  
-    const instance = this.dataGrid?.instance;
-    if (!instance) return;
-  
-    if (loadingMessage) {
-      instance.beginCustomLoading(loadingMessage);
-    } else {
-      instance.endCustomLoading();
-    }
-  });
-
-  //
-  // Validation error tracking
-  //
-
   handleRowValidating(event: any): void {
     this.gridOptions()?.onRowValidating?.(event);
-
-    // !event.isValid signifies that there are validation errors in the current edit.
     this.onValidationErrorsChanged.emit(!event.isValid);
   }
 
   handleEditCanceled(event: any): void {
     this.gridOptions()?.onEditCanceled?.(event);
-
-    // When the user escapes, the invalid edit is discarded — clear that row's error
     this.onValidationErrorsChanged.emit(false);
   }
 
-  private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
-    const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
-    if (!column?.validationRules?.length) return;
+  //
+  // loadingEffect
+  //
 
-    const isValid = column.validationRules.every((rule: any) => {
-      if (rule.type === 'custom' && rule.validationCallback) {
-        return rule.validationCallback({ data: rowData, value, rule });
-      }
-      return true;
-    });
+  loading = input<string | false>(false);
 
-    this.onValidationErrorsChanged.emit(!isValid);
-  }
+  private readonly _isLoading = signal(false);
+  private readonly _loadingText = signal('');
 
-  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
-    for (const col of columns) {
-      if (col.dataField === dataField) return col;
-      if (col.columns) {
-        const found = this.findColumnByDataField(col.columns, dataField);
-        if (found) return found;
-      }
-    }
-    return undefined;
-  }
+  readonly isLoading: Signal<boolean> = this._isLoading.asReadonly();
+  readonly loadingText: Signal<string> = this._loadingText.asReadonly();
+
+  private readonly loadingEffect = effect(() => {
+    const msg = this.loading();
+    this._isLoading.set(!!msg);
+    this._loadingText.set(typeof msg === 'string' ? msg : '');
+  });
+
+  private readonly _document = inject(DOCUMENT);
+  private readonly _platformId = inject(PLATFORM_ID);
+
+  readonly loadPanelPosition = {
+    my: 'center' as const,
+    at: 'center' as const,
+    of: isPlatformBrowser(this._platformId)
+      ? (this._document.defaultView ?? undefined)
+      : undefined,
+  };
 }
