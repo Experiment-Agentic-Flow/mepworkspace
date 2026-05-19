@@ -8,13 +8,14 @@ import type {
 
 /**
  * API client for Estimate, Estimate Line Item, and Takeoff Orchestrator
- * resources hosted on the platform services host
+ * resources hosted on the Estimates / MEP Platform Services host
  * (`https://<env>-services.trimbleplatform.ninja`).
  *
  * Mirrors the architecture of {@link ../Projects/Projects.Projects} — uses
  * Playwright's `APIRequestContext` so every request flows through test-level
  * retries, tracing, and HAR capture, and authenticates with the same Bearer
- * token saved by `auth.setup.ts` into `.auth/ProjectOwner.json`.
+ * token saved into `.auth/ProjectOwner.json` by `global-setup.ts` (initial
+ * login) and re-written by the worker-scoped `loggedInContext` fixture.
  *
  * Three product-side services share this host:
  *   - `/estimatedata`           — Estimate CRUD (create, get, delete).
@@ -32,7 +33,7 @@ import type {
 export class Estimates {
   private readonly request: APIRequestContext;
   private readonly bearerToken: string;
-  private readonly platformServicesBaseUrl: string;
+  private readonly apiBaseUrl: string;
 
   /** Path prefix for the estimate-data microservice. */
   private readonly estimateDataPath = "/estimatedata";
@@ -42,18 +43,40 @@ export class Estimates {
   constructor(
     request: APIRequestContext,
     bearerToken: string,
-    platformServicesBaseUrl: string
+    apiBaseUrl: string
   ) {
     this.request = request;
     this.bearerToken = bearerToken;
-    this.platformServicesBaseUrl = platformServicesBaseUrl.replace(/\/$/, "");
+    // Strip trailing slash so path concatenation is consistent.
+    this.apiBaseUrl = apiBaseUrl.replace(/\/$/, "");
   }
 
-  /** Common headers added to every request. */
+  /**
+   * Common headers added to every POST/GET request.
+   *
+   * The `x-application: mep` header is required by the nginx/API Gateway
+   * layer for the platform services endpoints — without it some routes
+   * 404 because the gateway can't dispatch to the correct backend.
+   */
   private get authHeaders(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.bearerToken}`,
       "Content-Type": "application/json",
+      "x-application": "mep",
+    };
+  }
+
+  /**
+   * Headers for DELETE requests — same as {@link authHeaders} but without
+   * a Content-Type since DELETE has no request body. The gateway routes
+   * differently when Content-Type is absent on a DELETE, so this distinction
+   * is intentional.
+   */
+  private get deleteHeaders(): Record<string, string> {
+    return {
+      Authorization: `Bearer ${this.bearerToken}`,
+      "x-application": "mep",
+      Accept: "application/json, text/plain, */*",
     };
   }
 
@@ -102,7 +125,7 @@ export class Estimates {
    * instead of opening a hub connection from the test.
    */
   async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimateorchestrator/estimate`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimateorchestrator/estimate`;
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data,
@@ -197,7 +220,7 @@ export class Estimates {
     id: string,
     requireProjectId: boolean = false
   ): Promise<IEstimate | null> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
     const start = Date.now();
     const deadline = start + 90_000;
     let pollCount = 0;
@@ -282,8 +305,8 @@ export class Estimates {
     name: string,
     nameOnly: boolean = false
   ): Promise<IEstimate> {
-    const estimateListUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/list`;
-    const allEstimatesUrl = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
+    const estimateListUrl = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/list`;
+    const allEstimatesUrl = `${this.apiBaseUrl}${this.estimateDataPath}/estimateinfo/allEstimates`;
     const start = Date.now();
     const deadline = start + 90_000;
     let lastErr = "";
@@ -354,7 +377,7 @@ export class Estimates {
    * (status, currency, etc.) when the test needs them.
    */
   async getEstimate(id: string): Promise<IEstimate> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
     const response = await this.request.get(url, { headers: this.authHeaders });
     await this.assertOk(response, `GET ${this.estimateDataPath}/estimate/${id}`);
     return (await response.json()) as IEstimate;
@@ -364,10 +387,20 @@ export class Estimates {
    * Deletes an Estimate by id. Idempotent in practice — the worker-scoped
    * fixture calls this in teardown so any test failure that leaves an
    * estimate around still gets cleaned up.
+   *
+   * Token type: **access token** (`token.accessToken` from `mepauthenticate`).
+   * Confirmed against `DELETE /estimatedata/estimate/{id}` — the endpoint
+   * accepts the access token and returns HTTP 200 on success. Do NOT use
+   * the ID token here; `deleteestimateorchestrator` (a different, unused
+   * endpoint) was the source of the ID-token requirement rumour.
+   *
+   * @param id - The server-assigned estimate identifier.
    */
   async deleteEstimate(id: string): Promise<void> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
-    const response = await this.request.delete(url, { headers: this.authHeaders });
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/${encodeURIComponent(id)}`;
+    const response = await this.request.delete(url, {
+      headers: this.deleteHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.estimateDataPath}/estimate/${id}`);
   }
 
@@ -385,8 +418,10 @@ export class Estimates {
    * host check yourself — there is no backstop here.
    */
   async deleteAllEstimatesForProject(projectId: string): Promise<void> {
-    const url = `${this.platformServicesBaseUrl}${this.estimateDataPath}/estimate/project/${encodeURIComponent(projectId)}`;
-    const response = await this.request.delete(url, { headers: this.authHeaders });
+    const url = `${this.apiBaseUrl}${this.estimateDataPath}/estimate/project/${encodeURIComponent(projectId)}`;
+    const response = await this.request.delete(url, {
+      headers: this.deleteHeaders,
+    });
     await this.assertOk(response, `DELETE ${this.estimateDataPath}/estimate/project/${projectId}`);
   }
 
@@ -425,7 +460,7 @@ export class Estimates {
       estimateId,
       correlationId: randomUUID(),
     };
-    const url = `${this.platformServicesBaseUrl}${this.takeoffOrchestratorPath}/delete`;
+    const url = `${this.apiBaseUrl}${this.takeoffOrchestratorPath}/delete`;
     const response = await this.request.post(url, {
       headers: this.authHeaders,
       data: body,
