@@ -55,13 +55,14 @@ describe('PricingUpdateFacade', () => {
 
     const subject = new PricingUpdateFacade(<any>storeStub);
 
-    subject.applyPricingUpdates('pricingUpdateId', 'estimateId');
+    subject.applyPricingUpdates('pricingUpdateId', 'estimateId', false);
     const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(
       PricingUpdateActions.applyPricingUpdates({
         pricingUpdateId: 'pricingUpdateId',
         estimateId: 'estimateId',
+        overwriteEstimatePrices: false,
       })
     );
   });

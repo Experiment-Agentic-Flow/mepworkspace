@@ -6,8 +6,15 @@
   "sendBomOldEstimateTooltip": "Les estimations plus anciennes ne peuvent pas être envoyées",
   "updatePricesText": "Mettre à jour les prix",
   "updatePricesEmptyListTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
-  "updatePricesNATooltip": "Mettez à jour tous les articles avec les derniers prix provenant de Trade Service et de la bibliothèque d'articles.\nLes remises, les prix nets et les prix fournisseurs définis manuellement ne seront pas écrasés.",
-  "updatePricesUKTooltip": "Mettez à jour tous les articles avec les derniers prix provenant de Luckins et de la bibliothèque d'articles.\nLes remises, les prix nets et les prix fournisseurs définis manuellement ne seront pas écrasés.",
+  "updatePricesTooltip": "Mise à jour des prix à partir de la bibliothèque d'objets",
+  "updatePricesDialog":{
+    "title": "Mettre à jour les prix",
+    "description": "Mettez à jour tous les articles au décollage avec les prix les plus récents de la bibliothèque d'articles « Mon contenu ».",
+    "updatePrices": "Mettre à jour les prix",
+    "overwritePrices": "Remplacez les prix fournisseurs, les coefficients de remise et le prix net définis par l'utilisateur dans cette estimation",
+    "updateButton": "Mise à jour",
+    "cancelButton": "Annuler"
+  },
   "grid": {
     "originalItem": {
       "title": "Article original",
