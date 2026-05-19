@@ -108,7 +108,7 @@ export class CustomDesignAllowanceEditorComponent implements OnInit {
     if (!this.opts) { return false; } //Handle Null deference risk when options have not yet loaded.
     let isValid = true;
     if (this.designAllowance.shouldOverrideDesignAllowance && this.designAllowance.overrideDesignAllowance !== null) {
-     isValid = this.designAllowance.overrideDesignAllowance !== null && isNumberValid(this.designAllowance.overrideDesignAllowance, this.opts.overrideDesignAllowance);
+     isValid = isNumberValid(this.designAllowance.overrideDesignAllowance, this.opts.overrideDesignAllowance);
      this.isDesignAllowanceValid.set(isValid);
      return isValid;
     }
