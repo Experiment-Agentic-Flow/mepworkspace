@@ -287,13 +287,13 @@ export class OPFSService {
   }
 
   /**
-   * Delete a quantity takeoff item by ID
-   * This method deletes the item from the estimate's items.json file
+   * Delete one or more quantity takeoff items by ID
+   * This method deletes the items from the estimate's items.json file
    * @param estimateId The ID of the estimate
-   * @param itemId The ID of the item to delete
+   * @param itemIds A single item ID or an array of item IDs to delete
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteEstimateItem(estimateId: string, itemId: string): Promise<boolean> {
+  async deleteEstimateItems(estimateId: string, itemIds: string | string[]): Promise<boolean> {
     try {
       const estimatesDirHandle = await this.getEstimatesDirectory();
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -306,20 +306,23 @@ export class OPFSService {
         []
       );
 
+      // Normalize to array for uniform handling
+      const idsToDelete = Array.isArray(itemIds) ? new Set(itemIds) : new Set([itemIds]);
+
       // Perform deletion
       const initialLength = items.length;
-      const updatedItems = items.filter((item) => item.id !== itemId);
+      const updatedItems = items.filter((item) => !idsToDelete.has(item.id!));
 
       // Only save if we actually removed something
       if (updatedItems.length !== initialLength) {
         await this.writeJsonToFile(fileHandle, updatedItems, `items for estimate ${estimateId}`);
-        return true; // Item deleted successfully
+        return true; // Items deleted successfully
       }
 
-      console.warn(`Item with ID ${itemId} not found in estimate ${estimateId}`);
-      return false; // Item not found
+      console.warn(`No items found with IDs ${[...idsToDelete].join(', ')} in estimate ${estimateId}`);
+      return false; // Items not found
     } catch (err) {
-      console.error(`Failed to delete item with ID ${itemId} from estimate ${estimateId}:`, err);
+      console.error(`Failed to delete items with IDs ${Array.isArray(itemIds) ? itemIds.join(', ') : itemIds} from estimate ${estimateId}:`, err);
       return false; // Operation failed
     }
   }
@@ -639,12 +642,14 @@ export class OPFSService {
   }
 
   /**
-   * Replace an item in the estimate's items.json file
+   * Replace one or more items in the estimate's items.json file.
+   * Uses a Map for O(1) lookup and exits the loop early once all replacements are applied,
+   * avoiding unnecessary iteration over the remaining records.
    * @param estimateId The ID of the estimate
-   * @param updatedItem The updated item to replace the existing one with
+   * @param updatedItems A single item or an array of items to replace
    * @returns Promise resolving to true if replacement was successful, false otherwise
    */
-  async replaceEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+  async replaceEstimateItems(estimateId: string, updatedItems: ConnectFileItem | ConnectFileItem[]): Promise<boolean> {
     const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -657,22 +662,30 @@ export class OPFSService {
         []
       );
 
-      // Find the item index
-      const itemIndex = records.findIndex((record) => record.id === updatedItem.id);
+      // Normalize to array for uniform handling
+      const itemsToReplace = Array.isArray(updatedItems) ? updatedItems : [updatedItems];
 
-      // Replace the item if found, otherwise add it
-      if (itemIndex >= 0) {
-        records[itemIndex] = updatedItem;
+      // Build a lookup map for O(1) access
+      const updateMap = new Map(itemsToReplace.map((item) => [item.id, item]));
+
+      // Replace matching items in-place; break early once all replacements are applied
+      let replacedCount = 0;
+      for (let i = 0; i < records.length && replacedCount < updateMap.size; i++) {
+        const replacement = updateMap.get(records[i].id);
+        if (replacement) {
+          records[i] = replacement;
+          replacedCount++;
+        }
       }
 
       // Write the updated records back to the file
       return await this.writeJsonToFile(
         fileHandle,
         records,
-        `item ${updatedItem.id} in items.json for estimate ${estimateId}`
+        `items in items.json for estimate ${estimateId}`
       );
     } catch (err) {
-      console.error(`Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`, err);
+      console.error(`Failed to replace items for estimate ${estimateId}:`, err);
       return false;
     }
   }
@@ -978,13 +991,13 @@ export class OPFSService {
   }
 
   /**
-   * Delete all elements associated with a parent item by removing the elements file
+   * Delete all elements associated with one or more parent items by removing their elements files
    *
    * @param estimateId The ID of the estimate
-   * @param parentId The ID of the parent item whose elements should be deleted
+   * @param parentIds A single parent ID or an array of parent IDs whose elements should be deleted
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteElementsFileForParent(estimateId: string, parentId: string): Promise<boolean> {
+  async deleteElementsFilesForParents(estimateId: string, parentIds: string | string[]): Promise<boolean> {
     // Get the estimates directory
     const estimatesDirHandle = await this.getEstimatesDirectory();
 
@@ -995,21 +1008,29 @@ export class OPFSService {
       // Get the elements subfolder
       const elementsSubDirHandle = await estimateSubDirHandle.getDirectoryHandle(this.elementsDir, { create: true });
 
-      // Sanitize the parentId for use as a filename
-      const parentIdHash = await this.createHash(parentId);
+      // Normalize to array for uniform handling
+      const idsToDelete = Array.isArray(parentIds) ? parentIds : [parentIds];
 
-      // Remove the elements file for this parent
-      await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
+      for (const parentId of idsToDelete) {
+        try {
+          // Sanitize the parentId for use as a filename
+          const parentIdHash = await this.createHash(parentId);
+
+          // Remove the elements file for this parent
+          await elementsSubDirHandle.removeEntry(`${parentIdHash}.json`);
+        } catch (err) {
+          // "file not found" is fine - nothing to delete for this parent
+          if (err instanceof DOMException && err.name === 'NotFoundError') {
+            console.info(`No elements file found for parent ${parentId} in estimate ${estimateId}, nothing to delete`);
+            continue;
+          }
+          throw err;
+        }
+      }
 
       return true;
     } catch (err) {
-      // Check if this is a "file not found" error, which is fine - nothing to delete
-      if (err instanceof DOMException && err.name === 'NotFoundError') {
-        console.info(`No elements file found for parent ${parentId} in estimate ${estimateId}, nothing to delete`);
-        return true; // Consider this a success since the end state is as expected
-      }
-
-      console.error(`Error deleting elements file for parent ${parentId} in estimate ${estimateId}:`, err);
+      console.error(`Error deleting elements files for parents in estimate ${estimateId}:`, err);
       return false;
     }
   }
