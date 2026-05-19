@@ -21,6 +21,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { NgClass } from '@angular/common';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
@@ -365,7 +366,7 @@ export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecke
   loadUserSettings() {
     this.userAppSettingManager.getSettingByKeys(this.userSettingsKey).subscribe(settings => {
       if (this.table) {
-        this.userSettings = settings ?? {} as UserAppSettingsLabEqDb;
+        this.userSettings = settings ? cloneDeep(settings) : {} as UserAppSettingsLabEqDb;
         if (this.userSettings.page?.closedTables) {
           let isClosed = this.userSettings.page.closedTables[this.table.tableType] ?? false;
 

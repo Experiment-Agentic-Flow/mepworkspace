@@ -15,7 +15,8 @@
 
   .export-parameters-content {
     .export-parameters-form {
-      max-width: 656px;
+      width: 50%;
+      min-width: 656px;
 
       .main-form-group {
         display: grid;

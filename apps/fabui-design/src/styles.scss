@@ -192,7 +192,8 @@ modus-wc-side-navigation .modus-wc-side-navigation {
 
 // Match Modus side-navigation item shape/spacing without affecting other menus.
 // Horizontal margin = 10px so the expanded LI's left edge matches the collapsed tile's
-// left edge (collapsed: 64px rail centers a 44px tile -> LI at left=10).
+// left edge (collapsed: 64px rail centers a 44px tile -> LI at left=10). Keeps the icons'
+// x-position constant whether the sidenav is collapsed or expanded.
 modus-wc-side-navigation .modus-wc-menu-item {
   margin: 4px 10px !important;
   border-radius: 12px !important;
@@ -272,6 +273,9 @@ modus-wc-side-navigation[expanded] .modus-wc-menu-item-labels {
   text-overflow: ellipsis !important;
 }
 
+// Collapsed mode: force true icon tile sizing so selected state
+// never exceeds the 4rem rail and gets clipped.
+// Slightly wider tile for collapsed rail while keeping icon size fixed.
 // Narrower 44px tile inside the 64px rail so the highlight pill doesn't span the full rail.
 // Height is intentionally NOT forced - upstream `max-height: 32px` on the button clamps it anyway,
 // so the LI takes its natural height from the button (~32px) and the icon stays vertically centered.
