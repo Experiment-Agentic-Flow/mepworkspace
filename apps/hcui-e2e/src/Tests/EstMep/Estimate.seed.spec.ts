@@ -30,9 +30,13 @@
  * Why this seed lives under EstMep/
  * ---------------------------------
  * Same reason as `CreateProject.seed.spec.ts`: matched by the
- * `EstMep-ProjectOwner` Playwright project, depends on `EstMep-setup`
- * (auth.setup.ts) and inherits authenticated storageState. A seed at
- * project root would run unauthenticated and could not load the estimate.
+ * `EstMep-ProjectOwner` Playwright project, which uses the worker-scoped
+ * `loggedInContext` fixture (see `src/Fixtures/index.ts`) for its
+ * authenticated session. `global-setup.ts` writes an initial storageState
+ * at workspace start, and `loggedInContext` then performs a per-worker UI
+ * login to hydrate the in-memory NgRx slices the takeoff route resolver
+ * depends on. A seed at project root would run unauthenticated and could
+ * not load the estimate.
  */
 
 import { test } from "../../Fixtures/index";
@@ -92,7 +96,8 @@ test.describe("Estimate detail page seed", () => {
    *      "Create Estimate" button becoming ENABLED) confirms the NgRx
    *      slices the takeoff route resolver depends on are hydrated.
    *      The natural-landing-after-login property is exercised by
-   *      `loggedInContext` / `auth.setup.ts`, not by this test.
+   *      `loggedInContext` (and the workspace-level `global-setup.ts`),
+   *      not by this test.
    *
    * Note on assertions: `waitForEstimateRow` returns only after its own
    * `cell.waitFor({ state: "visible" })` succeeds — the act of it
