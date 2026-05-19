@@ -1,6 +1,6 @@
 <div *transloco="let t">
   <span class="displayValueSpan">{{ value }}</span>
-  <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="350" [width]="500" style="padding: 0px"
+  <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="400" [width]="500" style="padding: 0px"
     (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
     [wrapperAttr]="{ class: 'dx-dropdowneditor-overlay custom-editor-popup modus-switch' }" [showTitle]="true"
     titleTemplate="titleTemplate" [resizeEnabled]="false"
@@ -17,7 +17,7 @@
 
     @if(opts == undefined){
 
-    <div style="display: flex; justify-content: center; align-items: center; height: 70%;">
+    <div style="display: flex; justify-content: center; align-items: center; height: 80%;">
       <dx-load-indicator id="large-indicator" height="60" width="60"></dx-load-indicator>
     </div>
 
