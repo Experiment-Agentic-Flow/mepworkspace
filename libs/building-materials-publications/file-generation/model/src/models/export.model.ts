@@ -57,3 +57,7 @@ export interface ExportParameters {
 export interface CreateExportResponse {
   exportId: string;
 }
+
+export interface MergeExportResponse {
+  id: string;
+}

@@ -1,5 +1,5 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
@@ -131,5 +131,110 @@ describe('ProjectsToolbarPanelComponent', () => {
 
       expect(emitSpy).toHaveBeenCalledWith({ size: 400 });
     });
+  });
+
+  describe('Panel Resize (onPanelResizing)', () => {
+    it('should update panel size on valid resizing event', () => {
+      component.onPanelResizing({ size: 500 });
+      expect(component.panelSize()).toBe(500);
+    });
+
+    it('should not update panel size when size is zero', () => {
+      component.onPanelResizing({ size: 0 });
+      expect(component.panelSize()).toBe(340);
+    });
+
+    it('should not update panel size when event is null', () => {
+      component.onPanelResizing(null as any);
+      expect(component.panelSize()).toBe(340);
+    });
+
+    it('should not update panel size when resized with negative size', () => {
+      component.onPanelResized({ size: -5 });
+      expect(component.panelSize()).toBe(340);
+    });
+  });
+
+  describe('Computed widths', () => {
+    it('should compute reservedWidth including panel when open', () => {
+      component.open();
+      expect(component.reservedWidth()).toBe(40 + 340);
+    });
+
+    it('should compute reservedWidth as rail-only when closed', () => {
+      component.close();
+      expect(component.reservedWidth()).toBe(40);
+    });
+
+    it('should compute panelLayoutWidth as panel size when open', () => {
+      component.open();
+      expect(component.panelLayoutWidth()).toBe(340);
+    });
+
+    it('should compute panelLayoutWidth as zero when closed', () => {
+      component.close();
+      expect(component.panelLayoutWidth()).toBe(0);
+    });
+  });
+
+  describe('Effect: retry on empty projects', () => {
+    it('should emit retryRequested when opened with no projects and no error', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('projects', []);
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('errorMessage', null);
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+      expect(retrySpy).toHaveBeenCalled();
+    }));
+
+    it('should not emit retryRequested when panel is loading', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('loading', true);
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+      expect(retrySpy).not.toHaveBeenCalled();
+    }));
+
+    it('should not emit retryRequested when error message is set', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('errorMessage', 'Network error');
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+      expect(retrySpy).not.toHaveBeenCalled();
+    }));
+
+    it('should not emit retryRequested when projects exist', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('projects', [{ id: '1' }]);
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('errorMessage', null);
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+      expect(retrySpy).not.toHaveBeenCalled();
+    }));
+
+    it('should re-run effect with isOpen false when panel is closed after being open', fakeAsync(() => {
+      const retrySpy = jest.spyOn(component.retryRequested, 'emit');
+      fixture.componentRef.setInput('projects', [{ id: '1' }]);
+      fixture.componentRef.setInput('loading', false);
+      fixture.componentRef.setInput('errorMessage', null);
+
+      component.open();
+      TestBed.flushEffects();
+      flushMicrotasks();
+
+      component.close();
+      TestBed.flushEffects();
+      flushMicrotasks();
+
+      // retryRequested should not fire when panel is closed
+      expect(retrySpy).not.toHaveBeenCalled();
+    }));
   });
 });

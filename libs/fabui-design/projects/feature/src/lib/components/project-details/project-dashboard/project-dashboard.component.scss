@@ -236,10 +236,36 @@
     background-color: var(--modus-wc-color-base-200, #f1f1f6);
   }
 
-  modus-wc-badge {
+  .wp-status-badge {
     flex-shrink: 0;
-    min-width: 5.25rem;
-    text-align: center;
+  }
+}
+
+.wp-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.wp-row--action {
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--modus-wc-color-primary, #0063a3);
+    outline-offset: -2px;
   }
 }
 

@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  input,
   Input,
   OnDestroy,
   OnInit,
@@ -77,6 +78,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
 
+  /** Signal input for reactive datasource binding. Takes priority over gridOptions.dataSource when provided. */
+  dataSource = input<MEPGridOptions['dataSource']>();
+
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
@@ -111,6 +115,13 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
   private readonly FILTERS_COUNT_ID = 'filtersCount';
   private readonly FILTERS_SEPARATOR_ID = 'filtersSeparator';
+  private readonly gridOptionsDataSource = signal<MEPGridOptions['dataSource']>(undefined);
+  
+  resolvedDataSource = computed(() => {
+    const inputDataSource = this.dataSource();
+    const gridOptionsDataSource = this.gridOptionsDataSource();
+    return inputDataSource ?? gridOptionsDataSource;
+  });
 
   constructor(
     private translocoService: TranslocoService,
@@ -189,6 +200,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.onRowMoved.emit({ itemToMove, lowerBoundKey, upperBoundKey });
   }
 
+  ngDoCheck() {
+    if (this.gridOptions?.dataSource !== this.gridOptionsDataSource()) {
+      this.gridOptionsDataSource.set(this.gridOptions?.dataSource);
+    }
+  }
+
   ngOnInit() {
     this.gridApiReady.emit({
       isNewRowActive: this.mepGridRowEditingService.isNewRowActive,
@@ -212,7 +229,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
-    this.itemCountService.attach(this.gridOptions.dataSource);
+    this.itemCountService.attach(this.resolvedDataSource());
 
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();

@@ -34,7 +34,7 @@
     "allocateCost": "Allouer les coûts",
     "allocateCostTooltip": "Allouer les coûts aux répartitions du travail",
     "totals": {
-      "revisedTotals": "Totaux révisés",
+      "totals": "Totaux",
       "remainder": "Reste",
       "finalPrice": "Prix final"
     },

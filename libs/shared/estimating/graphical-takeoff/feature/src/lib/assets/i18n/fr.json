@@ -163,7 +163,8 @@
         "copyNotSupportedForSelectedAnnotations": "La copie n'est pas prise en charge pour la ou les annotations sélectionnées",
         "cannotPasteOnDrawingWithInvalidScale": "Ne peut pas coller sur un dessin avec une échelle non valide.",
         "cannotPasteOnDrawingWithIsometricScale": "Ne peut pas coller cette annotation sur un dessin avec une échelle isométrique / pas à l'échelle.",
-        "cannotPasteIsometricAnnotationOnScaledDrawing": "Ne peut pas coller cette annotation sur un dessin à l'échelle."
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Ne peut pas coller cette annotation sur un dessin à l'échelle.",
+        "cannotPasteRestrictedAnnotationOnIsometricDrawing": "Impossible de coller cette annotation sur un dessin isométrique/hors échelle"
       }
     },
     "legend": {

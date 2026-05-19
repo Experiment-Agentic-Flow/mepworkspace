@@ -68,6 +68,7 @@ describe('UserCompanySettings Selectors', () => {
           polarSettings: defaultData.canvasSettings.polarSettings,
           crossHairEnabled: defaultData.canvasSettings.crossHairEnabled,
           polarModeEnabled: defaultData.canvasSettings.polarModeEnabled,
+          unlinkedTakeoffOpacity: defaultData.canvasSettings.unlinkedTakeoffOpacity,
         },
         keyboardShortcuts: {
           ...defaultKeyboardShortcuts,
@@ -110,6 +111,7 @@ describe('UserCompanySettings Selectors', () => {
           polarSettings: defaultData.canvasSettings.polarSettings,
           crossHairEnabled: defaultData.canvasSettings.crossHairEnabled,
           polarModeEnabled: defaultData.canvasSettings.polarModeEnabled,
+          unlinkedTakeoffOpacity: defaultData.canvasSettings.unlinkedTakeoffOpacity,
         },
         keyboardShortcuts: {
           ...defaultKeyboardShortcuts,
