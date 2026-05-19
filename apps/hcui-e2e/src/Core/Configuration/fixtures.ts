@@ -95,6 +95,23 @@ export const test = base.extend<{}, WorkerFixtures>({
 
   getLogin: [
     async ({ envConfig }, use) => {
+      // Optional ad-hoc credential override. When both env vars are set,
+      // every getLogin(...) call returns these credentials instead of the
+      // App-Config-resolved ones. Use for one-off local runs against a
+      // specific tenant user without editing the environment JSON or the
+      // Azure App Config — never commit credentials here.
+      //   PLAYWRIGHT_OVERRIDE_USERNAME=<email>
+      //   PLAYWRIGHT_OVERRIDE_PASSWORD=<password>
+      const overrideUser = process.env.PLAYWRIGHT_OVERRIDE_USERNAME;
+      const overridePass = process.env.PLAYWRIGHT_OVERRIDE_PASSWORD;
+      const hasOverride = !!(overrideUser && overridePass);
+      if (hasOverride) {
+        console.log(
+          `[fixtures] Using PLAYWRIGHT_OVERRIDE_USERNAME for all logins ` +
+            `("${overrideUser}"). PLAYWRIGHT_OVERRIDE_PASSWORD is set.`
+        );
+      }
+
       const fn = (regionIndustryId: string): ILogin => {
         const login = envConfig.users.userList.find(
           (l) => l.regionIndustryId === regionIndustryId
@@ -107,6 +124,9 @@ export const test = base.extend<{}, WorkerFixtures>({
             `[fixtures] No login found for regionIndustryId: "${regionIndustryId}". ` +
               `Available: [${available}]. Check the active environment file under config/environments/.`
           );
+        }
+        if (hasOverride) {
+          return { ...login, userName: overrideUser, password: overridePass };
         }
         return login;
       };
