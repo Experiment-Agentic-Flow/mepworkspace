@@ -1451,7 +1451,10 @@ export function getMockBOMData(): {
   });
 
   return {
-    items: MOCK_BOM_ITEMS.map(({ workPackageId: _wpId, workPackageName: _wpName, ...rest }) => rest as BOMItem),
+    items: MOCK_BOM_ITEMS.map(
+      ({ workPackageId: _wpId, workPackageName: _wpName, spoolId: _spId, spoolName: _spName, assemblyId: _aId, assemblyName: _aName, status: _s, ...rest }) =>
+        rest as BOMItem,
+    ),
     workPackages,
     assemblies,
     spools,

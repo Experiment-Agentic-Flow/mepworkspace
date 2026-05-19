@@ -541,6 +541,14 @@ export class ModelPanelContentComponent {
     });
   }
 
+  private enrichBomParts(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
+    let enriched = this.enrichWithSystemNames(parts);
+    enriched = enrichBomPartsWithWorkPackages(
+      enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
+    );
+    return enriched;
+  }
+
   private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
     const state = this.viewerStateMachine.currentState();
     const baseConfig = VIEWER_STATE_CONFIGS[state];
@@ -1166,9 +1174,9 @@ export class ModelPanelContentComponent {
 
       if (payload.workerBacked === true) {
         const result = await this.bomQueryWorker.queryAllFiltered(defaultFilter);
-        this.bomParts.set(this.enrichWithSystemNames(mapWestminsterBomItemsToPanelParts(result.data)));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(result.data)));
       } else {
-        this.bomParts.set(this.enrichWithSystemNames(mapWestminsterBomItemsToPanelParts(payload.items)));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(payload.items)));
       }
 
       await this.applyFiltersToViewer(this.filterState());

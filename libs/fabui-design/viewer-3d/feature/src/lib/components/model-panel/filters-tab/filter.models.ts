@@ -146,8 +146,8 @@ export interface ModelFilterState {
   // Category (auto-updated when disciplines change, but can be manually overridden)
   categories: BOMCategory[];
 
-  // Status
-  statuses: BOMItemStatus[];
+  // Status (includes BOMItemStatus values and WP-derived statuses like 'draft')
+  statuses: string[];
 
   // Work Packages (includes 'unassigned' as special value)
   workPackages: string[];
@@ -196,7 +196,7 @@ export interface ModelFilterState {
 
   // Hidden selections (preserved but not shown in UI when options become unavailable)
   _hiddenCategories?: BOMCategory[];
-  _hiddenStatuses?: BOMItemStatus[];
+  _hiddenStatuses?: string[];
   _hiddenWorkPackages?: string[];
   _hiddenAssemblies?: string[];
   _hiddenFloors?: string[];
@@ -319,7 +319,7 @@ export function countActiveFilterCategories(state: ModelFilterState): number {
 
   if (state.disciplines.length > 0 && state.disciplines.length < ALL_DISCIPLINES.length) count++;
   if (state.categories.length > 0 && state.categories.length < ALL_CATEGORIES.length) count++;
-  if (state.statuses.length > 0 && state.statuses.length < ALL_STATUSES.length) count++;
+  if (state.statuses.length > 0) count++;
   if (state.workPackages.length > 0 || state.includeUnassignedWorkPackage) count++;
   if (state.assemblies.length > 0 || state.includeUnassignedAssembly) count++;
   if (state.floors.length > 0 || state.areas.length > 0 || state.zones.length > 0) count++;
