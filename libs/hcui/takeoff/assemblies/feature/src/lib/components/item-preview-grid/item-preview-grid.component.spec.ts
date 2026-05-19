@@ -80,9 +80,7 @@ describe('ItemPreviewGridComponent', () => {
     const previewItems = [{ assemblyItemId: 'item-1' } as any];
     assemblyFacadeStub.previewAssemblyItems.set(previewItems);
 
-    fixture.detectChanges();
-
-    expect(component.gridOptions.dataSource).toEqual(previewItems);
+    expect(component.dataSource()).toEqual(previewItems);
   });
 
   it('should configure grid behavior and toolbar options on init', () => {

@@ -25,7 +25,7 @@ export class ProjectsEffects {
   getProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.getProjects),
-      mergeMap((action) =>
+      switchMap((action) =>
         this.projectsService.searchProjects(this.buildSearchRequest(action), action.apiMessagesContext).pipe(
           map((response) => {
             return ProjectsActions.getProjectsSuccess({

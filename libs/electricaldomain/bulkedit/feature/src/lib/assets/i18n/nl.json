@@ -1,22 +1,38 @@
 {
-    "window": {
-        "headerTitle": "Bulk bewerken",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
-    },
-    "protectiveDevice": {
-        "waitingState": "Wachten op filter...",
-        "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
-        "loadingState": "Beveiligingsapparaten laden...",
-        "fetchingState": "Gegevens ophalen...",
-        "applyingState": "Wijzigingen toepassen...",
-        "updatingState": "Bijwerken...",
-        "columns": {
-            "ownerName": "Naam eigenaar",
-            "protectedComponentName": "Naam beschermd onderdeel",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD"
-        }
+  "window": {
+    "headerTitle": "Bulk bewerken",
+    "applyBtn": "Toepassen",
+    "applyingState": "Aan het toepassen"
+  },
+  "protectiveDevice": {
+    "waitingState": "Wachten op filter...",
+    "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
+    "loadingState": "Beveiligingsapparaten laden...",
+    "fetchingState": "Gegevens ophalen...",
+    "applyingState": "Wijzigingen toepassen...",
+    "updatingState": "Bijwerken...",
+    "columns": {
+      "ownerName": "Naam eigenaar",
+      "protectedComponentName": "Naam beschermd onderdeel",
+      "ocpd": "OCPD",
+      "rcd": "RCD",
+      "afdd": "AFDD"
     }
+  },
+  "customeditors": {
+    "designAllowance": {
+      "label": "Ontwerptolerantie",
+      "editorLabel": "Ontwerptolerantie editor",
+      "resetDesignAllowance": "Ontwerptolerantie resetten",
+      "setDesignAllowance": "Ontwerptolerantie instellen",
+      "meters": "meters",
+      "percentage": "percentage",
+      "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
+      "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
+      "totalLength": "Totale lengte (m)",
+      "errors": {
+        "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn."
+      }
+    }
+  }
 }
