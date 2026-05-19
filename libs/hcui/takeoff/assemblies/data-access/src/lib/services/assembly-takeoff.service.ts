@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,12 @@ export class AssemblyTakeoffService {
       `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/get-assembly-contents` +
         `?estimateId=${estimateId}` +
         `&assemblyLineItemId=${assemblyLineItemId}`
+    );
+  }
+
+  getAssemblyDefinition(estimateId: string, itemId: string) {
+    return this.httpClient.get<AssemblyDefinition>(
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/assemblies/${itemId}/definition`
     );
   }
 

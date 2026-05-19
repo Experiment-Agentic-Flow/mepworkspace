@@ -119,7 +119,10 @@ const reducer = createReducer(
     fileProcessingJobs: [],
     error,
   })),
-
+  on(FileProcessingActions.getFile, (state) => ({
+    ...state,
+    fileProcessingJob: null,
+  })),
   on(FileProcessingActions.getFileSuccess, (state, { file }) => ({
     ...state,
     fileProcessingJob: file,

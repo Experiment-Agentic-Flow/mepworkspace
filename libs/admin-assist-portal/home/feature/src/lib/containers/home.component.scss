@@ -12,6 +12,10 @@
   justify-content: space-between;
 }
 
+.justify-content-center {
+  justify-content: center;
+}
+
 .text-center {
   text-align: center;
 }
@@ -59,7 +63,7 @@
   gap: 25px;
 }
 
-.welcome-section, 
+.welcome-section,
 .learn-more-container,
 .explore-services-container {
   @extend .flex-direction-row;
@@ -88,7 +92,6 @@
 .card-container {
   @extend .flex-direction-row;
   gap: 35px;
-  padding-top: 45px;
   padding-left: 15px;
 }
 
@@ -99,7 +102,7 @@
 }
 
 .new-feature-container {
-  @extend .flex-row; 
+  @extend .flex-row;
   @extend .gap-15;
   justify-content: center;
 }
@@ -193,9 +196,9 @@
   color: #171C1E;
   line-height: 44px;
   max-width: 70%;
-  white-space: nowrap;       
-  overflow: hidden;         
-  text-overflow: ellipsis;  
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .modus-icons {
@@ -253,7 +256,7 @@ span {
   .custom-card-padding {
     padding: 10px;
   }
-  
+
   .modus-wc-card-body {
     gap: 15px !important;
     justify-content: center;
@@ -270,7 +273,7 @@ span {
     flex: 1;
   }
 
-  .modus-wc-card-title, 
+  .modus-wc-card-title,
   .modus-wc-card-subtitle,
   .modus-wc-card-actions {
     display: none;
