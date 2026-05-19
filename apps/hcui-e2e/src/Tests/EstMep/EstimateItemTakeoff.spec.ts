@@ -9,6 +9,7 @@ import { test, expect } from "../../Fixtures/index";
 import type { IEstimateLineItem } from "../../Core/Configuration/types";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
+import { generateRunId } from "../../Utils/run-id";
 
 /**
  * HON-38253 — Estimate Item Takeoff via UI (with audit-trail validation).
@@ -31,16 +32,6 @@ import { EstimatePage } from "../../Pages/estimate.page";
  *      intentionally NOT asserted — formula varies by region / locale; see
  *      the assertion block below for the full rationale).
  */
-
-/**
- * Generate a fresh per-invocation run id so multiple tests in the file
- * never collide on item description. Same construction as HON-38228's
- * CreateProject test (per-call lazy + random suffix) — ensures the
- * description is unique even when two tests run within 1 ms.
- */
-function generateRunId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-}
 
 test.describe("Estimate Item Takeoff (UI)", () => {
   // The takeoff workflow is one Commit cycle plus audit-trail hydration.
