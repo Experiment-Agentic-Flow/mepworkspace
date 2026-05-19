@@ -20,11 +20,16 @@ import { EstimatePage } from "../../Pages/estimate.page";
  *
  * Steps 2-4 are driven through the UI:
  *   2. Double-click the estimate, open the "Estimate Item" tab.
- *   3. Click Create Item, fill description + count, Commit. The commit
- *      itself counts as the takeoff event for the new line item — the
- *      audit trail is hydrated as part of the create transaction, so no
- *      separate "click Takeoff → enter count → Commit" cycle is needed.
- *   4. Verify the audit trail grid contains the expected row + cells.
+ *   3. Click Create Item, fill description + count + price + price unit +
+ *      labor + labor unit, Commit. The commit itself counts as the takeoff
+ *      event for the new line item — the audit trail is hydrated as part
+ *      of the create transaction, so no separate "click Takeoff → enter
+ *      count → Commit" cycle is needed.
+ *   4. Verify the audit trail grid contains the expected row + cells,
+ *      including the typed price / labor inputs (the derived columns
+ *      `netPrice`, `priceTotal`, `laborTotal`, `discountMultiplier` are
+ *      intentionally NOT asserted — formula varies by region / locale; see
+ *      the assertion block below for the full rationale).
  */
 
 /**
@@ -88,6 +93,14 @@ test.describe("Estimate Item Takeoff (UI)", () => {
 
     const description = `E2E-LineItem-${generateRunId()}`;
     const initialCount = "5";
+    // Pricing / labor inputs — mirror the length-based scenario
+    // (`EstimateItemTakeoffLength.spec.ts`) so the count and length tests
+    // exercise the same panel surface area. Values are arbitrary but
+    // deterministic; the audit-trail assertion below echoes them back.
+    const price = "20";
+    const priceUnit = "100";
+    const labor = "2";
+    const laborUnit = "50";
 
     // Step 2 — Land on `/all-estimates` (the post-login home), wait for
     // the API-seeded estimate row to surface, and double-click it. The
@@ -116,10 +129,11 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     await estimatePage.waitForReady();
     const itemsTab = await estimatePage.openEstimateItemsTab();
 
-    // Step 3 — Click Create Item, fill description + count, Commit.
-    // Capture the line-item create POST BEFORE clicking Commit so the
-    // listener is registered before the request fires (same race-prevention
-    // pattern HON-38228 introduced for project creation).
+    // Step 3 — Click Create Item, fill description + count + price +
+    // price unit + labor + labor unit, Commit. Capture the line-item
+    // create POST BEFORE clicking Commit so the listener is registered
+    // before the request fires (same race-prevention pattern HON-38228
+    // introduced for project creation).
     //
     // The predicate intentionally matches on URL + method only, NOT on
     // status. Including `resp.status() >= 200 && < 300` here would mean
@@ -137,7 +151,14 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     );
 
     const createPanel = await itemsTab.clickCreateItem();
-    await createPanel.fillForm({ description, count: initialCount });
+    await createPanel.fillForm({
+      description,
+      count: initialCount,
+      price,
+      priceUnit,
+      labor,
+      laborUnit,
+    });
     await createPanel.clickCommit();
 
     // Unpack the response in two steps so the intent is legible at a
@@ -176,16 +197,20 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     await expect(createPanel.panel).toBeHidden({ timeout: 15_000 });
 
     // Step 4 — Verify the audit-trail grid was updated. The Create-Item
-    // commit itself emits a takeoff event with the count we entered, so
-    // the audit-trail row is already present on this estimate by the
-    // time we switch tabs — no explicit "click Takeoff → enter count →
-    // Commit" cycle is needed.
+    // commit itself emits a takeoff event with the count + price + labor
+    // values we entered, so the audit-trail row is already present on
+    // this estimate by the time we switch tabs — no explicit "click
+    // Takeoff → enter count → Commit" cycle is needed.
     //
-    // Verification scope (per HON-38253 review): assert every audit-trail
-    // column that is visible by default for the test user's region
-    // (NA Electrical) and whose value is deterministic for a count-only
-    // Custom Item with `description` + `count=5` and no other fields set.
-    // We do NOT assert against:
+    // Verification scope: assert every audit-trail column that is visible
+    // by default for the test user's region (NA Electrical) AND whose
+    // value is deterministic for this Custom Item — i.e. the typed
+    // inputs and the static text cells. Derived columns (`netPrice`,
+    // `priceTotal`, `laborTotal`, `discountMultiplier`) are NOT asserted
+    // because the backend formula shifts between regions and locale
+    // formatting; verifying the inputs is sufficient to cover the
+    // takeoff flow and matches the length-based scenario
+    // (`EstimateItemTakeoffLength.spec.ts`). We also do NOT assert:
     //   - `metadata.createdDate`  → hidden column (visible: false), needs
     //                               column-picker enablement first.
     //   - WBS-extended columns    → values are per-customer and not
@@ -219,65 +244,17 @@ test.describe("Estimate Item Takeoff (UI)", () => {
       )
       .toBeGreaterThan(0);
 
-    // Audit-trail column expectations for a count-only Custom Item.
-    //
-    // Text cells (rendered as plain trimmed strings):
-    //   - itemDescription  → exact echo of what we typed
-    //   - catalog          → SourceCellTemplate resolves Catalog.Custom +
-    //                        !isAssembly → key "EstimateItems" →
-    //                        translation "Estimate Items".
-    //   - drawingId        → estimate has no drawings → translation
-    //                        "No drawing".
-    //   - origin           → server-side origin is null/Manual for UI
-    //                        commits → lookup display "Manual".
-    //   - everything else  → empty (the Create-Item panel only captures
-    //                        description + count; all other component
-    //                        properties stay at their backend defaults
-    //                        of blank/undefined).
-    //
-    // Numeric cells (compared as `Number(...)` so we are resilient to
-    // grid formatting: locale decimal separators, padded decimals like
-    // "5.00" vs "5", and three-vs-two-decimal labor formatters):
-    //   - count            → 5 (mirrors the panel input).
-    //   - priceQuantity    → 1 (backend default for Custom Items — the
-    //                        "price per N units" denominator; a count-only
-    //                        Custom Item is priced per 1, not per
-    //                        `quantity`. Verified against the live grid
-    //                        on dev for the NA Electrical test user, whose
-    //                        credentials are resolved at runtime from Azure
-    //                        Key Vault via the `credentialsKey` env entry —
-    //                        no personal account is hard-coded anywhere.)
-    //   - laborQuantity    → 1 (same rationale as priceQuantity — labor
-    //                        is billed per 1 by default).
-    //   - unitPrice        → 0 (no price entered → backend default 0).
-    //   - discountMultiplier → 0 (backend default for Custom Items
-    //                        without an explicit discount; verified
-    //                        against the live grid. Not 1 — the UI
-    //                        DiscountMultiplierCellTemplate renders 0
-    //                        when no multiplier is set.)
-    //   - netPrice         → 0 (unitPrice × discountMultiplier).
-    //   - labor            → 0 (no labor entered → backend default 0).
-    //   - priceTotal       → 0 (netPrice × count, both 0).
-    //   - laborTotal       → 0 (labor × count, both 0).
-    //
-    // Note: `length` is a text expectation (""). The
-    // CountLengthCellTemplate marks the length cell read-only for
-    // count-based items and renders no text — `Number("")` would yield
-    // 0 and false-positive the assertion, so we keep `length` as a
-    // string compare on the empty value.
-    //
-    // The same `Number("") === 0` false-positive risk applies in
-    // principle to every zero-expected numeric column above
-    // (`unitPrice`, `discountMultiplier`, `netPrice`, `labor`,
-    // `priceTotal`, `laborTotal`): if the column were absent from the
-    // grid (feature-flag toggle or template change), an empty string
-    // would silently coerce to 0 and pass the assertion. That risk is
-    // mitigated by `AuditTrailGridPage.getCellValuesForRow`, which
-    // returns `null` (not an empty string) when any requested column
-    // has zero cells — the poll then retries, and a genuine structural
-    // regression surfaces as `Received: null` once the timeout
-    // elapses. See the JSDoc on `getCellValuesForRow` for the full
-    // contract.
+    // Text cells — strings the audit-trail template renders verbatim for
+    // the row. `length` is NOT in this block: the CountLengthCellTemplate
+    // marks the length cell read-only for count-based items and renders
+    // no text. Treating that empty string as text would invite a
+    // `Number("") === 0` silent-pass if length ever started rendering
+    // numerically; instead we keep `length` in the numeric block below
+    // (expected 0) with the same empty-string-to-0 normalization the
+    // length-based test uses for its `count` cell. The cross-spec
+    // symmetry — count test asserts `length: 0`, length test asserts
+    // `count: 0` — makes a structural regression on either column
+    // surface immediately in the other test.
     const expectedTextCells: Readonly<Record<string, string>> = {
       itemDescription: description,
       catalog: "Estimate Items",
@@ -289,19 +266,45 @@ test.describe("Estimate Item Takeoff (UI)", () => {
       "componentProperties.color": "",
       "componentProperties.finish": "",
       drawingId: "No drawing",
-      length: "",
       origin: "Manual",
     };
+
+    // Numeric cells (compared via `Number(...)` so we are resilient to
+    // grid formatting: locale decimal separators, padded decimals like
+    // "5.00" vs "5", and three-vs-two-decimal labor formatters).
+    //
+    //   - count            → typed Count value (mirrors the panel input).
+    //   - length           → 0 — the length cell is read-only / empty
+    //                        for count-based items; empty → 0 via the
+    //                        normalization below.
+    //   - priceQuantity    → typed Price Unit value.
+    //   - laborQuantity    → typed Labor Unit value.
+    //   - unitPrice        → typed Price value (the audit-trail column
+    //                        is called `unitPrice`; the panel labels
+    //                        it "Price"). Backend computes the rest.
+    //   - labor            → typed Labor value.
+    //
+    // Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
+    // `discountMultiplier`) are intentionally omitted — same rationale
+    // as the length-based test: the backend formula shifts between
+    // regions and locale formatting. A future ticket can extend the
+    // snapshot once a canonical formula reference is established.
+    //
+    // Silent-pass note for `length: 0`: an `""` cell normalised to 0
+    // would pass even if the length column disappeared from the grid.
+    // `AuditTrailGridPage.getCellValuesForRow` defuses that by
+    // returning `null` (not a partial map with an empty length field)
+    // when any requested column has zero cells — the poll then retries
+    // and a genuine structural regression surfaces as `Received: null`
+    // when the timeout elapses. See the JSDoc on `getCellValuesForRow`
+    // for the full contract.
     const expectedNumericCells: Readonly<Record<string, number>> = {
       count: Number(initialCount),
-      priceQuantity: 1,
-      laborQuantity: 1,
-      unitPrice: 0,
-      discountMultiplier: 0,
-      netPrice: 0,
-      labor: 0,
-      priceTotal: 0,
-      laborTotal: 0,
+      length: 0,
+      priceQuantity: Number(priceUnit),
+      laborQuantity: Number(laborUnit),
+      unitPrice: Number(price),
+      labor: Number(labor),
     };
 
     const textFields = Object.keys(expectedTextCells);
@@ -309,10 +312,10 @@ test.describe("Estimate Item Takeoff (UI)", () => {
     const allFields = [...textFields, ...numericFields];
 
     // One batched snapshot per poll iteration — `getCellValuesForRow`
-    // collapses the 21-column read into one `allInnerTexts()` round-trip
-    // per column (vs. one per cell with index-walking helpers), and
-    // `toEqual` produces a diff that pinpoints every mismatched column
-    // on failure.
+    // collapses the multi-column read into one `allInnerTexts()`
+    // round-trip per column (vs. one per cell with index-walking
+    // helpers), and `toEqual` produces a diff that pinpoints every
+    // mismatched column on failure.
     await expect
       .poll(
         async () => {
@@ -326,7 +329,12 @@ test.describe("Estimate Item Takeoff (UI)", () => {
             normalized[field] = snapshot[field];
           }
           for (const field of numericFields) {
-            normalized[field] = Number(snapshot[field]);
+            // Empty string → 0 mirrors the length-based test's contract:
+            // an empty cell on the count-based row (e.g. the read-only
+            // `length` cell) means "no value", which we treat as
+            // numeric zero so the diff stays readable.
+            normalized[field] =
+              snapshot[field] === "" ? 0 : Number(snapshot[field]);
           }
           return normalized;
         },

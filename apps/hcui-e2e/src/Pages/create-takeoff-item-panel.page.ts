@@ -17,11 +17,15 @@ export type MeasureType = "count" | "length";
 /**
  * Fields the "Create and Takeoff Estimate Item" side panel can fill.
  *
- * HON-38253 (count-based) requires only `description` + `count`. HON-38322
- * (length-based) requires `description` + `length` + pricing (`price`,
- * `priceUnit`) + labor (`labor`, `laborUnit`). All numeric inputs are
- * stringified to match the DevExtreme number-box `<input>` value contract
- * (the dx-number-box uses `valueChangeEvent="keyup"`, so the test types
+ * Both the count-based scenario (`EstimateItemTakeoff.spec.ts`,
+ * HON-38253) and the length-based scenario
+ * (`EstimateItemTakeoffLength.spec.ts`, HON-38322) drive the panel
+ * through `fillForm` with the same shape: `description` + the chosen
+ * measure value (`count` or `length`) + pricing (`price`, `priceUnit`)
+ * + labor (`labor`, `laborUnit`). Only the measure mode differs
+ * between the two scenarios. All numeric inputs are stringified to
+ * match the DevExtreme number-box `<input>` value contract (the
+ * dx-number-box uses `valueChangeEvent="keyup"`, so the test types
  * real keystrokes — see `fillForm` below).
  */
 export interface ICreateAndTakeoffItemFields {

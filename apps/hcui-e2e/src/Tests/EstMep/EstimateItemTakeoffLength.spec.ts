@@ -112,12 +112,20 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     // unit + labor + labor unit). Capture the create POST BEFORE clicking
     // Commit so the listener is registered before the request fires
     // (HON-38228 race-prevention pattern).
+    //
+    // The predicate intentionally matches on URL + method only, NOT on
+    // status. Including `resp.status() >= 200 && < 300` here would mean
+    // a 4xx response (validation failure, expired bearer, etc.) would
+    // never satisfy the predicate, `waitForResponse` would keep waiting
+    // for a non-existent successful response, and the test would emit a
+    // generic 30 s timeout instead of the actual HTTP error returned by
+    // the server. Asserting `response.ok()` AFTER the wait resolves
+    // surfaces the real status + body in the failure message. Mirrors
+    // the hardening applied in `EstimateItemTakeoff.spec.ts`.
     const createLineItemResponse = page.waitForResponse(
       (resp) =>
         /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(resp.url()) &&
-        resp.request().method() === "POST" &&
-        resp.status() >= 200 &&
-        resp.status() < 300,
+        resp.request().method() === "POST",
       { timeout: 30_000 }
     );
 
@@ -133,7 +141,23 @@ test.describe("Estimate Item Takeoff — length-based (UI)", () => {
     });
     await createPanel.clickCommit();
 
-    const created = (await (await createLineItemResponse).json()) as IEstimateLineItem;
+    // Unpack the response in two steps so the intent is legible at a
+    // glance: `waitForResponse` resolves to a Playwright `Response`, and
+    // `.json()` then resolves the body. Inline `(await (await ...).json())`
+    // hides that pipeline and forces a re-read on every review.
+    const createResponse = await createLineItemResponse;
+    if (!createResponse.ok()) {
+      // Capture the body so the test fails with the server's actual error
+      // (validation message, auth hint, etc.) rather than a downstream
+      // JSON-parse exception when the next line tries to read an
+      // error-shaped payload as an `IEstimateLineItem`.
+      const body = await createResponse.text().catch(() => "<unreadable body>");
+      throw new Error(
+        `[EstimateItemTakeoffLength] POST /estimatelineitem/v1/.../components/create returned ` +
+          `${createResponse.status()} ${createResponse.statusText()} — ${body}`
+      );
+    }
+    const created = (await createResponse.json()) as IEstimateLineItem;
     expect(
       created.id,
       "POST /estimatelineitem/v1/{estimateId}/components/create must return a line item id for cleanup"
