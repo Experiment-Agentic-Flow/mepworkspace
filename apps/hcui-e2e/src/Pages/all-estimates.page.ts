@@ -251,7 +251,11 @@ export class AllEstimatesPage extends BasePage {
 
   /**
    * Locator for the cell that holds the estimate's name. Used both to
-   * assert the row exists and as the dblclick target.
+   * assert the row exists, as a single-click target for row selection,
+   * and as the dblclick target for navigating into the takeoff flow.
+   *
+   * Exact text match avoids substring collisions when one estimate's
+   * name is a prefix of another's.
    *
    * @param name - Exact estimate name to look for in the grid.
    */
@@ -259,16 +263,6 @@ export class AllEstimatesPage extends BasePage {
     return this.grid
       .locator('[data-test-field="name"]')
       .getByText(name, { exact: true });
-  }
-
-  /**
-   * Alias for {@link estimateNameCell} used by tests that only care about
-   * locating a row by name without semantic emphasis on it being a "cell".
-   *
-   * @param name - The exact estimate name to find in the grid.
-   */
-  estimateByName(name: string): Locator {
-    return this.estimateNameCell(name);
   }
 
   /**
@@ -304,26 +298,7 @@ export class AllEstimatesPage extends BasePage {
    * @param name - Exact estimate name to select.
    */
   async selectRow(name: string): Promise<void> {
-    await this.estimateByName(name).click();
-  }
-
-  /**
-   * Open the Create Estimate dialog and return the dialog locator
-   * (without populating any fields). Tests that need to drive the
-   * full wizard flow programmatically should use this helper as the
-   * entry point. The button is targeted by accessible name because
-   * there is no stable test id on it yet.
-   */
-  async openCreateEstimateDialog(): Promise<Locator> {
-    // The button must be enabled, not just visible — see {@link
-    // waitForBootstrap} for the bootstrap-completion rationale.
-    await expect(this.createEstimateButton).toBeEnabled({ timeout: 15_000 });
-    await this.createEstimateButton.click();
-    const dialog = this.page.getByRole("dialog", {
-      name: "Create Estimate",
-    });
-    await dialog.waitFor({ state: "visible", timeout: 10_000 });
-    return dialog;
+    await this.estimateNameCell(name).click();
   }
 
   /**

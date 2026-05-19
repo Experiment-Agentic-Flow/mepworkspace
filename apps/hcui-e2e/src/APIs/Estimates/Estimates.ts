@@ -67,10 +67,19 @@ export class Estimates {
   }
 
   /**
-   * Headers for DELETE requests — same as {@link authHeaders} but without
-   * a Content-Type since DELETE has no request body. The gateway routes
-   * differently when Content-Type is absent on a DELETE, so this distinction
-   * is intentional.
+   * Headers for DELETE requests. Mirrors the headers the HCUI app sends from
+   * `EstimatesService.deleteEstimate` (and the `page.evaluate` call in
+   * `CreateEstimate.spec.ts`): a bare Authorization + `x-application` +
+   * Accept, with NO Content-Type. DELETE has no request body, so omitting
+   * Content-Type keeps the request shape identical to the production call —
+   * if the gateway ever starts rejecting requests with a stray
+   * `Content-Type: application/json` on bodyless DELETEs the tests will
+   * still match production behaviour.
+   *
+   * Limitation: this is observational, not contractual — the gateway's
+   * documented behaviour for Content-Type on DELETE has not been verified.
+   * If a future regression points at this header set, re-add
+   * `Content-Type: application/json` and re-test against the real backend.
    */
   private get deleteHeaders(): Record<string, string> {
     return {
