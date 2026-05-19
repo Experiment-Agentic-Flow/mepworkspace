@@ -147,7 +147,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   addCustomItemToAssembly() {
     if (this.selectedCustomItems.length) {
-      const assemblyCustomItem = this.assemblyMapper.mapLineItemToAssemblyItem(this.selectedCustomItems[0]);
+      const assemblyCustomItem = this.assemblyMapper.mapCustomLineItemToAssemblyItem(this.selectedCustomItems[0]);
       this.assemblyItemsFacade.customItemAdded(assemblyCustomItem);
     }
     this.toastService.success(

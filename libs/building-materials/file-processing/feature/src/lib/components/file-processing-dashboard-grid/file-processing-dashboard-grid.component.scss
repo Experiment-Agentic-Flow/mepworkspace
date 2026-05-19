@@ -112,10 +112,11 @@
     }
   }
 
-  .dx-overlay-content[role='tooltip'] {
+  .dx-overlay-content:has(.status-popup-content),
+  .dx-overlay-content:has(.step-row) {
     border-radius: 8px;
     border: 1px solid $col_neutral_gray_0;
-    background-color: $col_neutral_white;
+    background-color: $col_neutral_white !important;
 
     box-shadow:
       0 4px 6px -1px rgba(0, 0, 0, 0.1),

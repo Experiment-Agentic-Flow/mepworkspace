@@ -1,9 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
+import { EMPTY, Subject } from 'rxjs';
 import { SharedUserSettingsFacade } from '../+state/user-settings.facade';
 import { UserSettingsApiService } from './user-settings-api.service';
-import { signal } from '@angular/core';
 
 describe('UserSettingsApiService', () => {
   let sharedUserSettingsFacade: SharedUserSettingsFacade;
@@ -12,6 +12,7 @@ describe('UserSettingsApiService', () => {
     sharedUserSettingsFacade = MockService(SharedUserSettingsFacade, {
       userSettings: signal({}),
       updateUserSettings: jest.fn(),
+      IsUserSettingsLoaded$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -50,6 +51,28 @@ describe('UserSettingsApiService', () => {
         propertyValue,
         toastTranslationKeys
       );
+    });
+  });
+
+  describe('loadedPromise', () => {
+    it('should not resolve until IsUserSettingsLoaded$ emits true', async () => {
+      const subject = new Subject<boolean>();
+      sharedUserSettingsFacade.IsUserSettingsLoaded$ = subject.asObservable();
+
+      const api = TestBed.inject(UserSettingsApiService);
+
+      let resolved = false;
+      api.loadedPromise.then(() => {
+        resolved = true;
+      });
+
+      subject.next(false);
+      await jest.runAllTimersAsync();
+      expect(resolved).toBe(false);
+
+      subject.next(true);
+      await jest.runAllTimersAsync();
+      expect(resolved).toBe(true);
     });
   });
 
