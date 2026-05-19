@@ -1380,7 +1380,10 @@
       "okButton": "OK",
       "cancelButton": "nl - Cancel"
     },
-
+    "duplicateEstimateFailed": {
+      "title": "nl - Duplicate Estimate Failed",
+      "message": "nl - The estimate was not duplicated because of one or more errors:"
+    },
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
@@ -2087,6 +2090,18 @@
       "viewDeleteSuccess": "nl - View successfully deleted."
     }
   },
+  "typeName": {
+    "estimateItem": "nl - Estimate Item",
+    "estimateItems": "nl - Estimate Items",
+    "totalsPageItem": "nl - Totals Page Item",
+    "totalsPageItems": "nl - Totals Page Items",
+    "wbsHierarchy": "nl - WBS Hierarchy",
+    "wbsHierarchies": "nl - WBS Hierarchies",
+    "wbsItem": "nl - WBS Item",
+    "wbsItems": "nl - WBS Items",
+    "wbsEstimateIntersect": "nl - WBS Estimate Intersect",
+    "wbsEstimateIntersects": "nl - WBS Estimate Intersects"
+  },
   "errorMessageForServiceFailures": {
     "loadingData": "nl - Failed to load data",
     "gettingData": "nl - Error getting data",
@@ -2117,6 +2132,7 @@
     "updatingItems": "nl - Failed to update items",
     "creatingItems": "nl - Failed to create items",
     "deletingItems": "nl - Failed to delete items",
+    "loadingItems": "nl - Failed to load items",
     "creatingWbsItems": "nl - Failed to create {{count}} WBS items",
     "creatingWbsHierarchies": "nl - Failed to create {{count}} WBS Hierarchies",
     "createUpdateDeleteItems": "nl - Failed to create, update, and or delete items",

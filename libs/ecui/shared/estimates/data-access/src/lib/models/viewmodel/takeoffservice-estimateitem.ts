@@ -1,12 +1,13 @@
 import { Undefined } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { CostItem } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
+import { EstimateItemDto } from "@hcworkspace/ecui/shared/estimates/model";
 
 // this is just a utility class with static methods.  Ideally this will move to estimate utils library
 export class TakeoffServiceEstimateItem {
 
   /*** Construct Estimate Item Service***/
-  public static getEstimateItem(dto: EstimateItem): EstimateItem {
+  public static getEstimateItem(dto: EstimateItemDto): EstimateItem {
     const estimateId = dto.estimateId;
     const estimateItemId = dto.id;
     const estimateItem = new EstimateItem(estimateId, estimateItemId);
@@ -18,10 +19,12 @@ export class TakeoffServiceEstimateItem {
 
     return estimateItem;
   }
+
   public static stringifyPayload(estimateItem: EstimateItem): string {
     const payload: any = estimateItem.toDto();
     return JSON.stringify(payload);
   }
+  
   public static parsePayload(estimateItem: EstimateItem, payload: any) {
     const json = typeof payload === "string" ? JSON.parse(payload) : payload;
     const checkConsistency = true; // TODO: make this some sort of setting
