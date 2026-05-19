@@ -30,7 +30,6 @@
     [rightPanelTitle]="rightCanvasPanelData()?.title"
     (rightPanelClose)="closeRightCanvasPanel()"
     [isBottomPanelOpen]="isMeasurementSummaryOpen()"
-    [customRightPanelHeaderTemplate]="rightCanvasPanelData()?.customHeaderTemplateRef"
   >
     @switch (leftCanvasPanelContext().type) {
       @case (LeftCanvasPanelType.Drawings) {
