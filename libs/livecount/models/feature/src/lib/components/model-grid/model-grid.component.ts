@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest, Model3DWithVersionsExpansionState } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -25,7 +25,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   selectAll = false;
-  models: Model3D[];
+  models: Model3DWithVersionsExpansionState[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
   private readonly activeVersionPropertyName = 'activeVersion';
@@ -38,6 +38,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   isHubConnected: boolean;
   isManageModalVisible = false;
+  expandedRows: string[] = [];
 
   constructor(
     private newModelListGridConfig: ModelGridConfig,
@@ -88,12 +89,13 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Handle models data with proper memory management
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
-      // Create a new array reference with immutable copies of each model
+      // Create a new array reference with immutable copies of each model and add expansion state tracking
       this.models =
         models?.map((model) => ({
           ...model,
           activeVersion: { ...model.activeVersion }, // Deep copy activeVersion
-        })) ?? [];
+          isVersionsRowExpanded: this.expandedRows.includes(model.id),
+        } as Model3DWithVersionsExpansionState)) ?? [];
 
       // Update grid data source
       this.gridOptions.dataSource = this.models;
@@ -139,6 +141,10 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.masterDetail = {
+      enabled: false,
+      template: 'previousVersionsTemplate',
+    };
     this.gridOptions.noDataInfoGraphic = {
       imageSrc: '', //to add the respective img
       title: this.translocoService.translate(`${featureScopeName}.noModelList.title`),
@@ -175,6 +181,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   onAddNewModel(): void {
@@ -341,6 +348,30 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       const model: Model3D = e.data;
       this.modelsFacade.selectedModel(model.activeVersion.connectFileId);
       this.router.navigate(['/quantity-takeoff']);
+    } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
+      const hasPreviousVersions = e.row.data.versions && e.row.data.versions.length > 0;
+      if (hasPreviousVersions) {
+        if (e.row.data.isVersionsRowExpanded) {
+          // Collapse the row
+          e.row.data.isVersionsRowExpanded = false;
+          this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
+          e.component.collapseRow(e.row.data.id);
+        } else {
+          // Expand the row
+          e.row.data.isVersionsRowExpanded = true;
+          e.component.expandRow(e.row.data.id);
+          const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+          this.expandedRows.push(e.row.data.id);
+          selectedRow.classList.add('row-expanded');
+        }
+      }
+    }
+  }
+
+  onCellPrepared(e: any) {
+    if (!!e.row && e.row.data?.isVersionsRowExpanded === true) {
+      const selectedRow = e.component.getRowElement(e.row.rowIndex)?.[0];
+      selectedRow?.classList.add('row-expanded');
     }
   }
 

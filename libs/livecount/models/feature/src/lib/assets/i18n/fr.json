@@ -9,13 +9,14 @@
     "addNewVersionTooltip": "Ajouter une nouvelle version",
     "newVersionAvailableTooltip": "Nouvelle version disponible",
     "status": "Statut",
+    "showPreviousVersions": "Afficher les versions précédentes",
+    "hidePreviousVersions": "Masquer les versions précédentes",
     "selectNewVersion": {
       "title": "Sélectionner une nouvelle version",
       "description": "Sélectionner une nouvelle version pour le modèle",
       "cancel": "Annuler",
       "addVersionBtn": "Ajouter la version"
     },
-    "dateFormat": "jj/mm/aaaa",
     "uploaded": "Téléchargé",
     "modelStatus": {
       "none": "Aucun",

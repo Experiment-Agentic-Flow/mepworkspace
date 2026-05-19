@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "You cannot remove drawing",
       "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
       "autoRenameDrawings": "Automatically rename drawing(s)",
-      "autoRenameDrawingsTooltip": "Sets the drawing name based on data from the drawing's title block."
+      "autoRenameDrawingsTooltip": "Sets the drawing name based on data from the drawing's title block.",
+      "prefix": "Prefix",
+      "suffix": "Suffix",
+      "drawingNamePreview": "drawing name",
+      "previewLabel": "Preview"
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
