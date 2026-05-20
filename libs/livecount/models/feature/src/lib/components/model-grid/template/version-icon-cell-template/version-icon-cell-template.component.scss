@@ -1,29 +1,3 @@
-.version-cell-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-  text-align: center;
-  width: 100%;
-  height: 100%;
-}
-
-.version-cell-inner {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  width: 100%;
-  height: 100%;
-  padding-left: 5px;
-  gap: 25px;
-}
-
-.version-number-label {
-  font-size: 13px;
-  line-height: 1;
-  color: inherit;
-  white-space: nowrap;
-}
-
 .version-add-icon-button,
 .new-version-available-button {
   width: 22px;
@@ -35,6 +9,12 @@
   align-items: center;
   justify-content: center;
   outline: none;
+  position: relative;
+  top: 6px;
+
+  img {
+    display: block;
+  }
 }
 
 .version-add-icon-button {
