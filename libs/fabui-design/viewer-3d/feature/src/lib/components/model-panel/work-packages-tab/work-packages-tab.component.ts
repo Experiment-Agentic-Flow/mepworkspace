@@ -168,6 +168,21 @@ export class WorkPackagesTabComponent {
   readonly devMode = isDevMode;
 
   // Computed
+
+  /** Work packages with status enriched from WorkPackagesService (the source of truth for status). */
+  readonly statusEnrichedWorkPackages = computed(() => {
+    const wps = this.workPackages();
+    const wpRecords = this.wpService.workPackages();
+    const statusMap = new Map(wpRecords.map((w) => [w.id, w.status]));
+    return wps.map((wp) => {
+      const status = statusMap.get(wp.id);
+      if (status && wp.fabDataWorkPackage?.status !== status) {
+        return { ...wp, fabDataWorkPackage: { ...wp.fabDataWorkPackage, status } };
+      }
+      return wp;
+    });
+  });
+
   readonly usedWpColors = computed(() =>
     this.workPackages()
       .map((wp) => wp.workPackageColor)
@@ -897,6 +912,7 @@ export class WorkPackagesTabComponent {
       endDate: data.endDate ? new Date(data.endDate) : new Date(),
       color: data.color,
       description: data.description || undefined,
+      status: data.status,
       tags: data.tags,
       vdcDueDate: data.vdcDueDate || undefined,
       fabricationStartDate: data.fabricationStartDate || undefined,
