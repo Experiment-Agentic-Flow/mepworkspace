@@ -35,6 +35,9 @@
  */
 
 import { AssemblyStatusType, DomainType, IFabItem } from '../models/assembly.model';
+// File-replaced per Angular build (dev/stg/prod); path import triggers Nx boundary — intentional for mock seeds.
+// eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
+import { environment } from 'apps/fabui-design/src/environments/environment';
 
 const westminsterModelFile = 'Westminster Pipe Demo 2024.trb';
 
@@ -323,7 +326,7 @@ function universityLoose(wpId: string, suffixes: number[]): IFabItem[] {
 
 /**
  * Westminster Pipe Demo 2024 — Corsa snapshot from 2026-05-20.
- * TC project `yo3lngPShY4`, file id `rsMneTzaHKY`.
+ * TC project / file ids come from environment (staging vs prod) via `protoTcProjectMap`.
  * 10 WPs (HWS-L4-001, HWR-L4-001, VNT-L4-001, GAS-L4-001, HWR-L4-002, HWS-L4-002, RFS-L4-001, RFL-L4-001, HNG-L4-001, HNG-L4-002), 222 assemblies.
  */
 function buildWestminsterSeed(): ModelWpSeed {
@@ -331,8 +334,9 @@ function buildWestminsterSeed(): ModelWpSeed {
     modelId: 'westminster-seed',
     modelFileName: westminsterModelFile,
     projectId: 'PROJ-001',
-    trimbleConnectProjectId: 'yo3lngPShY4',
-    trimbleFileId: 'rsMneTzaHKY',
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? 'yo3lngPShY4',
+    trimbleFileId: environment.protoTcProjectMap?.['PROJ-001']?.fileId ?? 'rsMneTzaHKY',
     workPackages: [
       {
         fabItemType: 'wp',
@@ -4978,7 +4982,7 @@ const HNG_A_001_LOOSE: number[] = [
 
 /**
  * University Science Building — Corsa snapshot from 2026-05-20.
- * TC project `fw1diuMv6YY`, file id `tqMrP5EYq4w`.
+ * TC project / file ids come from environment via `protoTcProjectMap`.
  * 3 WPs (DWR-A-001, DWS-A-001, HNG-A-001), 6 assemblies.
  */
 function buildUniversityScienceSeed(): ModelWpSeed {
@@ -4986,8 +4990,9 @@ function buildUniversityScienceSeed(): ModelWpSeed {
     modelId: 'university-science-seed',
     modelFileName: 'Westminster Demo.trb',
     projectId: 'PROJ-006',
-    trimbleConnectProjectId: 'fw1diuMv6YY',
-    trimbleFileId: 'tqMrP5EYq4w',
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
+    trimbleFileId: environment.protoTcProjectMap?.['PROJ-006']?.fileId ?? 'tqMrP5EYq4w',
     workPackages: [
       {
         fabItemType: 'wp',
@@ -5462,11 +5467,14 @@ export function findRuntimeModelKeyForWorkPackageId(workPackageId: string): stri
   return undefined;
 }
 
-/** Static Corsa id for known Trimble Connect staging UUIDs used in mock seeds. */
+/** Corsa project id for a Trimble Connect project UUID (from `protoTcProjectMap` or staging fallback). */
 export function corsaProjectIdForTrimble(tcProjectId: string): string | undefined {
-  const map: Record<string, string> = {
+  const cfg = environment.protoTcProjectMap ?? {};
+  const fromConfig = Object.entries(cfg).find(([, v]) => v.projectId === tcProjectId)?.[0];
+  if (fromConfig) return fromConfig;
+  const stagingFallback: Record<string, string> = {
     yo3lngPShY4: 'PROJ-001',
     fw1diuMv6YY: 'PROJ-006',
   };
-  return map[tcProjectId];
+  return stagingFallback[tcProjectId];
 }

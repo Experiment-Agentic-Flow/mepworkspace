@@ -190,7 +190,9 @@ describe('DataAccessService', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
       service.getProjects(1, 200).subscribe((result) => {
-        expect(result.data.length).toEqual(200);
+        // Prototype share-out: MOCK_PROJECTS only includes PROTOTYPE_PROJECT_IDS (2 projects).
+        expect(result.data.length).toEqual(2);
+        expect(result.pagination.totalItems).toEqual(2);
         expect(httpClient.post).not.toHaveBeenCalled();
         consoleSpy.mockRestore();
         done();
