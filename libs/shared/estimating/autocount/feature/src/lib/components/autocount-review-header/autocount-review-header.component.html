@@ -1,5 +1,7 @@
-  <i class="modus-icons" role="button" (click)="close.emit()">chevron_left</i>
-  <h3 *transloco="let t; read: 'autoCount.reviewPanel'">{{ t('autoCountReviewLabel') }}</h3>
+ @if (title) {
+    <h3>{{ title }}</h3>
+  } 
+   
   <div class="view-toggle">
     <button
       class="view-toggle-btn"
@@ -16,4 +18,8 @@
       <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
     </button>
   </div>
-  <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
+
+  @if (showCloseButton) {
+    <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
+  }
+ 

@@ -1,4 +1,4 @@
-<div id="autoCountReviewInGrid" *transloco="let t; read: 'autoCount.searchResult'">
+<div id="autoCountReviewInGrid" *transloco="let t; read: 'autoCount.reviewPanel'">
   <div id="autoCountMainContent">
     <mep-autocount-result-matches
       class="autocount-result-matches"
@@ -17,6 +17,8 @@
       [showMissedSymbolsToggle]="false"
       (close)="onClose()"
       (reviewOnDrawing)="onReviewOnDrawing()"
+      title="{{ t('autoCountReviewLabel') }}"
+      [showCloseButton]="true"
     />
   </header>
 

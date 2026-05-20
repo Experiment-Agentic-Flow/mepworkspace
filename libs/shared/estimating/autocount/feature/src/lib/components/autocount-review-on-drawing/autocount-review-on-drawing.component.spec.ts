@@ -1,6 +1,7 @@
 import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -9,8 +10,8 @@ import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocou
 import { AutocountReviewOnDrawingComponent } from './autocount-review-on-drawing.component';
 
 describe('AutocountReviewOnDrawingComponent', () => {
-  let component: AutocountReviewOnDrawingComponent;
-  let fixture: ComponentFixture<AutocountReviewOnDrawingComponent>;
+  let component!: AutocountReviewOnDrawingComponent;
+  let fixture!: ComponentFixture<AutocountReviewOnDrawingComponent>;
   let autocountFacade: AutocountFacade;
 
   beforeEach(async () => {
@@ -18,6 +19,7 @@ describe('AutocountReviewOnDrawingComponent', () => {
 
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+    autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.None } as any);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -39,11 +41,6 @@ describe('AutocountReviewOnDrawingComponent', () => {
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    fixture = undefined;
-    component = undefined;
   });
 
   function createComponent() {
@@ -78,12 +75,40 @@ describe('AutocountReviewOnDrawingComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should call closeContext on the facade', () => {
+    it('should call closeContext when context is ReviewingOnDrawing', () => {
+      autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing } as any);
       createComponent();
 
       component.ngOnDestroy();
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+
+    it('should call closeContext when context is AddingMissedSymbols', () => {
+      autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.AddingMissedSymbols } as any);
+      createComponent();
+
+      component.ngOnDestroy();
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+
+    it('should not call closeContext when context is something else', () => {
+      autocountFacade.activeContext = jest.fn().mockReturnValue({ type: AutocountContextType.ListingResults } as any);
+      createComponent();
+
+      component.ngOnDestroy();
+
+      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+    });
+
+    it('should not call closeContext when context is undefined', () => {
+      autocountFacade.activeContext = jest.fn().mockReturnValue(undefined);
+      createComponent();
+
+      component.ngOnDestroy();
+
+      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
     });
   });
 });

@@ -54,17 +54,54 @@ describe('AutocountReviewHeaderComponent', () => {
     });
   });
 
-  describe('close output', () => {
-    it('should emit when the chevron back icon is clicked', () => {
-      jest.spyOn(component.close, 'emit');
-
-      const chevronIcon = fixture.debugElement.queryAll(By.css('i.modus-icons'))[0];
-      chevronIcon.nativeElement.click();
-
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
+  describe('title input', () => {
+    it('should default to empty string', () => {
+      expect(component.title).toBe('');
     });
 
+    it('should render an h3 when title is set', () => {
+      component.title = 'My Title';
+      fixture.detectChanges();
+
+      const h3 = fixture.nativeElement.querySelector('h3');
+      expect(h3?.textContent?.trim()).toBe('My Title');
+    });
+
+    it('should not render an h3 when title is empty', () => {
+      component.title = '';
+      fixture.detectChanges();
+
+      const h3 = fixture.nativeElement.querySelector('h3');
+      expect(h3).toBeNull();
+    });
+  });
+
+  describe('showCloseButton input', () => {
+    it('should default to false', () => {
+      expect(component.showCloseButton).toBe(false);
+    });
+
+    it('should not render the close button when false', () => {
+      component.showCloseButton = false;
+      fixture.detectChanges();
+
+      const closeBtn = fixture.nativeElement.querySelector('#closeAutoCountSidePanelBtn');
+      expect(closeBtn).toBeNull();
+    });
+
+    it('should render the close button when true', () => {
+      component.showCloseButton = true;
+      fixture.detectChanges();
+
+      const closeBtn = fixture.nativeElement.querySelector('#closeAutoCountSidePanelBtn');
+      expect(closeBtn).not.toBeNull();
+    });
+  });
+
+  describe('close output', () => {
     it('should emit when the close icon is clicked', () => {
+      component.showCloseButton = true;
+      fixture.detectChanges();
       jest.spyOn(component.close, 'emit');
 
       const closeIcon = fixture.debugElement.query(By.css('#closeAutoCountSidePanelBtn'));
