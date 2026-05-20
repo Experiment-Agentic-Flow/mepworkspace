@@ -36,7 +36,6 @@
       </div>
 
       <div class="viewer-sort-footer" role="group" [attr.aria-label]="orderAriaLabel()">
-        <span class="viewer-sort-footer-label">Order</span>
         <div class="viewer-sort-direction-buttons">
           <button
             type="button"
@@ -48,7 +47,7 @@
             (click)="selectDirection('asc', $event)"
           >
             <!-- Modus Outlined arrow-up (plain directional arrow) -->
-            <modus-wc-icon name="arrow_up" decorative size="md" class="viewer-sort-dir-icon"></modus-wc-icon>
+            <modus-wc-icon name="arrow_up" decorative size="sm" class="viewer-sort-dir-icon"></modus-wc-icon>
           </button>
           <button
             type="button"
@@ -60,7 +59,7 @@
             (click)="selectDirection('desc', $event)"
           >
             <!-- Modus Outlined arrow-down (plain directional arrow) -->
-            <modus-wc-icon name="arrow_down" decorative size="md" class="viewer-sort-dir-icon"></modus-wc-icon>
+            <modus-wc-icon name="arrow_down" decorative size="sm" class="viewer-sort-dir-icon"></modus-wc-icon>
           </button>
         </div>
       </div>
