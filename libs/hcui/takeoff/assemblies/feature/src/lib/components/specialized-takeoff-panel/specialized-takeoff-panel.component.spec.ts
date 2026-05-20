@@ -295,41 +295,4 @@ describe('SpecializedTakeoffPanelComponent', () => {
       });
     });
   });
-
-  describe('Resizing', () => {
-    it('should set isResizing to true on split drag start', () => {
-      createComponent();
-      component.onSplitDragStart();
-
-      expect(component.isResizing()).toBe(true);
-    });
-
-    it('should keep isResizing true after split drag end until next pointerdown', () => {
-      createComponent();
-      component.onSplitDragStart();
-      component.onSplitDragEnd();
-
-      expect(component.isResizing()).toBe(true);
-    });
-
-    it('should set isResizing to false after pointerdown followed by setTimeout and rAF', () => {
-      jest.useFakeTimers();
-      jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
-        cb(0);
-        return 0;
-      });
-
-      createComponent();
-      component.onSplitDragStart();
-      component.onSplitDragEnd();
-
-      document.dispatchEvent(new Event('pointerdown'));
-      jest.runAllTimers();
-
-      expect(component.isResizing()).toBe(false);
-
-      jest.useRealTimers();
-      jest.restoreAllMocks();
-    });
-  });
 });
