@@ -50,7 +50,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: 70,
+          width: 60,
           cssClass: 'editable-cell',
         },
       },

@@ -1,3 +1,8 @@
+.version-icon-container {
+  display: flex;
+  align-items: center;
+}
+
 .version-add-icon-button,
 .new-version-available-button {
   width: 22px;
@@ -9,12 +14,6 @@
   align-items: center;
   justify-content: center;
   outline: none;
-  position: relative;
-  top: 6px;
-
-  img {
-    display: block;
-  }
 }
 
 .version-add-icon-button {
