@@ -1,5 +1,5 @@
 import { ViewGroupRec, ViewRecGroupType, ViewSortInfo } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
+import { ChangeMethod, FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { Estimate } from "./Estimate";
@@ -15,6 +15,10 @@ export enum TotalsPageRowItemType {
   NetCosts = 3,
   GrandTotal = 4,
   CostType = 5,
+    // these are for diplaying tablular, they are run-time only
+    PercentNet = 5,
+    Hours = 6,
+    WbsTableEntry = 7,    
 }
 
 // this is an item that exists for displaying the totals page views
@@ -23,6 +27,14 @@ export enum TotalsPageRowItemType {
 // these items from the list of active markups and subtotals
 //
 
+export class TotalsPageItemValueToTextMaps {
+  static readonly calcType: ValueToText[] =  [
+      { value: MarkupCalcType.Percent, text: 'Percent', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.percent' },
+      { value: MarkupCalcType.PerHour, text: 'Per Hour', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.perHour' },
+      { value: MarkupCalcType.LumpSum, text: 'Lump Sum', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.lumpSum' },
+      { value: MarkupCalcType.MarginPercent, text: 'Margin Percent', translationKey: 'estimates.estimate.manageTotalsPage.typeLabels.margin' },
+    ];
+}
 
 export class TotalsPageRowItem extends EstimatingEntity {
   excludeFromReports: boolean = false;
@@ -265,7 +277,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
     return FieldPath.setValueFromPropertyPath(estimateItem, fieldName, value);
   }
 
-  public static generateFromEstimate(estimate: Estimate, horizontal = false): TotalsPageRowItem[] {
+  public static generateFromEstimate(estimate: Estimate, tabular = true): TotalsPageRowItem[] {
     const totalsPageRowItems: TotalsPageRowItem[] = [];
     let order = 1;
     let netCostsSum = 0;
@@ -275,7 +287,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
     allCostTypes.sort((a,b) => a.order - b.order);
     estimate.loadNetCostsFromItems();
 
-    if ( ! horizontal) {
+    if ( ! tabular) {
       let totalsPageRowItem: TotalsPageRowItem;
       // allCostTypes includes deleted-but-used cost types, at the end of the list
       allCostTypes.forEach(ct => {
@@ -343,6 +355,52 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
         totalsPageRowItem.order = order++;
         totalsPageRowItems.push(totalsPageRowItem);
+      }
+
+    if (tabular && totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.NetCosts) {
+        const totalsPageRowItemPercentNet = new TotalsPageRowItem(estimate, 'percentNetId', 'Percent Net');  // these names have to be localized elsewhere
+        const totalsPageItemNetCosts = totalsPageRowItems.last();
+        
+        totalsPageRowItemPercentNet.type = TotalsPageRowItemType.PercentNet;
+        totalsPageRowItemPercentNet.totalsPageItem = new TotalsPageItem(estimate, totalsPageRowItemPercentNet.id, totalsPageRowItemPercentNet.name);
+        totalsPageRowItemPercentNet.order = order++;
+        totalsPageRowItems.push(totalsPageRowItemPercentNet);
+        
+        const totalsPageRowItemHours = new TotalsPageRowItem(estimate, 'hoursId', 'Hours'); // these names have to be localized elsewhere
+        totalsPageRowItemHours.type = TotalsPageRowItemType.Hours;
+
+        if (!totalsPageRowItemHours.calculatedTotalsByCostTypeCode) {
+          totalsPageRowItemHours.calculatedTotalsByCostTypeCode = {}
+        }
+
+        if (!totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode) {
+          totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode = {}
+        }
+
+        allCostTypes.forEach(ct => {
+          if (!totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code]) {
+            totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code] = new TotalsPageItemCalculatedValue();
+          }
+
+          totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code].total = estimate.netCostsByCostCode[ct.code].quantity;
+
+          if (!totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code]) {
+            totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code] = new TotalsPageItemCalculatedValue();
+          }                  
+
+          let netTotal = totalsPageItemNetCosts.calculatedTotals?.total ?? 0;
+          if (netTotal) {
+            let netNetByCost = 0;
+            if (totalsPageItemNetCosts?.calculatedTotalsByCostTypeCode[ct.code]) 
+              netNetByCost = totalsPageItemNetCosts?.calculatedTotalsByCostTypeCode[ct.code].total;
+
+            totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code].total = 100 * (netNetByCost/netTotal);
+          }
+        });
+
+        totalsPageRowItemHours.totalsPageItem = new TotalsPageItem(estimate, totalsPageRowItemHours.id, totalsPageRowItemHours.name);
+        totalsPageRowItemHours.order = order++;
+        totalsPageRowItems.push(totalsPageRowItemHours);
       }
     });
 

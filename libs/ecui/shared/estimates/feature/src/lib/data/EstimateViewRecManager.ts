@@ -17,6 +17,7 @@ import {
   RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
+  ConditionUtils,
   FieldUtils,
   FormatParse,
 } from '@hcworkspace/ecui/utils-common';
@@ -292,6 +293,30 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           //handle Productivity Unit
           if (dataType === DataType.String && EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
             text = this.getConversionUnitText(dataItem, value, fieldName);
+          }
+        }
+      }
+    } else if (dataItem instanceof TotalsPageRowItem) {
+      if (dataType === DataType.Number && fieldName === TotalsPageRowItem.nameof("calcType")) {
+        text = "";
+        if (dataItem.isMarkup) {
+          if (valueToTextMap) {
+            const vtt = valueToTextMap?.find(vtt => vtt.value === value);
+            if (vtt) {
+              text = vtt.text;    
+            }
+          } else {
+            text = value.toString();
+          }
+        }
+      } else if (dataType === DataType.Number) {
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo?.rowFormattingRules?.length) {
+          for (let rule of viewInfo.rowFormattingRules) {
+            if (ConditionUtils.recordMatchesConditions(dataItem, rule.conditions)) {
+                formatString = rule.format;
+                break;
+            }
           }
         }
       }
@@ -850,6 +875,17 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
     if (this.viewRecParent !== undefined) {
       viewRecs = this.viewRecParent.getAllChildren(this.viewRecTypeId);
+      if (this.viewRecTypeId === TotalsPageRowItem.typeId) {
+        const percentNetRow = viewRecs.find(vr => vr instanceof TotalsPageRowItem && vr.type === TotalsPageRowItemType.PercentNet) as TotalsPageRowItem;
+        if (percentNetRow) {
+          percentNetRow.name = this.translation.translate("fieldDisplayNames.totalsPageRowItem.percentNetRowName");
+        }
+
+        const hoursRow = viewRecs.find(vr => vr instanceof TotalsPageRowItem && vr.type === TotalsPageRowItemType.Hours) as TotalsPageRowItem;
+        if (hoursRow) {
+          hoursRow.name = this.translation.translate("fieldDisplayNames.totalsPageRowItem.hoursRowName");
+        }
+      }
     }
 
     return viewRecs;

@@ -2389,7 +2389,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   };
 
   get printExportFunctors() {
-    return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
+    return this.isTotalsPageView(this.viewState.getViewInfo()) ? this.totalFunctors : undefined;
   }
 
   isTakeoffView(view: ViewInfo) {

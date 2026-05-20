@@ -537,6 +537,7 @@ export enum ViewInfoKeys {
   TotalsPage = "TotalsPage",
   WbsItems = "WbsItems",
   ItemTotalsByWbs = "ItemTotalsByWbs",
+  TotalsPageLedger = "TotalsPageLedger",
 }
 
 export enum ViewInfoOperations {
@@ -571,6 +572,12 @@ export class ViewOperationData {
   view: ViewInfo;
   // New view; mainly for Duplicate and SaveAs
   clone: ViewInfo;
+}
+
+export interface ViewInfoRowFormattingRule {
+  conditions: ViewConditionInfo[];
+  matchColumnFieldName: string;
+  format: string;
 }
 
 // something like a WinEst filter
@@ -608,6 +615,7 @@ export class ViewInfo {
   descriptionOrNameFieldName: string; // This is whatever the user decides.  It is the field that gets indented for nested sorts, also the field where "Grand Total" goes on grand total rows
   viewRecTypeId: string;
   defaultNumberFormat: string;
+  rowFormattingRules: ViewInfoRowFormattingRule[];
 
   constructor(
     viewRecTypeId?: string,

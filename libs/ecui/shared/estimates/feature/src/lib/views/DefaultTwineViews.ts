@@ -8,7 +8,7 @@ import { WbsType } from '../data/WbsType';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem } from "../data/totalspagerowitem";
+import { TotalsPageRowItem, TotalsPageRowItemType } from "../data/totalspagerowitem";
 import { TypeId } from "../data/TypeId";
 import { TotalsPageItemCalculatedValue } from "../data/totalspageitem";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
@@ -826,8 +826,8 @@ export class DefaultTwineViews {
     return view;
   }*/
 
-  public createTotalsPageView(): ViewInfo {
-    const viewName = "Totals Page"
+  public createLedgerTotalsPageView(): ViewInfo {
+    const viewName = "Totals Page - Ledger"
 
     const columnFieldNames = [
       FieldPath.nameof<TotalsPageRowItem>("percent"),
@@ -845,9 +845,50 @@ export class DefaultTwineViews {
 
     const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
-    view.name = this.translation.translate('estimates.views.twineViews.totalsPage');
+    view.name = this.translation.translate('estimates.views.twineViews.totalsPageLedger');
+    view.id = viewName;
+    view.key = ViewInfoKeys.TotalsPage;
+    return view;
+  }
+
+  public createTabularTotalsPageView(): ViewInfo {
+    const viewName = "Totals Page - Tabular"
+    const totalFieldName = FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+    const columnFieldNames = [
+      FieldPath.nameof<TotalsPageRowItem>("calcType"),
+      FieldPath.nameof<TotalsPageRowItem>("value"),
+      FieldPath.nameof<TotalsPageRowItem>("name"),
+    ];
+
+    for (let costType of this.costTypes){
+      columnFieldNames.push(TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + "." + costType.code + "." + totalFieldName);
+    }
+
+    columnFieldNames.push(FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + totalFieldName);
+
+    const columns = this.createColumns(columnFieldNames, viewName, TypeId.TotalsPageRowItem);
+
+    const sorts = [];
+
+    const conditions = [];
+
+    const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, sorts, conditions);
+    view.type = ViewInfoType.TrimbleSupplied;
+    view.name = this.translation.translate('estimates.views.twineViews.totalsPageTabular');
     view.id = ViewInfoKeys.TotalsPage;
     view.key = ViewInfoKeys.TotalsPage;
+
+    view.rowFormattingRules = [
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.PercentNet)],
+        format: "P1:Z-",
+        matchColumnFieldName: ""
+      },
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.Hours)],
+        format: "N0:Z-",
+        matchColumnFieldName: ""
+      }
+    ];
+
     return view;
   }
 
@@ -1028,11 +1069,11 @@ export class DefaultTwineViews {
       this.namedViews.push({ name: view.name, creator: () => this.createUnitCostsView() });
     }
 
-    view = this.createTotalsPageView();
+    view = this.createTabularTotalsPageView();
     if (view) {
-      this.namedViews.push({ name: view.name, creator: () => this.createTotalsPageView() });
-    }
-
+      this.namedViews.push({ name: view.name, creator: () => this.createTabularTotalsPageView() });
+	}
+	
     view = this.createWbsItemView();
     if (view) {
       this.namedViews.push({ name: view.name, creator: () => this.createWbsItemView() });
