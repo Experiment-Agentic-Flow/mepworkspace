@@ -85,33 +85,64 @@ export class EstimatePage extends BasePage {
    * Either way, this method exits once the Estimate Item tab is visible.
    */
   async waitForReady(): Promise<void> {
-    // Wait for whichever takeoff landing state appears first. Each leg is
-    // wrapped in `.catch(() => null)` so the LOSING leg's eventual 60 s
-    // timeout cannot surface as an unhandled rejection on a test that has
-    // already moved on — `Promise.race` only forwards the first settlement
-    // and the loser keeps running in the background until its waitFor
-    // rejects. Resolving to `null` on rejection turns each leg into a
-    // value-or-`null`, and the first non-null value tells us which
-    // branch the resolver took.
+    // Wait for whichever takeoff landing state appears first.
     //
-    // Known limitation: `Promise.race` returns the first SETTLEMENT,
-    // including a `null` from a leg whose `.waitFor` timed out. If leg A
-    // times out a millisecond before leg B would have fulfilled, the
-    // race returns `null` and we throw "neither became visible" even
-    // though leg B was about to succeed. Both legs share the same 60 s
-    // budget and start simultaneously, so the window where this matters
-    // is at most a few milliseconds and effectively means the resolver
-    // is genuinely stuck — but it is technically possible to false-
-    // negative in that window.
+    // We use `Promise.any` rather than `Promise.race` because the two
+    // legs are NOT plain "first-to-settle wins": each leg's `.waitFor`
+    // can timeout, and we only want the FIRST FULFILLED non-null result
+    // to decide the branch. With `Promise.race`, a leg that timed out
+    // first (settling to `null` via the `.catch` wrapper) would beat
+    // a leg that was about to fulfill, producing a spurious "neither
+    // became visible" throw. `Promise.any` waits past null/rejected
+    // settlements and only rejects when ALL legs have failed.
+    //
+    // The `.then(v => { if (!v) throw ... })` is what converts the
+    // `null`-sentinel-on-timeout pattern (which the original Promise.race
+    // shape relied on to silence unhandled-rejection warnings on the
+    // losing leg) into a rejection that Promise.any then ignores in
+    // favour of the still-pending leg.
+    //
+    // Adds the structural fix called for in pre-commit-review-prompts.md
+    // Lens 1 ("Promise.race losing-leg rejections swallowed") — the
+    // previous comment acknowledged the false-negative window but left
+    // the structural defect in place; switching to Promise.any closes
+    // it. Does NOT protect against the case where both legs genuinely
+    // time out — that still surfaces as the AggregateError caught
+    // below and reported with a diagnostic-rich message.
     const sidebarReady = this.estimateItemsTabLink
       .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "sidebar" as const)
-      .catch(() => null);
+      .then(() => "sidebar" as const);
     const optionsLanding = this.continueWithoutDrawingsButton
       .waitFor({ state: "visible", timeout: 60_000 })
-      .then(() => "options" as const)
-      .catch(() => null);
-    const winner = await Promise.race([sidebarReady, optionsLanding]);
+      .then(() => "options" as const);
+
+    // Attach rejection swallowers BEFORE the `await Promise.any(...)`
+    // below so the losing leg's eventual rejection has a handler in
+    // place by the time the await suspends. Attaching AFTER the await
+    // leaves a microtask-sized window between Promise.any settling and
+    // the next line executing during which the losing leg could (in
+    // theory) reject without a user-attached handler. In practice the
+    // losing leg has ~55 s of `waitFor` budget remaining when the
+    // winner resolves, so an unhandled-rejection in that window is
+    // essentially impossible — but the ordering is the structurally
+    // correct shape regardless, and it's free.
+    // `Promise.any` doesn't cancel the loser; it just ignores it. The
+    // leg is still running on the page and will eventually reject when
+    // its 60 s `.waitFor` budget elapses.
+    sidebarReady.catch(() => undefined);
+    optionsLanding.catch(() => undefined);
+
+    let winner: "sidebar" | "options" | null;
+    try {
+      winner = await Promise.any([sidebarReady, optionsLanding]);
+    } catch {
+      // Promise.any rejects with an AggregateError only when BOTH legs
+      // rejected (i.e. both `.waitFor`s timed out). The caller's error
+      // message below is the same shape it was under Promise.race, so
+      // downstream triage scripts that grep for "neither became
+      // visible" keep matching.
+      winner = null;
+    }
 
     if (!winner) {
       const url = this.page.url();

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { FABUI_DESIGN_CORSA_API_URI } from '@hcworkspace/fabui-design/shared/util';
 import { of, throwError } from 'rxjs';
-import { MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
+import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
 import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
 import { buildProjectListSearchRequest } from '../mappers/project.mapper';
 import { DataAccessFacade } from './facade';
