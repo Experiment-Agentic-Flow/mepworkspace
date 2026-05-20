@@ -1419,7 +1419,7 @@ describe('SplitWindowDrawingComponent', () => {
           expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
         });
 
-        it('should call updateTakeoffWithSaga', () => {
+        it('should call splitWindowDrawingFacade.updateTakeoff', () => {
           initComponent();
           const annotationGroupToUpdate = {
             id: 'annotationGroupId',
@@ -1454,7 +1454,7 @@ describe('SplitWindowDrawingComponent', () => {
           jest
             .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsForPersistence')
             .mockReturnValue(updateTakeoffSagaRequest);
-          const updateTakeoffWithSagaSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffWithSaga');
+          const updateTakeoffSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoff');
 
           estimatesApi.selectedEstimateId = signal('estimateId');
           const linkedAnnotationGroupsPersistenceRequiresHandling$ =
@@ -1466,7 +1466,7 @@ describe('SplitWindowDrawingComponent', () => {
             allData,
             'estimateId'
           );
-          expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
+          expect(updateTakeoffSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
         });
       });
     });
@@ -1496,9 +1496,8 @@ describe('SplitWindowDrawingComponent', () => {
         expect(component.isSpinnerVisible).toEqual(true);
       });
 
-      it('should call splitWindowDrawingFacade.updateTakeoff', () => {
-        initComponent();
-        const annotationGroupToUpdate = {
+      it('should not delete when dialog is dismissed', () => {
+        const annotationGroupToDelete = {
           id: 'annotationGroupId',
           estimateId: 'estimateId',
           estimateLineItemId: 'estimateLineItemId',
@@ -1508,34 +1507,11 @@ describe('SplitWindowDrawingComponent', () => {
           annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
         jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
-          estimateLineItemQuantityUpdates: [
-            {
-              estimateLineItemId: 'estimateLineItemId',
-              count: 10,
-              length: 0,
-            },
-          ],
-          annotationGroups: [
-            {
-              annotationGroup: annotationGroupToUpdate,
-              crudOperation: CrudOperation.save,
-            },
-          ],
-        } as UpdateTakeoffSagaRequest;
-        jest
-          .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsForPersistence')
-          .mockReturnValue(updateTakeoffSagaRequest);
-        const updateTakeoffSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoff');
+        initComponent();
 
         linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete as AnnotationGroup);
 
-        linkedAnnotationGroupsPersistenceRequiresHandling$.next(allData as AnnotationGroupPersistenceData);
-
-        expect(annotationPersistencePreparationService.prepareAnnotationGroupsForPersistence).toHaveBeenCalledWith(
-          allData,
-          'estimateId'
-        );
-        expect(updateTakeoffSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
+        expect(splitWindowDrawingFacade.startDeleteTakeoff).not.toHaveBeenCalled();
       });
     });
 
