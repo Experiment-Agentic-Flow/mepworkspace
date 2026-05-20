@@ -1,13 +1,33 @@
 <ng-container *transloco="let t; read: 'autoCount.reviewPanel'">
   <div class="panel-body">
+    <div id="autocountSidePanelHeaderSection">
+        <h3 id="autoCountSidePanelName">
+          <i class="modus-icons back-btn" role="button" (click)="close.emit()">chevron_left</i>
+          <mep-autocount-editable-name
+            [search]="selectedSearch()"
+            [primarySearchId]="primarySearchId()"
+            textStyle="h3text"
+          ></mep-autocount-editable-name>
+          <div class="view-toggle">
+            <button
+              class="view-toggle-btn"
+              [class.active]="!isReviewingOnDrawing()"
+              (click)="reviewInGrid.emit()"
+            >
+              <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
+            </button>
+            <button
+              class="view-toggle-btn"
+              [class.active]="isReviewingOnDrawing()"
+              (click)="reviewOnDrawing.emit()"
+            >
+              <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
+            </button>
+          </div>
+        </h3>
+    </div>
     <div id="autoCountSidePanelCategorySection">
-      <h3 id="autoCountSidePanelName">
-        <mep-autocount-editable-name
-          [search]="selectedSearch()"
-          [primarySearchId]="primarySearchId()"
-          textStyle="h3text"
-        ></mep-autocount-editable-name>
-      </h3>
+     
 
       <mep-autocount-editable-category [primarySearchId]="primarySearchId()" />
     </div>

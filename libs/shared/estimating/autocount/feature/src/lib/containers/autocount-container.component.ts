@@ -198,6 +198,11 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
   }
 
+  onReviewInGridFromPanel(args: { searchId: string; subSearchId?: string }): void {
+    this.reviewPanelSearchId = args.searchId;
+    this.reviewPanelSubSearchId = args.subSearchId;
+  }
+
   onAutocountSearchPopupShown() {
     this.autoCountSearchPopupComponent.selectNameInput();
   }
@@ -293,6 +298,7 @@ export class AutoCountContainerComponent implements OnDestroy {
       switch (context?.type) {
         case AutocountContextType.ListingResults:
         case AutocountContextType.ReviewingOnDrawing:
+        case AutocountContextType.ReviewingInGrid:
         case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,

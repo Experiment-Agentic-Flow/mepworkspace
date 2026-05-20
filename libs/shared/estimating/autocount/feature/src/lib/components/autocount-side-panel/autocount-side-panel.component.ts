@@ -36,6 +36,7 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+  @Output() reviewInGridClicked = new EventEmitter<{ searchId: string; subSearchId?: string }>();
 
   readonly reviewPrimarySearchId = signal<string>(undefined);
   readonly reviewSubSearchId = signal<string>(undefined);
@@ -168,7 +169,16 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
   }
 
   onCloseReviewPanel(): void {
-    this.autocountFacade.resetContext();
+    this.autocountFacade.closeContext();
+  }
+
+  onReviewInGrid(): void {
+    this.reviewInGridClicked.emit({ searchId: this.reviewPrimarySearchId(), subSearchId: this.reviewSubSearchId() });
+    this.autocountFacade.reviewInGrid();
+  }
+
+  onReviewOnDrawing(): void {
+    this.autocountFacade.reviewOnDrawing();
   }
 
   onNewSearchClicked() {
