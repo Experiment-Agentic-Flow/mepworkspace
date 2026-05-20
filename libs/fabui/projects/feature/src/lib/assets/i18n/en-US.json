@@ -174,7 +174,7 @@
   "editor": {
     "title": "Project Details",
     "subtitle": "Update project information and preferences",
-    "undo": "Undo Changes",
+    "undo": "Revert",
     "save": "Save",
     "update": "Update",
     "saving": "Saving...",
@@ -193,6 +193,24 @@
       "siteAddress": "Site Address",
       "integrations": "Integrations",
       "tags": "Tags"
+    },
+    "sections": {
+      "basics":{
+        "title": "Basics",
+        "subtitle": "Configure basic project information and settings"
+      },
+      "siteAddress":{
+        "title": "Site Address",
+        "subtitle": "Configure project site address information"
+      },
+      "integrations":{
+        "title": "Integrations",
+        "subtitle": "Choose which platforms to integrate with your project (optional)"
+      },
+      "tags":{
+        "title": "Tags",
+        "subtitle": "Add identifiers and labels for this project"
+      }
     }
   },
   "wizard": {
@@ -224,6 +242,8 @@
     },
     "steps": {
       "basics": {
+        "title": "Basics",
+        "subtitle": "Configure basic project information and settings",
         "projectPhoto": "Project Photo",
         "uploadPhotoPlaceholderText": "Drop image here",
         "uploadPhotoPlaceholderSubtext": "or click to upload",
@@ -277,6 +297,8 @@
         "newProjectLabel": "New project from scratch"
       },
       "integrations": {
+        "title": "Integrations",
+        "subtitle": "Choose which platforms to integrate with your project (optional)",
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
         "cancel": "Cancel",
         "warning": "Warning",
@@ -300,6 +322,8 @@
         "trimbleConnectProject": "Trimble Connect Project"
       },
       "location": {
+        "title": "Site Address",
+        "subtitle": "Configure project site address information",
         "addressLine1": "Address Line 1",
         "addressLine1Placeholder": "123 Industrial Way",
         "addressLine2": "Address Line 2",
@@ -319,6 +343,8 @@
         "stateProvincePlaceholder": "CO"
       },
       "tags": {
+        "title": "Tags",
+        "subtitle": "Add identifiers and labels for this project",
         "add": "Add",
         "addTag": "Add Tag",
         "create": "Create",
