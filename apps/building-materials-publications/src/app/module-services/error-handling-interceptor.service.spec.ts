@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { HTTP_INTERCEPTORS, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandlingInterceptorService } from './error-handling-interceptor.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AccessManagerService } from 'libs/building-materials-publications/file-generation/feature/src/lib/services';
+import { AccessManagerService } from '@hcworkspace/building-materials-publications/file-generation/feature';
 
 describe('ErrorHandlingInterceptorService', () => {
   let httpMock: HttpTestingController;
