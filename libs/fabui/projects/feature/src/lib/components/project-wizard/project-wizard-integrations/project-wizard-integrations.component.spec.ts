@@ -7,6 +7,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
   }
   return {
     ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcAlert: makeStub('modus-wc-alert'),
     ModusWcCheckbox: makeStub('modus-wc-checkbox'),
     ModusWcDate: makeStub('modus-wc-date'),
     ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
@@ -24,9 +25,8 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
-import { ProjectsFacade as SharedProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
 
 describe('ProjectWizardIntegrationsComponent', () => {
@@ -34,24 +34,16 @@ describe('ProjectWizardIntegrationsComponent', () => {
   let fixture: ComponentFixture<ProjectWizardIntegrationsComponent>;
 
 
-  let updateProjectSuccessSubject: Subject<{ project: { id?: string; trimbleConnect?: { projectId?: string | null } | null } }>;
-  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'updateProjectSuccess$' | 'getTCProjects'>;
-  let sharedProjectsFacadeMock: Pick<SharedProjectsFacade, 'allUserProjects$' | 'loadCustomerProjects'>;
+  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'getTCProjects'>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
-    updateProjectSuccessSubject = new Subject<{ project: { id?: string; trimbleConnect?: { projectId?: string | null } | null } }>();
     projectsFacadeMock = {
       tcProjects$: of([
         { id: 'tc-project-1', name: 'TC Project 1' },
         { id: 'tc-project-2', name: 'TC Project 2' },
       ] as never[]),
-      updateProjectSuccess$: updateProjectSuccessSubject.asObservable() as any,
       getTCProjects: jest.fn(),
-    };
-    sharedProjectsFacadeMock = {
-      allUserProjects$: of([] as never[]),
-      loadCustomerProjects: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -65,7 +57,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
       providers: [
         provideZoneChangeDetection(),
         { provide: FabuiProjectsFacade, useValue: projectsFacadeMock },
-        { provide: SharedProjectsFacade, useValue: sharedProjectsFacadeMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -74,8 +65,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
     fixture.componentRef.setInput('project', {});
     component = fixture.componentInstance;
     fixture.detectChanges();
-    projectsFacadeMock.getTCProjects.mockClear();
-    sharedProjectsFacadeMock.loadCustomerProjects.mockClear();
   });
 
   it('should create', () => {
@@ -84,6 +73,10 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should default trimble connect mode to link when creating a new project', () => {
     expect(component.form.controls.trimbleConnectMode.value).toBe('link');
+  });
+
+  it('should load tc projects on init', () => {
+    expect(projectsFacadeMock.getTCProjects).toHaveBeenCalledWith('projects.get-tc-projects');
   });
 
   it('should force link mode when editing a project', () => {
@@ -95,6 +88,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
   it('should keep create mode when user selects create and no linked project exists', () => {
     component.form.controls.trimbleConnectMode.setValue('create');
+    component.form.controls.trimbleConnectMode.markAsDirty();
 
     fixture.componentRef.setInput('project', { name: 'New Project' });
     fixture.detectChanges();
@@ -118,6 +112,24 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(options[0]).toEqual({ label: 'Choose', value: '' });
     expect(options[1]).toEqual({ label: 'TC Project 1', value: 'tc-project-1' });
     expect(options[2]).toEqual({ label: 'TC Project 2', value: 'tc-project-2' });
+  });
+
+  it('should include missing linked project id in options', () => {
+    fixture.componentRef.setInput('project', { trimbleConnect: { projectId: 'tc-missing' } });
+    fixture.detectChanges();
+
+    const options = component.buildSelectOptions('Choose');
+
+    expect(options.some((option) => option.value === 'tc-missing')).toBe(true);
+  });
+
+  it('should include initial linked project id in options', () => {
+    fixture.componentRef.setInput('initialProject', { trimbleConnect: { projectId: 'tc-initial' } });
+    fixture.detectChanges();
+
+    const options = component.buildSelectOptions('Choose');
+
+    expect(options.some((option) => option.value === 'tc-initial')).toBe(true);
   });
 
   it('should update trimble linked project value', () => {
@@ -176,22 +188,6 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(emitted['trimbleConnect']).toBeNull();
   });
 
-  it('should resolve connected trimble project name from shared projects first', () => {
-    component.confirmedTrimbleProjectId.set('shared-1');
-    component.sharedProjects.set([{ id: 'shared-1', name: 'Shared Project 1' } as never]);
-    component.tcProjects.set([{ id: 'shared-1', name: 'TC Project 1' } as never]);
-
-    expect(component.connectedTrimbleProjectName()).toBe('Shared Project 1');
-  });
-
-  it('should fallback connected trimble project name to id when no project name match exists', () => {
-    component.confirmedTrimbleProjectId.set('unknown-project-id');
-    component.sharedProjects.set([] as never[]);
-    component.tcProjects.set([] as never[]);
-
-    expect(component.connectedTrimbleProjectName()).toBe('unknown-project-id');
-  });
-
   it('should not emit trimbleConnect payload when link mode has no linked project selected', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
 
@@ -212,119 +208,47 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-2', region: 'us-west-2' });
   });
 
-  it('should switch chooser mode and reset trimble link control on changeTrimbleConnectProject', () => {
-    component.form.controls.trimbleConnectMode.setValue('create');
-    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-1');
-
-    component.changeTrimbleConnectProject();
-
-    expect(projectsFacadeMock.getTCProjects).toHaveBeenCalledWith('projects.get-tc-projects');
-    expect(component.isChoosingTrimbleConnectProject()).toBe(true);
-    expect(component.form.controls.trimbleConnectMode.value).toBe('link');
-    expect(component.form.controls.trimbleConnectLinkedProjectId.value).toBeNull();
-  });
-
-  it('should restore confirmed trimble link and emit reverted payload on cancelChangeTrimbleConnectProject', () => {
-    const emitSpy = jest.spyOn(component.valueChange, 'emit');
-    component.confirmedTrimbleProjectId.set('tc-project-1');
-    component.form.controls.trimbleConnectMode.setValue('create');
-    component.form.controls.trimbleConnectLinkedProjectId.setValue(null);
-    component.isChoosingTrimbleConnectProject.set(true);
-
-    component.cancelChangeTrimbleConnectProject();
-
-    expect(component.isChoosingTrimbleConnectProject()).toBe(false);
-    expect(component.form.controls.trimbleConnectMode.value).toBe('link');
-    expect(component.form.controls.trimbleConnectLinkedProjectId.value).toBe('tc-project-1');
-    expect(emitSpy).toHaveBeenCalled();
-    const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: '' });
-  });
-
-  it('should preserve confirmed trimble region on cancel when tcProjects are unavailable', () => {
+  it('should fallback to draft region when linked project is not found', () => {
     const emitSpy = jest.spyOn(component.valueChange, 'emit');
     component.tcProjects.set([] as never[]);
     fixture.componentRef.setInput('project', {
-      id: 'project-1',
-      trimbleConnect: { projectId: 'tc-project-1', region: 'us-east-1' },
+      trimbleConnect: { projectId: 'tc-missing', region: 'eu-central-1' },
     });
     fixture.detectChanges();
 
-    component.changeTrimbleConnectProject();
-    component.cancelChangeTrimbleConnectProject();
+    component.form.controls.trimbleConnectMode.setValue('link');
+    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-missing');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: 'us-east-1' });
+    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-missing', region: 'eu-central-1' });
   });
 
-  it('should update confirmed trimble project id from updateProjectSuccess when ids match', () => {
+  it('should toggle edit confirmation visibility', () => {
+    expect(component.editConfirmationOpen()).toBe(false);
+
+    component.toggleConfirmForm();
+
+    expect(component.editConfirmationOpen()).toBe(true);
+  });
+
+  it('should mark edit as confirmed and close confirmation modal', () => {
+    component.editConfirmationOpen.set(true);
+
+    component.userConfirmEdit();
+
+    expect(component.editConfirmed()).toBe(true);
+    expect(component.editConfirmationOpen()).toBe(false);
+  });
+
+  it('should reset edit confirmation state when entering edit mode', () => {
+    component.editConfirmed.set(true);
+    component.editConfirmationOpen.set(true);
+
     fixture.componentRef.setInput('project', { id: 'project-1' });
     fixture.detectChanges();
 
-    updateProjectSuccessSubject.next({
-      project: {
-        id: 'project-1',
-        trimbleConnect: { projectId: 'tc-project-2' },
-      },
-    });
-
-    expect(component.confirmedTrimbleProjectId()).toBe('tc-project-2');
-    expect(component.isChoosingTrimbleConnectProject()).toBe(false);
-  });
-
-  it('should ignore updateProjectSuccess when emitted project id is undefined', () => {
-    fixture.componentRef.setInput('project', { id: undefined });
-    fixture.detectChanges();
-    component.confirmedTrimbleProjectId.set('keep-current');
-
-    updateProjectSuccessSubject.next({
-      project: {
-        id: undefined,
-        trimbleConnect: { projectId: 'tc-project-2' },
-      },
-    });
-
-    expect(component.confirmedTrimbleProjectId()).toBe('keep-current');
-  });
-
-  it('should only load tc projects on init when chooser is visible', () => {
-    const guardedFixture = TestBed.createComponent(ProjectWizardIntegrationsComponent);
-    guardedFixture.componentRef.setInput('project', {
-      id: 'project-1',
-      trimbleConnect: { projectId: 'tc-project-1', region: 'us-east-1' },
-    });
-
-    guardedFixture.detectChanges();
-
-    expect(projectsFacadeMock.getTCProjects).not.toHaveBeenCalled();
-    expect(sharedProjectsFacadeMock.loadCustomerProjects).not.toHaveBeenCalled();
-  });
-
-  it('should return null from connectedTrimbleProjectName when confirmedTrimbleProjectId is null', () => {
-    component.confirmedTrimbleProjectId.set(null);
-
-    expect(component.connectedTrimbleProjectName()).toBeNull();
-  });
-
-  it('should show trimble connect chooser when isChoosingTrimbleConnectProject is true even if confirmedId exists', () => {
-    component.confirmedTrimbleProjectId.set('tc-project-1');
-    component.isChoosingTrimbleConnectProject.set(true);
-
-    expect(component.showTrimbleConnectChooser()).toBe(true);
-  });
-
-  it('should show trimble connect chooser when confirmedTrimbleProjectId is null and not choosing', () => {
-    component.confirmedTrimbleProjectId.set(null);
-    component.isChoosingTrimbleConnectProject.set(false);
-
-    expect(component.showTrimbleConnectChooser()).toBe(true);
-  });
-
-  it('should not show trimble connect chooser when confirmed id exists and not choosing', () => {
-    component.confirmedTrimbleProjectId.set('tc-project-1');
-    component.isChoosingTrimbleConnectProject.set(false);
-
-    expect(component.showTrimbleConnectChooser()).toBe(false);
+    expect(component.editConfirmed()).toBe(false);
+    expect(component.editConfirmationOpen()).toBe(false);
   });
 
 });

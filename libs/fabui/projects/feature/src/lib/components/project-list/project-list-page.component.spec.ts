@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -9,7 +9,6 @@ import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
 describe('ProjectListPageComponent', () => {
 	let component: ProjectListPageComponent;
@@ -68,13 +67,6 @@ describe('ProjectListPageComponent', () => {
 					useValue: {
 						get: jest.fn(() => undefined),
 						set: jest.fn(),
-					},
-				},
-				{
-					provide: DataAccessFacade,
-					useValue: {
-						picklistsRead: signal(false),
-						getPicklists: jest.fn(),
 					},
 				},
 			],

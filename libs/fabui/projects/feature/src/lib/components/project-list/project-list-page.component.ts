@@ -20,7 +20,6 @@ import { ProjectListComponent } from './project-list/project-list.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 
 import { PROJECT_LIST_FILTER_CONTEXT } from '@hcworkspace/fabui/projects/data-access';
-import { DataAccessFacade } from '@hcworkspace/fabui/shared/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 
 @Component({
@@ -98,11 +97,6 @@ export class ProjectListPageComponent {
   );
 
   constructor() {
-    const sharedFacade = inject(DataAccessFacade);
-    if (!sharedFacade.picklistsRead()) {
-      sharedFacade.getPicklists(['projectType']);
-    }
-
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
