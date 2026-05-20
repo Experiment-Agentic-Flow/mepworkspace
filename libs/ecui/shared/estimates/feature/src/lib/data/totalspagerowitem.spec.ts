@@ -5,8 +5,37 @@ import { EstimateDataSource } from "./EstimateDataSource";
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 describe('TotalsPageRowItem', () => {
-  describe('general', () => {
-    it('Coverage', () => { // COVERAGE_ONLY
+    describe('clone', () => {
+        it('should clone', () => {
+            let estimate = new Estimate('eid');
+            let subject = new TotalsPageRowItem(estimate, 'id');
+            subject.type = TotalsPageRowItemType.NetCosts;
+            subject.totalsPageItem = new TotalsPageItem(estimate, 'id');
+            subject.totalsPageItem.type = TotalsPageItemType.NetCosts;
+            let clone = subject.clone();
+            expect(clone.isNetCosts).toBeTruthy();
+            expect(clone.totalsPageItem.isNetCosts).toBeTruthy();
+            expect(clone.estimate).toBe(estimate);
+        });
+    });
+
+    describe('toJSON', () => {
+        it('should toJSON', () => {
+            let estimate = new Estimate('eid');
+            let subject = new TotalsPageRowItem(estimate, 'id');
+            subject.type = TotalsPageRowItemType.NetCosts;
+            subject.totalsPageItem = new TotalsPageItem(estimate, 'id');
+            subject.totalsPageItem.type = TotalsPageItemType.NetCosts;
+            let json = subject.toJSON();
+
+            expect(json['type']).toBe(subject.type);
+            expect(json['estimate']).toBeUndefined();
+            expect(json['totalsPageItem']).toBeDefined();
+            expect(json['totalsPageItem']['type']).toBe(subject.type);            
+        });
+    });    
+
+    it('Coverage', () => {
       let subject = new TotalsPageRowItem('eid', 'id');
 
       subject.type = TotalsPageRowItemType.NetCosts;
@@ -53,5 +82,4 @@ describe('TotalsPageRowItem', () => {
       ['percent', 'name', 'tag', 'none'].forEach(name => TotalsPageRowItem.fieldChangeAllowed(totalsPageRowItem, name, ChangeMethod.CellEdit));
       expect(totalsPageRowItem.id).toBe('');
     });
-  });
 });

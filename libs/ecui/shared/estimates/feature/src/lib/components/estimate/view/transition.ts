@@ -5,12 +5,12 @@ import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcwork
 import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { DefaultViewRecManager } from '@hcworkspace/ecui/ui-common';
-import { FieldInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@jsverse/transloco";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TotalsPageRowItem, TotalsPageRowItemGroupRow } from "../../../data/totalspagerowitem";
+import { TotalsPageItemValueToTextMaps, TotalsPageRowItem, TotalsPageRowItemGroupRow } from "../../../data/totalspagerowitem";
 import { WbsType } from "../../../data/WbsType";
 import { WbsItem } from "../../../data/WbsItem";
 import { TotalsPageItem } from "../../../data/totalspageitem";
@@ -21,7 +21,7 @@ import { EstimateLoader } from "../../../services/EstimateLoader";
 import { EstimateDataAccess } from "../../../services/EstimateDataAccess";
 import { EstimateItem, EstimateItemGroupRow } from "../../../data/EstimateItem";
 import { TypeId } from "../../../data/TypeId";
-import { CostItem } from "../../../data/CostItem";
+import { CostItem, CostItemValueToTextMaps } from "../../../data/CostItem";
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/model";
 import { EstimateFieldInfoTemplates } from "../../../data/EstimateFieldInfoTemplates";
 import { EstimateFieldsLoader } from "../../../data/EstimateFieldsLoader";
@@ -102,6 +102,14 @@ export class Transition {
     this.wbsDisplayCategoryLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
     // fieldinfo displaynames are translated
     this.fieldDisplayNameChanged(viewTypeId);
+
+    TotalsPageItemValueToTextMaps.calcType.forEach((vtt: ValueToText) => {
+      vtt.text = this.translation.translate(vtt.translationKey)
+    });
+
+    CostItemValueToTextMaps.adjustmentMethod.forEach((vtt: ValueToText) => {
+      vtt.text = this.translation.translate(vtt.translationKey)
+    });
   }
 
   public fieldDisplayNameChanged(viewTypeId: TypeId) {
@@ -402,7 +410,7 @@ export class Transition {
 
       this.viewState.viewRecManager = this.estimateViewRecManager;
       this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
-      const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageItem);
+            const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageRowItem);
       this.viewState.insertColumnManager.displayCategories = [...displayCategories];
       this.setupFooterText(this.estimate, typeId);
     } else if (typeId === TypeId.WbsItem) {
@@ -570,6 +578,10 @@ export class Transition {
       cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
     } else if (typeId === TypeId.TotalsPageItem) {
       cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageItemFields);
+      this.totalsPageItemDisplayCategories.clear();
+      cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
+    } else if (typeId === TypeId.TotalsPageRowItem) {
+      cats = TotalsPageRowItem.categorizeTotalsPageItemFields(this.allTotalsPageRowItemFields);
       this.totalsPageItemDisplayCategories.clear();
       cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
     } else if (typeId === TypeId.WbsItem) {

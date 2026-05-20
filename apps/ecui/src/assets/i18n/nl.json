@@ -1408,7 +1408,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
         "wbsItem": "nl - WBS Item Quantities",
-        "totalsPage": "nl - Totals",
+        "totalsPageTabular": "nl - Totals - Tabular",
+        "totalsPageLedger": "nl - Totals - Ledger",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
         "labor": "nl - Labor",
@@ -1501,6 +1502,8 @@
       "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentNetRowName": "nl - Percent Net",
+      "hoursRowName": "nl - Hours",      
       "id": "nl - Id",
       "value": "nl - Value",
       "name": "nl - Name",
@@ -1508,6 +1511,7 @@
       "percent": "nl - Percent",
       "calculated_quantity": "nl - Hours",
       "tag": "nl - Tag",
+      "calcType": "nl - Markup Type",      
       "calculatedByCostTypeCode_total": "nl - [[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "nl - [[costTypeName]] [[displayNameQuantity]]"
     },

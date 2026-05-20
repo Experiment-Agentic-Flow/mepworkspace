@@ -1414,7 +1414,8 @@
       "twineViews": {
         "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
         "wbsItem": "WBS Item Quantities",
-        "totalsPage": "Totals",
+        "totalsPageTabular": "Totals - Tabular",
+        "totalsPageLedger": "Totals - Ledger",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1509,12 +1510,15 @@
       "isAlternateActive": "TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
+      "percentNetRowName": "Percent Net",
+      "hoursRowName": "Hours",
       "id": "Id",
       "name": "Name",
       "calculated_total": "Total",
       "percent": "Percent",
       "calculated_quantity": "Hours",
       "tag": "Tag",
+      "calcType": "Markup Type",
       "calculatedByCostTypeCode_total": "[[costTypeName]] [[displayNameTotal]]",
       "calculatedByCostTypeCode_quantity": "[[costTypeName]] [[displayNameQuantity]]"
     },
