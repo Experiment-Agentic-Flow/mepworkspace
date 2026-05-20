@@ -85,6 +85,14 @@
   flex: 1;
   min-width: 0;
 
+  .wp-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    min-width: 0;
+  }
+
   .wp-name {
     font-weight: 600;
     font-size: 13px;
@@ -92,7 +100,20 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wp-status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.5;
   }
 
   .wp-meta {
