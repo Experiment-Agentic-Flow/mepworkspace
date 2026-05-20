@@ -69,7 +69,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'activeVersion.versionText',
       caption: this.translocoService.translate('modelsFeature.newModelList.version'),
       cssClass: 'editable-cell',
-      width: 70,
+      width: 60,
       allowSorting: true,
       allowEditing: true,
     });
