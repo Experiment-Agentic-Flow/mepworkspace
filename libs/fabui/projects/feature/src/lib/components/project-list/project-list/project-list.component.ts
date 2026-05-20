@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, InputSignal, computed, inject, input, output, signal } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import {
   isLightColor,
@@ -63,6 +63,7 @@ type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'estimatedcomp
 export class ProjectListComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   public readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private inFlightRequestKey: string | null = null;
   private inFlightPromise: Promise<{ data: unknown[]; totalCount: number }> | null = null;
   public readonly viewMode: InputSignal<'grid' | 'list' | 'table'> = input<'grid' | 'list' | 'table'>('grid');
@@ -454,6 +455,63 @@ export class ProjectListComponent {
       value,
       fields: uniqueFields.length > 0 ? uniqueFields : undefined,
     };
+  }
+
+  onProjectItemActivate(event: Event, projectId: string | number): void {
+    if (!projectId) {
+      return;
+    }
+
+    if (event instanceof KeyboardEvent) {
+      if (event.key !== 'Enter' && event.key !== ' ') {
+        return;
+      }
+      event.preventDefault();
+    }
+
+    if (!this.shouldNavigateFromEvent(event)) {
+      return;
+    }
+
+    this.navigateToProject(projectId);
+  }
+
+  onProjectRowClick(event: { data?: { id?: string | number }; event?: Event }): void {
+    const projectId = event?.data?.id;
+    if (!projectId) {
+      return;
+    }
+
+    if (event.event && !this.shouldNavigateFromEvent(event.event)) {
+      return;
+    }
+
+    this.navigateToProject(projectId);
+  }
+
+  private shouldNavigateFromEvent(event: Event): boolean {
+    if (event.defaultPrevented) {
+      return false;
+    }
+
+    return !this.isInteractiveTarget(event.target);
+  }
+
+  private isInteractiveTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) {
+      return false;
+    }
+
+    return !!target.closest(
+      'a, input, textarea, select, [contenteditable="true"], [data-project-nav-ignore="true"], modus-wc-chip'
+    );
+  }
+
+  private navigateToProject(projectId: string | number): void {
+    void this.router.navigate(['./', projectId], {
+      relativeTo: this.route,
+      queryParams: { returnUrl: this.router.url },
+    });
   }
 
   setSearchTags(tag: string): void {
