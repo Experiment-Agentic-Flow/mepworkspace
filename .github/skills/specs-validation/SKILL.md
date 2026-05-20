@@ -78,12 +78,13 @@ Before the orchestrator advances from RESEARCH → GENERATE or GENERATE → REVI
 
 If any violation is detected:
 - **Block** progression immediately.
-- **Delete** the violating file(s) after confirming with the user.
+- **Surface** the list of unexpected files to the user with their full paths.
 - **Log** the violation in the validation summary under a new `Artifact Boundary Violations` field.
+- Do NOT delete files — each agent's `## File Creation Constraints` section is the primary prevention mechanism; the orchestrator's role here is to block and report only.
 
 ### Failure Action
 
-Artifact boundary violation is a **Critical Gate failure**. The orchestrator must not advance the workflow and must surface the list of unexpected files to the user for confirmation before deletion.
+Artifact boundary violation is a **Critical Gate failure**. The orchestrator must not advance the workflow. It must surface the full list of unexpected files to the user and wait for an explicit user decision before taking any further action.
 
 ---
 
