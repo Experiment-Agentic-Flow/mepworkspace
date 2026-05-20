@@ -2,21 +2,128 @@
     "window": {
         "headerTitle": "Bulk Edit",
         "applyBtn": "Apply",
-        "applyingState": "Applying"
+        "applying": "Applying",
+        "waitingState": "Waiting for filter...",
+        "fetchingState": "Fetching data...",
+        "updatingState": "Updating...",
+        "applyingState": "Applying changes...",
+        "loadingState": "Loading..."
+    },
+    "common": {
+        "yes": "Yes",
+        "no": "No",
+        "save": "Save",
+        "cancel": "Cancel",
+        "loadingEditor": "Loading editor..."
     },
     "protectiveDevice": {
-        "waitingState": "Waiting for filter...",
         "emptyState": "No protective devices found for this project.",
         "loadingState": "Loading protective devices...",
-        "fetchingState": "Fetching data...",
-        "applyingState": "Applying changes...",
-        "updatingState": "Updating...",
         "columns": {
             "ownerName": "Owner Name",
             "protectedComponentName": "Protected Component Name",
             "ocpd": "OCPD",
             "rcd": "RCD",
             "afdd": "AFDD"
+        }
+    },
+    "cable": {
+        "emptyState": "No cables found for this project.",
+        "loadingState": "Loading cables...",
+        "columns": {
+            "name": "Name",
+            "description": "Description",
+            "cableTypeId": "Cable Type",
+            "installationMethodId": "Installation Method",
+            "euroClassification": "Euro Classification",
+            "sizeValue": "Size",
+            "configurationValue": "Configuration",
+            "conduitTrunkingMaterialValue": "Conduit / Trunking",
+            "depthOfLay": "Depth of Lay (m)",
+            "soilThermalResistivityValue": "Soil Thermal Resistivity (K.m/W)",
+            "isInGroundDisplay": "Temp Mode",
+            "temperature": "Temp (°C)",
+            "earthFaultValue": "Earth Fault Disconnection Limit",
+            "distance": "Distance (mm)",
+            "ciMode": "Ci Mode",
+            "ciOverride": "Ci",
+            "cableNeutralSettingValue": "Neutral Conductor Sizing",
+            "connectionType": "Connection Type",
+            "compliesTo5226201Or5226204": "Cables concealed in ceilings or floors: Complies with regulation 522.6.201 and/or 522.6.204",
+            "compliesTo5226202Or5226203": "Cables concealed in walls or partitions: Complies with regulation 522.6.202 and/or 522.6.203",
+            "compliesTo5226204": "Cables concealed in walls or partitions: Complies with regulation 522.6.204",
+            "complianceRulesResult": "Concealed Cables Compliance",
+            "length": "Length (m)",
+            "noInParallel": "Number in parallel (per phase)",
+            "isSpacedMoreThanTwo": "Spaced more than two cable diameter (grouping not applied)",
+            "noInGroup": "Number in group (Total number of grouped circuits)",
+            "groupingArrangementValue": "Grouping Arrangement",
+            "noOfSupports": "No. of Supports",
+            "numberOfSupportsPerGroup": "Number of supports per group",
+            "spacing": "Spacing"
+        },
+        "validation": {
+            "required": "{{propertyName}} is required.",
+            "mustBeNumber": "{{propertyName}} must be a valid number.",
+            "mustBeInteger": "{{propertyName}} must be a whole number."
+        },
+        "cpc": {
+            "cpc": "Cpc",
+            "separate": "Separate",
+            "auto": "Auto",
+            "integral": "Integral",
+            "armoured": "Armoured",
+            "earth": "Earth",
+            "sheathed": "Sheathed",
+            "metallicTrunking": "Metallic Trunking",
+            "metallicConduit": "Metallic Conduit",
+            "editor": "CPC Editor",
+            "separateSize": "Separate Size",
+            "separateConductor": "Separate Conductor",
+            "integralConductor": "Integral Conductor",
+            "sheathedConductor": "Sheathed Conductor",
+            "earthConductor": "Earth CPC",
+            "metallicTrunkingConductor": "Metallic Trunking Conductor",
+            "metallicConduitConductor": "Metallic Conduit Conductor",
+            "errors": {
+                "intSepBothChecked": "Separate and Integral both cannot be checked",
+                "atleastOneCpc": "At least one CPC must be selected"
+            }
+        },
+        "euroClass": {
+            "undefined": "Undefined",
+            "editor": "Euro Class Editor",
+            "euroClass": "Euro Class",
+            "smokeProduction": "Smoke Production",
+            "flamingDroplets": "Flaming Droplets",
+            "acidity": "Acidity"
+        },
+        "thermalSettings": {
+            "ground": "Ground",
+            "air": "Air"
+        },
+        "thermalInsulation": {
+            "manual": "Manual",
+            "auto": "Auto"
+        },
+        "designAllowance": {
+          "label": "Design Allowance",
+          "editorLabel": "Design Allowance Editor",
+          "resetDesignAllowance": "Reset design allowance",
+          "setDesignAllowance": "Set design allowance",
+          "meters": "meters",
+          "percentage": "percentage",
+          "overriddenDesignAllowance": "Overridden Design allowance",
+          "calcDesignAllowance": "Calculated Design allowance (m)",
+          "totalLength": "Total Length (m)",
+          "errors": {
+            "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} {{unit}} and {{max}} {{unit}}."
+          }
+        },
+        "complianceRules": {
+            "compliant": "Compliant",
+            "nonCompliant": "Non-Compliant",
+            "compliantWithWarning": "Compliant (Warning: 30 mA RCD is required)"
         }
     }
 }

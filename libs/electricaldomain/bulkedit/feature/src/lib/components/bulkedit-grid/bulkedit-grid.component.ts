@@ -38,6 +38,8 @@ import {
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
+import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-allowance/design-allowance.component';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
   selector: 'bulkedit-grid',
@@ -47,7 +49,9 @@ import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
     DxLoadPanelModule,
     BulkEditFilterHeaderBtnDirective,
     CustomEuroClassEditorComponent,
-    CustomCpcEditorComponent
+    CustomCpcEditorComponent,
+    CustomDesignAllowanceEditorComponent,
+    TranslocoDirective
   ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
@@ -249,16 +253,6 @@ export class BulkEditGridComponent implements OnDestroy {
     this.onFocusedCellChanged.emit(event);
   }
 
-  handleRowValidating(event: any): void {
-    this.gridOptions()?.onRowValidating?.(event);
-    this.onValidationErrorsChanged.emit(!event.isValid);
-  }
-
-  handleEditCanceled(event: any): void {
-    this.gridOptions()?.onEditCanceled?.(event);
-    this.onValidationErrorsChanged.emit(false);
-  }
-
   //
   // loadingEffect
   //
@@ -287,4 +281,47 @@ export class BulkEditGridComponent implements OnDestroy {
       ? (this._document.defaultView ?? undefined)
       : undefined,
   };
+
+  //
+  // Validation error tracking
+  //
+
+  handleRowValidating(event: any): void {
+    this.gridOptions()?.onRowValidating?.(event);
+
+    // !event.isValid signifies that there are validation errors in the current edit.
+    this.onValidationErrorsChanged.emit(!event.isValid);
+  }
+
+  handleEditCanceled(event: any): void {
+    this.gridOptions()?.onEditCanceled?.(event);
+
+    // When the user escapes, the invalid edit is discarded — clear that row's error
+    this.onValidationErrorsChanged.emit(false);
+  }
+
+  private validateSpinButtonValue(dataField: string, rowData: any, value: any): void {
+    const column = this.findColumnByDataField(this.gridOptions()?.columns || [], dataField);
+    if (!column?.validationRules?.length) return;
+
+    const isValid = column.validationRules.every((rule: any) => {
+      if (rule.type === 'custom' && rule.validationCallback) {
+        return rule.validationCallback({ data: rowData, value, rule });
+      }
+      return true;
+    });
+
+    this.onValidationErrorsChanged.emit(!isValid);
+  }
+
+  private findColumnByDataField(columns: BulkEditColumnOptions[], dataField: string): BulkEditColumnOptions | undefined {
+    for (const col of columns) {
+      if (col.dataField === dataField) return col;
+      if (col.columns) {
+        const found = this.findColumnByDataField(col.columns, dataField);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  }
 }

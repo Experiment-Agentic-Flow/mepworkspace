@@ -85,6 +85,14 @@ export function filterModelPanelBomParts(
       if (!system || !filterState.systems.includes(String(system) as SystemService)) return false;
     }
 
+    if (filterState.systemNames.length > 0) {
+      const systemName =
+        part.systemName ||
+        (part.properties?.['System Name'] as string | undefined) ||
+        (part.properties?.systemName as string | undefined);
+      if (!systemName || !filterState.systemNames.includes(String(systemName))) return false;
+    }
+
     if (filterState.materials.length > 0) {
       const material =
         part.material ||

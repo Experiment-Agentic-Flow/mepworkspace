@@ -153,11 +153,20 @@
               [disabled]="isContinueDisabled()"
             >
               <div slot="button" style="display: flex; align-items: center; gap: 8px">
-                {{ continueButton().text }}
-                @if (isSaving()) {
-                  <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                @if (isComparisonStep()) {
+                  @if (isSaving()) {
+                    <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                  } @else {
+                    <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
+                  }
+                   {{ continueButton().text }}
                 } @else {
-                  <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
+                  {{ continueButton().text }}
+                  @if (isSaving()) {
+                    <modus-wc-icon name="circle_notch" size="xs" custom-class="bm-btn-spinner"></modus-wc-icon>
+                  } @else {
+                    <modus-wc-icon [name]="continueButton().icon" size="xs"></modus-wc-icon>
+                  }
                 }
               </div>
               <div slot="menu" class="approve-confirmation">

@@ -9,11 +9,8 @@ import { Objects3DIdentifier } from '../../models/objects-3D-Identifier';
 export enum QuantityTakeoffManagerActionTypes {
   RowsSelected = '[Quantity Takeoff Manager] Rows Selected',
   ClearRowsSelection = '[Quantity Takeoff Manager] Clear Rows Selection',
-  ResetIsTakeoffItemDeleted = '[Quantity Takeoff Manager] Reset Is Takeoff Item Deleted',
   LoadTakeoffManager = '[Quantity Takeoff Manager] Load Takeoff Manager',
   TakeoffManagerLoadedSuccess = '[Quantity Takeoff Manager] Takeoff Manager Loaded Success',
-  TakeoffEntryDeleteSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry Success',
-  TakeoffEntryDeleteFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry Failure',
   SetCurrentGridState = '[Quantity Takeoff Manager] Set Current Grid State',
   SetObjects3DIdentifiers = '[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted',
   ClearObjects3DIdentifiers = '[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted',
@@ -41,20 +38,22 @@ export enum QuantityTakeoffManagerActionTypes {
   AddTakeoffEntry = '[Quantity Takeoff Manager] Add Takeoff Entry',
   AddTakeoffEntrySuccess = '[Quantity Takeoff Manager] Add Takeoff Entry Success',
   AddTakeoffEntryFailure = '[Quantity Takeoff Manager] Add Takeoff Entry Failure',
-  DeleteTakeoffEntry = '[Quantity Takeoff Manager] Delete Takeoff Entry',
   UpdateTakeoffEntry = '[Quantity Takeoff Manager] Update Takeoff Entry',
   UpdateTakeoffEntrySuccess = '[Quantity Takeoff Manager] Update Takeoff Entry Success',
   UpdateTakeoffEntryFailure = '[Quantity Takeoff Manager] Update Takeoff Entry Failure',
   AutoPublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Success',
   AutoPublishTakeoffDataFailure = '[Quantity Takeoff Manager] Auto Publish Takeoff Data Failure',
-  CreateDeleteTakeoffEntrySignalRConnection = '[Quantity Takeoff Manager] Create Delete Takeoff Entry SignalR Connection',
-  DisconnectDeleteTakeoffEntrySignalR = '[Quantity Takeoff Manager] Disconnect Delete Takeoff Entry SignalR',
-  DeleteTakeoffEntrySignalRSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entry SignalR Success',
-  DeleteTakeoffEntrySignalRFailure = '[Quantity Takeoff Manager] Delete Takeoff Entry SignalR Failure',
   CreateSaveTakeoffWithAnnotationsSignalRConnection = '[Quantity Takeoff Manager] Create Save Takeoff With Annotations SignalR Connection',
   DisconnectSaveTakeoffWithAnnotationsSignalR = '[Quantity Takeoff Manager] Disconnect Save Takeoff With Annotations SignalR',
   SaveTakeoffWithAnnotationsSignalRSuccess = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Success',
   SaveTakeoffWithAnnotationsSignalRFailure = '[Quantity Takeoff Manager] Save Takeoff With Annotations SignalR Failure',
+  CreateDeleteTakeoffEntriesSignalRConnection = '[Quantity Takeoff Manager] Create Delete Takeoff Entries SignalR Connection',
+  DisconnectDeleteTakeoffEntriesSignalR = '[Quantity Takeoff Manager] Disconnect Delete Takeoff Entries SignalR',
+  DeleteTakeoffEntries = '[Quantity Takeoff Manager] Delete Takeoff Entries',
+  DeleteTakeoffEntriesSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entries Success',
+  DeleteTakeoffEntriesFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries Failure',
+  DeleteTakeoffEntriesSignalRSuccess = '[Quantity Takeoff Manager] Delete Takeoff Entries SignalR Success',
+  DeleteTakeoffEntriesSignalRFailure = '[Quantity Takeoff Manager] Delete Takeoff Entries SignalR Failure',
 }
 
 export const rowsSelected = createAction(
@@ -64,8 +63,6 @@ export const rowsSelected = createAction(
 
 export const clearRowsSelection = createAction(QuantityTakeoffManagerActionTypes.ClearRowsSelection);
 
-export const resetIsTakeoffItemDeleted = createAction(QuantityTakeoffManagerActionTypes.ResetIsTakeoffItemDeleted);
-
 export const loadTakeoffManager = createAction(
   QuantityTakeoffManagerActionTypes.LoadTakeoffManager,
   props<{ parentId: string }>()
@@ -73,12 +70,6 @@ export const loadTakeoffManager = createAction(
 export const takeoffManagerLoadedSuccess = createAction(
   QuantityTakeoffManagerActionTypes.TakeoffManagerLoadedSuccess,
   props<{ parentId: string }>()
-);
-
-export const takeoffEntryDeleteSuccess = createAction(QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteSuccess);
-export const takeoffEntryDeleteFailure = createAction(
-  QuantityTakeoffManagerActionTypes.TakeoffEntryDeleteFailure,
-  props<{ error: any }>()
 );
 
 export const setCurrentGridState = createAction(
@@ -197,14 +188,6 @@ export const addTakeoffEntryFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteTakeoffEntry = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntry,
-  props<{
-    itemToDelete: ConnectFileItem;
-    parentToUpdate?: ConnectFileItem;
-  }>()
-);
-
 export const updateTakeoffEntry = createAction(
   QuantityTakeoffManagerActionTypes.UpdateTakeoffEntry,
   props<{
@@ -234,24 +217,6 @@ export const autoPublishTakeoffDataFailure = createAction(
   props<{ error: any; estimateId: string }>()
 );
 
-export const createDeleteTakeoffEntrySignalRConnection = createAction(
-  QuantityTakeoffManagerActionTypes.CreateDeleteTakeoffEntrySignalRConnection
-);
-
-export const disconnectDeleteTakeoffEntrySignalR = createAction(
-  QuantityTakeoffManagerActionTypes.DisconnectDeleteTakeoffEntrySignalR
-);
-
-export const deleteTakeoffEntrySignalRSuccess = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntrySignalRSuccess,
-  props<{ takeoffEntryId: string }>()
-);
-
-export const deleteTakeoffEntrySignalRFailure = createAction(
-  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntrySignalRFailure,
-  props<{ errorMessage: string }>()
-);
-
 export const createSaveTakeoffWithAnnotationsSignalRConnection = createAction(
   QuantityTakeoffManagerActionTypes.CreateSaveTakeoffWithAnnotationsSignalRConnection
 );
@@ -268,4 +233,36 @@ export const saveTakeoffWithAnnotationsSignalRSuccess = createAction(
 export const saveTakeoffWithAnnotationsSignalRFailure = createAction(
   QuantityTakeoffManagerActionTypes.SaveTakeoffWithAnnotationsSignalRFailure,
   props<{ errorMessage: string }>()
+);
+
+export const deleteTakeoffEntries = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntries,
+  props<{ entriesToDelete: ConnectFileItem[]; updatedParents: ConnectFileItem[] }>()
+);
+
+export const deleteTakeoffEntriesSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSuccess
+);
+
+export const deleteTakeoffEntriesFailure = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesFailure,
+  props<{ error: any }>()
+);
+
+export const createDeleteTakeoffEntriesSignalRConnection = createAction(
+  QuantityTakeoffManagerActionTypes.CreateDeleteTakeoffEntriesSignalRConnection
+);
+
+export const disconnectDeleteTakeoffEntriesSignalR = createAction(
+  QuantityTakeoffManagerActionTypes.DisconnectDeleteTakeoffEntriesSignalR
+);
+
+export const deleteTakeoffEntriesSignalRSuccess = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSignalRSuccess,
+  props<{ transactionId: string }>()
+);
+
+export const deleteTakeoffEntriesSignalRFailure = createAction(
+  QuantityTakeoffManagerActionTypes.DeleteTakeoffEntriesSignalRFailure,
+  props<{ error: any }>()
 );
