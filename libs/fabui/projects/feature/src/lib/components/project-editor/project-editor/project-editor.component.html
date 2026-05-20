@@ -29,36 +29,60 @@
 
     <div fabuiContent class="project-editor__body--content">
       @if (activeTab() === 'basics') {
-        <fabui-project-editor-basics
-          [project]="draft()"
-          (valueChange)="onDraftChange($event)"
-          (validityChange)="onValidityChange('basics', $event)"
-        ></fabui-project-editor-basics>
+        <div class="editor__content--form-header">
+          <div class="form-title">{{ t('sections.basics.title') }}</div>
+          <div class="form-description">{{ t('sections.basics.subtitle') }}</div>
+        </div>
+        <div class="editor__content--form-content">
+          <fabui-project-editor-basics
+            [project]="draft()"
+            (valueChange)="onDraftChange($event)"
+            (validityChange)="onValidityChange('basics', $event)"
+          ></fabui-project-editor-basics>
+        </div>
       }
 
       @if (activeTab() === 'siteAddress') {
-        <fabui-project-editor-site-address
-          [project]="draft()"
-          (valueChange)="onDraftChange($event)"
-          (validityChange)="onValidityChange('siteAddress', $event)"
-        ></fabui-project-editor-site-address>
+        <div class="editor__content--form-header">
+          <div class="form-title">{{ t('sections.siteAddress.title') }}</div>
+          <div class="form-description">{{ t('sections.siteAddress.subtitle') }}</div>
+        </div>
+        <div class="editor__content--form-content">
+          <fabui-project-editor-site-address
+            [project]="draft()"
+            (valueChange)="onDraftChange($event)"
+            (validityChange)="onValidityChange('siteAddress', $event)"
+          ></fabui-project-editor-site-address>
+        </div>
       }
 
       @if (activeTab() === 'integrations') {
-        <fabui-project-editor-integrations
-          [project]="draft()"
-          [initialProject]="project()"
-          (valueChange)="onDraftChange($event)"
-          (validityChange)="onValidityChange('integrations', $event)"
-        ></fabui-project-editor-integrations>
+        <div class="editor__content--form-header">
+          <div class="form-title">{{ t('sections.integrations.title') }}</div>
+          <div class="form-description">{{ t('sections.integrations.subtitle') }}</div>
+        </div>
+        <div class="editor__content--form-content bordered">
+          <fabui-project-editor-integrations
+            [project]="draft()"
+            [initialProject]="project()"
+            (valueChange)="onDraftChange($event)"
+            (validityChange)="onValidityChange('integrations', $event)"
+          ></fabui-project-editor-integrations>
+        </div>
       }
 
       @if (activeTab() === 'tags') {
-        <fabui-project-editor-tags
-          [project]="draft()"
-          (valueChange)="onDraftChange($event)"
-          (validityChange)="onValidityChange('tags', $event)"
-        ></fabui-project-editor-tags>
+        <div class="editor__content--form-header">
+          <div class="form-title">{{ t('sections.tags.title') }}</div>
+          <div class="form-description">{{ t('sections.tags.subtitle') }}</div>
+        </div>
+        <div class="editor__content--form-content">
+          <fabui-project-editor-tags
+            [project]="draft()"
+            (valueChange)="onDraftChange($event)"
+            (validityChange)="onValidityChange('tags', $event)"
+          ></fabui-project-editor-tags>
+        </div>
       }
     </div>
   </fabui-layout>
@@ -74,7 +98,7 @@
         (click)="requestDelete()"
       >
         <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
-        <span>{{ loading() ? '...' : ('projects.editor.delete' | transloco) }}</span>
+        <span>{{ loading() ? '...' : t('delete') }}</span>
       </modus-wc-button>
     </div>
     <div fabuiContent></div>
@@ -88,7 +112,8 @@
         [disabled]="!hasChanges() || loading()"
         (click)="resetDraft()"
       >
-        <modus-wc-icon name="undo" size="md"></modus-wc-icon>
+        <!--<modus-wc-icon name="undo" size="md"></modus-wc-icon>-->
+        <span>{{ t('undo') }}</span>
       </modus-wc-button>
       <modus-wc-button
         [size]="'md'"
