@@ -8,7 +8,6 @@ import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/m
   standalone: false,
 })
 export class AutocountReviewOnDrawingComponent implements OnDestroy {
-  @ViewChild('headerTemplate') headerTemplate: TemplateRef<any>;
   @ViewChild('contentTemplate') contentTemplate: TemplateRef<any>;
 
   @Input() primarySearchId: string;

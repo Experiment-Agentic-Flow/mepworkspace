@@ -40,15 +40,6 @@
   />
 </dx-popup>
 
-<mep-autocount-review-on-drawing
-  [primarySearchId]="reviewPanelSearchId"
-  [subSearchId]="reviewPanelSubSearchId"
-  [drawingRotation]="reviewPanelDrawingRotation"
-/>
-
-<ng-template #rightCanvasPanelReviewTemplate>
-  <ng-container *ngTemplateOutlet="autoCountReviewOnDrawingPanelComponent.contentTemplate" />
-</ng-template>
 
 @if ((autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch) {
   <dx-popup
@@ -68,8 +59,11 @@
   </dx-popup>
 }
 
+
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel
+    [primarySearchId]="reviewPanelSearchId"
+    [subSearchId]="reviewPanelSubSearchId"
     (autoCountPanelCancelled)="closeContext()"
     (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
     (newSearchClicked)="drawAutocountSearch()"
