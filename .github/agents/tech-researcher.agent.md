@@ -1,7 +1,7 @@
 ---
 name: Tech Researcher
 description: Research the codebase and produce Technical Context for Story/Epic/Spike tickets (polymorphic)
-tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'terminal', 'mcp_etools_bitbucket_get-commits', 'mcp_etools_bitbucket_get-pr-commits', 'mcp_etools_bitbucket_get-pull-request']
+tools: ['read', 'edit', 'search', 'web', 'azure-mcp/search', 'nx-mcp-server/*', 'vscode', 'agent/runSubagent', 'execute', 'etools/bitbucket_get-commits', 'etools/bitbucket_get-pr-commits', 'etools/bitbucket_get-pull-request']
 user-invocable: false
 disable-model-invocation: false
 handoffs:
@@ -118,9 +118,9 @@ Operates over: Entire workspace (apps, libs), existing documentation.
 
    Rank candidates High → Medium → Low. Present at most the top 3.
 
-7. **Fallback** — if `terminal` is unavailable or git commands fail:
-   - Use `mcp_etools_bitbucket_get-commits` as the primary investigation tool.
-   - Filter by date range and cross-reference file paths manually from PR diffs via `mcp_etools_bitbucket_get-pr-diff`.
+7. **Fallback** — if `execute` is unavailable or git commands fail:
+   - Use `etools/bitbucket_get-commits` as the primary investigation tool.
+   - Filter by date range and cross-reference file paths manually from PR diffs via `etools/bitbucket_get-pull-request`.
    - If Bitbucket tools also fail: document as a **Manual Investigation Required** blocker with explicit reproduction steps for the developer.
 
 **Output of this step**: A ranked list of suspect commits ready to embed in the "Regression Analysis" section of the Technical Context (see Required Deliverables).
@@ -157,8 +157,8 @@ Operates over: Entire workspace (apps, libs), existing documentation.
    - [ ] Bug is triggered by a backend data change or schema migration?
    - [ ] Fix requires modifying an API call, header, or authentication scope?
 
-   **If ALL items are No** → `Backend services required: No` (skip Step 3)
-   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 3)
+   **If ALL items are No** → `Backend services required: No` (skip Step 4)
+   **If ANY item is Yes** → `Backend services required: Yes` (MUST execute Step 4)
 
 4. **REQUIRED**: Backend Service Discovery (ONLY if Step 3 = "Yes"):
    - If **Yes**: invoke `.github/agents/backend-service-discovery.agent.md` via `runSubagent()` with "Backend Service Discovery" description, pull real Swagger/OpenAPI evidence, and capture spec URLs.
