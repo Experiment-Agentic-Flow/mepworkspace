@@ -1404,7 +1404,7 @@ describe('Annotations Reducer', () => {
         },
       ] as AnnotationGroupSaveObject[];
 
-      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(saveObjects);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjects);
       const result: AnnotationsState = annotationsReducer(
         {
           ...initialState,
@@ -1530,7 +1530,7 @@ describe('Annotations Reducer', () => {
           actionType: ActionType.createGroup,
         },
       ];
-      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
@@ -1647,7 +1647,7 @@ describe('Annotations Reducer', () => {
           actionType: ActionType.createGroup,
         },
       ];
-      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();

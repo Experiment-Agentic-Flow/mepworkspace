@@ -43,7 +43,7 @@
 
     <div id="add-drawings-buttons-container">
       @if (isDrawingExtractionEnabled()) {
-        <mep-add-drawings-auto-rename-checkbox id="addDrawingsAutoRenameCheckbox" />
+        <mep-add-drawings-auto-rename-checkbox id="addDrawingsAutoRenameCheckbox" [(prefix)]="autoRenamePrefix" [(suffix)]="autoRenameSuffix" />
       }
 
       <div class="add-drawings-modal-buttons">
@@ -106,7 +106,7 @@
 
     <div class="upload-drawings-buttons-container">
       @if (isDrawingExtractionEnabled()) {
-        <mep-add-drawings-auto-rename-checkbox id="uploadDrawingsAutoRenameCheckbox" />
+        <mep-add-drawings-auto-rename-checkbox id="uploadDrawingsAutoRenameCheckbox" [(prefix)]="autoRenamePrefix" [(suffix)]="autoRenameSuffix" />
       }
       <div class="upload-drawings-modal-buttons">
         @if (!uploadMoreEnabled) {

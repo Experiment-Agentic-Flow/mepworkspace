@@ -14,9 +14,9 @@ import {
   STATUS_COLORS,
   LOOSE_COMPONENTS_COLOR,
   getStatusColor,
-  getNextWorkPackageColor,
   PartType,
 } from '../../models/assembly.model';
+import { parseWorkPackagesFromPropertySets } from '../../util/parse-work-packages-from-property-sets';
 import type { ElementInfo } from './assembly-creation.service';
 import { ColorByMode } from '../../models/viewer-state.model';
 import { ViewerStateMachineService } from '../viewer/viewer-state-machine.service';
@@ -118,6 +118,11 @@ export class ViewerIntegrationService {
    */
   updateCurrentModelId(modelId: string): void {
     this.currentModelId.set(modelId);
+  }
+
+  /** Trimble panel file id (tc-fab-viewer host `modelId`) for the active load. */
+  getCurrentModelId(): string {
+    return this.currentModelId();
   }
 
   /**
@@ -3349,110 +3354,12 @@ export class ViewerIntegrationService {
         }
       }
 
-      // Parse property sets into work packages
-      const workPackages = this.parseWorkPackagesFromPropertySets(propertySets, modelId);
+      const workPackages = parseWorkPackagesFromPropertySets(propertySets, modelId);
 
       return workPackages;
     } catch (error) {
       return [];
     }
-  }
-
-  /**
-   * Parse property sets into IFabItem work package format (C2F-style)
-   */
-  private parseWorkPackagesFromPropertySets(propertySets: any[], modelId: string): IFabItem[] {
-    const workPackages: IFabItem[] = [];
-
-    if (!propertySets || propertySets.length === 0) {
-      return workPackages;
-    }
-
-    // C2F work package property set naming conventions
-    const WP_PSET_NAMES = ['FAB_WorkPackage', 'FAB_WP', 'WorkPackage', 'Work_Package', 'WP'];
-
-    // Filter for work package property sets
-    const wpPropertySets = propertySets.filter((ps: any) => {
-      const name = (ps.name || ps.setName || ps.propertySetName || '').trim();
-      if (!name) return false;
-
-      // Check exact matches
-      if (WP_PSET_NAMES.some((n) => name === n || name === `${n}_${modelId}`)) {
-        return true;
-      }
-
-      // Check case-insensitive partial matches
-      const lowerName = name.toLowerCase();
-      return (
-        lowerName.includes('workpackage') ||
-        lowerName.includes('work_package') ||
-        (lowerName.includes('fab') && lowerName.includes('work')) ||
-        lowerName === 'wp' ||
-        lowerName.startsWith('wp_')
-      );
-    });
-
-    // Parse each property set into an IFabItem
-    for (const pset of wpPropertySets) {
-      try {
-        const properties = pset.properties || pset.data || pset.values || {};
-
-        // Extract work package ID
-        const wpId =
-          properties.workPackageId ||
-          properties.id ||
-          properties.wpId ||
-          properties.guid ||
-          pset.id ||
-          `wp-${Date.now()}-${Math.random()}`;
-
-        // Extract name
-        const name =
-          properties.name ||
-          properties.workPackageName ||
-          properties.wpName ||
-          properties.displayName ||
-          `Work Package ${wpId.substring(0, 8)}`;
-
-        // Extract description
-        const description = properties.description || properties.desc || properties.notes || undefined;
-
-        // Extract status
-        const status = properties.status || properties.wpStatus || 'Active';
-
-        // Extract metadata
-        const createdBy = properties.createdBy || properties.createdByUser || undefined;
-
-        const createdDate = properties.createdDate || properties.createdAt || undefined;
-
-        // Extract or auto-assign work package color
-        const usedColors = workPackages.map((wp) => wp.workPackageColor).filter(Boolean) as string[];
-        const wpColor = properties.color || properties.workPackageColor || getNextWorkPackageColor(usedColors);
-
-        const workPackage: IFabItem = {
-          fabItemType: 'wp',
-          id: `${modelId}::${String(wpId)}`,
-          name: String(name),
-          description: description ? String(description) : undefined,
-          workPackageColor: String(wpColor),
-          fabDataWorkPackage: {
-            status: String(status),
-          },
-          createdBy: createdBy ? String(createdBy) : undefined,
-          createdDate: createdDate ? new Date(createdDate) : undefined,
-          modelInfo: {
-            modelId: modelId,
-            versionId: pset.versionId || '',
-            name: pset.modelName || modelId,
-            isLoaded: true,
-          },
-        };
-
-        workPackages.push(workPackage);
-      } catch (error) {}
-    }
-
-    return workPackages;
   }
 }
 
