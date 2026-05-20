@@ -27,11 +27,9 @@
     @for (searchResult of searchResults; track searchResult.searchId; let i = $index) {
       <details [class.hasSubSearches]="searchResult.subSearches?.length > 0">
         <summary>
-          @if (searchResult.isDone) {
-            <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
-              <img src="{{ patternDataUrls[searchResult.searchId] }}" />
-            </div>
-          }
+          <div class="search-pattern-image" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+          </div>
           <mep-autocount-editable-name
             id="searchItemNameContainer_{{ category }}_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
             class="nameContainer"

@@ -9,19 +9,33 @@ export class AutocountImageService {
   constructor(private imageService: ImageService) {}
 
   async generatePatternDataUrl(search: SearchResult, rotation: number = 0): Promise<string> {
-    if (!search || !search.url || !search.matches || search.matches.length < 1) {
+    if (!search || !search.url) {
       return;
     }
 
-    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
-      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
-    });
+    let centerX = search.centerX;
+    let centerY = search.centerY;
+    let width = search.width;
+    let height = search.height;
+
+    if (search.matches?.length) {
+      // sort descending by confidence, then take the first one as the best match
+      const bestMatch = search.matches.sort((a, b) => b.confidence - a.confidence)[0];
+
+      centerX = bestMatch.centerX;
+      centerY = bestMatch.centerY;
+
+      if (search.isAutomated) {
+        width = bestMatch.width;
+        height = bestMatch.height;
+      }
+    }
 
     const area: PatternSearchArea = {
-      patternWidth: search.isAutomated ? match.width : search.width,
-      patternHeight: search.isAutomated ? match.height : search.height,
-      patternX: match.centerX,
-      patternY: match.centerY,
+      patternWidth: width,
+      patternHeight: height,
+      patternX: centerX,
+      patternY: centerY,
     };
 
     const imageUrls = await this.getCroppedImageDataURLs([area], search.url, 0, rotation);
