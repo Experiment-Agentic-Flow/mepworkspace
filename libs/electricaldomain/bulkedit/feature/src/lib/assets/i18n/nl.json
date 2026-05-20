@@ -107,18 +107,18 @@
             "auto": "Automatisch"
         },
         "designAllowance": {
-          "label": "Ontwerptolerantie",
-          "editorLabel": "Ontwerptolerantie editor",
-          "resetDesignAllowance": "Ontwerptolerantie resetten",
-          "setDesignAllowance": "Ontwerptolerantie instellen",
-          "meters": "meters",
-          "percentage": "percentage",
-          "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
-          "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
-          "totalLength": "Totale lengte (m)",
-          "errors": {
-            "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn."
-          }
+            "label": "Ontwerptolerantie",
+            "editorLabel": "Ontwerptolerantie editor",
+            "resetDesignAllowance": "Ontwerptolerantie resetten",
+            "setDesignAllowance": "Ontwerptolerantie instellen",
+             "meters": "meters",
+             "percentage": "percentage",
+             "overriddenDesignAllowance": "Overschreven ontwerptolerantie",
+             "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
+             "totalLength": "Totale lengte (m)",
+             "errors": {
+                "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} {{unit}} en {{max}} {{unit}} zijn."
+             }
         },
         "complianceRules": {
             "compliant": "Conform",

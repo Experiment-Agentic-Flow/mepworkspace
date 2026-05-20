@@ -107,18 +107,18 @@
             "auto": "Automatisch"
         },
         "designAllowance": {
-          "label": "Auslegungstoleranz",
-          "editorLabel": "Auslegungstoleranz Editor",
-          "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
-          "setDesignAllowance": "Auslegungstoleranz festlegen",
-          "meters": "Meter",
-          "percentage": "Prozentsatz",
-          "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
-          "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
-          "totalLength": "Gesamtlänge (m)",
-          "errors": {
-            "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen."
-          }
+            "label": "Auslegungstoleranz",
+            "editorLabel": "Auslegungstoleranz Editor",
+            "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
+            "setDesignAllowance": "Auslegungstoleranz festlegen",
+            "meters": "Meter",
+            "percentage": "Prozentsatz",
+            "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
+            "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
+            "totalLength": "Gesamtlänge (m)",
+            "errors": {
+                "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen."
+            }
         },
         "complianceRules": {
             "compliant": "Konform",
