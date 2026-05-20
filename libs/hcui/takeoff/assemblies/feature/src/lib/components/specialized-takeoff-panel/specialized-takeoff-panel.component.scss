@@ -15,11 +15,6 @@
 .specialized-takeoff-container {
   height: 100%;
 
-  &.is-resizing ::ng-deep .dx-datagrid-focus-overlay {
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .left-panel {
     @include contentStack;
     padding-bottom: 16px !important;

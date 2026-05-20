@@ -10,8 +10,8 @@
   [(visible)]="visible"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <div class="specialized-takeoff-container" [class.is-resizing]="isResizing()">
-      <as-split direction="horizontal" class="horizontal-splitter-container" (dragStart)="onSplitDragStart()" (dragEnd)="onSplitDragEnd()">
+    <div class="specialized-takeoff-container">
+      <as-split direction="horizontal" class="horizontal-splitter-container">
         <as-split-area [size]="40" [minSize]="30">
           <as-split direction="vertical">
             <as-split-area>

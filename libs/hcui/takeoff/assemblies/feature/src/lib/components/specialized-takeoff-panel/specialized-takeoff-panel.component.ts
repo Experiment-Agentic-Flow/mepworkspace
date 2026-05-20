@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, model, Signal, signal } from '@angular/core';
+import { Component, computed, inject, model, Signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -48,7 +48,6 @@ export class SpecializedTakeoffPanelComponent {
   private translocoService = inject(TranslocoService);
   private baseAssemblyDescription = computed(() => this.coreTakeoffFacade.activeTakeoff().description || '');
 
-  isResizing = signal(false);
   featureScope = featureScopeName;
   visible = model<boolean>(true);
   currencySymbol = computed(() => {
@@ -98,28 +97,6 @@ export class SpecializedTakeoffPanelComponent {
 
   onTakeoffCommitted() {
     this.assemblyFacade.takeoffCommitted();
-  }
-
-  onSplitDragStart(): void {
-    this.isResizing.set(true);
-  }
-
-  onSplitDragEnd(): void {
-    // Keep overlay hidden (opacity:0 via CSS) until the user's next interaction.
-    // On that interaction DevExtreme will reposition the overlay from the fresh
-    // cell-focus event. setTimeout moves past DevExtreme's synchronous click
-    // processing; rAF waits for any async positioning/paint DevExtreme schedules.
-    document.addEventListener(
-      'pointerdown',
-      () => {
-        setTimeout(() => {
-          requestAnimationFrame(() => {
-            this.isResizing.set(false);
-          });
-        });
-      },
-      { once: true }
-    );
   }
 
   onAddBaseAssemblyClicked() {
