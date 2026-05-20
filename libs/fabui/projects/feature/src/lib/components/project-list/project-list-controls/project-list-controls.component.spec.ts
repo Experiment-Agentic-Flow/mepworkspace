@@ -9,6 +9,7 @@ describe('ProjectListControlsComponent', () => {
 	let fixture: ComponentFixture<ProjectListControlsComponent>;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectListControlsComponent,
@@ -154,5 +155,22 @@ describe('ProjectListControlsComponent', () => {
 		component.onSearchFieldsSelectChange(event);
 
 		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should emit filtered search fields when array contains valid entries', () => {
+		const emitSpy = jest.spyOn(component.searchFieldsChange, 'emit');
+
+		component.onSearchFieldsChange(['name', 'invalid']);
+
+		expect(emitSpy).toHaveBeenCalledWith(['name']);
+	});
+
+	it('should compute sort options when sort order is desc', () => {
+		fixture.componentRef.setInput('sortOrder', 'desc');
+		fixture.detectChanges();
+
+		const options = component.sortOptions();
+		expect(options.length).toBeGreaterThan(0);
+		expect(options[0].label).toContain(component.sortFieldLabels[options[0].value]);
 	});
 });

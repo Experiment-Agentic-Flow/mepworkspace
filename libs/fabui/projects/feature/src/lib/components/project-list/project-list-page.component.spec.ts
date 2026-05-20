@@ -4,7 +4,6 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { ProjectsFilterState } from './project-list-filter/project-list-filter.component';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
@@ -91,15 +90,17 @@ describe('ProjectListPageComponent', () => {
 		expect(component.debouncedSearchTags()).toEqual(['alpha', 'beta', 'gamma']);
 	});
 
+
 	it('should sync URL when controls change', fakeAsync(() => {
-		const navigateSpy = jest.spyOn(router, 'navigate');
+		const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
 
 		flushMicrotasks();
-		TestBed.flushEffects();
+		fixture.detectChanges();
+		navigateSpy.mockClear();
 
 		component.debouncedSearchTerm.set('Alpha');
 		component.sortField.set('number');
-		TestBed.flushEffects();
+		fixture.detectChanges();
 		flushMicrotasks();
 
 		expect(navigateSpy).toHaveBeenCalledWith(
@@ -132,6 +133,19 @@ describe('ProjectListPageComponent', () => {
 
 		expect(component.sortField()).toBe('name');
 		expect(component.sortOrder()).toBe('asc');
+	});
+
+	it('should accept valid sort field from query params', () => {
+		queryParamMap$.next(convertToParamMap({ sort: 'number' }));
+
+		expect(component.sortField()).toBe('number');
+	});
+
+	it('should update debounced search term and search fields from query params', () => {
+		queryParamMap$.next(convertToParamMap({ q: 'Alpha', fields: 'name' }));
+
+		expect(component.debouncedSearchTerm()).toBe('Alpha');
+		expect(component.searchFields()).toEqual(['name']);
 	});
 
 	it('should reset controls to defaults', () => {
@@ -338,6 +352,15 @@ describe('ProjectListPageComponent', () => {
 		expect(parseSearchFields.call(component, '')).toEqual(['name', 'number']);
 	});
 
+	it('should default search criteria fields when search fields are empty', () => {
+		component.searchFields.set([]);
+		component.debouncedSearchTerm.set('Alpha');
+		fixture.detectChanges();
+
+		const criteria = component.searchCriteria();
+		expect(criteria?.keyword?.fields).toEqual(['name', 'number']);
+	});
+
 	it('should not update viewMode signal when URL param matches current value', () => {
 		component.viewMode.set('list');
 		queryParamMap$.next(convertToParamMap({ view: 'list' }));
@@ -351,4 +374,37 @@ describe('ProjectListPageComponent', () => {
 
 		expect(component.sortOrder()).toBe('asc');
 	});
+
+	it('should include non-default values in URL sync when controls change', fakeAsync(() => {
+		const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+
+		flushMicrotasks();
+		fixture.detectChanges();
+		navigateSpy.mockClear();
+
+		component.viewMode.set('list');
+		component.debouncedSearchTerm.set('Alpha');
+		component.searchFields.set(['name']);
+		component.debouncedSearchTags.set(['tag1', 'tag2']);
+		component.sortField.set('number');
+		component.sortOrder.set('desc');
+		fixture.detectChanges();
+		flushMicrotasks();
+
+		expect(navigateSpy).toHaveBeenCalledWith(
+			[],
+			expect.objectContaining({
+				queryParams: expect.objectContaining({
+					view: 'list',
+					q: 'Alpha',
+					fields: 'name',
+					tags: 'tag1,tag2',
+					sort: 'number',
+					order: 'desc',
+				}),
+				queryParamsHandling: 'merge',
+				replaceUrl: true,
+			})
+		);
+	}));
 });

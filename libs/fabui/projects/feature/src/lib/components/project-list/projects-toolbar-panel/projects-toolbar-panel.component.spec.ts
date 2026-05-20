@@ -11,6 +11,7 @@ describe('ProjectsToolbarPanelComponent', () => {
   let translocoService: TranslocoService;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     TestBed.overrideComponent(ProjectsToolbarPanelComponent, {
       set: {
         imports: [],
@@ -217,61 +218,66 @@ describe('ProjectsToolbarPanelComponent', () => {
   });
 
   describe('Retry Effect', () => {
-    it('should not emit retryRequested when panel is closed', () => {
+    it('should not emit retryRequested when panel is closed', fakeAsync(() => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
 
-      TestBed.flushEffects();
+      fixture.detectChanges();
+      flushMicrotasks();
 
       expect(retrySpy).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should emit retryRequested when panel is open, not loading, no error, and no projects', () => {
+    it('should emit retryRequested when panel is open, not loading, no error, and no projects', fakeAsync(() => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
 
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', null);
       fixture.componentRef.setInput('projects', []);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
+      flushMicrotasks();
 
       expect(retrySpy).toHaveBeenCalled();
-    });
+    }));
 
-    it('should not emit retryRequested when loading is true', () => {
+    it('should not emit retryRequested when loading is true', fakeAsync(() => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
 
       fixture.componentRef.setInput('loading', true);
       fixture.componentRef.setInput('errorMessage', null);
       fixture.componentRef.setInput('projects', []);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
+      flushMicrotasks();
 
       expect(retrySpy).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should not emit retryRequested when errorMessage is set', () => {
+    it('should not emit retryRequested when errorMessage is set', fakeAsync(() => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
 
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', 'Error occurred');
       fixture.componentRef.setInput('projects', []);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
+      flushMicrotasks();
 
       expect(retrySpy).not.toHaveBeenCalled();
-    });
+    }));
 
-    it('should not emit retryRequested when projects are available', () => {
+    it('should not emit retryRequested when projects are available', fakeAsync(() => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
 
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', null);
       fixture.componentRef.setInput('projects', [{ id: '1' } as any]);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
+      flushMicrotasks();
 
       expect(retrySpy).not.toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('Panel Resize (onPanelResizing)', () => {
@@ -325,7 +331,7 @@ describe('ProjectsToolbarPanelComponent', () => {
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', null);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
       expect(retrySpy).toHaveBeenCalled();
     }));
@@ -334,7 +340,7 @@ describe('ProjectsToolbarPanelComponent', () => {
       const retrySpy = jest.spyOn(component.retryRequested, 'emit');
       fixture.componentRef.setInput('loading', true);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
       expect(retrySpy).not.toHaveBeenCalled();
     }));
@@ -344,7 +350,7 @@ describe('ProjectsToolbarPanelComponent', () => {
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', 'Network error');
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
       expect(retrySpy).not.toHaveBeenCalled();
     }));
@@ -355,7 +361,7 @@ describe('ProjectsToolbarPanelComponent', () => {
       fixture.componentRef.setInput('loading', false);
       fixture.componentRef.setInput('errorMessage', null);
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
       expect(retrySpy).not.toHaveBeenCalled();
     }));
@@ -367,11 +373,11 @@ describe('ProjectsToolbarPanelComponent', () => {
       fixture.componentRef.setInput('errorMessage', null);
 
       component.open();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
 
       component.close();
-      TestBed.flushEffects();
+      fixture.detectChanges();
       flushMicrotasks();
 
       // retryRequested should not fire when panel is closed

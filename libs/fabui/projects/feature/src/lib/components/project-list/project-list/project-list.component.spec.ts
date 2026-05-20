@@ -93,6 +93,26 @@ describe('ProjectListComponent', () => {
 		expect(result).toEqual([{ field: 'name', order: 'asc' }]);
 	});
 
+	it('should parse object sort entries with selector and asc order', () => {
+		const getSort = (component as unknown as {
+			getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
+		}).getSort;
+
+		const result = getSort.call(component, { sort: [{ selector: 'name', desc: false }] }, '', 'asc');
+
+		expect(result).toEqual([{ field: 'name', order: 'asc' }]);
+	});
+
+	it('should ignore object sort entries with non-string selector', () => {
+		const getSort = (component as unknown as {
+			getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
+		}).getSort;
+
+		const result = getSort.call(component, { sort: [{ selector: 123, desc: true }] }, '', 'asc');
+
+		expect(result).toBeUndefined();
+	});
+
 	it('should return undefined when loadOptions sort has no valid entries', () => {
 		const getSort = (component as unknown as {
 			getSort: (loadOptions: { sort?: unknown }, selectedSortField: string, selectedSortOrder: string) => unknown;
@@ -120,6 +140,17 @@ describe('ProjectListComponent', () => {
 		expect(getPageSize.call(component, { take: 0 })).toBe(1);
 	});
 
+	it('should default page size when take is missing', () => {
+		const getPageSize = (component as unknown as {
+			getPageSize: (loadOptions: { take?: number }) => number;
+		}).getPageSize;
+
+		component.projectListTotalSize.set(100);
+		component.projectListPageSize.set(25);
+
+		expect(getPageSize.call(component, {})).toBe(25);
+	});
+
 	it('should compute page index from skip and update loading page index', () => {
 		const getPageIndex = (component as unknown as {
 			getPageIndex: (loadOptions: { skip?: number }, pageSize: number) => number;
@@ -129,6 +160,17 @@ describe('ProjectListComponent', () => {
 
 		expect(index).toBe(2);
 		expect(component.loadingPageIndex()).toBe(2);
+	});
+
+	it('should default page index to zero when skip is missing', () => {
+		const getPageIndex = (component as unknown as {
+			getPageIndex: (loadOptions: { skip?: number }, pageSize: number) => number;
+		}).getPageIndex;
+
+		const index = getPageIndex.call(component, {}, 25);
+
+		expect(index).toBe(0);
+		expect(component.loadingPageIndex()).toBe(0);
 	});
 
 	it('should build search criteria from search term and default fields', () => {
@@ -254,6 +296,14 @@ describe('ProjectListComponent', () => {
 		expect(normalizeSearchFields.call(component, 'invalid')).toBeUndefined();
 	});
 
+	it('should return undefined when array search fields are all invalid', () => {
+		const normalizeSearchFields = (component as unknown as {
+			normalizeSearchFields: (value: unknown) => unknown;
+		}).normalizeSearchFields;
+
+		expect(normalizeSearchFields.call(component, ['invalid'])).toBeUndefined();
+	});
+
 	it('should return null when filter match cannot be extracted', () => {
 		const extractFilterMatch = (component as unknown as {
 			extractFilterMatch: (filter: unknown) => unknown;
@@ -310,6 +360,10 @@ describe('ProjectListComponent', () => {
 		expect(component.getStatusColor('unknown')).toBe('');
 		expect(component.getStatusColor('pending')).toBe('secondary');
 		expect(component.getStatusColor('not-started')).toBe('primary');
+	});
+
+	it('should return empty status color when status is undefined', () => {
+		expect(component.getStatusColor(undefined as unknown as string)).toBe('');
 	});
 
 	it('should use provided search fields when non-empty', () => {
