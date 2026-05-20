@@ -287,6 +287,7 @@ export interface WorkPackageUpdateRequest {
   endDate?: Date;
   color?: string;
   description?: string;
+  status?: string;
   tags?: string[];
   materials?: string[];
   vdcDueDate?: Date | string;

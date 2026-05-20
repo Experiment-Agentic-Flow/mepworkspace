@@ -471,6 +471,9 @@ export class AssemblyEffects {
               ? action.request.fabricationStartDate
               : new Date(action.request.fabricationStartDate);
           }
+          if (action.request.status !== undefined) {
+            updates.fabDataWorkPackage = { status: action.request.status };
+          }
 
           return of(AssemblyActions.updateWorkPackageSuccess({ workPackage: updates as IFabItem }));
         } catch (error: any) {

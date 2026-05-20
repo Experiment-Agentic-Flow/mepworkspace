@@ -92,7 +92,7 @@
   <!-- Work Package List: hidden during initial data load to avoid empty-state flash -->
   @if (fabricationDataInitialized() || !hasLoadedModels()) {
   <fabui-work-package-list
-    [workPackages]="workPackages()"
+    [workPackages]="statusEnrichedWorkPackages()"
     [allAssemblies]="allAssemblies()"
     [activeWorkPackageId]="editingWorkPackage()?.id || selectedWorkPackageId()"
     [highlightedWpId]="lastCreatedWpId() || lastSavedWpId()"
@@ -104,7 +104,7 @@
     [assemblyFormSelectedCount]="selectedElementIds().length"
     [assemblyFormSelectedElementIds]="selectedElementIds()"
     [assemblyFormLoosePartToWpMap]="loosePartToWpMap()"
-    [assemblyFormWorkPackages]="workPackages()"
+    [assemblyFormWorkPackages]="statusEnrichedWorkPackages()"
     [assemblyFormLoading]="loading()"
     [assemblyFormEditingAssembly]="editingAssemblyInWp()"
     [disabled]="showForm() || showGroupForm()"
