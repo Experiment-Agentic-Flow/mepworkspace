@@ -16,7 +16,10 @@
       "protectedComponentName": "Protected Component Name",
       "ocpd": "OCPD",
       "rcd": "RCD",
-      "afdd": "AFDD"
+      "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD Earth Fault Selectivity",
+      "rcdEarthFaultSelectivity": "RCD Earth Fault Selectivity",
+      "afddEarthFaultSelectivity": "AFDD Earth Fault Selectivity"
     }
   },
   "customeditors": {
