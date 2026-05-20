@@ -7,7 +7,7 @@ import {
   ExportFileActions,
   ExportFileStatusLabel,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
@@ -82,11 +82,13 @@ export class FilesGridComponent {
     }
 
     grid.clearFilter();
-    this.updateFilterAppliedState();
+    grid.clearSorting();
+    this.isFilterApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
+  protected updateFilterAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
     const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+    const hasSorting = event.fullName && event.fullName.includes('sortOrder');
+    this.isFilterApplied.set(hasFilter || hasSorting);
   }
 }

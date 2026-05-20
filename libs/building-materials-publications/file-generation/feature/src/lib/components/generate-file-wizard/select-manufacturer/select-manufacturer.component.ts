@@ -58,11 +58,13 @@ export class SelectManufacturerComponent {
     }
 
     grid.clearFilter();
-    this.updateFilterAppliedState();
+    grid.clearSorting();
+    this.isFilterApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
+  protected updateFilterAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
     const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+    const hasSorting = event.fullName && event.fullName.includes('sortOrder');
+    this.isFilterApplied.set(hasFilter || hasSorting);
   }
 }
