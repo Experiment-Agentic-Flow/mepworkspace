@@ -105,16 +105,21 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onSplitDragEnd(): void {
-    // Frame 1 — browser completes layout with the new post-resize flex dimensions. 
-    // Then we dispatch a synthetic 'resize' event so DevExtreme repositions its
-    // focused-cell overlay (.dx-datagrid-focus-overlay) to the updated coordinates.
-    // Frame 2 — DevExtreme's overlay repaint completes before we remove the is-resizing CSS class, ensuring the overlay is visible only once correctly positioned.
-    requestAnimationFrame(() => {
-      window.dispatchEvent(new Event('resize'));
-      requestAnimationFrame(() => {
-        this.isResizing.set(false);
-      });
-    });
+    // Keep overlay hidden (opacity:0 via CSS) until the user's next interaction.
+    // On that interaction DevExtreme will reposition the overlay from the fresh
+    // cell-focus event. setTimeout moves past DevExtreme's synchronous click
+    // processing; rAF waits for any async positioning/paint DevExtreme schedules.
+    document.addEventListener(
+      'pointerdown',
+      () => {
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            this.isResizing.set(false);
+          });
+        });
+      },
+      { once: true }
+    );
   }
 
   onAddBaseAssemblyClicked() {
