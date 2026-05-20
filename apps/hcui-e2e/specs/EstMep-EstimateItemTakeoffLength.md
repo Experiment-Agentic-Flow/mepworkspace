@@ -70,11 +70,16 @@ test starts from a deterministic blank Estimate.
    the test clicks *Continue without drawings* to reach
    `/estimate-takeoff`).
 4. Click the **Estimate Item** tab (`#estimateTakeoffCustomItem`).
-5. Click the **Create Item** button. The *Create and Takeoff Estimate
-   Item* side panel opens.
-6. Register a `page.waitForResponse(...)` listener for
+5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   filling the panel — HON-38228 race-prevention pattern.
+   any action that could trigger the POST — HON-38228 race-prevention
+   pattern. In this spec the POST is fired later by the **Commit**
+   click (step 8), but registering the listener here, before the
+   Create Item click in step 6, keeps the registration safely ahead
+   of any panel auto-save / pre-commit network activity that might
+   fire the POST sooner than expected.
+6. Click the **Create Item** button. The *Create and Takeoff Estimate
+   Item* side panel opens.
 7. Fill the panel via `CreateTakeoffItemPanelPage.fillForm`:
    - **Description**: `E2E-LengthItem-<run-id>` (unique per invocation).
    - **Measure Type**: `length` — selected from the `ng-select#measureType`

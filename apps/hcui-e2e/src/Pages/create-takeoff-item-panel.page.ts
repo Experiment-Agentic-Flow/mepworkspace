@@ -17,39 +17,38 @@ export type MeasureType = "count" | "length";
 /**
  * Fields the "Create and Takeoff Estimate Item" side panel can fill.
  *
+ * Modelled as a DISCRIMINATED UNION on `measureType` so the type system
+ * enforces the count/length contract at compile time:
+ *   - Count variant (the default): omit `measureType` or set it to
+ *     `"count"`; `count` is REQUIRED. `length` is forbidden.
+ *   - Length variant: `measureType: "length"` is REQUIRED; `length` is
+ *     REQUIRED. `count` is forbidden.
+ *
+ * Why a union and not two flat optional fields:
+ *   Previously both `count` and `length` were declared as optional
+ *   siblings with prose contracts ("required when measureType is X").
+ *   The shape compiled cleanly for `fillForm({ description: "foo" })`
+ *   and only failed at runtime with a "count is required" throw — i.e.
+ *   the type system was not enforcing the requirement the prose
+ *   documented. A discriminated union closes the gap: a caller that
+ *   omits the variant-required field (or sets the forbidden sibling)
+ *   fails to compile. The runtime throws in `fillForm` are retained
+ *   as backstops against `as any` callers but are otherwise dead
+ *   under normal TypeScript usage.
+ *
  * Both the count-based scenario (`EstimateItemTakeoff.spec.ts`,
  * HON-38253) and the length-based scenario
  * (`EstimateItemTakeoffLength.spec.ts`, HON-38322) drive the panel
- * through `fillForm` with the same shape: `description` + the chosen
- * measure value (`count` or `length`) + pricing (`price`, `priceUnit`)
- * + labor (`labor`, `laborUnit`). Only the measure mode differs
+ * through `fillForm` with the same shared base fields: `description`
+ * + pricing (`price`, `priceUnit`) + labor (`labor`, `laborUnit`).
+ * Only the measure mode (and its matching quantity field) differs
  * between the two scenarios. All numeric inputs are stringified to
  * match the DevExtreme number-box `<input>` value contract (the
  * dx-number-box uses `valueChangeEvent="keyup"`, so the test types
  * real keystrokes — see `fillForm` below).
  */
-export interface ICreateAndTakeoffItemFields {
+interface ICreateAndTakeoffItemFieldsBase {
   readonly description: string;
-  /** Defaults to `"count"` when omitted (matches HCUI's panel default). */
-  readonly measureType?: MeasureType;
-  /**
-   * Required when `measureType === "count"` (or `measureType` is omitted,
-   * since `"count"` is the default); ignored otherwise. Stringified to match
-   * the DevExtreme number-box `<input>` value contract.
-   *
-   * Must be a numeric string the dx-number-box can parse (e.g. `"5"`,
-   * `"1.5"`). Non-numeric input (`"abc"`) never moves the form control off
-   * `undefined`, so the panel's internal `isFormInvalid()` stays `true`
-   * and the Commit button stays disabled — the test failure surfaces as
-   * a timeout on the post-commit network wait with no signal that the
-   * count was the cause. Caller must validate before passing.
-   */
-  readonly count?: string;
-  /**
-   * Required when `measureType === "length"`; ignored otherwise. Same
-   * numeric-string contract and silent-fail mode as `count`.
-   */
-  readonly length?: string;
   /** Optional. Filled into the takeoff-pricing grid's `price` cell. */
   readonly price?: string;
   /** Optional. Filled into the takeoff-pricing grid's `priceQuantity` cell (UI label: "Price Unit"). */
@@ -59,6 +58,43 @@ export interface ICreateAndTakeoffItemFields {
   /** Optional. Filled into the takeoff-labor grid's `laborQuantity` cell (UI label: "Labor Unit"). */
   readonly laborUnit?: string;
 }
+
+/**
+ * Count-based variant of {@link ICreateAndTakeoffItemFields}. Selected
+ * when `measureType` is omitted or explicitly set to `"count"`. The
+ * `count` field must be a numeric string the dx-number-box can parse
+ * (e.g. `"5"`, `"1.5"`). Non-numeric input (`"abc"`) never moves the
+ * form control off `undefined`, so the panel's internal
+ * `isFormInvalid()` stays `true` and the Commit button stays disabled
+ * — the test failure surfaces as a timeout on the post-commit network
+ * wait with no signal that the count was the cause. Caller must
+ * validate before passing.
+ */
+interface ICreateAndTakeoffItemFieldsCount
+  extends ICreateAndTakeoffItemFieldsBase {
+  readonly measureType?: "count";
+  readonly count: string;
+  /** Forbidden in count variant — set `measureType: "length"` to use the length variant. */
+  readonly length?: never;
+}
+
+/**
+ * Length-based variant of {@link ICreateAndTakeoffItemFields}.
+ * `measureType: "length"` is the discriminator; `length` is required
+ * with the same numeric-string contract and silent-fail mode as
+ * {@link ICreateAndTakeoffItemFieldsCount}'s `count`.
+ */
+interface ICreateAndTakeoffItemFieldsLength
+  extends ICreateAndTakeoffItemFieldsBase {
+  readonly measureType: "length";
+  readonly length: string;
+  /** Forbidden in length variant — omit `measureType` (or set it to `"count"`) to use the count variant. */
+  readonly count?: never;
+}
+
+export type ICreateAndTakeoffItemFields =
+  | ICreateAndTakeoffItemFieldsCount
+  | ICreateAndTakeoffItemFieldsLength;
 
 /**
  * Page Object Model for the "Create and Takeoff Estimate Item" side panel
@@ -273,50 +309,61 @@ export class CreateTakeoffItemPanelPage extends BasePage {
   /**
    * Fill every requested field on the panel.
    *
+   * The `fields` parameter is a discriminated union (see
+   * {@link ICreateAndTakeoffItemFields}); the count vs length variant
+   * is selected by the `measureType` discriminator and the type
+   * system enforces that the matching quantity field
+   * (`count` or `length`) is provided. The runtime branch below
+   * uses the same discriminator to drive the UI interaction order.
+   *
    * Order of operations:
    *   1. Description (always required).
-   *   2. Measure type (if specified) — must come before count/length so the
-   *      correct quantity input is rendered.
-   *   3. Count or length — exactly one of these should be set, matching
-   *      the `measureType` selection.
+   *   2. Measure type — selected via the `ng-select#measureType`
+   *      dropdown when (and only when) the length variant is in use.
+   *      Must come before length-input fill so the correct quantity
+   *      input is rendered. Count variant inherits the panel default
+   *      and skips the dropdown click.
+   *   3. Count or length — exactly one is set, narrowed by the
+   *      discriminated union.
    *   4. Pricing grid — price first, then priceUnit (priceQuantity).
    *   5. Labor grid   — labor first, then laborUnit (laborQuantity).
    *
-   * Any optional field that is omitted from `fields` is left at its
-   * backend default. The count-based scenario (HON-38253) only fills
-   * description + count; the length-based scenario (HON-38322) fills
-   * everything except `count`.
+   * Any optional field omitted from `fields` is left at its backend
+   * default. The count-based scenario (HON-38253) fills description +
+   * count + price/labor; the length-based scenario (HON-38322) fills
+   * description + length + price/labor.
    */
   async fillForm(fields: ICreateAndTakeoffItemFields): Promise<void> {
     await this.descriptionInput.fill(fields.description);
 
-    // Resolve once and gate every downstream decision on the same value.
-    // Previous shape split the two — `const measureType = fields.measureType
-    // ?? "count"` then `if (fields.measureType) selectMeasureType(...)` —
-    // which gave the misleading impression that mutating the `??` default
-    // would change which branch ran. It did not: the gate read the RAW
-    // `fields.measureType`, the branch read the RESOLVED one. Anyone
-    // editing the default-side later would silently leave the gate
-    // pointing at the old behaviour. The current form makes the resolved
-    // value the single source of truth and skips the redundant
-    // `selectMeasureType("count")` call when the panel is already on
-    // its default measure type (count).
-    const measureType: MeasureType = fields.measureType ?? "count";
-    if (measureType !== "count") {
-      await this.selectMeasureType(measureType);
-    }
-
-    if (measureType === "length") {
+    // Narrow on the discriminator (`fields.measureType`). Both branches
+    // below are TypeScript-narrowed to the matching union variant, so
+    // `fields.length` / `fields.count` are known to be `string` inside
+    // the respective branches. The runtime `=== undefined` checks are
+    // structurally dead under normal TypeScript callers (the
+    // discriminated union forbids omitting the variant-required
+    // field), but kept as belt-and-braces against `as any` callers
+    // (one-shot probes, future JS-only call sites). Skip the
+    // `selectMeasureType` call when the panel is already on its
+    // default measure type (count) so we don't pay the dropdown-open
+    // cost for a no-op selection.
+    if (fields.measureType === "length") {
+      await this.selectMeasureType("length");
       if (fields.length === undefined) {
         throw new Error(
-          "[CreateTakeoffItemPanelPage] fillForm: `length` is required when measureType is 'length'."
+          "[CreateTakeoffItemPanelPage] fillForm: `length` is required when measureType is 'length' " +
+            "(runtime backstop — the discriminated union normally enforces this at compile time)."
         );
       }
       await this.fillDxNumberBox(this.lengthInput, fields.length);
     } else {
+      // Count variant: `measureType` is undefined or explicitly "count".
+      // Either way the panel defaults to count, so no `selectMeasureType`
+      // call is needed.
       if (fields.count === undefined) {
         throw new Error(
-          "[CreateTakeoffItemPanelPage] fillForm: `count` is required when measureType is 'count' (the default)."
+          "[CreateTakeoffItemPanelPage] fillForm: `count` is required when measureType is 'count' " +
+            "or omitted (runtime backstop — the discriminated union normally enforces this at compile time)."
         );
       }
       await this.fillDxNumberBox(this.countInput, fields.count);

@@ -38,9 +38,15 @@ import { generateRunId } from "../../Utils/run-id";
  */
 
 test.describe("Estimate Item Takeoff — length-based (UI)", () => {
-  // Same 300 s budget as the count-based scenario. The length flow has one
-  // extra UI cycle (the second Commit through the Takeoff panel) but every
-  // other timing factor is identical.
+  // Same 300 s budget as the count-based scenario; the length flow has
+  // identical timing because it runs the same single Create + Commit
+  // cycle plus audit-trail hydration — the Create + Takeoff panel
+  // commits the line item AND records the takeoff event atomically,
+  // so there is no separate "click Takeoff → enter length → Commit"
+  // step (see the file-level JSDoc above for the full rationale).
+  // The budget mainly covers `goToEstimate`'s 2×90 s dblclick retry
+  // window on the first worker use of `sharedTakeoffEstimate`, plus
+  // the post-navigation panel/grid interactions.
   test.setTimeout(300_000);
 
   /** Captured from the line-item create POST so afterEach can delete it. */
