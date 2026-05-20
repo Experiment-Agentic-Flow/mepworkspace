@@ -50,10 +50,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   readonly gridLoadingMessage = computed(() => {
     if (this.bulkEditFacade.batchUpdatingProtectiveDevicesSignal()) {
-      return this.translocoService.translate('bulkedit.protectiveDevice.updatingState');
+      return this.translocoService.translate('bulkedit.window.updatingState');
     }
     if (this.bulkEditFacade.batchApplyingProtectiveDevicesSignal()) {
-      return this.translocoService.translate('bulkedit.protectiveDevice.applyingState');
+      return this.translocoService.translate('bulkedit.window.applyingState');
     }
     return false as const;
   });
