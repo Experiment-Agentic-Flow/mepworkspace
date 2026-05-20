@@ -7,6 +7,13 @@ import { FABUI_LEGACY_ICON_AGGREGATION_WARNINGS, FABUI_LEGACY_ICON_MAP } from '.
 
 export type IconSetMode = 'legacy' | 'new';
 
+/**
+ * When false, the Modus CSS icon bridge is off: no `/assets/modus-icons-css` stylesheets are
+ * injected, {@link IconModeService.setMode} rejects `'new'`, and the Settings toggle is hidden.
+ * Re-enable when `@trimble-oss/modus-icons-css` is a workspace dependency again.
+ */
+const MODUS_CSS_ICON_MODE_ENABLED = false;
+
 const ATTR_REPLACED = 'data-fabui-css-replaced';
 const ICON_CLASS_PREFIX = 'modus-icon-';
 const ICON_CHILD_ATTR = 'data-fabui-css-icon';
@@ -177,6 +184,7 @@ export class IconModeService implements OnDestroy {
 
   constructor(@Inject(DOCUMENT) document: Document) {
     this.doc = document;
+    this.clearStaleCssIconPreferenceInStorage();
 
     if (isDevMode() && FABUI_LEGACY_ICON_AGGREGATION_WARNINGS.length > 0) {
       for (const line of FABUI_LEGACY_ICON_AGGREGATION_WARNINGS) {
@@ -206,6 +214,7 @@ export class IconModeService implements OnDestroy {
    * On load completion we clear the URL cache and trigger a resync so previously-failed lookups recover.
    */
   private ensureIconStylesheetsLoaded(): void {
+    if (!MODUS_CSS_ICON_MODE_ENABLED) return;
     if (!this.doc?.head) return;
     for (const href of ICON_STYLESHEET_HREFS) {
       const existing = this.doc.head.querySelector(`link[${STYLESHEET_MARKER_ATTR}="${href}"]`);
@@ -240,6 +249,7 @@ export class IconModeService implements OnDestroy {
 
   setMode(mode: IconSetMode): void {
     if (mode !== 'legacy' && mode !== 'new') return;
+    if (!MODUS_CSS_ICON_MODE_ENABLED && mode === 'new') return;
 
     if (this.modeSubject.value !== mode) {
       this.modeSubject.next(mode);
@@ -264,10 +274,25 @@ export class IconModeService implements OnDestroy {
   }
 
   private static readStoredMode(): IconSetMode {
+    if (!MODUS_CSS_ICON_MODE_ENABLED) {
+      return 'legacy';
+    }
     try {
       return localStorage.getItem(STORAGE_KEYS.iconSetMode) === 'new' ? 'new' : 'legacy';
     } catch {
       return 'legacy';
+    }
+  }
+
+  /** If CSS icon mode is off, drop a stale `new` value from localStorage so nothing re-enables it later. */
+  private clearStaleCssIconPreferenceInStorage(): void {
+    if (MODUS_CSS_ICON_MODE_ENABLED) return;
+    try {
+      if (localStorage.getItem(STORAGE_KEYS.iconSetMode) === 'new') {
+        localStorage.setItem(STORAGE_KEYS.iconSetMode, 'legacy');
+      }
+    } catch {
+      /* private mode */
     }
   }
 

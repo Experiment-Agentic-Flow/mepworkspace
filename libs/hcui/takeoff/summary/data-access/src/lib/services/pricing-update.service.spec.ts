@@ -29,9 +29,9 @@ describe('PricingUpdateService', () => {
       const pricingRequestId = 'test-group';
       const estimateId = 'test-estimate';
 
-      subject.applyPricingUpdates(pricingRequestId, estimateId).subscribe();
+      subject.applyPricingUpdates(pricingRequestId, estimateId, false).subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/sync-prices?groupId=${pricingRequestId}`;
+      const expectedUrl = `${estimateLineItemURI}/v1/${estimateId}/components/sync-prices?groupId=${pricingRequestId}&overwriteEstimatePrices=false`;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({});

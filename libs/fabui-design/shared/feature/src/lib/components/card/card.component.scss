@@ -243,6 +243,9 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  // Fill the full height of the .cards-grid grid item so all cards in a row
+  // share the same height even when tag badges wrap to a second line.
+  height: 100%;
   // Critical: allow the grid item to shrink below its intrinsic content size.
   // Without this, a single nowrap chip or long word inside the card propagates
   // its min-content width up through flex/grid, collapsing auto-fill to 1 column.

@@ -14,7 +14,7 @@ import { fromEvent, merge } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { ModelClassificationService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModelClassificationService, NewModelScanService, NEW_MODEL_SCAN_DURATION_MS } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
@@ -41,6 +41,7 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
 })
 export class ModelsTabComponent {
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly newModelScan = inject(NewModelScanService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -72,6 +73,9 @@ export class ModelsTabComponent {
         this.dismissMenuIfPointerOutside(ev);
       });
   }
+
+  /** Match {@link NewModelScanService} bar duration. */
+  readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
 
   readonly projectId = input<string | null>(null);
   readonly newSectionFiles = input<FSObject[]>([]);
@@ -128,6 +132,8 @@ export class ModelsTabComponent {
     if (!search) return files;
     return files.filter((file) => (file.nm || '').toLowerCase().includes(search));
   });
+
+  readonly newModelScanState = computed(() => this.newModelScan.getState(this.projectId())());
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(file: FSObject): 'corsa' | 'reference' | 'other' {
@@ -314,5 +320,10 @@ export class ModelsTabComponent {
 
   getFileSource(file: FSObject): string {
     return 'From Trimble Connect';
+  }
+
+  onFetchNewModels(event?: Event): void {
+    event?.stopPropagation();
+    this.newModelScan.startScan(this.projectId());
   }
 }

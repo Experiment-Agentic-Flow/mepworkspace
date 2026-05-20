@@ -63,3 +63,12 @@ export const selectBulkProtectiveDeviceByKey = (ownerId: string, locationId: str
   );
 
 //#endregion
+
+// Bulk loads selectors
+export const selectBulkLoads = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoads);
+export const selectBulkLoadsLoaded = createSelector(selectBulkEditState, (state: BulkEditState) => state.bulkLoadsLoaded);
+
+// Load row options selectors
+export const selectLoadRowOptions = createSelector(selectBulkEditState, (state: BulkEditState) => state.loadRowOptions);
+export const selectRowOptionsForLoad = (loadId: string) =>
+  createSelector(selectLoadRowOptions, (loadRowOptions) => loadRowOptions[loadId] ?? null);

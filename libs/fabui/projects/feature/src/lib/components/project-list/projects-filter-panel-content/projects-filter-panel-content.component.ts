@@ -522,7 +522,10 @@ export class ProjectsFilterPanelContentComponent {
         const blankCondition: FilterElement = { field: apiField, operator: 'isBlank' };
         if (cleanValues.length > 0) {
           // Pass non-empty values with 'eq' and also match blank/null fields via 'isBlank'
-          conditions.push({ group: 'OR', conditions: [{ field: apiField, operator: 'eq', values: cleanValues }, blankCondition] });
+          conditions.push({
+            group: 'OR',
+            conditions: [{ field: apiField, operator: 'eq', values: cleanValues }, blankCondition],
+          });
         } else {
           conditions.push(blankCondition);
         }
@@ -874,10 +877,11 @@ export class ProjectsFilterPanelContentComponent {
     const toDate = this.dueDateTo();
 
     if (fromDate) {
-      const fromDateObj = new Date(fromDate);
+      const [fy, fm, fd] = fromDate.split('-').map(Number);
+      const fromDateObj = new Date(fy, fm - 1, fd);
       // Only create chip if date is valid
       if (!isNaN(fromDateObj.getTime())) {
-        const formattedFrom = fromDateObj.toLocaleDateString('en-US', {
+        const formattedFrom = fromDateObj.toLocaleDateString(navigator.language, {
           month: 'short',
           day: 'numeric',
           year: 'numeric',
@@ -893,10 +897,15 @@ export class ProjectsFilterPanelContentComponent {
     }
 
     if (toDate) {
-      const toDateObj = new Date(toDate);
+      const [ty, tm, td] = toDate.split('-').map(Number);
+      const toDateObj = new Date(ty, tm - 1, td);
       // Only create chip if date is valid
       if (!isNaN(toDateObj.getTime())) {
-        const formattedTo = toDateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const formattedTo = toDateObj.toLocaleDateString(navigator.language, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
         chips.push({
           id: 'dueDate-to',
           sectionId: 'dueDate',

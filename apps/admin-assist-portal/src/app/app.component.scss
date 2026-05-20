@@ -28,7 +28,7 @@
 }
 
 .logo {
-  right: 10px;
+  left: 10px;
   position: relative;
 }
 
@@ -130,6 +130,7 @@ label {
   .modus-wc-side-navigation {
     top: 56px;
     position: fixed;
+    box-shadow: none;
   }
 
   .modus-wc-navbar {
@@ -141,11 +142,12 @@ label {
     padding: 5px 25px 0px 25px;
   }
 
-  .modus-wc-side-navigation {
-    box-shadow: none;
-  }
-
   .modus-wc-card {
     background-color: white;
+  }
+
+  modus-wc-menu-item button {
+    padding: 12px 16px !important;
+    min-height: 48px !important;
   }
 }
