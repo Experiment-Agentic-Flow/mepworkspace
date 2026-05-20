@@ -230,6 +230,8 @@ export class WorkPackagesTabComponent {
               this.wpService.updateWorkPackage(workPackage.id, {
                 tags: formData.tags,
                 workshopSlug: formData.workshopSlug,
+                vdcDueDate: formData.vdcDueDate || undefined,
+                fabricationStartDate: formData.fabricationStartDate || undefined,
               }).subscribe();
             }
           }
@@ -838,6 +840,12 @@ export class WorkPackagesTabComponent {
     if (wpRecord?.status) {
       enriched['status'] = wpRecord.status;
     }
+    if (wpRecord?.vdcDueDate) {
+      enriched['vdcDueDate'] = wpRecord.vdcDueDate instanceof Date ? wpRecord.vdcDueDate : new Date(wpRecord.vdcDueDate);
+    }
+    if (wpRecord?.fabricationStartDate) {
+      enriched['fabricationStartDate'] = wpRecord.fabricationStartDate instanceof Date ? wpRecord.fabricationStartDate : new Date(wpRecord.fabricationStartDate);
+    }
     this.editingWorkPackage.set(
       Object.keys(enriched).length > 0 ? ({ ...wp, ...enriched } as IFabItem) : wp
     );
@@ -890,6 +898,8 @@ export class WorkPackagesTabComponent {
       color: data.color,
       description: data.description || undefined,
       tags: data.tags,
+      vdcDueDate: data.vdcDueDate || undefined,
+      fabricationStartDate: data.fabricationStartDate || undefined,
     };
     this.assemblyFacade.updateWorkPackage(request);
 

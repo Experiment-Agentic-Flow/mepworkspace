@@ -409,12 +409,21 @@ export class AssemblyEffects {
       ofType(AssemblyActions.createWorkPackage),
       switchMap((action) => {
         try {
+          const vdcDue = action.request.vdcDueDate
+            ? (action.request.vdcDueDate instanceof Date ? action.request.vdcDueDate : new Date(action.request.vdcDueDate))
+            : undefined;
+          const fabStart = action.request.fabricationStartDate
+            ? (action.request.fabricationStartDate instanceof Date ? action.request.fabricationStartDate : new Date(action.request.fabricationStartDate))
+            : undefined;
+
           const wp: IFabItem = {
             fabItemType: 'wp',
             id: `wp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             name: action.request.name,
             startDate: action.request.startDate,
             deliveryDate: action.request.endDate,
+            vdcDueDate: vdcDue,
+            fabricationStartDate: fabStart,
             workPackageColor: action.request.color,
             description: action.request.description,
             fabDataWorkPackage: { status: action.request.status ?? 'Draft' },
@@ -452,6 +461,16 @@ export class AssemblyEffects {
           if (action.request.description !== undefined) updates.description = action.request.description;
           if (action.request.tags !== undefined) updates.tags = action.request.tags;
           if (action.request.materials !== undefined) updates.materials = action.request.materials;
+          if (action.request.vdcDueDate !== undefined) {
+            updates.vdcDueDate = action.request.vdcDueDate instanceof Date
+              ? action.request.vdcDueDate
+              : new Date(action.request.vdcDueDate);
+          }
+          if (action.request.fabricationStartDate !== undefined) {
+            updates.fabricationStartDate = action.request.fabricationStartDate instanceof Date
+              ? action.request.fabricationStartDate
+              : new Date(action.request.fabricationStartDate);
+          }
 
           return of(AssemblyActions.updateWorkPackageSuccess({ workPackage: updates as IFabItem }));
         } catch (error: any) {
