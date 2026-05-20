@@ -29,6 +29,8 @@ export class AutocountReviewPanelComponent {
  @ViewChild('addingMissedSymbolsSwitch') addingMissedSymbolsSwitch!: DxSwitchComponent;
 
   readonly showMissedSymbolsToggle = input<boolean>(false);
+  readonly showCloseButton = input<boolean>(false);
+  readonly showBackButton = input<boolean>(false);
   readonly selectedSearch = this.autocountFacade.selectedSearch;
   readonly allUncountedMatchesSelected$ = this.autocountFacade.areAllUncountedMatchesSelected$;
   readonly isAnyMatchSelected$ = this.autocountFacade.isAnyUncountedMatchSelected$;
