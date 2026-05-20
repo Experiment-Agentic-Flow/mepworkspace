@@ -27,14 +27,15 @@ import {
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { forkJoin, race, take } from 'rxjs';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-mapping-step',
-  imports: [DxDataGridModule, DxTagBoxModule, SharedUserInterfaceMepSpinnerModule, SampleValuesOverflowDirective],
+  imports: [DxDataGridModule, DxTagBoxModule, SampleValuesOverflowDirective],
   templateUrl: './mapping-step.component.html',
   styleUrls: ['./mapping-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -47,6 +48,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   private readonly toastService = inject(FileProcessingToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly navigationService = inject(FileProcessingNavigationService);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -115,11 +117,25 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
     this.navigationService.resetSkipGuard();
     const fileId = this.route.parent?.snapshot.paramMap.get('fileId') ?? '';
     this.fileProcessingFacade.getTargetFields(fileId);
     this.fileProcessingFacade.getFileMapping(fileId);
+
+    forkJoin([
+      race(
+        this.fileProcessingFacade.getTargetFieldsSuccess$,
+        this.fileProcessingFacade.getTargetFieldsFailure$
+      ).pipe(take(1)),
+      race(
+        this.fileProcessingFacade.getFileMappingSuccess$,
+        this.fileProcessingFacade.getFileMappingFailure$
+      ).pipe(take(1)),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.stepLoadingService.markLoaded());
 
     this.fileProcessingFacade.confirmSaveFileMappingSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.isSaving.set(false);
@@ -148,6 +164,7 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
     this.fileProcessingFacade.clearFileMapping();
   }
