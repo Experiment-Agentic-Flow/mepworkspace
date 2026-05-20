@@ -1,25 +1,27 @@
 <div class="tab-content">
   @if (showForm()) {
-    <!-- Create / Edit WP header -->
-    <div class="creation-mode-header">
-      <span class="creation-mode-title">
-        {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
-      </span>
+    <div class="form-sticky-header">
+      <!-- Create / Edit WP header -->
+      <div class="creation-mode-header">
+        <span class="creation-mode-title">
+          {{ editingWorkPackage() ? 'Editing Work Package' : 'Creating Work Packages' }}
+        </span>
+      </div>
+
+      @if (showSuccessToast() && lastCreatedName()) {
+        <div class="inline-success">
+          <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
+          </modus-wc-alert>
+        </div>
+      }
+
+      @if (showSavedToast() && lastSavedName()) {
+        <div class="inline-success">
+          <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
+          </modus-wc-alert>
+        </div>
+      }
     </div>
-
-    @if (showSuccessToast() && lastCreatedName()) {
-      <div class="inline-success">
-        <modus-wc-alert variant="success" [alertTitle]="lastCreatedName() + ' created'" icon="check_circle">
-        </modus-wc-alert>
-      </div>
-    }
-
-    @if (showSavedToast() && lastSavedName()) {
-      <div class="inline-success">
-        <modus-wc-alert variant="success" [alertTitle]="lastSavedName() + ' saved'" icon="check_circle">
-        </modus-wc-alert>
-      </div>
-    }
 
     <fabui-work-package-form
       [nextColor]="editingWorkPackage()?.workPackageColor || nextWpColor()"
@@ -76,7 +78,7 @@
     </div>
   }
 
-  @if (hasLoadedModels() && workPackages().length === 0 && loading() && !error()) {
+  @if (hasLoadedModels() && !fabricationDataInitialized()) {
     <div class="loading-state">
       <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading work packages"></modus-wc-loader>
       <p>Loading work packages...</p>
@@ -87,7 +89,8 @@
     </div>
   }
 
-  <!-- Work Package List (always visible) -->
+  <!-- Work Package List: hidden during initial data load to avoid empty-state flash -->
+  @if (fabricationDataInitialized() || !hasLoadedModels()) {
   <fabui-work-package-list
     [workPackages]="workPackages()"
     [allAssemblies]="allAssemblies()"
@@ -128,6 +131,7 @@
     (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
+  }
 
   @if (devMode()) {
     <div class="dev-seed-export">

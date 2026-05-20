@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   input,
   output,
   signal,
@@ -93,6 +94,7 @@ export class WorkPackagesTabComponent {
   private viewerStateMachine = inject(ViewerStateMachineService);
   private wpService = inject(WorkPackagesService);
   private projectsFacade = inject(ProjectsFacade);
+  private elRef = inject(ElementRef);
 
   @ViewChild(WorkPackageFormComponent) private wpForm?: WorkPackageFormComponent;
 
@@ -107,6 +109,8 @@ export class WorkPackagesTabComponent {
   readonly hasLoadedModels = input<boolean>(false);
   /** When false, hide create flows (requires a visible Corsa model). */
   readonly allowFabricationCreate = input<boolean>(true);
+  /** True once fabrication seed merge has completed for the current model load. */
+  readonly fabricationDataInitialized = input<boolean>(false);
 
   // Outputs
   readonly createRequested = output<void>();
@@ -972,6 +976,7 @@ export class WorkPackagesTabComponent {
     this.lastCreatedName.set(name);
     this.lastCreatedWpId.set(wpId);
     this.showSuccessToast.set(true);
+    this.scrollFormToTop();
     this.successTimer = setTimeout(() => {
       this.dismissSuccessToast();
     }, 3500);
@@ -992,9 +997,17 @@ export class WorkPackagesTabComponent {
     this.lastSavedName.set(name);
     this.lastSavedWpId.set(wpId);
     this.showSavedToast.set(true);
+    this.scrollFormToTop();
     this.savedTimer = setTimeout(() => {
       this.dismissSavedToast();
     }, 2500);
+  }
+
+  private scrollFormToTop(): void {
+    const tabContent = (this.elRef.nativeElement as HTMLElement).querySelector('.tab-content');
+    if (tabContent) {
+      tabContent.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   private dismissSavedToast(): void {

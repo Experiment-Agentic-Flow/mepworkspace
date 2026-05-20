@@ -13,6 +13,7 @@
   flex: 1;
   min-height: 0;
   gap: 0;
+  overflow-y: auto;
 }
 
 // Match assemblies-tab: primary action aligned to the top-right (not full-width).
@@ -82,6 +83,14 @@
     font-weight: 500;
     color: var(--fab-color-text-primary);
   }
+}
+
+.form-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fab-color-surface-primary, #fff);
+  flex-shrink: 0;
 }
 
 .inline-success {
