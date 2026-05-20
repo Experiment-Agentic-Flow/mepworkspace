@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -56,6 +57,9 @@ export class ModelsTabComponent {
   /** Grace period (ms) after opening during which outside-click dismissals are ignored. */
   private static readonly MENU_OPEN_GRACE_MS = 150;
 
+  /** When true, expand the New model accordion once the scan reaches `scanned` (user ran Fetch). */
+  private pendingExpandNewSectionAfterFetch = false;
+
   constructor() {
     // Single consolidated outside-click listener. We listen in the capture
     // phase for pointerdown so we still fire even if another handler calls
@@ -72,6 +76,17 @@ export class ModelsTabComponent {
         }
         this.dismissMenuIfPointerOutside(ev);
       });
+
+    /** After Fetch New Models finishes, reveal the rows; initial page load stays collapsed unless `expandSectionFor` is used. */
+    effect(
+      () => {
+        if (this.newModelScanState() !== 'scanned') return;
+        if (!this.pendingExpandNewSectionAfterFetch) return;
+        this.pendingExpandNewSectionAfterFetch = false;
+        this.newSectionCollapsed.set(false);
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   /** Match {@link NewModelScanService} bar duration. */
@@ -107,7 +122,7 @@ export class ModelsTabComponent {
   readonly openMenuForFileId = signal<string | null>(null);
   readonly newSectionCollapsed = signal(true);
   readonly corsaSectionCollapsed = signal(false);
-  readonly otherSectionCollapsed = signal(false);
+  readonly otherSectionCollapsed = signal(true);
 
   readonly filteredNewFiles = computed(() => {
     void this.modelClassification.stateVersion();
@@ -324,6 +339,9 @@ export class ModelsTabComponent {
 
   onFetchNewModels(event?: Event): void {
     event?.stopPropagation();
-    this.newModelScan.startScan(this.projectId());
+    const id = this.projectId();
+    if (!id) return;
+    this.pendingExpandNewSectionAfterFetch = true;
+    this.newModelScan.startScan(id);
   }
 }
