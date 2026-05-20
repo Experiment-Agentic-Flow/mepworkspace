@@ -340,15 +340,6 @@ describe('SearchComponent', () => {
     expect(applyFiltersByQuerySpy).not.toHaveBeenCalled();
   });
 
-  it('should set fergusonFeatured state when call applyFiltersByQuery', () => {
-    const params = { mode: SearchViewModes.Filter, fergusonFeatured: 'true' };
-    route.queryParams = of(params);
-    jest.spyOn(component, 'applyFiltersByQuery');
-    searchControlService.ignoreToggle = new BehaviorSubject(true);
-    component.applyFiltersByQuery(params);
-    expect(component.filtersState.fergusonFeatured).toBe('true');
-  });
-
   it('should call runScheduleFilter and setTreeViewMode when subscribe to schedule', () => {
     const setTreeViewModeSpy = jest.spyOn(queryParamsService, 'setTreeViewMode');
     const runScheduleFilterSpy = jest.spyOn(component, 'runScheduleFilter');
@@ -400,7 +391,6 @@ describe('SearchComponent', () => {
         image: '',
         path: '',
         downloadPath: { advanced: '', basic: '' },
-        isFergusonApproved: false,
         files: [],
         material: '',
       } as ProductDetails
@@ -434,7 +424,6 @@ describe('SearchComponent', () => {
           advanced: '',
           basic: '',
         },
-        isFergusonApproved: false,
         files: [],
         material: '',
       } as ProductDetails;
@@ -960,7 +949,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -982,7 +970,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -1024,7 +1011,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -1046,7 +1032,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -1081,7 +1066,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -1103,7 +1087,6 @@ describe('SearchComponent', () => {
             advanced: '',
             basic: '',
           },
-          isFergusonApproved: false,
           material: 'Test material',
           files: [
             {
@@ -1169,7 +1152,6 @@ describe('SearchComponent', () => {
     //       advanced: '',
     //       basic: '',
     //     },
-    //     isFergusonApproved: false,
     //     material: 'Test material',
     //       files: [
     //           {

@@ -38,8 +38,6 @@ export class ProductListItemComponent implements OnChanges {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   descriptionTooltip: boolean = false;
-  manufacturerTooltip: boolean = false;
-  brandTooltip: boolean = false;
 
   constructor(private readonly elementRef: ElementRef) {}
 

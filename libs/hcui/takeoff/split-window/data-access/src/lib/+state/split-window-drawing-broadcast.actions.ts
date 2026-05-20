@@ -9,7 +9,6 @@ import {
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/update-takeoff-saga-request';
 
 export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
 
@@ -91,14 +90,18 @@ export const broadcastCountCleared = createAction('[Split Window Drawing Broadca
 
 export const broadcastLengthCleared = createAction('[Split Window Drawing Broadcast Takeoff Measure] Length Cleared');
 
-export const broadcastUpdateTakeoffWithSaga = createAction(
-  '[Split Window Drawing Broadcast] Update Takeoff With Saga',
-  (payload: { updateTakeoffInformation: UpdateTakeoffSagaRequest }) => ({ payload })
-);
-
 export const broadcastUpdateTakeoffSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff Success',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const broadcastUpdateTakeoffInProgress = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff In Progress'
+);
+
+export const broadcastUpdateTakeoffFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff Failed',
+  props<{ updateTakeoffErrorInformation: { errorMessage?: string } }>()
 );
 
 export const broadcastCancelLinkAnnotation = createAction('[Split Window Drawing Broadcast] Cancel Link Annotation');
@@ -210,7 +213,6 @@ export const SplitWindowBroadcastActions = {
   broadcastSelectAnnotationByEstimateLineItemId,
   broadcastCountCleared,
   broadcastLengthCleared,
-  broadcastUpdateTakeoffWithSaga,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
   broadcastTakeoffSuccess,
@@ -226,7 +228,9 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
+  broadcastUpdateTakeoffInProgress,
   broadcastUpdateTakeoffSuccess,
+  broadcastUpdateTakeoffFailed,
   broadcastCommitGraphicalTakeoff,
   broadcastEditTypicalSuccess,
   broadcastScaleChangeInProgress,

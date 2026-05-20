@@ -19,7 +19,6 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   providedIn: 'root',
 })
 export class EstimateLineItemSummaryService {
-  private rollUpKeys = ['itemId', 'sizeString', 'replacedId'];
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -157,11 +156,7 @@ export class EstimateLineItemSummaryService {
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
-      this.estimateLineItemBaseURI +
-        '/summary/' +
-        estimateId +
-        `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}` +
-        `&sort=[{"selector":"isDesignation","desc":true}]`
+      `${this.estimateLineItemBaseURI}/v1/${estimateId}/view/summary?sort=[{"selector":"isDesignation","desc":true}]`
     );
   }
 }

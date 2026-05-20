@@ -37,6 +37,7 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
     padding: 5px 10px;
     height: 90px;
+    font-size: 12px;
     div.dx-template-wrapper {
       height: 36px;
       line-height: 36px;
@@ -48,6 +49,39 @@
       line-height: 34px;
       height: 36px;
     }
+  }
+
+  // Expanded row styles for previous versions
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded {
+    border: none;
+  }
+
+  ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded {
+    border: none;
+
+    & > td.dx-master-detail-cell {
+      border-top: none;
+      background: linear-gradient(90deg, $col_blue_light 4px, $col_neutral_gray_light 4px);
+    }
+  }
+
+  ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
+    border-top: none;
+    &:first-child {
+      background: linear-gradient(90deg, $col_blue_light 4px, $col_neutral_gray_light 4px);
+    }
+  }
+
+  ::ng-deep .dx-datagrid .dx-column-lines.row-expanded > td {
+    background-color: $col_neutral_gray_light !important;
+    border-bottom: none;
+    & > div {
+      background: transparent !important;
+    }
+  }
+
+  ::ng-deep .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
+    padding: 0px !important;
   }
 }
 

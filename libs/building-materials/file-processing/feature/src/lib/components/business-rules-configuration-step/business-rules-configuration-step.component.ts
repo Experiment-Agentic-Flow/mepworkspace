@@ -8,13 +8,14 @@ import {
   computed,
   DestroyRef,
 } from '@angular/core';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import {
   CalculationSourceField,
   DATA_TYPE_LABELS,
   FileProcessingStepStrategy,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { SampleValuesOverflowDirective } from '../../directives/sample-values-overflow.directive';
+import { TextOverflowDirective } from '../../directives/text-overflow.directive';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -23,7 +24,7 @@ import { StepStrategyRegistryService } from '../../services/step-strategy-regist
 
 @Component({
   selector: 'mep-business-rules-configuration-step',
-  imports: [DxDataGridModule, SampleValuesOverflowDirective, SharedUserInterfaceMepSpinnerModule],
+  imports: [DxDataGridModule, DxTooltipModule, SampleValuesOverflowDirective, TextOverflowDirective, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './business-rules-configuration-step.component.html',
   styleUrls: ['./business-rules-configuration-step.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -48,19 +49,17 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
   }
 
   readonly dataTypeLabels = DATA_TYPE_LABELS;
-  readonly formulaTooltips = signal<Record<string, string>>({});
   private readonly calculations = toSignal(this.fileProcessingFacade.calculations$);
   readonly calculationRows = computed(() => {
-    return (this.calculations() ?? []).map((calculation) => {
-      const sourceFieldNames = calculation.sourceFields.map((field: CalculationSourceField) => field.name).join(', ');
-      const sampleValues = calculation.sourceFields.flatMap((field: CalculationSourceField) => field.sampleValues);
-
-      return {
-        ...calculation,
-        sourceFieldName: sourceFieldNames,
-        sampleValues,
-      };
-    });
+    return (this.calculations() ?? []).map((calculation) => ({
+      ...calculation,
+      extraFieldsTooltip: calculation.sourceFields
+        .slice(1)
+        .map((f: CalculationSourceField) => `${f.name}(${f.sampleValues.join(', ')})`)
+        .join('\n'),
+      hiddenSamplesTooltip: (visibleCount: number) =>
+        calculation.sourceFields[0]?.sampleValues.slice(visibleCount).join('\n') ?? '',
+    }));
   });
 
   ngOnInit(): void {
@@ -80,18 +79,5 @@ export class BusinessRulesConfigurationStepComponent implements FileProcessingSt
 
   ngOnDestroy(): void {
     this.registry.clear();
-  }
-
-  checkFormulaOverflow(event: MouseEvent, formula: string | null, targetField: string): void {
-    if (!formula) {
-      return;
-    }
-
-    const box = event.currentTarget as HTMLElement;
-    const textEl = box.querySelector('.formula-text') as HTMLElement | null;
-
-    if (textEl && textEl.scrollWidth > textEl.offsetWidth) {
-      this.formulaTooltips.update((prev) => ({ ...prev, [targetField]: formula }));
-    }
   }
 }

@@ -34,7 +34,7 @@ export class BidBreakdownExportService {
     currencySymbol?: string;
     columns: MEPColumnOptions[];
   }) {
-    const numFmtByField = this.buildNumFmtMap(columns);
+    const numFmtByField = this.buildNumFmtMap(columns, currencySymbol);
     const now = new Date();
     // Format: YYYY-MM-DD-HH-mm
     const pad = (n: number) => n.toString().padStart(2, '0');
@@ -62,7 +62,7 @@ export class BidBreakdownExportService {
       if (firstFooterRow !== Infinity) {
         worksheet.spliceRows(firstFooterRow, 0, []);
       }
-      
+
       const buffer = await workbook.xlsx.writeBuffer();
       saveAs(new Blob([buffer], { type: 'application/octet-stream' }), filename);
     } catch (e) {
@@ -70,13 +70,15 @@ export class BidBreakdownExportService {
     }
   }
 
-  private buildNumFmtMap(columns: MEPColumnOptions[]): Map<string, string> {
+  private buildNumFmtMap(columns: MEPColumnOptions[], currencySymbol?: string): Map<string, string> {
     const map = new Map<string, string>();
     for (const col of columns) {
       if (col.dataField && col.cellTemplate) {
         const fmt = cellTemplateToNumFmt[col.cellTemplate];
         if (fmt) {
-          map.set(col.dataField, fmt);
+          
+          const isCurrencyColumn = col.headerCellTemplate === 'currencyHeaderCell';
+          map.set(col.dataField, isCurrencyColumn && currencySymbol ? `"${currencySymbol}"${fmt}` : fmt);
         }
       }
     }
