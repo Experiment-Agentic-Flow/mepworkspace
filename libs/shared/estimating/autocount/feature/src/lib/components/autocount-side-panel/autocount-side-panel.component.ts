@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostBinding,
+  Input,
   Output,
   QueryList,
   signal,
@@ -15,6 +16,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   allAutocountCategories,
+  AutocountContextType,
   PatternSymbolCategory,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -31,10 +33,18 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class AutoCountSidePanelComponent implements AfterViewInit {
+  @Input() primarySearchId: string;
+  @Input() subSearchId: string;
+
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+
+  readonly showReviewPanel = computed(() => {
+    const type = this.autocountFacade.activeContext()?.type;
+    return type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols;
+  });
   @ViewChildren('displayGrid') private displayGrids!: QueryList<ElementRef<HTMLElement>>;
   @HostBinding('style.--autocount-side-panel-display-grid-width.px') displayGridWidthPx: number | undefined;
 
@@ -156,6 +166,10 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
 
   onPanelClosed() {
     this.autoCountPanelCancelled.emit();
+  }
+
+  onCloseReviewPanel(): void {
+    this.autocountFacade.resetContext();
   }
 
   onNewSearchClicked() {

@@ -26,7 +26,6 @@ import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
-import { AutocountReviewOnDrawingComponent } from '../components/autocount-review-on-drawing/autocount-review-on-drawing.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
 export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
@@ -38,13 +37,9 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
-  @ViewChild(AutocountReviewOnDrawingComponent)
-  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingComponent;
-
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
-  @ViewChild('rightCanvasPanelReviewTemplate') rightCanvasPanelReviewTemplate: TemplateRef<any>;
 
   reviewPanelSearchId: string;
   reviewPanelSubSearchId: string;
@@ -294,76 +289,25 @@ export class AutoCountContainerComponent implements OnDestroy {
       }
 
       const autoCountCanvasPanelId = 'autoCount';
-      const autoCountReviewPanelId = 'autoCount_review';
-
-      // Keep the panel open when transitioning to ReviewingOnDrawing so the header
-      // switches without closing and reopening the panel.
-      if (
-        context?.type !== AutocountContextType.ReviewingOnDrawing &&
-        context?.type !== AutocountContextType.AddingMissedSymbols
-      ) {
-        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
-      }
 
       switch (context?.type) {
-        case AutocountContextType.ListingResults: {
+        case AutocountContextType.ListingResults:
+        case AutocountContextType.ReviewingOnDrawing:
+        case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
-              if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
-                this.autocountFacade.closeContext();
-              }
+              this.autocountFacade.closeContext();
             },
           });
-          break;
-        }
-        case AutocountContextType.ReviewingOnDrawing: {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: autoCountReviewPanelId,
-            title: this.translocoService.translate('autoCount.reviewPanel.autoCountReviewLabel'),
-            templateRef: this.rightCanvasPanelReviewTemplate,
-            headerTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
-            onClose: () => {
-              const type = this.autocountFacade.activeContext()?.type;
-              if (
-                type === AutocountContextType.ReviewingOnDrawing ||
-                type === AutocountContextType.AddingMissedSymbols
-              ) {
-                this.autocountFacade.resetContext();
-                // if (this.isManageLayersVisible()) {
-                //   this.autocountFacade.resetContext();
-                // } else {
-                //   this.autocountFacade.closeContext();
-                // }
-              }
-            },
-          });
-          break;
-        }
-        case AutocountContextType.AddingMissedSymbols: {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: autoCountReviewPanelId,
-            title: this.translocoService.translate('autoCount.reviewPanel.autoCountReviewLabel'),
-            templateRef: this.rightCanvasPanelReviewTemplate,
-            headerTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
-            onClose: () => {
-              const type = this.autocountFacade.activeContext()?.type;
-              if (
-                type === AutocountContextType.ReviewingOnDrawing ||
-                type === AutocountContextType.AddingMissedSymbols
-              ) {
-                
-                  this.autocountFacade.resetContext();
-               
-              }
-            },
-          });
-          this.sharedGraphicalTakeoffApi.setCanvasTool(
-            { name: MiscFabricGroupType.autocountMissedSymbol },
-            false
-          );
+          if (context?.type === AutocountContextType.AddingMissedSymbols) {
+            this.sharedGraphicalTakeoffApi.setCanvasTool(
+              { name: MiscFabricGroupType.autocountMissedSymbol },
+              false
+            );
+          }
           break;
         }
         case AutocountContextType.DrawingPrimarySearch: {

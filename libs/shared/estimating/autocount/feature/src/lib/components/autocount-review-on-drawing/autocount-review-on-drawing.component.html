@@ -1,12 +1,3 @@
-  <ng-template #headerTemplate>
-    <mep-autocount-review-header
-      *transloco="let t; read: 'autoCount.searchResult'"
-      [showMissedSymbolsToggle]="true"
-      (close)="onClose()"
-      (reviewInGrid)="onReviewInGrid()"
-    />
-  </ng-template>
-
   <ng-template #contentTemplate>
     <mep-autocount-review-panel
       [primarySearchId]="primarySearchId"

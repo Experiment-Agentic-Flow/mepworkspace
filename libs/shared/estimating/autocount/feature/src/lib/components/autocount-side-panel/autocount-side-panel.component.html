@@ -209,3 +209,14 @@
     </button>
   </footer>
 </ng-content>
+
+<div class="review-panel-overlay" [class.visible]="showReviewPanel()">
+  @if (showReviewPanel()) {
+    <mep-autocount-review-panel
+      [primarySearchId]="primarySearchId"
+      [subSearchId]="subSearchId"
+      [showMissedSymbolsToggle]="true"
+      (close)="onCloseReviewPanel()"
+    />
+  }
+</div>
