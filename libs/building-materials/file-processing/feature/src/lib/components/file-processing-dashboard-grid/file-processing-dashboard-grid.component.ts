@@ -1,7 +1,14 @@
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridComponent,
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
+import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
@@ -9,6 +16,7 @@ import {
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
   FILE_JOB_PRIORITY_ICON,
+  FileJobPriority,
   FileJob,
   FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -22,6 +30,8 @@ import { FileStatusPopupContentComponent } from '../file-status-popup-content/fi
   selector: 'mep-file-processing-dashboard-grid',
   imports: [
     DxDataGridModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
     DxTooltipModule,
     FileJobStatusIconPipe,
     FileJobStatusClassPipe,
@@ -39,6 +49,13 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly priorities = Object.values(FileJobPriority);
+  readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
+  readonly priorityReadOnlyStatuses = new Set([
+    FileJobStatus.Completed,
+    FileJobStatus.Failed,
+    FileJobStatus.Terminated,
+  ]);
 
   readonly files = input<FileJob[]>([]);
 
@@ -83,6 +100,10 @@ export class FileProcessingDashboardGridComponent {
 
   openStep(file: FileJob): void {
     this.router.navigate(['/file-processing', file.fileId]);
+  }
+
+  onPriorityChange(_file: FileJob, e: ValueChangedEvent): void {
+    if (!e.event) return;
   }
 
   clearTooltipId(fileId: string): void {
