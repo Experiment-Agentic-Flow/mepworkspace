@@ -32,7 +32,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
       catchError((error: HttpErrorResponse) => {
         const errorMessage = 'Something went wrong! Please, try again';
 
-        if (error.status === 404) {
+        if (error.status === 403) {
           this.accessManagerService.setAppForbiddenAccess(true);
         } else if (!this.isSkipped(request, error)) {
           this.toastService.error(errorMessage, 'api-error-toast-message', 5000);
