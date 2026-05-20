@@ -40,6 +40,13 @@ import { SelectionSectionComponent } from './components/selection-section/select
 import { MaterialsSectionComponent } from './components/materials-section/materials-section.component';
 import { AssemblyFormComponent, AssemblyFormData } from './components/assembly-form/assembly-form.component';
 import { AssemblyListComponent } from './components/assembly-list/assembly-list.component';
+import { ViewerSortDropdownComponent } from '../shared/sort-dropdown/viewer-sort-dropdown.component';
+import {
+  sortAssembliesForViewer,
+  VIEWER_ASSEMBLY_SORT_DIMENSION_OPTIONS,
+  type ViewerAssemblySortDimension,
+  type ViewerSortDirection,
+} from '../shared/viewer-panel-sort';
 
 /**
  * Assemblies Tab Component
@@ -62,6 +69,7 @@ import { AssemblyListComponent } from './components/assembly-list/assembly-list.
     MaterialsSectionComponent,
     AssemblyFormComponent,
     AssemblyListComponent,
+    ViewerSortDropdownComponent,
   ],
   templateUrl: './assemblies-tab.component.html',
   styleUrl: './assemblies-tab.component.scss',
@@ -139,6 +147,28 @@ export class AssembliesTabComponent implements OnInit {
   );
 
   readonly nextAssemblyColor = computed(() => getNextAssemblyColor(this.usedAssemblyColors()));
+
+  readonly viewerAssemblySortDimensionOptions = VIEWER_ASSEMBLY_SORT_DIMENSION_OPTIONS;
+
+  readonly assemblyViewerSortDimension = signal<ViewerAssemblySortDimension>('created');
+
+  readonly assemblyViewerSortDirection = signal<ViewerSortDirection>('desc');
+
+  readonly sortedViewerAssemblies = computed(() =>
+    sortAssembliesForViewer(
+      this.allAssemblies(),
+      this.assemblyViewerSortDimension(),
+      this.assemblyViewerSortDirection()
+    )
+  );
+
+  onAssemblyViewerDimensionChange(value: string): void {
+    this.assemblyViewerSortDimension.set(value as ViewerAssemblySortDimension);
+  }
+
+  onAssemblyViewerDirectionChange(dir: ViewerSortDirection): void {
+    this.assemblyViewerSortDirection.set(dir);
+  }
 
   constructor() {
     // Effect to sync UI state from inputs on initialization

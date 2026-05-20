@@ -52,6 +52,13 @@ import { WorkPackageListComponent } from './components/work-package-list/work-pa
 import { WorkPackageGroupFormComponent } from './components/work-package-group-form/work-package-group-form.component';
 import { WorkPackageGroupFormData } from './components/work-package-group-form/work-package-group-form.models';
 import { AssemblyFormData } from '../assemblies-tab/components/assembly-form/assembly-form.component';
+import { ViewerSortDropdownComponent } from '../shared/sort-dropdown/viewer-sort-dropdown.component';
+import {
+  sortWorkPackagesForViewer,
+  VIEWER_WP_SORT_DIMENSION_OPTIONS,
+  type ViewerSortDirection,
+  type ViewerWpSortDimension,
+} from '../shared/viewer-panel-sort';
 import { collectWorkPackageElementIds } from './work-package-utils';
 
 /**
@@ -83,6 +90,7 @@ import { collectWorkPackageElementIds } from './work-package-utils';
     WorkPackageFormComponent,
     WorkPackageListComponent,
     WorkPackageGroupFormComponent,
+    ViewerSortDropdownComponent,
   ],
   templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
@@ -182,6 +190,30 @@ export class WorkPackagesTabComponent {
       return wp;
     });
   });
+
+  /** Viewer panel sort: dimension + ascending/descending (see viewer-sort-dropdown). */
+  readonly viewerWpSortDimensionOptions = VIEWER_WP_SORT_DIMENSION_OPTIONS;
+
+  readonly wpViewerSortDimension = signal<ViewerWpSortDimension>('created');
+
+  readonly wpViewerSortDirection = signal<ViewerSortDirection>('desc');
+
+  /** Work packages ordered for the side-panel list + inline assembly form pickers. */
+  readonly sortedViewerWorkPackages = computed(() =>
+    sortWorkPackagesForViewer(
+      this.statusEnrichedWorkPackages(),
+      this.wpViewerSortDimension(),
+      this.wpViewerSortDirection()
+    )
+  );
+
+  onWpViewerDimensionChange(value: string): void {
+    this.wpViewerSortDimension.set(value as ViewerWpSortDimension);
+  }
+
+  onWpViewerDirectionChange(dir: ViewerSortDirection): void {
+    this.wpViewerSortDirection.set(dir);
+  }
 
   readonly usedWpColors = computed(() =>
     this.workPackages()
