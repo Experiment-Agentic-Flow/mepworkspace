@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -159,6 +160,126 @@ describe('BroadcastSplitWindowDrawingEffects', () => {
       });
 
       effects.scaleChangeFailed$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('updateTakeoffInProgress$', () => {
+    it('should publish broadcastUpdateTakeoffInProgress when window drawing is detached', () => {
+      isWindowDrawingDetached$.next(true);
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffInProgress(),
+      });
+
+      effects.updateTakeoffInProgress$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffInProgress()
+        );
+      });
+    });
+
+    it('should not publish broadcastUpdateTakeoffInProgress when window drawing is not detached', () => {
+      isWindowDrawingDetached$.next(false);
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffInProgress(),
+      });
+
+      effects.updateTakeoffInProgress$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('updateTakeoffSuccess$', () => {
+    it('should publish broadcastUpdateTakeoffSuccess when window drawing is detached', () => {
+      isWindowDrawingDetached$.next(true);
+
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: { id: 'annotation-group-id' } as any,
+          crudOperation: CrudOperation.save,
+        } as AnnotationGroupSaveObject,
+      ];
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
+          annotationGroupSaveObjects,
+          estimateLineItemIds: ['estimate-line-item-id'],
+        }),
+      });
+
+      effects.updateTakeoffSuccess$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(annotationGroupSaveObjects)
+        );
+      });
+    });
+
+    it('should not publish broadcastUpdateTakeoffSuccess when window drawing is not detached', () => {
+      isWindowDrawingDetached$.next(false);
+
+      const annotationGroupSaveObjects = [
+        {
+          annotationGroup: { id: 'annotation-group-id' } as any,
+          crudOperation: CrudOperation.save,
+        } as AnnotationGroupSaveObject,
+      ];
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({
+          annotationGroupSaveObjects,
+          estimateLineItemIds: ['estimate-line-item-id'],
+        }),
+      });
+
+      effects.updateTakeoffSuccess$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('updateTakeoffFailed$', () => {
+    it('should publish broadcastUpdateTakeoffFailed when window drawing is detached', () => {
+      isWindowDrawingDetached$.next(true);
+
+      const updateTakeoffErrorInformation = { errorMessage: 'server error' };
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation }),
+      });
+
+      effects.updateTakeoffFailed$.subscribe();
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffFailed({ updateTakeoffErrorInformation })
+        );
+      });
+    });
+
+    it('should not publish broadcastUpdateTakeoffFailed when window drawing is not detached', () => {
+      isWindowDrawingDetached$.next(false);
+
+      const updateTakeoffErrorInformation = { errorMessage: 'server error' };
+
+      actions$ = hot('-a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateTakeoffErrorInformation }),
+      });
+
+      effects.updateTakeoffFailed$.subscribe();
 
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
