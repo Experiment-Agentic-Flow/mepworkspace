@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/fabui-design/ui-components';
 import { formatDate as formatDateHelper } from '@hcworkspace/fabui-design/shared/util';
 import { IFabItem, LOOSE_COMPONENTS_COLOR } from '@hcworkspace/fabui-design/shared/data-access';
+import { STATUS_CONFIG, StatusConfig } from '@hcworkspace/fabui-design/work-packages/data-access';
 import { AssemblyListItemComponent } from '../../../assemblies-tab/components/assembly-list/assembly-list-item.component';
 import {
   AssemblyFormComponent,
@@ -83,6 +84,12 @@ export class WorkPackageListItemComponent {
   }>();
 
   // Computed
+  readonly statusConfig = computed((): StatusConfig | null => {
+    const status = this.workPackage().fabDataWorkPackage?.status;
+    if (!status) return null;
+    return STATUS_CONFIG[status as keyof typeof STATUS_CONFIG] ?? null;
+  });
+
   readonly groupsInWp = computed(() => {
     const wp = this.workPackage();
     return (wp.children || []).filter((c) => c.fabItemType === 'group');
