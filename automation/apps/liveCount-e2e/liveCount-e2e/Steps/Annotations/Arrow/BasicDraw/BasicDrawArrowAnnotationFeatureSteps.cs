@@ -177,8 +177,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       PointCoords[] deSelectArrowCoords = { new(100, 100) };
       PointCoords[] selectArrowCoords = { new(325, 228) };
-      _customStyleData.fillColor = "#009AD9";
-      _customStyleData.outlineColor = "#009AD9";
+
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
@@ -265,8 +264,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyleUsingPolarMode()
     {
       PointCoords[] selectArrowCoords = { new(85, 85) };
-      _customStyleData.fillColor = "#0000ff";
-      _customStyleData.outlineColor = "#ff9900";
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
