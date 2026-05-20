@@ -145,7 +145,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   injector = inject(Injector);
   @Input() dataSource: DataSource;
 
-
   @Input() hasGraphicalTakeoff: boolean = false;
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -600,22 +599,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    this.takeoffOrchestratorApi.updateTakeoffSuccess$
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        auditTrailExpandedRowDetails.forEach((item) => {
-          if (
-            //the ids contained in result.estimateLineItemIds are the ids of the
-            //parent line item of the auditTrailExpandedRowDetails or his children (lineItem property)
-            item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
-            result.estimateLineItemIds.includes(item.parentLineItemId)
-          ) {
-            this.estimateTakeoffFacade.auditTrailRowUpdated(item.parentLineItemId);
-          }
-        });
-        this.reloadGrid();
-      });
-
     combineLatest([
       this.takeoffOrchestratorApi.isDeleteTakeoffSuccessfully$,
       this.takeoffOrchestratorApi.deleteErrorInformation$,
@@ -773,10 +756,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.columnDefinitions.labor.dataField,
     ].includes(dataField);
 
-    const isQuantityField = [
-      this.columnDefinitions.count.dataField,
-      this.columnDefinitions.length.dataField,
-    ].includes(dataField);
+    const isQuantityField = [this.columnDefinitions.count.dataField, this.columnDefinitions.length.dataField].includes(
+      dataField
+    );
 
     if (rowType === 'data' && column.allowEditing) {
       const isTypical = data.catalog === Catalog.Typical;

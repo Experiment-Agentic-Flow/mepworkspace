@@ -1,22 +1,38 @@
 {
-    "window": {
-        "headerTitle": "Massenbearbeitung",
-        "applyBtn": "Anwenden",
-        "applyingState": "Anwenden"
-    },
-    "protectiveDevice": {
-        "waitingState": "Warten auf Filter...",
-        "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
-        "loadingState": "Schutzgeräte werden geladen...",
-        "fetchingState": "Daten werden abgerufen...",
-        "applyingState": "Änderungen werden angewendet...",
-        "updatingState": "Aktualisierung...",
-        "columns": {
-            "ownerName": "Eigentümername",
-            "protectedComponentName": "Name der geschützten Komponente",
-            "ocpd": "OCPD",
-            "rcd": "RCD",
-            "afdd": "AFDD"
-        }
+  "window": {
+    "headerTitle": "Massenbearbeitung",
+    "applyBtn": "Anwenden",
+    "applyingState": "Anwenden"
+  },
+  "protectiveDevice": {
+    "waitingState": "Warten auf Filter...",
+    "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
+    "loadingState": "Schutzgeräte werden geladen...",
+    "fetchingState": "Daten werden abgerufen...",
+    "applyingState": "Änderungen werden angewendet...",
+    "updatingState": "Aktualisierung...",
+    "columns": {
+      "ownerName": "Eigentümername",
+      "protectedComponentName": "Name der geschützten Komponente",
+      "ocpd": "OCPD",
+      "rcd": "RCD",
+      "afdd": "AFDD"
     }
+  },
+  "customeditors": {
+    "designAllowance": {
+      "label": "Auslegungstoleranz",
+      "editorLabel": "Auslegungstoleranz Editor",
+      "resetDesignAllowance": "Auslegungstoleranz zurücksetzen",
+      "setDesignAllowance": "Auslegungstoleranz festlegen",
+      "meters": "Meter",
+      "percentage": "Prozentsatz",
+      "overriddenDesignAllowance": "Überschriebene Auslegungstoleranz",
+      "calcDesignAllowance": "Berechnete Auslegungstoleranz (m)",
+      "totalLength": "Gesamtlänge (m)",
+      "errors": {
+        "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} {{unit}} und {{max}} {{unit}} liegen."
+      }
+    }
+  }
 }

@@ -283,6 +283,11 @@ export class FocusComponent implements OnInit, AfterViewInit, OnDestroy {
     if (ctx) {
       this.savedContext = ctx;
       this.applyContext(ctx);
+      if (ctx.focusType === 'workPackage' && ctx.models?.length) {
+        for (const m of ctx.models) {
+          this.assemblyFacade.mergeRegistrySeedForModel(m.modelId, m.modelName);
+        }
+      }
     }
   }
 

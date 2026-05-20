@@ -18,11 +18,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   DataAccessFacade,
   DashboardModelContextService,
   NavigationOriginService,
   Project,
+  WpFocusContextService,
+  WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TRIMBLE_CONNECT_API_URI } from '@hcworkspace/shared/platform/tokens';
@@ -177,8 +180,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   activeTab = signal<'dashboard' | 'corsa-views' | 'models' | 'files' | 'work-packages' | 'activity' | 'settings'>('dashboard');
 
   // Feature flags
-  showCorsaViews = signal(true); // Show Corsa Views feature
-  showFilesTab = signal(true); // Show Files tab
+  showCorsaViews = signal(false); // Prototype: hidden until ready
+  /** Prototype share-out: Files tab hidden until ready */
+  showFilesTab = signal(false);
   showViewToggle = signal(true); // Show view toggle (grid/list)
 
   // Tabs configuration for modus-wc-tabs
@@ -192,7 +196,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       tabList.push({ id: 'files', label: 'Files' });
     }
     tabList.push({ id: 'work-packages', label: 'Work Packages' });
-    tabList.push({ id: 'activity', label: 'Activity' });
     return tabList;
   });
 
@@ -465,6 +468,8 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private tcProjectsService = inject(ProjectsService);
   private dashboardModelContext = inject(DashboardModelContextService);
   private navigationOrigin = inject(NavigationOriginService);
+  private wpFocusContext = inject(WpFocusContextService);
+  private toastService = inject(MepToastService);
 
   /** The real Trimble Connect project UUID resolved during model loading */
   resolvedTcProjectId = signal<string | null>(null);
@@ -538,9 +543,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       'dashboard',
       'corsa-views',
       'models',
-      'files',
       'work-packages',
-      'activity',
       'settings',
     ];
     if (!allowed.includes(raw)) {
@@ -601,6 +604,22 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
   onSwitchToWorkPackagesTab(): void {
     this.activeTab.set('work-packages');
+  }
+
+  wpFocusParentRef(project: Project): WpFocusParentProjectRef {
+    return {
+      id: project.id,
+      name: project.name,
+      trimbleConnect: project.trimbleConnect
+        ? { projectId: project.trimbleConnect.projectId }
+        : undefined,
+    };
+  }
+
+  onOpenWorkPackageFromDashboard(wp: WpWorkPackage): void {
+    const proj = this.project();
+    if (!proj) return;
+    this.wpFocusContext.navigateWorkPackageToFocusPage(wp, this.wpFocusParentRef(proj), this.router, this.toastService);
   }
 
   onOpenViewerFromDashboard(): void {
@@ -1458,68 +1477,80 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   private readonly MODEL_EXTENSIONS = ['.ifc', '.trb', '.rvt', '.nwd', '.nwc', '.dwg', '.dxf', '.skp', '.fbx', '.obj', '.stl'];
   private readonly CONVERSION_EXTENSIONS = ['ifc', 'rvt', 'skp'];
 
-  // The real TC project name to find - all dashboard model sections use this project's files
-  private readonly PROTOTYPE_TC_PROJECT_NAME = 'Downtown Office Complex';
-
-  private modelsLoadInitiated = false;
+  /** Avoid duplicate TC fetches when `projects$` replays; reset when navigating to another project */
+  private lastDashboardModelsProjectId: string | null = null;
 
   /**
    * Loads models by:
-   * 1. Fetching the real TC project list to find "Downtown Office Complex" by name
-   * 2. Using its real UUID to fetch files directly via ProjectsService (no NgRx store mutation)
+   * 1. Fetching the real TC project list and matching the current Corsa project's TC display name
+   * 2. Using that project's UUID to fetch files via ProjectsService
    * 3. Loading thumbnails in the background for each model file
    */
   private loadProjectModels(): void {
-    if (this.modelsLoadInitiated) return;
-    this.modelsLoadInitiated = true;
+    const proj = this.project();
+    if (!proj?.id) return;
+    if (this.lastDashboardModelsProjectId === proj.id) return;
+    this.lastDashboardModelsProjectId = proj.id;
+
     this.loadingModels.set(true);
 
-    // Step 1: Get all TC projects to find the real UUID for "Downtown Office Complex"
+    const directTcId = proj.trimbleConnect?.projectId?.trim();
+    const hasRealTcId = !!directTcId && !/^tc-/i.test(directTcId);
+
+    if (hasRealTcId) {
+      this.loadDashboardModelsForTcProject(directTcId!);
+      return;
+    }
+
+    const tcSearchName = (proj.name ?? '').trim().toLowerCase();
+    if (!tcSearchName) {
+      this.loadingModels.set(false);
+      return;
+    }
+
     this.tcProjectsService.getAllProjects()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (tcProjects) => {
-          const target = tcProjects.find(
-            (p) => p.name?.toLowerCase().includes(this.PROTOTYPE_TC_PROJECT_NAME.toLowerCase())
-          );
-
+          const target = tcProjects.find((p) => p.name?.toLowerCase().includes(tcSearchName));
           if (!target) {
             this.loadingModels.set(false);
             return;
           }
+          this.loadDashboardModelsForTcProject(target.id);
+        },
+        error: () => this.loadingModels.set(false),
+      });
+  }
 
-          this.resolvedTcProjectId.set(target.id);
+  private loadDashboardModelsForTcProject(tcProjectId: string): void {
+    this.resolvedTcProjectId.set(tcProjectId);
 
-          // Step 2: Fetch files for the found TC project directly (bypasses NgRx store)
-          this.tcProjectsService.getFilesAndFolders(target.id)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-              next: (result) => {
-                const modelFiles = (result.items || []).filter((file) => {
-                  if (file.tp?.toLowerCase() !== 'file') return false;
-                  const name = (file.nm || '').toLowerCase();
-                  return this.MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
-                });
+    this.tcProjectsService.getFilesAndFolders(tcProjectId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          const modelFiles = (result.items || []).filter((file) => {
+            if (file.tp?.toLowerCase() !== 'file') return false;
+            const name = (file.nm || '').toLowerCase();
+            return this.MODEL_EXTENSIONS.some((ext) => name.endsWith(ext));
+          });
 
-                const models: DashboardModel[] = modelFiles.map((file) => ({
-                  id: file.id,
-                  name: file.nm || 'Unnamed',
-                  fileType: (file.nm || '').split('.').pop()?.toLowerCase() || '',
-                  size: (file as any).sz || 0,
-                }));
+          const models: DashboardModel[] = modelFiles.map((file) => ({
+            id: file.id,
+            name: file.nm || 'Unnamed',
+            fileType: (file.nm || '').split('.').pop()?.toLowerCase() || '',
+            size: (file as any).sz || 0,
+          }));
 
-                this.dashboardModels.set(models);
-                this.loadingModels.set(false);
+          this.dashboardModels.set(models);
+          this.loadingModels.set(false);
 
-                // Step 3: Load thumbnails in background (skip files needing conversion — they use the gradient placeholder)
-                for (const model of models) {
-                  if (!this.CONVERSION_EXTENSIONS.includes(model.fileType)) {
-                    this.loadModelThumbnail(model.id);
-                  }
-                }
-              },
-              error: () => this.loadingModels.set(false),
-            });
+          for (const model of models) {
+            if (!this.CONVERSION_EXTENSIONS.includes(model.fileType)) {
+              this.loadModelThumbnail(model.id);
+            }
+          }
         },
         error: () => this.loadingModels.set(false),
       });

@@ -18,9 +18,9 @@ import {
   isDevMode,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, take } from 'rxjs';
 import { ModelPanelComponent } from './components/model-panel/model-panel.component';
 import { ModusWcButtonComponent, ModusWcIconComponent } from '@hcworkspace/fabui-design/ui-components';
 import { FabViewerIframeComponent } from './components/fab-viewer-iframe/fab-viewer-iframe.component';
@@ -49,6 +49,8 @@ import {
   NavigationOriginService,
   BomViewerBridgeService,
   ModelClassificationService,
+  FocusNavigationContext,
+  WpFocusContextService,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ViewerThemeService,
@@ -110,6 +112,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
   private router = inject(Router);
   private projectsFacade = inject(ProjectsFacade);
   private ngrxStore = inject(Store);
+  private wpFocusContext = inject(WpFocusContextService);
 
   protected viewerTheme = inject(ViewerThemeService);
   private viewerKeyboard = inject(ViewerKeyboardService);
@@ -611,11 +614,52 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
     this.toastService.success(`"${ctx.modelName}" loaded. Work package "${ctx.wpName}" is available under Work Packages when you need it.`);
   }
 
+  /** Reads {@link WpFocusContextService} and runs the same load phase as Focus navigation; completion via {@link ViewerFocusNavigationService.finishFocusFlow}. */
+  private async initFromWpFocusContext(): Promise<void> {
+    const wpCtx = this.wpFocusContext.getAndClear();
+    if (!wpCtx) return;
+
+    const ctx: FocusNavigationContext = {
+      focusType: 'workPackage',
+      trimbleConnectProjectId: wpCtx.trimbleConnectProjectId,
+      models: wpCtx.models,
+      workPackageId: wpCtx.workPackageId,
+      workPackageName: wpCtx.workPackageName,
+      softFocusStyle: true,
+    };
+
+    await this.focusNav.initEmbeddedWorkPackageFocus(ctx, this.viewerReadyPromise, (e) =>
+      this.onModelVisibilityChanged(e)
+    );
+  }
+
+  private subscribeToQueryParams(): void {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (params['wpContext'] === 'true') {
+        void this.initFromWpCreationContext();
+      }
+      if (params['focusContext'] === 'true') {
+        void this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
+      }
+      if (params['wpFocus'] === 'true') {
+        void this.initFromWpFocusContext();
+      }
+      if (params['dashboardModel'] === 'true') {
+        this.initFromDashboardModelContext();
+      }
+      if (params['restoreFromFocus'] === 'true') {
+        this.restoreModelsFromFocusReturn();
+      }
+    });
+  }
+
   /**
    * Initialise from a dashboard model click: select the TC project,
    * wait for the viewer to be ready, then auto-load the clicked model.
    */
   private async initFromDashboardModelContext(): Promise<void> {
+    if (this.focusPage() || this.embedded()) return;
+
     const ctx = this.dashboardModelContext.getAndClear();
     if (!ctx) return;
 
@@ -737,20 +781,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Handle "Create + Add 3D" navigation context.
     // Must be in ngAfterViewInit so @ViewChild modelPanel is resolved.
-    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      if (params['wpContext'] === 'true') {
-        this.initFromWpCreationContext();
-      }
-      if (params['focusContext'] === 'true') {
-        this.focusNav.initFromFocusContext(this.viewerReadyPromise, (e) => this.onModelVisibilityChanged(e));
-      }
-      if (params['dashboardModel'] === 'true') {
-        this.initFromDashboardModelContext();
-      }
-      if (params['restoreFromFocus'] === 'true') {
-        this.restoreModelsFromFocusReturn();
-      }
-    });
+    this.subscribeToQueryParams();
 
     // Observe the viewer-main-area so isOverlayCompact reacts to real width
     this.initViewerAreaResizeObserver();
@@ -1651,7 +1682,7 @@ export class Viewer3dComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.modelLoading.setFabViewerIframe(this.fabViewerIframe);
     this.applyModelClassificationVisuals(modelId);
-    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId).then(() => {
+    void this.modelLoading.requestSpoolIndexAndLoadAssemblies(modelId, this.resolveTrimbleFileName(modelId)).then(() => {
       void this.maybeRunWestminsterGrowDiagnostics(modelId);
     });
   }

@@ -38,6 +38,7 @@ import {
 } from 'devextreme/ui/data_grid';
 import { CustomEuroClassEditorComponent } from '../custom-editors/euro-class/euro-class.component';
 import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
+import { CustomDesignAllowanceEditorComponent } from '../custom-editors/design-allowance/design-allowance.component';
 
 @Component({
   selector: 'bulkedit-grid',
@@ -47,7 +48,8 @@ import { CustomCpcEditorComponent } from '../custom-editors/cpc/cpc';
     DxLoadPanelModule,
     BulkEditFilterHeaderBtnDirective,
     CustomEuroClassEditorComponent,
-    CustomCpcEditorComponent
+    CustomCpcEditorComponent,
+    CustomDesignAllowanceEditorComponent
   ],
   templateUrl: './bulkedit-grid.component.html',
   styleUrl: './bulkedit-grid.component.scss',
