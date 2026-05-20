@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, output, computed, input, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   FilterPanelConfig,
@@ -22,9 +22,10 @@ import {
   Material,
   STATUS_CONFIG,
   MATERIAL_COLORS,
-  getAllTags,
-  getAllWorkPackageGroupNames,
   MOCK_PROJECTS,
+  WorkPackagesService,
+  getAllTagsFromPackages,
+  getAllWorkPackageGroupNamesFromPackages,
 } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 /**
@@ -49,6 +50,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkPackagesFilterPanelContentComponent {
+  private readonly wpService = inject(WorkPackagesService);
+
   // Inputs
   readonly currentFilter = input<WorkPackageFilter>({});
 
@@ -242,8 +245,8 @@ export class WorkPackagesFilterPanelContentComponent {
       expanded: false,
     });
 
-    // Tags Filter - uses getAllTags() to get all available tags
-    const allTags = getAllTags();
+    // Tags Filter
+    const allTags = getAllTagsFromPackages(this.wpService.workPackages());
     if (allTags.length > 0) {
       sections.push({
         id: 'tags',
@@ -258,7 +261,7 @@ export class WorkPackagesFilterPanelContentComponent {
       });
     }
 
-    const allGroupNames = getAllWorkPackageGroupNames();
+    const allGroupNames = getAllWorkPackageGroupNamesFromPackages(this.wpService.workPackages());
     if (allGroupNames.length > 0) {
       sections.push({
         id: 'group',

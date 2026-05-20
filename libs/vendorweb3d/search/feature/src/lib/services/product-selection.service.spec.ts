@@ -78,7 +78,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',
@@ -102,7 +101,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',
@@ -139,7 +137,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',
@@ -163,7 +160,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',
@@ -199,7 +195,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',
@@ -223,7 +218,6 @@ describe('ProductSelectionService', () => {
         productLine: '',
         image: '',
         path: '',
-        isFergusonApproved: false,
         files: [
           {
             id: 'file1',

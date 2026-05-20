@@ -23,7 +23,8 @@
       }
     }
 
-    &.failed {
+    &.failed,
+    &.mergefailed {
       color: $col_red_dark;
 
       &::before {
@@ -40,7 +41,8 @@
       }
     }
 
-    &.inprogress {
+    &.inprogress,
+    &.mergeinprogress {
       color: $col_trimble_brand_blue_dark;
 
       &::before {

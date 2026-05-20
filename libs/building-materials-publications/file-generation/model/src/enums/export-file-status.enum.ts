@@ -3,4 +3,6 @@ export enum ExportFileStatus {
   Ready = 'Ready',
   Failed = 'Failed',
   Merged = 'Merged',
+  MergeInProgress = 'MergeInProgress',
+  MergeFailed = 'MergeFailed',
 }

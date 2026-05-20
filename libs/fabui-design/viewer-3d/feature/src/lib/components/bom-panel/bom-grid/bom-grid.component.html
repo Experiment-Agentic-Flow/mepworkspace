@@ -180,8 +180,7 @@
       (onOptionChanged)="onGridOptionChanged($event)"
       (onContentReady)="onContentReady($event)"
     >
-      <!-- Scrolling: standard mode avoids DevExtreme's virtual-scroll infinite
-           render loop that fires onContentReady 500+ times with mode="virtual". -->
+      <!-- Scrolling -->
       <dxo-data-grid-scrolling mode="standard" [useNative]="true"></dxo-data-grid-scrolling>
 
       <!-- Selection -->
@@ -224,9 +223,8 @@
         [height]="350"
         title="Column Chooser"
         [position]="{ my: 'right top', at: 'right top', of: '.grid-wrapper', offset: '-10 100' }"
-        (onInitialized)="onColumnChooserInitialized($event)"
       >
-        <dxo-data-grid-search [enabled]="true"></dxo-data-grid-search>
+        <dxo-data-grid-column-chooser-search [enabled]="true"></dxo-data-grid-column-chooser-search>
         <!-- Custom header with close button will be added via CSS -->
       </dxo-data-grid-column-chooser>
 
@@ -493,9 +491,11 @@
       </div>
 
       <div *dxTemplate="let cell of 'statusTemplate'" class="status-cell">
-        <modus-wc-badge [color]="getStatusBadgeColor(cell.data.status)" size="sm">
-          {{ cell.data.status }}
-        </modus-wc-badge>
+        @if (cell.data.status) {
+          <modus-wc-badge [color]="getStatusBadgeColor(cell.data.status)" size="sm">
+            {{ cell.data.status }}
+          </modus-wc-badge>
+        }
       </div>
 
       <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">

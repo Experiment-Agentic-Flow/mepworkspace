@@ -9,7 +9,9 @@ import type { ProjectSettings } from './project-settings.model';
  * `city`, …) are kept here for wizard/settings form backing — they are NOT populated by the API
  * mapper and should be treated as form-local state, not as a source of truth for Corsa data.
  */
-export interface ProjectViewModel extends FabuiProject {
+export interface ProjectViewModel extends Omit<FabuiProject, 'generalContractor'> {
+  /** fabui-design treats this as a plain display name string (not the Corsa association object). */
+  generalContractor?: string;
   /** Demo / analytics (not first-class on Corsa) */
   completion?: number;
   teamSize?: number;
@@ -37,7 +39,6 @@ export interface ProjectViewModel extends FabuiProject {
   foreman?: string;
   projectManager?: string;
   architect?: string;
-  generalContractor?: string;
   constructionManager?: string;
   superintendent?: string;
   fieldEngineer?: string;

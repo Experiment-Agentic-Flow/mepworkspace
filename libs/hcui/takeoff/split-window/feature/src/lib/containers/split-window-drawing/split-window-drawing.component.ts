@@ -61,7 +61,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment);
+  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment
+  );
   isPrimaryDrawingDisabled = false;
 
   private selectedEstimateId: string;
@@ -201,7 +203,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
       allData,
       this.estimatesApi.selectedEstimateId()
     );
-    this.splitWindowDrawingFacade.updateTakeoffWithSaga(updateTakeoffSagaRequest);
+    this.splitWindowDrawingFacade.updateTakeoff(updateTakeoffSagaRequest);
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: TakeoffAnnotationGroup) {
@@ -275,10 +277,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
 
   private resetRunOnTakeoffQuantityCleared() {
     this.splitWindowDrawingFacade.takeoffQuantityCleared$
-      .pipe(
-        takeUntilDestroyed(),
-        withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$)
-      )
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.splitWindowDrawingFacade.activeTakeoff$))
       .subscribe(([_, takeoff]) => {
         this.setTakeoffTool(takeoff.measureType, takeoff.itemDescription);
         this.takeoffAutomaticFittingService.clearSolutions();
@@ -295,7 +294,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private syncSearchTextStateToMainWindow(): void {
     const mainWindow = window.open('', PRIMARY_APPLICATION_WINDOW_NAME);
     if (mainWindow) {
-      mainWindow['returnStateOptions'] = { isSearchTextVisible: this.sharedGraphicalTakeoffApi.isSearchTextVisible() };
+      mainWindow['returnStateOptions'] = { isSearchTextVisible: false };
     }
   }
 

@@ -41,5 +41,5 @@ Central hub for AI-assisted development workflows, code templates, workspace sta
 
 ---
 
-**Last Updated**: April 2026
+**Last Updated**: May 2026
 **Maintainer**: MEP Workspace Team
