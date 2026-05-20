@@ -234,7 +234,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!item.spoolId) {
           const assy = assyElementMap.get(rid);
           if (assy) {
-            patch = { ...patch, spoolId: assy.id, spoolName: assy.name };
+            patch = { ...patch, spoolId: assy.id, spoolName: assy.name, assemblyId: assy.id, assemblyName: assy.name };
           }
         }
         if (patch?.workPackageId && patch?.spoolId) break;

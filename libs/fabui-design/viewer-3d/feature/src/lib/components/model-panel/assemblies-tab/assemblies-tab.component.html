@@ -89,15 +89,15 @@
     </div>
   }
 
-  @if (!showCreateForm() && hasLoadedModels() && assemblyLoading()) {
+  @if (!showCreateForm() && hasLoadedModels() && !fabricationDataInitialized()) {
     <div class="loading-state">
       <modus-wc-loader variant="ring" color="primary" size="md" ariaLabel="Loading assemblies"></modus-wc-loader>
       <p>Loading assemblies...</p>
     </div>
   }
 
-  <!-- Assembly List (hidden during creation mode) -->
-  @if (!showCreateForm()) {
+  <!-- Assembly List: hidden during creation mode and during initial data load to avoid empty-state flash -->
+  @if (!showCreateForm() && (fabricationDataInitialized() || !hasLoadedModels())) {
     <fabui-assembly-list
       [assemblies]="allAssemblies()"
       [activeAssemblyId]="activeAssembly()?.id || null"

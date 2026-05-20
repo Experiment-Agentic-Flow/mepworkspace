@@ -69,6 +69,7 @@ import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab
 import { ModelPanelBomPart } from './model-panel-content.models';
 import { getVisibleElementIdsForFilters, shouldApplyViewerFilter } from './model-panel-content-filter.utils';
 import {
+  enrichBomPartsWithAssemblies,
   enrichBomPartsWithSystemNames,
   enrichBomPartsWithWorkPackages,
   formatDimensionFromMillimeters,
@@ -273,6 +274,9 @@ export class ModelPanelContentComponent {
   workPackageLoading = signal(false);
   workPackageError = signal<string | null>(null);
 
+  /** True once seed merge completes for the current model; hides empty-state flash during initial load. */
+  fabricationDataInitialized = signal(false);
+
   // Assembly creation form state
   assemblyName = signal('');
   selectedDomain = signal<DomainType>(DomainType.Pipe);
@@ -378,6 +382,24 @@ export class ModelPanelContentComponent {
       });
     });
 
+    // Stamp `assemblyId` onto BOM rows by cross-referencing assembly children entity IDs
+    // with the connectivity index. Runs when assemblies change or the index finishes building.
+    effect(() => {
+      const assemblies = this.allAssemblies();
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (assemblies.length === 0 || mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = enrichBomPartsWithAssemblies(
+          current, assemblies, this.connectivityIndex.uniqueIdToEntityId,
+        );
+        if (enriched.some((p, i) => p.assemblyId !== current[i].assemblyId)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
     wireModelPanelSubscriptions({
       assemblyFacade: this.assemblyFacade,
       projectsFacade: this.projectsFacade,
@@ -393,6 +415,7 @@ export class ModelPanelContentComponent {
       allWorkPackages: this.allWorkPackages,
       workPackageLoading: this.workPackageLoading,
       workPackageError: this.workPackageError,
+      fabricationDataInitialized: this.fabricationDataInitialized,
       showCreateForm: this.showCreateForm,
       tcProjects: this.tcProjects,
       selectedProject: this.selectedProject,
@@ -545,6 +568,9 @@ export class ModelPanelContentComponent {
     let enriched = this.enrichWithSystemNames(parts);
     enriched = enrichBomPartsWithWorkPackages(
       enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
+    );
+    enriched = enrichBomPartsWithAssemblies(
+      enriched, this.allAssemblies(), this.connectivityIndex.uniqueIdToEntityId,
     );
     return enriched;
   }

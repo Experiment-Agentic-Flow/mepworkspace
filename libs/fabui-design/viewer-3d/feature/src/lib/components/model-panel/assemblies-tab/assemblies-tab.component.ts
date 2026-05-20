@@ -88,6 +88,8 @@ export class AssembliesTabComponent implements OnInit {
   readonly hasLoadedModels = input<boolean>(false);
   /** When false, hide create flows (e.g. non–Corsa–only loads). Viewing/editing existing assemblies stays enabled. */
   readonly allowFabricationCreate = input<boolean>(true);
+  /** True once fabrication seed merge has completed for the current model load. */
+  readonly fabricationDataInitialized = input<boolean>(false);
 
   // UI state inputs (for persistence across panel close/reopen)
   readonly showCreateFormInput = input<boolean>(false);
