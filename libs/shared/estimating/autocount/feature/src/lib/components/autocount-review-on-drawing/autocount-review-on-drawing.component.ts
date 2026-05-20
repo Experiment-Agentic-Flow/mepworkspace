@@ -1,5 +1,6 @@
 import { Component, Input, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
 @Component({
   selector: 'mep-autocount-review-on-drawing',
@@ -25,6 +26,9 @@ export class AutocountReviewOnDrawingComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.autocountFacade.closeContext();
+    const type = this.autocountFacade.activeContext()?.type;
+    if (type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols) {
+      this.autocountFacade.closeContext();
+    }
   }
 }

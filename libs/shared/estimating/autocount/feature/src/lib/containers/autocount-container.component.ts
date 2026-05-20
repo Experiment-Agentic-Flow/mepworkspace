@@ -294,6 +294,7 @@ export class AutoCountContainerComponent implements OnDestroy {
       }
 
       const autoCountCanvasPanelId = 'autoCount';
+      const autoCountReviewPanelId = 'autoCount_review';
 
       // Keep the panel open when transitioning to ReviewingOnDrawing so the header
       // switches without closing and reopening the panel.
@@ -320,21 +321,22 @@ export class AutoCountContainerComponent implements OnDestroy {
         }
         case AutocountContextType.ReviewingOnDrawing: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: autoCountCanvasPanelId,
-            title: this.translocoService.translate('autoCount.panel.autoCountReviewLabel'),
+            id: autoCountReviewPanelId,
+            title: this.translocoService.translate('autoCount.reviewPanel.autoCountReviewLabel'),
             templateRef: this.rightCanvasPanelReviewTemplate,
-            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
+            headerTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
               const type = this.autocountFacade.activeContext()?.type;
               if (
                 type === AutocountContextType.ReviewingOnDrawing ||
                 type === AutocountContextType.AddingMissedSymbols
               ) {
-                if (this.isManageLayersVisible()) {
-                  this.autocountFacade.resetContext();
-                } else {
-                  this.autocountFacade.closeContext();
-                }
+                this.autocountFacade.resetContext();
+                // if (this.isManageLayersVisible()) {
+                //   this.autocountFacade.resetContext();
+                // } else {
+                //   this.autocountFacade.closeContext();
+                // }
               }
             },
           });
@@ -342,21 +344,19 @@ export class AutoCountContainerComponent implements OnDestroy {
         }
         case AutocountContextType.AddingMissedSymbols: {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: autoCountCanvasPanelId,
-            title: this.translocoService.translate('autoCount.panel.autoCountReviewLabel'),
+            id: autoCountReviewPanelId,
+            title: this.translocoService.translate('autoCount.reviewPanel.autoCountReviewLabel'),
             templateRef: this.rightCanvasPanelReviewTemplate,
-            customHeaderTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
+            headerTemplateRef: this.autoCountReviewOnDrawingPanelComponent.headerTemplate,
             onClose: () => {
               const type = this.autocountFacade.activeContext()?.type;
               if (
                 type === AutocountContextType.ReviewingOnDrawing ||
                 type === AutocountContextType.AddingMissedSymbols
               ) {
-                if (this.isManageLayersVisible()) {
+                
                   this.autocountFacade.resetContext();
-                } else {
-                  this.autocountFacade.closeContext();
-                }
+               
               }
             },
           });
