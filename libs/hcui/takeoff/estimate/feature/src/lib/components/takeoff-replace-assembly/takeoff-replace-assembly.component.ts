@@ -25,6 +25,7 @@ import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-re
 import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { Guid } from 'guid-typescript';
+import { AssemblyRollupView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
@@ -230,12 +231,12 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     });
   }
 
-  onEstimateAssemblySelected(assemblyData): void {
+  onEstimateAssemblySelected(assemblyData: AssemblyRollupView): void {
     this.showMepBusy = true;
     this.loadAndSetSelectedAssembly(assemblyData);
   }
 
-  private loadAndSetSelectedAssembly(assemblyData): void {
+  private loadAndSetSelectedAssembly(assemblyData: AssemblyRollupView): void {
     this.assemblyTakeoffService
       .getAssemblyDefinition(assemblyData.estimateId, assemblyData.itemId)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -244,7 +245,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
         const updatedAssembly = {
           id: Guid.create().toString(),
           ...assemblyDefinitionWithoutComponents,
-          children: components.map(this.assemblyMapperService.mapComponentDefinitionToLineItem),
+          children: components.map((c) => this.assemblyMapperService.mapComponentDefinitionToLineItem(c)),
         } as EstimateLineItem;
         this.estimateTakeoffFacade.setSelectedLineItem(updatedAssembly);
       });

@@ -453,7 +453,7 @@ describe('EstimateAssembliesGridComponent', () => {
     expect(disabled).toBeFalsy();
   });
 
-  it('should emit selection event when grid row selection changed', () => {
+  it('should emit selected event when grid row selection changed', () => {
     const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
@@ -461,12 +461,28 @@ describe('EstimateAssembliesGridComponent', () => {
     fixture.detectChanges();
 
     let emittedData;
-    component.selectionChanged.subscribe((x) => (emittedData = x));
+    component.assemblySelected.subscribe((x) => (emittedData = x));
 
     // Act
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
     expect(emittedData).toEqual({id: 1});
+  });
+
+  it('should NOT emit selected event when an asembly is deselected', () => {
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    let emittedData;
+    component.assemblySelected.subscribe((x) => (emittedData = x));
+
+    // Act
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+    expect(emittedData).toBeUndefined();
   });
 
   describe('Grid toolbar items', () => {
