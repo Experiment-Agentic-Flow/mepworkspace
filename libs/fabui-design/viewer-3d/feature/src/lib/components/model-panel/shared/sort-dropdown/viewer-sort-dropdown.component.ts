@@ -2,9 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
   inject,
   input,
+  OnDestroy,
   output,
   signal,
 } from '@angular/core';
@@ -20,8 +20,8 @@ import type { ViewerSortDirection, ViewerSortOption } from '../viewer-panel-sort
   styleUrl: './viewer-sort-dropdown.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ViewerSortDropdownComponent {
-  private readonly elRef = inject(ElementRef);
+export class ViewerSortDropdownComponent implements OnDestroy {
+  private readonly elRef = inject(ElementRef<HTMLElement>);
 
   /** Sort dimensions shown in the menu (one row each — direction is separate). */
   readonly options = input.required<ViewerSortOption[]>();
@@ -45,6 +45,31 @@ export class ViewerSortDropdownComponent {
 
   readonly menuOpen = signal(false);
 
+  constructor() {
+    document.addEventListener('pointerdown', this.onPointerDown, true);
+    document.addEventListener('keydown', this.onKeyDown);
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('pointerdown', this.onPointerDown, true);
+    document.removeEventListener('keydown', this.onKeyDown);
+  }
+
+  private readonly onPointerDown = (ev: Event): void => {
+    if (!this.menuOpen()) return;
+    if ('isTrusted' in ev && ev.isTrusted === false) return;
+    const root = this.elRef.nativeElement;
+    for (const node of ev.composedPath()) {
+      if (node === root) return;
+    }
+    this.menuOpen.set(false);
+  };
+
+  private readonly onKeyDown = (ev: KeyboardEvent): void => {
+    if (ev.key !== 'Escape' || !this.menuOpen()) return;
+    this.menuOpen.set(false);
+  };
+
   toggle(event?: Event): void {
     event?.stopPropagation();
     if (this.disabled()) return;
@@ -63,15 +88,6 @@ export class ViewerSortDropdownComponent {
       this.directionChange.emit(dir);
     }
     this.menuOpen.set(false);
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(ev: MouseEvent): void {
-    if (!this.menuOpen()) return;
-    const root = this.elRef.nativeElement as HTMLElement;
-    if (!root.contains(ev.target as Node)) {
-      this.menuOpen.set(false);
-    }
   }
 
   isDimensionSelected(value: string): boolean {

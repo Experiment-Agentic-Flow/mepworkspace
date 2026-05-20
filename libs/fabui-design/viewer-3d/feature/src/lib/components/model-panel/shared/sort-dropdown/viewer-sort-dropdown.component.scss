@@ -91,36 +91,30 @@
 }
 
 .viewer-sort-footer {
+  display: flex;
+  justify-content: flex-end;
   margin-top: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--fab-color-border-default, #e0e0e0);
 }
 
-.viewer-sort-footer-label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--fab-color-text-secondary, #6a6e79);
-}
-
 .viewer-sort-direction-buttons {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
+  gap: 4px;
 }
 
 .viewer-sort-dir-btn {
-  flex: 1;
+  box-sizing: border-box;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 6px;
+  min-width: 30px;
+  min-height: 28px;
+  padding: 2px 6px;
   margin: 0;
   border: 1px solid var(--fab-color-border-default, #e0e0e0);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--fab-color-surface-primary, #fff);
   color: var(--fab-color-text-primary, #252a2e);
   cursor: pointer;
