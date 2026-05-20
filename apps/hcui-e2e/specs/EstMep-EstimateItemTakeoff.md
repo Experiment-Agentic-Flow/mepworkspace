@@ -14,13 +14,19 @@ the **Estimate Items grid** (line items belonging to the estimate) and the
 
 The **Create and Takeoff Estimate Item** side panel — opened from the
 Estimate Item tab's *Create Item* button — is the only entry point this
-test exercises. It exposes many input fields, but only two are mandatory:
+test exercises. It exposes many input fields; this scenario drives the
+six the audit trail surfaces directly (description + count + the four
+pricing / labor inputs):
 
-| Field         | Required | Notes                                                              |
-|---------------|----------|--------------------------------------------------------------------|
-| Description   | Yes      | Free text. First focusable control on open.                        |
-| Count         | Yes      | Numeric. DevExtreme NumberBox; `valueChangeEvent="keyup"`.         |
-| Catalog Number, Sizes, Item Type, Manufacturer, WBS, Price, Labor | No | All other fields are intentionally left at backend defaults for this scenario. |
+| Field           | Required | Notes                                                              |
+|-----------------|----------|--------------------------------------------------------------------|
+| Description     | Yes      | Free text. First focusable control on open.                        |
+| Count           | Yes      | Numeric. DevExtreme NumberBox; `valueChangeEvent="keyup"`.         |
+| Price           | No (in-scope) | Typed into `#takeoffPricingGrid`'s `data-test-field="price"` cell. |
+| Price Unit      | No (in-scope) | Typed into the `priceQuantity` cell of the pricing grid.       |
+| Labor           | No (in-scope) | Typed into `#takeoffLaborGrid`'s `data-test-field="labor"` cell. |
+| Labor Unit      | No (in-scope) | Typed into the `laborQuantity` cell of the labor grid.         |
+| Catalog Number, Sizes, Item Type, Manufacturer, WBS | No | All other fields are intentionally left at backend defaults for this scenario. |
 
 The **Audit Trail** grid (`#auditTrailGrid`) renders 21 columns by default
 for the NA Electrical region. Two additional column groups exist but are
@@ -73,19 +79,30 @@ from a deterministic blank Estimate.
    `/estimate-takeoff`).
 4. Click the **Estimate Item** tab (`#estimateTakeoffCustomItem`) on the
    left sidebar.
-5. Click the **Create Item** button. The *Create and Takeoff Estimate
-   Item* side panel opens.
-6. Register a `page.waitForResponse(...)` listener for
+5. Register a `page.waitForResponse(...)` listener for
    `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   filling the panel — race-prevention pattern from HON-38228.
-7. Fill the panel:
+   any action that could trigger the POST — race-prevention pattern
+   from HON-38228. In this spec the POST is fired later by the
+   **Commit** click (step 8), but registering the listener here, before
+   the Create Item click in step 6, keeps the registration safely ahead
+   of any panel auto-save / pre-commit network activity that might
+   fire the POST sooner than expected.
+6. Click the **Create Item** button. The *Create and Takeoff Estimate
+   Item* side panel opens.
+7. Fill the panel via `CreateTakeoffItemPanelPage.fillForm`:
    - **Description**: `E2E-LineItem-<run-id>` (unique per invocation —
      `Date.now().toString(36)` + random suffix).
    - **Count**: `5`.
+   - **Price**: `20` — typed into `#takeoffPricingGrid`'s
+     `data-test-field="price"` cell (DevExtreme cell-edit mode).
+   - **Price Unit**: `100` — typed into the `priceQuantity` cell.
+   - **Labor**: `2` — typed into `#takeoffLaborGrid`'s
+     `data-test-field="labor"` cell.
+   - **Labor Unit**: `50` — typed into the `laborQuantity` cell.
 8. Click **Commit**. The panel auto-closes on success; the line item is
-   persisted **and** an initial takeoff event (the Count we entered) is
-   recorded — no separate "click Takeoff → enter count → Commit" cycle is
-   needed.
+   persisted **and** an initial takeoff event (the Count + Price + Labor
+   we entered) is recorded — no separate "click Takeoff → enter count →
+   Commit" cycle is needed.
 9. Capture the `id` from the create response so cleanup can delete the
    line item regardless of outcome.
 10. Switch to the **Audit Trail** tab (or, in the adaptive layout, the
@@ -96,8 +113,9 @@ from a deterministic blank Estimate.
 - A new audit-trail row exists whose `itemDescription` cell equals the
   Description string entered in step 7.
 - Every column on that row matches the deterministic expectations for a
-  count-only Custom Item, asserted via a single
-  `expect.poll(...).toEqual(...)` over a full-row snapshot returned by
+  count-based Custom Item with the price / labor values typed in step 7,
+  asserted via a single `expect.poll(...).toEqual(...)` over a full-row
+  snapshot returned by
   `AuditTrailGridPage.getCellValuesForRow(description, fields)`.
 
   Text columns:
@@ -114,23 +132,26 @@ from a deterministic blank Estimate.
   | `componentProperties.color`             | `""`                |
   | `componentProperties.finish`            | `""`                |
   | `drawingId`                             | `No drawing`        |
-  | `length`                                | `""` (read-only for count-based items) |
   | `origin`                                | `Manual`            |
 
-  Numeric columns (compared via `Number(...)` so formatting/locale never
-  flakes the assertion):
+  Numeric columns (compared via `Number(...)`; empty cells are treated
+  as `0` so the diff stays readable):
 
   | Column                | Expected value | Why                                            |
   |-----------------------|----------------|------------------------------------------------|
-  | `count`               | `5`            | Value entered in step 7.                       |
-  | `priceQuantity`       | `1`            | Backend default — "price per 1" when no price entered. |
-  | `laborQuantity`       | `1`            | Same rationale.                                |
-  | `unitPrice`           | `0`            | No price entered.                              |
-  | `discountMultiplier`  | `0`            | Backend default when no price is set.          |
-  | `netPrice`            | `0`            | Derived (`unitPrice * discountMultiplier`).    |
-  | `labor`               | `0`            | No labor entered.                              |
-  | `priceTotal`          | `0`            | Derived (`netPrice / priceQuantity * count`).  |
-  | `laborTotal`          | `0`            | Derived (`labor / laborQuantity * count`).     |
+  | `count`               | `5`            | Count typed in step 7.                         |
+  | `length`              | `0`            | Read-only / empty for count-based items.       |
+  | `unitPrice`           | `20`           | Price typed in step 7.                         |
+  | `priceQuantity`       | `100`          | Price Unit typed in step 7.                    |
+  | `labor`               | `2`            | Labor typed in step 7.                         |
+  | `laborQuantity`       | `50`           | Labor Unit typed in step 7.                    |
+
+  Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
+  `discountMultiplier`) are **not** asserted here because their formulas
+  shift between regions and locale formatting — verifying the inputs is
+  sufficient to cover the takeoff flow and matches the length-based
+  scenario. A future ticket can add derived assertions once a canonical
+  formula reference is established.
 
 **Cleanup (afterEach)**
 
@@ -143,20 +164,23 @@ from a deterministic blank Estimate.
 - The `sharedTakeoffEstimate` fixture deletes the Estimate and the parent
   Trimble Connect project when the worker exits.
 
-## Non-goals for this first test
+## Non-goals for this test
 
-- **Price / Labor / Price Unit / Labor Unit entry** — explored during
-  HON-38253 development, then reverted to keep the test focused on
-  mandatory inputs. The audit-trail snapshot helper
-  (`getCellValuesForRow`) is general, so a follow-up test can reuse it
-  without changing the POM.
+- **Derived audit-trail columns** (`netPrice`, `priceTotal`,
+  `laborTotal`, `discountMultiplier`) — formula varies by region and
+  locale formatting; out of scope here. See *Expected outcomes* above.
 - **WBS column verification** — values depend on the test customer's WBS
   forest and are not deterministic across environments.
 - **`metadata.createdDate` column** — hidden by default; verifying it
   would require enabling it via the column picker.
-- **Drawing-based takeoff** — this scenario uses a count-only Custom
+- **Drawing-based takeoff** — this scenario uses a count-based Custom
   Item; graphical / 3D takeoff is out of scope.
 - **Multi-line-item creation** — one line item per test.
+- **Additional takeoffs via the Takeoff side panel** — the Create +
+  Takeoff panel commits the takeoff atomically, so a second cycle
+  through `#customItemTakeoffPanel` would just stack another takeoff
+  event on the same line item. That additive flow is left to a
+  follow-up ticket; this scenario verifies a single takeoff only.
 - **Edit / Delete via UI** — line-item deletion runs via the takeoff
   orchestrator API (the only DELETE that handles annotation cleanup
   atomically).

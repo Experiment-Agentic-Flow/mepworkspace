@@ -399,12 +399,14 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('isSaveDisabled', () => {
     it('should return false when file is null', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(false);
     });
 
     it('should return false when step status is InProgress', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       const subject = new BehaviorSubject<FileJob | null>({
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
@@ -424,6 +426,52 @@ describe('FileProcessingStepHeaderComponent', () => {
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when current step is MatchingComparison regardless of status', () => {
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when current step is BusinessRules regardless of status', () => {
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when on Mapping step and hasMappingChanged is false', () => {
+      mockFacade.hasMappingChanged$ = of(false);
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return false when on Mapping step and hasMappingChanged is true', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(false);
     });
   });
 
@@ -497,6 +545,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('onSaveDraft()', () => {
     it('should call strategy onSaveDraft when strategy is registered and hasDraftSave is true', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
@@ -507,6 +556,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should not call strategy onSaveDraft when hasDraftSave is false', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
       const mockStrategy = createMockStrategy({ hasDraftSave: signal(false) });
       registry.register(mockStrategy);

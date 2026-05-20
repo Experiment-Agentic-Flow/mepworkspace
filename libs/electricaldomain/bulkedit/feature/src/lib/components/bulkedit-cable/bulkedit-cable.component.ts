@@ -3,9 +3,9 @@ import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { CableEuroClassification, CableSizeOptions, ComplianceRule, euroClassification, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
@@ -27,6 +27,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly applyService = inject(BulkEditApplyService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
+  private readonly translocoService = inject(TranslocoService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
@@ -48,8 +49,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   );
 
   readonly gridLoadingMessage = computed(() => {
-    if (this.bulkEditFacade.batchApplyingSignal()) return 'Applying changes…';
-    if (this.bulkEditFacade.batchUpdatingSignal()) return 'Updating…';
+    if (this.bulkEditFacade.batchUpdatingSignal()) return this.translocoService.translate('bulkedit.window.updatingState');
+    if (this.bulkEditFacade.batchApplyingSignal()) return this.translocoService.translate('bulkedit.window.applyingState');
     return false as const;
   });
   
@@ -199,13 +200,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       euroClassification: cable.euroClassification ?? null,
   
       euroClassificationDisplay: (() => {
+        const undefinedString = this.translocoService.translate('bulkedit.cable.euroClass.undefined');
         const dpNameParts = [
           cable.euroClassificationDisplayName?.euroClassDisplayName,
           cable.euroClassificationDisplayName?.smokeProductionDisplayName,
           cable.euroClassificationDisplayName?.flamingDropletsDisplayName,
           cable.euroClassificationDisplayName?.acidityDisplayName,
-        ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== 'Undefined')
-        return dpNameParts.length > 0 ? dpNameParts.join(', ') : 'Undefined';
+        ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== "Undefined"); // TODO use undefinedString for "Undefined" after updating the backend
+        return dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
       })(),
   
 
@@ -221,7 +223,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                        } as DesignAllowance,              
       isThermalSettingsAvailable: cable.cableThermalSettingsDisplayName?.available ?? false,
       isInGroundDisplay: (cable.cableThermalSettingsDisplayName?.available ?? false)
-        ? (cable.cableThermalSettingsDisplayName?.isInGround === true ? 'Ground' : 'Air')
+        ? (cable.cableThermalSettingsDisplayName?.isInGround === true
+          ? this.translocoService.translate('bulkedit.cable.thermalSettings.ground')
+          : this.translocoService.translate('bulkedit.cable.thermalSettings.air'))
         : null,
       temperature: (cable.cableThermalSettingsDisplayName?.available ?? false)
         ? cable.cableThermalSettings?.temperature ?? null 
@@ -253,7 +257,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       distanceValidation: cable.displayableCableThermalInsulation?.distanceValidation ?? null,
       // Ci (thermal insulation correction factor)
       ciMode: (cable.displayableCableThermalInsulation?.available ?? false)
-        ? (cable.thermalInsulation?.shouldOverrideCi ? 'Manual' : 'Auto')
+        ? (cable.thermalInsulation?.shouldOverrideCi ?? null)
         : null,
       ciOverride: (cable.displayableCableThermalInsulation?.available ?? false)
         ? (cable.thermalInsulation?.overrideCi ?? null)
@@ -324,17 +328,45 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     }))
   );
 
-  private readonly headerTextDepthOfLay = 'Depth of Lay (m)';
-  private readonly headerTextTemperature = 'Temp (°C)';
-  private readonly headerTextDistance = 'Distance (mm)';
-  private readonly headerTextCi = 'Ci';
-  private readonly headerTextCompliesTo5226201Or5226204 = 'Cables concealed in ceilings or floors: Complies with regulation 522.6.201 and/or 522.6.204';
-  private readonly headerTextCompliesTo5226202Or5226203 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.202 and/or 522.6.203';
-  private readonly headerTextCompliesTo5226204 = 'Cables concealed in walls or partitions: Complies with regulation 522.6.204';
-  private readonly headerTextLength = 'Length (m)';
-  private readonly headerTextNoInParallel = 'Number in parallel (per phase)';
-  private readonly headerTextIsSpacedMoreThanTwo = 'Spaced more than two cable diameter (grouping not applied)';
-  private readonly headerTextNoInGroup = 'Number in group (Total number of grouped circuits)';
+  private readonly columnStrings = {
+    name: this.translocoService.translate('bulkedit.cable.columns.name'),
+    description: this.translocoService.translate('bulkedit.cable.columns.description'),
+    cableTypeId: this.translocoService.translate('bulkedit.cable.columns.cableTypeId'),
+    installationMethodId: this.translocoService.translate('bulkedit.cable.columns.installationMethodId'),
+    euroClassification: this.translocoService.translate('bulkedit.cable.columns.euroClassification'),
+    sizeValue: this.translocoService.translate('bulkedit.cable.columns.sizeValue'),
+    configurationValue: this.translocoService.translate('bulkedit.cable.columns.configurationValue'),
+    conduitTrunkingMaterialValue: this.translocoService.translate('bulkedit.cable.columns.conduitTrunkingMaterialValue'),
+    depthOfLay: this.translocoService.translate('bulkedit.cable.columns.depthOfLay'),
+    soilThermalResistivityValue: this.translocoService.translate('bulkedit.cable.columns.soilThermalResistivityValue'),
+    isInGroundDisplay: this.translocoService.translate('bulkedit.cable.columns.isInGroundDisplay'),
+    temperature: this.translocoService.translate('bulkedit.cable.columns.temperature'),
+    earthFaultValue: this.translocoService.translate('bulkedit.cable.columns.earthFaultValue'),
+    distance: this.translocoService.translate('bulkedit.cable.columns.distance'),
+    ciMode: this.translocoService.translate('bulkedit.cable.columns.ciMode'),
+    ciOverride: this.translocoService.translate('bulkedit.cable.columns.ciOverride'),
+    cableNeutralSettingValue: this.translocoService.translate('bulkedit.cable.columns.cableNeutralSettingValue'),
+    connectionType: this.translocoService.translate('bulkedit.cable.columns.connectionType'),
+    compliesTo5226201Or5226204: this.translocoService.translate('bulkedit.cable.columns.compliesTo5226201Or5226204'),
+    compliesTo5226202Or5226203: this.translocoService.translate('bulkedit.cable.columns.compliesTo5226202Or5226203'),
+    compliesTo5226204: this.translocoService.translate('bulkedit.cable.columns.compliesTo5226204'),
+    complianceRulesResult: this.translocoService.translate('bulkedit.cable.columns.complianceRulesResult'),
+    length: this.translocoService.translate('bulkedit.cable.columns.length'),
+    noInParallel: this.translocoService.translate('bulkedit.cable.columns.noInParallel'),
+    isSpacedMoreThanTwo: this.translocoService.translate('bulkedit.cable.columns.isSpacedMoreThanTwo'),
+    noInGroup: this.translocoService.translate('bulkedit.cable.columns.noInGroup'),
+    groupingArrangementValue: this.translocoService.translate('bulkedit.cable.columns.groupingArrangementValue'),
+    noOfSupports: this.translocoService.translate('bulkedit.cable.columns.noOfSupports'),
+    numberOfSupportsPerGroup: this.translocoService.translate('bulkedit.cable.columns.numberOfSupportsPerGroup'),
+    spacing: this.translocoService.translate('bulkedit.cable.columns.spacing'),
+    yes: this.translocoService.translate('bulkedit.common.yes'),
+    no: this.translocoService.translate('bulkedit.common.no'),
+    autoThermalInsulation: this.translocoService.translate('bulkedit.cable.thermalInsulation.auto'),
+    manualThermalInsulation: this.translocoService.translate('bulkedit.cable.thermalInsulation.manual'),
+    complianceRulesCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.compliant'),
+    complianceRulesNonCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.nonCompliant'),
+    complianceRulesCompliantWithWarning: this.translocoService.translate('bulkedit.cable.complianceRules.compliantWithWarning')
+  } as const;
   gridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
@@ -343,22 +375,26 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       // TODO
       {
         dataField: 'name',
-        caption: 'Name',
+        caption: this.columnStrings.name,
+        cssClass: 'column-header',
         allowEditing: true,
-        width: 120,
+        width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
         sortIndex: 0 // Make it the primary sort column
       },
-      { dataField: 'description',
-        caption: 'Description',
+      {
+        dataField: 'description',
+        caption: this.columnStrings.description,
+        cssClass: 'column-header',
         allowEditing: true,
-        width: 130,
+        width: 150,
         minWidth: 120
       },
       {
         dataField: 'cableTypeId',
-        caption: 'Cable Type',
+        caption: this.columnStrings.cableTypeId,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -377,7 +413,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'installationMethodId',
-        caption: 'Installation Method',
+        caption: this.columnStrings.installationMethodId,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -392,10 +429,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         calculateFilterExpression: this.createLookupFilterExpression((rowData: any) => this.resolveInstallationMethodDisplayText(rowData)),
         calculateDisplayValue: (rowData: any) => this.resolveInstallationMethodDisplayText(rowData)
       },
-      getCpcColumn(),
+      getCpcColumn(this.translocoService),
       {
         dataField: 'euroClassification',
-        caption: 'Euro Classification',
+        caption: this.columnStrings.euroClassification,
+        cssClass: 'column-header',
         allowEditing: true,
         width: 200,
         minWidth: 150,
@@ -404,7 +442,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'sizeValue',
-        caption: 'Size',
+        caption: this.columnStrings.sizeValue,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -416,7 +455,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           
       {
         dataField: 'configurationValue',
-        caption: 'Configuration',
+        caption: this.columnStrings.configurationValue,
+        cssClass: 'column-header',
         allowEditing: true,
         width: 150,
         minWidth: 140,
@@ -429,10 +469,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'conduitTrunkingMaterialValue',
-        caption: 'Conduit / Trunking',
+        caption: this.columnStrings.conduitTrunkingMaterialValue,
+        cssClass: 'column-header',
         allowEditing: true,
-        width: 120,
-        minWidth: 120,
+        width: 130,
+        minWidth: 130,
         lookup: {
           dataSource: [],
           valueExpr: 'value',
@@ -443,9 +484,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       {
         dataField: 'depthOfLay',
-        caption: this.headerTextDepthOfLay,
+        caption: this.columnStrings.depthOfLay,
+        cssClass: 'column-header',
         allowEditing: true,
-        width: 80,
+        width: 120,
         minWidth: 80,
         calculateDisplayValue: (rowData: any) => {
           if (!rowData?.depthOfLayAvailable) return '';
@@ -457,16 +499,17 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               if (!options.data?.depthOfLayAvailable) return true;
               const validation = options.data?.depthOfLayValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.headerTextDepthOfLay, options.rule);
+              return this.validateNumber(options.value, validation, this.columnStrings.depthOfLay, options.rule);
             }
           },
         ],
       },
       {
         dataField: 'soilThermalResistivityValue',
-        caption: 'Soil Thermal Resistivity (K.m/W)',
+        caption: this.columnStrings.soilThermalResistivityValue,
+        cssClass: 'column-header',
         allowEditing: true,
-        width: 115,
+        width: 135,
         minWidth: 110,
         lookup: {
           dataSource: [],
@@ -482,9 +525,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       //   columns: [
           {
             dataField: 'isInGroundDisplay',
-            caption: 'Temp Mode',
+            caption: this.columnStrings.isInGroundDisplay,
+            cssClass: 'column-header readonly-column-header',
             allowEditing: false,
-            width: 90,
+            width: 110,
             minWidth: 80,
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalSettingsAvailable) return '';
@@ -493,7 +537,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           },
           { 
             dataField: 'temperature', 
-            caption: this.headerTextTemperature,
+            caption: this.columnStrings.temperature,
+            cssClass: 'column-header',
             allowEditing: true,
             width: 110,
             minWidth: 80,
@@ -507,7 +552,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalSettingsAvailable) return true;
                   const validation = options.data?.temperatureValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.headerTextTemperature, options.rule);
+                  return this.validateNumber(options.value, validation, this.columnStrings.temperature, options.rule);
                 }
               },
             ],
@@ -517,7 +562,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       {
         dataField: 'earthFaultValue',
-        caption: 'Earth Fault Disconnection Limit',
+        caption: this.columnStrings.earthFaultValue,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -538,7 +584,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       //   columns: [
           {
             dataField: 'distance',
-            caption: this.headerTextDistance,
+            caption: this.columnStrings .distance,
+            cssClass: 'column-header',
             allowEditing: true,
             width: 110,
             minWidth: 100,
@@ -552,33 +599,42 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (!options.data?.isThermalInsulationAvailable) return true;
                   const validation = options.data?.distanceValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.headerTextDistance, options.rule);
+                  return this.validateNumber(options.value, validation, this.columnStrings.distance, options.rule);
                 }
               },
             ],
           },
           {
             dataField: 'ciMode',
-            caption: 'Ci Mode',
+            caption: this.columnStrings.ciMode,
+            cssClass: 'column-header',
             allowEditing: true,
             width: 100,
             minWidth: 80,
             lookup: {
               dataSource: [
-                { value: 'Auto', description: 'Auto' },
-                { value: 'Manual', description: 'Manual' },
+                { value: false, description: this.columnStrings.autoThermalInsulation },
+                { value: true, description: this.columnStrings.manualThermalInsulation },
               ],
               valueExpr: 'value',
               displayExpr: 'description',
             },
+            // TODO: maybe investigate a better way to determine the width of the dropdown,
+            // as the text can be translated to various lengths in different languages. 
+            editorOptions: { dropDownOptions: { minWidth: 120 } },
             calculateDisplayValue: (rowData: any) => {
               if (!rowData?.isThermalInsulationAvailable) return '';
-              return rowData.ciMode ?? '';
+              return rowData.ciMode == null
+                ? ''
+                : rowData.ciMode
+                  ? this.columnStrings.manualThermalInsulation
+                  : this.columnStrings.autoThermalInsulation
             },
           },
           {
             dataField: 'ciOverride',
-            caption: this.headerTextCi,
+            caption: this.columnStrings.ciOverride,
+            cssClass: 'column-header',
             allowEditing: true,
             width: 80,
             minWidth: 60,
@@ -592,7 +648,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 validationCallback: (options: { data: any; value: any; rule: any }) => {
                   if (this.hideCiOverride(options.data?.isThermalInsulationAvailable, options.data?.ciMode)) return true;
                   const validation = options.data?.ciOverrideValidation as NumberValidation | null;
-                  return this.validateNumber(options.value, validation, this.headerTextCi, options.rule);
+                  return this.validateNumber(options.value, validation, this.columnStrings.ciOverride, options.rule);
                 }
               },
             ],
@@ -602,11 +658,12 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
       {
         dataField: 'cableNeutralSettingValue',
-        caption: 'Neutral Conductor Sizing',
+        caption: this.columnStrings.cableNeutralSettingValue,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
-        width: 120,
+        width: 140,
         minWidth: 110,
         lookup: {
           // Use function-based data source to avoid filter reset when editing triggers signal updates.
@@ -619,7 +676,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'connectionType',
-        caption: 'Connection Type',
+        caption: this.columnStrings.connectionType,
+        cssClass: 'column-header',
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -637,19 +695,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'compliesTo5226201Or5226204',
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226201Or5226204;
+          // Title of the column header
+          container.textContent = this.columnStrings.compliesTo5226201Or5226204;
           // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226201Or5226204;
+          container.title = this.columnStrings.compliesTo5226201Or5226204;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        width: 90,
+        width: 110,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' }
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -658,19 +716,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'compliesTo5226202Or5226203',
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226202Or5226203;
+          // Title of the column header
+          container.textContent = this.columnStrings.compliesTo5226202Or5226203;
           // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226202Or5226203;
+          container.title = this.columnStrings.compliesTo5226202Or5226203;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        width: 90,
+        width: 110,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' }
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -679,19 +737,19 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'compliesTo5226204',
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextCompliesTo5226204;
+          // Title of the column header
+          container.textContent = this.columnStrings.compliesTo5226204;
           // Tooltip text associated with the column header
-          container.title = this.headerTextCompliesTo5226204;
+          container.title = this.columnStrings.compliesTo5226204;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
-        width: 90,
+        width: 110,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' }
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -699,8 +757,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'complianceRulesResult',
-        caption: 'Concealed Cables Compliance',
-        cssClass: 'readonly-column',
+        caption: this.columnStrings.complianceRulesResult,
+        cssClass: 'column-header readonly-column-header',
         allowEditing: false,
         width: 130,
         minWidth: 120,
@@ -708,29 +766,30 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
 
       { dataField: 'length', 
-        caption: this.headerTextLength, 
+        caption: this.columnStrings.length, 
+        cssClass: 'column-header',
         allowEditing: true,
         dataType: 'number',
-        width: 100,
+        width: 120,
         minWidth: 70,
         validationRules: [
           {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.lengthValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.headerTextLength, options.rule);
+              return this.validateNumber(options.value, validation, this.columnStrings.length, options.rule);
             }
           },
         ],
       },
-      getDesignAllowanceColumn(),
-      getTotalLengthColumn(),
+      getDesignAllowanceColumn(this.translocoService),
+      getTotalLengthColumn(this.translocoService),
       { dataField: 'noInParallel', 
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextNoInParallel;
+          // Title of the column header
+          container.textContent = this.columnStrings.noInParallel;
           // Tooltip text associated with the column header
-          container.title = this.headerTextNoInParallel;
+          container.title = this.columnStrings.noInParallel;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
@@ -742,7 +801,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInParallelValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.headerTextNoInParallel, options.rule);
+              return this.validateNumber(options.value, validation, this.columnStrings.noInParallel, options.rule);
             }
           },
         ],
@@ -750,10 +809,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'isSpacedMoreThanTwo',
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextIsSpacedMoreThanTwo;
+          // Title of the column header
+          container.textContent = this.columnStrings.isSpacedMoreThanTwo;
           // Tooltip text associated with the column header
-          container.title = this.headerTextIsSpacedMoreThanTwo;
+          container.title = this.columnStrings.isSpacedMoreThanTwo;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
@@ -761,8 +820,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         minWidth: 100,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' }
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no }
           ],
           valueExpr: 'value',
           displayExpr: 'text'
@@ -772,10 +831,10 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       {
         dataField: 'noInGroup',
         headerCellTemplate: (container) => {
-          // Title of the column header 
-          container.textContent = this.headerTextNoInGroup;
+          // Title of the column header
+          container.textContent = this.columnStrings.noInGroup;
           // Tooltip text associated with the column header
-          container.title = this.headerTextNoInGroup;
+          container.title = this.columnStrings.noInGroup;
         },
         cssClass: 'narrow-column-header',
         allowEditing: true,
@@ -787,14 +846,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             type: 'custom',
             validationCallback: (options: { data: any; value: any; rule: any }) => {
               const validation = options.data?.noInGroupValidation as NumberValidation | null;
-              return this.validateNumber(options.value, validation, this.headerTextNoInGroup, options.rule);
+              return this.validateNumber(options.value, validation, this.columnStrings.noInGroup, options.rule);
             }
           },
         ],
       },
       {
         dataField: 'groupingArrangementValue',
-        caption: 'Grouping Arrangement',
+        caption: this.columnStrings.groupingArrangementValue,
+        cssClass: 'column-header',
         allowEditing: true,
         width: 180,
         minWidth: 150,
@@ -807,7 +867,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'noOfSupports',
-        caption: 'No. of Supports',
+        caption: this.columnStrings.noOfSupports,
+        cssClass: 'column-header',
         allowEditing: true,
         width: 150,
         minWidth: 120,
@@ -820,15 +881,16 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       },
       {
         dataField: 'numberOfSupportsPerGroup',
-        caption: 'Number of supports per group',
-        cssClass: 'readonly-column',
+        caption: this.columnStrings.numberOfSupportsPerGroup,
+        cssClass: 'column-header readonly-column-header',
         allowEditing: false,
         width: 150,
         minWidth: 120,
       },
       {
         dataField: 'spacing',
-        caption: 'Spacing',
+        caption: this.columnStrings.spacing,
+        cssClass: 'column-header',
         allowEditing: true,
         width: 150,
         minWidth: 120,
@@ -1079,13 +1141,13 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if ((event.dataField === 'distance' || event.dataField === 'ciMode' || event.dataField === 'ciOverride')
-      && !event.row?.data?.isThermalInsulationAvailable) {
+    if ((event.dataField === 'distance' || event.dataField === 'ciMode') && !event.row?.data?.isThermalInsulationAvailable) {
       event.cancel = true;
       return;
     }
     
-    if (event.dataField === 'ciOverride' && event.row?.data?.ciMode !== 'Manual') {
+    if (event.dataField === 'ciOverride' &&
+      this.hideCiOverride(event.row?.data?.isThermalInsulationAvailable ?? false, event.row?.data?.ciMode ?? false)) {
       event.cancel = true;
       return;
     }
@@ -1327,15 +1389,15 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // Ci Mode
     if ('ciMode' in newData) {
-      const isManual = newData.ciMode === 'Manual';
       patch.thermalInsulation = {
         ...patch.thermalInsulation,
-        shouldOverrideCi: isManual,
+        shouldOverrideCi: newData.ciMode,
         // Remark: one could argue that this could be a feature,
         //         basically changing the Ci Mode in MultiEdit would have consequences for the Ci Override.
         //         but for now we are avoiding this part, in order to not cause confusion to the user.
-        // When switching to Auto, clear the override; when switching to Manual, keep existing
-        //overrideCi: isManual ? (originalCable?.thermalInsulation?.overrideCi ?? null) : null,
+        // When switching to Auto (i.e. ciMode is false) clear the override.
+        // When switching to Manual (i.e. ciMode is true), keep existing.
+        //overrideCi: newData.ciMode === true ? (originalCable?.thermalInsulation?.overrideCi ?? null) : null,
       };
     }
     
@@ -1571,21 +1633,21 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     if (!validation) return true;
 
     if (value === undefined || value === null || value === '') {
-      rule.message = `${propertyName} is required.`;
+      rule.message = this.translocoService.translate('bulkedit.cable.validation.required', { propertyName });
       return false;
     }
 
     if (isNaN(value)) {
-      rule.message = `${propertyName} must be a valid number.`;
+      rule.message = this.translocoService.translate('bulkedit.cable.validation.mustBeNumber', { propertyName });
       return false;
     }
 
     const numericValue = Number(value);
 
     if (validation.mustBeInteger && !Number.isInteger(numericValue)) {
-      rule.message = `${propertyName} must be a whole number.`;
+      rule.message = this.translocoService.translate('bulkedit.cable.validation.mustBeInteger', { propertyName });
       return false;
-    }
+    }   
 
     const { minValue, maxValue, minValueInclusive, maxValueInclusive } = validation;
 
@@ -1922,7 +1984,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ? {
           ...originalCable?.thermalInsulation,
           ...(rowData['distance'] != null && { distance: rowData['distance'] }),
-          ...(rowData['ciMode'] != null && { shouldOverrideCi: rowData['ciMode'] === 'Manual' }),
+          ...(rowData['ciMode'] != null && { shouldOverrideCi: rowData['ciMode'] }),
           ...(rowData['ciOverride'] != null && { overrideCi: rowData['ciOverride'] }),
         }
         : originalCable?.thermalInsulation,
@@ -2042,18 +2104,18 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   ): string {
     if (displayableComplianceRules?.availableInCeilingsOrFloors) {
       if (complianceRules?.concealedInCeilingsOrFloorsComplianceRule?.compliesTo5226201Or5226204) {
-        return 'Compliant';
+        return this.columnStrings.complianceRulesCompliant;
       }
-      return 'Non-Compliant';
+      return this.columnStrings.complianceRulesNonCompliant;
     }
     if (displayableComplianceRules?.availableInWallsOrPartitions) {
       if (complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226204) {
-        return 'Compliant';
+        return this.columnStrings.complianceRulesCompliant;
       }
       if (complianceRules?.concealedInWallsOrPartitionsComplianceRule?.compliesTo5226202Or5226203) {
-        return 'Compliant (Warning: 30 mA RCD is required)';
+        return this.columnStrings.complianceRulesCompliantWithWarning;
       }
-      return 'Non-Compliant';
+      return this.columnStrings.complianceRulesNonCompliant;
     }
     return '';
   }
@@ -2145,8 +2207,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   // Thermal Insulation helpers
   //
 
-  private hideCiOverride(isThermalInsulationAvailable: boolean, ciMode: string): boolean {
-    return !isThermalInsulationAvailable || ciMode !== 'Manual';
+  private hideCiOverride(isThermalInsulationAvailable: boolean, ciMode: boolean): boolean {
+    // "ciMode !== true" is the equivalent of saying: "if ciMode is not Manual"
+    return !isThermalInsulationAvailable || ciMode !== true;
   }
 
   //
