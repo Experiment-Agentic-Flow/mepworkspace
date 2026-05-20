@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
-import { VersionCellTemplateComponent } from '../template/version-cell-template/version-cell-template.component';
+import { VersionIconCellTemplateComponent } from '../template/version-icon-cell-template/version-icon-cell-template.component';
 import { ShowHidePreviousVersionsCellTemplateComponent } from '../template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 @Injectable({
   providedIn: 'root',
@@ -65,19 +65,29 @@ export class ModelGridColumnDefinition implements OnDestroy {
   }
 
   get version(): MEPColumnOptions {
-  return createColumnOptions({
-    dataField: 'activeVersion.versionText',
-    caption: this.translocoService.translate('modelsFeature.newModelList.version'),
-    cssClass: 'editable-cell',
-    width: '7%',
-    customCellTemplate: {
-      templateName: 'versionTemplate',
-      component: VersionCellTemplateComponent,
-    },
-    allowSorting: true,
-    allowEditing: true,
-  });
-}
+    return createColumnOptions({
+      dataField: 'activeVersion.versionText',
+      caption: this.translocoService.translate('modelsFeature.newModelList.version'),
+      cssClass: 'editable-cell',
+      width: 70,
+      allowSorting: true,
+      allowEditing: true,
+    });
+  }
+
+  get versionIcon(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'newestAvailableVersion',
+      caption: '',
+      cssClass: 'read-only-cell',
+      width: 50,
+      allowEditing: false,
+      customCellTemplate: {
+        templateName: 'versionIconTemplate',
+        component: VersionIconCellTemplateComponent,
+      },
+    });
+  }
 
   get status(): MEPColumnOptions {
     return createColumnOptions({

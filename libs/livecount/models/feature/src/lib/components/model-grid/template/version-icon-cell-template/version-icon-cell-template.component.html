@@ -1,6 +1,5 @@
-<div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
-  <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
-    <span class="version-number-label">{{ cell.text }}</span>
+<div *dxTemplate="let cell of 'versionIconTemplate'">
+  <div *transloco="let t; read: 'modelsFeature.newModelList'">
     @if (cell.data.newestAvailableVersion != null) {
       <button
         #newVersionIcon

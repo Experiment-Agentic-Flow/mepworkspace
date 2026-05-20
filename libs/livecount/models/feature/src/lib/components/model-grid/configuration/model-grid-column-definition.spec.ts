@@ -50,8 +50,19 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: '7%',
+          width: 70,
           cssClass: 'editable-cell',
+        },
+      },
+      {
+        propertyName: 'versionIcon',
+        expected: {
+          dataField: 'newestAvailableVersion',
+          caption: '',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          width: 50,
+          allowEditing: false,
         },
       }
         ,{

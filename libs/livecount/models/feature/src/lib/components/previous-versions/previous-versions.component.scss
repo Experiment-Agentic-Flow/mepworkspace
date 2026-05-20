@@ -3,7 +3,7 @@
 .row {
   background: white;
   display: grid;
-  grid-template-columns: 27fr 9fr 13fr 22fr 32fr;
+  grid-template-columns: 27fr 70px 50px 13fr 22fr 32fr;
   align-items: center;
   border: 1px solid $col_neutral_gray_2;
   border-radius: 8px;
@@ -34,7 +34,7 @@
   }
 
   .uploadedDate {
-    grid-column: 4; // Uploaded column (skip status at column 3)
+    grid-column: 5; // Uploaded column (skip versionIcon at column 3 and status at column 4)
     padding-left: 2px;
   }
 }
