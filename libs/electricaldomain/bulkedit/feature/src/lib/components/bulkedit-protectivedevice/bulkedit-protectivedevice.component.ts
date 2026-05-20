@@ -39,7 +39,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'ocpdEarthFaultSelectivity', 'rcdEarthFaultSelectivity', 'afddEarthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
 
   private regulation: Regulation = DefaultRegulation;
@@ -306,7 +306,74 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
    * @param event The row updating event containing information about the changes made to the row.
    */
   private onRowUpdating(event: RowUpdatingEvent): void {
+    const compositeKey = event.key as string;
+    if (!compositeKey) {
+      return;
+    }
 
+    const [ownerId, locationId] = compositeKey.split('|');
+    const newData = event.newData ?? {};
+    const currentRow = this.bulkProtectiveDevicesSignal().find(
+      (device) => device.ownerId === ownerId && device.locationId === locationId
+    );
+    const localChanges = this.getProtectiveDeviceChanges(newData, currentRow);
+
+    if (Object.keys(localChanges).length === 0) {
+      return;
+    }
+
+    // If the changed column is a multi-editable column and there are multiple selected rows including the current one,
+    // apply the same change to all selected rows in a single dispatch to avoid a thundering herd of store updates.
+    const changedMultiEditColumn = this.multiEditColumns.find((col) => col in newData);
+    const selectedKeys = this.selectedRowKeys();
+    const isMultiEdit = changedMultiEditColumn && selectedKeys.includes(compositeKey) && selectedKeys.length > 1;
+
+    const targetRows = 
+      isMultiEdit
+      ? selectedKeys.map((key) => {
+        const [selOwnerId, selLocationId] = key.split('|');
+        return { ownerId: selOwnerId, locationId: selLocationId };
+      })
+      : [{ ownerId, locationId }];
+    this.bulkEditFacade.updateBulkProtectiveDeviceRow(targetRows, localChanges);
+  }
+
+  /**
+   * Extracts the changes for the protective device from the new data provided by the grid.
+   * @param newData The new data containing the changes made in the grid for a specific row.
+   * @returns An object containing the changes for the protective device.
+   */
+  private getProtectiveDeviceChanges(newData: Record<string, any>, currentRow?: DisplayableDeviceCombination): Record<string, any> {
+    const changes: Record<string, any> = {};
+
+    for (const column of this.multiEditColumns) {
+      if (column in newData) {
+        changes[column] = newData[column];
+      }
+    }
+
+    if ('ocpdEarthFaultSelectivity' in newData && currentRow?.['ocpd']) {
+      changes['ocpd'] = {
+        ...currentRow['ocpd'],
+        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['ocpdEarthFaultSelectivity']),
+      };
+    }
+
+    if ('rcdEarthFaultSelectivity' in newData && currentRow?.['rcd']) {
+      changes['rcd'] = {
+        ...currentRow['rcd'],
+        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['rcdEarthFaultSelectivity']),
+      };
+    }
+
+    if ('afddEarthFaultSelectivity' in newData && currentRow?.['afdd']) {
+      changes['afdd'] = {
+        ...currentRow['afdd'],
+        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['afddEarthFaultSelectivity']),
+      };
+    }
+
+    return changes;
   }
 
   /**
@@ -528,7 +595,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
-    device.isExemptFromEarthFaultSelectivityChecks = checked;
     const dataField = `${deviceField}EarthFaultSelectivity`;
     newData[dataField] = checked;
   }
