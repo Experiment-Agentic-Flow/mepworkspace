@@ -212,8 +212,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.applySummaryTotalsStyles();
 
-    this.itemCountService.attach(this.gridOptions.dataSource);
-
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
@@ -236,6 +234,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    this.itemCountService.attach(this.gridOptions.dataSource);
+
     this.dxGrid.instance.on('cellClick', this.onCellClick);
 
     this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
