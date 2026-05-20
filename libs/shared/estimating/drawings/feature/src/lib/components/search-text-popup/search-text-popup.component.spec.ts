@@ -1398,6 +1398,22 @@ describe('SearchTextPopupComponent', () => {
 
         expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
       });
+
+      it('should close the search popup when Escape is pressed on the all-drawings button after the dropdown has been closed', () => {
+        openDropdown();
+        // First Escape: closes the all-drawings dropdown and moves focus to allDrawingsBtn
+        component.closeDropdownAndReturnFocus();
+        fixture.detectChanges();
+        expect(component.isAllDrawingsDropdownOpen()).toBe(false);
+
+        // Second Escape: pressed while focus is on allDrawingsBtn — should close the main popup
+        const allDrawingsBtnEl = fixture.nativeElement.querySelector(
+          '.search-all-drawings-btn'
+        ) as HTMLButtonElement;
+        allDrawingsBtnEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+        expect(sharedGraphicalTakeoffApi.toggleSearchText).toHaveBeenCalledTimes(1);
+      });
     });
 
     describe('filter input auto-focus', () => {
@@ -1453,7 +1469,7 @@ describe('SearchTextPopupComponent', () => {
         const filterEl = fixture.nativeElement.querySelector(
           '.search-all-drawings-filter-input'
         ) as HTMLInputElement;
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(items[0], 'focus');
 
         filterEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -1466,7 +1482,7 @@ describe('SearchTextPopupComponent', () => {
       it('should call selectDrawingFromResults when Enter is pressed on a list item', () => {
         openDropdown();
         const selectSpy = jest.spyOn(component, 'selectDrawingFromResults');
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
 
         items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
@@ -1476,7 +1492,7 @@ describe('SearchTextPopupComponent', () => {
 
       it('should focus the next drawing item when ArrowDown is pressed', () => {
         openDropdown();
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(items[1], 'focus');
 
         items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -1486,7 +1502,7 @@ describe('SearchTextPopupComponent', () => {
 
       it('should stay on the last item when ArrowDown is pressed on the last drawing item', () => {
         openDropdown();
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const lastIndex = items.length - 1;
         const focusSpy = jest.spyOn(items[lastIndex], 'focus');
 
@@ -1497,7 +1513,7 @@ describe('SearchTextPopupComponent', () => {
 
       it('should focus the previous drawing item when ArrowUp is pressed', () => {
         openDropdown();
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(items[0], 'focus');
 
         items[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -1511,7 +1527,7 @@ describe('SearchTextPopupComponent', () => {
         const filterEl = fixture.nativeElement.querySelector(
           '.search-all-drawings-filter-input'
         ) as HTMLInputElement;
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(filterEl, 'focus');
 
         items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
@@ -1524,7 +1540,7 @@ describe('SearchTextPopupComponent', () => {
         const allDrawingsBtnEl = fixture.nativeElement.querySelector(
           '.search-all-drawings-btn'
         ) as HTMLButtonElement;
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
         const focusSpy = jest.spyOn(allDrawingsBtnEl, 'focus');
 
         items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -1547,10 +1563,10 @@ describe('SearchTextPopupComponent', () => {
       it('should render drawing list items with tabindex="0", role="option" and data-drawing-item', () => {
         openDropdown();
 
-        const items = fixture.nativeElement.querySelectorAll<HTMLElement>('[data-drawing-item]');
+        const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
 
         expect(items.length).toBeGreaterThan(0);
-        items.forEach((item) => {
+        items.forEach((item: HTMLElement) => {
           expect(item.getAttribute('tabindex')).toBe('0');
           expect(item.getAttribute('role')).toBe('option');
         });
