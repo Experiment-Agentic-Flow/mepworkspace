@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
-import { ReplaySubject, firstValueFrom, of, throwError } from 'rxjs';
+import { ReplaySubject, Subject, firstValueFrom, of, throwError } from 'rxjs';
 
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
@@ -125,6 +125,38 @@ describe('ProjectsEffects', () => {
       })
     );
     expect(projectsService.searchProjects).toHaveBeenCalled();
+  });
+
+  it('should cancel an in-flight request when a new getProjects action arrives', async () => {
+    const firstResponse = { data: [{ id: 'first' }], pagination: { totalItems: 1, pageIndex: 0 } };
+    const secondResponse = { data: [{ id: 'second' }], pagination: { totalItems: 1, pageIndex: 0 } };
+
+    const firstRequest$ = new Subject<any>();
+    projectsService.searchProjects
+      .mockReturnValueOnce(firstRequest$)
+      .mockReturnValueOnce(of(secondResponse));
+
+    const resultPromise = firstValueFrom(effects.getProjects$);
+
+    // Dispatch first action — in-flight, has not yet emitted
+    actions$.next(ProjectsActions.getProjects({ page: 1, pageSize: 25 }));
+    // Dispatch second action before the first resolves — switchMap cancels the first
+    actions$.next(ProjectsActions.getProjects({ pageSize: 25 }));
+
+    const result = await resultPromise;
+
+    expect(result).toEqual(
+      ProjectsActions.getProjectsSuccess({
+        projects: secondResponse.data as any,
+        pagination: secondResponse.pagination as any,
+        totalProjectCount: 0,
+        totalAssembliesCount: 0,
+        totalActiveProjects: 0,
+        totalAvgCompletion: 0,
+        append: false,
+      })
+    );
+    expect(projectsService.searchProjects).toHaveBeenCalledTimes(2);
   });
 
   it('should dispatch createProjectSuccess and toast success', async () => {

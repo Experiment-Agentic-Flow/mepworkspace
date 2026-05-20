@@ -1,4 +1,4 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
@@ -324,7 +324,7 @@ export interface ViewCablePatch {
   configuration?: number | null;
   cableMaterial?: number | null;
   conduitTrunkingMaterial?: number | null;
-  cableLength?: { length?: number | null } | null;
+  cableLength? : CableLength | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
@@ -418,6 +418,12 @@ export interface ApplyResponseForMultipleCables {
 export interface BulkEditFilter {
   include? : any;
   exclude? : any;
+}
+
+export interface DesignAllowance {
+  overrideDesignAllowance: number | null;
+  overrideDesignAllowanceType: AllowanceType | null;
+  shouldOverrideDesignAllowance: boolean | null;
 }
 
 //#region Bulk protective devices types

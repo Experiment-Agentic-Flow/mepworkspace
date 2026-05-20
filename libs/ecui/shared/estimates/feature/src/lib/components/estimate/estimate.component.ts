@@ -495,8 +495,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ) {
     const formulaEngineService = inject(FormulaEngineService);
 
+    this.costLibraryFacade.costLibrariesWithCostCenters();
+
     this.chipHelper = new ChipHelper(this.viewState);
     this.toolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
+
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
@@ -683,8 +686,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.modalAdapters,
       this.userAppSettingManager,
       this.itemService,
-      this.costTypeService,
-      this.costLibraryFacade,
+      this.costLibraries,
     );
 
     this.commandRouter.addCommandExecuter(this.estimateItemCommandExecuter);
@@ -1203,9 +1205,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngOnInit() {
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
-      this.costLibraries = costLibraries
-        .filter((costLibrary) => costLibrary.isOnline === true)
-        .sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+      // do not just replace this array, always clear and push to avoid breaking references
+      this.costLibraries.clear();
+      costLibraries.forEach((cl) => this.costLibraries.push(cl));
+      this.costLibraries.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     });
 
     this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe((estimates) => {

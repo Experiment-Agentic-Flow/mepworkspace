@@ -330,77 +330,19 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.activeSection.set(sectionId);
   }
 
-  // Navigation items (converted to NavItem format)
+  /** Share-out prototype: profile + shop floor structure only */
   navItems: NavItem[] = [
     {
       id: 'general',
       label: 'General',
       icon: 'settings',
-      children: [
-        { id: 'profile', label: 'Profile', icon: '' },
-        { id: 'preferences', label: 'Preferences', icon: '' },
-        { id: 'notifications', label: 'Notifications', icon: '' },
-        { id: 'security', label: 'Security', icon: '' },
-      ],
+      children: [{ id: 'profile', label: 'Profile', icon: '' }],
     },
     {
       id: 'shop-setup',
       label: 'Shop Setup',
       icon: 'factory',
-      children: [
-        { id: 'shop-structure', label: 'Shop Structure', icon: '' },
-        { id: 'routing-rules', label: 'Routing Rules', icon: '' },
-        { id: 'team-members', label: 'Team Members', icon: '' },
-        { id: 'workflows', label: 'Workflows', icon: '' },
-      ],
-    },
-    {
-      id: 'users-roles',
-      label: 'Users & Roles',
-      icon: 'user_permissions',
-      children: [
-        { id: 'users', label: 'Users', icon: '' },
-        { id: 'roles-permissions', label: 'Roles & Permissions', icon: '' },
-        { id: 'permissions-matrix', label: 'Permissions Matrix', icon: '' },
-        { id: 'licensing', label: 'Licensing', icon: '' },
-      ],
-    },
-    {
-      id: 'standards',
-      label: 'Standards',
-      icon: 'flag',
-      children: [
-        { id: 'tags', label: 'Tags', icon: '' },
-        { id: 'tag-storybook', label: '🎨 Tag Storybook', icon: '' },
-        { id: 'templates', label: 'Templates', icon: '' },
-      ],
-    },
-    {
-      id: 'integrations',
-      label: 'System Integrations',
-      icon: 'map_markers',
-      children: [
-        { id: 'cad-bim', label: 'CAD/BIM Integration', icon: '' },
-        { id: 'trimble-connect', label: 'Trimble Connect', icon: '' },
-        { id: 'projectsight', label: 'ProjectSight', icon: '' },
-      ],
-    },
-    {
-      id: 'ai-config',
-      label: 'AI Configuration',
-      icon: 'ai_stars',
-      children: [
-        { id: 'ai-features', label: 'AI Features', icon: '' },
-        { id: 'ai-behavior', label: 'Behavior', icon: '' },
-        { id: 'ai-training', label: 'Training Data', icon: '' },
-        { id: 'ai-api', label: 'API Settings', icon: '' },
-      ],
-    },
-    {
-      id: 'advanced',
-      label: 'Advanced',
-      icon: 'tune',
-      children: [{ id: 'backup-recovery', label: 'Backup & Recovery', icon: '' }],
+      children: [{ id: 'shop-structure', label: 'Shop Structure', icon: '' }],
     },
   ];
 

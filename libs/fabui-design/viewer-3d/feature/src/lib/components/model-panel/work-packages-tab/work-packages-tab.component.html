@@ -128,4 +128,17 @@
     (groupLooseComponentsClicked)="onGroupLooseComponentsClicked($event)"
   >
   </fabui-work-package-list>
+
+  @if (devMode()) {
+    <div class="dev-seed-export">
+      @if (showCopySeedToast() && copySeedToastMessage()) {
+        <modus-wc-alert variant="success" [alertTitle]="copySeedToastMessage()!" icon="check_circle">
+        </modus-wc-alert>
+      }
+      <modus-wc-button variant="outlined" color="secondary" size="sm" (buttonClick)="onCopySeedToClipboard()">
+        Copy Seed to Clipboard
+      </modus-wc-button>
+      <span class="dev-seed-hint">Dev: paste into model-work-packages.mock seed builders</span>
+    </div>
+  }
 </div>
