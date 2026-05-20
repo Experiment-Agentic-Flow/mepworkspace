@@ -1,70 +1,65 @@
 <form [formGroup]="form" class="wizard-step-form" novalidate *transloco="let t; prefix: 'projects.wizard.steps.location'">
   <fieldset class="wizard-step-form__fieldset">
-    <legend class="wizard-step-form__legend">{{ t('primaryLocation') }}</legend>
     <div class="wizard-step-form__grid">
       <div class="wizard-step-form__field-group">
-        <!-- keep region hidden for now...
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('region') }}</span>
-          <select formControlName="region"
-          class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
-            <option value="">{{ 'projects.picklists.selectPlaceholder' | transloco }}</option>
-            @for (region of regionOptions(); track region.value) {
-              <option [value]="region.value">{{ region.label ?? region.value }}</option>
-            }
-          </select>
-        </label>
-        -->
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('country') }}</span>
-          <select formControlName="country"
-          class="modus-wc-select modus-wc-w-full modus-wc-select-bordered modus-wc-select-md">
-            <option value="">{{ 'projects.picklists.selectPlaceholder' | transloco }}</option>
-            @for (country of countryOptions(); track country.value) {
-              <option [value]="(country.value ?? '').toUpperCase()">{{ country.label ?? country.value }}</option>
-            }
-          </select>
-        </label>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-select
+            formControlName="country"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('country')"
+            [options]="countrySelectOptions()"
+          ></fabui-modus-wc-select>
+        </div>
       </div>
       <div class="wizard-step-form__field-group">
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('addressLine1') }}</span>
-          <input type="text" formControlName="addressLine1"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('addressLine1Placeholder')" />
-        </label>
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('addressLine2') }}</span>
-          <input type="text" formControlName="addressLine2"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('addressLine2Placeholder')" />
-        </label>
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('addressLine3') }}</span>
-          <input type="text" formControlName="addressLine3"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('addressLine3Placeholder')" />
-        </label>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-text
+            formControlName="addressLine1"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('addressLine1')"
+            [placeholder]="t('addressLine1Placeholder')"
+          ></fabui-modus-wc-text>
+        </div>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-text
+            formControlName="addressLine2"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('addressLine2')"
+            [placeholder]="t('addressLine2Placeholder')"
+          ></fabui-modus-wc-text>
+        </div>
       </div>
       <div class="wizard-step-form__field-group">
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('city') }}</span>
-          <input type="text" formControlName="city"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('cityPlaceholder')" />
-        </label>
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('stateProvince') }}</span>
-          <input type="text" formControlName="stateProvince"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('stateProvincePlaceholder')" />
-        </label>
-        <label class="wizard-step-form__field">
-          <span class="wizard-step-form__label">{{ t('postalCode') }}</span>
-          <input type="text" formControlName="postalCode"
-          class="modus-wc-input modus-wc-text-input modus-wc-input-bordered modus-wc-input-md"
-          [placeholder]="t('postalCodePlaceholder')" />
-        </label>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-text
+            formControlName="city"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('city')"
+            [placeholder]="t('cityPlaceholder')"
+          ></fabui-modus-wc-text>
+        </div>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-text
+            formControlName="stateProvince"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('stateProvince')"
+            [placeholder]="t('stateProvincePlaceholder')"
+          ></fabui-modus-wc-text>
+        </div>
+        <div class="wizard-step-form__field">
+          <fabui-modus-wc-text
+            formControlName="postalCode"
+            [bordered]="true"
+            [size]="'md'"
+            [customLabel]="t('postalCode')"
+            [placeholder]="t('postalCodePlaceholder')"
+          ></fabui-modus-wc-text>
+        </div>
       </div>
     </div>
   </fieldset>

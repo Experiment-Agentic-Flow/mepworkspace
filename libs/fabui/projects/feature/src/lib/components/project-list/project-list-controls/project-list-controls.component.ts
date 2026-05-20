@@ -56,9 +56,6 @@ export class ProjectListControlsComponent {
     notes: 'Notes',
     number: 'Number',
     prefix: 'Prefix',
-    primarymaterial: 'Primary Material',
-    priority: 'Priority',
-    projectmaterialtype: 'Project Material Type',
     projecttype: 'Project Type',
     sequence: 'Sequence',
     startdate: 'Start Date',
@@ -82,7 +79,6 @@ export class ProjectListControlsComponent {
     name: 'Name',
     notes: 'Notes',
     number: 'Number',
-    primarymaterial: 'Primary Material',
   };
 
   readonly searchFieldOptions = computed(() =>

@@ -1,5 +1,6 @@
-<div class="project-wizard__layout" *transloco="let t; prefix: 'projects.wizard'">
-  <div class="project-wizard__layout--header">
+<fabui-layout *transloco="let t; prefix: 'projects.wizard'">
+  
+  <div fabuiHeader class="wizard__layout--header">
 		<div class="wizard__headline">
 			<h1 class="wizard__title">{{ t('title') }}</h1>
 			<p class="wizard__subtitle">{{ t('description') }}</p>
@@ -8,7 +9,7 @@
     @let isHomeStep = currentStep().id === 'home';
     <div class="wizard__progress-nav" [style.display]="isHomeStep ? 'none' : ''">
       <!-- keep progress bar hidden (fabui-design style) -->
-      <div class="wizard__progress" aria-live="polite" [style.display]="'none'">
+      <div class="wizard__progress" aria-live="polite">
         <div class="wizard__progress-bar" role="presentation">
           <span class="wizard__progress-bar-fill" [style.width.%]="progress() * 100"></span>
         </div>
@@ -57,7 +58,8 @@
       </nav>
     </div>
   </div>
-  <div class="project-wizard__layout--content">
+  
+  <div fabuiContent class="wizard__layout--content">
     <section class="wizard__content" aria-live="polite">
       @switch (currentStep().id) {
         @case ('home') {
@@ -70,39 +72,64 @@
           />
         }
         @case ('integrations') {
-          <fabui-project-wizard-integrations
-            [project]="draft()"
-            (valueChange)="onStepValueChange('integrations', $event)"
-            (validityChange)="onStepValidityChange('integrations', $event)"
-          />
+          <div class="wizard__content--form-header">
+            <div class="form-title">{{ t('steps.integrations.title') }}</div>
+            <div class="form-description">{{ t('steps.integrations.subtitle') }}</div>
+          </div>
+          <div class="wizard__content--form-content bordered">
+            <fabui-project-wizard-integrations
+              [project]="draft()"
+              (valueChange)="onStepValueChange('integrations', $event)"
+              (validityChange)="onStepValidityChange('integrations', $event)"
+            />
+          </div>
         }
         @case ('basics') {
-          <fabui-project-wizard-basics
-            [project]="draft()"
-            (valueChange)="onStepValueChange('basics', $event)"
-            (validityChange)="onStepValidityChange('basics', $event)"
-          />
+          <div class="wizard__content--form-header">
+            <div class="form-title">{{ t('steps.basics.title') }}</div>
+            <div class="form-description">{{ t('steps.basics.subtitle') }}</div>
+          </div>
+          <div class="wizard__content--form-content">
+            <fabui-project-wizard-basics
+              [project]="draft()"
+              (valueChange)="onStepValueChange('basics', $event)"
+              (validityChange)="onStepValidityChange('basics', $event)"
+            />
+          </div>
         }
         @case ('tags') {
-          <fabui-project-wizard-tags
-            [project]="draft()"
-            (valueChange)="onStepValueChange('tags', $event)"
-            (validityChange)="onStepValidityChange('tags', $event)"
-          />
+          <div class="wizard__content--form-header">
+            <div class="form-title">{{ t('steps.tags.title') }}</div>
+            <div class="form-description">{{ t('steps.tags.subtitle') }}</div>
+          </div>
+          <div class="wizard__content--form-content">
+            <fabui-project-wizard-tags
+              [project]="draft()"
+              (valueChange)="onStepValueChange('tags', $event)"
+              (validityChange)="onStepValidityChange('tags', $event)"
+            />
+          </div>
         }
         @case ('location') {
-          <fabui-project-wizard-location
-            [project]="draft()"
-            (valueChange)="onStepValueChange('location', $event)"
-            (validityChange)="onStepValidityChange('location', $event)"
-          />
+          <div class="wizard__content--form-header">
+            <div class="form-title">{{ t('steps.location.title') }}</div>
+            <div class="form-description">{{ t('steps.location.subtitle') }}</div>
+          </div>
+          <div class="wizard__content--form-content">
+            <fabui-project-wizard-location
+              [project]="draft()"
+              (valueChange)="onStepValueChange('location', $event)"
+              (validityChange)="onStepValidityChange('location', $event)"
+            />
+          </div>
         }
       }
     </section>
   </div>
-  <div class="project-wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
-    <footer class="wizard__footer">
-      <div class="wizard__footer-left">
+  
+  <div fabuiFooter class="wizard__layout--footer" [style.display]="currentStep().id === 'home' ? 'none' : ''">
+    <fabui-layout [direction]="'row'" [fill]="'content'">
+      <div fabuiLeft class="flex-row">
         <modus-wc-button
           [type]="'button'"
           [color]="'tertiary'"
@@ -112,6 +139,7 @@
           [disabled]="loading()"
         >{{ t('cancel') }}</modus-wc-button>
         <modus-wc-button
+          [style.display]="'none'"
           [type]="'button'"
           [color]="'secondary'"
           [variant]="'outlined'"
@@ -120,7 +148,8 @@
           [disabled]="loading()"
         >{{ t('reset') }}</modus-wc-button>
       </div>
-      <div class="wizard__footer-right">
+      <div fabuiContent></div>
+      <div fabuiRight class="flex-row">
         <modus-wc-button
           [type]="'button'"
           [color]="'primary'"
@@ -146,61 +175,59 @@
             [variant]="'filled'"
             [size]="'md'"
             (click)="next()"
-            [disabled]="!canAdvance() || loading()"
+            [disabled]="loading()"
           >{{ loading() ? t('saving') : (draft().id ? t('next') : t('saveAndContinue')) }}</modus-wc-button>
         }
         @if (isLastStep()) {
           <modus-wc-button
             [type]="'button'"
-            [color]="'success'"
+            [color]="'primary'"
             [variant]="'filled'"
             [size]="'md'"
             (click)="submit()"
             [disabled]="!canSubmit() || loading()"
-          >{{ loading() ? t('saving') : t('finish') }}</modus-wc-button>
+          >{{ loading() ? t('saving') : t('save') }}</modus-wc-button>
         }
       </div>
-    </footer>
+    </fabui-layout>
   </div>
-  <fabui-modal
-    [horizontalPosition]="'center'"
-    [verticalPosition]="'center'"
-    [fullscreen]="false"
-    [open]="cancelConfirmOpen()"
-    (openChange)="cancelConfirmOpen.set($event)"
-    [closeOnBackdrop]="false"
-    (canceled)="cancelCancel()"
-    (closed)="cancelCancel()"
-  >
 
-    <div fabui-modal-title>
-      <h2 class="wizard__cancel-confirm modal-title">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.title') : t('cancelUpdateConfirm.title') }}</h2>
-      <h3 class="wizard__cancel-confirm modal-subtitle">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.subtitle') : t('cancelUpdateConfirm.subtitle') }}</h3>
-    </div>
+</fabui-layout>
 
-    <div class="wizard__cancel-confirm modal-body">
-      {{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.message') : t('cancelUpdateConfirm.message') }}
-    </div>
 
-    <div fabui-modal-actions>
-      <div class="wizard__cancel-confirm modal-actions">
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'outlined'"
-          [color]="'secondary'"
-          (click)="cancelCancel()"
-        >
-          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.cancel') : t('cancelUpdateConfirm.cancel') }}</span>
-        </modus-wc-button>
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'filled'"
-          [color]="'danger'"
-          (click)="confirmCancel()"
-        >
-          <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.confirm') : t('cancelUpdateConfirm.confirm') }}</span>
-        </modus-wc-button>
-      </div>
-    </div>
-  </fabui-modal>
-</div>
+<fabui-modus-wc-modal
+  *transloco="let t; prefix: 'projects.wizard'"
+  position="center"
+  [fullscreen]="false"
+  [visible]="cancelConfirmOpen()"
+  (modalClose)="cancelCancel()"
+  backdrop="static"
+>
+  <div slot="header">
+    <h1 class="wizard__cancel-confirm modal-title">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.title') : t('cancelUpdateConfirm.title') }}</h1>
+    <h2 class="wizard__cancel-confirm modal-subtitle">{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.subtitle') : t('cancelUpdateConfirm.subtitle') }}</h2>
+  </div>
+
+  <div slot="content" class="wizard__cancel-confirm modal-body">
+    {{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.message') : t('cancelUpdateConfirm.message') }}
+  </div>
+
+  <div slot="footer" class="wizard__cancel-confirm modal-actions">
+    <modus-wc-button
+      [size]="'md'"
+      [variant]="'outlined'"
+      [color]="'secondary'"
+      (click)="cancelCancel()"
+    >
+      <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.cancel') : t('cancelUpdateConfirm.cancel') }}</span>
+    </modus-wc-button>
+    <modus-wc-button
+      [size]="'md'"
+      [variant]="'filled'"
+      [color]="'danger'"
+      (click)="confirmCancel()"
+    >
+      <span>{{ (isStepActive('integrations') || isStepActive('basics')) ? t('cancelCreateConfirm.confirm') : t('cancelUpdateConfirm.confirm') }}</span>
+    </modus-wc-button>
+  </div>
+</fabui-modus-wc-modal>
