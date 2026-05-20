@@ -48,12 +48,65 @@
   margin: 0;
   display: flex;
   align-items: center;
+
+  .back-btn {
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+}
+
+#autoCountSidePanelName 
+> ::ng-deep mep-autocount-editable-name > mep-editable-field > span {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+}
+
+#autocountSidePanelHeaderSection {
+  padding: 8px 16px 8px 8px;
+  border-bottom: 1px solid $col_neutral_gray_2;
+}
+
+.view-toggle {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--modus-border-color, #d0d0d0);
+  border-radius: 4px;
+  overflow: hidden;
+  align-self: center;
+  flex-shrink: 0;
+  background: #e0e1e9;
+
+  .view-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    & + .view-toggle-btn {
+      border-left: 1px solid var(--modus-border-color, #d0d0d0);
+    }
+
+    &.active {
+      background: #fff;
+    }
+
+    img {
+      width: 16px;
+      height: 16px;
+    }
+  }
 }
 
 hr {
   border: none;
   border-top: 1px solid $col_neutral_gray_1;
-  margin: 16px 16px 24px 16px;
+  margin: 16px 16px 0 16px;
 
 }
 

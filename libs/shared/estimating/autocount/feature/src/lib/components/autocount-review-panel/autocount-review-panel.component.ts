@@ -40,6 +40,13 @@ export class AutocountReviewPanelComponent {
   readonly subSearchId = input.required<string>();
 
   readonly close = output();
+  readonly reviewInGrid = output<void>();
+  readonly reviewOnDrawing = output<void>();
+
+  readonly isReviewingOnDrawing = computed(() => {
+    const type = this.autocountFacade.activeContext()?.type;
+    return type === AutocountContextType.ReviewingOnDrawing || type === AutocountContextType.AddingMissedSymbols;
+  });
 
   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
     map((context) => context.type === AutocountContextType.AddingMissedSymbols),

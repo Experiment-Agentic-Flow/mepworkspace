@@ -12,21 +12,12 @@
   </div>
 
 <aside id="autoCountSidePanel">
-  <header>
-    <mep-autocount-review-header
-      [showMissedSymbolsToggle]="false"
-      (close)="onClose()"
-      (reviewOnDrawing)="onReviewOnDrawing()"
-      title="{{ t('autoCountReviewLabel') }}"
-      [showCloseButton]="true"
-    />
-  </header>
-
     <div class="panel-wrapper">
       <mep-autocount-review-panel
         [primarySearchId]="primarySearchId"
         [subSearchId]="subSearchId"
         (close)="onClose()"
+        (reviewOnDrawing)="onReviewOnDrawing()"
       />
     </div>
   </aside>
