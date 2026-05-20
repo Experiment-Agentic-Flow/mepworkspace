@@ -17,6 +17,7 @@ import { FileProcessingStepHeaderComponent } from './file-processing-step-header
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): FileProcessingStepStrategy {
   return {
@@ -711,6 +712,88 @@ describe('FileProcessingStepHeaderComponent', () => {
       component.selectStep(ProcessingStep.RawDataTransformation);
 
       expect(component.showSaveDraft()).toBe(false);
+    });
+  });
+
+  describe('stepLoadingService', () => {
+    it('should expose stepLoadingService on the component', () => {
+      initComponent();
+
+      expect(component.stepLoadingService).toBeTruthy();
+    });
+
+    it('stepLoadingService.isLoading() should be false by default', () => {
+      initComponent();
+
+      expect(component.stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('stepLoadingService.isLoading() should be true after markLoading is called', () => {
+      initComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+
+      stepLoadingService.markLoading();
+
+      expect(component.stepLoadingService.isLoading()).toBe(true);
+    });
+
+    it('stepLoadingService.isLoading() should return to false after markLoaded is called', () => {
+      initComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      stepLoadingService.markLoading();
+
+      stepLoadingService.markLoaded();
+
+      expect(component.stepLoadingService.isLoading()).toBe(false);
+    });
+  });
+
+  describe('refreshFile() null guard', () => {
+    it('should not call getFile when fileId is absent from route params', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FileProcessingStepHeaderComponent],
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { params: of({}) } },
+          { provide: Router, useValue: { navigate: jest.fn() } },
+          { provide: FileProcessingFacade, useValue: {
+            mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+            unmappedRequiredFields$: of([]),
+            fileProcessingJob$: EMPTY,
+            hasMappingChanged$: EMPTY,
+            comparisonResults$: EMPTY,
+            getFile: jest.fn(),
+          }},
+          StepStrategyRegistryService,
+          FileProcessingToastService,
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      f.detectChanges();
+      const localFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+      const localRegistry = TestBed.inject(StepStrategyRegistryService);
+      (localFacade.getFile as jest.Mock).mockClear();
+
+      localRegistry.notifySuccess();
+
+      expect(localFacade.getFile).not.toHaveBeenCalled();
+    });
+
+    it('should call getFile when fileId is present and actionSuccess$ emits', () => {
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+      mockFacade.getFile.mockClear();
+
+      registry.notifySuccess();
+
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
     });
   });
 

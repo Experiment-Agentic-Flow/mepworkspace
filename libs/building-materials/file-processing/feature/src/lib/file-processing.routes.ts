@@ -1,5 +1,4 @@
-import { Route } from '@angular/router';
-import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateFn, Route } from '@angular/router';
 import { FileProcessingDashboardComponent } from './containers/file-processing-dashboard/file-processing-dashboard.component';
 import { FileProcessingStepHeaderComponent } from './components/file-processing-step-header/file-processing-step-header.component';
 import { MappingStepComponent } from './components/mapping-step/mapping-step.component';
@@ -18,7 +17,7 @@ import { importProvidersFrom } from '@angular/core';
 import { FileProcessingToastService } from './services/file-processing-toast.service';
 import { StepStrategyRegistryService } from './services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from './services/file-processing-navigation.service';
-
+const canDeactivate: CanDeactivateFn<{ canDeactivate?: () => boolean }> = (c) => c?.canDeactivate ? c.canDeactivate() : true;
 export const fileProcessingRoutes: Route[] = [
   {
     path: '',
