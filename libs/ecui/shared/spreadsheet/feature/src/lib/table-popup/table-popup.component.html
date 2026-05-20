@@ -49,11 +49,11 @@
       <primary-button
         [text]="cancelText"
         (onButton)="onCancel()"
-        isButtonMedium="true"
+        [isButtonMedium]="true"
         width="112px"
         height="32px"
         borderRadius="2px"
-        isColorChanged="true"
+        [isColorChanged]="true"
         [id]="'cancel'"
       ></primary-button>
     </div>
@@ -62,7 +62,7 @@
       <primary-button
         [text]="confirmText"
         (onButton)="onConfirm()"
-        isButtonMedium="true"
+        [isButtonMedium]="true"
         width="112px"
         height="32px"
         borderRadius="2px"

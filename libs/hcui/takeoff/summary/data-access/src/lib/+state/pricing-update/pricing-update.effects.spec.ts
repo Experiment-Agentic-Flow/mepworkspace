@@ -179,8 +179,8 @@ describe('PricingUpdateEffects', () => {
       const pricingUpdateService = TestBed.inject(PricingUpdateService);
       jest
         .spyOn(pricingUpdateService, 'applyPricingUpdates')
-        .mockImplementation((groupId: string, estimateId: string) => {
-          if (groupId === 'groupId' && estimateId === 'estimateId') {
+        .mockImplementation((groupId: string, estimateId: string, overwriteEstimatePrices: boolean) => {
+          if (groupId === 'groupId' && estimateId === 'estimateId' && overwriteEstimatePrices === false) {
             return of(EMPTY);
           }
         });
@@ -195,6 +195,7 @@ describe('PricingUpdateEffects', () => {
         pricingUpdateActions.applyPricingUpdates({
           pricingUpdateId: 'groupId',
           estimateId: 'estimateId',
+          overwriteEstimatePrices: false,
         })
       );
 

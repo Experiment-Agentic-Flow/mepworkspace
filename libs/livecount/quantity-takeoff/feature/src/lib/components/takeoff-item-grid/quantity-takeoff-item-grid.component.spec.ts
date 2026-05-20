@@ -9,6 +9,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
+import { TakeoffItemDataSourceConfig } from './configuration/takeoff-item-data-source-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { BehaviorSubject, EMPTY, of, Subject, take } from 'rxjs';
@@ -105,7 +106,6 @@ describe(TakeoffItemGridComponent.name, () => {
     };
     translocoService = { translate: jest.fn() };
     quantityTakeoffManagerFacade = {
-      isTakeoffItemDeleted$: new Subject<boolean>(),
       loadTakeoffManager$: new Subject<any>(),
       takeoffManagerLoadedSuccess$: new Subject<any>(),
       isPropertyChangesetRemoved$: new Subject<boolean>(),
@@ -116,10 +116,12 @@ describe(TakeoffItemGridComponent.name, () => {
       addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
+      deleteTakeoffEntriesResponse$: new Subject<{
+        isSuccess: boolean;
+      }>(),
       getPropertyCellDataToReset$: new Subject<{ fieldName: string; takeoffData: ConnectFileItem }>(),
       isElementResetting$: new Subject<boolean>(),
       elementResetCompleted: jest.fn(),
-      resetIsTakeoffItemDeleted: jest.fn(),
       rowsSelected: jest.fn(),
       clearRowsSelection: jest.fn(),
       setCurrentGridState: jest.fn(),
@@ -133,6 +135,7 @@ describe(TakeoffItemGridComponent.name, () => {
       publishTakeoffData: jest.fn(),
       setFieldsToProject: jest.fn(),
       addTakeoffEntry: jest.fn(),
+      deleteTakeoffEntries: jest.fn(),
     } as any;
     quantityTakeoffServiceMock = {
       getPsetDefinitions: jest.fn().mockReturnValue(of([])),
@@ -239,6 +242,10 @@ describe(TakeoffItemGridComponent.name, () => {
         {
           provide: QuantityTakeoffGridsNewRowManagementService,
           useFactory: () => quantityTakeoffGridsNewRowManagementService,
+        },
+        {
+          provide: TakeoffItemDataSourceConfig,
+          useFactory: () => MockService(TakeoffItemDataSourceConfig, { updateParentAfterElementChange: jest.fn() }),
         },
         {
           provide: FeatureFlagsApi,
@@ -826,165 +833,6 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-        describe('deleteTakeoffItem', () => {
-          const selectedRow = { id: '123456' } as QuantityTakeoffItem;
-          let loadingSpy: jest.Mock;
-          let removeSpy: jest.Mock;
-          const deleteTakeoffItemDialogOptions = {
-            isCloseDisabled: false,
-            dialogHeight: 'auto',
-            dialogMinHeight: '120px',
-            dialogWidth: '316px',
-            title: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffHeader',
-            primaryButtonText: 'quantityTakeoffFeature.deleteTakeoff.delete',
-            secondaryButtonText: 'quantityTakeoffFeature.cancel',
-            useInnerHTML: true,
-          };
-          const dialogResult = {
-            afterClosed$: new Subject<boolean>(),
-          };
-
-          beforeEach(() => {
-            translocoService.translate.mockImplementation((param) => param);
-            dialogService.customDialog.mockReturnValue(dialogResult);
-            component.takeoffItems = {
-              items: jest.fn(),
-            } as unknown as DataSource;
-            removeSpy = jest.fn();
-            loadingSpy = jest.fn();
-            component.itemsGrid = {
-              dxGrid: {
-                instance: {
-                  instance: jest.fn().mockReturnValue({
-                    beginCustomLoading: loadingSpy,
-                    endCustomLoading: jest.fn(),
-                  }),
-                  getDataSource: jest.fn().mockReturnValue({
-                    reload: jest.fn(),
-                    store: jest.fn().mockReturnValue({
-                      remove: removeSpy,
-                    }),
-                  }),
-                },
-              },
-            } as any;
-            component.isOnlyRemainingElement = false;
-          });
-
-          it('should show dialog with the message for takeoff item if item is being deleted', () => {
-            selectedRow.parentId = null;
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-
-            component.deleteTakeoffItem();
-
-            expect(dialogService.customDialog).toHaveBeenCalledWith({
-              ...deleteTakeoffItemDialogOptions,
-              message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage',
-            });
-          });
-
-          it('should show dialog with the message for takeoff element if element is being deleted', () => {
-            selectedRow.parentId = 'parent';
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-            component.isOnlyRemainingElement = false;
-
-            component.deleteTakeoffItem();
-
-            expect(dialogService.customDialog).toHaveBeenCalledWith({
-              ...deleteTakeoffItemDialogOptions,
-              message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage',
-            });
-          });
-
-          it('should show dialog with the correct message for deleting the last element of a parent', () => {
-            selectedRow.parentId = 'parent';
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-            component.isOnlyRemainingElement = true;
-
-            component.deleteTakeoffItem();
-
-            expect(dialogService.customDialog).toHaveBeenCalledWith({
-              ...deleteTakeoffItemDialogOptions,
-              message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage',
-            });
-          });
-
-          it('should delete the item if confirmation is provided from the dialog', (done) => {
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-            component.isOnlyRemainingElement = false;
-
-            component.deleteTakeoffItem();
-
-            dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(removeSpy).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
-              done();
-            });
-
-            dialogResult.afterClosed$.next(true);
-          });
-
-          it('should handle errors in the catch block and call reset', () => {
-            // Arrange
-            const error = new Error('Delete failed');
-            const resetSpy = jest.spyOn(component['quantityTakeoffManagerFacade'], 'resetIsTakeoffItemDeleted');
-            const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-
-            // Mock grid and store to throw error
-            const store = {
-              remove: jest.fn(() => {
-                throw error;
-              }),
-            };
-            const dataSource = { store: () => store };
-            component.itemsGrid = {
-              dxGrid: {
-                instance: {
-                  getDataSource: () => dataSource,
-                },
-              },
-            } as any;
-
-            // Act
-            component.deleteRowFromGrid('some-id');
-
-            // Assert
-            expect(store.remove).toHaveBeenCalledWith('some-id');
-            expect(consoleLogSpy).toHaveBeenCalledWith('Failed to Delete Item', error);
-            expect(resetSpy).toHaveBeenCalled();
-
-            // Cleanup
-            consoleLogSpy.mockRestore();
-          });
-
-          it('should not delete the item if confirmation is provided from the dialog but the grid is not initialised yet', (done) => {
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-            component.isOnlyRemainingElement = false;
-            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-            component.itemsGrid = {
-              dxGrid: undefined as any,
-            } as any;
-            component.deleteTakeoffItem();
-
-            dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(consoleSpy).toHaveBeenCalled(); // Assert warning is logged
-              done();
-            });
-
-            dialogResult.afterClosed$.next(true);
-          });
-
-          it('should be triggered from toolbar item click', () => {
-            const deleteMethodSpy = jest.spyOn(component, 'deleteTakeoffItem');
-            selectedRow.parentId = null;
-            (quantityTakeoffManagerFacade.selectedRows as unknown as jest.Mock).mockReturnValue([selectedRow]);
-            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
-
-            item.itemClicked({});
-
-            expect(deleteMethodSpy).toHaveBeenCalled();
-          });
-        });
-
         describe('deleteButton', () => {
           it('should be disabled if no rows are selected', (done) => {
             const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
@@ -1046,121 +894,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
           // Act: Trigger state change
           (quantityTakeoffManagerFacade.selectedRows$ as Subject<QuantityTakeoffItem[]>).next(mockSelectedRows);
-        });
-
-        it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
-          const successMessage = 'Success';
-          translocoService.translate.mockReturnValueOnce(successMessage);
-          component.takeoffItems = {
-            reload: jest.fn().mockResolvedValue(undefined),
-            items: jest.fn().mockReturnValue([]),
-          } as any;
-          component.itemsGrid = {
-            dxGrid: {
-              instance: {
-                instance: jest.fn().mockReturnValue({
-                  beginCustomLoading: jest.fn(),
-                  endCustomLoading: jest.fn(),
-                }),
-              },
-            },
-          } as any;
-
-          // Trigger the deletion event
-          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-
-          // Wait for the reload promise to resolve
-          setTimeout(() => {
-            expect(quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted).toHaveBeenCalled();
-            expect(toastService.success).toHaveBeenCalledWith(successMessage);
-            expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
-            done();
-          }, 0);
-        });
-
-        describe('manual items delete', () => {
-          let endCustomLoadingSpy: jest.Mock;
-
-          beforeEach(() => {
-            endCustomLoadingSpy = jest.fn();
-            component.itemsGrid = {
-              dxGrid: {
-                instance: {
-                  instance: jest.fn().mockReturnValue({
-                    beginCustomLoading: jest.fn(),
-                    endCustomLoading: endCustomLoadingSpy,
-                  }),
-                },
-              },
-            } as any;
-          });
-
-          it('should show error toast when manual takeoff item deletion fails', fakeAsync(() => {
-            const errorMessage = 'Delete failed';
-            translocoService.translate.mockReturnValueOnce(errorMessage);
-
-            // Trigger the deletion failure event
-            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(false);
-
-            // Wait for async operations
-            tick();
-
-            // Verify expectations
-            expect(toastService.error).toHaveBeenCalledWith(errorMessage);
-            expect(translocoService.translate).toHaveBeenCalledWith(
-              'quantityTakeoffFeature.deleteTakeoff.deleteFailed'
-            );
-            expect(quantityTakeoffManagerFacade.resetIsTakeoffItemDeleted).toHaveBeenCalled();
-            expect(endCustomLoadingSpy).toHaveBeenCalled();
-          }));
-
-          it('should not show error toast when manual takeoff item deletion success', fakeAsync(() => {
-            const errorMessage = 'Delete failed';
-            translocoService.translate.mockReturnValue(errorMessage);
-
-            // Mock takeoffItems with reload method
-            component.takeoffItems = {
-              reload: jest.fn().mockResolvedValue(undefined),
-              items: jest.fn().mockReturnValue([]),
-            } as any;
-
-            // Clear any previous calls
-            jest.clearAllMocks();
-
-            // Trigger with true - should NOT trigger the failure subscription
-            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-
-            // Wait for async operations including the reload promise
-            tick();
-
-            // Verify the ERROR path was NOT triggered (only the success path)
-            expect(toastService.error).not.toHaveBeenCalled();
-            // endCustomLoading IS called on success path (via handleDeleteSuccess)
-            // The test name indicates we're checking the error path is not triggered
-          }));
-
-          it('should call reloadAnnotationGroups on successful deletion', fakeAsync(() => {
-            // Mock takeoffItems with reload method
-            component.takeoffItems = {
-              reload: jest.fn().mockResolvedValue(undefined),
-              items: jest.fn().mockReturnValue([{ id: 'item1' }]),
-            } as any;
-
-            // Spy on annotationsApi.reloadAnnotationGroups
-            jest.spyOn(annotationsApi, 'reloadAnnotationGroups');
-
-            // Clear any previous calls
-            jest.clearAllMocks();
-
-            // Trigger successful deletion
-            (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
-
-            // Wait for async operations including the reload promise
-            tick();
-
-            // Verify reloadAnnotationGroups was called
-            expect(annotationsApi.reloadAnnotationGroups).toHaveBeenCalled();
-          }));
         });
 
         it('should show toastbar on update success based on the flag from state service', () => {
@@ -4601,6 +4334,211 @@ describe(TakeoffItemGridComponent.name, () => {
       clearRowsSelectionSubject.next();
       clearRowsSelectionSubject.next();
       expect(component.itemsGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('deleteTakeoffItems', () => {
+    let afterClosedSubject: Subject<boolean>;
+    let deleteTakeoffEntriesResponseSubject: Subject<{ isSuccess: boolean }>;
+    let dataSource: DataSource;
+
+    // Drains native Promise microtasks that fakeAsync/tick cannot reach.
+    // deleteRowFromGrid is async and uses two awaits before calling deleteTakeoffEntries,
+    // so we need at least one event-loop turn after triggering the dialog confirmation.
+    const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+    const mockDxGridInstance = () => {
+      dataSource = {
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource;
+      component.takeoffItems = dataSource;
+
+      component.itemsGrid = {
+        dxGrid: {
+          instance: {
+            byKey: jest.fn().mockResolvedValue({ id: 'parent-1', parentId: undefined }),
+            instance: jest.fn(() => ({
+              beginCustomLoading: jest.fn(),
+              endCustomLoading: jest.fn(),
+            })),
+            deselectAll: jest.fn(),
+          },
+          dataSource,
+        },
+      } as unknown as MEPGridComponent;
+    };
+
+    const clickDeleteButton = () => {
+      const deleteButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+      deleteButton.itemClicked({});
+    };
+
+    beforeEach(() => {
+      deleteTakeoffEntriesResponseSubject = new Subject<{ isSuccess: boolean }>();
+      afterClosedSubject = new Subject<boolean>();
+
+      // Wire up the facade mocks needed by the delete flow
+      (quantityTakeoffManagerFacade as any).deleteTakeoffEntries = jest.fn();
+      (quantityTakeoffManagerFacade as any).deleteTakeoffEntriesResponse$ =
+        deleteTakeoffEntriesResponseSubject.asObservable();
+      dialogService.customDialog = jest.fn().mockReturnValue({ afterClosed$: afterClosedSubject.asObservable() });
+
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-123' } as Estimate);
+      gridConfig.initializeConfigurations.mockReturnValue(Promise.resolve());
+      gridConfig.getDataSourceConfiguration.mockReturnValue({
+        reload: jest.fn().mockResolvedValue(undefined),
+        items: jest.fn().mockReturnValue([]),
+      } as unknown as DataSource);
+      quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+      fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      component = fixture.componentInstance;
+
+      // Bypass the async initializeGridWithEstimateData to prevent background microtask noise
+      jest.spyOn(component as any, 'initializeGridWithEstimateData').mockResolvedValue(undefined);
+      fixture.detectChanges();
+      // Synchronously populate gridOptions.toolbarOptions.items
+      component['setUpGridOptions']();
+    });
+
+    it('should open a confirmation dialog when delete button is clicked', () => {
+      mockDxGridInstance();
+
+      clickDeleteButton();
+
+      expect(dialogService.customDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('should translate dialog title, primary button, secondary button, and message', () => {
+      mockDxGridInstance();
+
+      clickDeleteButton();
+
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffHeader'
+      );
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.deleteTakeoff.delete');
+      expect(translocoService.translate).toHaveBeenCalledWith('quantityTakeoffFeature.cancel');
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage'
+      );
+    });
+
+    it('should not delete when dialog is dismissed', () => {
+      mockDxGridInstance();
+
+      clickDeleteButton();
+      afterClosedSubject.next(false);
+
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).not.toHaveBeenCalled();
+    });
+
+    it('should call deleteTakeoffEntries when dialog is confirmed with item rows', async () => {
+      mockDxGridInstance();
+
+      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      // deleteRowFromGrid is async: await resolveSelectedRows() + await computeUpdatedParents()
+      await flush();
+
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedItem], []);
+    });
+
+    it('should call deleteTakeoffEntries with element rows and updated parents when dialog is confirmed', async () => {
+      mockDxGridInstance();
+
+      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
+      const updatedParent: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
+      const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
+      (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      await flush();
+
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedElement], [updatedParent]);
+    });
+
+    it('should show success toast, reload data source, and clear selection when delete succeeds', async () => {
+      mockDxGridInstance();
+
+      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      // Wait for deleteRowFromGrid's awaits so the response subscription is set up
+      await flush();
+
+      deleteTakeoffEntriesResponseSubject.next({ isSuccess: true });
+      // Wait for handleDeleteResponse's reload().then(...)
+      await flush();
+
+      expect(dataSource.reload).toHaveBeenCalled();
+      expect(annotationsApi.reloadAnnotationGroups).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.clearRowsSelection).toHaveBeenCalled();
+    });
+
+    it('should show error toast and not reload when delete fails', async () => {
+      mockDxGridInstance();
+
+      const selectedItem: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedItem]);
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      await flush();
+
+      deleteTakeoffEntriesResponseSubject.next({ isSuccess: false });
+
+      expect(toastService.error).toHaveBeenCalled();
+      expect(dataSource.reload).not.toHaveBeenCalled();
+    });
+
+    it('should include parent row when isOnlyRemainingElement is true in single-select mode', async () => {
+      mockDxGridInstance();
+
+      const parentRow: ConnectFileItem = { id: 'parent-1', parentId: undefined } as any;
+      const selectedElement: ConnectFileItem = { id: 'element-1', parentId: 'parent-1' } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([selectedElement]);
+      (component.itemsGrid.dxGrid.instance.byKey as jest.Mock).mockResolvedValue(parentRow);
+      component.isOnlyRemainingElement = true;
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      // byKey() is also async so needs an extra flush
+      await flush();
+      // parentRow is prepended making it an item row; element becomes its child → excluded from elementRows
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([parentRow], []);
+    });
+
+    it('should partition item rows and orphan element rows correctly', async () => {
+      mockDxGridInstance();
+
+      const itemRow: ConnectFileItem = { id: 'item-1', parentId: undefined } as any;
+      const elementOfItem: ConnectFileItem = { id: 'element-1', parentId: 'item-1' } as any;
+      const orphanElement: ConnectFileItem = { id: 'element-2', parentId: 'other-parent' } as any;
+      (quantityTakeoffManagerFacade.selectedRows as jest.Mock).mockReturnValue([itemRow, elementOfItem, orphanElement]);
+
+      const dataSourceConfig = TestBed.inject(TakeoffItemDataSourceConfig);
+      const updatedParent: ConnectFileItem = { id: 'other-parent', parentId: undefined } as any;
+      (dataSourceConfig.updateParentAfterElementChange as jest.Mock).mockResolvedValue(updatedParent);
+
+      clickDeleteButton();
+      afterClosedSubject.next(true);
+      await flush();
+
+      // elementOfItem excluded because its parent is in itemRows; orphanElement kept as element row
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith(
+        [itemRow, orphanElement],
+        [updatedParent]
+      );
     });
   });
 });

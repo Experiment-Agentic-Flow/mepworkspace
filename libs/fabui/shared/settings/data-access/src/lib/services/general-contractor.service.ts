@@ -1,75 +1,75 @@
-import { inject, Injectable } from '@angular/core';
-import { GeneralContractor } from '@hcworkspace/fabui/shared/settings';
-import { Observable, of } from 'rxjs';
-import { SettingsDataAccessConfig } from '../..';
 import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { withApiMessagesContext } from '@hcworkspace/fabui/shared/api-messages/data-access';
+import { GeneralContractor } from '@hcworkspace/fabui/shared/settings';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { SettingsDataAccessConfig } from '../..';
 
-const MOCK_GENERAL_CONTRACTORS: GeneralContractor[] = [
-  { id: 'gc-1', name: 'Alpha Mechanical' },
-  { id: 'gc-2', name: 'Alpha Electric' },
-  { id: 'gc-3', name: 'Beta Plumbing' },
-];
+interface SearchGeneralContractorsRequest {
+  search?: {
+    keyword?: {
+      value: string;
+      fields: string[];
+    };
+  };
+  pagination: {
+    pageIndex: number;
+    pageSize: number;
+  };
+}
+
+interface SearchGeneralContractorsResponse {
+  data: GeneralContractor[];
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class GeneralContractorService {
-
   private readonly httpClient = inject(HttpClient);
   private readonly dataAccessConfig = inject(SettingsDataAccessConfig);
 
-  private readonly useMockData = true;
-
   searchGeneralContractors(nameFilter?: string, apiMessagesContext?: string): Observable<GeneralContractor[]> {
-    void apiMessagesContext;
+    const trimmedFilter = nameFilter?.trim();
 
-    // Real backend request is not ready yet.
-    if (!this.useMockData) {
+    const requestBody: SearchGeneralContractorsRequest = {
+      pagination: {
+        pageIndex: 0,
+        pageSize: 100,
+      },
+      ...(trimmedFilter && {
+        search: {
+          keyword: {
+            value: trimmedFilter,
+            fields: ['name'],
+          },
+        },
+      }),
+    };
 
-      // const options = this.buildContextOptions(apiMessagesContext);
-      // const requestBody = nameFilter
-      //   ? {
-      //       keyword: {
-      //         value: nameFilter,
-      //         fields: ['name'],
-      //       },
-      //     }
-      //   : {};
-      //
-      // return this.httpClient
-      //   .post<SearchGeneralContractorsResponse>(`${this.dataAccessConfig.corsaApiUrl}/general-contractor/search`, requestBody, options)
-      //   .pipe(map((result) => result.items ?? []));
+    const options = this.buildContextOptions(apiMessagesContext);
 
-      return of([]);
-    }
-
-    // TODO: Replace this temporary mock response when the backend general-contractor endpoints are ready.
-    const normalizedFilter = nameFilter?.trim().toLowerCase();
-    const result = normalizedFilter
-      ? MOCK_GENERAL_CONTRACTORS.filter((item) => item.name.toLowerCase().includes(normalizedFilter))
-      : MOCK_GENERAL_CONTRACTORS;
-
-    return of(result);
+    return this.httpClient
+      .post<SearchGeneralContractorsResponse>(
+        `${this.dataAccessConfig.corsaApiUrl}/generalcontractor/search`,
+        requestBody,
+        options
+      )
+      .pipe(map((result) => result.data ?? []));
   }
 
   createGeneralContractor(name: string, apiMessagesContext?: string): Observable<GeneralContractor> {
-    void apiMessagesContext;
+    const options = this.buildContextOptions(apiMessagesContext);
+    return this.httpClient.post<GeneralContractor>(
+      `${this.dataAccessConfig.corsaApiUrl}/generalcontractor`,
+      { name },
+      options
+    );
+  }
 
-    // Real backend request is not ready yet.
-    if (!this.useMockData) {
-      // const options = this.buildContextOptions(apiMessagesContext);
-      // return this.httpClient.post<GeneralContractor>(`${this.dataAccessConfig.corsaApiUrl}/general-contractor`, { name }, options);
-
-      return of({
-        id: `mock-${name.trim().toLowerCase().replace(/\s+/g, '-')}`,
-        name,
-      });
-    }
-
-    // TODO: Replace this temporary mock response when the backend general-contractor endpoints are ready.
-    return of({
-      id: `mock-${name.trim().toLowerCase().replace(/\s+/g, '-')}`,
-      name,
-    });
+  private buildContextOptions(apiMessagesContext?: string): { context?: ReturnType<typeof withApiMessagesContext> } {
+    return !!apiMessagesContext ? { context: withApiMessagesContext(apiMessagesContext) } : {};
   }
 }
+
