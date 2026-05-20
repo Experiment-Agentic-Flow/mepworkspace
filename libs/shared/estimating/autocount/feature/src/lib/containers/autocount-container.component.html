@@ -62,8 +62,6 @@
 
 <ng-template #rightCanvasPanelTemplate>
   <mep-autocount-side-panel
-    [primarySearchId]="reviewPanelSearchId"
-    [subSearchId]="reviewPanelSubSearchId"
     (autoCountPanelCancelled)="closeContext()"
     (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
     (newSearchClicked)="drawAutocountSearch()"

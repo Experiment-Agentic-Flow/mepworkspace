@@ -213,8 +213,8 @@
 <div class="review-panel-overlay" [class.visible]="showReviewPanel()">
   @if (showReviewPanel()) {
     <mep-autocount-review-panel
-      [primarySearchId]="primarySearchId"
-      [subSearchId]="subSearchId"
+      [primarySearchId]="reviewPrimarySearchId()"
+      [subSearchId]="reviewSubSearchId()"
       [showMissedSymbolsToggle]="true"
       (close)="onCloseReviewPanel()"
     />
