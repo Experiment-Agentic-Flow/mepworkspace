@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChildren, QueryList } from '@angular/core';
+import { Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
 import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { FilterableItem, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -19,6 +19,7 @@ export class ManagePropertyRowComponent {
     PropertyType.AreaMeasure,
     PropertyType.VolumeMeasure,
     PropertyType.Number,
+    PropertyType.Count,
   ];
 
   @ViewChildren(MultiSelectDropdownComponent) dropdowns!: QueryList<MultiSelectDropdownComponent>;
@@ -43,7 +44,6 @@ export class ManagePropertyRowComponent {
       }
     });
   }
-
   emitItemStateChange(itemId) {
     this.itemStateChanged.emit(itemId);
   }

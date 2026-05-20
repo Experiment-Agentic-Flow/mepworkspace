@@ -1,5 +1,6 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
-import { TranslocoService, isNumber } from "@jsverse/transloco";
+import { TranslocoService } from "@jsverse/transloco";
+import { isNumber } from "@jsverse/utils";
 import { Observable, throwError } from "rxjs";
 import { CircuitProtectionDeviceType, DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
 import { AFDD, OCPD, RCD, UICONFIG_TOKEN } from './common.constants';

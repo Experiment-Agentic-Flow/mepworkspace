@@ -39,6 +39,9 @@ export interface Model3D {
   activeVersion: ActiveModelVersion;
   versions: ModelVersionConfig[];
   newestAvailableVersion: ConnectFileVersion | null;
+  /** Client-only: the base TC file version shown on the left side of the update dialog arrow.
+   *  Captured when the notification first appears; preserved across version changes. */
+  baseVersionDetails?: ConnectFileVersion | null;
 }
 
 export interface Model3DWithVersionsExpansionState extends Model3D {
