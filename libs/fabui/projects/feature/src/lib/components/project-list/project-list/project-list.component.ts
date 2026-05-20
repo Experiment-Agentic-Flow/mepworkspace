@@ -3,6 +3,7 @@ import { Component, InputSignal, computed, inject, input, output, signal } from 
 import { Router, RouterModule } from '@angular/router';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import {
+  isLightColor,
   FilterElement,
   FilterGroup,
   KeywordSearchField,
@@ -89,6 +90,8 @@ export class ProjectListComponent {
     sorting: true,
     filtering: true,
   };
+
+  public readonly isLightColor = isLightColor;
 
   public readonly projectsDataSource = computed(() => {
     const searchTerm = this.searchTerm().trim();

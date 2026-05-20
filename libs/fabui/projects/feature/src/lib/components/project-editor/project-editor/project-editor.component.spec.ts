@@ -1,4 +1,31 @@
-import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
+jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
+  const { Component } = jest.requireActual<typeof import('@angular/core')>('@angular/core');
+  function makeStub(sel: string) {
+    @Component({ selector: sel, standalone: true, template: '' })
+    class Stub {}
+    return Stub;
+  }
+  return {
+    ModusWcButton: makeStub('modus-wc-button'),
+    ModusWcCheckbox: makeStub('modus-wc-checkbox'),
+    ModusWcDate: makeStub('modus-wc-date'),
+    ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
+    ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
+    ModusWcInputLabel: makeStub('modus-wc-input-label'),
+    ModusWcModal: makeStub('modus-wc-modal'),
+    ModusWcRadio: makeStub('modus-wc-radio'),
+    ModusWcSelect: makeStub('modus-wc-select'),
+    ModusWcTextInput: makeStub('modus-wc-text-input'),
+    ModusWcTextarea: makeStub('modus-wc-textarea'),
+    ModusWcMenu: makeStub('modus-wc-menu'),
+    ModusWcMenuItem: makeStub('modus-wc-menu-item'),
+    ModusWcAccordion: makeStub('modus-wc-accordion'),
+    ModusWcCollapse: makeStub('modus-wc-collapse'),
+  };
+});
+
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -26,6 +53,7 @@ describe('ProjectEditorComponent', () => {
   let deleteProject: jest.Mock;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     paramMap$ = new BehaviorSubject(convertToParamMap({ projectId: 'proj-1' }));
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     selectedProjectLoading$ = new Subject<boolean>();
@@ -79,7 +107,6 @@ describe('ProjectEditorComponent', () => {
           },
         },
       ],
-      schemas: [NO_ERRORS_SCHEMA],
     });
 
     TestBed.overrideComponent(ProjectEditorComponent, {
@@ -95,7 +122,6 @@ describe('ProjectEditorComponent', () => {
             multi: true,
           },
         ],
-        schemas: [NO_ERRORS_SCHEMA],
       },
     });
 
@@ -226,9 +252,7 @@ describe('ProjectEditorComponent', () => {
       'proj-1',
       expect.objectContaining({
         description: null,
-        materialType: null,
         name: null,
-        priority: null,
         startDate: null,
         status: null,
         assignedShop: null,
@@ -238,7 +262,6 @@ describe('ProjectEditorComponent', () => {
         notes: null,
         number: null,
         prefix: null,
-        primaryMaterial: null,
         projectPhoto: null,
         projectType: null,
         sequence: null,
@@ -258,9 +281,7 @@ describe('ProjectEditorComponent', () => {
     component.tabValidity.set({ basics: true, siteAddress: true, integrations: true, tags: true });
     component.draft.set({
       description: 'desc',
-      materialType: 'mat',
       name: 'name',
-      priority: 'high',
       startDate: '2026-01-01',
       status: 'active',
       assignedShop: 'shop',
@@ -270,7 +291,6 @@ describe('ProjectEditorComponent', () => {
       notes: 'note',
       number: '1',
       prefix: 'P',
-      primaryMaterial: 'steel',
       projectPhoto: 'photo',
       projectType: 'type',
       sequence: 'seq',
@@ -288,9 +308,7 @@ describe('ProjectEditorComponent', () => {
       'proj-1',
       expect.objectContaining({
         description: 'desc',
-        materialType: 'mat',
         name: 'name',
-        priority: 'high',
         startDate: '2026-01-01',
         status: 'active',
         assignedShop: 'shop',
@@ -300,7 +318,6 @@ describe('ProjectEditorComponent', () => {
         notes: 'note',
         number: '1',
         prefix: 'P',
-        primaryMaterial: 'steel',
         projectPhoto: 'photo',
         projectType: 'type',
         sequence: 'seq',

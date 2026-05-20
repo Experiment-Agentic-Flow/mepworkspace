@@ -11,6 +11,7 @@ describe('ProjectListComponent', () => {
 	let fixture: ComponentFixture<ProjectListComponent>;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectListComponent,

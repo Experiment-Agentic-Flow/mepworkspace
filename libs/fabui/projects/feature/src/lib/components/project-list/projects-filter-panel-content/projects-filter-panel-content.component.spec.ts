@@ -1,4 +1,3 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
@@ -28,7 +27,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Alpha',
       number: 'P001',
       status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
       projectType: 'commercial',
       assignedShop: 'Shop A',
       company: 'Company A',
@@ -39,7 +37,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Beta',
       number: 'P002',
       status: ProjectStatus.Planning,
-      priority: ProjectPriority.Medium,
       projectType: 'residential',
       assignedShop: 'Shop B',
       company: 'Company B',
@@ -50,7 +47,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Gamma',
       number: 'P003',
       status: ProjectStatus.Completed,
-      priority: ProjectPriority.Low,
       projectType: 'industrial',
       assignedShop: 'Shop A',
       company: 'Company A',
@@ -61,7 +57,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
   const mockInitialFilterState: TestFilterState = {
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
@@ -71,12 +66,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     mockDataAccessFacade = {
-      priorityPicklist$: of([
-        { key: ProjectPriority.High, value: 'High' },
-        { key: ProjectPriority.Medium, value: 'Medium' },
-        { key: ProjectPriority.Low, value: 'Low' },
-      ]),
       projectTypePicklist$: of([
         { key: 'commercial', value: 'Commercial' },
         { key: 'residential', value: 'Residential' },
@@ -91,7 +82,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
     TestBed.overrideComponent(ProjectsFilterPanelContentComponent, {
       set: {
         imports: [],
-        schemas: [NO_ERRORS_SCHEMA],
         template: '',
       },
     });
@@ -171,7 +161,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const filterState: TestFilterState = {
         ...mockInitialFilterState,
         selectedStatus: ProjectStatus.Active,
-        selectedPriority: ProjectPriority.High,
       };
       fixture.componentRef.setInput('currentFilterState', filterState);
       fixture.componentRef.setInput('projects', mockProjects);
@@ -755,7 +744,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const getSectionMode = component['getSectionMode'].bind(component);
 
       expect(getSectionMode('status')).toBe('multi');
-      expect(getSectionMode('priority')).toBe('multi');
       expect(getSectionMode('assignedShop')).toBe('multi');
       expect(getSectionMode('unknown' as unknown as string)).toBe('multi');
     });
@@ -908,7 +896,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
-      component.mainSearchTerm.set('priority');
+      component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
       component.mainSearchTerm.set('');

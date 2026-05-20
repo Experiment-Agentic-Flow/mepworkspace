@@ -3,7 +3,8 @@ import { NO_ERRORS_SCHEMA, provideZoneChangeDetection, signal } from '@angular/c
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { ProjectsFilterState } from './project-list-filter/project-list-filter.component';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
@@ -17,12 +18,12 @@ describe('ProjectListPageComponent', () => {
 	let router: Router;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
 
 		TestBed.overrideComponent(ProjectListPageComponent, {
 			set: {
 				providers: [],
-				schemas: [NO_ERRORS_SCHEMA],
 				imports: [],
 				template: '',
 			},
@@ -77,7 +78,6 @@ describe('ProjectListPageComponent', () => {
 					},
 				},
 			],
-			schemas: [NO_ERRORS_SCHEMA],
 		});
 
 		await TestBed.compileComponents();

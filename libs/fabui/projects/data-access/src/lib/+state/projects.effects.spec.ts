@@ -21,6 +21,7 @@ describe('ProjectsEffects', () => {
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     actions$ = new ReplaySubject<Action>(1);
 
     projectsService = {
@@ -181,8 +182,6 @@ describe('ProjectsEffects', () => {
           name: 'test',
           description: 'Test',
           status: 'pending',
-          priority: 'medium',
-          materialType: 'steel',
           projectType: 'HVAC',
           startDate: '2024-01-01T00:00:00Z',
         },

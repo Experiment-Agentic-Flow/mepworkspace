@@ -173,7 +173,7 @@
                 modus-wc-btn-filled
                 project-color"
             >
-              <span class="pn-txt-ellipsis"># {{ item.number }}</span>
+              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
             </button>
           </div>
           <div class="project-list__list-picture-paction">
@@ -304,7 +304,7 @@
                 modus-wc-btn-filled
                 project-color"
             >
-              <span class="pn-txt-ellipsis"># {{ item.number }}</span>
+              <span class="pn-txt-ellipsis" [ngClass]="{'text-light': isLightColor(item.color ?? ''), 'text-dark': !isLightColor(item.color ?? '')}"># {{ item.number }}</span>
             </button>
           </div>
           <div class="project-list__card-picture-paction">
