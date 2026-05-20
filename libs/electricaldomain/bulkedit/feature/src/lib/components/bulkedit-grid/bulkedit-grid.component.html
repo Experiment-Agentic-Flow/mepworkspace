@@ -1,4 +1,4 @@
-<div class="bulkedit-grid">
+<div class="bulkedit-grid" *transloco="let t">
   <dx-data-grid
   bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
@@ -83,7 +83,10 @@
     [height]="gridOptions().columnChooser?.height ?? 260"
   ></dxo-data-grid-column-chooser>
 
-  <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
+  <dxo-data-grid-load-panel
+    [enabled]="false"
+    [text]="t('bulkedit.window.loadingState')"
+  ></dxo-data-grid-load-panel>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor
