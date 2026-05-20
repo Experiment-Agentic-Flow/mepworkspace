@@ -1,6 +1,6 @@
 @if (isSearchTextVisible()) {
   <div class="search-text-popup-wrapper">
-    <div class="search-text-popup-dropdown">
+    <div class="search-text-popup-dropdown" (keydown.escape)="closeSearchTextContainer()">
       <div class="search-text-section">
         <div class="search-input-wrapper">
           <input
@@ -10,7 +10,6 @@
             [ngModel]="searchText()"
             (ngModelChange)="searchText.set($event)"
             (keyup.enter)="performSearch()"
-            (keydown.escape)="closeSearchTextContainer()"
             autofocus
           />
           <svg-icon
