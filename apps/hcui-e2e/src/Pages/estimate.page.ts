@@ -116,6 +116,22 @@ export class EstimatePage extends BasePage {
       .waitFor({ state: "visible", timeout: 60_000 })
       .then(() => "options" as const);
 
+    // Attach rejection swallowers BEFORE the `await Promise.any(...)`
+    // below so the losing leg's eventual rejection has a handler in
+    // place by the time the await suspends. Attaching AFTER the await
+    // leaves a microtask-sized window between Promise.any settling and
+    // the next line executing during which the losing leg could (in
+    // theory) reject without a user-attached handler. In practice the
+    // losing leg has ~55 s of `waitFor` budget remaining when the
+    // winner resolves, so an unhandled-rejection in that window is
+    // essentially impossible — but the ordering is the structurally
+    // correct shape regardless, and it's free.
+    // `Promise.any` doesn't cancel the loser; it just ignores it. The
+    // leg is still running on the page and will eventually reject when
+    // its 60 s `.waitFor` budget elapses.
+    sidebarReady.catch(() => undefined);
+    optionsLanding.catch(() => undefined);
+
     let winner: "sidebar" | "options" | null;
     try {
       winner = await Promise.any([sidebarReady, optionsLanding]);
@@ -127,13 +143,6 @@ export class EstimatePage extends BasePage {
       // visible" keep matching.
       winner = null;
     }
-    // Defensive swallow of the losing leg's eventual rejection so it
-    // doesn't surface as an unhandled-promise warning after the winning
-    // leg resolves. `Promise.any` doesn't cancel the loser; it just
-    // ignores it. The leg is still running on the page and will
-    // eventually reject when its 60 s `.waitFor` budget elapses.
-    sidebarReady.catch(() => undefined);
-    optionsLanding.catch(() => undefined);
 
     if (!winner) {
       const url = this.page.url();
