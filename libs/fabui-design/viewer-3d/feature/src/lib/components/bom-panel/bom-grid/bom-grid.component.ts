@@ -1166,14 +1166,6 @@ export class BomGridComponent implements OnInit, OnDestroy {
     tryReplaceIcon();
   }
 
-  // Add close button to column chooser when it's initialized
-  onColumnChooserInitialized(_e: unknown): void {
-    // Wait a bit for DOM to be ready, then replace the icon
-    setTimeout(() => {
-      this.addCloseButtonToColumnChooser();
-    }, UI_TIMING.short);
-  }
-
   // Grouping
   private applyGrouping(): void {
     if (!this.dataGrid?.instance) return;
@@ -1452,27 +1444,41 @@ export class BomGridComponent implements OnInit, OnDestroy {
   }
 
   // Status badge color (legacy - keeping for reference)
-  getStatusColor(status: BOMItemStatus): string {
-    const colors: Record<BOMItemStatus, string> = {
+  getStatusColor(status: BOMItemStatus | undefined): string {
+    if (!status) return '#6a6e79';
+    const colors: Partial<Record<BOMItemStatus, string>> = {
       pending: '#6a6e79',
       validated: '#0063a3',
       approved: '#1e8e3e',
       fabricated: '#e49325',
       shipped: '#8e44ad',
       installed: '#27ae60',
+      'Draft': '#6a6e79',
+      'Ready': '#0063a3',
+      'In Progress': '#e49325',
+      'At Risk': '#e74c3c',
+      'Complete': '#1e8e3e',
+      'Hold': '#8e44ad',
     };
     return colors[status] || '#6a6e79';
   }
 
   // Status badge Modus color mapping
-  getStatusBadgeColor(status: BOMItemStatus): string {
-    const colorMap: Record<BOMItemStatus, string> = {
+  getStatusBadgeColor(status: BOMItemStatus | undefined): string {
+    if (!status) return 'tertiary';
+    const colorMap: Partial<Record<BOMItemStatus, string>> = {
       pending: 'tertiary',
       validated: 'primary',
       approved: 'success',
       fabricated: 'warning',
       shipped: 'secondary',
       installed: 'success',
+      'Draft': 'tertiary',
+      'Ready': 'primary',
+      'In Progress': 'warning',
+      'At Risk': 'danger',
+      'Complete': 'success',
+      'Hold': 'secondary',
     };
     return colorMap[status] || 'tertiary';
   }

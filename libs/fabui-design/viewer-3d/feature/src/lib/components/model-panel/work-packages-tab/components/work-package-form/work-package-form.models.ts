@@ -6,6 +6,7 @@ export interface EditableWorkPackage extends IFabItem {
   vdcDueDate?: Date | string | null;
   fabricationStartDate?: Date | string | null;
   tags?: string[];
+  workshopSlug?: string;
 }
 
 /** Emitted on create — contains all data. */
@@ -33,6 +34,7 @@ export interface WorkPackageDetailsData {
   color: string;
   description: string;
   tags: string[];
+  workshopSlug?: string;
 }
 
 export interface WorkPackageAssemblyData {

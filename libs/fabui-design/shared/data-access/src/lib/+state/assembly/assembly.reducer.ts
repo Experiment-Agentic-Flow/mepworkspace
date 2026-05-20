@@ -594,6 +594,48 @@ export const assemblyReducer = createReducer(
     workPackageError: error,
   })),
 
+  on(AssemblyActions.mergeRegistryFabricationSeed, (state, { panelModelId, workPackages, assemblies }) => {
+    const assemblyMap = { ...state.assemblyMap };
+    for (const a of assemblies) {
+      const mi = a.modelInfo ?? {
+        modelId: panelModelId,
+        versionId: '',
+        name: panelModelId,
+        isLoaded: true,
+      };
+      const existing = assemblyMap[a.id];
+      if (existing) {
+        // Seed is authoritative: overlay all seed fields onto the spool-detected entry
+        assemblyMap[a.id] = { ...existing, ...a, modelInfo: { ...mi, modelId: panelModelId } };
+      } else {
+        assemblyMap[a.id] = { ...a, modelInfo: { ...mi, modelId: panelModelId } };
+      }
+    }
+
+    const workPackageMap = { ...state.workPackageMap };
+    for (const wp of workPackages) {
+      if (wp.fabItemType !== 'wp') continue;
+      const mi = wp.modelInfo ?? {
+        modelId: panelModelId,
+        versionId: '',
+        name: panelModelId,
+        isLoaded: true,
+      };
+      const existing = workPackageMap[wp.id];
+      if (existing) {
+        workPackageMap[wp.id] = { ...existing, ...wp, modelInfo: { ...mi, modelId: panelModelId } };
+      } else {
+        workPackageMap[wp.id] = { ...wp, modelInfo: { ...mi, modelId: panelModelId } };
+      }
+    }
+
+    return {
+      ...state,
+      assemblyMap,
+      workPackageMap,
+    };
+  }),
+
   // ----------------------------------------
   // WORK PACKAGE ASSOCIATION
   // ----------------------------------------

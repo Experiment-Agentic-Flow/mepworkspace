@@ -14,8 +14,7 @@ import { map, catchError, switchMap, mergeMap, tap } from 'rxjs/operators';
 import { AssemblyCreationService } from '../../services/assembly/assembly-creation.service';
 import { RunBuilderService } from '../../services/assembly/run-builder.service';
 import { ViewerIntegrationService } from '../../services/assembly/viewer-integration.service';
-import { ConnectedElementSelectionService } from '../../services/assembly/connected-element-selection.service';
-import { IFabItem, DomainType, getNextAssemblyColor, getNextWorkPackageColor } from '../../models/assembly.model';
+import { IFabItem } from '../../models/assembly.model';
 import { FabItemHelper } from '../../models/assembly-helpers.model';
 import * as AssemblyActions from './assembly.actions';
 
@@ -25,7 +24,7 @@ export class AssemblyEffects {
   private assemblyCreationService = inject(AssemblyCreationService);
   private runBuilderService = inject(RunBuilderService);
   private viewerIntegration = inject(ViewerIntegrationService);
-  private connectedElementSelection = inject(ConnectedElementSelectionService);
+
 
   // ============================================
   // LOAD ASSEMBLY DATA
@@ -101,121 +100,11 @@ export class AssemblyEffects {
    * Fallback: Try model-level property sets (FAB_Assembly, FAB_Spool, etc.)
    * via the original ViewerIntegrationService approach.
    */
-  private async loadAssembliesFromModel(modelId: string): Promise<IFabItem[]> {
-    // Only use pre-existing spool data if it was built for THIS model.
-    // The spool cache is global/shared, so stale data from a previously
-    // loaded model must not be attributed to a different model.
-    if (this.connectedElementSelection.hasDetectedSpools()) {
-      const spoolModelId = this.connectedElementSelection.getSpoolIndexModelId();
-      const isForThisModel =
-        spoolModelId === modelId ||
-        spoolModelId === `${modelId}.trb` ||
-        modelId === `${spoolModelId}.trb` ||
-        spoolModelId.includes(modelId) ||
-        modelId.includes(spoolModelId);
-
-      if (isForThisModel) {
-        return this.buildAssembliesFromDetectedSpools(modelId);
-      }
-    }
-
-    // Non-iframe path: try building the connectivity index directly via viewer API
-    try {
-      const indexBuilt = await this.connectedElementSelection.buildIndexForCurrentModel();
-      if (indexBuilt && this.connectedElementSelection.hasDetectedSpools()) {
-        return this.buildAssembliesFromDetectedSpools(modelId);
-      }
-    } catch (error) {
-      // Direct index build failed (expected in iframe mode)
-    }
-
-    // Fallback: Try model-level property sets (original approach)
-    return this.viewerIntegration.loadAssembliesFromModel(modelId);
-  }
-
-  /**
-   * Convert detected spool data from ConnectedElementSelectionService into IFabItem assemblies.
-   * Spools whose entities have no 3D geometry (bounding box) are excluded — they represent
-   * non-visual elements like rooms or spaces that would appear as empty assemblies.
-   */
-  private buildAssembliesFromDetectedSpools(modelId: string): IFabItem[] {
-    const detectedSpools = this.connectedElementSelection.getDetectedSpools();
-    const assemblies: IFabItem[] = [];
-    const usedColors: string[] = [];
-
-    // The viewer stores models with a .trb suffix (e.g. "abc123.trb") and the
-    // iframe selection events report elements as "abc123.trb-entityId".
-    // The modelId from fab3d:modelLoaded is the ORIGINAL id without .trb.
-    // We must use the .trb-suffixed form so that itemIds match the format
-    // produced by the iframe selection, enabling selection round-tripping.
-    const viewerModelId = modelId.endsWith('.trb') ? modelId : modelId + '.trb';
-
-    for (const [spoolTag, entityIds] of detectedSpools) {
-      const entitiesWithGeometry = entityIds.filter((eid) => this.connectedElementSelection.entityHasGeometry(eid));
-      if (entitiesWithGeometry.length === 0) {
-        continue;
-      }
-
-      // Build element IDs matching the iframe selection format: viewerModelId-entityId
-      const itemIds = entitiesWithGeometry.map((eid) => `${viewerModelId}-${eid}`);
-
-      // Infer domain from majority vote of element domains
-      const domain = this.inferDomainFromEntities(entitiesWithGeometry);
-
-      // Assign a color from the palette
-      const color = getNextAssemblyColor(usedColors);
-      usedColors.push(color);
-
-      const assembly: IFabItem = {
-        fabItemType: 'assembly',
-        id: `${modelId}::drawing-spool:${spoolTag}`,
-        name: spoolTag,
-        domain,
-        itemIds,
-        assemblyColor: color,
-        fabDataAssembly: {
-          ready: false,
-          assemblyStatus: undefined,
-        },
-        modelInfo: {
-          modelId,
-          versionId: '',
-          name: modelId,
-          isLoaded: true,
-        },
-      };
-
-      assemblies.push(assembly);
-    }
-
-    return assemblies;
-  }
-
-  /**
-   * Infer domain (Pipe/Duct/Electrical) from a set of entity IDs using majority vote.
-   * Uses the domain cache built during connectivity index creation.
-   */
-  private inferDomainFromEntities(entityIds: number[]): DomainType {
-    const domainCounts = new Map<DomainType, number>();
-
-    for (const entityId of entityIds) {
-      const domain = this.connectedElementSelection.getCachedDomain(entityId);
-      if (domain && domain !== DomainType.None) {
-        domainCounts.set(domain, (domainCounts.get(domain) || 0) + 1);
-      }
-    }
-
-    let bestDomain = DomainType.Pipe; // Default to Pipe for sanitary piping models
-    let bestCount = 0;
-
-    for (const [domain, count] of domainCounts) {
-      if (count > bestCount) {
-        bestCount = count;
-        bestDomain = domain;
-      }
-    }
-
-    return bestDomain;
+  private async loadAssembliesFromModel(_modelId: string): Promise<IFabItem[]> {
+    // Auto-detection of assemblies from model spool tags is disabled.
+    // Assemblies are sourced exclusively from the seed registry
+    // (mergeRegistrySeedForModel) or created manually by the user.
+    return [];
   }
 
   /**
@@ -528,7 +417,9 @@ export class AssemblyEffects {
             deliveryDate: action.request.endDate,
             workPackageColor: action.request.color,
             description: action.request.description,
-            fabDataWorkPackage: { status: 'Draft' },
+            fabDataWorkPackage: { status: action.request.status ?? 'Draft' },
+            tags: action.request.tags ?? [],
+            materials: action.request.materials ?? [],
             children: [],
             createdDate: new Date(),
           };
@@ -559,6 +450,8 @@ export class AssemblyEffects {
           if (action.request.endDate !== undefined) updates.deliveryDate = action.request.endDate;
           if (action.request.color !== undefined) updates.workPackageColor = action.request.color;
           if (action.request.description !== undefined) updates.description = action.request.description;
+          if (action.request.tags !== undefined) updates.tags = action.request.tags;
+          if (action.request.materials !== undefined) updates.materials = action.request.materials;
 
           return of(AssemblyActions.updateWorkPackageSuccess({ workPackage: updates as IFabItem }));
         } catch (error: any) {

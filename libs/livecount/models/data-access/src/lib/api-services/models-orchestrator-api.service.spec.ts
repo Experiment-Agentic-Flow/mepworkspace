@@ -66,7 +66,9 @@ describe('ModelsOrchestratorApiService', () => {
         hubName: modelsOrchestratorConfig.hubName,
         url: `${modelsOrchestratorConfig.url}?userId=${userId}&transactionId=${transactionId}`,
       };
-      const response = service.disconnectHub(userId, transactionId);
+
+      service.createHubConnection(userId, transactionId);
+      const response = service.disconnectHub(userId);
 
       expect(response).toEqual(ngrxSignalr.stopSignalRHub(expectedHubConnection));
     });

@@ -129,62 +129,20 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
+  it('should call getAuditTrailDataSource on ngOnInit() with selected estimate Id', () => {
     const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
 
     const estimateId = '12231-544324';
     jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
     const getAuditTrailDataSourceSpy = jest.spyOn(estimateLineItemService, 'getAuditTrailDataSource');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const testComponent = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
-    expect(getAuditTrailDataSourceSpy).not.toHaveBeenCalled();
-
-    const expectedRequestOptions = {
-      filterOptions: {
-        estimateId: estimateId,
-      },
-    };
-    expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(testComponent.auditTrail, expectedRequestOptions);
-  });
-
-  describe('Feature Flag: TruEst_DxLoaderReplacement', () => {
-    it('should call getAuditTrailDataSource when isDxLoaderReplacementEnabled flag is true', () => {
-      jest.clearAllMocks();
-
-      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-
-      const estimateId = '12231-544324';
-      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return flag === 'TruEst_DxLoaderReplacement' ? signal(true) : signal(false);
-      });
-
-      const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      const getAuditTrailDataSourceConfigurationSpy = jest.spyOn(
-        estimateLineItemService,
-        'getAuditTrailDataSource'
-      );
-      const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
-
-      const testFixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const testComponent = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
-      expect(getDataSourceConfigurationSpy).not.toHaveBeenCalled();
-
-      expect(getAuditTrailDataSourceConfigurationSpy).toHaveBeenCalledWith(
-        estimateId
-      );
-    });
+    expect(getAuditTrailDataSourceSpy).toHaveBeenCalledTimes(1);
+    expect(getAuditTrailDataSourceSpy).toHaveBeenCalledWith(estimateId);
   });
 
   it('should refresh audit trail grid when refreshAuditTrail() is called', () => {
