@@ -2,7 +2,7 @@
   #grid
   id="mepGrid"
   [mepGridOptions]="gridOptions"
-  [dataSource]="gridOptions?.dataSource"
+  [dataSource]="resolvedDataSource()"
   [columns]="gridOptions?.columns"
   [scrolling]="gridOptions?.scrolling"
   (onSelectionChanged)="onSelectionChanged($event)"

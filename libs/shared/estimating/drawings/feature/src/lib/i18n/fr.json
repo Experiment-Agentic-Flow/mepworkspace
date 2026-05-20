@@ -57,7 +57,11 @@
       "removeSavedDrawingFirstPart": "Vous ne pouvez pas supprimer le dessin",
       "removeSavedDrawingSecondPart": "car des saisies sont déjà associés.",
       "autoRenameDrawings": "Renommer automatiquement les dessins",
-      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin."
+      "autoRenameDrawingsTooltip": "Définit le nom du dessin en fonction des données du bloc de titre du dessin.",
+      "prefix": "Préfixe",
+      "suffix": "Suffixe",
+      "drawingNamePreview": "nom du dessin",
+      "previewLabel": "Aperçu"
     },
     "drawingScale": {
       "chooseAScale": "Choisir une échelle",

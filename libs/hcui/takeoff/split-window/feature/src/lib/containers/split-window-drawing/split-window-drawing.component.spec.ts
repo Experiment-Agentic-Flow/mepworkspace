@@ -1,5 +1,4 @@
-import { Component, EventEmitter, Output, signal, provideZoneChangeDetection } from '@angular/core';
-import { provideZoneChangeDetection, signal } from '@angular/core';
+import { Component, EventEmitter, Output, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -107,6 +106,7 @@ describe('SplitWindowDrawingComponent', () => {
       cancelTakeoff: jest.fn(),
       combineWindowDrawing: jest.fn(),
       linkLineItemAnnotation: jest.fn(),
+      updateTakeoff: jest.fn(),
       selectDrawing: jest.fn(),
       setIsWindowDrawingDetached: jest.fn(),
       setIsWindowDrawingLoaded: jest.fn(),
@@ -308,24 +308,12 @@ describe('SplitWindowDrawingComponent', () => {
       expect(window.open).toHaveBeenCalledWith('', PRIMARY_APPLICATION_WINDOW_NAME);
     });
 
-    it('should write isSearchTextVisible to returnStateOptions on main window when isWindowDrawingDetached$ emits false', () => {
+    it('should always write isSearchTextVisible false to returnStateOptions on main window when isWindowDrawingDetached$ emits false', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
       jest.spyOn(window.self, 'close').mockReturnValue(null);
       const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
       jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
       jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
-
-      initComponent();
-
-      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
-    });
-
-    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
-      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
-      jest.spyOn(window.self, 'close').mockReturnValue(null);
-      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
-      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
 
       initComponent();
 
@@ -1431,7 +1419,7 @@ describe('SplitWindowDrawingComponent', () => {
         expect(splitWindowDrawingFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should call updateTakeoffWithSaga', () => {
+      it('should call splitWindowDrawingFacade.updateTakeoff', () => {
         initComponent();
         const annotationGroupToUpdate = {
           id: 'annotationGroupId',
@@ -1466,7 +1454,7 @@ describe('SplitWindowDrawingComponent', () => {
         jest
           .spyOn(annotationPersistencePreparationService, 'prepareAnnotationGroupsForPersistence')
           .mockReturnValue(updateTakeoffSagaRequest);
-        const updateTakeoffWithSagaSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffWithSaga');
+        const updateTakeoffSpy = jest.spyOn(splitWindowDrawingFacade, 'updateTakeoff');
 
         estimatesApi.selectedEstimateId = signal('estimateId');
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
@@ -1478,7 +1466,7 @@ describe('SplitWindowDrawingComponent', () => {
           allData,
           'estimateId'
         );
-        expect(updateTakeoffWithSagaSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
+        expect(updateTakeoffSpy).toHaveBeenCalledWith(updateTakeoffSagaRequest);
       });
     });
   });
@@ -1599,22 +1587,11 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
     });
 
-    it('should write isSearchTextVisible to returnStateOptions on main window', () => {
+    it('should always write isSearchTextVisible false to returnStateOptions on main window', () => {
       initComponent();
       const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
       jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
       jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(true);
-
-      component.beforeUnloadHandler();
-
-      expect(mainWindow.returnStateOptions).toEqual({ isSearchTextVisible: true });
-    });
-
-    it('should write isSearchTextVisible false to returnStateOptions on main window when search text is not visible', () => {
-      initComponent();
-      const mainWindow: any = { focus: jest.fn(), returnStateOptions: undefined };
-      jest.spyOn(window, 'open').mockReturnValue(mainWindow as unknown as Window);
-      jest.spyOn(sharedGraphicalTakeoffApi, 'isSearchTextVisible').mockReturnValue(false);
 
       component.beforeUnloadHandler();
 

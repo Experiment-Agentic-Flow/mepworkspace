@@ -54,6 +54,7 @@ export class FilterRangeSectionComponent {
   readonly rangeChanged = output<{ minValue: number | null; maxValue: number | null }>();
   readonly clearRange = output<void>();
   readonly validationChanged = output<{ isValid: boolean; error: string | null }>();
+  readonly expandedChanged = output<boolean>();
 
   // Internal state for feet-inches mode (pending values user has typed)
   readonly minFeet = signal<number | null>(null);
@@ -354,8 +355,8 @@ export class FilterRangeSectionComponent {
   }
 
   onExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
-    // Update internal expanded state when user manually expands/collapses
     const expanded = event.detail?.expanded ?? false;
     this.isExpanded.set(expanded);
+    this.expandedChanged.emit(expanded);
   }
 }

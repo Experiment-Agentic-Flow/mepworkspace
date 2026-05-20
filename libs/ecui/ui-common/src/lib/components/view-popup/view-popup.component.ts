@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { HashMap, TranslocoService, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoService, TranslocoDirective } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "../../view/view-info";
 import { TextInputLogic, TextInputValidator } from '../../components/textinput/logic/text-input-logic';
@@ -102,7 +102,7 @@ export class ViewPopupComponent {
     return target;
   }
 
-  translate(key: string, params?: HashMap): string {
+  translate(key: string, params?: Record<string, unknown>): string {
     return this.translation.translate("view.viewPopup." + key, params);
   }
 
