@@ -16,7 +16,10 @@
       "protectedComponentName": "Naam beschermd onderdeel",
       "ocpd": "OCPD",
       "rcd": "RCD",
-      "afdd": "AFDD"
+      "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD aardlekselectiviteit",
+      "rcdEarthFaultSelectivity": "RCD aardlekselectiviteit",
+      "afddEarthFaultSelectivity": "AFDD aardlekselectiviteit"
     }
   },
   "customeditors": {

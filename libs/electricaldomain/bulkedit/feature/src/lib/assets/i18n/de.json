@@ -16,7 +16,10 @@
       "protectedComponentName": "Name der geschützten Komponente",
       "ocpd": "OCPD",
       "rcd": "RCD",
-      "afdd": "AFDD"
+      "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD Erdschluss-Selektivität",
+      "rcdEarthFaultSelectivity": "RCD Erdschluss-Selektivität",
+      "afddEarthFaultSelectivity": "AFDD Erdschluss-Selektivität"
     }
   },
   "customeditors": {
