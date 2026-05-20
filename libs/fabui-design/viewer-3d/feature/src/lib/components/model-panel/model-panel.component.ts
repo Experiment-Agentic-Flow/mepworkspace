@@ -334,13 +334,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
       tooltip: 'Bill of Materials',
       active: this.isOpen() && this.activeView() === 'bom',
     },
-    {
-      id: 'appearance',
-      icon: 'brush',
-      label: 'Appearance',
-      tooltip: 'Appearance',
-      active: this.isOpen() && this.activeView() === 'appearance',
-    },
   ]);
 
   // Header actions for SidePanel
@@ -599,14 +592,6 @@ export class ModelPanelComponent implements AfterViewInit, OnDestroy {
         this.close();
       } else {
         this.activeView.set('bom');
-        this.open();
-      }
-    } else if (item.id === 'appearance') {
-      // If already open and showing appearance, close it; otherwise open and switch to appearance
-      if (this.isOpen() && this.activeView() === 'appearance') {
-        this.close();
-      } else {
-        this.activeView.set('appearance');
         this.open();
       }
     }
