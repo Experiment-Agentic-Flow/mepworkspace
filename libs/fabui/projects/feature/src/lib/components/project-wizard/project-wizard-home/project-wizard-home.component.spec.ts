@@ -8,6 +8,7 @@ describe('ProjectWizardHomeComponent', () => {
 	let fixture: ComponentFixture<ProjectWizardHomeComponent>;
 
 	beforeEach(async () => {
+		jest.resetAllMocks();
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectWizardHomeComponent,
@@ -60,44 +61,52 @@ describe('ProjectWizardHomeComponent', () => {
 		expect(advanceSpy).toHaveBeenCalled();
 	});
 
-	it('should reset non-null preference when isActive becomes true', () => {
+	it('should reset non-null preference when isActive becomes true', fakeAsync(() => {
 		component.form.controls.preference.setValue('include', { emitEvent: false });
 
 		fixture.componentRef.setInput('isActive', true);
-		TestBed.flushEffects();
+		fixture.detectChanges();
+		flushMicrotasks();
+		flushMicrotasks();
 
 		expect(component.form.controls.preference.value).toBeNull();
-	});
+	}));
 
-	it('should handle resetSelection when preference is already null on isActive', () => {
+	it('should handle resetSelection when preference is already null on isActive', fakeAsync(() => {
 		expect(component.form.controls.preference.value).toBeNull();
 
 		fixture.componentRef.setInput('isActive', true);
-		TestBed.flushEffects();
+		fixture.detectChanges();
+		flushMicrotasks();
+		flushMicrotasks();
 
 		expect(component.form.controls.preference.value).toBeNull();
-	});
+	}));
 
-	it('should skip reset when isResetting is already true', () => {
+	it('should skip reset when isResetting is already true', fakeAsync(() => {
 		(component as any).isResetting = true;
 		const resetSpy = jest.spyOn(component as any, 'resetSelection');
 
 		fixture.componentRef.setInput('isActive', true);
-		TestBed.flushEffects();
+		fixture.detectChanges();
+		flushMicrotasks();
+		flushMicrotasks();
 
 		expect(resetSpy).not.toHaveBeenCalled();
-	});
+	}));
 
-	it('should not update preference when value already matches skipIntegrations', () => {
+	it('should not update preference when value already matches skipIntegrations', fakeAsync(() => {
 		component.form.controls.preference.setValue('skip', { emitEvent: false });
 		const setValueSpy = jest.spyOn(component.form.controls.preference, 'setValue');
 
 		fixture.componentRef.setInput('skipIntegrations', true);
-		TestBed.flushEffects();
+		fixture.detectChanges();
+		flushMicrotasks();
+		flushMicrotasks();
 
 		expect(component.form.controls.preference.value).toBe('skip');
 		expect(setValueSpy).not.toHaveBeenCalled();
-	});
+	}));
 
 	it('should return false from isSelected when preference does not match', () => {
 		component.form.controls.preference.setValue('include', { emitEvent: false });

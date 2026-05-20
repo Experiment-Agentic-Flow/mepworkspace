@@ -213,6 +213,55 @@ describe('ProjectEditorComponent', () => {
     expect(component.draft()).toEqual({ name: 'Project A' });
   });
 
+  it('should report no changes when project is missing', () => {
+    component.project.set(null);
+    component.draft.set({ name: 'Project A' });
+
+    expect(component.hasChanges()).toBe(false);
+  });
+
+  it('should report changes when draft differs from project', () => {
+    const project = { id: 'proj-1', name: 'Project A', tags: ['alpha'] } as Project;
+    component.project.set(project);
+    component.draft.set({ ...project });
+
+    expect(component.hasChanges()).toBe(false);
+
+    component.draft.set({ ...project, name: 'Updated' });
+
+    expect(component.hasChanges()).toBe(true);
+  });
+
+  it('should keep draft unchanged when reset is called without project', () => {
+    component.project.set(null);
+    component.draft.set({ name: 'Draft Name', tags: ['draft'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual({ name: 'Draft Name', tags: ['draft'] });
+  });
+
+  it('should reset draft tags when project has tags', () => {
+    const project = { id: 'proj-1', name: 'Project A', tags: ['alpha'] } as Project;
+    component.project.set(project);
+    component.draft.set({ name: 'Draft Name', tags: ['beta'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual(expect.objectContaining({ id: 'proj-1', tags: ['alpha'] }));
+    expect(component.draft().tags).not.toBe(project.tags);
+  });
+
+  it('should reset draft tags to empty when project has none', () => {
+    const project = { id: 'proj-1', name: 'Project A' } as Project;
+    component.project.set(project);
+    component.draft.set({ name: 'Draft Name', tags: ['beta'] });
+
+    component.resetDraft();
+
+    expect(component.draft()).toEqual(expect.objectContaining({ id: 'proj-1', tags: [] }));
+  });
+
   it('should update tab validity when validity changes', () => {
     component.onValidityChange('integrations', false);
 
