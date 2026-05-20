@@ -7,6 +7,10 @@
   overflow: hidden;
 }
 
+i[role='button'] {
+  cursor: pointer;
+}
+
 .panel-body {
   display: flex;
   flex-direction: column;
