@@ -10,3 +10,4 @@ export * from './lib/models/specialized-stage-item.model';
 export * from './lib/models/specialized-takeoff-stages.model';
 export * from './lib/models/assembly-definition.model';
 export * from './lib/models/assembly-component-definition.model';
+export * from './lib/models/assembly-rollup.model';

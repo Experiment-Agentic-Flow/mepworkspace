@@ -23,6 +23,8 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { featureScopeName } from '../../transloco.scope';
 import { TakeoffAssemblyToReplaceGridComponent } from '../takeoff-assembly-to-replace-grid/takeoff-assembly-to-replace-grid.component';
 import { TakeoffSelectedReplacementAssemblyGridComponent } from '../takeoff-selected-replacement-assembly-grid/takeoff-selected-replacement-assembly-grid.component';
+import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-takeoff-replace-assembly',
@@ -62,6 +64,7 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private contentService = inject(TakeoffContentService);
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Assemblies);
+  private readonly assemblyMapperService = inject(AssemblyMapperService);
 
   readonly FAVORITES_PROVIDER_KEY = 'favorites';
   assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -133,7 +136,6 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
             filter((numberOfAssemblies) => numberOfAssemblies > 1)
           );
       });
-
   }
 
   onClose(): void {
@@ -228,37 +230,23 @@ export class TakeoffReplaceAssemblyComponent implements OnInit {
     });
   }
 
-  onEstimateAssemblySelected(selectedItems: EstimateLineItem[]): void {
-    if (!selectedItems?.length) return;
-
+  onEstimateAssemblySelected(assemblyData): void {
     this.showMepBusy = true;
-    const selectedAssembly = selectedItems[0];
-    this.loadAndSetSelectedAssembly(selectedAssembly);
+    this.loadAndSetSelectedAssembly(assemblyData);
   }
 
-  private loadAndSetSelectedAssembly(assembly: EstimateLineItem): void {
+  private loadAndSetSelectedAssembly(assemblyData): void {
     this.assemblyTakeoffService
-      .getAssemblyContents(assembly.estimateId, assembly.id)
+      .getAssemblyDefinition(assemblyData.estimateId, assemblyData.itemId)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((components) => {
-        const updatedAssembly: EstimateLineItem = {
-          ...assembly,
-          children: components,
-          assemblyType: this.calculateAssemblyType(components),
-        };
+      .subscribe((definition) => {
+        const { components, ...assemblyDefinitionWithoutComponents } = definition;
+        const updatedAssembly = {
+          id: Guid.create().toString(),
+          ...assemblyDefinitionWithoutComponents,
+          children: components.map(this.assemblyMapperService.mapComponentDefinitionToLineItem),
+        } as EstimateLineItem;
         this.estimateTakeoffFacade.setSelectedLineItem(updatedAssembly);
       });
-  }
-
-  private calculateAssemblyType(components: EstimateLineItem[]): AssemblyType | null {
-    if (!components?.length) return null;
-
-    const hasCount = components.some((component) => component.measureType === ItemMeasureType.Count);
-    const hasLength = components.some((component) => component.measureType === ItemMeasureType.Length);
-
-    if (hasCount && hasLength) return AssemblyType.LengthAndCount;
-    if (hasCount) return AssemblyType.Count;
-    if (hasLength) return AssemblyType.Length;
-    return null;
   }
 }
