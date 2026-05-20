@@ -3,21 +3,30 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { HTTP_INTERCEPTORS, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ErrorHandlingInterceptorService } from './error-handling-interceptor.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { AccessManagerService } from 'libs/building-materials-publications/file-generation/feature/src/lib/services';
 
 describe('ErrorHandlingInterceptorService', () => {
   let httpMock: HttpTestingController;
   let httpClient: HttpClient;
   let toastService: MepToastService;
+  let accessManagerService: AccessManagerService;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     const toastServiceMock = {
       error: jest.fn(),
+    };
+
+    const accessManagerServiceMock = {
+      setAppForbiddenAccess: jest.fn(),
     };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         { provide: MepToastService, useValue: toastServiceMock },
+        { provide: AccessManagerService, useValue: accessManagerServiceMock },
         { provide: HTTP_INTERCEPTORS, useClass: ErrorHandlingInterceptorService, multi: true },
       ],
     });
@@ -25,6 +34,7 @@ describe('ErrorHandlingInterceptorService', () => {
     httpMock = TestBed.inject(HttpTestingController);
     httpClient = TestBed.inject(HttpClient);
     toastService = TestBed.inject(MepToastService);
+    accessManagerService = TestBed.inject(AccessManagerService);
   });
 
   afterEach(() => {
@@ -59,6 +69,32 @@ describe('ErrorHandlingInterceptorService', () => {
     const req = httpMock.expectOne('/test');
     req.flush({ data: 'test data' });
 
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should call setAppForbiddenAccess(false) when request is successful', () => {
+    httpClient.get('/test').subscribe();
+
+    const req = httpMock.expectOne('/test');
+    req.flush({ data: 'test data' });
+
+    expect(accessManagerService.setAppForbiddenAccess).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setAppForbiddenAccess(true) when error status is 403', () => {
+    httpClient.get('/test').subscribe({
+      error: () => {},
+    });
+
+    const req = httpMock.expectOne('/test');
+    const mockError = new HttpErrorResponse({
+      status: 403,
+      statusText: 'Forbidden',
+    });
+
+    req.flush(null, mockError);
+
+    expect(accessManagerService.setAppForbiddenAccess).toHaveBeenCalledWith(true);
     expect(toastService.error).not.toHaveBeenCalled();
   });
 
