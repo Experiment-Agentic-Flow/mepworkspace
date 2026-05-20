@@ -3,7 +3,6 @@
  */
 
 import { defineConfig, devices } from '@playwright/test';
-import { join } from 'path';
 import { ConfigurationHelper } from './src/Core/Configuration/configuration-helper';
 
 /**
@@ -31,6 +30,12 @@ export default defineConfig({
   testDir: './src/Tests',
 
   // Resolve Azure App Config credentials once before any worker starts.
+  // global-setup.ts ALSO performs an initial headless Cognito login and writes
+  // .auth/ProjectOwner.json so tests that read AUTH_FILE before the worker
+  // fixture has run (none in the EstMep suite, but defensive) still see a
+  // valid storageState. The EstMep-ProjectOwner project additionally re-logs
+  // in per worker via the `loggedInContext` worker fixture in src/Fixtures
+  // (preserves the in-memory NgRx state the takeoff route resolver needs).
   globalSetup: require.resolve('./global-setup'),
 
   /**
@@ -103,21 +108,30 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
-      // EstMep specs require authenticated storageState — they run exclusively
-      // under EstMep-ProjectOwner which provides it. Ignore them here to prevent
-      // unauthenticated runs that would time out waiting for protected API responses.
+      // EstMep specs go through the worker-scoped `loggedInContext`
+      // fixture in `src/Fixtures/index.ts` for their session, not the
+      // chromium project's default unauthenticated context. Skip them
+      // here so they only run under their own project below.
       testIgnore: /EstMep[\\/]/,
     },
 
-    // EstMep tests — auth is handled in global-setup.ts (always headless).
-    // storageState is written to .auth/ProjectOwner.json before any worker starts.
+    // EstMep tests — each worker drives a fresh Cognito UI login on
+    // first use (see the `loggedInContext` worker fixture in
+    // `src/Fixtures/index.ts`) and reuses the resulting BrowserContext
+    // + Page for every test in the worker. We deliberately do NOT set
+    // `storageState` here: the previous `storageState`-replay design
+    // restored cookies + localStorage but lost the in-memory NgRx
+    // state populated by the login bootstrap chain, which the takeoff
+    // route resolver depends on. Keeping the live login context alive
+    // for the worker's lifetime is what the legacy Selenium suite does
+    // and is what makes the dblclick → takeoff navigation reliable.
     {
       name: 'EstMep-ProjectOwner',
-      testMatch: /EstMep[\/].*\.spec\.ts/,
+      testMatch: /EstMep[\\/].*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         viewport: { width: 1920, height: 1080 },
-        storageState: join(__dirname, '.auth', 'ProjectOwner.json'),
       },
     },
   ],

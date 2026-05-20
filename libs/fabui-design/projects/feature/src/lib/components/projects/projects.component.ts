@@ -470,20 +470,34 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
         this.totalAvgCompletion.set(stats?.totalAvgCompletion ?? 0);
         this.applyFilters();
 
-        if (this.initialLoad() && safeProjects.length > 0) {
-          this.initialLoad.set(false);
-          this.loading.set(false);
-        }
-        this.loadingMore.set(false);
-
         const totalCount = pagination?.totalItems ?? 0;
         const hasMorePages = safeProjects.length < totalCount;
         this.hasMore.set(hasMorePages);
+        
+        // If we already have projects cached, we don't need the initial skeleton
+        if (this.initialLoad() && safeProjects.length > 0) {
+          this.initialLoad.set(false);
+        }
       });
 
+    let hasStartedLoading = false;
     // Subscribe to loading state
     this.dataAccessFacade.loading$.pipe(takeUntilDestroyed()).subscribe((loading: boolean) => {
       this.loading.set(loading);
+      
+      if (loading) {
+        hasStartedLoading = true;
+      }
+      
+      // If loading just finished after an API call
+      if (!loading && hasStartedLoading) {
+        this.loadingMore.set(false);
+        
+        // Clear initial load state since loading has completed
+        if (this.initialLoad()) {
+          this.initialLoad.set(false);
+        }
+      }
     });
 
     // Subscribe to project creation success to close modal
@@ -502,7 +516,7 @@ export class ProjectsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Load first page of projects
     this.loading.set(true); // Set loading state for skeleton display
-    this.loadingMore.set(true);
+    // Do not set loadingMore to true on initial load
     this.dataAccessFacade.getProjects(this.currentPage(), this.pageSize());
   }
 
