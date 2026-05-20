@@ -8,6 +8,8 @@
 }
 
 .search-text-popup-dropdown {
+  position: relative;
+  z-index: 52;
   padding: 4px;
   border: 1px solid $col_neutral_gray_2;
   background: $col_neutral_white;
@@ -42,6 +44,24 @@
   text-align: center;
   white-space: nowrap;
   user-select: none;
+}
+
+.search-result-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid $col_neutral_gray_2;
+    border-top-color: $col_blue_light;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
 }
 
 .search-input-wrapper {
@@ -212,13 +232,6 @@
   &:hover {
     background: $col_neutral_gray_0;
   }
-}
-
-.search-all-drawings-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: transparent;
 }
 
 .search-all-drawings-panel {

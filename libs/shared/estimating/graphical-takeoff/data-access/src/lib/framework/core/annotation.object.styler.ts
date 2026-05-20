@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { fabric } from 'fabric';
 import { ColorUtilities } from '../../utils/color-utilities';
 import { StyleConstants } from '../config/style-constants';
@@ -12,7 +13,10 @@ import { StyleConstants } from '../config/style-constants';
 export class AnnotationObjectStyler {
   readonly DEFAULT_COLOR = '#000000';
 
-  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private userSettingsApi: UserSettingsApi
+  ) {}
 
   createSelectShadow() {
     const options = this.buildShadowOptions(StyleConstants.SELECT_SHADOW);
@@ -77,14 +81,9 @@ export class AnnotationObjectStyler {
           StyleConstants.STYLE_OPTIONS.circleOpacity
         );
       } else if (!objectStyles.linked) {
-        objectStyles.stroke = ColorUtilities.convertHexToRGBA(
-          objectStyles.stroke,
-          StyleConstants.STYLE_OPTIONS.unlinkedOpacity
-        );
-        objectStyles.fill = ColorUtilities.convertHexToRGBA(
-          objectStyles.fill,
-          StyleConstants.STYLE_OPTIONS.unlinkedOpacity
-        );
+        const unlinkedOpacity = this.userSettingsApi.userSettings().canvasSettings.unlinkedTakeoffOpacity / 100;
+        objectStyles.stroke = ColorUtilities.convertHexToRGBA(objectStyles.stroke, unlinkedOpacity);
+        objectStyles.fill = ColorUtilities.convertHexToRGBA(objectStyles.fill, unlinkedOpacity);
       }
     } else if (
       obj.groupType === AnnotationGroupType.freehandHighlighter ||

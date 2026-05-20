@@ -27,6 +27,7 @@ import {
 import {
   ViewerIntegrationService,
   AssemblyFacade,
+  IFabItem,
   BomStateService,
   BOMGridFilterState,
   ConnectivityIndexService,
@@ -121,6 +122,11 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private selectedProjectFromStore = toSignal(this.projectsFacade.selectedProject$, { initialValue: null });
   private tcFilesFromStore = toSignal(this.projectsFacade.filesAndFolders$, { initialValue: [] as FSObject[] });
 
+  /** WPs created in the panels (AssemblyFacade NgRx store). */
+  private storeWorkPackages = toSignal(this.assemblyFacade.allWorkPackages$, { initialValue: [] as IFabItem[] });
+  /** Assemblies created in the panels (AssemblyFacade NgRx store). */
+  private storeAssemblies = toSignal(this.assemblyFacade.allAssemblies$, { initialValue: [] as IFabItem[] });
+
   // Inputs
   panelLayout = input<'side' | 'bottom'>('side');
 
@@ -141,9 +147,101 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // State
   bomItems = signal<BOMItem[]>([]);
-  workPackages = signal<WorkPackage[]>([]);
-  spools = signal<Spool[]>([]);
-  assemblies = signal<BOMAssembly[]>([]);
+  /** WPs from the loaded BOM payload (mock or Westminster). */
+  private loadedWorkPackages = signal<WorkPackage[]>([]);
+  /** Spools from the loaded BOM payload. */
+  private loadedSpools = signal<Spool[]>([]);
+  /** Assemblies from the loaded BOM payload. */
+  private loadedAssemblies = signal<BOMAssembly[]>([]);
+
+  /**
+   * Merged WP list: combines loaded payload WPs with panel-created WPs from the store.
+   * Store WPs take precedence (by id) so panel changes are always reflected.
+   */
+  workPackages = computed<WorkPackage[]>(() => {
+    const loaded = this.loadedWorkPackages();
+    const storeWps = this.storeWorkPackages();
+    if (storeWps.length === 0) return loaded;
+
+    const merged = new Map<string, WorkPackage>();
+    for (const wp of loaded) merged.set(wp.id, wp);
+    for (const fabItem of storeWps) {
+      merged.set(fabItem.id, this.fabItemToWorkPackage(fabItem));
+    }
+    return Array.from(merged.values());
+  });
+
+  /**
+   * Merged spool/assembly list: combines loaded payload spools with panel-created assemblies.
+   * The grid uses "spool" terminology internally; the UI shows them as "Assembly".
+   */
+  spools = computed<Spool[]>(() => {
+    const loaded = this.loadedSpools();
+    const storeAssemblies = this.storeAssemblies();
+    if (storeAssemblies.length === 0) return loaded;
+
+    const merged = new Map<string, Spool>();
+    for (const sp of loaded) merged.set(sp.id, sp);
+    for (const fabItem of storeAssemblies) {
+      merged.set(fabItem.id, this.fabItemToSpool(fabItem));
+    }
+    return Array.from(merged.values());
+  });
+
+  assemblies = computed<BOMAssembly[]>(() => {
+    const loaded = this.loadedAssemblies();
+    const storeAssemblies = this.storeAssemblies();
+    if (storeAssemblies.length === 0) return loaded;
+
+    const merged = new Map<string, BOMAssembly>();
+    for (const a of loaded) merged.set(a.id, a);
+    for (const fabItem of storeAssemblies) {
+      merged.set(fabItem.id, this.fabItemToAssembly(fabItem));
+    }
+    return Array.from(merged.values());
+  });
+
+  /**
+   * BOM items enriched with WP/assembly info from the panel store.
+   * When a panel WP or assembly contains element IDs that match a BOM item's `revitElementIds`,
+   * the item's `workPackageId`/`workPackageName` or `spoolId`/`spoolName` fields are stamped.
+   */
+  readonly enrichedBomItems = computed<BOMItem[]>(() => {
+    const items = this.bomItems();
+    const storeWps = this.storeWorkPackages();
+    const storeAssemblies = this.storeAssemblies();
+    if (storeWps.length === 0 && storeAssemblies.length === 0) return items;
+
+    this.connectivityIndex.elementIdMappingCount();
+    const entityToUniqueId = this.connectivityIndex.entityIdToUniqueId;
+
+    const wpElementMap = this.buildElementToFabItemMap(storeWps, entityToUniqueId);
+    const assyElementMap = this.buildElementToFabItemMap(storeAssemblies, entityToUniqueId);
+    if (wpElementMap.size === 0 && assyElementMap.size === 0) return items;
+
+    return items.map((item) => {
+      const rids = item.revitElementIds;
+      if (!rids?.length) return item;
+      let patch: Partial<BOMItem> | null = null;
+      for (const rid of rids) {
+        if (!item.workPackageId) {
+          const wp = wpElementMap.get(rid);
+          if (wp) {
+            const wpStatus = wp.fabDataWorkPackage?.status as BOMItem['status'];
+            patch = { ...patch, workPackageId: wp.id, workPackageName: wp.name, ...(wpStatus ? { status: wpStatus } : {}) };
+          }
+        }
+        if (!item.spoolId) {
+          const assy = assyElementMap.get(rid);
+          if (assy) {
+            patch = { ...patch, spoolId: assy.id, spoolName: assy.name };
+          }
+        }
+        if (patch?.workPackageId && patch?.spoolId) break;
+      }
+      return patch ? { ...item, ...patch } : item;
+    });
+  });
 
   bomLoading = signal(false);
   bomError = signal<string | null>(null);
@@ -251,7 +349,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       return allModelIds;
     }
 
-    const items = this.bomItems();
+    const items = this.enrichedBomItems();
     if (items.length === 0) return allModelIds;
 
     const filtered = filterModelPanelBomParts(items as unknown as ModelPanelBomPart[], filterState);
@@ -384,9 +482,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   private clearBomDisplayState(): void {
     this.bomLoadInFlight = false;
     this.bomItems.set([]);
-    this.workPackages.set([]);
-    this.spools.set([]);
-    this.assemblies.set([]);
+    this.loadedWorkPackages.set([]);
+    this.loadedSpools.set([]);
+    this.loadedAssemblies.set([]);
     this.bomLoading.set(false);
     this.bomError.set(null);
     this.selectedItems.set([]);
@@ -630,9 +728,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     const filterAssemblyId = this.filterAssemblyId();
     const filterWorkPackageId = this.filterWorkPackageId();
 
-    this.workPackages.set(workPackages);
-    this.assemblies.set(assemblies);
-    this.spools.set(spools);
+    this.loadedWorkPackages.set(workPackages);
+    this.loadedAssemblies.set(assemblies);
+    this.loadedSpools.set(spools);
 
     if (workerBacked) {
       const defaultFilter = {
@@ -1020,9 +1118,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         if (payload.items?.length) {
           this.bomItems.set(payload.items);
         }
-        if (payload.workPackages) this.workPackages.set(payload.workPackages);
-        if (payload.assemblies) this.assemblies.set(payload.assemblies);
-        if (payload.spools) this.spools.set(payload.spools);
+        if (payload.workPackages) this.loadedWorkPackages.set(payload.workPackages);
+        if (payload.assemblies) this.loadedAssemblies.set(payload.assemblies);
+        if (payload.spools) this.loadedSpools.set(payload.spools);
         break;
 
       case 'BOM_SELECT': {
@@ -1218,6 +1316,91 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
         });
       }
     }
+  }
+
+  // ============================================================================
+  // Store ↔ BOM type conversions
+  // ============================================================================
+
+  private fabItemToWorkPackage(fab: IFabItem): WorkPackage {
+    const allItemIds = this.collectItemIds(fab);
+    return {
+      id: fab.id,
+      name: fab.name,
+      itemIds: allItemIds,
+      priority: 'medium',
+      status: (fab.fabDataWorkPackage?.status as WorkPackage['status']) || 'draft',
+      totalWeight: 0,
+      totalCost: 0,
+      itemCount: allItemIds.length,
+    };
+  }
+
+  private fabItemToSpool(fab: IFabItem): Spool {
+    const allItemIds = this.collectItemIds(fab);
+    return {
+      id: fab.id,
+      name: fab.name,
+      spoolNumber: fab.name,
+      itemIds: allItemIds,
+      workPackageId: fab.workPackageId,
+      status: 'pending',
+      totalWeight: 0,
+      itemCount: allItemIds.length,
+    };
+  }
+
+  private fabItemToAssembly(fab: IFabItem): BOMAssembly {
+    const allItemIds = this.collectItemIds(fab);
+    return {
+      id: fab.id,
+      name: fab.name,
+      itemIds: allItemIds,
+      totalWeight: 0,
+      totalCost: 0,
+      itemCount: allItemIds.length,
+      status: 'validated',
+    };
+  }
+
+  private collectItemIds(fab: IFabItem): string[] {
+    const ids: string[] = [];
+    if (fab.itemIds) ids.push(...fab.itemIds);
+    if (fab.children) {
+      for (const child of fab.children) {
+        ids.push(...this.collectItemIds(child));
+      }
+    }
+    return ids;
+  }
+
+  /**
+   * Build a map from Revit Unique ID → IFabItem for fast BOM enrichment.
+   * Panel items store viewer element IDs ("modelId-entityId"); this resolves
+   * them to Revit Unique IDs via the connectivity index so they can be matched
+   * against BOM item `revitElementIds`.
+   */
+  private buildElementToFabItemMap(
+    fabItems: IFabItem[],
+    entityToUniqueId: ReadonlyMap<number, string>,
+  ): Map<string, IFabItem> {
+    const result = new Map<string, IFabItem>();
+    for (const fab of fabItems) {
+      const allIds = this.collectItemIds(fab);
+      for (const eid of allIds) {
+        const dash = eid.lastIndexOf('-');
+        if (dash < 0) continue;
+        const entityId = parseInt(eid.slice(dash + 1), 10);
+        if (isNaN(entityId)) continue;
+        const uniqueId = entityToUniqueId.get(entityId);
+        if (uniqueId) {
+          result.set(uniqueId, fab);
+          const sDash = uniqueId.lastIndexOf('-');
+          if (sDash >= 0) result.set(uniqueId.slice(sDash + 1), fab);
+        }
+      }
+    }
+    return result;
   }
 
   private seedDetachedWindowSessionToken(): void {

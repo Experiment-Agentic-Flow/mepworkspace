@@ -99,6 +99,43 @@ describe('BulkEditGridComponent', () => {
     expect(outputSpy).toHaveBeenCalledWith(event);
   });
 
+  describe('load panel', () => {
+    it('should have isLoading false and loadingText empty when loading input is false', () => {
+      fixture.componentRef.setInput('loading', false);
+      fixture.detectChanges();
+
+      expect(component.isLoading()).toBe(false);
+      expect(component.loadingText()).toBe('');
+    });
+
+    it('should set isLoading to true and loadingText when loading input has a message', () => {
+      fixture.componentRef.setInput('loading', 'Saving…');
+      fixture.detectChanges();
+
+      expect(component.isLoading()).toBe(true);
+      expect(component.loadingText()).toBe('Saving…');
+    });
+
+    it('should set isLoading back to false when loading input changes from message to false', () => {
+      fixture.componentRef.setInput('loading', 'Saving…');
+      fixture.detectChanges();
+
+      fixture.componentRef.setInput('loading', false);
+      fixture.detectChanges();
+
+      expect(component.isLoading()).toBe(false);
+      expect(component.loadingText()).toBe('');
+    });
+
+    it('should have loadPanelPosition centered on window', () => {
+      expect(component.loadPanelPosition).toEqual({
+        my: 'center',
+        at: 'center',
+        of: window,
+      });
+    });
+  });
+
   it('should build header filter items from displayed values and include blanks only when present', () => {
     gridOptions = {
       keyExpr: 'id',

@@ -60,6 +60,7 @@ describe('AssemblyLibrarySearchService', () => {
             listId: 'listid',
             assemblyType: 'C',
             assemblyCategory: AssemblyCategory.SpecializedBase,
+            key: 'key-1234',
           },
           {
             id: '5678',
@@ -80,12 +81,14 @@ describe('AssemblyLibrarySearchService', () => {
             name: 'assembly 1',
             assemblyType: 'C',
             assemblyCategory: AssemblyCategory.SpecializedBase,
+            key: 'key-1234',
           },
           {
             assemblyId: '5678',
             name: 'assembly 2',
             assemblyType: 'LnC',
             assemblyCategory: AssemblyCategory.Assembly,
+            key: undefined,
           },
         ],
       } as AssemblyLibrarySearchResponse;

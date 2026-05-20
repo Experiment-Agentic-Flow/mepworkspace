@@ -13,8 +13,6 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SearchInfographicComponent } from './default-components/search-infographic/search-infographic.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
-import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
 import { AppliedResultFilterComponent } from './default-components/applied-result-filter/applied-result-filter.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SearchFilterTreeComponent } from './default-components/search-filter-tree/search-filter-tree.component';
@@ -53,8 +51,6 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     SearchInfographicComponent,
-    ResultFilterComponent,
-    ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,
@@ -67,8 +63,6 @@ import { SearchResultDetailsGridComponent } from './default-components/search-re
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     SearchInfographicComponent,
-    ResultFilterComponent,
-    ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
     ResultsGridColumnFilterComponent,

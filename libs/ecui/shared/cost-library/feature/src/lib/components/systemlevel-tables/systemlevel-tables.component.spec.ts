@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal, Signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SystemlevelTablesComponent } from './systemlevel-tables.component';
 
@@ -32,7 +32,8 @@ const featureFlagsApiStub = {
   },
   get flagsLoaded$() {
     return of(true)
-  }
+  },
+  getFlagStatus (flagName: string) { const flag: Signal<boolean> = signal(true); return flag; }
 };
 
 //TODO: Random build failure issue

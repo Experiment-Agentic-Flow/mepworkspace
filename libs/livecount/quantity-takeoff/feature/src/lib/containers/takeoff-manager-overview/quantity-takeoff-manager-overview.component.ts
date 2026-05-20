@@ -30,12 +30,12 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.stateService.showCreateViewDialog(false);
     this.currentGridState$ = this.quantityTakeoffManagerFacade.getCurrentGridState$;
-    this.quantityTakeoffManagerFacade.createDeleteTakeoffEntrySignalRConnection();
+    this.quantityTakeoffManagerFacade.createDeleteTakeoffEntriesSignalRConnection();
     this.quantityTakeoffManagerFacade.createSaveTakeoffWithAnnotationsSignalRConnection();
   }
 
   ngOnDestroy(): void {
-    this.quantityTakeoffManagerFacade.disconnectDeleteTakeoffEntrySignalR();
+    this.quantityTakeoffManagerFacade.disconnectDeleteTakeoffEntriesSignalR();
     this.quantityTakeoffManagerFacade.disconnectSaveTakeoffWithAnnotationsSignalR();
   }
 

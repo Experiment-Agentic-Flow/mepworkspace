@@ -52,9 +52,6 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
-
-    fixture = undefined;
-    component = undefined;
   });
 
   function createComponent() {
@@ -91,8 +88,12 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: 'filename', connectFileId: null }],
-        'selected_estimate_Id',
-        true
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: ''
+        }
       );
     });
 
@@ -112,8 +113,12 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
         expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
           [{ blob: file, fileName: 'filename', connectFileId: null }],
-          'selected_estimate_Id',
-          expected
+          {
+            estimateId: 'selected_estimate_Id',
+            autoRenameDrawings: expected,
+            autoRenamePrefix: undefined,
+            autoRenameSuffix: undefined
+          }
         );
       });
     }
@@ -129,8 +134,10 @@ describe('AddDrawingsWithoutConnectComponent', () => {
 
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
         [{ blob: file, fileName: 'filename', connectFileId: null }],
-        'selected_estimate_Id',
-        false
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: false
+        }
       );
     });
 
@@ -146,6 +153,49 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       expect(drawingsFacade.uploadDrawings).toHaveBeenCalled();
       expect(component.filesToUpload[0].uploadInProgress).toBe(false);
       expect(component.filesToUpload[0].uploadSuccessIcon).toBe(false);
+    });
+
+    it('should pass prefix and suffix values from signals when enabled', async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(true);
+      (drawingsFacade.isAutoRenameEnabled as any).set(true);
+
+      createComponent();
+
+      component.autoRenamePrefix.set('PREFIX_');
+      component.autoRenameSuffix.set('_SUFFIX');
+
+      const file = new File([''], 'filename');
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: 'PREFIX_',
+          autoRenameSuffix: '_SUFFIX'
+        }
+      );
+
+      expect(component.autoRenamePrefix()).toBe('PREFIX_');
+      expect(component.autoRenameSuffix()).toBe('_SUFFIX');
+    });
+
+    it('should pass empty prefix and suffix when extraction is disabled', async () => {
+      (drawingsFacade.runTitleBlockExtraction as any).set(false);
+
+      createComponent();
+
+      const file = new File([''], 'filename');
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: false
+        }
+      );
     });
   });
 
