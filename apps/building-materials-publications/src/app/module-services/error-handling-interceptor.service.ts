@@ -11,7 +11,7 @@ import {
 import { Observable, throwError, tap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AccessManagerService } from 'libs/building-materials-publications/file-generation/feature/src/lib/services';
+import { AccessManagerService } from '@hcworkspace/building-materials-publications/file-generation/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -32,7 +32,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
       catchError((error: HttpErrorResponse) => {
         const errorMessage = 'Something went wrong! Please, try again';
 
-        if (error.status === 403) {
+        if (error.status === 404) {
           this.accessManagerService.setAppForbiddenAccess(true);
         } else if (!this.isSkipped(request, error)) {
           this.toastService.error(errorMessage, 'api-error-toast-message', 5000);
