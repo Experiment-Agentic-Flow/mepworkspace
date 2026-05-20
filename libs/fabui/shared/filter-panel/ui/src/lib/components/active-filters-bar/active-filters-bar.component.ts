@@ -46,4 +46,10 @@ export class ActiveFiltersBarComponent {
   toggleExpanded(): void {
     this.isExpanded.update((v) => !v);
   }
+
+  getAdjustedChipsLength(): number {
+    const chips = this.activeChips();
+    const dueDateCount = chips.filter((chip) => chip.sectionId === 'dueDate').length;
+    return dueDateCount === 2 ? chips.length - 1 : chips.length;
+  }
 }

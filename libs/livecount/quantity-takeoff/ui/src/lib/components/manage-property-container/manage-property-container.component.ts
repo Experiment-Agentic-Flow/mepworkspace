@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -170,7 +171,16 @@ export class ManagePropertyContainerComponent implements OnInit, OnDestroy {
   }
 
   onInlineEditConfirmed(event: { name: string; type: number }): void {
-    // Save functionality will be implemented as part of a separate story
+    // Create PropertyInfo object for custom property
+    const customProperty: PropertyInfo = {
+      id: Guid.create().toString(),
+      name: event.name,
+      type: event.type as PropertyType,
+      isHidden: false,
+      isCustomProperty: true,
+      activatedDate: new Date(),
+    };
+    this.draggableActiveColumnsList = [...this.draggableActiveColumnsList, customProperty];
     this.isInlineEditInProgress.set(false);
   }
 

@@ -29,9 +29,9 @@ export class PricingUpdateFacade {
     );
   }
 
-  applyPricingUpdates(pricingUpdateId: string, estimateId: string) {
+  applyPricingUpdates(pricingUpdateId: string, estimateId: string, overwriteEstimatePrices: boolean) {
     this.store.dispatch(
-      PricingUpdateActions.applyPricingUpdates({ pricingUpdateId, estimateId })
+      PricingUpdateActions.applyPricingUpdates({ pricingUpdateId, estimateId, overwriteEstimatePrices })
     );
   }
 }

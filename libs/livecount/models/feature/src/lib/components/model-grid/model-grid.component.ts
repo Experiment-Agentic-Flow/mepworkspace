@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
@@ -31,6 +31,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly activeVersionPropertyName = 'activeVersion';
   isAddNewVersion = false;
   selectedModelForVersioning: Model3D;
+  isUpdateVersionDialogVisible = signal(false);
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
@@ -68,6 +69,17 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     // Subscribe to add version button clicks from version cell template
     this.modelActionsService.addVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
       this.onAddNewVersion(model);
+    });
+
+    // Subscribe to update version button clicks from version cell template
+    this.modelActionsService.updateVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
+      this.selectedModelForVersioning = model;
+      this.isUpdateVersionDialogVisible.set(true);
+
+      // Ensure SignalR hub is connected for real-time conversion progress
+      if (!this.isHubConnected) {
+        this.modelsFacade.addModelsButtonClicked();
+      }
     });
 
     // Get the selected estimate ID
@@ -195,6 +207,33 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedModelForVersioning = null;
   }
 
+  onUpdateVersionConfirm(): void {
+    const model = this.selectedModelForVersioning;
+
+    const newest = model.newestAvailableVersion;
+
+    this.modelsFacade.addModelVersion({
+      modelId: model.id,
+      connectFileId: newest.id,
+      versionId: newest.versionId,
+      name: newest.name,
+      thumbnailPath: '',
+    });
+
+    this.closeUpdateVersionDialog();
+  }
+
+  onUpdateVersionChange(): void {
+    const model = this.selectedModelForVersioning;
+
+    this.onAddNewVersion(model);
+    this.closeUpdateVersionDialog();
+  }
+
+  closeUpdateVersionDialog(): void {
+    this.isUpdateVersionDialogVisible.set(false);
+  }
+
   onRowUpdating = (event: any): void => {
     const [propertyName, updatedValue] = this.getUpdatedProperty(event.newData);
     const modelId = event.key;
@@ -220,13 +259,13 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.mepGrid.dxGrid.instance.cancelEditData();
       // Restore to default value: v{versionNumber}
       const defaultValue = `v${event.oldData.activeVersion.versionNumber}`;
-      
+
       // Update the model in the data source
-      const model = this.models.find(m => m.id === modelId);
+      const model = this.models.find((m) => m.id === modelId);
       if (model && model.activeVersion) {
         (model.activeVersion as any)[fieldName] = defaultValue;
       }
-      
+
       // Refresh the grid to display the updated value
       this.mepGrid.dxGrid.instance.refresh();
     }
