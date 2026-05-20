@@ -48,11 +48,11 @@ export class IntegratedDistributorsGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private gridConfig: IntegratedDistributorsGridConfig,
-    private branchSearchTranslocoLoadService: IntegratedDistributorsTranslocoLoadService
+    private integratedDistributorsTranslocoLoadService: IntegratedDistributorsTranslocoLoadService
   ) {}
 
   ngOnInit(): void {
-    this.branchSearchTranslocoLoadService.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.integratedDistributorsTranslocoLoadService.isTranslationLoaded$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.setupGridOptions();
       this.setupDataSource();
     });
