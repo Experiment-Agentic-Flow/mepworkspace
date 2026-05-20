@@ -12,6 +12,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService as EstimateAssembliesDatasourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -53,6 +54,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   private selectedRows = new BehaviorSubject<{ itemId: string; catalog: string }[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
   private coreTakeoffApi = inject(CoreTakeoffApi);
+  private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     private columnDefinitions: EstimateAssembliesGridColumnDefinition,
@@ -97,6 +99,10 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
     });
+
+    this.gridOptions.onRowUpdated = (e) => {
+      this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
+    };
 
     this.coreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();

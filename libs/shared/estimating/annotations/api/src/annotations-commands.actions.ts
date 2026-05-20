@@ -34,11 +34,6 @@ export const syncDeletedAnnotationGroups = createAction(
   (deletedMeasurementIds: string[]) => ({ deletedMeasurementIds })
 );
 
-export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
-  '[Annotations API] Update Annotation Group Update Takeoff Saga Success',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
 export const loadAnnotationGroupsForDrawing = createAction(
   '[Annotations API] Load Annotation Groups For Drawing',
@@ -51,7 +46,6 @@ export const AnnotationCommands = {
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroups,
   syncDeletedAnnotationGroups,
-  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   reloadAnnotationGroups,
   loadAnnotationGroupsForDrawing,
 };
