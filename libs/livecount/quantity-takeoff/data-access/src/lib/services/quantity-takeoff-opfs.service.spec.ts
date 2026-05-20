@@ -313,11 +313,17 @@ describe('QuantityTakeoffOPFSService', () => {
 
   describe('saveConnectFile', () => {
     it('should save data to a file successfully', (done) => {
-      quantityTakeoffOPFSService.saveConnectFile(mockConnectFileId, 'version-test', mockConnectFileItems).subscribe((result) => {
-        expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(mockConnectFileId, 'version-test', mockConnectFileItems);
-        expect(result).toBe(true);
-        done();
-      });
+      quantityTakeoffOPFSService
+        .saveConnectFile(mockConnectFileId, 'version-test', mockConnectFileItems)
+        .subscribe((result) => {
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(
+            mockConnectFileId,
+            'version-test',
+            mockConnectFileItems
+          );
+          expect(result).toBe(true);
+          done();
+        });
     });
 
     it('should propagate errors when writing data fails', (done) => {
@@ -536,8 +542,8 @@ describe('QuantityTakeoffOPFSService', () => {
           connectVersionId: 'version-model-1',
           fileDownloadUrl: 'https://example.com/model1.json',
         },
-        groupingDefinition: [],
-        selectedItemTypes: [],
+        groupingDefinition: [] as string[],
+        selectedItemTypes: [] as string[],
       } as Model3D,
       {
         activeVersion: {
@@ -545,8 +551,8 @@ describe('QuantityTakeoffOPFSService', () => {
           connectVersionId: 'version-model-2',
           fileDownloadUrl: 'https://example.com/model2.json',
         },
-        groupingDefinition: [],
-        selectedItemTypes: [],
+        groupingDefinition: [] as string[],
+        selectedItemTypes: [] as string[],
       } as Model3D,
     ];
 
@@ -572,7 +578,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should skip download for existing models and return true', (done) => {
       // Arrange: both models already exist
       opfsServiceMock.connectFileExists
-        .mockResolvedValueOnce(true)  // model-1 exists
+        .mockResolvedValueOnce(true) // model-1 exists
         .mockResolvedValueOnce(true); // model-2 exists
 
       // Act
@@ -610,9 +616,7 @@ describe('QuantityTakeoffOPFSService', () => {
           json: jest.fn().mockResolvedValue(mockModelData2),
         });
 
-      opfsServiceMock.saveConnectFileData
-        .mockResolvedValueOnce(true)
-        .mockResolvedValueOnce(true);
+      opfsServiceMock.saveConnectFileData.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
 
       // Act
       quantityTakeoffOPFSService.downloadConnectModels(mockModels).subscribe({
@@ -624,8 +628,16 @@ describe('QuantityTakeoffOPFSService', () => {
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model1.json');
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model2.json');
           expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledTimes(2);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-1', 'version-model-1', mockModelData1);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', 'version-model-2', mockModelData2);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(
+            'model-1',
+            'version-model-1',
+            mockModelData1
+          );
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(
+            'model-2',
+            'version-model-2',
+            mockModelData2
+          );
           done();
         },
         error: done.fail,
@@ -637,7 +649,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const mockModelData2 = [{ id: 'item-2', parentId: null }];
 
       opfsServiceMock.connectFileExists
-        .mockResolvedValueOnce(true)  // model-1 exists
+        .mockResolvedValueOnce(true) // model-1 exists
         .mockResolvedValueOnce(false); // model-2 doesn't exist
 
       (global.fetch as jest.Mock).mockResolvedValueOnce({
@@ -656,7 +668,11 @@ describe('QuantityTakeoffOPFSService', () => {
           expect(global.fetch).toHaveBeenCalledTimes(1);
           expect(global.fetch).toHaveBeenCalledWith('https://example.com/model2.json');
           expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledTimes(1);
-          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith('model-2', 'version-model-2', mockModelData2);
+          expect(opfsServiceMock.saveConnectFileData).toHaveBeenCalledWith(
+            'model-2',
+            'version-model-2',
+            mockModelData2
+          );
           done();
         },
         error: done.fail,
@@ -767,7 +783,9 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should process connect files data successfully', (done) => {
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([
+          { connectFileId: 'test-connect-file-id', versionId: 'version-test' },
+        ]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -806,7 +824,9 @@ describe('QuantityTakeoffOPFSService', () => {
         .mockReturnValue(throwError(new Error('Failed to load change sets')));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([
+          { connectFileId: 'test-connect-file-id', versionId: 'version-test' },
+        ]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -827,7 +847,9 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: true }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([
+          { connectFileId: 'test-connect-file-id', versionId: 'version-test' },
+        ]);
         expect(opfsServiceMock.savePSetDefinitions).toHaveBeenCalledWith([]);
         expect(opfsServiceMock.saveChangesets).toHaveBeenCalledWith(mockEstimateId, []);
         expect(opfsServiceMock.saveManualTakeoffData).toHaveBeenCalledWith(mockEstimateId, []);
@@ -841,7 +863,9 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest.fn().mockReturnValue(of({ success: false }));
 
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([{ connectFileId: 'test-connect-file-id', versionId: 'version-test' }]);
+        expect(quantityTakeoffService.getPsetDefinitions).toHaveBeenCalledWith([
+          { connectFileId: 'test-connect-file-id', versionId: 'version-test' },
+        ]);
         // @ts-ignore - Verify sendToDataProcessor was called
         expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
           DataProcessorMessageType.ProcessConnectFileData,
@@ -917,99 +941,99 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-  it('should return empty array when getPsetDefinitions fails', (done) => {
-    // Arrange: Mock getPsetDefinitions to throw an error
-    quantityTakeoffService.getPsetDefinitions.mockReturnValue(throwError(() => new Error('Network error')));
+    it('should return empty array when getPsetDefinitions fails', (done) => {
+      // Arrange: Mock getPsetDefinitions to throw an error
+      quantityTakeoffService.getPsetDefinitions.mockReturnValue(throwError(() => new Error('Network error')));
 
-    // Mock worker
-    const workerSpy = jest.fn().mockReturnValue(of({ success: true }));
-    // @ts-ignore
-    quantityTakeoffOPFSService['sendToDataProcessor'] = workerSpy;
+      // Mock worker
+      const workerSpy = jest.fn().mockReturnValue(of({ success: true }));
+      // @ts-ignore
+      quantityTakeoffOPFSService['sendToDataProcessor'] = workerSpy;
 
-    // Act
-    quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
-      next: (result) => {
-        // Assert: Should still succeed with empty psetDefinitions
-        expect(result).toBe(true);
-        expect(workerSpy).toHaveBeenCalledWith(
-          DataProcessorMessageType.ProcessConnectFileData,
-          expect.objectContaining({
-            modelsList: mockModels,
-            estimateId: mockEstimateId,
-            isMetricJob: false,
-          })
-        );
-        done();
-      },
-      error: done.fail,
+      // Act
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
+        next: (result) => {
+          // Assert: Should still succeed with empty psetDefinitions
+          expect(result).toBe(true);
+          expect(workerSpy).toHaveBeenCalledWith(
+            DataProcessorMessageType.ProcessConnectFileData,
+            expect.objectContaining({
+              modelsList: mockModels,
+              estimateId: mockEstimateId,
+              isMetricJob: false,
+            })
+          );
+          done();
+        },
+        error: done.fail,
+      });
     });
-  });
 
-  it('should return false when cleanupEstimateDirectory fails', (done) => {
-    // Arrange: Mock cleanup to fail
-    opfsServiceMock.cleanupEstimateDirectory.mockResolvedValue(false);
+    it('should return false when cleanupEstimateDirectory fails', (done) => {
+      // Arrange: Mock cleanup to fail
+      opfsServiceMock.cleanupEstimateDirectory.mockResolvedValue(false);
 
-    // Act
-    quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
-      next: (result) => {
-        // Assert: Should return false when cleanup fails
-        expect(result).toBe(false);
-        expect(opfsServiceMock.cleanupEstimateDirectory).toHaveBeenCalledWith(mockEstimateId);
-        // Worker should not be called if cleanup failed
-        done();
-      },
-      error: done.fail,
+      // Act
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
+        next: (result) => {
+          // Assert: Should return false when cleanup fails
+          expect(result).toBe(false);
+          expect(opfsServiceMock.cleanupEstimateDirectory).toHaveBeenCalledWith(mockEstimateId);
+          // Worker should not be called if cleanup failed
+          done();
+        },
+        error: done.fail,
+      });
     });
-  });
 
-  it('should return false when metadata saving fails but processing succeeded', (done) => {
-    // Arrange: Mock worker to succeed
-    const workerSpy = jest.fn().mockReturnValue(of({ success: true }));
-    // @ts-ignore
-    quantityTakeoffOPFSService['sendToDataProcessor'] = workerSpy;
+    it('should return false when metadata saving fails but processing succeeded', (done) => {
+      // Arrange: Mock worker to succeed
+      const workerSpy = jest.fn().mockReturnValue(of({ success: true }));
+      // @ts-ignore
+      quantityTakeoffOPFSService['sendToDataProcessor'] = workerSpy;
 
-    // Mock metadata save to fail
-    opfsServiceMock.saveProcessingMetadata.mockResolvedValue(false);
+      // Mock metadata save to fail
+      opfsServiceMock.saveProcessingMetadata.mockResolvedValue(false);
 
-    // Spy on console.warn
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
+      // Spy on console.warn
+      const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
 
-    // Act
-    quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
-      next: (result) => {
-        // Assert: Should return false if metadata save failed
-        expect(result).toBe(false);
-        done();
-      },
-      error: done.fail,
+      // Act
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
+        next: (result) => {
+          // Assert: Should return false if metadata save failed
+          expect(result).toBe(false);
+          done();
+        },
+        error: done.fail,
+      });
     });
-  });
 
-  it('should handle and recover from loadProcessingMetadata throwing an error', (done) => {
-    // Arrange: Mock loadProcessingMetadata to throw synchronous error
-    opfsServiceMock.loadProcessingMetadata.mockRejectedValue(new Error('OPFS metadata file corrupted'));
+    it('should handle and recover from loadProcessingMetadata throwing an error', (done) => {
+      // Arrange: Mock loadProcessingMetadata to throw synchronous error
+      opfsServiceMock.loadProcessingMetadata.mockRejectedValue(new Error('OPFS metadata file corrupted'));
 
-    // Spy on console.error to verify error logging (optional)
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      // Spy on console.error to verify error logging (optional)
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-    // Act
-    quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
-      next: (result) => {
-        // Assert: Should return false instead of crashing
-        expect(result).toBe(false);
-        expect(opfsServiceMock.loadProcessingMetadata).toHaveBeenCalledWith(mockEstimateId);
+      // Act
+      quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe({
+        next: (result) => {
+          // Assert: Should return false instead of crashing
+          expect(result).toBe(false);
+          expect(opfsServiceMock.loadProcessingMetadata).toHaveBeenCalledWith(mockEstimateId);
 
-        // Clean up spy
-        consoleErrorSpy.mockRestore();
-        done();
-      },
-      error: (err) => {
-        // Should not reach error handler - catchError should convert to false
-        consoleErrorSpy.mockRestore();
-        done.fail('Should not throw error, should return false instead');
-      },
+          // Clean up spy
+          consoleErrorSpy.mockRestore();
+          done();
+        },
+        error: (err) => {
+          // Should not reach error handler - catchError should convert to false
+          consoleErrorSpy.mockRestore();
+          done.fail('Should not throw error, should return false instead');
+        },
+      });
     });
-  });
   });
 
   describe('projectItemFields', () => {
@@ -1611,41 +1635,6 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('replaceEstimateItem', () => {
-    it('should replace an estimate item successfully', async () => {
-      const updatedItem: ConnectFileItem = {
-        id: 'item-1',
-        itemType: ArchitecturalItemTypes.objectType,
-        connectFileId: 'ref1',
-        origin: OriginType.model3D,
-        count: { value: 10 },
-      };
-
-      // Mock the OPFS replaceEstimateItem method
-      opfsServiceMock.replaceEstimateItem = jest.fn().mockResolvedValue(true);
-
-      const result = await quantityTakeoffOPFSService.replaceEstimateItem(updatedItem);
-      expect(opfsServiceMock.replaceEstimateItem).toHaveBeenCalledWith(mockEstimateId, updatedItem);
-      expect(result).toBe(true);
-    });
-
-    it('should handle errors when replacing an estimate item', async () => {
-      const updatedItem: ConnectFileItem = {
-        id: 'item-1',
-        itemType: ArchitecturalItemTypes.objectType,
-        connectFileId: 'ref1',
-        origin: OriginType.model3D,
-      };
-
-      // Mock the OPFS replaceEstimateItem method to fail
-      opfsServiceMock.replaceEstimateItem = jest.fn().mockResolvedValue(false);
-
-      const result = await quantityTakeoffOPFSService.replaceEstimateItem(updatedItem);
-      expect(opfsServiceMock.replaceEstimateItem).toHaveBeenCalledWith(mockEstimateId, updatedItem);
-      expect(result).toBe(false);
-    });
-  });
-
   describe('recomputeItemProperties', () => {
     it('should recompute item properties from elements', (done) => {
       // Mock elements
@@ -1658,7 +1647,6 @@ describe('QuantityTakeoffOPFSService', () => {
           origin: OriginType.model3D,
           count: {
             value: 5,
-            propertyType: null,
           } as PropertyDetail,
           length: {
             value: 10,
@@ -1690,7 +1678,6 @@ describe('QuantityTakeoffOPFSService', () => {
           origin: OriginType.manual,
           count: {
             value: 10,
-            propertyType: null,
           } as PropertyDetail,
           length: {
             value: 15,
@@ -2055,136 +2042,6 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('deleteEstimateItem', () => {
-    it('should successfully delete an item', async () => {
-      jest.spyOn(opfsServiceMock, 'deleteEstimateItem').mockResolvedValue(true);
-
-      const result = await quantityTakeoffOPFSService.deleteEstimateItem('item-1');
-
-      expect(result).toBe(true);
-      expect(opfsServiceMock.deleteEstimateItem).toHaveBeenCalledWith('test-estimate-id', 'item-1');
-    });
-
-    it('should return false when deletion fails', async () => {
-      jest.spyOn(opfsServiceMock, 'deleteEstimateItem').mockResolvedValue(false);
-
-      const result = await quantityTakeoffOPFSService.deleteEstimateItem('item-1');
-
-      expect(result).toBe(false);
-    });
-
-    it('should throw error if failed during deletion', async () => {
-      opfsServiceMock.deleteEstimateItem.mockRejectedValueOnce(new Error('Delete failed'));
-      await expect(quantityTakeoffOPFSService.deleteEstimateItem('item-1')).rejects.toThrow('Delete failed');
-    });
-  });
-
-  describe('deleteEstimateElement', () => {
-    it('should load elements from parent file and delete the specified element', async () => {
-      // Mock the elements that would be loaded
-      const mockElements: ConnectFileItem[] = [
-        {
-          id: 'element-1',
-          parentId: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.model3D,
-          connectFileId: 'ref1',
-        },
-        {
-          id: 'element-2',
-          parentId: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.model3D,
-          connectFileId: 'ref1',
-        },
-      ];
-
-      // Setup spies
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
-
-      opfsServiceMock.saveEstimateElementsForParent.mockResolvedValueOnce(true);
-
-      // Execute
-      const result = await quantityTakeoffOPFSService.deleteEstimateElement('element-1', 'parent-1');
-
-      // Assert
-      expect(result).toBe(true);
-      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-1');
-
-      // Should save the filtered elements (without element-1)
-      expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith('test-estimate-id', 'parent-1', [
-        {
-          id: 'element-2',
-          parentId: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.model3D,
-          connectFileId: 'ref1',
-        },
-      ]);
-    });
-
-    it('should return false when element is not found in parent file', async () => {
-      // Mock elements that don't contain the target element
-      const mockElements: ConnectFileItem[] = [
-        {
-          id: 'element-2',
-          parentId: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.model3D,
-          connectFileId: 'ref1',
-        } as ConnectFileItem,
-      ];
-
-      // Setup spy
-      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
-
-      // Execute
-      const result = await quantityTakeoffOPFSService.deleteEstimateElement('element-1', 'parent-1');
-
-      // Assert
-      expect(result).toBe(false);
-      // Should not attempt to save since nothing changed
-      expect(opfsServiceMock.saveEstimateElementsForParent).not.toHaveBeenCalled();
-    });
-
-    it('should return false when parentId is not provided', async () => {
-      const result1 = await quantityTakeoffOPFSService.deleteEstimateElement('element-1', null);
-      expect(result1).toBe(false);
-
-      const result2 = await quantityTakeoffOPFSService.deleteEstimateElement('element-1', undefined);
-      expect(result2).toBe(false);
-    });
-  });
-
-  describe('deleteElementsByParentId', () => {
-    it('should successfully delete all elements for a parent', async () => {
-      // Mock the OPFSService.deleteElementsFileForParent method
-      jest.spyOn(opfsServiceMock, 'deleteElementsFileForParent').mockResolvedValue(true);
-
-      const result = await quantityTakeoffOPFSService.deleteElementsByParentId('parent-1');
-
-      expect(result).toBe(true);
-      expect(opfsServiceMock.deleteElementsFileForParent).toHaveBeenCalledWith('test-estimate-id', 'parent-1');
-    });
-
-    it('should return false when deletion fails', async () => {
-      // Mock the OPFSService.deleteElementsFileForParent method to return false
-      jest.spyOn(opfsServiceMock, 'deleteElementsFileForParent').mockResolvedValue(false);
-
-      const result = await quantityTakeoffOPFSService.deleteElementsByParentId('parent-1');
-
-      expect(result).toBe(false);
-      expect(opfsServiceMock.deleteElementsFileForParent).toHaveBeenCalledWith('test-estimate-id', 'parent-1');
-    });
-
-    it('should handle errors during deletion', async () => {
-      // Mock the OPFSService.deleteElementsFileForParent method to throw an error
-      opfsServiceMock.deleteElementsFileForParent.mockRejectedValueOnce(new Error('Failed to delete'));
-
-      await expect(quantityTakeoffOPFSService.deleteElementsByParentId('parent-1')).rejects.toThrow('Failed to delete');
-    });
-  });
-
   describe('addTakeoffEntries', () => {
     // Common test data
     let manualTakeoffData: ConnectFileItem[];
@@ -2304,125 +2161,6 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('performTakeoffDeletion', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-    });
-
-    describe('Element deletion (with parentToUpdate)', () => {
-      it('should successfully delete element and replace parent', async () => {
-        const id = 'element-123';
-        const parentToUpdate: ConnectFileItem = {
-          id: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.manual,
-          estimateId: mockEstimateId,
-        };
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
-
-        expect(result).toBe(true);
-        expect(quantityTakeoffOPFSService.deleteEstimateElement).toHaveBeenCalledWith(id, parentToUpdate.id);
-        expect(quantityTakeoffOPFSService.replaceEstimateItem).toHaveBeenCalledWith(parentToUpdate);
-      });
-
-      it('should return false when element deletion fails', async () => {
-        const id = 'element-123';
-        const parentToUpdate: ConnectFileItem = {
-          id: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.manual,
-          estimateId: mockEstimateId,
-        };
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(false);
-        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(true);
-        const errorSpy = jest.spyOn(console, 'error');
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
-
-        expect(result).toBe(false);
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`Failed to delete element ${id} from OPFS`));
-      });
-
-      it('should return false when parent replacement fails', async () => {
-        const id = 'element-123';
-        const parentToUpdate: ConnectFileItem = {
-          id: 'parent-1',
-          itemType: ArchitecturalItemTypes.objectType,
-          origin: OriginType.manual,
-          estimateId: mockEstimateId,
-        };
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElement').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItem').mockResolvedValue(false);
-        const errorSpy = jest.spyOn(console, 'error');
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id, parentToUpdate);
-
-        expect(result).toBe(false);
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`Failed to delete element ${id} from OPFS`));
-      });
-    });
-
-    describe('Item deletion (without parentToUpdate)', () => {
-      it('should successfully delete item and all its elements', async () => {
-        const id = 'item-123';
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(true);
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
-
-        expect(result).toBe(true);
-        expect(quantityTakeoffOPFSService.deleteEstimateItem).toHaveBeenCalledWith(id);
-        expect(quantityTakeoffOPFSService.deleteElementsByParentId).toHaveBeenCalledWith(id);
-      });
-
-      it('should return false when item deletion fails', async () => {
-        const id = 'item-123';
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(false);
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(true);
-        const errorSpy = jest.spyOn(console, 'error');
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
-
-        expect(result).toBe(false);
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`Failed to delete item ${id} from OPFS`));
-      });
-
-      it('should return false when elements deletion fails', async () => {
-        const id = 'item-123';
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(false);
-        const errorSpy = jest.spyOn(console, 'error');
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
-
-        expect(result).toBe(false);
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`Failed to delete item ${id} from OPFS`));
-      });
-
-      it('should return false when both item and elements deletion fail', async () => {
-        const id = 'item-123';
-
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItem').mockResolvedValue(false);
-        jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentId').mockResolvedValue(false);
-        const errorSpy = jest.spyOn(console, 'error');
-
-        const result = await quantityTakeoffOPFSService.performTakeoffDeletion(id);
-
-        expect(result).toBe(false);
-        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining(`Failed to delete item ${id} from OPFS`));
-      });
-    });
-  });
-
   describe('shouldReprocess', () => {
     const mockModels: Model3D[] = [
       {
@@ -2497,16 +2235,16 @@ describe('QuantityTakeoffOPFSService', () => {
 
         // Assert
         expect(result).toBe(true);
-        
+
         // Verify processing occurred
         expect(opfsServiceMock.cleanupEstimateDirectory).toHaveBeenCalled();
         expect(workerSpy).toHaveBeenCalled();
-        
+
         // Verify metadata was saved with checksums
         expect(opfsServiceMock.saveProcessingMetadata).toHaveBeenCalled();
         const savedMetadataCall = opfsServiceMock.saveProcessingMetadata.mock.calls[0];
         const savedMetadata = savedMetadataCall[1] as ProcessingMetadata;
-        
+
         expect(savedMetadata).toMatchObject({
           lastProcessedTimestamp: expect.any(Number),
           changeSetChecksum: expect.any(String),
@@ -2559,7 +2297,7 @@ describe('QuantityTakeoffOPFSService', () => {
           done();
         });
       });
-      
+
       // Direct unit tests for shouldReprocess method
       describe('shouldReprocess method', () => {
         it('should return true when existingMetadata is null', () => {
@@ -2568,10 +2306,10 @@ describe('QuantityTakeoffOPFSService', () => {
             manualTakeoffChecksum: 'def',
             modelChecksums: { 'model-1': 'ghi' },
           };
-          
+
           // @ts-ignore - Test private method
           const result = quantityTakeoffOPFSService['shouldReprocess'](null, currentChecksums);
-          
+
           expect(result).toBe(true);
         });
 
@@ -2582,16 +2320,16 @@ describe('QuantityTakeoffOPFSService', () => {
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           const currentChecksums = {
             changeSetChecksum: 'NEW', // Different!
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           // @ts-ignore - Test private method
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
-          
+
           expect(result).toBe(true);
         });
 
@@ -2602,16 +2340,16 @@ describe('QuantityTakeoffOPFSService', () => {
             manualTakeoffChecksum: 'OLD',
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           const currentChecksums = {
             changeSetChecksum: 'same',
             manualTakeoffChecksum: 'NEW', // Different!
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           // @ts-ignore - Test private method
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
-          
+
           expect(result).toBe(true);
         });
 
@@ -2622,16 +2360,16 @@ describe('QuantityTakeoffOPFSService', () => {
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'OLD' },
           };
-          
+
           const currentChecksums = {
             changeSetChecksum: 'same',
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'NEW' }, // Different!
           };
-          
+
           // @ts-ignore - Test private method
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
-          
+
           expect(result).toBe(true);
         });
 
@@ -2642,16 +2380,16 @@ describe('QuantityTakeoffOPFSService', () => {
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           const currentChecksums = {
             changeSetChecksum: 'same',
             manualTakeoffChecksum: 'same',
             modelChecksums: { 'model-1': 'same' },
           };
-          
+
           // @ts-ignore - Test private method
           const result = quantityTakeoffOPFSService['shouldReprocess'](existingMetadata, currentChecksums);
-          
+
           expect(result).toBe(false);
         });
       });
@@ -2704,7 +2442,7 @@ describe('QuantityTakeoffOPFSService', () => {
           // First, we need to compute what the empty changeset checksum will be
           // by calling the actual function or using a known value
           const emptyArrayChecksum = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
-          
+
           // Arrange: Setup metadata where changeset matches but manual differs
           const existingMetadata: ProcessingMetadata = {
             lastProcessedTimestamp: Date.now(),
@@ -2714,7 +2452,7 @@ describe('QuantityTakeoffOPFSService', () => {
           };
 
           opfsServiceMock.loadProcessingMetadata.mockResolvedValueOnce(existingMetadata);
-          
+
           // Mock to return empty changesets (matches stored) but NEW manual data (differs)
           jest.clearAllMocks();
           quantityTakeoffService.getPsetDefinitions.mockReturnValue(of([]));
@@ -2743,19 +2481,19 @@ describe('QuantityTakeoffOPFSService', () => {
 
         it('should trigger reprocessing when model configuration differs', (done) => {
           const emptyArrayChecksum = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
-          
+
           // Arrange: Setup metadata where both data checksums match but model config differs
           const existingMetadata: ProcessingMetadata = {
             lastProcessedTimestamp: Date.now(),
             changeSetChecksum: emptyArrayChecksum, // Will match
             manualTakeoffChecksum: emptyArrayChecksum, // Will match
-            modelChecksums: { 
-              'model-1': 'OLD-MODEL-CONFIG-CHECKSUM' // Different model configuration
+            modelChecksums: {
+              'model-1': 'OLD-MODEL-CONFIG-CHECKSUM', // Different model configuration
             },
           };
 
           opfsServiceMock.loadProcessingMetadata.mockResolvedValueOnce(existingMetadata);
-          
+
           // Mock to return empty data for both (matches stored checksums)
           jest.clearAllMocks();
           quantityTakeoffService.getPsetDefinitions.mockReturnValue(of([]));
@@ -2786,6 +2524,289 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
+  // ---------------------------------------------------------------------------
+  // replaceEstimateItems
+  // ---------------------------------------------------------------------------
+  describe('replaceEstimateItems', () => {
+    beforeEach(() => {
+      (opfsServiceMock as any).replaceEstimateItems = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should delegate to opfsService.replaceEstimateItems with current estimateId', async () => {
+      const updatedItem = { ...mockConnectFileItems[0], origin: OriginType.manual };
+
+      const result = await quantityTakeoffOPFSService.replaceEstimateItems(updatedItem);
+
+      expect((opfsServiceMock as any).replaceEstimateItems).toHaveBeenCalledWith(mockEstimateId, updatedItem);
+      expect(result).toBe(true);
+    });
+
+    it('should pass an array of items through to opfsService', async () => {
+      const updatedItems = [mockConnectFileItems[0], mockConnectFileItems[1]];
+
+      await quantityTakeoffOPFSService.replaceEstimateItems(updatedItems);
+
+      expect((opfsServiceMock as any).replaceEstimateItems).toHaveBeenCalledWith(mockEstimateId, updatedItems);
+    });
+
+    it('should return false when opfsService returns false', async () => {
+      (opfsServiceMock as any).replaceEstimateItems.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.replaceEstimateItems(mockConnectFileItems[0]);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // deleteEstimateItems
+  // ---------------------------------------------------------------------------
+  describe('deleteEstimateItems', () => {
+    beforeEach(() => {
+      (opfsServiceMock as any).deleteEstimateItems = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should delegate to opfsService.deleteEstimateItems with current estimateId and single id', async () => {
+      const result = await quantityTakeoffOPFSService.deleteEstimateItems('item-1');
+
+      expect((opfsServiceMock as any).deleteEstimateItems).toHaveBeenCalledWith(mockEstimateId, 'item-1');
+      expect(result).toBe(true);
+    });
+
+    it('should delegate to opfsService.deleteEstimateItems with an array of ids', async () => {
+      const result = await quantityTakeoffOPFSService.deleteEstimateItems(['item-1', 'item-2']);
+
+      expect((opfsServiceMock as any).deleteEstimateItems).toHaveBeenCalledWith(mockEstimateId, ['item-1', 'item-2']);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when opfsService returns false', async () => {
+      (opfsServiceMock as any).deleteEstimateItems.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteEstimateItems('missing-id');
+
+      expect(result).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // deleteEstimateElements
+  // ---------------------------------------------------------------------------
+  describe('deleteEstimateElements', () => {
+    const parentId = 'parent-1';
+    const elements: ConnectFileItem[] = [
+      { id: 'elem-1', parentId, connectFileId: mockConnectFileId, origin: OriginType.model3D },
+      { id: 'elem-2', parentId, connectFileId: mockConnectFileId, origin: OriginType.model3D },
+      { id: 'elem-3', parentId, connectFileId: mockConnectFileId, origin: OriginType.model3D },
+    ];
+
+    beforeEach(() => {
+      opfsServiceMock.loadEstimateElementsForParent.mockResolvedValue(elements);
+    });
+
+    it('should filter out matching elements and save the remainder', async () => {
+      const map = new Map([['parent-1', ['elem-1', 'elem-3']]]);
+
+      const result = await quantityTakeoffOPFSService.deleteEstimateElements(map);
+
+      expect(result).toBe(true);
+      expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledWith(
+        mockEstimateId,
+        parentId,
+        [elements[1]] // only elem-2 remains
+      );
+    });
+
+    it('should return true and continue when no elements matched for a parent', async () => {
+      opfsServiceMock.loadEstimateElementsForParent.mockResolvedValue(elements);
+      const map = new Map([['parent-1', ['non-existent-id']]]);
+
+      const result = await quantityTakeoffOPFSService.deleteEstimateElements(map);
+
+      expect(result).toBe(true);
+      // saveEstimateElementsForParent should NOT be called because nothing was removed
+      expect(opfsServiceMock.saveEstimateElementsForParent).not.toHaveBeenCalled();
+    });
+
+    it('should return false when save fails for a parent', async () => {
+      opfsServiceMock.saveEstimateElementsForParent.mockResolvedValueOnce(false);
+      const map = new Map([['parent-1', ['elem-1']]]);
+
+      const result = await quantityTakeoffOPFSService.deleteEstimateElements(map);
+
+      expect(result).toBe(false);
+    });
+
+    it('should process multiple parents and return true when all succeed', async () => {
+      const parent2Elements: ConnectFileItem[] = [
+        { id: 'elem-a', parentId: 'parent-2', connectFileId: mockConnectFileId, origin: OriginType.model3D },
+        { id: 'elem-b', parentId: 'parent-2', connectFileId: mockConnectFileId, origin: OriginType.model3D },
+      ];
+      opfsServiceMock.loadEstimateElementsForParent
+        .mockResolvedValueOnce(elements)
+        .mockResolvedValueOnce(parent2Elements);
+
+      const map = new Map([
+        ['parent-1', ['elem-1']],
+        ['parent-2', ['elem-a']],
+      ]);
+
+      const result = await quantityTakeoffOPFSService.deleteEstimateElements(map);
+
+      expect(result).toBe(true);
+      expect(opfsServiceMock.saveEstimateElementsForParent).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // deleteElementsByParentIds
+  // ---------------------------------------------------------------------------
+  describe('deleteElementsByParentIds', () => {
+    beforeEach(() => {
+      (opfsServiceMock as any).deleteElementsFilesForParents = jest.fn().mockResolvedValue(true);
+    });
+
+    it('should delegate to opfsService.deleteElementsFilesForParents with current estimateId and single id', async () => {
+      const result = await quantityTakeoffOPFSService.deleteElementsByParentIds('parent-1');
+
+      expect((opfsServiceMock as any).deleteElementsFilesForParents).toHaveBeenCalledWith(mockEstimateId, 'parent-1');
+      expect(result).toBe(true);
+    });
+
+    it('should delegate with an array of parent ids', async () => {
+      const result = await quantityTakeoffOPFSService.deleteElementsByParentIds(['parent-1', 'parent-2']);
+
+      expect((opfsServiceMock as any).deleteElementsFilesForParents).toHaveBeenCalledWith(mockEstimateId, ['parent-1', 'parent-2']);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when opfsService returns false', async () => {
+      (opfsServiceMock as any).deleteElementsFilesForParents.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteElementsByParentIds('parent-1');
+
+      expect(result).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // deleteTakeoffEntriesFromOPFS
+  // ---------------------------------------------------------------------------
+  describe('deleteTakeoffEntriesFromOPFS', () => {
+    let deleteEstimateItemsSpy: jest.SpyInstance;
+    let deleteElementsByParentIdsSpy: jest.SpyInstance;
+    let deleteEstimateElementsSpy: jest.SpyInstance;
+    let replaceEstimateItemsSpy: jest.SpyInstance;
+
+    const mockUpdatedParents: ConnectFileItem[] = [
+      { id: 'parent-1', connectFileId: mockConnectFileId, origin: OriginType.model3D },
+    ];
+
+    beforeEach(() => {
+      deleteEstimateItemsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateItems').mockResolvedValue(true);
+      deleteElementsByParentIdsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteElementsByParentIds').mockResolvedValue(true);
+      deleteEstimateElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'deleteEstimateElements').mockResolvedValue(true);
+      replaceEstimateItemsSpy = jest.spyOn(quantityTakeoffOPFSService, 'replaceEstimateItems').mockResolvedValue(true);
+    });
+
+    it('should run all three steps and return true on full success', async () => {
+      const itemsToDelete = ['item-1', 'item-2'];
+      const elementsToDelete = [{ id: 'elem-1', parentId: 'parent-1' }];
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(
+        itemsToDelete,
+        elementsToDelete,
+        mockUpdatedParents
+      );
+
+      expect(result).toBe(true);
+      expect(deleteEstimateItemsSpy).toHaveBeenCalledWith(itemsToDelete);
+      expect(deleteElementsByParentIdsSpy).toHaveBeenCalledWith(itemsToDelete);
+      expect(deleteEstimateElementsSpy).toHaveBeenCalled();
+      expect(replaceEstimateItemsSpy).toHaveBeenCalledWith(mockUpdatedParents);
+    });
+
+    it('should skip step 1 when itemsToDelete is empty', async () => {
+      await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS([], [], []);
+
+      expect(deleteEstimateItemsSpy).not.toHaveBeenCalled();
+      expect(deleteElementsByParentIdsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should skip step 2 when elementsToDelete is empty', async () => {
+      await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(['item-1'], [], []);
+
+      expect(deleteEstimateElementsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should skip step 3 when updatedParents is empty', async () => {
+      await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS([], [], []);
+
+      expect(replaceEstimateItemsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should return false when deleteEstimateItems fails', async () => {
+      deleteEstimateItemsSpy.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(['item-1'], [], []);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when deleteElementsByParentIds fails', async () => {
+      deleteElementsByParentIdsSpy.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(['item-1'], [], []);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when deleteEstimateElements fails', async () => {
+      deleteEstimateElementsSpy.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(
+        [],
+        [{ id: 'elem-1', parentId: 'parent-1' }],
+        []
+      );
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when replaceEstimateItems fails', async () => {
+      replaceEstimateItemsSpy.mockResolvedValueOnce(false);
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS([], [], mockUpdatedParents);
+
+      expect(result).toBe(false);
+    });
+
+    it('should correctly group elementsToDelete by parentId before calling deleteEstimateElements', async () => {
+      const elementsToDelete = [
+        { id: 'elem-1', parentId: 'parent-a' },
+        { id: 'elem-2', parentId: 'parent-b' },
+        { id: 'elem-3', parentId: 'parent-a' },
+      ];
+
+      await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS([], elementsToDelete, []);
+
+      const calledMap: Map<string, string[]> = deleteEstimateElementsSpy.mock.calls[0][0];
+      expect(calledMap.get('parent-a')).toEqual(['elem-1', 'elem-3']);
+      expect(calledMap.get('parent-b')).toEqual(['elem-2']);
+    });
+
+    it('should return false and log an error when an unexpected exception is thrown', async () => {
+      deleteEstimateItemsSpy.mockRejectedValueOnce(new Error('Unexpected failure'));
+
+      const result = await quantityTakeoffOPFSService.deleteTakeoffEntriesFromOPFS(['item-1'], [], []);
+
+      expect(result).toBe(false);
+      expect(console.error).toHaveBeenCalledWith(
+        'Error performing takeoff deletion in OPFS:',
+        expect.any(Error)
+      );
+    });
+  });
 });
 // Helper to create a mock Signal that satisfies Angular's interface requirements
 function createMockSignal<T>(value: T): Signal<T> {

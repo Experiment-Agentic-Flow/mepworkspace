@@ -5,8 +5,6 @@ import * as BulkEditActions from './bulkedit.actions';
 import * as BulkEditSelectors from './bulkedit.selectors';
 import { DeviceOwnershipFilter, DisplayableDeviceCombination, DisplayableViewCable, ViewCablePatch } from './bulkedit.models';
 import { ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Guid } from 'guid-typescript';
-import { CircuitProtectionDeviceType, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class BulkEditFacade {
@@ -42,6 +40,13 @@ export class BulkEditFacade {
   bulkProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevices);
   bulkProtectiveDevicesLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkProtectiveDevicesLoaded);
   protectiveDeviceRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectProtectiveDeviceRowOptions);
+
+  // Batch apply/update for protective devices
+  batchUpdatingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchUpdatingProtectiveDevices);
+  batchApplyingProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyingProtectiveDevices);
+  batchApplyResponseProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyResponseProtectiveDevices);
+  batchApplyErrorProtectiveDevicesSignal = this.store.selectSignal(BulkEditSelectors.selectBatchApplyErrorProtectiveDevices);
+  modifiedProtectiveDeviceKeysSignal = this.store.selectSignal(BulkEditSelectors.selectModifiedProtectiveDeviceKeys);
 
   /**
    * Use the initialization action to perform one
@@ -103,27 +108,39 @@ export class BulkEditFacade {
   //#region Bulk protective devices methods
 
   getBulkProtectiveDevices(projectId: string, filter?: DeviceOwnershipFilter[] | null): void {
-    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter }));
+    this.store.dispatch(BulkEditActions.getBulkProtectiveDevices({ projectId, filter: filter ?? null }));
   }
 
   getRowOptionsForProtectiveDevice(ownerId: string) {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
-  updateBulkProtectiveDeviceRow(targetRows: { ownerId: string; locationId: string }[], changes: Partial<DisplayableDeviceCombination>): void {
-    console.log('Updating bulk protective device row with changes:', changes, 'for target rows:', targetRows);
-    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ targetRows, changes }));
+  batchUpdateProtectiveDevices(
+    projectId: string,
+    devices: DisplayableDeviceCombination[],
+    toBeAppliedState: DisplayableDeviceCombination): void {
+      this.store.dispatch(BulkEditActions.batchUpdateProtectiveDevices({ projectId, devices, toBeAppliedState }));
+  }
+  
+  batchApplyProtectiveDevices(projectId: string, proposedStates: DisplayableDeviceCombination[]): void {
+    this.store.dispatch(BulkEditActions.batchApplyProtectiveDevices({ projectId, proposedStates }));
+  }
+  //#endregion
+
+  // Bulk loads
+  bulkLoadsSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoads);
+  bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
+  loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
+
+  getBulkLoads(projectId: string, loadIds?: string[]) {
+    this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
 
-  bulkChangeDevice(
-    projectId: string, 
-    targetRows: {ownerId: string, locationId: string}[],
-    deviceType: CircuitProtectionDeviceType, 
-    deviceDataId: DeviceDataId,
-    isAutoRating: boolean,
-    rating: number) : void{
-      this.store.dispatch(BulkEditActions.bulkChangeDevice({projectId, targetRows, deviceType, deviceDataId, isAutoRating, rating}));
-  };
-  
-  //#endregion
+  getRowLoadOptionsWithCurrentState(projectId: string, loadId: string, stateHash: string, currentState: any) {
+    this.store.dispatch(BulkEditActions.getRowLoadOptionsWithCurrentState({ projectId, loadId, stateHash, currentState }));
+  }
+
+  getRowOptionsForLoad(loadId: string) {
+    return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForLoad(loadId));
+  }
 }

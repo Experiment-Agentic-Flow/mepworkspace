@@ -14,7 +14,6 @@ const MOCK_ITEM: ProductDetails = {
   productLine: 'Line 1',
   image: 'Image 1',
   path: '',
-  isFergusonApproved: false,
   files: [
     {
       id: 'file1',

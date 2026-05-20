@@ -41,6 +41,7 @@ export class FilterSectionComponent {
   readonly selectionChanged = output<{ value: string; selected: boolean }>();
   readonly selectAll = output<void>();
   readonly deselectAll = output<void>();
+  readonly expandedChanged = output<boolean>();
 
   // Internal state
   searchTerm = signal<string>('');
@@ -108,8 +109,7 @@ export class FilterSectionComponent {
   }
 
   onExpandedChange(event: CustomEvent<{ expanded: boolean }>): void {
-    // Handle expand/collapse if needed
-    // The collapse component handles its own state
+    this.expandedChanged.emit(event.detail?.expanded ?? false);
   }
 
   isOptionSelected(value: string): boolean {

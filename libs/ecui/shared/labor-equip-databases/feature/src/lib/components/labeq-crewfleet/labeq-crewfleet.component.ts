@@ -23,7 +23,7 @@ import { FieldPath, FieldUtils, FocusHelper, FormatParse, TranslationLanguageCha
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DropdownItem, EmptyStateData, FindState, SearchProvider } from '@hcworkspace/ecui/ui-common';
 import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSidePanelComponent } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
-
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: "twineworkspace-labeq-creworfleet",
@@ -32,10 +32,25 @@ import { TradePieceListCheckBox, TradePieceListCheckBoxChange, TradePieceListSid
   imports: [TranslocoDirective, BreadcrumbComponent, TextInputComponent, AutoCompleteComponent, TableComponent, StatusBarComponent, TradePieceListSidePanelComponent]
 })
 export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
-  @Input('crewOrFleet') crewOrFleet: LabEqCrewDto;
-  @Input() crews: LabEqCrewDto[] = [];
+  private _crewOrFleet!: LabEqCrewDto;
+  @Input('crewOrFleet')
+  set crewOrFleet (value : LabEqCrewDto) {
+    this._crewOrFleet = cloneDeep(value);
+  }
+  get crewOrFleet () {
+    return this._crewOrFleet;
+  }
 
-  @Input() labEqType: LabEqType;
+  private _crews: LabEqCrewDto[] = [];
+  @Input('crews')
+  set crews(crews: LabEqCrewDto[]) {
+    this._crews = cloneDeep(crews);
+  }
+  get crews() : LabEqCrewDto[] {
+    return this._crews;
+  }
+
+  @Input() labEqType: LabEqType | undefined;
   @Input() tradesOrPieces: LabEqTradeDto[] = [];
   @Input() rateTables: LabEqRateTableDto[] = [];
   @Input() rateTableMembers: LabEqRateTableMemberDto[] = [];
@@ -610,6 +625,7 @@ export class LabEqCrewMemberRow {
     let trade = this.tradeById(member.tradeId);
     this._code = trade.code;
     this._name = trade.name;
+    this.member = {...member};
 
     if (this.rateTableMembers && trade && this.selectedBaseRate) {
       let rateTableMember = this.rateTableMembers.find(rtm => rtm.tradeId === member.tradeId);
@@ -641,6 +657,7 @@ export class LabEqCrewMemberRow {
     return this.member.quantity;
   }
   set quantity(value: number) {
+    this.member = {...this.member};
     this.member.quantity = value;
   }
 

@@ -61,7 +61,7 @@
               <modus-wc-checkbox [value]="isOptionSelected(option.value)" [disabled]="option.disabled">
               </modus-wc-checkbox>
               <span class="option-label">
-                {{ option.label }}
+                {{ option.value === '' ? t('undefinedOption') : option.label }}
                 <span class="option-count-inline">({{ option.count ?? 0 }})</span>
               </span>
             </div>

@@ -83,10 +83,7 @@
     [height]="gridOptions().columnChooser?.height ?? 260"
   ></dxo-data-grid-column-chooser>
 
-  <dxo-data-grid-load-panel
-    [enabled]="true"
-    [text]="'Loading…'"
-  ></dxo-data-grid-load-panel>
+  <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor
@@ -96,6 +93,32 @@
     </custom-euro-class-editor>
   </div>
 
+  <div #customCpcCellTemplate *dxTemplate="let cellInfo of 'cpcCellTemplate'">
+    <custom-cpc-editor
+      [cellInfoIp]="cellInfo"
+      [cpcIp]="cellInfo.data.cpc"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-cpc-editor>
+  </div>
+
+  <div #customDesignAllowanceCellTemplate *dxTemplate="let cellInfo of 'designAllowanceCellTemplate'">
+    <custom-design-allowance-editor
+      [cellInfoIp]="cellInfo"
+      [lengthIp]="cellInfo.data.length"
+      [designAllowanceIp]="cellInfo.data.designAllowance"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-design-allowance-editor>
+  </div>
+
   <ng-content></ng-content>
   </dx-data-grid>
+
+  <dx-load-panel
+    [visible]="isLoading()"
+    [message]="loadingText()"
+    [position]="loadPanelPosition"
+    [showIndicator]="true"
+    [showPane]="true"
+    [shading]="false"
+  ></dx-load-panel>
 </div>

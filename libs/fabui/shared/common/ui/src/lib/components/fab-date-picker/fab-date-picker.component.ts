@@ -85,7 +85,7 @@ export class FabDatePickerComponent implements ControlValueAccessor {
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
     const rawValue = extractModusDateValue(event);
-    const parsedDate = parsePickerInputToDate(rawValue, this.resolvedFormat());
+    const parsedDate = parsePickerInputToDate(rawValue, 'yyyy-mm-dd'); // onInputChange always receives ISO format from modus date component
     if (rawValue.trim() && !parsedDate) {
       this.hasInvalidTypedInput = true;
       return;
@@ -129,8 +129,8 @@ export class FabDatePickerComponent implements ControlValueAccessor {
       return inputFormat;
     }
 
-    const locale = typeof navigator !== 'undefined' ? navigator.language : '';
-    return locale.toLowerCase().startsWith('en-us') ? 'mm-dd-yyyy' : 'dd-mm-yyyy';
+    const locale: string = (navigator.language || 'en-us').toLowerCase();
+    return locale.startsWith('en-us') ? 'mm-dd-yyyy' : 'dd-mm-yyyy';
   }
 }
 

@@ -2,11 +2,13 @@ import { Injectable, OnDestroy } from '@angular/core';
 import {
   createColumnOptions,
   createRequiredRule,
+  getDateFormatter,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@jsverse/transloco';
 import { ThumbnailCellTemplateComponent } from '../template/thumbnail-cell-template/thumbnail-cell-template.component';
 import { VersionCellTemplateComponent } from '../template/version-cell-template/version-cell-template.component';
+import { ShowHidePreviousVersionsCellTemplateComponent } from '../template/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -90,15 +92,32 @@ export class ModelGridColumnDefinition implements OnDestroy {
     });
   }
 
+  // width intentionally omitted in uploaded column — allows this column to stretch and fill remaining space
+  // after fixed-% columns (selection, thumbnailPath, name, version, status) and
+  // the fixed-px showHidePreviousVersions (200px) are laid out, preventing the
+  // "Show Previous Versions" button text from wrapping at higher zoom levels or on smaller screens.
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
-      format: this.translocoService.translate('modelsFeature.newModelList.dateFormat'),
+      format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '20%',
       allowSorting: true,
+    });
+  }
+
+  get showHidePreviousVersions(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'previousVersions',
+      caption: '',
+      cssClass: 'read-only-cell',
+      width: 250,
+      allowResizing: false,
+      customCellTemplate: {
+        templateName: 'showHidePreviousVersionsCelltemplate',
+        component: ShowHidePreviousVersionsCellTemplateComponent,
+      },
     });
   }
 

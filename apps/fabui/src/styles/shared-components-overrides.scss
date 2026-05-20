@@ -37,3 +37,26 @@
     background: var(--fab-color-interactive-pale) !important;
   }
 }
+
+.fabui-modus-wc-autocomplete {
+  width: 100%;
+
+  --modus-wc-color-base-page: var(--fab-color-surface-primary);
+
+  .modus-wc-menu {
+    border: 1px solid var(--fab-color-border-strong);
+    border-radius: var(--fab-radius-md);
+    box-shadow: none;
+
+    .modus-wc-menu-item-labels {
+      color: var(--fab-color-text-primary);
+    }
+  }
+
+  .modus-wc-menu-item:hover {
+    background-color: var(--fab-color-interactive-hover)!important;
+    .modus-wc-menu-item-labels {
+      color: var(--fab-color-text-inverted) !important;
+    }
+  }
+}

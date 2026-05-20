@@ -3,12 +3,10 @@ import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import {
   CircuitProtectionDeviceType,
   DeviceCombinationEntity,
-  DeviceType,
-  DeviceUseCase,
-  VoltageLevel,
 } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
+import { LV_AFDD_USE_CASE, LV_OCPD_USE_CASE, LV_RCD_USE_CASE } from 'libs/electricaldomain/common/data-access/src/lib/common.use-cases';
 
 @Component({
   selector: 'mep-electricaldomain-protection',
@@ -33,20 +31,9 @@ export class ProtectionComponent {
   }>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
-  readonly lvOcpdUseCase: DeviceUseCase = {
-    voltageLevel: VoltageLevel.LowVoltage,
-    deviceType: DeviceType.Ocpd,
-  };
-
-  readonly lvRcdUseCase: DeviceUseCase = {
-    voltageLevel: VoltageLevel.LowVoltage,
-    deviceType: DeviceType.Rcd,
-  };
-
-  readonly lvAfddUseCase: DeviceUseCase = {
-    voltageLevel: VoltageLevel.LowVoltage,
-    deviceType: DeviceType.Afdd,
-  };
+  readonly lvOcpdUseCase = LV_OCPD_USE_CASE;
+  readonly lvRcdUseCase = LV_RCD_USE_CASE;
+  readonly lvAfddUseCase = LV_AFDD_USE_CASE;
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
     this.addDevice.emit(deviceType);
