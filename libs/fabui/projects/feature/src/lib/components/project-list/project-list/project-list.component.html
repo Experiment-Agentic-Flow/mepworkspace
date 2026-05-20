@@ -13,6 +13,7 @@
     [columnResizingMode]="'nextColumn'"
     [allowColumnReordering]="true"
     [keyExpr]="'id'"
+    (onRowClick)="onProjectRowClick($event)"
   >
     <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
@@ -106,6 +107,7 @@
             active="true"
             label="{{ tag }}"
             variant="filled"
+            data-project-nav-ignore="true"
             (click)="setSearchTags(tag)"
           ></modus-wc-chip>
         }
@@ -156,7 +158,15 @@
     [focusStateEnabled]="false"
     >
     <div *dxTemplate="let item of 'item'">
-      <div class="project-list__list-item">
+      <div
+        class="project-list__list-item project-list__list-item--clickable"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="'Open project ' + item.name"
+        (click)="onProjectItemActivate($event, item.id)"
+        (keydown.enter)="onProjectItemActivate($event, item.id)"
+        (keydown.space)="onProjectItemActivate($event, item.id)"
+      >
         <div class="project-list__list-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__list-picture">
           <img [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}"
@@ -288,7 +298,15 @@
     [dataSource]="projectsDataSource()"
     >
     <div *dxTemplate="let item of 'item'">
-      <div class="project-list__card-item">
+      <div
+        class="project-list__card-item project-list__card-item--clickable"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="'Open project ' + item.name"
+        (click)="onProjectItemActivate($event, item.id)"
+        (keydown.enter)="onProjectItemActivate($event, item.id)"
+        (keydown.space)="onProjectItemActivate($event, item.id)"
+      >
         <div class="project-list__card-color-bar" [style.backgroundColor]="item.color ? item.color : ''"></div>
         <div class="project-list__card-picture">
           <img class="project-list__card-picture--img" [src]="item.projectPhoto ? item.projectPhoto : '/assets/images/project.png'" alt="{{ item.name }}">
@@ -363,6 +381,7 @@
                   active="true"
                   label="{{ tag }}"
                   variant="filled"
+                  data-project-nav-ignore="true"
                   (click)="setSearchTags(tag)"
                 ></modus-wc-chip>
               }

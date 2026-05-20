@@ -10,6 +10,17 @@
   }
 }
 
+.project-list__list-item--clickable,
+.project-list__card-item--clickable {
+  cursor: pointer;
+}
+
+.project-list__list-item--clickable:focus-visible,
+.project-list__card-item--clickable:focus-visible {
+  outline: 2px solid var(--fab-color-interactive-primary);
+  outline-offset: 2px;
+}
+
 .project-list__list-color-bar {
   flex-grow: 0;
   width: 4px;
