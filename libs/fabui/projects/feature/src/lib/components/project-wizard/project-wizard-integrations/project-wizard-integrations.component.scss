@@ -59,6 +59,11 @@
   }
 
   & .integrations--tc-edit-confirmation--form {
+    & .integrations--tc-edit-confirmation--title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0.25rem 0;
+    }
     & .integrations--tc-edit-confirmation--message {
       margin-bottom: 1rem;
     }
@@ -70,6 +75,12 @@
     }
   }
 }
+:host { // align alert icon with title
+  modus-wc-alert ::ng-deep .modus-wc-alert {
+    align-items: flex-start;
+  }
+}
+
 
 .integrations--tc-connected-project-display {
   display: grid;

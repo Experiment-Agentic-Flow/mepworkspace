@@ -28,33 +28,36 @@
         <div class="integrations--tc-edit-confirmation">
           @if (editConfirmationOpen()) {
             <div class="integrations--tc-edit-confirmation--form">
-              <div class="integrations--tc-edit-confirmation--message">
-                <modus-wc-alert
-                  [alertDescription]="t('changeTrimbleConnectProjectWarning')"
-                  [alertTitle]="t('warning')"
-                  [dismissible]="false"
-                  [variant]="'warning'"
-                >
-                </modus-wc-alert>
-              </div>
-              <div class="integrations--tc-edit-confirmation--actions">
-                <modus-wc-button
-                  [size]="'md'"
-                  [color]="'secondary'"
-                  [variant]="'outlined'"
-                  (buttonClick)="toggleConfirmForm()"
-                >
-                  {{ t('cancel') }}
-                </modus-wc-button>
-                <modus-wc-button
-                  [size]="'md'"
-                  [color]="'danger'"
-                  [variant]="'filled'"
-                  (buttonClick)="userConfirmEdit()"
-                >
-                  {{ t('confirmChangeTrimbleConnectProject') }}
-                </modus-wc-button>
-              </div>
+              <modus-wc-alert [dismissible]="false" [variant]="'warning'">
+                <div slot="content">
+                  <div>
+                    <div class="integrations--tc-edit-confirmation--title">
+                      {{ t('warning') }}
+                    </div>
+                    <div class="integrations--tc-edit-confirmation--message">
+                      {{ t('changeTrimbleConnectProjectWarning') }}
+                    </div>
+                  </div>
+                  <div class="integrations--tc-edit-confirmation--actions">
+                    <modus-wc-button
+                      [size]="'md'"
+                      [color]="'secondary'"
+                      [variant]="'outlined'"
+                      (buttonClick)="toggleConfirmForm()"
+                    >
+                      {{ t('cancel') }}
+                    </modus-wc-button>
+                    <modus-wc-button
+                      [size]="'md'"
+                      [color]="'danger'"
+                      [variant]="'filled'"
+                      (buttonClick)="userConfirmEdit()"
+                    >
+                      {{ t('confirmChangeTrimbleConnectProject') }}
+                    </modus-wc-button>
+                  </div>
+                </div>
+              </modus-wc-alert>
             </div>
           } @else {
             <div class="integrations--tc-edit-confirmation--toggle-form">
