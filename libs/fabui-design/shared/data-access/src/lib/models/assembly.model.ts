@@ -183,6 +183,8 @@ export interface IFabItem {
   workshopSlug?: string;
   startDate?: Date; // Fabrication start date (work packages)
   deliveryDate?: Date; // End / need-by date (work packages)
+  vdcDueDate?: Date; // VDC coordination due date
+  fabricationStartDate?: Date; // Scheduled fabrication start date
   createdBy?: string;
   createdDate?: Date;
   sxExportDate?: Date; // SupplierXchange export date
@@ -287,6 +289,8 @@ export interface WorkPackageUpdateRequest {
   description?: string;
   tags?: string[];
   materials?: string[];
+  vdcDueDate?: Date | string;
+  fabricationStartDate?: Date | string;
 }
 
 /**
