@@ -1,3 +1,4 @@
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
@@ -68,6 +69,8 @@ describe('ProjectsFilterPanelContentComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     mockDataAccessFacade = {
+      picklistsRead: signal(false),
+      getPicklists: jest.fn(),
       projectTypePicklist$: of([
         { key: 'commercial', value: 'Commercial' },
         { key: 'residential', value: 'Residential' },
