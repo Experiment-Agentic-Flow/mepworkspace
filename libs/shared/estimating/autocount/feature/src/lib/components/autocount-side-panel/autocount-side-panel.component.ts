@@ -6,7 +6,6 @@ import {
   ElementRef,
   EventEmitter,
   HostBinding,
-  Input,
   Output,
   QueryList,
   signal,
@@ -33,13 +32,13 @@ import { featureScopeName } from '../../transloco.scope';
   standalone: false,
 })
 export class AutoCountSidePanelComponent implements AfterViewInit {
-  @Input() primarySearchId: string;
-  @Input() subSearchId: string;
-
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+
+  readonly reviewPrimarySearchId = signal<string>(undefined);
+  readonly reviewSubSearchId = signal<string>(undefined);
 
   readonly showReviewPanel = computed(() => {
     const type = this.autocountFacade.activeContext()?.type;
@@ -178,12 +177,16 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
 
   onShowSearchResult(searchResult: SearchResult) {
     if (searchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchResult.searchId);
+      this.reviewSubSearchId.set(undefined);
       this.showAutoCountSearchResult.emit({ searchId: searchResult.searchId });
     }
   }
 
   onShowSubSearchResult(searchId: string, subSearchResult: SearchResult) {
     if (subSearchResult.isDone) {
+      this.reviewPrimarySearchId.set(searchId);
+      this.reviewSubSearchId.set(subSearchResult.searchId);
       this.showAutoCountSearchResult.emit({ searchId: searchId, subSearchId: subSearchResult.searchId });
     }
   }

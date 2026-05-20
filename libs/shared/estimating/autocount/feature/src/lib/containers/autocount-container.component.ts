@@ -299,7 +299,7 @@ export class AutoCountContainerComponent implements OnDestroy {
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
-              this.autocountFacade.closeContext();
+              this.autocountFacade.resetContext();
             },
           });
           if (context?.type === AutocountContextType.AddingMissedSymbols) {
@@ -341,6 +341,10 @@ export class AutoCountContainerComponent implements OnDestroy {
         }
         case AutocountContextType.EditingSearch: {
           this.initEditAutoCountSearchPopup();
+          break;
+        }
+        default: {
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
           break;
         }
       }

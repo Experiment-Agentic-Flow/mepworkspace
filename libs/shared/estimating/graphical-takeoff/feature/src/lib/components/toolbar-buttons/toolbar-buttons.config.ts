@@ -48,7 +48,7 @@ export class ToolbarButtonsConfig {
     map(([isDigitalDrawingLoaded, autocountContext, activeDrawingScale]) => {
       return (
         isDigitalDrawingLoaded &&
-        activeDrawingScale?.id 
+        activeDrawingScale?.id && autocountContext.type !== AutocountContextType.AddingMissedSymbols
       );
     })
   );

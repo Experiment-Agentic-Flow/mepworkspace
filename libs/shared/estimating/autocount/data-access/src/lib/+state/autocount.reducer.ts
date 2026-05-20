@@ -83,7 +83,7 @@ export interface AutocountPartialState {
 
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
-  lastReviewContextType: AutocountContextType.ReviewingInGrid,
+  lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
 
   activeDrawingUrl: null,
   activeDrawingSearches: [],
@@ -110,7 +110,7 @@ const reducer = createReducer(
     state = {
       ...state,
       activeContext:
-        state.activeContext.type === AutocountContextType.ListingResults
+        state.activeContext.type === AutocountContextType.ListingResults || state.activeContext.type === AutocountContextType.ReviewingOnDrawing
           ? { type: AutocountContextType.None }
           : { type: AutocountContextType.ListingResults },
     };
