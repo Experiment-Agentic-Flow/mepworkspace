@@ -58,6 +58,7 @@ import {
 const FABUI_DESIGN_SESSION_TOKEN_KEY = 'fabui_design_session_token';
 const FABUI_DESIGN_SESSION_TOKEN_HANDOFF_KEY = 'fabui_design_session_token_handoff';
 const SESSION_TOKEN_HANDOFF_TTL_MS = 30000;
+const BOM_DATA_HANDOFF_KEY = 'fabui_bom_data_handoff';
 /** Hide the green "BOM / 3D link ready" strip after this delay once indexing completes. */
 const BOM_READY_STRIP_AUTO_HIDE_MS = 3_000;
 
@@ -472,6 +473,9 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      if (this.isDetached()) {
+        return;
+      }
       if (this.fabricationBomAllowed()) {
         return;
       }
@@ -584,18 +588,23 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       // Notify parent that we're ready
       window.opener.postMessage({ type: 'VIEWER_READY' }, '*');
 
+      // Try to load enriched BOM data from localStorage handoff (written by main window before detach)
+      const handoffLoaded = this.loadBomFromHandoff();
+
       // Request current state from other windows via BomStateService
-      // This ensures we get the latest filters/selection when opening
       setTimeout(() => {
         this.bomStateService.requestState();
-      }, 500); // Small delay to ensure BroadcastChannel is ready
+      }, 500);
+
+      // Fall back to loading raw data if handoff wasn't available
+      if (!handoffLoaded) {
+        this.loadBOM();
+      }
     } else {
       // Docked BOM in the main viewer: avoid duplicate viewer↔BOM forwarding when the detached bridge is active
       this.bomViewerBridge.deactivate();
+      this.loadBOM();
     }
-
-    // Load initial BOM data
-    this.loadBOM();
   }
 
   ngAfterViewInit(): void {
@@ -646,6 +655,32 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     // if (this.detachedWindow && !this.detachedWindow.closed) {
     //   this.detachedWindow.close();
     // }
+  }
+
+  /**
+   * Reads enriched BOM data written to localStorage by the main window during detach.
+   * Returns true if data was successfully loaded.
+   */
+  private loadBomFromHandoff(): boolean {
+    try {
+      const raw = localStorage.getItem(BOM_DATA_HANDOFF_KEY);
+      if (!raw) return false;
+      localStorage.removeItem(BOM_DATA_HANDOFF_KEY);
+
+      const data = JSON.parse(raw);
+      if (!data?.items?.length) return false;
+
+      this.bomItems.set(data.items);
+      this.itemCount.set(data.items.length);
+      if (data.workPackages) this.loadedWorkPackages.set(data.workPackages);
+      if (data.assemblies) this.loadedAssemblies.set(data.assemblies);
+      if (data.spools) this.loadedSpools.set(data.spools);
+      this.bomLoading.set(false);
+      this.bomError.set(null);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -1048,6 +1083,19 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
   detachPanel(): void {
     if (this.isDetached()) return;
 
+    // Persist enriched BOM data for the detached window BEFORE emitting panelDetached
+    // (which destroys this component). The detached window reads this on init.
+    try {
+      const handoff = JSON.stringify({
+        items: this.enrichedBomItems(),
+        workPackages: this.workPackages(),
+        assemblies: this.assemblies(),
+        spools: this.spools(),
+        timestamp: Date.now(),
+      });
+      localStorage.setItem(BOM_DATA_HANDOFF_KEY, handoff);
+    } catch { /* quota exceeded — detached window falls back to its own load */ }
+
     // Emit panelDetached event BEFORE opening the window so the side panel closes immediately
     this.panelDetached.emit();
     const { detachedUrl, features } = buildDetachedWindowConfig(window.location.origin, window.screen, {
@@ -1072,17 +1120,6 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
     setTimeout(() => {
       this.bomStateService.broadcastFullState();
     }, 500); // Small delay to ensure BroadcastChannel is ready in new window
-
-    // Send initial data once window loads (legacy postMessage - keep for compatibility)
-    this.detachedWindow.addEventListener('load', () => {
-      this.sendBomDataToDetached(
-        this.bomItems(),
-        this.workPackages(),
-        this.assemblies(),
-        this.spools(),
-        false,
-      );
-    });
 
     // Set up a listener for when the window closes
     const checkClosed = setInterval(() => {
@@ -1117,10 +1154,13 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'BOM_DATA':
         if (payload.items?.length) {
           this.bomItems.set(payload.items);
+          this.itemCount.set(payload.items.length);
         }
         if (payload.workPackages) this.loadedWorkPackages.set(payload.workPackages);
         if (payload.assemblies) this.loadedAssemblies.set(payload.assemblies);
         if (payload.spools) this.loadedSpools.set(payload.spools);
+        this.bomLoading.set(false);
+        this.bomError.set(null);
         break;
 
       case 'BOM_SELECT': {
@@ -1157,7 +1197,7 @@ export class BomPanelComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'VIEWER_READY':
         if (this.detachedWindow) {
           this.sendBomDataToDetached(
-            this.bomItems(),
+            this.enrichedBomItems(),
             this.workPackages(),
             this.assemblies(),
             this.spools(),
