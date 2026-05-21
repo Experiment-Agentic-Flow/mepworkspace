@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
@@ -7,8 +7,6 @@ import { concat, forkJoin, from, merge, Observable, of } from 'rxjs';
 import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import {
   createSignalRHub,
   signalrHubUnstarted,
@@ -32,9 +30,7 @@ export class ModelsEffects {
     private actions$: Actions,
     private modelsService: ModelsService,
     private readonly estimatesApi: EstimatesApi,
-    private readonly authenticateApi: AuthenticateApi,
-    private readonly customerApi: CustomerApi,
-    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string
+    private readonly customerApi: CustomerApi
   ) {}
 
   private blobToBase64(blob: Blob): Observable<string> {
@@ -47,18 +43,6 @@ export class ModelsEffects {
       };
       reader.onerror = (err) => observer.error(err);
     });
-  }
-
-  private getDeleteModelsGroupId(): string {
-    return `${this.customerApi.selectedCustomerId()}_${this.authenticateApi.userId()}_${this.estimatesApi.selectedEstimateId()}_DELETE_MODELS`;
-  }
-
-  private getDeleteModelsHub(): any {
-    const groupId = this.getDeleteModelsGroupId();
-    return {
-      url: `${this.model3DQuantityTakeoffBaseURI}/deletemodelshub?groupId=${groupId}`,
-      hubName: 'DeleteModelsHub',
-    };
   }
 
   loadModels$ = createEffect(() =>
@@ -114,7 +98,7 @@ export class ModelsEffects {
       ofType(ModelsActions.deleteModels),
       switchMap((_action) => {
         return this.modelsService
-          .deleteModels(this.estimatesApi.selectedEstimateId(), this.getDeleteModelsGroupId(), _action.modelIds)
+          .deleteModels(this.estimatesApi.selectedEstimateId(), _action.modelIds)
           .pipe(
             map(() => ({ type: 'NO_ACTION' })),
             catchError((error) => {
@@ -130,7 +114,7 @@ export class ModelsEffects {
       ofType(ModelsActions.createDeleteModelsSignalRConnection),
       switchMap(() => {
         const hub = {
-          ...this.getDeleteModelsHub(),
+          ...this.modelsService.getDeleteModelsHub(),
           automaticReconnect: true,
         };
         return of(ngrxSignalr.createSignalRHub(hub));
@@ -142,7 +126,7 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.disconnectDeleteModelsSignalR),
       switchMap(() => {
-        return of(ngrxSignalr.stopSignalRHub(this.getDeleteModelsHub()));
+        return of(ngrxSignalr.stopSignalRHub(this.modelsService.getDeleteModelsHub()));
       })
     )
   );
@@ -150,7 +134,7 @@ export class ModelsEffects {
   listenToDeleteModelsEvents$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ngrxSignalr.signalrHubUnstarted),
-      filter((action) => action.hubName === this.getDeleteModelsHub().hubName),
+      filter((action) => action.hubName === this.modelsService.getDeleteModelsHub().hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onDeleteModelsSuccess$ = hub.on(DeleteModelsStatus.DeleteModelsSuccess).pipe(
           map((value: string[]) => {
