@@ -110,7 +110,7 @@ export class AssemblyTakeoffEffects {
               description: item.description,
               category: item.itemProps.itemCategory as SpecializedCategory,
               itemId: item.sourceIdentifier,
-              calculationBase: item.itemProps.calculationBase
+              calculationBase: Object.values(CalculationBaseType)[item.itemProps.calculationBase as number]
             }));
 
             const itemsFromAssemblies = assemblies.items

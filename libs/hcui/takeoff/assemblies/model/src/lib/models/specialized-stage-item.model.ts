@@ -1,4 +1,4 @@
-import { CalculationBaseType } from 'libs/data-models/estimate-models/src/lib/models/content/calculation-base-type.enum';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { SpecializedCategory } from './specialized-category.model';
 
 export enum SpecializedItemContentType {
@@ -12,5 +12,5 @@ export interface SpecializedStageItem {
   description: string;
   category: SpecializedCategory;
   itemId? : string;
-  calculationBase?: string;
+  calculationBase?: CalculationBaseType;
 }

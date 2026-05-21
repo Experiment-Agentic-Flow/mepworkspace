@@ -146,7 +146,7 @@ export const assemblyTakeoffReducer = createReducer(
     // This cannot be solved at effect level alone because reducers run synchronously before effects,
     // so the state would be corrupted before any effect can react.
     if (state.selectedStageItem) return state;
-    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
+    const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { count: action.count });
 
     return {
       ...state,
@@ -174,7 +174,7 @@ export const assemblyTakeoffReducer = createReducer(
     // This cannot be solved at effect level alone because reducers run synchronously before effects,
     // so the state would be corrupted before any effect can react.
     if (state.selectedStageItem) return state;
-    var assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
+    const assemblyChanges = trackHeaderUpdated(state.assemblyChanges, { length: action.length });
 
     return {
       ...state,
@@ -444,7 +444,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header?.length ?? 0, header.runsToFill),
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, count, header.length ?? 0, header.runsToFill),
         };
       }),
     };
@@ -463,7 +463,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
         return {
           ...item,
-          totalQuantity: calculateAssemblyItemTotalQuantity(item, header?.count ?? 0, length, header.runsToFill),
+          totalQuantity: calculateAssemblyItemTotalQuantity(item, header.count ?? 0, length, header.runsToFill),
         };
       }),
     };
