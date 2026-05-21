@@ -195,7 +195,42 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    *      every API helper for the worker's lifetime.)
    */
   loggedInContext: [
-    async ({ browser, getLogin, envConfig }, use) => {
+    async ({ browser, getLogin, envConfig }, use, workerInfo) => {
+      // AUTH_FILE is a single static path (.auth/ProjectOwner.json) and
+      // this fixture writes the resulting storageState to it (see
+      // `context.storageState({ path: AUTH_FILE })` below). With more
+      // than one worker each worker would overwrite the file at roughly
+      // the same time, and a peer worker that calls
+      // `extractBearerToken(AUTH_FILE)` from `projectsApi` /
+      // `estimatesApi` / `sharedTakeoffEstimate` could read a partial
+      // JSON document and fail with a cryptic parse error instead of a
+      // structured auth failure.
+      //
+      // `playwright.config.ts` pins `workers: 1` today, so this
+      // guard's negative path is unreachable in production. It exists
+      // to make the next person who edits the worker count fail fast
+      // with a clear pointer to the refactor work, rather than ship
+      // an intermittently broken suite. To scale workers:
+      //   1. Make AUTH_FILE per-worker (e.g. include
+      //      workerInfo.parallelIndex in the filename).
+      //   2. Thread the resolved path through projectsApi /
+      //      estimatesApi / sharedTakeoffEstimate via a worker-scoped
+      //      `authFilePath` fixture instead of importing the global
+      //      constant directly.
+      //   3. Audit shared resource names (project/estimate prefixes,
+      //      forest ids) for inter-worker collision the same way.
+      if (workerInfo.config.workers > 1) {
+        throw new Error(
+          `[loggedInContext] Detected workers=${workerInfo.config.workers} in ` +
+            `playwright.config.ts but AUTH_FILE is a single shared path ` +
+            `(.auth/ProjectOwner.json). Multiple workers writing concurrently ` +
+            `will race storageState writes and any peer worker reading the ` +
+            `bearer token from disk mid-write will see malformed JSON. Either ` +
+            `revert to workers=1 or refactor AUTH_FILE to be per-worker (see ` +
+            `the comment above this throw for the migration steps).`
+        );
+      }
+
       const context = await browser.newContext({
         viewport: { width: 1920, height: 1080 },
       });
@@ -258,14 +293,15 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             const v = localStorage.getItem("workBreakdownStructures");
             if (!v) return false;
             try {
-              const parsed = JSON.parse(v) as {
-                customerForest?: string | null;
-                wbsReferenceDataList?: unknown[] | null;
-              };
-              return (
-                typeof parsed?.customerForest === "string" &&
-                parsed.customerForest.length > 0
-              );
+              // Honest cast: JSON.parse returns `unknown` at runtime. The
+              // shape annotation we used previously was TypeScript-only
+              // and did not guarantee the runtime structure; treat the
+              // value as `unknown` and narrow explicitly so the cast
+              // doesn't overstate what we know.
+              const parsed: unknown = JSON.parse(v);
+              if (!parsed || typeof parsed !== "object") return false;
+              const cf = (parsed as Record<string, unknown>).customerForest;
+              return typeof cf === "string" && cf.length > 0;
             } catch {
               return false;
             }
@@ -305,12 +341,22 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
             const v = localStorage.getItem("applicationSettings");
             if (!v) return false;
             try {
-              const parsed = JSON.parse(v) as {
-                applicationSettings?: { region?: string; tenant?: string };
-              };
-              return !!(
-                parsed?.applicationSettings?.region &&
-                parsed?.applicationSettings?.tenant
+              // Honest cast: same rationale as the customerForest wait
+              // above — `JSON.parse` returns `unknown`, narrow each
+              // nested property explicitly instead of relying on a
+              // TypeScript-only shape annotation that the runtime
+              // cannot enforce.
+              const parsed: unknown = JSON.parse(v);
+              if (!parsed || typeof parsed !== "object") return false;
+              const settings = (parsed as Record<string, unknown>)
+                .applicationSettings;
+              if (!settings || typeof settings !== "object") return false;
+              const { region, tenant } = settings as Record<string, unknown>;
+              return (
+                typeof region === "string" &&
+                region.length > 0 &&
+                typeof tenant === "string" &&
+                tenant.length > 0
               );
             } catch {
               return false;
@@ -370,12 +416,58 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
    * Override the built-in `page` fixture to return the worker-scoped
    * {@link loggedInPage}. Test code that destructures `page` from the
    * fixture argument therefore receives the SAME long-lived Page across
-   * every test in the worker, preserving the in-memory NgRx state.
+   * every test in the worker, preserving the in-memory NgRx state that
+   * the takeoff route resolver depends on (see the
+   * {@link AppWorkerFixtures.loggedInContext} JSDoc above for the full
+   * "why we don't use `storageState` replay" rationale).
    *
-   * Trade-off: per-test screenshot/video/trace artifacts now span the
-   * worker rather than a single test boundary. Acceptable for the
-   * EstMep suite (sequential, one worker) — re-evaluate if/when these
-   * tests are parallelised across multiple workers.
+   * Trade-offs accepted in exchange for that state preservation:
+   *
+   * 1. Per-test artifact boundaries blur — screenshot, video, trace,
+   *    and console-log capture span the worker rather than a single
+   *    test boundary. A failure in test N may include UI state from
+   *    test N-1 in its screenshot.
+   *
+   * 2. Test-to-test STATE BLEED is possible. The Playwright contract
+   *    that each test gets a fresh Page is intentionally broken here.
+   *    Things that can leak from test N into test N+1 in the same
+   *    worker because they live on the Page object, not the fixture
+   *    scope:
+   *      • Open modals / dialogs / overlays the previous test forgot
+   *        to close.
+   *      • In-flight `waitForResponse(predicate)` listeners that the
+   *        previous test registered but whose triggering request
+   *        never arrived (Playwright clears these only at Page close).
+   *      • Network route handlers registered via `page.route(...)`.
+   *      • Console error / pageerror listeners attached via `.on(...)`.
+   *      • DevTools logs / coverage data accumulating on the live
+   *        BrowserContext.
+   *      • Scroll position on the previous URL if the next test does
+   *        not navigate before interacting.
+   *
+   *    Mitigation built into the suite: every spec calls a POM `goto()`
+   *    (e.g. `AllEstimatesPage.goTo()`) as its first action, which
+   *    navigates the shared Page to a known URL and waits for the
+   *    landing-resolver response. That implicit navigation discards
+   *    open dialogs and clears any scroll / focus state. New specs
+   *    MUST follow that pattern — relying on the shared Page being
+   *    "where the previous test left it" couples tests in a way
+   *    that breaks the moment another test is inserted between them.
+   *
+   * Why we do NOT switch back to `context.newPage()` per test (the
+   * reviewer-suggested "test isolation" fix): a fresh tab gets its
+   * own Angular bootstrap and the `combineLatest(...) → take(1)`
+   * subscription in `WbsNodesResolver` re-subscribes to slices that
+   * the new tab never populated, so the takeoff route resolver
+   * silently stalls on dblclick navigation. This is the exact bug
+   * HON-38253 fixed by introducing this fixture stack. If a future
+   * change makes per-tab bootstrapping cheap enough (e.g. the WBS
+   * chain re-fires on `ROOT_EFFECTS_INIT`), revisit this trade-off
+   * — but do not regress it for "cleanliness" alone.
+   *
+   * Acceptable for the EstMep suite as long as it stays sequential
+   * (workers=1). Multi-worker parallelisation also requires per-worker
+   * AUTH_FILE paths (see the runtime guard in `loggedInContext` above).
    */
   page: async ({ loggedInPage }, use) => {
     await use(loggedInPage);
