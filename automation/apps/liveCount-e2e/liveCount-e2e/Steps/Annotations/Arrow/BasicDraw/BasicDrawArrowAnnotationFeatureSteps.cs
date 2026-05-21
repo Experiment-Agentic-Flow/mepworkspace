@@ -268,8 +268,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyleUsingPolarMode()
     {
       PointCoords[] selectArrowCoords = { new(85, 85) };
-      _customStyleData.fillColor = "#0000ff";
-      _customStyleData.outlineColor = "#ff9900";
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationWithPolarMode();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);

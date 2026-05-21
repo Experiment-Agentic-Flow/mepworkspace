@@ -1,4 +1,4 @@
-<div>
+<div *transloco="let t">
   <span class="displayValueSpan">{{ value }}</span>
   <dx-popup
     class="titleRibbon"
@@ -18,7 +18,7 @@
     <div *dxTemplate="let data of 'titleTemplate'">
       <div style="width: 100%; flex-shrink: 0; padding: 0px">
         <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
-          <span class="common-toolbar-text">Euro class editor</span>
+          <span class="common-toolbar-text">{{ t('bulkedit.cable.euroClass.editor') }}</span>
           <span class="common-toolbar-spacer"></span>
         </mat-toolbar>
       </div>
@@ -36,16 +36,14 @@
       
       @if (!isLoaded()) {
         <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-          <p>Loading editor...</p>
+          <p>{{ t('bulkedit.common.loadingEditor') }}</p>
         </div>
       } @else {
          <div class="euro-class-dropdown-set-container">
         @if(ec !== undefined && opts.euroClass && opts.euroClass.available) {
         <div class="euro-class-dropdown-container" style="flex-direction: column">
           <div class="euro-class-dropdown-header-container">
-            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.euroClass')}}</label> -->
-             <label class="euro-class-dropdown-header-label-text">Euro Class</label>
-            
+             <label class="euro-class-dropdown-header-label-text">{{ t('bulkedit.cable.euroClass.euroClass') }}</label>     
           </div>
           <div class="dropdown-container">
             <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
@@ -73,8 +71,7 @@
         opts.smokeProduction.available) {
         <div class="euro-class-dropdown-container" style="flex-direction: column">
           <div class="euro-class-dropdown-header-container">
-            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.smokeProduction')}}</label> -->
-             <label class="euro-class-dropdown-header-label-text">Smoke Production</label>
+             <label class="euro-class-dropdown-header-label-text">{{ t('bulkedit.cable.euroClass.smokeProduction') }}</label>
           </div>
           <div class="dropdown-container">
             <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
@@ -101,8 +98,7 @@
         opts.flamingDroplets.available) {
         <div class="euro-class-dropdown-container" style="flex-direction: column">
           <div class="euro-class-dropdown-header-container">
-            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.flamingDroplets')}}</label> -->
-             <label class="euro-class-dropdown-header-label-text">Flaming Droplets</label>
+             <label class="euro-class-dropdown-header-label-text">{{ t('bulkedit.cable.euroClass.flamingDroplets') }}</label>
           </div>
           <div class="dropdown-container">
             <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
@@ -128,8 +124,7 @@
         } @if(ec.acidity !== undefined && opts.acidity && opts.acidity.available) {
         <div class="euro-class-dropdown-container" style="flex-direction: column">
           <div class="euro-class-dropdown-header-container">
-            <!-- <label class="euro-class-dropdown-header-label-text">{{t('cable.details.acidity')}}</label> -->
-             <label class="euro-class-dropdown-header-label-text">Acidity</label>
+             <label class="euro-class-dropdown-header-label-text">{{ t('bulkedit.cable.euroClass.acidity') }}</label>
           </div>
           <div class="dropdown-container">
             <div class="dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
@@ -159,9 +154,11 @@
   </div>
 }
       <div class="common-footer">
-        <div class="common-footer-button-container">
-          <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" style="margin-right: 10px"></dx-button>
-          <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
+        <div class="common-footer-button-container" style="width: auto">
+          <dx-button class="common-footer-button" [text]="t('bulkedit.common.save')" (onClick)="onSave()"
+            style="margin-right: 10px; width: auto"></dx-button>
+          <dx-button class="common-footer-button" [text]="t('bulkedit.common.cancel')" (onClick)="onCancel()"
+            style="width: auto"></dx-button>
         </div>
       </div>
   </dx-popup>

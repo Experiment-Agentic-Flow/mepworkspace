@@ -60,9 +60,28 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
 
   /**
-   * Always 1 worker to enforce sequential execution and prevent shared-environment
-   * data collisions when manipulating Estimates or Projects. Scale up only after
-   * full test isolation is validated.
+   * Always 1 worker. Two independent constraints currently force this:
+   *   1. Shared environment data — the EstMep suite mutates Estimates,
+   *      Projects, and Layers in the dev tenant. Parallel workers would
+   *      collide on resource names and the per-test teardown sequence
+   *      can race a peer worker's create. Resource-name suffixes
+   *      (see `Utils/run-id.ts`) handle within-worker collisions only.
+   *   2. Shared auth file — `AUTH_FILE` (`.auth/ProjectOwner.json`) is
+   *      a single static path. The `loggedInContext` worker fixture in
+   *      `src/Fixtures/index.ts` writes the live storageState to that
+   *      path so the API helpers can read the bearer token from disk.
+   *      With >1 worker, peer workers would race overwriting writes
+   *      and any concurrent `extractBearerToken(AUTH_FILE)` read could
+   *      see a partial JSON document, surfacing as a cryptic parse
+   *      error instead of an auth failure.
+   *
+   * `loggedInContext` enforces (2) at runtime: it throws on
+   * `workerInfo.config.workers > 1` with a pointer to the migration
+   * steps, so this constraint cannot be silently violated.
+   *
+   * To scale workers, both (1) and (2) must be addressed — make
+   * AUTH_FILE per-worker AND audit every shared resource name for
+   * inter-worker collision.
    */
   workers: 1,
 
