@@ -71,11 +71,21 @@ import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
  *   - DevExtreme internals: `.dx-data-row`, `.dx-loadpanel` — verified
  *     against `devextreme` 25.2.6 (see workspace `package.json`). Re-check
  *     after any DevExtreme major bump.
- *   - ng-select internals: `.ng-value-container .ng-value`,
- *     `.ng-select-container`, `.ng-dropdown-panel .ng-option` — verified
- *     against `@ng-select/ng-select` 20.2.0 (see workspace `package.json`).
- *     Re-check after any ng-select major bump; both class names and DOM
- *     structure have shifted between major releases historically.
+ *   - ng-select internals (residual, kept intentionally):
+ *     `.ng-value-container .ng-value` for the active-value text read and
+ *     `.ng-select-container` for the open-click target. Verified against
+ *     `@ng-select/ng-select` 20.2.0 (see workspace `package.json`). The
+ *     dropdown-option lookup has been migrated off internal CSS and now
+ *     uses `getByRole("listbox").getByText(name, { exact: true })` —
+ *     `<ng-dropdown-panel>` exposes `role="listbox"` on its scroll host
+ *     (W3C-canonical, stable across ng-select majors). Note that
+ *     ng-select 20.x does NOT expose `role="option"` on individual
+ *     option `<div>`s (empirically verified by reading the compiled
+ *     bundle template), so the natural `getByRole("option", { name })`
+ *     pattern does NOT work here — `getByRole("listbox").getByText(...)`
+ *     is the structurally equivalent stable alternative. Re-check after
+ *     any ng-select major bump; both class names and DOM structure have
+ *     shifted between major releases historically.
  */
 export class AssembliesTabPage extends BasePage {
   /** Container wrapping the assembly search + takeoff panel. */
@@ -209,6 +219,20 @@ export class AssembliesTabPage extends BasePage {
    *   `providerKey`. The visible text comes from the `providerName`
    *   Transloco translation, which is "Trimble Assemblies" for en-US and
    *   en-GB — the only locales currently exercised by the E2E suite.
+   *
+   *   For the dropdown OPTION click we anchor on the W3C-canonical
+   *   `role="listbox"` (rendered by `ng-select` on the dropdown panel's
+   *   scroll host — empirically verified against `@ng-select/ng-select`
+   *   20.2.0; see `node_modules/@ng-select/ng-select/fesm2022/`
+   *   `ng-select-ng-select.mjs` `NgDropdownPanelComponent` template)
+   *   and then match the visible text inside it with `getByText`. The
+   *   intuitive alternative `getByRole('option', { name })` does NOT
+   *   work for this version of ng-select: ng-select 20.x renders
+   *   each option as a bare `<div class="ng-option">` without a
+   *   `role="option"` attribute. Playwright's role queries would
+   *   return zero matches and the test would time out — verified
+   *   empirically before adopting the `getByRole('listbox')` +
+   *   `getByText` pair.
    */
   async ensureTrimbleAssembliesProvider(): Promise<void> {
     // The Trimble Assemblies translated provider name for en-US / en-GB.
@@ -245,11 +269,38 @@ export class AssembliesTabPage extends BasePage {
       return;
     }
 
-    // Open the dropdown and pick the Trimble option by its visible text.
+    // Open the dropdown and pick the Trimble option by its visible
+    // text inside the listbox.
+    //
+    // The open-click target is `.ng-select-container` (the host
+    // `<ng-select>` would also bubble, but the inner container is
+    // ng-select's documented click surface). This selector remains
+    // ng-select-internal CSS; there is no equivalent ARIA role on
+    // the container in ng-select 20.x — the component renders a
+    // bare `<div class="ng-select-container">` without `role`. See
+    // the empirical note in the class JSDoc / `Option locator
+    // strategy` block above.
+    //
+    // The option locator anchors on `role="listbox"` (rendered by
+    // `<ng-dropdown-panel>` on its scroll host — empirically
+    // verified against `@ng-select/ng-select` 20.2.0) and resolves
+    // the option by accessible text inside the listbox. This is
+    // structurally more stable than the previous
+    // `.ng-dropdown-panel .ng-option` selector chain because both
+    // class names are internal-to-ng-select and have historically
+    // shifted between major releases, while `role="listbox"` is
+    // W3C-canonical and the consumer's option label is plain text
+    // content (no role attribute, no class-name dependency).
+    //
+    // We do NOT scope `getByRole('listbox')` by accessible name
+    // (the default `aria-label="Options List"`) because a single
+    // ng-select dropdown is open at a time during this step. If a
+    // future co-existing listbox ever appears Playwright's
+    // strict-mode will fail loudly and we can disambiguate then.
     await this.providerDropdown.locator(".ng-select-container").click();
     const option = this.page
-      .locator(".ng-dropdown-panel .ng-option")
-      .filter({ hasText: new RegExp(`^${trimbleProviderName}$`) });
+      .getByRole("listbox")
+      .getByText(trimbleProviderName, { exact: true });
     await expect(option, {
       message:
         "Trimble Assemblies provider option not found in #content-sources " +

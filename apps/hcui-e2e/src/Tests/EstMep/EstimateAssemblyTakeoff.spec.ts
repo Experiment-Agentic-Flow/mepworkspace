@@ -89,7 +89,17 @@ test.describe("Estimate Assembly Takeoff (UI)", () => {
       } catch (e) {
         // Surface the failure so stale line items don't silently
         // accumulate, but don't fail the test result on cleanup alone.
-        console.warn(
+        //
+        // `console.error` rather than `console.warn`: CI log dashboards
+        // (Bitbucket Pipelines, Jenkins console-log filters, etc.)
+        // commonly de-emphasize / collapse warn-level lines by default
+        // but surface error-level lines prominently. Cleanup failures
+        // are exactly the class of issue that should be highly visible
+        // without becoming a test failure — they accrue stale test
+        // data over time and only matter in aggregate. Aligned with
+        // `EstimateItemTakeoff.spec.ts` and
+        // `EstimateItemTakeoffLength.spec.ts` (suite-wide convention).
+        console.error(
           `[EstimateAssemblyTakeoff] Failed to delete line items ` +
             `${JSON.stringify(createdLineItemIds)} from estimate ` +
             `${estimateIdForCleanup}: ${
