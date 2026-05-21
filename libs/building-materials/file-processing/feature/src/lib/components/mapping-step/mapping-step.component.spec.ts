@@ -104,6 +104,7 @@ describe('MappingStepComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
         { provide: FileProcessingNavigationService, useValue: mockNavigationService },
       ],
     }).compileComponents();
@@ -261,6 +262,7 @@ describe('MappingStepComponent', () => {
           { provide: Router, useValue: { navigate: jest.fn() } },
           StepStrategyRegistryService,
           FileProcessingToastService,
+          FileProcessingStepLoadingService,
           {
             provide: FileProcessingNavigationService,
             useValue: {
@@ -815,6 +817,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -852,6 +855,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: routerMock },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -885,6 +889,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: routerMock },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -916,6 +921,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -948,6 +954,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();

@@ -12,6 +12,7 @@ import { MatchingComparisonStepComponent } from './matching-comparison-step.comp
 import { CellPreparedEvent, RowClickEvent, RowPreparedEvent } from 'devextreme/ui/data_grid';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 const singleUpdatedResponse: GetComparisonResultsResponse = {
   fileId: 'test-file-id',
@@ -126,6 +127,7 @@ describe('MatchingComparisonStepComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
       ],
     }).compileComponents();
 
@@ -205,6 +207,7 @@ describe('MatchingComparisonStepComponent', () => {
           { provide: Router, useValue: { navigate: jest.fn() } },
           StepStrategyRegistryService,
           FileProcessingToastService,
+          FileProcessingStepLoadingService,
         ],
       }).compileComponents();
 
@@ -730,6 +733,7 @@ describe('MatchingComparisonStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
           ],
         }).compileComponents();
 

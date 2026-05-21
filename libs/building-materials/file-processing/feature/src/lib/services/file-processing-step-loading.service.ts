@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class FileProcessingStepLoadingService {
   readonly isLoading = signal(false);
 
