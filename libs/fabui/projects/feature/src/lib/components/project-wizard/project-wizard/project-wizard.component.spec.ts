@@ -207,11 +207,11 @@ describe('ProjectWizardComponent', () => {
     expect(component.furthestEnabledIndex()).toBe(1);
   });
 
-  it('should disable creation steps after project is created', () => {
+  it('should keep integrations enabled after project is created', () => {
     createProjectSuccess$.next({ project: { id: '1', tags: [] } as Project });
 
     expect(component.isStepDisabled('home')).toBe(true);
-    expect(component.isStepDisabled('integrations')).toBe(true);
+    expect(component.isStepDisabled('integrations')).toBe(false);
     expect(component.isStepDisabled('basics')).toBe(false);
   });
 

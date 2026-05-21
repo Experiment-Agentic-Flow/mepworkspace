@@ -93,7 +93,7 @@ export class ProjectWizardIntegrationsComponent {
 
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.valueChange.emit(this.mapFormValueToProject(value));
-      this.validityChange.emit(this.form.valid);
+      this.emitValidityChange();
     });
 
     // Side effects on mode changes — keep validators in sync when using formControlName.
@@ -131,7 +131,7 @@ export class ProjectWizardIntegrationsComponent {
       );
       this.syncTrimbleConnectLinkingState(this.form.controls.trimbleConnectMode.value, false);
       this.form.updateValueAndValidity({ emitEvent: false });
-      this.validityChange.emit(this.form.valid);
+      this.emitValidityChange();
 
       if (isEditMode && !this.wasEditMode()) {
         this.editConfirmed.set(false);
@@ -225,7 +225,7 @@ export class ProjectWizardIntegrationsComponent {
       linkedProjectControl.enable({ emitEvent });
     }
     linkedProjectControl.updateValueAndValidity({ emitEvent });
-    this.validityChange.emit(this.form.valid);
+    this.emitValidityChange();
   }
 
   private mapFormValueToProject(value: IntegrationsFormGroup['value']): Partial<Project> {
@@ -245,7 +245,11 @@ export class ProjectWizardIntegrationsComponent {
 
   markAllAsTouched(): void {
     this.form.markAllAsTouched();
-    this.validityChange.emit(this.form.valid);
+    this.emitValidityChange();
+  }
+
+  private emitValidityChange(): void {
+    this.validityChange.emit(this.form.valid && !this.tcLoading());
   }
 
   getFeedback(controlName: IntegrationsControlName, t: (key: string) => string): IInputFeedbackProp | undefined {

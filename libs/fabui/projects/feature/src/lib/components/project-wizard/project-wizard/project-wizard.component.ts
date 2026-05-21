@@ -28,7 +28,7 @@ interface WizardStep {
   readonly description: string;
 }
 
-const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home', 'integrations'] as const;
+const CREATION_LOCKED_STEPS: readonly WizardStepId[] = ['home'] as const;
 
 const WIZARD_STEPS: readonly WizardStep[] = [
   { id: 'home', label: 'Getting started', description: 'Decide how you want to configure integrations.' },
