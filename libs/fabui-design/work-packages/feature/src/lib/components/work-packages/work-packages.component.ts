@@ -622,6 +622,8 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
         name: event.data.name,
         status: event.data.status,
         dueDate: event.data.dueDate,
+        vdcDueDate: event.data.vdcDueDate || undefined,
+        fabricationStartDate: event.data.fabricationStartDate || undefined,
         description: event.data.description,
         tags: event.data.tags,
         workshopSlug: event.data.workshopSlug,

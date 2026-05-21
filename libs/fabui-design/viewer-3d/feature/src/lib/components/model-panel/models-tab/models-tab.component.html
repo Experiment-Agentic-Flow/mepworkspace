@@ -149,24 +149,33 @@
                     <ng-container *ngTemplateOutlet="moreMenu; context: { $implicit: file }"></ng-container>
                   </div>
                   <div class="triage-actions">
-                    <button
-                      type="button"
-                      class="triage-btn triage-btn--corsa"
+                    <modus-wc-button
+                      variant="outlined"
+                      color="primary"
+                      size="xs"
                       title="Ingest as Fab model (extracts bill of materials)"
-                      (click)="emitClassification(file, 'corsa', $event)"
-                    >Fab</button>
-                    <button
-                      type="button"
-                      class="triage-btn triage-btn--ref"
+                      (buttonClick)="emitClassification(file, 'corsa', $event)"
+                    >
+                      Ingest as Fab
+                    </modus-wc-button>
+                    <modus-wc-button
+                      variant="outlined"
+                      color="primary"
+                      size="xs"
                       title="Add as reference overlay"
-                      (click)="emitClassification(file, 'reference', $event)"
-                    >Ref</button>
-                    <button
-                      type="button"
-                      class="triage-btn triage-btn--other"
+                      (buttonClick)="emitClassification(file, 'reference', $event)"
+                    >
+                      Set as Reference
+                    </modus-wc-button>
+                    <modus-wc-button
+                      variant="outlined"
+                      color="primary"
+                      size="xs"
                       title="Keep in other models"
-                      (click)="emitClassification(file, 'other', $event)"
-                    >Other</button>
+                      (buttonClick)="emitClassification(file, 'other', $event)"
+                    >
+                      Keep as Other
+                    </modus-wc-button>
                   </div>
                 }
               </div>

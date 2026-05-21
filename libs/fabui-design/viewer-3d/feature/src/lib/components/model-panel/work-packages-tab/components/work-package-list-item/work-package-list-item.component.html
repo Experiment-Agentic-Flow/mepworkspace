@@ -11,7 +11,16 @@
 
   <!-- WP info -->
   <div class="wp-info">
-    <div class="wp-name">{{ workPackage().name }}</div>
+    <div class="wp-name-row">
+      <div class="wp-name">{{ workPackage().name }}</div>
+      @if (statusConfig()) {
+        <span
+          class="wp-status-chip"
+          [style.background-color]="statusConfig()!.bgColor"
+          [style.color]="statusConfig()!.textColor"
+        >{{ statusConfig()!.label }}</span>
+      }
+    </div>
     <div class="wp-meta">
       <span class="date-range">
         <modus-wc-icon name="calendar" decorative size="sm"></modus-wc-icon>
@@ -39,17 +48,6 @@
         (buttonClick)="onOpenInFocus($event)"
       >
         <modus-wc-icon name="expand" decorative size="sm"></modus-wc-icon>
-      </modus-wc-button>
-      <modus-wc-button
-        variant="borderless"
-        color="tertiary"
-        size="xs"
-        icon-only
-        aria-label="Focus work package in 3D viewer"
-        title="Focus work package in 3D viewer"
-        (buttonClick)="onFocusInViewer($event)"
-      >
-        <modus-wc-icon name="center_focus_strong" decorative size="sm"></modus-wc-icon>
       </modus-wc-button>
       <modus-wc-button
         variant="borderless"
