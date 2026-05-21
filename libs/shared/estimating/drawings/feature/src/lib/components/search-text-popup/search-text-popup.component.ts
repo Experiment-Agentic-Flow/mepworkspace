@@ -204,6 +204,7 @@ export class SearchTextPopupComponent {
   handleDropdownFilterKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
       this.closeDropdownAndReturnFocus();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -227,6 +228,7 @@ export class SearchTextPopupComponent {
       }
     } else if (event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation(); // prevent bubbling to toolbar's (keydown.escape) which would close the whole popup
       this.closeDropdownAndReturnFocus();
     }
   }
@@ -243,11 +245,11 @@ export class SearchTextPopupComponent {
     this.currentResultIndex.update((i) => (i < total ? i + 1 : 1));
   }
 
-  focusInput(): void {
+  private focusInput(): void {
     this.searchInput()?.nativeElement.focus();
   }
 
-  focusFilterInput(): void {
+  private focusFilterInput(): void {
     this.filterInput()?.nativeElement.focus();
   }
 
@@ -342,6 +344,7 @@ export class SearchTextPopupComponent {
     const list = this.allDrawingsList()?.nativeElement;
     if (!list) return;
     const items = list.querySelectorAll<HTMLElement>('[data-drawing-item]');
+    // Arrow keys clamp at the boundaries; Tab naturally exits the panel (intentional — WCAG 2.1 SC 2.1.2 allows Tab-out).
     const clamped = Math.max(0, Math.min(index, items.length - 1));
     items[clamped]?.focus();
   }
