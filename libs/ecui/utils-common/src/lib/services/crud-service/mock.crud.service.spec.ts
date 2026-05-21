@@ -1,4 +1,4 @@
-import { JsonPatch } from './CrudService';
+import { JsonPatch } from './json-patch';
 import { MockCrudService } from './mock.crud.service';
 
 class Entity {
