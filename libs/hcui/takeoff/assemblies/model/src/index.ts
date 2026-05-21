@@ -11,3 +11,4 @@ export * from './lib/models/specialized-takeoff-stages.model';
 export * from './lib/models/assembly-definition.model';
 export * from './lib/models/assembly-component-definition.model';
 export * from './lib/models/stage-header.model';
+export * from './lib/models/assembly-rollup-view.model';

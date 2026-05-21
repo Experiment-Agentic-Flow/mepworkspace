@@ -266,7 +266,7 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(component.gridOptions.editing.selectTextOnEditStart).toBeTruthy();
     });
 
-    it('should show row selector to select the row', () => {
+    it('should show row selector to be able select a single row', () => {
       const stateservice = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
@@ -275,6 +275,7 @@ describe('EstimateAssembliesGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.selection.showRowSelector).toBeTruthy();
+      expect(component.gridOptions.selection.mode).toEqual('single');
     });
 
     it('should show the scroll bar when hover on the grid', () => {
@@ -450,6 +451,38 @@ describe('EstimateAssembliesGridComponent', () => {
     let disabled;
     component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((d) => (disabled = d));
     expect(disabled).toBeFalsy();
+  });
+
+  it('should emit selected event when grid row selection changed', () => {
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    let emittedData;
+    component.assemblySelected.subscribe((x) => (emittedData = x));
+
+    // Act
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+
+    expect(emittedData).toEqual({id: 1});
+  });
+
+  it('should NOT emit selected event when an asembly is deselected', () => {
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    let emittedData;
+    component.assemblySelected.subscribe((x) => (emittedData = x));
+
+    // Act
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+    expect(emittedData).toBeUndefined();
   });
 
   describe('Grid toolbar items', () => {

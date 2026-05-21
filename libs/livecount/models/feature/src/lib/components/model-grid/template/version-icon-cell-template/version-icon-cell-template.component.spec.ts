@@ -1,9 +1,9 @@
-import { VersionCellTemplateComponent } from './version-cell-template.component';
+import { VersionIconCellTemplateComponent } from './version-icon-cell-template.component';
 import { ModelActionsService } from '../../../../services/model-actions.service';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
-describe('VersionCellTemplateComponent', () => {
-  let component: VersionCellTemplateComponent;
+describe('VersionIconCellTemplateComponent', () => {
+  let component: VersionIconCellTemplateComponent;
   let modelActionsService: jest.Mocked<ModelActionsService>;
 
   beforeEach(() => {
@@ -11,7 +11,7 @@ describe('VersionCellTemplateComponent', () => {
       triggerAddVersion: jest.fn(),
       triggerUpdateVersion: jest.fn()
     } as any;
-    component = new VersionCellTemplateComponent(modelActionsService);
+    component = new VersionIconCellTemplateComponent(modelActionsService);
   });
 
   describe('isThisRowHovered', () => {
