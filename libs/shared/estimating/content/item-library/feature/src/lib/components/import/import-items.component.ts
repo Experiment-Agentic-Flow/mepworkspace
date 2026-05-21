@@ -2,7 +2,7 @@ import {
   Component,
   computed,
   EventEmitter,
-  Inject,
+  inject,
   Input,
   input,
   OnChanges,
@@ -32,6 +32,10 @@ export class ImportItemsComponent implements OnChanges {
   importOptionSelected = input.required<ImportOption>();
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
+
+  private readonly importItemFacade = inject(ImportItemsFacade);
+  private readonly exportToolLink = inject(IMPORT_ITEMS_EXPORT_TOOL_LINK);
+  private readonly translocoService = inject(TranslocoService);
 
   selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
@@ -74,13 +78,12 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'priceCode', required: false },
   ];
 
+  readonly levelFolderColumns = this.mepColumns.filter((c) => c.levelFolder);
+  readonly regularColumns = this.mepColumns.filter((c) => !c.levelFolder);
+
   columnMappings: Record<string, string> = {};
 
-  constructor(
-    private importItemFacade: ImportItemsFacade,
-    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string,
-    private translocoService: TranslocoService
-  ) {
+  constructor() {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );

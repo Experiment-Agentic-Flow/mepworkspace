@@ -49,27 +49,23 @@
     <div class="columns-mapping-area" data-test-area="columns-mapping">
       <div class="description-area">{{ t('columnsMapping.description') }}</div>
       <div class="mapping-level-folders">
-        @for (column of mepColumns; track column.key) {
-          @if (column.levelFolder) {
-            <div class="mapping-level-folder">
-              <ng-container
-                [ngTemplateOutlet]="mappingRow"
-                [ngTemplateOutletContext]="{ $implicit: column }"
-              ></ng-container>
-            </div>
-          }
+        @for (column of levelFolderColumns; track column.key) {
+          <div class="mapping-level-folder">
+            <ng-container
+              [ngTemplateOutlet]="mappingRow"
+              [ngTemplateOutletContext]="{ $implicit: column }"
+            ></ng-container>
+          </div>
         }
       </div>
       <div class="mapping-column-rows">
-        @for (column of mepColumns; track column.key) {
-          @if (!column.levelFolder) {
-            <div class="mapping-column-row">
-              <ng-container
-                [ngTemplateOutlet]="mappingRow"
-                [ngTemplateOutletContext]="{ $implicit: column }"
-              ></ng-container>
-            </div>
-          }
+        @for (column of regularColumns; track column.key) {
+          <div class="mapping-column-row">
+            <ng-container
+              [ngTemplateOutlet]="mappingRow"
+              [ngTemplateOutletContext]="{ $implicit: column }"
+            ></ng-container>
+          </div>
         }
       </div>
       <div class="buttons-area">
@@ -89,15 +85,11 @@
 
     <ng-template #mappingRow let-column>
       <label
-        class="{{
-          column.levelFolder
-            ? column.required
-              ? 'theme-input-label theme-input-required-asterisk'
-              : 'theme-input-label'
-            : column.required
-              ? 'filled-label theme-input-required-asterisk'
-              : 'filled-label'
-        }}"
+        [ngClass]="{
+          'theme-input-label': column.levelFolder,
+          'filled-label': !column.levelFolder,
+          'theme-input-required-asterisk': column.required,
+        }"
       >
         {{ t('columnsMapping.' + column.key) }}
       </label>
