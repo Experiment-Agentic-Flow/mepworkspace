@@ -31,12 +31,12 @@ export class TablePopupComponent {
     this.close.emit(undefined);
   }
 
-  init(data :{columnInfos:ColumnInfo[] , columnHeadersLogic: SortingColumnHeadersLogic<Object>,
-    deletedItemMessage?:string, titleText?: string, confirmButton?:string, cancelButton?: string }) {
+  init(data :{columnInfos:ColumnInfo[] , columnHeadersLogic: SortingColumnHeadersLogic<object>,
+    headingText?:string, titleText?: string, confirmButton?:string, cancelButton?: string }) {
     this.columnInfos = data.columnInfos;
     this.columnHeadersLogic = data.columnHeadersLogic;
     this.titleText = data.titleText;
-    this.messageText = data.deletedItemMessage;
+    this.messageText = data.headingText;
     this.confirmText = data.confirmButton;
     this.cancelText = data.cancelButton;
   }

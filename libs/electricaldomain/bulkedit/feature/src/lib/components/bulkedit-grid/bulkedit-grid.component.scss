@@ -106,7 +106,7 @@
 			background-position: center;
 			background-size: contain;
 			background-image: $sort-icon;
-			pointer-events: none;
+			pointer-events: auto;
 		}
 
 		.dx-header-row .dx-column-indicators .dx-header-filter {
