@@ -14,6 +14,9 @@
       "description": "Map your file headers to the corresponding fields in Estimation MEP to ensure your data imports accurately.",
       "mappingInstruction": "< map to your column >",
       "doNotImportOption": "<Don't import this column>",
+      "topLevelFolder": "Top level folder",
+      "secondLevelFolder": "Second level folder",
+      "thirdLevelFolder": "Third level folder",
       "catalogueNumber": "Catalogue number",
       "itemDescription": "Item description",
       "size": "Size",
@@ -31,7 +34,7 @@
       "NECA 2": "NECA 2",
       "NECA 3": "NECA 3",
       "laborUnit": "Labor Unit",
-      "takeoffBase": "Takeoff Base",
+      "takeoffType": "Takeoff type",
       "priceCode": "Price Code",
       "fieldRequired": "{{field}} is required."
     },

@@ -49,7 +49,10 @@ export class ImportItemsComponent implements OnChanges {
   showColumnsMapping = false;
   invalidMappingKeys = new Set<string>();
   csvFileHeaderOptions: { label: string; value: string | null; isDefault: boolean; disabled: boolean }[] = [];
-  readonly mepColumns: { key: string; required: boolean }[] = [
+  readonly mepColumns: { key: string; required: boolean; levelFolder?: boolean }[] = [
+    { key: 'topLevelFolder', required: true, levelFolder: true },
+    { key: 'secondLevelFolder', required: false, levelFolder: true },
+    { key: 'thirdLevelFolder', required: false, levelFolder: true },
     { key: 'catalogueNumber', required: false },
     { key: 'itemDescription', required: true },
     { key: 'size', required: false },
@@ -67,7 +70,7 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'NECA 2', required: false },
     { key: 'NECA 3', required: false },
     { key: 'laborUnit', required: false },
-    { key: 'takeoffBase', required: true },
+    { key: 'takeoffType', required: true },
     { key: 'priceCode', required: false },
   ];
 
