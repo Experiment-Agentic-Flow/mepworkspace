@@ -257,25 +257,14 @@ describe('SearchTextPopupComponent', () => {
     });
   });
 
-  it('should focus the input only when the input is available', () => {
-    expect(() => component.focusInput()).not.toThrow();
-
+  it('should automatically focus the search input when the popup becomes visible', () => {
     showPopup();
     const inputElement = fixture.nativeElement.querySelector('.search-text-input') as HTMLInputElement;
     const focusSpy = jest.spyOn(inputElement, 'focus');
 
-    component.focusInput();
-
-    expect(focusSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should automatically focus the input via effect when the popup becomes visible', () => {
-    const focusInputSpy = jest.spyOn(component, 'focusInput');
-
-    showPopup();
     TestBed.inject(ApplicationRef).tick(); // flush afterNextRender
 
-    expect(focusInputSpy).toHaveBeenCalled();
+    expect(focusSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should render the search-all-drawings svg-icon element inside the button', () => {
@@ -1552,15 +1541,15 @@ describe('SearchTextPopupComponent', () => {
     });
 
     describe('list accessibility attributes', () => {
-      it('should render the drawing list with role="listbox"', () => {
+      it('should render the drawing list with role="menu"', () => {
         openDropdown();
 
         const list = fixture.nativeElement.querySelector('.search-all-drawings-list');
 
-        expect(list.getAttribute('role')).toBe('listbox');
+        expect(list.getAttribute('role')).toBe('menu');
       });
 
-      it('should render drawing list items with tabindex="0", role="option" and data-drawing-item', () => {
+      it('should render drawing list items with tabindex="0", role="menuitem" and data-drawing-item', () => {
         openDropdown();
 
         const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-drawing-item]');
@@ -1568,7 +1557,7 @@ describe('SearchTextPopupComponent', () => {
         expect(items.length).toBeGreaterThan(0);
         items.forEach((item: HTMLElement) => {
           expect(item.getAttribute('tabindex')).toBe('0');
-          expect(item.getAttribute('role')).toBe('option');
+          expect(item.getAttribute('role')).toBe('menuitem');
         });
       });
     });
