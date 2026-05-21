@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CrudService, JsonPatch, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
+import { CrudService, JsonPatch, JsonPatchItem, PaginatedRequestHandler } from '@hcworkspace/ecui/utils-common';
 import { catchError, from, map, mergeMap, Observable, of, toArray } from 'rxjs';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
@@ -96,11 +96,17 @@ export class CostLibraryItemService extends CrudService {
     for (let i = 0; i < updateEntries.length; i += this.patchItemsMax) {
       const batchEntries = updateEntries.slice(i, i + this.patchItemsMax);
       const batchPatches = Object.fromEntries(batchEntries);
+      const batchPatchItems: { [itemId: string]: JsonPatchItem[]} = {};
+      
+      // the service expects the patch items to be in the format of { itemId: JsonPatchItem[] }, so we need to extract the items from the batchPatches
+      Object.keys(batchPatches).forEach((key) => {
+        batchPatchItems[key] = batchPatches[key].items;
+      });
 
       chunks.push({
         chunkIndex: batchIndex++,
         chunkSize: batchEntries.length,
-        patches: batchPatches,
+        patches: batchPatchItems,
         errorMessage: null
       });
     }

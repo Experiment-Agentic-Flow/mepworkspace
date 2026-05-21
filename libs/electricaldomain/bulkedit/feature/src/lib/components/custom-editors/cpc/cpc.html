@@ -1,4 +1,4 @@
-<div>
+<div *transloco="let t">
   <span class="displayValueSpan">{{ value }}</span>
   <dx-popup class="titleRibbon" [(visible)]="showPopup" [height]="500" [width]="500" style="padding: 0px"
     (onHidden)="showPopup = false" [hideOnOutsideClick]="false" [showCloseButton]="false"
@@ -9,7 +9,7 @@
     <div *dxTemplate="let data of 'titleTemplate'">
       <div style="width: 100%; flex-shrink: 0; padding: 0px">
         <mat-toolbar id="common-toolbar" class="common-toolbar" style="width: 100%">
-          <span class="common-toolbar-text">Cpc editor</span>
+          <span class="common-toolbar-text">{{ t('bulkedit.cable.cpc.editor') }}</span>
           <span class="common-toolbar-spacer"></span>
         </mat-toolbar>
       </div>
@@ -27,21 +27,21 @@
       style="padding: 16px; width: 100%; height: 100%; display: flex; flex-direction: column">
       @if ( cpc != null && cpc != undefined && cpcOpts != null && cpcOpts != undefined && cpc.separateConductor !=
       undefined ) {
-      <div class="cpc-container" *transloco="let t">
+      <div class="cpc-container">
         <div class="cpc-sub-container" [ngClass]="{ error: areNoneCheckedVar() }">
           <div class="cpc-sub-container" [ngClass]="{ error: isSepAndIntChecked() }">
             @if (cpc.separateConductor && cpcOpts.separateConductor && cpcOpts.separateConductor.isUsed.available) {
-            <div *transloco="let t">
+            <div>
               <!-- Separate -->
               <div class="cpc-switch" (click)="$event.stopPropagation()">
-                <modus-switch [label]="'Separate Conductor'" #sepCpcIsUsed [checked]="cpc.separateConductor.isUsed"
+                <modus-switch [label]="t('bulkedit.cable.cpc.separateConductor')" #sepCpcIsUsed [checked]="cpc.separateConductor.isUsed"
                   (switchClick)="updateSeparateCpcIsUsed(sepCpcIsUsed.checked)">
                 </modus-switch>
               </div>
               @if (sepCpcIsUsed.checked) {
               <div class="cable-dropdown-container" style="padding-bottom: 18px; padding-right: 8px">
                 <div class="cable-dropdown-label-icon-container">
-                  <label class="cable-label-text" style="width: 200px">Separate Size</label>
+                  <label class="cable-label-text" style="width: 200px">{{ t('bulkedit.cable.cpc.separateSize') }}</label>
                   <div class="common-override-button-container">
                     <mep-electricaldomain-override-button [shouldOverride]="!cpc.separateConductor.isAuto"
                       (updateOverride)="onUpdateSeparateCpcIsAuto($event)">
@@ -67,8 +67,8 @@
             </div>
             } @if (cpc.integralConductor && cpc.integralConductor && cpcOpts.integralConductor.isUsed.available) {
             <!-- Integral -->
-            <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-              <modus-switch id="beintegralCpcId" #integralCpcVar [label]="'Integral Conductor'"
+            <div class="cpc-switch" (click)="$event.stopPropagation()">
+              <modus-switch id="beintegralCpcId" #integralCpcVar [label]="t('bulkedit.cable.cpc.integralConductor')"
                 [checked]="cpc.integralConductor.isUsed && cpcOpts.integralConductor.isInteractable"
                 (switchClick)="updateIntegralCpc(integralCpcVar.checked)">
               </modus-switch>
@@ -77,32 +77,32 @@
           </div>
           <!--Sheathed-->
           @if (cpc.sheathedConductor && cpcOpts.sheathedConductor && cpcOpts.sheathedConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-            <modus-switch id="besheathedCpcId" #sheathedCpcVar [label]="'Sheathed Conductor'"
+          <div class="cpc-switch" (click)="$event.stopPropagation()">
+            <modus-switch id="besheathedCpcId" #sheathedCpcVar [label]="t('bulkedit.cable.cpc.sheathedConductor')"
               [checked]="cpc.sheathedConductor.isUsed" (switchClick)="updateSheathedCpc(sheathedCpcVar.checked)">
             </modus-switch>
           </div>
           }
           <!-- Armoured -->
           @if (cpc.armouredConductor && cpcOpts.armouredConductor && cpcOpts.armouredConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-            <modus-switch id="bearmouredCpcId" #armouredCpcVar [label]="'Armour'"
+          <div class="cpc-switch" (click)="$event.stopPropagation()">
+            <modus-switch id="bearmouredCpcId" #armouredCpcVar [label]="t('bulkedit.cable.cpc.armoured')"
               [checked]="cpc.armouredConductor.isUsed" (switchClick)="updateArmouredCpc(armouredCpcVar.checked)">
             </modus-switch>
           </div>
           }
           <!-- Earth CPC -->
           @if (cpc.earthConductor && cpcOpts.earthConductor && cpcOpts.earthConductor.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-            <modus-switch id="bearthCpcId" #earthCpcVar [label]="'Earth CPC'" [checked]="cpc.earthConductor.isUsed"
+          <div class="cpc-switch" (click)="$event.stopPropagation()">
+            <modus-switch id="bearthCpcId" #earthCpcVar [label]="t('bulkedit.cable.cpc.earthConductor')" [checked]="cpc.earthConductor.isUsed"
               (switchClick)="updateEarthCpc(earthCpcVar.checked)">
             </modus-switch>
           </div>
           }
           <!-- Metallic Trunking -->
           @if (cpc.metallicTrunking && cpcOpts.metallicTrunking && cpcOpts.metallicTrunking.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-            <modus-switch id="bemetallicTrunkingCpcId" #metallicTrunkingCpcVar [label]="'Metallic Trunking Conductor'"
+          <div class="cpc-switch" (click)="$event.stopPropagation()">
+            <modus-switch id="bemetallicTrunkingCpcId" #metallicTrunkingCpcVar [label]="t('bulkedit.cable.cpc.metallicTrunkingConductor')"
               [checked]="cpc.metallicTrunking.isUsed"
               (switchClick)="updateMetallicTrunkingCpc(metallicTrunkingCpcVar.checked)">
             </modus-switch>
@@ -110,8 +110,8 @@
           }
           <!-- Metallic Conduit -->
           @if (cpc.metallicConduit && cpcOpts.metallicConduit && cpcOpts.metallicConduit.isUsed.available) {
-          <div *transloco="let t" class="cpc-switch" (click)="$event.stopPropagation()">
-            <modus-switch id="bemetallicConduitCpcId" #metallicConduitCpcVar [label]="'Metallic Conduit Conductor'"
+          <div class="cpc-switch" (click)="$event.stopPropagation()">
+            <modus-switch id="bemetallicConduitCpcId" #metallicConduitCpcVar [label]="t('bulkedit.cable.cpc.metallicConduitConductor')"
               [checked]="cpc.metallicConduit.isUsed"
               (switchClick)="updateMetallicConduitCpc(metallicConduitCpcVar.checked)">
             </modus-switch>
@@ -122,18 +122,18 @@
         <!-- <label class="cpc-error-label">{{
           isSepAndIntChecked ? t('cable.cpc.errors.intSepBothChecked') : t('cable.cpc.errors.atleastOneCpc')
         }}</label> -->
-        <label class="cpc-error-label">{{ isSepAndIntChecked() ? "Separate and Integral both cannot be checked" : "At
-          least one CPC must be selected" }}</label>
+        <label class="cpc-error-label">{{ isSepAndIntChecked() ? t('bulkedit.cable.cpc.errors.intSepBothChecked') : t('bulkedit.cable.cpc.errors.atleastOneCpc') }}</label>
         }
       </div>
       }
     </div>
     }
     <div class="common-footer">
-      <div class="common-footer-button-container">
-        <dx-button class="common-footer-button" text="Save" (onClick)="onSave()" [disabled]="isSaveDisabledSignal()"
-          style="margin-right: 10px"></dx-button>
-        <dx-button class="common-footer-button" text="Cancel" (onClick)="onCancel()"></dx-button>
+      <div class="common-footer-button-container" style="width: auto">
+        <dx-button class="common-footer-button" [text]="t('bulkedit.common.save')" (onClick)="onSave()" [disabled]="isSaveDisabledSignal()"
+          style="margin-right: 10px; width: auto"></dx-button>
+        <dx-button class="common-footer-button" [text]="t('bulkedit.common.cancel')" (onClick)="onCancel()"
+          style="width: auto"></dx-button>
       </div>
     </div>
   </dx-popup>
