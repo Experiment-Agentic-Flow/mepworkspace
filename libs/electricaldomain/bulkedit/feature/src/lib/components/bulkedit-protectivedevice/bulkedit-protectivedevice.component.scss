@@ -23,7 +23,10 @@
 :host ::ng-deep .bulkedit-grid .dx-datagrid .dx-datagrid-content .dx-data-row:first-child > td.protective-device-selector-cell:hover {
 	position: relative;
 	z-index: 1;
-	box-shadow:
-		inset 0 0 0 1px #1d72d8,
-		0 -1px 0 #1d72d8;
+}
+
+:host ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview,
+:host ::ng-deep .dx-datagrid-headers + .dx-datagrid-rowsview,
+:host ::ng-deep .dx-datagrid-rowsview.dx-datagrid-after-headers {
+  border-top: 0;
 }
