@@ -19,6 +19,7 @@
       "thirdLevelFolder": "Third level folder",
       "catalogueNumber": "Catalogue number",
       "itemDescription": "Item description",
+      "takeoffType": "Takeoff type",
       "size": "Size",
       "material": "Material",
       "itemType": "Item Type",
@@ -34,7 +35,6 @@
       "NECA 2": "NECA 2",
       "NECA 3": "NECA 3",
       "laborUnit": "Labor Unit",
-      "takeoffType": "Takeoff type",
       "priceCode": "Price Code",
       "fieldRequired": "{{field}} is required."
     },

@@ -19,6 +19,7 @@
       "thirdLevelFolder": "Dossier de troisième niveau",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
+      "takeoffType": "Type de décollage",
       "size": "Dimension",
       "material": "Matériel",
       "itemType": "Type d'article",
@@ -34,7 +35,6 @@
       "NECA 2": "NECA 2",
       "NECA 3": "NECA 3",
       "laborUnit": "Unité de travail",
-      "takeoffType": "Type de décollage",
       "priceCode": "Code de prix",
       "fieldRequired": "{{field}} est requis."
     },
