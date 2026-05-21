@@ -7,7 +7,6 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import {
   CreateProjectRequest,
   Project,
-  ProjectStatus,
   UpdateProjectRequest,
 } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
@@ -42,7 +41,7 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 // Some initial values to make it easier to fill out the form
 const INITIAL_PROJECT_DRAFT: Partial<Project> = {
   color: undefined, // Note color will be set based on the last project's color
-  status: ProjectStatus.Planning,
+  status: '',
   // Note that startDate is now set in wizard basics component
   projectType: '',
   tags: [],

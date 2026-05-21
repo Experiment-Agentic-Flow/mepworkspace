@@ -7,7 +7,6 @@ import {
   isLightColor,
   ProjectColor,
   Project,
-  ProjectStatus,
   TCProject,
 } from '@hcworkspace/fabui/projects/model';
 import {
@@ -93,7 +92,6 @@ export class ProjectWizardBasicsComponent {
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly generalContractorService = inject(GeneralContractorService);
 
-  readonly statuses = Object.values(ProjectStatus);
   readonly picklists = signal<Record<string, PickListItem[]>>({});
   private readonly validationMessages: Partial<Record<BasicsControlName, FeedbackMessage[]>> = {
     name: [
