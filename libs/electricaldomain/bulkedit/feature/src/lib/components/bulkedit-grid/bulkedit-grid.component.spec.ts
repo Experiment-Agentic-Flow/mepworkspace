@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BulkEditGridComponent } from './bulkedit-grid.component';
 import { BulkEditGridOptions } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('BulkEditGridComponent', () => {
   let component: BulkEditGridComponent;
@@ -17,7 +18,9 @@ describe('BulkEditGridComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [BulkEditGridComponent],
+      imports: [BulkEditGridComponent,
+        TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BulkEditGridComponent);
@@ -270,6 +273,67 @@ describe('BulkEditGridComponent', () => {
         description: '(Blanks)',
       },
     ]);
+  });
+
+  it('should filter function-backed lookup columns by displayed text including blanks', () => {
+    gridOptions = {
+      keyExpr: 'id',
+      columns: [
+        {
+          dataField: 'installationMethodId',
+          caption: 'Installation Method',
+          allowHeaderFiltering: true,
+          lookup: {
+            dataSource: () => [
+              { value: 10, description: 'Clipped direct' },
+              { value: 20, description: 'Run through joists' },
+            ],
+            valueExpr: 'value',
+            displayExpr: 'description',
+          },
+          calculateDisplayValue: (rowData: any) => rowData.installationMethodDescription,
+        },
+      ],
+    };
+
+    fixture.componentRef.setInput('dataSource', [
+      { id: 1, installationMethodId: 10, installationMethodDescription: 'Clipped direct' },
+      { id: 2, installationMethodId: null, installationMethodDescription: '' },
+      { id: 3, installationMethodId: null, installationMethodDescription: 'Run through joists' },
+    ]);
+    fixture.componentRef.setInput('gridOptions', gridOptions);
+    fixture.detectChanges();
+
+    const column = component.columns()[0];
+    const options: any = {};
+
+    column.headerFilter?.dataSource?.(options);
+
+    expect(options.dataSource.store).toEqual([
+      {
+        text: 'Clipped direct',
+        value: 'Clipped direct',
+        description: 'Clipped direct',
+      },
+      {
+        text: 'Run through joists',
+        value: 'Run through joists',
+        description: 'Run through joists',
+      },
+      {
+        text: '(Blanks)',
+        value: null,
+        description: '(Blanks)',
+      },
+    ]);
+
+    const joistsExpression = column.calculateFilterExpression?.('Run through joists', null, 'headerFilter');
+    const blankExpression = column.calculateFilterExpression?.(null, null, 'headerFilter');
+
+    expect(joistsExpression({ installationMethodDescription: 'Run through joists' })).toBe(true);
+    expect(joistsExpression({ installationMethodDescription: '' })).toBe(false);
+    expect(blankExpression({ installationMethodDescription: '' })).toBe(true);
+    expect(blankExpression({ installationMethodDescription: 'Run through joists' })).toBe(false);
   });
 
   it('should preserve described null-valued items from custom lookup header filters', () => {
