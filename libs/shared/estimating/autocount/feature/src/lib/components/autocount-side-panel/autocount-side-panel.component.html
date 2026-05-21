@@ -131,14 +131,12 @@
           <ul id="subSearchesList">
             @for (subSearchResult of searchResult.subSearches; track subSearchResult.searchId; let subIndex = $index) {
               <li>
-                @if (subSearchResult.isDone) {
-                  <div
-                    class="search-pattern-image"
-                    (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
-                  >
-                    <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
-                  </div>
-                }
+                <div
+                  class="search-pattern-image"
+                  (click)="$event.stopPropagation(); onShowSubSearchResult(searchResult.searchId, subSearchResult)"
+                >
+                  <img src="{{ patternDataUrls[subSearchResult.searchId] }}" />
+                </div>
                 <mep-autocount-editable-name
                   id="subSearchItemNameContainer_{{ category }}_{{ subIndex }}"
                   class="nameContainer"
