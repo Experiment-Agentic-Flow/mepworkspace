@@ -17,6 +17,7 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
  */
 const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
   'yo3lngPShY4', // Downtown Office Complex
+  'fw1diuMv6YY', // University Science Building
 ]);
 
 /**

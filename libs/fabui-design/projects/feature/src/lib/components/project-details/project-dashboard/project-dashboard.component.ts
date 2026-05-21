@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import {
   ModusWcButtonComponent,
@@ -101,6 +101,8 @@ export class ProjectDashboardComponent {
       return t !== 'new' && t !== 'corsa' && t !== 'reference';
     });
   });
+
+  readonly otherSectionCollapsed = signal(true);
 
   readonly hasAnyModels = computed(
     () =>
