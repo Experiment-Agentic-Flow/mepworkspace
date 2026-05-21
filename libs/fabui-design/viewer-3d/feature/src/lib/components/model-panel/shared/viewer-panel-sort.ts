@@ -15,19 +15,20 @@ export interface ViewerSortOption {
 }
 
 export const VIEWER_WP_SORT_DIMENSION_OPTIONS: ViewerSortOption[] = [
-  { label: 'Name', value: 'name', icon: 'sort_by_alpha' },
+  { label: 'Name', value: 'name', icon: 'text_underlined' },
   { label: 'Due date', value: 'delivery', icon: 'calendar_today' },
-  { label: 'Created', value: 'created', icon: 'schedule' },
+  { label: 'Created', value: 'created', icon: 'clock' },
   { label: 'Status', value: 'status', icon: 'flag' },
-  { label: 'Part count', value: 'parts', icon: 'layers' },
+  { label: 'Part count', value: 'parts', icon: 'list_numbered' },
 ];
 
 export const VIEWER_ASSEMBLY_SORT_DIMENSION_OPTIONS: ViewerSortOption[] = [
-  { label: 'Name', value: 'name', icon: 'sort_by_alpha' },
-  { label: 'Parts', value: 'parts', icon: 'layers' },
+  { label: 'Name', value: 'name', icon: 'text_underlined' },
+  { label: 'Parts', value: 'parts', icon: 'list_numbered' },
   { label: 'Status', value: 'status', icon: 'flag' },
-  { label: 'Material', value: 'material', icon: 'category' },
-  { label: 'Created', value: 'created', icon: 'schedule' },
+  // `icons_shapes` (Modus Icons "Icons Shapes") is not in bundled @trimble-oss/modus-icons v1; `widgets` is the shipped outlined alternative with a similar multi-shape motif.
+  { label: 'Material', value: 'material', icon: 'widgets' },
+  { label: 'Created', value: 'created', icon: 'clock' },
 ];
 
 /** WP lifecycle order for Status sort — ascending walks this list top-to-bottom. */

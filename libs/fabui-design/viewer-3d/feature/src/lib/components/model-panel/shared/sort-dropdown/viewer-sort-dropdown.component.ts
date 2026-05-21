@@ -23,7 +23,7 @@ import type { ViewerSortDirection, ViewerSortOption } from '../viewer-panel-sort
 export class ViewerSortDropdownComponent implements OnDestroy {
   private readonly elRef = inject(ElementRef<HTMLElement>);
 
-  /** Sort dimensions shown in the menu (one row each — direction is separate). */
+  /** Sort dimensions shown in the menu (direction: row body keeps current or inline arrows pick asc/desc). */
   readonly options = input.required<ViewerSortOption[]>();
 
   /** Selected dimension key */
@@ -35,9 +35,6 @@ export class ViewerSortDropdownComponent implements OnDestroy {
 
   /** Accessible label for the sort trigger */
   readonly ariaLabel = input('Sort list');
-
-  /** Accessible label for the ascending/descending control group */
-  readonly orderAriaLabel = input('Sort order');
 
   readonly dimensionChange = output<string>();
 
@@ -76,16 +73,18 @@ export class ViewerSortDropdownComponent implements OnDestroy {
     this.menuOpen.update((v) => !v);
   }
 
-  /** Pick what to sort by — menu stays open so user can choose ascending/descending. */
-  selectDimension(value: string, event?: Event): void {
+  /**
+   * Choose sort from a row:
+   * - Body click keeps the current direction
+   * - Explicit asc/desc from inline arrows overrides direction
+   */
+  selectSort(value: string, explicitDirection: ViewerSortDirection | undefined, event?: Event): void {
     event?.stopPropagation();
-    this.dimensionChange.emit(value);
-  }
-
-  selectDirection(dir: ViewerSortDirection, event?: Event): void {
-    event?.stopPropagation();
-    if (this.direction() !== dir) {
-      this.directionChange.emit(dir);
+    if (value !== this.selectedDimension()) {
+      this.dimensionChange.emit(value);
+    }
+    if (explicitDirection !== undefined && explicitDirection !== this.direction()) {
+      this.directionChange.emit(explicitDirection);
     }
     this.menuOpen.set(false);
   }
