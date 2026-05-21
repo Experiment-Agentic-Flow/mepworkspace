@@ -109,6 +109,19 @@ Operates over: Requirement Brief (from Jira Analyst) and Technical Context (from
 - **If file creation fails**: STOP workflow, report error with path and cause
 - **If file validation fails**: STOP workflow, verify file exists and is not empty before proceeding
 
+## File Creation Constraints
+
+**This agent is permitted to create exactly one file per workflow run:**
+
+| Permitted path | Description |
+|---|---|
+| `docs/specs/{JIRA_KEY}/SPEC-{JIRA_KEY}-{Plan\|Epic\|Spike}.md` | Spec document — this agent's sole output (filename resolved from routing matrix) |
+
+**Prohibited**:
+- ❌ Do NOT create any other files under `docs/specs/{JIRA_KEY}/` (no NOTES, DRAFT, RESEARCH, or PLAN files).
+- ❌ Do NOT create, modify, or delete any files outside `docs/specs/`.
+- ❌ Do NOT write intermediate or scratch files anywhere in the repository.
+
 ## Output Format
 - Markdown Spec file (MUST be created using create_file tool)
 - File location: `docs/specs/{JIRA_KEY}/`, filename from routing matrix
