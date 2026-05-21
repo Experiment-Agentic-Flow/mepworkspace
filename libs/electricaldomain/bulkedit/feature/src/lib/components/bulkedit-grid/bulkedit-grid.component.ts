@@ -121,6 +121,12 @@ export class BulkEditGridComponent implements OnDestroy {
           const previousPostProcess = source.postProcess;
           source.postProcess = (results: any[]) => {
             const processed = typeof previousPostProcess === 'function' ? previousPostProcess(results) : results;
+            const normalizedItems = processed ?? [];
+
+            // Check if any item represents a blank value (null/undefined) and is labeled as '(Blanks)'
+            const hasDescribedNullItem = normalizedItems.some(
+              (item: any) => item?.value == null && !this.isBlankHeaderFilterItem(item, column)
+            );
 
             /**
              * INTENTIONAL BEHAVIOR: '(Blanks)' option is kept visible in header filters.
@@ -128,7 +134,14 @@ export class BulkEditGridComponent implements OnDestroy {
              * Future enhancement: If product requirements explicitly call for removing the '(Blanks)'
              * option, uncomment the filter logic below and add comprehensive test coverage.
              */
-            return processed;
+
+            // If there are no items representing blank values, or if the '(Blanks)' item is already properly labeled, return the original items unfiltered.
+            if (!hasDescribedNullItem) {
+              return normalizedItems;
+            }
+
+            // Otherwise, filter out any items that represent blank values but are not labeled as '(Blanks)' to avoid confusion in the header filter.
+            return normalizedItems.filter((item: any) => !this.isBlankHeaderFilterItem(item, column));
             // return (processed ?? []).filter(
             //   (item: any) => item?.value !== null && item?.value !== undefined && item?.text !== '(Blanks)'
             // );
@@ -143,11 +156,7 @@ export class BulkEditGridComponent implements OnDestroy {
       return false;
     }
 
-    const lookupDataSource = column.lookup?.dataSource;
-    const hasLookupDataSource = typeof lookupDataSource === 'function'
-      || (Array.isArray(lookupDataSource) && lookupDataSource.length > 0);
-
-    return !hasLookupDataSource && !column.headerFilter?.dataSource;
+    return typeof column.calculateDisplayValue === 'function' && !column.headerFilter?.dataSource;
   }
 
   private buildDisplayValueHeaderFilterItems(column: BulkEditColumnOptions): Array<Record<string, string | null>> {
