@@ -3,6 +3,7 @@ import { Component, computed, EventEmitter, OnDestroy, Output, ViewChild } from 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Subject } from 'rxjs';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
@@ -30,11 +31,14 @@ export class AutoCountReviewInGridComponent implements OnDestroy {
   readonly remainingSelectionCount$ = this.autocountFacade.remainingSelectionCount$;
   readonly uncountedMatches = toSignal(this.autocountFacade.uncountedMatches$);
 
+  readonly autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
+
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private mepDialogService: MepDialogService
+    private mepDialogService: MepDialogService,
+    private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
   init(searchId: string, subSearchId?: string, rotation: number = 0) {

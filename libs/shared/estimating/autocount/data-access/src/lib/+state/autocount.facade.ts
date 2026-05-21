@@ -20,6 +20,8 @@ import {
   SecondarySearchArea,
   SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
@@ -59,8 +61,10 @@ export class AutocountFacade {
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
 
   constructor(
-    private store: Store<AutocountPartialState>,
-    private actions$: Actions
+    private readonly store: Store<AutocountPartialState>,
+    private readonly actions$: Actions,
+    private readonly drawingsApi: DrawingsApi,
+    private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
   toggleListingResults() {
@@ -76,7 +80,29 @@ export class AutocountFacade {
   }
 
   definePrimarySearch(area: PatternSearchArea) {
-    this.store.dispatch(AutocountActions.definePrimarySearch(area));
+    const autocountAI = this.featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutoCountAI');
+
+    if (autocountAI()) {
+      const activeDrawing = this.drawingsApi.selectedDrawing();
+      const url = activeDrawing?.pngPath;
+
+      // define only primary search
+      const template: SearchTemplate = {
+        x: area.patternX,
+        y: area.patternY,
+        height: area.patternHeight,
+        width: area.patternWidth,
+        confidence: 0.01,
+        rotations: [0],
+        url,
+        name: '',
+        points: area.points?.length ? area.points : undefined,
+        delta: 0,
+      };
+      this.createPatternSearch(template);
+    } else {
+      this.store.dispatch(AutocountActions.definePrimarySearch(area));
+    }
   }
 
   drawSecondarySearch(secondarySearchArea: SecondarySearchArea) {
