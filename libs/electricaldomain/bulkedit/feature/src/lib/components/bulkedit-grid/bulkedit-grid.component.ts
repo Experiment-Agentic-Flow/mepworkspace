@@ -73,6 +73,7 @@ export class BulkEditGridComponent implements OnDestroy {
    * @returns A new column configuration object with the modified header filter
    */
   private withNormalizedHeaderFilter(column: BulkEditColumnOptions): BulkEditColumnOptions {
+    const component = this;
     const childColumns = column.columns?.map((childColumn) => this.withNormalizedHeaderFilter(childColumn));
     const originalHeaderFilter = column.headerFilter;
     const originalDataSource = originalHeaderFilter?.dataSource;
@@ -82,20 +83,20 @@ export class BulkEditGridComponent implements OnDestroy {
     return {
       ...column,
       ...(childColumns ? { columns: childColumns } : {}),
-      calculateFilterExpression: (filterValue: any, selectedFilterOperation: string | null, target: string) => {
+      calculateFilterExpression: function (this: any, filterValue: any, selectedFilterOperation: string | null, target: string) {
         if (target === 'headerFilter' && shouldUseDisplayValueHeaderFilter) {
           return (rowData: any) => {
-            const displayValue = this.resolveColumnDisplayValue(rowData, column);
+            const displayValue = component.resolveColumnDisplayValue(rowData, column);
 
-            if (this.isBlankValue(filterValue)) {
-              return this.isBlankValue(displayValue);
+            if (component.isBlankValue(filterValue)) {
+              return component.isBlankValue(displayValue);
             }
 
             return String(displayValue) === String(filterValue);
           };
         }
 
-        return originalCalculateFilterExpression?.(filterValue, selectedFilterOperation, target);
+        return originalCalculateFilterExpression?.call(this, filterValue, selectedFilterOperation, target);
       },
       headerFilter: {
         ...originalHeaderFilter,
