@@ -1,17 +1,18 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-.row {
+.previous-version-row {
   background: white;
   display: grid;
-  grid-template-columns: 27fr 9fr 13fr 22fr 32fr;
+  grid-template-columns: 30% 70px 50px 17% calc(53% - 370px) 250px;
+  grid-column-gap: 2px;
   align-items: center;
   border: 1px solid $col_neutral_gray_2;
   border-radius: 8px;
   padding: 16px 0px;
-  padding-left: 23px;
+  padding-left: 10px;
   margin-bottom: 8px;
-  margin-left: 16%;
-  margin-right: 16px;
+  margin-left: 17%;
+  margin-right: 10px;
 
   section {
     display: contents; // Makes children participate in parent grid
@@ -34,7 +35,7 @@
   }
 
   .uploadedDate {
-    grid-column: 4; // Uploaded column (skip status at column 3)
+    grid-column: 5; // Uploaded column (skip versionIcon at column 3 and status at column 4)
     padding-left: 2px;
   }
 }
