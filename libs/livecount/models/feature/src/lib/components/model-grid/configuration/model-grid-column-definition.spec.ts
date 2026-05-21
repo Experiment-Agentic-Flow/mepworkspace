@@ -39,7 +39,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '24%',
+          width: '25%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
@@ -50,7 +50,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: 60,
+          width: '70px',
           cssClass: 'editable-cell',
         },
       },
@@ -61,7 +61,7 @@ describe('ModelGridColumnDefinition', () => {
           caption: '',
           alignment: 'left',
           cssClass: 'read-only-cell',
-          width: 50,
+          width: '50px',
           allowEditing: false,
         },
       }
@@ -82,6 +82,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
+          width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns
         },
       },
       {
@@ -90,7 +91,7 @@ describe('ModelGridColumnDefinition', () => {
           dataField: 'previousVersions',
           caption: '',
           cssClass: 'read-only-cell',
-          width: 250,
+          width: '250px',
           allowResizing: false,
         },
       },
