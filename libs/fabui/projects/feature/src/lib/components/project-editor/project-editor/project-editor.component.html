@@ -97,8 +97,7 @@
         [disabled]="!canDelete() || loading()"
         (click)="requestDelete()"
       >
-        <!--<modus-wc-icon name="eraser" size="md"></modus-wc-icon>-->
-        <span>{{ loading() ? '...' : t('delete') }}</span>
+        <span>{{ t('delete') }}</span>
       </modus-wc-button>
     </div>
     <div fabuiContent></div>
@@ -112,7 +111,6 @@
         [disabled]="!hasChanges() || loading()"
         (click)="resetDraft()"
       >
-        <!--<modus-wc-icon name="undo" size="md"></modus-wc-icon>-->
         <span>{{ t('undo') }}</span>
       </modus-wc-button>
       <modus-wc-button
@@ -124,7 +122,7 @@
         (click)="saveProject()"
       >
         <!--<modus-wc-icon name="save_disk" size="md"></modus-wc-icon>-->
-        <span>{{ saving() ? t('saving') : t('update') }}</span>
+        <span>{{ t('update') }}</span>
       </modus-wc-button>
     </div>
   </fabui-layout>
