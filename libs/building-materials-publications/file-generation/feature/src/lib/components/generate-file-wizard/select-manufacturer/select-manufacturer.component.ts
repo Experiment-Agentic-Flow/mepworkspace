@@ -14,10 +14,11 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
 
 @Component({
   selector: 'mep-select-manufacturer',
-  imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule, GridPagerComponent],
   templateUrl: './select-manufacturer.component.html',
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -28,7 +29,6 @@ export class SelectManufacturerComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
-  protected readonly gridPageSize = 10;
 
   readonly selectedValue = input<Manufacturer>(null);
   readonly publicationKey = input<number>();

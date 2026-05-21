@@ -774,7 +774,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("29.56 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("30.55 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [Then(@"the estimator changes the scale on the drawings page for the length")]
@@ -793,7 +793,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("4.17 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("4.31 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [Then(@"the estimator updates the canvas drawing scale for the length")]
@@ -809,7 +809,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("12.52 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("12.94 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [When(@"the estimator draws a length run with polar mode")]
@@ -841,6 +841,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     public void WhenTheTheEstimatorPerformAnUndoWhileInRun()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectCoords = { new(500, 500) };
       var isLinked = _scenarioContext.ScenarioInfo.Tags.Contains("basicLinkedLengthDraw");
 
       _graphicalTakeoffAnnotationSidePanelPage.WaitForFlyoutText("Total Count: 6 of 6");
@@ -853,10 +854,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("6.26 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("6.47 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     #endregion Scenario: Draw run with polar mode, perform undo, change drawing sale

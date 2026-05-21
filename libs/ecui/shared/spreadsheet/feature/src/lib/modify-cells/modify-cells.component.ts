@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
-import { HashMap, TranslocoService, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoService, TranslocoModule } from '@jsverse/transloco';
 import { SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
@@ -54,7 +54,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     this.translationLanguageChanged.destroy();
   }
 
-  translate(key: string, params?: HashMap<any>): string {
+  translate(key: string, params?: Record<string, unknown>): string {
     return this.translation.translate("spreadsheet.modifyCells." + key, params);
   }
 

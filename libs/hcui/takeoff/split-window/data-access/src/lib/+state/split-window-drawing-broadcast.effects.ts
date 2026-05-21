@@ -112,35 +112,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateTakeoffWithSaga$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateTakeoffWithSaga),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffWithSaga({
-              updateTakeoffInformation: action.updateTakeoffInformation,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
-  broadcastUpdateTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess),
-      map((action) => {
-        this.toastService.success(
-          this.translocoService.translate(
-            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
-          )
-        );
-        return AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
-      })
-    )
-  );
-
   setTakeoffInProgressQty$ = createEffect(
     () =>
       this.actions$.pipe(

@@ -164,6 +164,19 @@ Before returning Requirement Brief, verify:
 
 **If any validation gate fails**: Return blocker message with specific remediation steps. Do NOT generate incomplete Requirement Brief.
 
+## File Creation Constraints
+
+**This agent is permitted to create exactly one file per workflow run:**
+
+| Permitted path | Description |
+|---|---|
+| `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md` | Requirement Brief — this agent's sole output |
+
+**Prohibited**:
+- ❌ Do NOT create any other files under `docs/specs/{JIRA_KEY}/` (no NOTES, DRAFT, RESEARCH, or PLAN files).
+- ❌ Do NOT create, modify, or delete any files outside `docs/specs/`.
+- ❌ Do NOT write intermediate or scratch files anywhere in the repository.
+
 ## Output Format
 - Markdown requirement brief (MUST save to file using `create_file` tool)
 - File location: `docs/specs/{JIRA_KEY}/BRIEF-{JIRA_KEY}.md`

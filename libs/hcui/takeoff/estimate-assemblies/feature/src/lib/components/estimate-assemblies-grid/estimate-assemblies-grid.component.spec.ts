@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -24,8 +24,10 @@ describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService;
   let estimateAssembliesGridFacade: EstimateAssembliesGridFacade;
   let isAssemblyReplacedSignal: WritableSignal<boolean>;
+  let itemUpdateNotificationsServiceMock: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     isAssemblyReplacedSignal = signal(false);
 
     const stateService = {
@@ -47,11 +49,14 @@ describe('EstimateAssembliesGridComponent', () => {
     };
 
     const estimateTakeoffApiMock = {
-      isAssemblyReplaced: isAssemblyReplacedSignal.asReadonly()
+      isAssemblyReplaced: isAssemblyReplacedSignal.asReadonly(),
     };
 
     estimateAssembliesGridFacade = MockService(EstimateAssembliesGridFacade);
     estimateAssembliesGridFacade.refreshEstimateAssemblies$ = new Subject();
+    itemUpdateNotificationsServiceMock = MockService(EstimateItemUpdateNotificationsService, {
+      notifyEstimateItemUpdate: jest.fn(),
+    });
 
     estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
 
@@ -77,12 +82,15 @@ describe('EstimateAssembliesGridComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
-        provideZoneChangeDetection()
+        { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
+        provideZoneChangeDetection(),
       ],
     }).compileComponents();
 
     TestBed.overrideProvider(EstimateAssembliesGridFacade, { useFactory: () => estimateAssembliesGridFacade });
-    TestBed.overrideProvider(EstimateAssembliesDataSourceBuilderService, { useFactory: () => estimateAssembliesDataSourceBuilderService });
+    TestBed.overrideProvider(EstimateAssembliesDataSourceBuilderService, {
+      useFactory: () => estimateAssembliesDataSourceBuilderService,
+    });
   });
 
   it('should create', () => {
@@ -258,7 +266,7 @@ describe('EstimateAssembliesGridComponent', () => {
       expect(component.gridOptions.editing.selectTextOnEditStart).toBeTruthy();
     });
 
-    it('should show row selector to select the row', () => {
+    it('should show row selector to be able select a single row', () => {
       const stateservice = TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       const component = fixture.componentInstance;
@@ -267,6 +275,7 @@ describe('EstimateAssembliesGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.selection.showRowSelector).toBeTruthy();
+      expect(component.gridOptions.selection.mode).toEqual('single');
     });
 
     it('should show the scroll bar when hover on the grid', () => {
@@ -442,6 +451,38 @@ describe('EstimateAssembliesGridComponent', () => {
     let disabled;
     component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((d) => (disabled = d));
     expect(disabled).toBeFalsy();
+  });
+
+  it('should emit selected event when grid row selection changed', () => {
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    let emittedData;
+    component.assemblySelected.subscribe((x) => (emittedData = x));
+
+    // Act
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
+
+    expect(emittedData).toEqual({id: 1});
+  });
+
+  it('should NOT emit selected event when an asembly is deselected', () => {
+    const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = {} as DataSource;
+    component.deselectRow = of(false);
+    fixture.detectChanges();
+
+    let emittedData;
+    component.assemblySelected.subscribe((x) => (emittedData = x));
+
+    // Act
+    component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+    expect(emittedData).toBeUndefined();
   });
 
   describe('Grid toolbar items', () => {
@@ -724,7 +765,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -761,7 +802,7 @@ describe('EstimateAssembliesGridComponent', () => {
       const component = fixture.componentInstance;
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
-       component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
       const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
@@ -781,5 +822,15 @@ describe('EstimateAssembliesGridComponent', () => {
     });
   });
 
-  
+  describe('Grid Updates', () => {
+    it('should notify via notifcation service when a grid row is updated', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.gridOptions.onRowUpdated({ error: undefined } as any);
+
+      expect(itemUpdateNotificationsServiceMock.notifyEstimateItemUpdate).toHaveBeenCalled();
+    });
+  });
 });
