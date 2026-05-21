@@ -682,27 +682,6 @@ export class WorkPackagesTabComponent {
     this.workPackageClicked.emit(wp);
   }
 
-  /** Enter WP focus mode (ghost other content) — explicit control, not the default card click. */
-  async onWorkPackageFocusInViewer(wp: IFabItem): Promise<void> {
-    const assemblies = this.allAssemblies();
-    const workPackages = this.workPackages();
-
-    this.expandedWpId.set(wp.id);
-    this.looseComponentsPanelActive.set(false);
-    this.selectedWorkPackageId.set(wp.id);
-
-    this.viewerStateMachine.focusWorkPackage(wp.id, wp.name);
-    this.viewerStateMachine.softFocusMode.set(true);
-
-    const elementIds = collectWorkPackageElementIds(wp, assemblies);
-    if (elementIds.length > 0) {
-      await this.viewerIntegration.selectAndZoomToElements(elementIds);
-    }
-
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
-    this.workPackageClicked.emit(wp);
-  }
-
   async onLooseComponentsClicked(event: { workPackageId: string; elementIds: string[] }): Promise<void> {
     this.viewerStateMachine.clearAssemblySubFocus();
     this.looseActiveGroupId.set(null);
