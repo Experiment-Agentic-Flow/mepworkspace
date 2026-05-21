@@ -100,6 +100,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           },
         },
         StepStrategyRegistryService,
+        FileProcessingStepLoadingService,
       ],
     }).compileComponents();
 

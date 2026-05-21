@@ -176,6 +176,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
           ),
           this.fileProcessingFacade.getComparisonResultsFailure$.pipe(
             map(({ error }) => {
+              this.stepLoadingService.markLoaded();
               throw new Error(error);
             })
           )

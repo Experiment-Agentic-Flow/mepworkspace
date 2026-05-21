@@ -66,6 +66,7 @@ describe('FileProcessingStepHeaderComponent', () => {
         { provide: FileProcessingFacade, useValue: facadeStub },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
         {
           provide: FileProcessingNavigationService,
           useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
@@ -767,6 +768,7 @@ describe('FileProcessingStepHeaderComponent', () => {
           }},
           StepStrategyRegistryService,
           FileProcessingToastService,
+          FileProcessingStepLoadingService,
           { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
         ],
       }).compileComponents();

@@ -5,7 +5,9 @@ describe('FileProcessingStepLoadingService', () => {
   let service: FileProcessingStepLoadingService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [FileProcessingStepLoadingService],
+    });
     service = TestBed.inject(FileProcessingStepLoadingService);
   });
 
