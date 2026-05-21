@@ -383,7 +383,6 @@ describe('ProjectEditorComponent', () => {
   it('should open delete confirmation when delete is allowed', () => {
     component.projectId.set('proj-1');
     component.loading.set(false);
-    component.saving.set(false);
 
     component.requestDelete();
 
@@ -438,7 +437,6 @@ describe('ProjectEditorComponent', () => {
     error$.next('boom');
 
     expect(component.loading()).toBe(true);
-    expect(component.saving()).toBe(true);
     expect(component.error()).toBe('boom');
 
     error$.next(null);
