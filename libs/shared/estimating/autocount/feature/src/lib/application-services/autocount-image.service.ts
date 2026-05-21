@@ -20,7 +20,7 @@ export class AutocountImageService {
 
     if (search.matches?.length) {
       // sort descending by confidence, then take the first one as the best match
-      const bestMatch = search.matches.sort((a, b) => b.confidence - a.confidence)[0];
+      const bestMatch = [...search.matches].sort((a, b) => b.confidence - a.confidence)[0];
 
       centerX = bestMatch.centerX;
       centerY = bestMatch.centerY;
