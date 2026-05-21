@@ -1,4 +1,5 @@
 .assembly-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -15,6 +16,7 @@
 
     .assembly-actions {
       opacity: 1;
+      pointer-events: auto;
     }
   }
 
@@ -29,6 +31,7 @@
 
     .assembly-actions {
       opacity: 1;
+      pointer-events: auto;
     }
   }
 
@@ -80,6 +83,7 @@
   flex-shrink: 0;
   transition: box-shadow 0.2s ease;
 }
+
 
 .assembly-info {
   flex: 1;
@@ -135,10 +139,19 @@
 }
 
 .assembly-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  pointer-events: none;
   display: flex;
   gap: 2px;
   opacity: 0;
   transition: opacity 0.15s ease;
+  background: var(--fab-color-surface-primary);
+  border-radius: var(--fab-radius-sm);
+  padding: 2px;
+  box-shadow: var(--fab-shadow-sm);
 
   // Buttons use size="xs" — no size token overrides needed
 }
