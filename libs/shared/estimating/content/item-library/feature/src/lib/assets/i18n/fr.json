@@ -14,6 +14,9 @@
       "description": "Mappez les en-têtes de votre fichier avec les champs correspondants dans Estimation MEP afin de garantir l'exactitude de l'importation de vos données.",
       "mappingInstruction": "< mapper sur votre colonne >",
       "doNotImportOption": "<Ne pas importer cette colonne>",
+      "topLevelFolder": "Dossier de niveau supérieur",
+      "secondLevelFolder": "Dossier de deuxième niveau",
+      "thirdLevelFolder": "Dossier de troisième niveau",
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
@@ -31,7 +34,7 @@
       "NECA 2": "NECA 2",
       "NECA 3": "NECA 3",
       "laborUnit": "Unité de travail",
-      "takeoffBase": "Takeoff Base",
+      "takeoffType": "Type de décollage",
       "priceCode": "Code de prix",
       "fieldRequired": "{{field}} est requis."
     },
