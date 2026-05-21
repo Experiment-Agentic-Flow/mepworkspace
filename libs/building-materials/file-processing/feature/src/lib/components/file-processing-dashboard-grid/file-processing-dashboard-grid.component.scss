@@ -86,9 +86,15 @@
       }
     }
 
+    .priority-content {
+      display: flex;
+      align-items: center;
+    }
+
     .priority-cell {
       display: flex;
       align-items: center;
+      justify-content: space-between;
 
       &.urgent .priority-label,
       &.urgent .priority-icon {
@@ -116,6 +122,42 @@
         cursor: not-allowed;
 
         .priority-caret {
+          display: none;
+        }
+      }
+
+      &.dx-texteditor {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+
+        &.dx-state-hover {
+          background: rgba(0, 0, 0, 0.04);
+          border-radius: 4px;
+        }
+
+        &.dx-state-focused {
+          border: none;
+          box-shadow: none;
+        }
+      }
+
+      .dx-dropdowneditor-button {
+        display: none;
+      }
+    }
+
+    .country-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .country-tag-box {
+      &.dx-state-readonly {
+        cursor: not-allowed;
+
+        .country-caret {
           display: none;
         }
       }
@@ -182,6 +224,65 @@
       &.low .priority-label,
       &.low .priority-icon {
         color: $col_trimble_brand_blue_dark;
+      }
+    }
+  }
+
+  .dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content:has(.country-item) {
+    padding: 0;
+    border: 1px solid $col_neutral_gray_0;
+
+    .dx-popup-content {
+      padding: 0;
+    }
+
+    .dx-list-select-all {
+      display: none;
+    }
+
+    .dx-list-item {
+      min-height: 40px;
+
+      .dx-item-content {
+        display: flex;
+        align-items: center;
+        height: 40px;
+      }
+
+      &.dx-list-item-selected,
+      &.dx-state-selected {
+        background-color: $col_blue_pale;
+
+        .country-item {
+          color: $col_trimble_brand_blue;
+        }
+      }
+    }
+
+    .dx-checkbox {
+      .dx-checkbox-icon {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        border: 1px solid rgba($col_neutral_gray_10, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &::before {
+          display: none;
+        }
+      }
+
+      &.dx-checkbox-checked .dx-checkbox-icon {
+        background-color: $col_trimble_brand_blue;
+        border-color: $col_trimble_brand_blue;
+
+        &::after {
+          content: 'check_bold';
+          font-family: 'modus-icons';
+          font-size: 12px;
+        }
       }
     }
   }
