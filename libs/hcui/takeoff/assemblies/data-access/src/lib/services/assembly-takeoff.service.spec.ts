@@ -55,7 +55,7 @@ describe('AssemblyTakeoffService', () => {
       subject.getAssemblyDefinition('estimate-id', 'item-id').subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      const expectedUrl = estimateLineItemURI + '/v1/estimate-id/assemblies/item-id/definition';
+      const expectedUrl = estimateLineItemURI + '/v1/estimate-id/assemblies/definitions/item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

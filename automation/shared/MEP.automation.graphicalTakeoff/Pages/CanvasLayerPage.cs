@@ -90,6 +90,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextFromAssociatedLayerStyle(int index) => ActionsHelper.ReturnText(_byAssociatedLayerStyle, index: index);
 
     public string ReturnTextFromLayerList(int index) => ActionsHelper.ReturnText(_byManageLayersList, index: index);
+    public string ReturnCurrentLayerValue() => ActionsHelper.ReturnText(_byToolbarLayerDropdown);
 
     public void WaitUntilLayerByIndexIsVisible(int index) => WaitHelper.WaitUntilElementAtIndexIsVisible(_byManageLayersList, index: index);
 
