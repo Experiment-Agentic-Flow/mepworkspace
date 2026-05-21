@@ -85,6 +85,7 @@ const INITIAL_STEP_VALIDITY: Record<WizardStepId, boolean> = {
 export class ProjectWizardComponent {
   readonly steps = WIZARD_STEPS;
 
+  readonly integrationsComponent = viewChild(ProjectWizardIntegrationsComponent);
   readonly basicsComponent = viewChild(ProjectWizardBasicsComponent);
 
   private readonly projectsFacade = inject(ProjectsFacade);
@@ -197,6 +198,9 @@ export class ProjectWizardComponent {
   next(): void {
     const currentStepIdEarly = this.currentStep().id;
     if (!this.canAdvance()) {
+      if (currentStepIdEarly === 'integrations') {
+        this.integrationsComponent()?.markAllAsTouched();
+      }
       if (currentStepIdEarly === 'basics') {
         this.basicsComponent()?.markAllAsTouched();
       }

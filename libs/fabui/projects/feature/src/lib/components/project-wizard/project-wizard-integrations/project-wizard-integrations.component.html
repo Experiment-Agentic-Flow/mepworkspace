@@ -97,12 +97,13 @@
         @if (form.controls.trimbleConnectMode.value === 'link') {
           <div class="fg-item">
             <fabui-modus-wc-select
+              formControlName="trimbleConnectLinkedProjectId"
               [customLabel]="t('trimbleConnectProject')"
-              size="md"
               [bordered]="true"
+              [size]="'md'"
               [required]="true"
               [options]="buildSelectOptions(t('selectAnOption'))"
-              formControlName="trimbleConnectLinkedProjectId"
+              [customFeedback]="getFeedback('trimbleConnectLinkedProjectId', t)"
             ></fabui-modus-wc-select>
           </div>
         }

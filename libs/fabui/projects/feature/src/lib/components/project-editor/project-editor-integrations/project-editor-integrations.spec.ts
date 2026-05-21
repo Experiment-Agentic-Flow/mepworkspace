@@ -33,8 +33,22 @@ import { ProjectEditorIntegrationsComponent } from './project-editor-integration
 describe('ProjectEditorIntegrationsComponent', () => {
   let component: ProjectEditorIntegrationsComponent;
   let fixture: ComponentFixture<ProjectEditorIntegrationsComponent>;
+  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'loading$' | 'updateProjectSuccess$' | 'getTCProjects'>;
+  let sharedProjectsFacadeMock: Pick<SharedProjectsFacade, 'allUserProjects$' | 'loadCustomerProjects'>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+    projectsFacadeMock = {
+      tcProjects$: of([]),
+      loading$: of(false),
+      updateProjectSuccess$: of({ project: null } as any),
+      getTCProjects: jest.fn(),
+    };
+    sharedProjectsFacadeMock = {
+      allUserProjects$: of([]),
+      loadCustomerProjects: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ProjectEditorIntegrationsComponent,
@@ -46,18 +60,11 @@ describe('ProjectEditorIntegrationsComponent', () => {
       providers: [
         {
           provide: FabuiProjectsFacade,
-          useValue: {
-            tcProjects$: of([]),
-            updateProjectSuccess$: of({ project: null } as any),
-            getTCProjects: jest.fn(),
-          },
+          useValue: projectsFacadeMock,
         },
         {
           provide: SharedProjectsFacade,
-          useValue: {
-            allUserProjects$: of([]),
-            loadCustomerProjects: jest.fn(),
-          },
+          useValue: sharedProjectsFacadeMock,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],

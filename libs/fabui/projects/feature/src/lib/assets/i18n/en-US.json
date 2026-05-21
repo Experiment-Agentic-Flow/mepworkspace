@@ -321,7 +321,10 @@
         "trimbleConnect": "Trimble Connect",
         "trimbleConnectDesc": "Cloud-based collaboration and model coordination",
         "trimbleConnectModeAriaLabel": "Trimble Connect mode",
-        "trimbleConnectProject": "Trimble Connect Project"
+        "trimbleConnectProject": "Trimble Connect Project",
+        "validation": {
+          "trimbleConnectProjectRequired": "Trimble Connect project is required"
+        }
       },
       "location": {
         "title": "Site Address",

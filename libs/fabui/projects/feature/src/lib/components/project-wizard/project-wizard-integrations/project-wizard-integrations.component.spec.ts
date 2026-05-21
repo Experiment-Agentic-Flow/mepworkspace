@@ -26,7 +26,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/cor
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsFacade as FabuiProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectWizardIntegrationsComponent } from './project-wizard-integrations.component';
 
 describe('ProjectWizardIntegrationsComponent', () => {
@@ -34,15 +34,18 @@ describe('ProjectWizardIntegrationsComponent', () => {
   let fixture: ComponentFixture<ProjectWizardIntegrationsComponent>;
 
 
-  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'getTCProjects'>;
+  let loadingSubject: BehaviorSubject<boolean>;
+  let projectsFacadeMock: Pick<FabuiProjectsFacade, 'tcProjects$' | 'loading$' | 'getTCProjects'>;
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    loadingSubject = new BehaviorSubject(false);
     projectsFacadeMock = {
       tcProjects$: of([
-        { id: 'tc-project-1', name: 'TC Project 1' },
-        { id: 'tc-project-2', name: 'TC Project 2' },
+        { id: 'tc-project-1', name: 'TC Project 1', region: 'us-east-1' },
+        { id: 'tc-project-2', name: 'TC Project 2', region: 'us-west-2' },
       ] as never[]),
+      loading$: loadingSubject.asObservable(),
       getTCProjects: jest.fn(),
     };
 
@@ -144,6 +147,67 @@ describe('ProjectWizardIntegrationsComponent', () => {
     expect(component.form.controls.autoSyncAccess.value).toBe(true);
   });
 
+  it('should disable linked project control while tc projects are loading', () => {
+    const control = component.form.controls.trimbleConnectLinkedProjectId;
+    expect(control.disabled).toBe(false);
+
+    loadingSubject.next(true);
+
+    expect(component.tcLoading()).toBe(true);
+    expect(control.disabled).toBe(true);
+  });
+
+  it('should re-enable linked project control when tc projects finish loading', () => {
+    const control = component.form.controls.trimbleConnectLinkedProjectId;
+    loadingSubject.next(true);
+    expect(control.disabled).toBe(true);
+
+    loadingSubject.next(false);
+
+    expect(component.tcLoading()).toBe(false);
+    expect(control.disabled).toBe(false);
+  });
+
+  it('should return undefined from getFeedback when control is not touched', () => {
+    const t = (key: string) => key;
+
+    expect(component.getFeedback('trimbleConnectLinkedProjectId', t)).toBeUndefined();
+  });
+
+  it('should return required feedback when control has required error and is touched', () => {
+    const t = (key: string) => `translated:${key}`;
+    const control = component.form.controls.trimbleConnectLinkedProjectId;
+    control.markAsTouched();
+    control.setErrors({ required: true });
+
+    const feedback = component.getFeedback('trimbleConnectLinkedProjectId', t);
+
+    expect(feedback).toEqual({
+      level: 'error',
+      message: 'translated:validation.trimbleConnectProjectRequired',
+    });
+  });
+
+  it('should return generic error feedback when control has unmapped error', () => {
+    const t = (key: string) => key;
+    const control = component.form.controls.trimbleConnectLinkedProjectId;
+    control.markAsTouched();
+    control.setErrors({ custom: true });
+
+    const feedback = component.getFeedback('trimbleConnectLinkedProjectId', t);
+
+    expect(feedback).toEqual({ level: 'error' });
+  });
+
+  it('should mark controls as touched when markAllAsTouched is called', () => {
+    const control = component.form.controls.trimbleConnectLinkedProjectId;
+    expect(control.touched).toBe(false);
+
+    component.markAllAsTouched();
+
+    expect(control.touched).toBe(true);
+  });
+
 
   it('should clear required validator when trimble mode changes to create', () => {
     component.form.controls.trimbleConnectMode.setValue('link');
@@ -166,7 +230,7 @@ describe('ProjectWizardIntegrationsComponent', () => {
     component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-project-1');
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
-    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: '' });
+    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-project-1', region: 'us-east-1' });
   });
 
   it('should emit create mode without trimbleConnect payload when create is selected', () => {
@@ -221,6 +285,22 @@ describe('ProjectWizardIntegrationsComponent', () => {
 
     const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
     expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-missing', region: 'eu-central-1' });
+  });
+
+  it('should fallback to initial project region when linked project is not found', () => {
+    const emitSpy = jest.spyOn(component.valueChange, 'emit');
+    component.tcProjects.set([] as never[]);
+    fixture.componentRef.setInput('initialProject', {
+      trimbleConnect: { projectId: 'tc-initial', region: 'ap-south-1' },
+    });
+    fixture.componentRef.setInput('project', { name: 'Draft Project' });
+    fixture.detectChanges();
+
+    component.form.controls.trimbleConnectMode.setValue('link');
+    component.form.controls.trimbleConnectLinkedProjectId.setValue('tc-initial');
+
+    const emitted = emitSpy.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(emitted['trimbleConnect']).toEqual({ projectId: 'tc-initial', region: 'ap-south-1' });
   });
 
   it('should toggle edit confirmation visibility', () => {
