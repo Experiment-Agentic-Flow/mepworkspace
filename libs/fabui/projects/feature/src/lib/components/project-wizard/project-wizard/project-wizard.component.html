@@ -165,8 +165,8 @@
             [variant]="'filled'"
             [size]="'md'"
             (click)="next()"
-            [disabled]="!canAdvance() || loading()"
-          >{{ loading() ? t('saving') : t('next') }}</modus-wc-button>
+            [disabled]="loading()"
+          >{{ (loading() && currentStep().id !== 'integrations') ? t('saving') : t('next') }}</modus-wc-button>
         }
         @if (!isLastStep() && currentStep().id === 'basics') {
           <modus-wc-button
@@ -185,7 +185,7 @@
             [variant]="'filled'"
             [size]="'md'"
             (click)="submit()"
-            [disabled]="!canSubmit() || loading()"
+            [disabled]="loading()"
           >{{ loading() ? t('saving') : t('save') }}</modus-wc-button>
         }
       </div>
