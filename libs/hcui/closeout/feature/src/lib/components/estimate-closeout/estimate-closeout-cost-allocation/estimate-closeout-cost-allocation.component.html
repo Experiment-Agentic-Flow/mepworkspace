@@ -1,6 +1,6 @@
 <div class="cost-allocation-container">
-  <as-split #splitContainer direction="vertical" unit="pixel" [useTransition]="true" (dragEnd)="onDragEnd($event)">
-    <as-split-area id="costAllocationGridSplitArea" [size]="gridAreaSize" [order]="1">
+  <as-split #splitContainer direction="vertical" unit="percent" [useTransition]="true" (dragEnd)="onDragEnd($event)">
+    <as-split-area id="costAllocationGridSplitArea" [size]="gridAreaPercent" [order]="1">
       <mep-cost-allocation-grid
         [costAllocations]="costAllocations()"
         (itemCountChanged)="gridItemCount.set($event)"
@@ -8,7 +8,7 @@
       ></mep-cost-allocation-grid>
     </as-split-area>
     @if (showBottomPanel()) {
-      <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelSize" [maxSize]="maxBottomPanelSize" [order]="2">
+      <as-split-area id="costAllocationBottomPanelSplit" [size]="bottomPanelPercent" [maxSize]="maxBottomPanelPercent" [order]="2">
         <div id="costAllocationBottom" class="bottom-panel">
           @if (hasSelection()) {
             <mep-cost-allocation-wbs-tabs

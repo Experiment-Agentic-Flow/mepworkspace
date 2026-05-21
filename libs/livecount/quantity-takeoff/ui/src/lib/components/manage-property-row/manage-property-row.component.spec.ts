@@ -4,14 +4,18 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ManagePropertyRowComponent } from './manage-property-row.component';
 import { MultiSelectDropdownComponent } from '../multi-select-dropdown/multi-select-dropdown.component';
 import { QueryList } from '@angular/core';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('ManagePropertyRowComponent', () => {
   let component: ManagePropertyRowComponent;
   let fixture: ComponentFixture<ManagePropertyRowComponent>;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      declarations: [ManagePropertyRowComponent],
+      declarations: [
+        ManagePropertyRowComponent
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -21,9 +25,7 @@ describe('ManagePropertyRowComponent', () => {
           },
         }),
       ],
-      providers: [
-        provideZoneChangeDetection()
-      ]
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyRowComponent);
@@ -160,5 +162,31 @@ describe('ManagePropertyRowComponent', () => {
     const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
     component.handleSelectionApplied(models);
     expect(emitSpy).toHaveBeenCalledWith(models);
+  });
+
+  describe('custom property display configuration', () => {
+    it('should include LengthMeasure in quantityTypes array', () => {
+      expect(component.quantityTypes).toContain(PropertyType.LengthMeasure);
+    });
+
+    it('should include AreaMeasure in quantityTypes array', () => {
+      expect(component.quantityTypes).toContain(PropertyType.AreaMeasure);
+    });
+
+    it('should include VolumeMeasure in quantityTypes array', () => {
+      expect(component.quantityTypes).toContain(PropertyType.VolumeMeasure);
+    });
+
+    it('should include Number in quantityTypes array', () => {
+      expect(component.quantityTypes).toContain(PropertyType.Number);
+    });
+
+    it('should include Count in quantityTypes array', () => {
+      expect(component.quantityTypes).toContain(PropertyType.Count);
+    });
+
+    it('should have exactly 5 quantity types configured', () => {
+      expect(component.quantityTypes).toHaveLength(5);
+    });
   });
 });

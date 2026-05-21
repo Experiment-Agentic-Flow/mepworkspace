@@ -1,4 +1,5 @@
-import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
   ContentReadyEvent,
   EditCanceledEvent,
@@ -280,6 +281,19 @@ export interface DisplayableGroupedCablesSettings {
 }
 
 /**
+ * Cached load options for a bulk-edit row.
+ * The stateHash is a fingerprint of the ViewLoad currentState
+ * so we know when to re-fetch.
+ */
+export interface BulkEditLoadRowOptions {
+  loadId: string;
+  stateHash: string | null;
+  options: LoadOptions | null;
+  loading: boolean;
+  error?: string | null;
+}
+
+/**
  * Cached cable options for a bulk-edit row.
  * The stateHash is a fingerprint of the ViewCable currentState
  * so we know when to re-fetch.
@@ -310,7 +324,7 @@ export interface ViewCablePatch {
   configuration?: number | null;
   cableMaterial?: number | null;
   conduitTrunkingMaterial?: number | null;
-  cableLength?: { length?: number | null } | null;
+  cableLength? : CableLength | null;
   cableThermalSettings?: { temperature?: number | null } | null;
   cableNeutralSetting?: { reducedNeutral?: ReducedNeutral | null; reducedNeutralSizeId?: number | null } | null;
   thermalInsulation?: { distance?: number | null; shouldOverrideCi?: boolean | null; overrideCi?: number | null } | null;
@@ -343,6 +357,19 @@ export interface BatchUpdateCablesRequest {
   patch: ViewCablePatch;
 }
 
+// Request body for PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationRequest {
+  devicesToUpdate: DisplayableDeviceCombination[];
+  appliedState: DisplayableDeviceCombination;
+}
+
+export interface BatchUpdateDeviceCombinationResult {
+  currentState: DisplayableDeviceCombination | null; // server-computed full row after merge
+  //refusedFields: string[];   // fields the server rejected (e.g., user tried to set RCD but OCPD has it built-in)
+  validations: string[];     // validation messages for this row
+  coercedChanges: string[];  // fields the server changed beyond what was requested
+}
+
 // A single cable result inside the batch response.
 export interface BatchUpdateCableResult {
   cableId: string;
@@ -356,6 +383,11 @@ export interface BatchUpdateCableResult {
 export interface BatchUpdateCablesResponse {
   results: BatchUpdateCableResult[];
   activeCableOptions: CableOptions | null;
+}
+
+// Response from PATCH batchupdate/{projectId}
+export interface BatchUpdateDeviceCombinationResponse{
+  results: BatchUpdateDeviceCombinationResult[];
 }
 
 // Response from POST cable/batchapply/{projectId}
@@ -386,6 +418,12 @@ export interface ApplyResponseForMultipleCables {
 export interface BulkEditFilter {
   include? : any;
   exclude? : any;
+}
+
+export interface DesignAllowance {
+  overrideDesignAllowance: number | null;
+  overrideDesignAllowanceType: AllowanceType | null;
+  shouldOverrideDesignAllowance: boolean | null;
 }
 
 //#region Bulk protective devices types
@@ -443,3 +481,22 @@ export interface BatchUpdateProtectiveDeviceResult {
 }
 
 //#endregion
+
+
+/** Mirrors the backend DisplayableViewLoad (extends ViewLoad with display names). */
+export interface DisplayableViewLoad extends ViewLoad {
+  connectionTypeDisplayName?: string | null;
+  earthFaultDisconnectionTimeDisplayName?: DisplayableEarthFaultDisconnectionTime | null;
+  displayableLoadType?: DisplayableLoadType | null;
+}
+
+export interface DisplayableLoadType {
+  descriptionDisplayName?: string | null;
+  isDomesticLightingAvailable?: boolean | null;
+  lengthToFirstFittingAvailable?: boolean | null;
+  installedInLocationWhichRequiresAfddAvailable?: boolean | null;
+  socketIsForSpecificEquipmentAvailable?: boolean | null;
+  socketUsedByInstructedOrSkilledPersonAvailable?: boolean | null;
+  socketUsedUnderSupervisionAvailable?: boolean | null;
+  socketNotInDwellingAvailable?: boolean | null;
+}

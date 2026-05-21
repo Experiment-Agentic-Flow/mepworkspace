@@ -12,7 +12,7 @@ import { AUTH_FILE } from "../../Auth/constants";
  *   afterEach  → DELETE /projects/{id} (remove it regardless of test outcome)
  *
  * These tests run under the EstMep-ProjectOwner Playwright project, which:
- *   1. Depends on EstMep-setup (auth.setup.ts) to produce .auth/ProjectOwner.json
+ *   1. Depends on `global-setup.ts` to produce .auth/ProjectOwner.json
  *   2. Injects that storageState into every browser context
  *
  * The `projectsApi` fixture extracts the Bearer token from the same
@@ -23,7 +23,7 @@ import { AUTH_FILE } from "../../Auth/constants";
  * PROJECT_PAYLOAD is initialised in beforeAll (not at module scope) so that
  * readConnectLicenseId — which reads the auth file from disk — is never called
  * during module import. On a clean CI agent the auth file may not exist until
- * auth.setup.ts has run; crashing at import time would suppress all test
+ * global-setup.ts has run; crashing at import time would suppress all test
  * results and make failure diagnosis harder.
  */
 let PROJECT_PAYLOAD: ICreateProjectRequest;
@@ -34,7 +34,7 @@ const RUN_ID = Date.now().toString(36);
 
 test.beforeAll(() => {
   // Resolve licenseId here, not at module scope, so the auth file is only read
-  // after auth.setup.ts has guaranteed it exists.
+  // after global-setup.ts has guaranteed it exists.
   const licenseId = readConnectLicenseId(AUTH_FILE);
   const today = new Date();
   const oneYearFromToday = new Date(today);
