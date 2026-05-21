@@ -347,7 +347,7 @@ describe('MappingStepComponent', () => {
       const groups = component.rowDropdownItems()[0];
 
       expect(groups).toHaveLength(2);
-      expect(groups[0].items).toContain(IGNORE_TARGET_FIELD);
+      expect(groups[0].items).toContainEqual(IGNORE_TARGET_FIELD);
       expect(groups[1].items).toEqual([defaultField, requiredField, { name: AI_FIELD, required: false }]);
     });
 
