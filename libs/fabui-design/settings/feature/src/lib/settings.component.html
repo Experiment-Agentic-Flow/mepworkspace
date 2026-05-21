@@ -4,7 +4,7 @@
     <div class="header-content">
       <div>
         <h1>Settings</h1>
-        <p class="subtitle">Manage your sandbox preferences and configuration</p>
+        <p class="subtitle">Manage your profile and configure shop floor structure</p>
       </div>
     </div>
   </div>
@@ -16,7 +16,7 @@
       <fabui-mini-sidenav
         [navItems]="navItems"
         [activeSection]="activeSection()"
-        [initialExpandedMenus]="['general']"
+        [initialExpandedMenus]="['general', 'shop-setup']"
         (activeSectionChange)="setActiveSection($event)"
       >
       </fabui-mini-sidenav>

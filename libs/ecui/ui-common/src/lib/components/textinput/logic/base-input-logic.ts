@@ -7,7 +7,7 @@ export class BaseInputLogic {
 
   // Error message
   errorCode = '';
-  errorArgs: object | string[];
+  errorArgs: object | string[] | undefined;
 
   static getBorderBottom(value: any) {
     if (value.hasError) {
