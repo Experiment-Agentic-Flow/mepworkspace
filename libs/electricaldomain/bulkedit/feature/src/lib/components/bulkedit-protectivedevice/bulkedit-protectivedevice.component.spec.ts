@@ -57,8 +57,6 @@ type MockedBulkEditFilterProviderService = Pick<
   'requestFilter' | 'filter$' | 'shouldWaitForFilter'
 >;
 
-type MockedProtectivedeviceSelectorNavigationService = Pick<ProtectivedeviceSelectorNavigationService, never>;
-
 type MockedProjectFacade = Pick<ProjectFacade, never>;
 
 type GridColumnLike = {
@@ -128,9 +126,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     connections: null,
     name: 'Test Project',
     regulation: Regulation.UkAmendment3,
-  };
-  let projectFacade: Partial<ProjectFacade> = {
-    fetchedProject$: of(project),
   };
   let filterSubject: BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>;
 
@@ -224,6 +219,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     };
 
     activatedRouteMock = {
+      queryParams: of({
+        showOcpd: 'true',
+        showRcd: 'true',
+        showAfdd: 'true'
+      }),
       snapshot: {
         queryParamMap: {
           get: jest.fn().mockReturnValue(null),
@@ -269,7 +269,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: BulkEditComponent, useValue: bulkEditComponentMock },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationServiceMock },
-        { provide: ProjectFacade, useValue: projectFacade },
         { provide: Router, useValue: routerMock },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationServiceMock },
         { provide: ProjectFacade, useValue: projectFacadeMock },

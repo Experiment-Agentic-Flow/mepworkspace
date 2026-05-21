@@ -8,11 +8,9 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsItemFlags, WbsType, CostType as EstCostType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -20,6 +18,7 @@ import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { before, cloneDeep } from 'lodash';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;
@@ -40,7 +39,8 @@ describe('RepriceCostLibraryItem', () => {
   item.costs['Labor@East'].costCenterId = 'CostcenterID';
   item.costs['Labor@East'].conversion = 8;
   item.costs['Labor@East'].quantityAdjustment = 1;
-  item.libraryId = 'LibraryId';
+  item.libraryId = 'LibraryID';
+  item.workBreakDownIds = {};
   results.push(item);
   beforeEach(
     async() => {
@@ -48,23 +48,6 @@ describe('RepriceCostLibraryItem', () => {
         getItemsByIds() {
           return of(results);
         },
-      };
-      const costTypesServiceStub = <any>{
-        getAllCostTypes() {
-          return of(costTypes);
-        },
-      };
-      const costLibrariesFacadeStub = <any>{
-        get allCostlibraries$() {
-          return of([]);
-        },
-        get loadError$() {
-          return of("")
-        },
-        updateCostLibrary: () => {},
-        deleteCostLibrary: () => {},
-        loadAll() {},
-        costLibrariesWithCostCenters: () => {}
       };
 
       await TestBed.configureTestingModule({
@@ -79,8 +62,6 @@ describe('RepriceCostLibraryItem', () => {
         ],
         providers: [
           { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-          { provide: CosttypeService, useFactory: () => costTypesServiceStub },
-          { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         ],
       }).compileComponents();
     });
@@ -91,317 +72,520 @@ describe('RepriceCostLibraryItem', () => {
     translationSpy.and.returnValue("");
   });
 
-  describe('repriceCostLibraryItem', () => {
+  function addCostTypesToEstimate(estimate: Estimate, costTypes: CostTypeDto[]) {
+    costTypes.forEach((ct) => {
+      const ect = new EstCostType(estimate, '1', 'ct', 'ct');
+      ect.fromDto(ct);
+      estimate.costTypes.add(ect);    
+    });
+  }
+
+  describe ("repriceCostLibraryItem", () => {
+    const costLibraries = [
+      {
+        id: 'LibraryID1@3',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2']
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = 1;
+    const costTypes: CostTypeDto[] = [];
+    costTypes.push(ctMat);
+    const costItem = new CostItem('','');
+    costItem.costCenterId = 'CostCenterId';
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
+
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.costLibraryItemId = 'CLItemId1';
+    estimateItem.costItemsByCode = {'labor': costItem}
+    
+    const estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.costCenterId = 'CostCenterId';
+    data.estimateItems = estimateItems;
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+      'wbsItemsByCode',
+      'takeoffunit',
+    ];
+
+    beforeEach(() => {
+
+    });
+        
     it('repriceCostLibraryItem', () => {
-      const costLibraries = [
-        {
-          id: 'LibraryID1@3',
-          isOnline: true,
-          name: 'CL 2',
-          isDefault: true,
-          workBreakdownTypeIds: ['1', '2']
-        } as CostLibraryDto,
-        { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
-      ];
-      const ctMat = new CostTypeDto();
-      ctMat.name = 'Labor';
-      ctMat.code = 'Labor';
-      ctMat.id = '1';
-      ctMat.quantityAdjustmentMethod = 1;
-      ctMat.conversionFlags = 1;
-      const costTypes: CostTypeDto[] = [];
-      costTypes.push(ctMat);
-      const costItem = new CostItem('','');
-      costItem.costCenterId = 'CostCenterId';
-
-      const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId1';
       estimateItem.costLibraryId = 'LibraryID1';
-      estimateItem.costItemsByCode = {'labor': costItem}
-
-      const estimateItems: EstimateItem[] = [];
-      estimateItems.push(estimateItem);
-      const data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = 'OriginalCLID';
-      data.costCenterId = 'CostCenterId';
-      data.estimateItems = estimateItems;
-      data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
-        'wbsItemsByCode',
-        'takeoffunit',
-      ];
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-
-      const ctSvc = TestBed.inject(CosttypeService);
-      const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
+  
       const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translocoService);
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.repriceCostLibraryItem(data);
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
+      
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
         subject.itemsToUpdate = result.itemsToUpdate;
         expect(getItemByIds).toHaveBeenCalled();
-        expect(spy2).toHaveBeenCalled();
         expect(subject.itemsToUpdate).toBeDefined();
       });
+  
+      subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
       expect(subject.itemRepriced).toBeFalsy();
-      expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.deletedItemPopup.deletedLibraryMessage"));
+      expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.deletedLibraryMessage"));
     });
 
-    it('repriceCostLibraryItem with CL Item Cost', () => {
-      const ctMat = new CostTypeDto();
-      ctMat.name = 'Labor';
-      ctMat.code = 'Labor';
-      ctMat.id = '1';
-      ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
-      ctMat.quantityAdjustmentMethod = 1;
-      const costTypes: CostTypeDto[] = [];
-      costTypes.push(ctMat);
-      let costItem = new CostItem('EstimateID', 'CostId');
-      costItem.code = 'Labor';
-      costItem.conversion = 5;
-      costItem.costCenterId = 'CostcenterID';
-      costItem.quantityAdjustmentMethod = 1;
-
-      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      estimateItem.costItemsByCode['Labor'] = costItem;
-      let estimateItems: EstimateItem[] = [];
-      estimateItems.push(estimateItem);
-      let data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = 'OriginalCLID';
-      data.estimateItems = estimateItems;
-      data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
-        'wbsItemsByCode',
-        'takeoffunit',
-      ];
+    it('repriceCostLibraryItem', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-      const ctSvc = TestBed.inject(CosttypeService);
-      const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-      const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
-      adapter.confirmClicked(new selectionInfo());
-      adapter.cancelClicked();
-      subject.costCenterId = 'CostcenterID';
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.repriceCostLibraryItem(data);
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
-        expect(getItemByIds).toHaveBeenCalled();
-        expect(spy2).toHaveBeenCalled();
-        expect(subject.itemsToUpdate).toBeDefined();
-      });
-    });
-
-    it('repriceCostLibraryItem with WBS', () => {
-      const ctMat = new CostTypeDto();
-      ctMat.name = 'Labor';
-      ctMat.code = 'Labor';
-      ctMat.id = '1';
-      ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
-      ctMat.quantityAdjustmentMethod = 1;
-      const costTypes: CostTypeDto[] = [];
-      costTypes.push(ctMat);
-      let costItem = new CostItem('EstimateID', 'CostId');
-      costItem.code = 'Labor';
-      costItem.conversion = 5;
-      costItem.costCenterId = 'CostcenterID';
-      costItem.quantityAdjustmentMethod = 1;
-
-      const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      estimateItem.costItemsByCode['Labor'] = costItem;
-      const wbsType = new WbsType(estimateItem.id, 'id', 'BNi', 'BNi');
-      wbsType.wbsHierarchyId = '1';
-      estimateItem.estimate.wbsTypes.add(wbsType);
-      estimateItem.wbsItemsByCode = {'BNi': new WbsItem(estimateItem.id, 'id', 'BNi', 'BNi')};
-
-      const estimateItems: EstimateItem[] = [];
-      estimateItems.push(estimateItem);
-      const data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = 'OriginalCLID';
-      data.estimateItems = estimateItems;
-      data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
-        'wbsItemsByCode.Minor_Section#BNi',
-        'takeoffunit',
-      ];
-      const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      const costLibraries = [
-        {
-          id: '1@3',
-          isOnline: true,
-          name: 'CL 2',
-          isDefault: true,
-          workBreakdownTypeIds: ['1', '2']
-        } as CostLibraryDto,
-        { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
-      ];
-      spyOnProperty(costLibraryFacade, 'allCostlibraries$').and.returnValue(of([costLibraries]) as any);
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-      const ctSvc = TestBed.inject(CosttypeService);
-      const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-      const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
-      subject.costCenterId = 'CostcenterID';
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.repriceCostLibraryItem(data);
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
-        subject.itemsToUpdate = result;
-        expect(getItemByIds).toHaveBeenCalled();
-        expect(spy2).toHaveBeenCalled();
-        expect(subject.itemsToUpdate).toBeDefined();
-      });
-    });
-
-    it('repriceCostLibraryItem with different cost library', () => {
-      const ctMat = new CostTypeDto();
-      ctMat.name = 'Labor';
-      ctMat.code = 'Labor';
-      ctMat.id = '1';
-      ctMat.quantityAdjustmentMethod = 1;
-      ctMat.conversionFlags = 1;
-      const costTypes: CostTypeDto[] = [];
-      costTypes.push(ctMat);
-      const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      const estimateItems: EstimateItem[] = [];
-      estimateItems.push(estimateItem);
-      const data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = '1';
-      data.estimateItems = estimateItems;
-      data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
-      ];
-      const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-
-      const ctSvc = TestBed.inject(CosttypeService);
-      const spy2 = spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(costTypes) as any);
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.repriceCostLibraryItem(data);
-      subject.getRepricedCLItemsObservable$.subscribe((result) => {
+  
+      const adapter = new ModalAdapter('tableModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+      const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+      
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
         subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
         expect(subject.itemsToUpdate).toBeDefined();
       });
+  
+      estimateItem.costLibraryId = '';
+      subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translocoService);
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
       expect(subject.itemRepriced).toBeFalsy();
+      expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.noCostLibraryMessage"));
+    });    
+  });
+
+  it('repriceCostLibraryItem with CL Item Cost', () => {
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+    ctMat.quantityAdjustmentMethod = 1;
+    const costTypes: CostTypeDto[] = [];
+    costTypes.push(ctMat);
+    let costItem = new CostItem('EstimateID', 'CostId');
+    costItem.code = 'Labor';
+    costItem.conversion = 5;
+    costItem.costCenterId = 'CostcenterID';
+    costItem.quantityAdjustmentMethod = 1;
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);    
+    let estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.costLibraryItemId = 'CLItemId';
+    estimateItem.costLibraryId = 'LibraryID';
+    estimateItem.costItemsByCode['Labor'] = costItem;
+    let estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+    let data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = estimateItems;
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+      'takeoffunit',
+    ];
+    const costLibraries = [
+      {
+        id: 'LibraryID1@3',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2']
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];    
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+    subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translation);
+    adapter.confirmClicked(new selectionInfo());
+    adapter.cancelClicked();
+    subject.costCenterId = 'CostcenterID';
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();    
+
+    getRepricedCLItemsObservable$.subscribe((result) => {
+      subject.itemsToUpdate = result.itemsToUpdate;
+      expect(getItemByIds).toHaveBeenCalled();
+      expect(subject.itemsToUpdate).toBeDefined();
     });
 
-    it('filters out assembly headers before repricing cost library items', () => {
-      const ctMat = new CostTypeDto();
-      ctMat.name = 'Labor';
-      ctMat.code = 'Labor';
-      ctMat.id = '1';
-      ctMat.quantityAdjustmentMethod = 1;
-      ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
-      const localCostTypes: CostTypeDto[] = [ctMat];
+    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
 
-      const regularEstimateItem = new EstimateItem(new Estimate('', ''), '1');
-      regularEstimateItem.costLibraryItemId = 'CLItemId';
-      regularEstimateItem.costLibraryId = 'LibraryID';
-      regularEstimateItem.costItemsByCode['Labor'] = new CostItem('EstimateID', 'CostId');
-      regularEstimateItem.costItemsByCode['Labor'].code = 'Labor';
+  });
 
-      const assemblyHeaderEstimateItem = new EstimateItem(new Estimate('', ''), '2');
-      assemblyHeaderEstimateItem.costLibraryItemId = 'AssemblyHeaderClItemId';
-      assemblyHeaderEstimateItem.costLibraryId = 'LibraryID';
-      assemblyHeaderEstimateItem.isAssemblyHeader = true;
+  describe('repriceCostLibraryItem with WBS', () => {
+    let clItemSvc: CostLibraryItemService;
+
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+    ctMat.quantityAdjustmentMethod = 1;
+    const costTypes: CostTypeDto[] = [];
+    costTypes.push(ctMat);
+    let costItem = new CostItem('EstimateID', 'CostId');
+    costItem.code = 'Labor';
+    costItem.conversion = 5;
+    costItem.costCenterId = 'CostcenterID';
+    costItem.quantityAdjustmentMethod = 1;
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);    
+    const estimateItem = new EstimateItem(estimate, '1');
+
+    estimateItem.costLibraryItemId = 'CLItemId';
+    estimateItem.costLibraryId = 'LibraryID';
+    estimateItem.costItemsByCode = {};
+    estimateItem.costItemsByCode['Labor'] = costItem;
+    const wbsType = new WbsType(estimate, 'wbsTypeId', 'BNi Level 1', 'BNi#1');
+    const wbsHierarchy = new WbsHierarchy(estimate, "wbsHierarchyId", 'BNi', 'BNi', [wbsType])
+    const wbsItem = new WbsItem(estimate, 'wbsItemId', 'WbsItemName', 'WbsItemCode', wbsType);
+    const wbsItem2 = new WbsItem(estimate, 'wbsItemId2', 'WbsItem2Name', 'WbsItem2Code', wbsType);
+    const unassignedWbsItem = new WbsItem(estimate, 'estItemId', '', '', wbsType);
+    unassignedWbsItem.wbsItemFlags |= WbsItemFlags.IsUnassignedWbs;
+
+    wbsType.wbsHierarchy = wbsHierarchy;
+    wbsType.wbsItems.add(wbsItem);
+    wbsType.wbsItems.add(wbsItem2);
+    wbsType.wbsItems.add(unassignedWbsItem);
+
+    estimate.wbsHierarchies.add(wbsHierarchy);
+    estimate.wbsTypes.add(wbsType);
+    estimate.wbsItems.add(wbsItem);
+    estimate.wbsItems.add(wbsItem2);
+    estimate.wbsItems.add(unassignedWbsItem);
+
+    const estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+    const costLibraries = [
+      {
+        id: estimateItem.costLibraryId,
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: [wbsHierarchy.id]
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
+
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = estimateItems;
+
+    beforeEach(() => {
+      clItemSvc = TestBed.inject(CostLibraryItemService);
+
+      subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translation);
+      subject.costCenterId = 'CostcenterID';
+      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    });
+
+    it('should work with item fields and costitem fields', () => {
+      data.fieldNames = [
+        'costItemsByCode.Labor.conversionByUnit',
+        'costItemsByCode.Labor.rate',
+        'takeoffunit',
+      ];
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        expect(subject.itemsToUpdate).toBeDefined();
+      });
+
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+    });
+
+    it('should change WBS assignment from one WbsItem to another WbsItem', () => {
+      estimateItem.wbsItemsByCode = {};
+      estimateItem.wbsItemsByCode[wbsType.code] = wbsItem;
 
       const data = new RepriceDetails();
       data.originalCLId = 'OriginalCLID';
       data.libraryId = 'OriginalCLID';
-      data.estimateItems = [regularEstimateItem, assemblyHeaderEstimateItem];
+      data.estimateItems = estimateItems;
+      data.fieldNames = ['wbsItemsByCode.' + wbsType.code];
+
+      const costLibraryItemsForWbs = cloneDeep(results);
+      costLibraryItemsForWbs[0].workBreakDownIds[wbsType.code] = wbsItem2.id;
+
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
+
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
+        expect(patchItem).toBeDefined();
+
+        expect(patchItem.op).toBe('replace');
+        expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
+        expect(patchItem.value).toBe(wbsItem.id);        
+      });
+
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+    });
+
+    it('should change WBS assignment from unassigned to another WbsItem', () => {
+      estimateItem.wbsItemsByCode = {};
+      estimateItem.wbsItemsByCode[wbsType.code] = wbsItem;
+
+      const data = new RepriceDetails();
+      data.originalCLId = 'OriginalCLID';
+      data.libraryId = 'OriginalCLID';
+      data.estimateItems = estimateItems;
       data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
+        'wbsItemsByCode.' + wbsType.code
       ];
+      const costLibraryItemsForWbs = cloneDeep(results);
+      costLibraryItemsForWbs[0].workBreakDownIds = {};
 
-      const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
 
-      const ctSvc = TestBed.inject(CosttypeService);
-      spyOn(ctSvc, 'getAllCostTypes').and.returnValue(of(localCostTypes) as any);
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
 
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
-      subject.repriceCostLibraryItem(data);
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
+        expect(patchItem).toBeDefined();
 
-      expect(subject.estimateItems).toEqual([regularEstimateItem]);
-      expect(subject.selectedItemIds).toEqual(['CLItemId']);
-      expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
+        expect(patchItem).toBeDefined();
+        expect(patchItem.op).toBe('add');
+        expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
+        expect(patchItem.value).toBe(wbsItem.id);
+      });      
+
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+    });
+
+    it('should change WBS assignment from a WbsItem to unassigned', () => {
+      estimateItem.wbsItemsByCode = {};
+      estimateItem.wbsItemsByCode[wbsType.code] = unassignedWbsItem;
+
+      const data = new RepriceDetails();
+      data.originalCLId = 'OriginalCLID';
+      data.libraryId = 'OriginalCLID';
+      data.estimateItems = estimateItems;
+      data.fieldNames = [
+        'wbsItemsByCode.' + wbsType.code
+      ];
+      const costLibraryItemsForWbs = cloneDeep(results);
+      costLibraryItemsForWbs[0].workBreakDownIds[wbsType.code] = wbsItem.id;
+
+      const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(costLibraryItemsForWbs) as any);
+
+      let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+      getRepricedCLItemsObservable$.subscribe((result) => {
+        subject.itemsToUpdate = result.itemsToUpdate;
+        expect(getItemByIds).toHaveBeenCalled();
+        
+        let patch = subject.itemsToUpdate?.['CLItemId'];
+        let patchItem = patch?.items[0];
+        expect(patchItem).toBeDefined();
+
+        expect(patchItem).toBeDefined();
+        expect(patchItem.op).toBe('remove');
+        expect(patchItem.path).toBe('/workBreakDownIds/BNi#1');
+      });
+
+      subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
     });
   });
 
-  describe('getNextEstimateItem', () => {
-    it("get Next EstimateItem",()=>{
-      const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
+  it('repriceCostLibraryItem with different cost library', () => {
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = 1;
+    const costTypes: CostTypeDto[] = [];
+    costTypes.push(ctMat);
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
 
-      const ctSvc = TestBed.inject(CosttypeService);
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
-      subject.estimateItemIndex = 0;
-      const estimateItems: EstimateItem[] = [];
-      const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItems.push(estimateItem);
-      const data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = '1';
-      data.estimateItems = estimateItems;
-      const spy = spyOn(subject.estimateItemIndexSubject,"next");
-      subject.getNextEstimateItem();
-      expect(spy).toHaveBeenCalled();
-      expect(subject.estimateItemIndex).toEqual(1);
-
-      subject.estimateItems = estimateItems;
-      subject.estimateItemIndex = estimateItems.length - 1;
-      subject.getNextEstimateItem();
-      expect(subject.costItemsRepriced).toBeTruthy();
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.costLibraryItemId = 'CLItemId';
+    estimateItem.costLibraryId = 'LibraryID';
+    const estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'LibraryID';
+    data.estimateItems = estimateItems;
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+    ];
+    const costLibraries = [
+      {
+        id: 'LibraryID1@3',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2']
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];    
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+    
+    getRepricedCLItemsObservable$.subscribe((result) => {
+      subject.itemsToUpdate = result.itemsToUpdate;
+      expect(subject.itemsToUpdate).toBeDefined();
     });
+
+    subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
+
+    expect(subject.itemRepriced).toBeFalsy();
   });
 
-  describe('updateEstimateItemCostCenter', () => {
+  it('filters out assembly headers before repricing cost library items', () => {
+    const ctMat = new CostTypeDto();
+    ctMat.name = 'Labor';
+    ctMat.code = 'Labor';
+    ctMat.id = '1';
+    ctMat.quantityAdjustmentMethod = 1;
+    ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+    const estimate = new Estimate('estid', 'estname');
+    addCostTypesToEstimate(estimate, [ctMat]);
+   
+    const regularEstimateItem = new EstimateItem(estimate, '1');
+    regularEstimateItem.costLibraryItemId = 'CLItemId';
+    regularEstimateItem.costLibraryId = 'LibraryID';
+    regularEstimateItem.costItemsByCode['Labor'] = new CostItem('EstimateID', 'CostId');
+    regularEstimateItem.costItemsByCode['Labor'].code = 'Labor';
+
+    const assemblyHeaderEstimateItem = new EstimateItem(estimate, '2');
+    assemblyHeaderEstimateItem.costLibraryItemId = 'AssemblyHeaderClItemId';
+    assemblyHeaderEstimateItem.costLibraryId = 'LibraryID';
+    assemblyHeaderEstimateItem.isAssemblyHeader = true;
+
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = [regularEstimateItem, assemblyHeaderEstimateItem];
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+    ];
+    const costLibraries = [
+      {
+        id: 'LibraryID1@3',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2']
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+    const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
+    let getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+    let getRepricedCLItemsObservable$ = getRepricedCLItemsSubject.asObservable();
+
+    subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
+    subject.applyRepricing(data, getRepricedCLItemsSubject, regularEstimateItem.estimate, costLibraries);
+
+    expect(subject.estimateItems).toEqual([regularEstimateItem]);
+    expect(subject.selectedItemIds).toEqual(['CLItemId']);
+    expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
+  });
+
+  it("get Next EstimateItem",()=>{
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
+
+    subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
+    subject.estimateItemIndex = 0;
+    const estimateItems: EstimateItem[] = [];
+    const estimate = new Estimate('estid', 'estname');    
+    const estimateItem = new EstimateItem(estimate, '1');
+    estimateItems.push(estimateItem);
+    const data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = '1';
+    data.estimateItems = estimateItems;
+    const spy = spyOn(subject.estimateItemIndexSubject,"next");
+    subject.getNextEstimateItem();
+    expect(spy).toHaveBeenCalled();
+    expect(subject.estimateItemIndex).toEqual(1);
+
+    subject.estimateItems = estimateItems;
+    subject.estimateItemIndex = estimateItems.length - 1;
+    subject.getNextEstimateItem();
+    expect(subject.costItemsRepriced).toBeTruthy();
+  });
+
+  describe('updateEstimateItemCostCenter',()=>{
     it('should updated cost center in estimate item',()=>{
-      const estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costItemsByCode["Labor"] = new CostItem('1','1');
+      const ctMat = new CostTypeDto();
+      ctMat.name = 'Labor';
+      ctMat.code = 'Labor';
+      ctMat.id = '1';
+      ctMat.quantityAdjustmentMethod = 1;
+      ctMat.conversionFlags = CostTypeFlags.ConversionZeroIsOne;
+          
+      const estimate = new Estimate('estid', 'estname');  
+      addCostTypesToEstimate(estimate, [ctMat]);      
+      const estimateItem = new EstimateItem(estimate, '1');
+      estimateItem.costItemsByCode["Labor"] = new CostItem('1','1'); 
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
 
-      const ctSvc = TestBed.inject(CosttypeService);
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
+      subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
       subject.updateEstimateItemCostCenter(estimateItem, "Labor", '1');
       expect(estimateItem.costItemsByCode["Labor"].costCenterId).toBeUndefined();
     });
   });
 
-  describe('addCostType', () => {
-    it("add cost type",()=>{ // COVERAGE_ONLY
+  describe('addCostType', () => {  
+    it("add cost type",()=>{
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-
-      const ctSvc = TestBed.inject(CosttypeService);
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
+      subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
       const ctMat = new CostTypeDto();
       ctMat.name = 'Labor';
       ctMat.code = 'Labor';
@@ -410,19 +594,16 @@ describe('RepriceCostLibraryItem', () => {
       ctMat.conversionFlags = 1;
       const costTypes: CostTypeDto[] = [];
       costTypes.push(ctMat);
-
       subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.addCostType('1', [new CostCenterDto()])
+      subject.addCostType('1', [new CostCenterDto()]);
+      expect(subject.costTypesPatches.items.length).toBe(1);
     });
   });
 
-  describe('createJsonPatch', () => {
+  describe('createJsonPatch', () => {  
     it('create Json Patch',()=>{
       const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-
-      const ctSvc = TestBed.inject(CosttypeService);
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [], translation);
+      subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
       const ctMat = new CostTypeDto();
       ctMat.name = 'Labor';
       ctMat.code = 'Labor';
@@ -470,47 +651,49 @@ describe('RepriceCostLibraryItem', () => {
       costItem.conversion = 5;
       costItem.quantityAdjustmentMethod = 1;
 
-      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      estimateItem.costItemsByCode['Labor'] = costItem;
-      let estimateItems: EstimateItem[] = [];
-      estimateItems.push(estimateItem);
-      let data = new RepriceDetails();
-      data.originalCLId = 'OriginalCLID';
-      data.libraryId = 'OriginalCLID';
-      data.estimateItems = estimateItems;
-      data.fieldNames = [
-        'costItemsByCode.Labor.conversionByUnit',
-        'costItemsByCode.Labor.rate',
-        'wbsItemsByCode',
-        'takeoffunit',
-      ];
-      const clItemSvc = TestBed.inject(CostLibraryItemService);
-      const costLibraryFacade = TestBed.inject(CostLibrariesFacade);
-      const ctSvc = TestBed.inject(CosttypeService);
-      const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
-      subject = new RepriceCostLibraryItem(clItemSvc, ctSvc, costLibraryFacade, [adapter], translation);
+    const estimate = new Estimate('estid', 'estname');   
+    addCostTypesToEstimate(estimate, [ctMat]);
 
-      subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
-      subject.costLibraries = [
-        {
-          id: 'LibraryId',
-          isOnline: true,
-          name: 'CL 2',
-          isDefault: true,
-          workBreakdownTypeIds: ['1', '2'],
-          costCenters: []
-        } as CostLibraryDto,
-        { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
-      ];
-      let item = new ItemDto();
-      item.id = 'CLItemId';
-      item.libraryId = 'LibraryId';
-      item.costs = { 'Labor': new CostDto() };
+    let estimateItem = new EstimateItem(estimate, '1');
+    estimateItem.costLibraryItemId = 'CLItemId';
+    estimateItem.costLibraryId = 'LibraryID';
+    estimateItem.costItemsByCode['Labor'] = costItem;
+    let estimateItems: EstimateItem[] = [];
+    estimateItems.push(estimateItem);
+    let data = new RepriceDetails();
+    data.originalCLId = 'OriginalCLID';
+    data.libraryId = 'OriginalCLID';
+    data.estimateItems = estimateItems;
+    data.fieldNames = [
+      'costItemsByCode.Labor.conversionByUnit',
+      'costItemsByCode.Labor.rate',
+      'wbsItemsByCode',
+      'takeoffunit',
+    ];
+    const clItemSvc = TestBed.inject(CostLibraryItemService);
 
-      expect(subject.getCLItemCostsDetail(item, "Labor", estimateItem)).toEqual({costTypeCode: "Labor", costItem: new CostDto()});
+    const adapter = new ModalAdapter('costCenterModal', new BsComponentModalComponent(), new SelectDialogComponent(null));
+    subject = new RepriceCostLibraryItem(clItemSvc, [adapter], translation);
+  
+    subject.costTypes = costTypes.map((ctDto) => CostTypeVM.fromDto(ctDto));
+    subject.costLibraries = [
+      {
+        id: 'LibraryID',
+        isOnline: true,
+        name: 'CL 2',
+        isDefault: true,
+        workBreakdownTypeIds: ['1', '2'],
+        costCenters: []
+      } as CostLibraryDto,
+      { id: '2@4', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
+    let item = new ItemDto();
+    item.id = 'CLItemId';
+    item.libraryId = 'LibraryID';
+    item.costs = { 'Labor': new CostDto() };
 
-    })
+    expect(subject.getCLItemCostsDetail(item, "Labor", estimateItem)).toEqual({costTypeCode: "Labor", costItem: new CostDto()});
+    });
   });
 });
+  

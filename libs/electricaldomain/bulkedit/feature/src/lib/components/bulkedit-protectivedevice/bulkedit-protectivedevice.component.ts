@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditDeviceQpProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DeviceOwnershipFilter, DisplayableDeviceCombination } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DefaultRegulation, 
@@ -41,6 +41,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'ocpdEarthFaultSelectivity', 'rcdEarthFaultSelectivity', 'afddEarthFaultSelectivity'];
   private readonly translocoService = this.bulkEditComponent.translocoService;
+  private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
 
   private regulation: Regulation = DefaultRegulation;
 
@@ -130,6 +131,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
+        visible: this.deviceQpProvider.showOcpd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
       }, 
       {
@@ -164,6 +166,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
+        visible: this.deviceQpProvider.showRcd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.rcd, this.translocoService.translate("common.device.auto") , null),
       }, 
       {
@@ -198,6 +201,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         allowFiltering: true,
         width: 350,
         minWidth: 300,
+        visible: this.deviceQpProvider.showAfdd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
       }, 
       {
