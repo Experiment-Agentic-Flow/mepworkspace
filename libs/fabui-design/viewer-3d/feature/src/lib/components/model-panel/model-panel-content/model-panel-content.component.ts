@@ -69,12 +69,12 @@ import { WorkPackagesTabComponent } from '../work-packages-tab/work-packages-tab
 import { ModelPanelBomPart } from './model-panel-content.models';
 import { getVisibleElementIdsForFilters, shouldApplyViewerFilter } from './model-panel-content-filter.utils';
 import {
-  bomAssembliesToFabItems,
+  enrichBomPartsWithSystemNames,
+  enrichBomPartsWithWorkPackages,
   formatDimensionFromMillimeters,
   getUniquePartTypes,
   groupPartsByModelName,
   mapWestminsterBomItemsToPanelParts,
-  workPackagesToFabItems,
 } from './model-panel-content-bom.utils';
 import { checkConversionStatusForFiles, triggerFileConversion } from './model-panel-content-conversion.utils';
 import {
@@ -255,17 +255,9 @@ export class ModelPanelContentComponent {
 
   private ingestionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  /** BOM-derived WP/assembly lists for the Filters tab (Westminster or static mock from BomDataService). */
-  private bomFilterWorkPackages = signal<IFabItem[]>([]);
-  private bomFilterAssemblies = signal<IFabItem[]>([]);
-
-  /** Prefer BOM payload lists when loaded; otherwise assembly facade lists. */
-  filtersTabWorkPackages = computed(() =>
-    this.bomFilterWorkPackages().length > 0 ? this.bomFilterWorkPackages() : this.allWorkPackages(),
-  );
-  filtersTabAssemblies = computed(() =>
-    this.bomFilterAssemblies().length > 0 ? this.bomFilterAssemblies() : this.allAssemblies(),
-  );
+  /** Facade store is the single source of truth for WPs and assemblies (seeded + user-created). */
+  filtersTabWorkPackages = computed(() => this.allWorkPackages());
+  filtersTabAssemblies = computed(() => this.allAssemblies());
 
   // Assembly-related state
   allAssemblies = signal<IFabItem[]>([]);
@@ -353,6 +345,39 @@ export class ModelPanelContentComponent {
       void this.reapplyBomFiltersAfterVisualRulesIfNeeded();
     });
 
+    // Re-stamp `systemName` onto already-loaded BOM rows once the connectivity index finishes
+    // building (BOM may load before the index is ready, especially on first model load).
+    effect(() => {
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = this.enrichWithSystemNames(current);
+        if (enriched.some((p, i) => p.systemName !== current[i].systemName)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
+    // Stamp `workPackageId` onto BOM rows by cross-referencing WP children entity IDs
+    // with the connectivity index. Runs when WPs change or the index finishes building.
+    effect(() => {
+      const wps = this.allWorkPackages();
+      const mappingCount = this.connectivityIndex.elementIdMappingCount();
+      if (wps.length === 0 || mappingCount === 0) return;
+      untracked(() => {
+        const current = this.bomParts();
+        if (current.length === 0) return;
+        const enriched = enrichBomPartsWithWorkPackages(
+          current, wps, this.connectivityIndex.uniqueIdToEntityId,
+        );
+        if (enriched.some((p, i) => p.workPackageId !== current[i].workPackageId)) {
+          this.bomParts.set(enriched);
+        }
+      });
+    });
+
     wireModelPanelSubscriptions({
       assemblyFacade: this.assemblyFacade,
       projectsFacade: this.projectsFacade,
@@ -401,8 +426,6 @@ export class ModelPanelContentComponent {
       }
       untracked(() => {
         this.bomParts.set([]);
-        this.bomFilterWorkPackages.set([]);
-        this.bomFilterAssemblies.set([]);
         if (this.showCreateForm()) {
           this.cancelCreate();
         }
@@ -506,6 +529,26 @@ export class ModelPanelContentComponent {
    * isolation. Re-apply the user's filter when not in a focus state that uses its own
    * silent filter (matches effective config in ViewerStateMachineService.applyVisualRules).
    */
+  /**
+   * Stamps per-instance "System Name" onto BOM rows by walking each row's
+   * `revitElementIds` against the connectivity index (already built per loaded model).
+   * No-op when the index is empty (model not loaded yet, or non-fab schedule).
+   */
+  private enrichWithSystemNames(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
+    return enrichBomPartsWithSystemNames(parts, {
+      uniqueIdToEntityId: this.connectivityIndex.uniqueIdToEntityId,
+      systemNameCache: this.connectivityIndex.systemNameCache,
+    });
+  }
+
+  private enrichBomParts(parts: ModelPanelBomPart[]): ModelPanelBomPart[] {
+    let enriched = this.enrichWithSystemNames(parts);
+    enriched = enrichBomPartsWithWorkPackages(
+      enriched, this.allWorkPackages(), this.connectivityIndex.uniqueIdToEntityId,
+    );
+    return enriched;
+  }
+
   private async reapplyBomFiltersAfterVisualRulesIfNeeded(): Promise<void> {
     const state = this.viewerStateMachine.currentState();
     const baseConfig = VIEWER_STATE_CONFIGS[state];
@@ -1104,8 +1147,6 @@ export class ModelPanelContentComponent {
   async loadBOM(): Promise<void> {
     if (!this.fabricationBomAllowed()) {
       this.bomParts.set([]);
-      this.bomFilterWorkPackages.set([]);
-      this.bomFilterAssemblies.set([]);
       this.bomLoading.set(false);
       this.bomError.set(null);
       return;
@@ -1133,13 +1174,9 @@ export class ModelPanelContentComponent {
 
       if (payload.workerBacked === true) {
         const result = await this.bomQueryWorker.queryAllFiltered(defaultFilter);
-        this.bomParts.set(mapWestminsterBomItemsToPanelParts(result.data));
-        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
-        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(result.data)));
       } else {
-        this.bomParts.set(mapWestminsterBomItemsToPanelParts(payload.items));
-        this.bomFilterWorkPackages.set(workPackagesToFabItems(payload.workPackages));
-        this.bomFilterAssemblies.set(bomAssembliesToFabItems(payload.assemblies));
+        this.bomParts.set(this.enrichBomParts(mapWestminsterBomItemsToPanelParts(payload.items)));
       }
 
       await this.applyFiltersToViewer(this.filterState());

@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject, forkJoin } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
@@ -642,7 +642,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.wbsItemsBrowser.languageChanged();
   }
 
-  private translate(key: string, params?: HashMap<any>, lang?: string) {
+  private translate(key: string, params?: Record<string, unknown>, lang?: string) {
     if (this.translation) {
       return this.translation.translate(key, params, lang);
     }
@@ -650,7 +650,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     return key;
   }
 
-  private translateBrowserKey(key: string, params?: HashMap<any>, lang?: string) {
+  private translateBrowserKey(key: string, params?: Record<string, unknown>, lang?: string) {
     return this.translate("itemsOrAssembliesBrowser." + key, params, lang);
   }
 

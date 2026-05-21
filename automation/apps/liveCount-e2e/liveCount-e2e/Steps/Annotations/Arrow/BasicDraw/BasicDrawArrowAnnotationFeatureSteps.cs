@@ -146,6 +146,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _arrowHelper.DrawArrowAnnotationOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectArrowCoords);
@@ -156,6 +157,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       PointCoords[] selectArrowCoords = { new(200, 85) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _arrowHelper.UpdateArrowAnnotationStyleProperties();
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -187,6 +189,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDetailsToolbarButton();
       _assertHelper.MessageAnnotaionDetailsPanelAssertHelper(_messageAnnotaionDetailsPanel);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
@@ -200,6 +203,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _arrowHelper.DrawArrowAnnotationOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
@@ -283,6 +287,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectArrowCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 

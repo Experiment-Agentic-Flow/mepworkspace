@@ -48,6 +48,15 @@ export const loadWorkPackageDataFailure = createAction(
   props<{ error: string }>()
 );
 
+/**
+ * Idempotently merge hardcoded/seed fabrication rows for a loaded TC model file.
+ * Skips ids already present so viewer/API data wins.
+ */
+export const mergeRegistryFabricationSeed = createAction(
+  '[Assembly] Merge Registry Fabrication Seed',
+  props<{ panelModelId: string; workPackages: IFabItem[]; assemblies: IFabItem[] }>()
+);
+
 export const clearModelData = createAction('[Assembly] Clear Model Data');
 
 export const unloadModelData = createAction('[Assembly] Unload Model Data', props<{ modelId: string }>());

@@ -48,12 +48,6 @@ describe('RepriceComponent', () => {
     fixture = TestBed.createComponent(RepriceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.ngOnChanges();
-    expect(component.costLibraries).toBeDefined();
-
-    component.costLibraries[0].id = '1';
-    component.originalCLId = '1';
-    component.ngOnChanges();
   });
 
   describe('component creation', () => {
@@ -103,7 +97,7 @@ describe('RepriceComponent', () => {
 
   describe('focusout', () => {
     it('should focusout', () => { // COVERAGE_ONLY
-      component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+      component.init({repriceMode:RepriceMode[0], costLibraries: [], selectedFields:['a']})
       component.focusout()
       expect(component.searchTextLogic.errorCode).toBe('');
     });

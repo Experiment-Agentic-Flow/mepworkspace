@@ -26,8 +26,6 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeName } from '../../../transloco.scope';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -50,21 +48,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class ModelFileVersionSelectorComponent implements OnInit {
   @Output() modelFileVersionSelected = new EventEmitter<{
-    allFilesPromises: Promise<{
-      blob: Blob;
-      fileName: string;
-      connectFileId: string;
-      versionId: string;
-    }>[];
-    selectedEstimateId: string;
-    selectedProjectId: string;
-    selectedCustomerId: string;
+    fileName: string;
+    connectFileId: string;
+    versionId: string;
   }>();
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly projectsApi = inject(ProjectsApi);
-  private readonly estimatesApi = inject(EstimatesApi);
-  private readonly customerApi = inject(CustomerApi);
   private readonly modelsService = inject(ModelsService);
   private readonly translocoService = inject(TranslocoService);
   private readonly modelsFacade = inject(ModelsFacade);
@@ -267,18 +257,10 @@ export class ModelFileVersionSelectorComponent implements OnInit {
   }
 
   onFileVersionSelected(node: VersionTreeNode): void {
-    const filePromise = this.modelsService.loadConnectFileThumbnail(node.fileId, node.id).then((blob) => ({
-      blob,
+    this.modelFileVersionSelected.emit({
       fileName: node.versionName,
       connectFileId: node.fileId,
       versionId: node.id,
-    }));
-
-    this.modelFileVersionSelected.emit({
-      allFilesPromises: [filePromise],
-      selectedEstimateId: this.estimatesApi.selectedEstimateId(),
-      selectedProjectId: this.projectsApi.selectedProject().id,
-      selectedCustomerId: this.customerApi.selectedCustomerId(),
     });
   }
 }

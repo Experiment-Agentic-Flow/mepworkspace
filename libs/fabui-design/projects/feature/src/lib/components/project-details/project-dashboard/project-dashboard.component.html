@@ -137,13 +137,60 @@
         } @else {
           @if (newSectionModels().length > 0) {
             <div class="model-section model-section--new">
-              <div class="model-section-header">
-                <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
-              </div>
-              @for (model of newSectionModels(); track model.id) {
-                <ng-container
-                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
-                ></ng-container>
+              @switch (newModelScanState()) {
+                @case ('idle') {
+                  <div class="new-model-scan-panel">
+                    <modus-wc-button
+                      variant="outlined"
+                      color="primary"
+                      size="md"
+                      full-width
+                      (buttonClick)="onFetchNewModels()"
+                    >
+                      <modus-wc-icon name="cloud_download" decorative size="sm"></modus-wc-icon>
+                      Fetch New Models
+                    </modus-wc-button>
+                    <p class="new-model-scan-hint">Check Trimble Connect for new models.</p>
+                  </div>
+                }
+                @case ('scanning') {
+                  <div class="new-model-scan-progress" role="status" aria-live="polite">
+                    <modus-wc-loader
+                      variant="ring"
+                      color="primary"
+                      size="md"
+                      ariaLabel="Scanning for new models"
+                    ></modus-wc-loader>
+                    <p class="new-model-scan-progress__text">Scanning Trimble Connect for new models…</p>
+                    <div
+                      class="new-model-scan-progress__bar"
+                      [style.--scan-duration]="newModelScanDurationMs + 'ms'"
+                    >
+                      <span class="new-model-scan-progress__bar-fill"></span>
+                    </div>
+                  </div>
+                }
+                @case ('scanned') {
+                  <div class="model-section-header model-section-header--with-action">
+                    <span class="model-section-title">New model ({{ newSectionModels().length }})</span>
+                    <modus-wc-button
+                      variant="borderless"
+                      color="tertiary"
+                      size="sm"
+                      shape="square"
+                      aria-label="Check Trimble Connect for new models."
+                      attr.title="Check Trimble Connect for new models."
+                      (buttonClick)="onFetchNewModels()"
+                    >
+                      <modus-wc-icon name="update" decorative size="sm"></modus-wc-icon>
+                    </modus-wc-button>
+                  </div>
+                  @for (model of newSectionModels(); track model.id) {
+                    <ng-container
+                      *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                    ></ng-container>
+                  }
+                }
               }
             </div>
           }
