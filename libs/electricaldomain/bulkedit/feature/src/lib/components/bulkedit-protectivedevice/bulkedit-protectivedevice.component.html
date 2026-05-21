@@ -1,6 +1,6 @@
 <div *transloco="let t; scope: 'bulkedit'">
   @if (isWaitingForFilterSignal()) {
-    <p>{{ t('bulkedit.protectiveDevice.waitingState') }}</p>
+    <p>{{ t('bulkedit.window.waitingState') }}</p>
   } @else {
     @defer (when bulkProtectiveDevicesLoadedSignal()) {
       @if (bulkProtectiveDevicesSignal().length === 0) {
@@ -18,7 +18,7 @@
         <p>{{ t('bulkedit.protectiveDevice.loadingState') }}</p>
       </div>
     } @placeholder {
-      <p>{{ t('bulkedit.protectiveDevice.fetchingState') }}</p>
+      <p>{{ t('bulkedit.window.fetchingState') }}</p>
     }
   }
 </div>

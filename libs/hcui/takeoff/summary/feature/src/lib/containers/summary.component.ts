@@ -30,6 +30,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import { FeatureFlags } from '../../../../summary-flags';
 import { SendToProcurementComponent } from '../components/send-to-procurement/send-to-procurement.component';
+import { UpdatePricesSelection } from '../components/update-prices/update-prices.component';
 
 @Component({
   selector: 'mep-summary',
@@ -50,6 +51,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   projectName: string;
   pricingUpdateStatus$ = new BehaviorSubject({ progress: 0, progressText: '' });
   progressDialogRef: DialogRef;
+  showUpdatePricesDialog = signal(false);
 
   private unsubscribe$ = new Subject<void>();
   readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
@@ -177,16 +179,12 @@ export class SummaryComponent implements CanComponentDeactivate {
         isVisible: computed(() => !this.updatePricesHidden()),
         isDisabled: computed(() => !this.pricingUpdateFacade.signalRConnected() || this.isGridEmpty()),
         tooltip: computed(() => {
-          if (this.isGridEmpty()) {
-            return this.translocoService.translate('summaryFeature.updatePricesEmptyListTooltip');
-          }
-
-          return this.selectedEstimateRegion() === Discriminator.UK
-            ? this.translocoService.translate('summaryFeature.updatePricesUKTooltip')
-            : this.translocoService.translate('summaryFeature.updatePricesNATooltip');
+          return this.isGridEmpty()
+            ? this.translocoService.translate('summaryFeature.updatePricesEmptyListTooltip')
+            : this.translocoService.translate('summaryFeature.updatePricesTooltip');
         }),
         useSignals: true,
-      })
+      }),
     ] as MEPToolbarItem[];
   }
 
@@ -238,11 +236,17 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    if(this.featureCalculationsStateMachine()) {
-      this.pricingUpdateFacade.applyPricingUpdates(
-                this.pricingUpdateId,
-                this.estimateId
-              );
+    this.showUpdatePricesDialog.set(true);
+  }
+
+  onUpdatePricesConfirmed(selection: UpdatePricesSelection) {
+    this.showUpdatePricesDialog.set(false);
+    if (!selection.updatePrices){
+      return;
+    }
+
+    if (this.featureCalculationsStateMachine()) {
+      this.pricingUpdateFacade.applyPricingUpdates(this.pricingUpdateId, this.estimateId, selection.overwritePrices);
     }
 
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
