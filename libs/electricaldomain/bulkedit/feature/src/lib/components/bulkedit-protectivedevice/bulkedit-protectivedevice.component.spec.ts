@@ -45,9 +45,7 @@ type MockedBulkEditFacade = Pick<
   | 'batchApplyingProtectiveDevicesSignal'
   | 'modifiedProtectiveDeviceKeysSignal'
   | 'getBulkProtectiveDevices'
-  | 'updateBulkProtectiveDeviceRow'
   | 'batchApplyProtectiveDevices'
-  | 'bulkChangeDevice'
   | 'batchUpdateProtectiveDevices'
 >;
 
