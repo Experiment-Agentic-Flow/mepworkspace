@@ -17,7 +17,7 @@
         ></mep-autocount-editable-name>
       </h5>
     </div>
-    @if (!subSearchId) {
+    @if (!subSearchId && !autocountAI()) {
       <div id="autoCountSearchResultEditSearch">
         <button
           id="autoCountSearchResultEditSearchButton"
