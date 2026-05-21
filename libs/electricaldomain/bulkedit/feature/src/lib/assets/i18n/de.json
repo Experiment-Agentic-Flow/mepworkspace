@@ -14,6 +14,7 @@
         "no": "Nein",
         "save": "Speichern",
         "cancel": "Abbrechen",
+        "auto": "Automatisch",
         "loadingEditor": "Editor wird geladen..."
     },
     "protectiveDevice": {
@@ -124,6 +125,36 @@
             "compliant": "Konform",
             "nonCompliant": "Nicht konform",
             "compliantWithWarning": "Konform (Warnung: 30 mA Fehlerstromschutzschalter ist erforderlich)"
+        }
+    },
+    "load": {
+        "emptyState": "Keine Lasten für dieses Projekt gefunden.",
+        "loadingState": "Lade Lasten...",
+        "columns": {
+            "name": "Name",
+            "description": "Beschreibung",
+            "loadTypeId": "Lasttyp",
+            "isDomesticLighting": "Haushaltsbeleuchtung",
+            "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
+            "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
+            "socketUsedUnderSupervision": "Steckdose unter Aufsicht",
+            "socketIsForSpecificEquipment": "Steckdose für spezielle Geräte",
+            "installedInLocationWhichRequiresAfdd": "Erfordert AFDD-Standort",
+            "lengthToFirstFitting": "Länge bis zur ersten Armatur (m)",
+            "designCurrent": "Bemessungsstrom (A)",
+            "powerFactor": "Leistungsfaktor",
+            "thirdHarmonic": "Dritte Harmonische (%)",
+            "earthFaultValue": "Fehlerstrom-Auslöseschwelle",
+            "isDuty": "Betrieb / Bereitschaft",
+            "diversityFactor": "Diversitätsfaktor",
+            "connectionType": "Anschlusstyp",
+            "maxCableSize": "Maximale Kabelgröße (mm²)",
+            "useGlobalVoltageDropLimit": "Globale Spannungsabfallgrenze verwenden",
+            "voltageDropLimitPercentage": "Spannungsabfallgrenze (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Betrieb",
+            "standby": "Bereitschaft"
         }
     }
 }
