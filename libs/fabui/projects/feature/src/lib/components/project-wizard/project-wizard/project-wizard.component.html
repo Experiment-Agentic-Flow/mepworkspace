@@ -166,7 +166,7 @@
             [size]="'md'"
             (click)="next()"
             [disabled]="loading()"
-          >{{ (loading() && currentStep().id !== 'integrations') ? t('saving') : t('next') }}</modus-wc-button>
+          >{{ t('next') }}</modus-wc-button>
         }
         @if (!isLastStep() && currentStep().id === 'basics') {
           <modus-wc-button
@@ -176,7 +176,7 @@
             [size]="'md'"
             (click)="next()"
             [disabled]="loading()"
-          >{{ loading() ? t('saving') : (draft().id ? t('next') : t('saveAndContinue')) }}</modus-wc-button>
+          >{{ draft().id ? t('next') : t('saveAndContinue') }}</modus-wc-button>
         }
         @if (isLastStep()) {
           <modus-wc-button
@@ -186,7 +186,7 @@
             [size]="'md'"
             (click)="submit()"
             [disabled]="loading()"
-          >{{ loading() ? t('saving') : t('save') }}</modus-wc-button>
+          >{{ t('save') }}</modus-wc-button>
         }
       </div>
     </fabui-layout>

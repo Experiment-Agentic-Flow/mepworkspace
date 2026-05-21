@@ -64,7 +64,6 @@ export class ProjectEditorComponent {
   readonly syncingFromUrl = signal(false);
   readonly returnUrl = signal<string | null>(null);
   readonly loading = signal(false);
-  readonly saving = signal(false);
   readonly error = signal<unknown | null>(null);
   readonly deleteConfirmOpen = signal(false);
   //--- in edit mode - all forms should be valid by default, update validity of each tab as values are being edited.
@@ -80,11 +79,11 @@ export class ProjectEditorComponent {
 
   readonly canSave = computed(() => {
     const validity = this.tabValidity();
-    return !!this.projectId() && !this.loading() && !this.saving() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
+    return !!this.projectId() && !this.loading() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
   });
 
   readonly canDelete = computed(() => {
-    return !!this.projectId() && !this.loading() && !this.saving();
+    return !!this.projectId() && !this.loading();
   });
 
   readonly hasChanges = computed(() => {
@@ -142,7 +141,7 @@ export class ProjectEditorComponent {
 
     this.projectsFacade.loading$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((saving) => this.saving.set(saving));
+      .subscribe((loading) => this.loading.set(loading));
 
     this.projectsFacade.error$
       .pipe(takeUntilDestroyed(this.destroyRef))
