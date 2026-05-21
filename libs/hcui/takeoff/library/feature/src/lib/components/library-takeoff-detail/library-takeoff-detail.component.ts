@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LibraryTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -20,10 +20,10 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   takeoffDetail: ActiveTakeoff;
   availableSizes$: Observable<string[]>;
   isItemSizeRequired: boolean;
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
     private libraryTakeoffDetailFacade: LibraryTakeoffDetailFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private changeDetectorRef: ChangeDetectorRef
   ) {}
 
@@ -63,7 +63,7 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private setupTakeoffStream() {
-    this.coreTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
+    this.coreTakeoffApi.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
       this.takeoffDetail = activeTakeoff;
     });
   }

@@ -1,7 +1,7 @@
 import { signal, provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import {
@@ -27,11 +27,11 @@ import { TakeoffContainerComponent } from './takeoff-container.component';
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
   beforeEach(() => {
-    coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
+    coreTakeoffApi = MockService(CoreTakeoffApi, { activeTakeoff$: of({} as ActiveTakeoff) });
     takeoffToolbarItemsServiceMock = {
       showHvacTakeoff: signal(true),
       showAssembliesTakeoff: signal(false),
@@ -66,7 +66,7 @@ describe('TakeoffContainerComponent', () => {
         }),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },

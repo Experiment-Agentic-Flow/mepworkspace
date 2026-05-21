@@ -198,9 +198,9 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       aiNames.add(suggested.name);
       return { ...suggested, required: defaultsByName.get(suggested.name)?.required ?? false };
     });
-    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name));
+    const nonSuggested = defaults.filter((field) => !aiNames.has(field.name)).map((field) => ({ ...field }));
     return [
-      { key: '', items: [IGNORE_TARGET_FIELD] },
+      { key: '', items: [{ ...IGNORE_TARGET_FIELD }] },
       ...(aiSuggested.length > 0 ? [{ key: 'Suggested', items: aiSuggested }] : []),
       { key: '', items: nonSuggested },
     ];

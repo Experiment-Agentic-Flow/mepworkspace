@@ -7,7 +7,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
-import { VersionCellTemplateComponent } from './components/model-grid/template/version-cell-template/version-cell-template.component';
+import { VersionIconCellTemplateComponent } from './components/model-grid/template/version-icon-cell-template/version-icon-cell-template.component';
 import { PreviousVersionsComponent } from './components/previous-versions/previous-versions.component';
 import {
   DxFileUploaderModule,
@@ -51,7 +51,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxListModule,
     DxTagBoxModule,
     DxTooltipModule,
-    VersionCellTemplateComponent,
+    VersionIconCellTemplateComponent,
     ManageModelsComponent,
     PreviousVersionsComponent,
     ShowHidePreviousVersionsCellTemplateComponent,
