@@ -10,7 +10,7 @@
     </div>
     @if (!loading() && totalFileItems() > 0) {
       <div class="dashboard-actions">
-        @if (filesGrid?.isFilterApplied()) {
+        @if (filesGrid?.isFilterSortingApplied()) {
           <modus-wc-button
             color="primary"
             size="md"
