@@ -1,10 +1,12 @@
 import { BulkEditColumnOptions, DesignAllowance } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { AllowanceType, CableLength } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 
-export function getDesignAllowanceColumn(): BulkEditColumnOptions {
+export function getDesignAllowanceColumn(translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: 'designAllowance',
-    caption: 'Design Allowance',
+    caption: translocoService.translate('bulkedit.cable.designAllowance.label'),
+    cssClass: 'column-header',
     allowEditing: true,
     width: 100,
     minWidth: 70,
@@ -13,12 +15,12 @@ export function getDesignAllowanceColumn(): BulkEditColumnOptions {
   };
 }
 
-export function getTotalLengthColumn(): BulkEditColumnOptions {
+export function getTotalLengthColumn(translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: 'totalLength',
-    caption: 'Total Length(m)',
+    caption: translocoService.translate('bulkedit.cable.designAllowance.totalLength'),
     allowEditing: false,
-    cssClass: 'readonly-column',
+    cssClass: 'column-header readonly-column-header',
     dataType: 'number',
     width: 100,
     minWidth: 70,

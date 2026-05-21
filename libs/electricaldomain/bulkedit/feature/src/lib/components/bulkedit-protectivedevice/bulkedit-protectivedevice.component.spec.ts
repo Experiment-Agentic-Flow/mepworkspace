@@ -45,9 +45,7 @@ type MockedBulkEditFacade = Pick<
   | 'batchApplyingProtectiveDevicesSignal'
   | 'modifiedProtectiveDeviceKeysSignal'
   | 'getBulkProtectiveDevices'
-  | 'updateBulkProtectiveDeviceRow'
   | 'batchApplyProtectiveDevices'
-  | 'bulkChangeDevice'
   | 'batchUpdateProtectiveDevices'
 >;
 
@@ -503,7 +501,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.updatingState');
+      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.window.updatingState');
     });
 
     it('should return applying translation when protective-device batch apply is in progress', () => {
@@ -514,7 +512,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       fixture = TestBed.createComponent(BulkEditProtectiveDeviceComponent);
       component = fixture.componentInstance;
 
-      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.protectiveDevice.applyingState');
+      expect(component.gridLoadingMessage()).toBe('translated:bulkedit.window.applyingState');
     });
 
     it('should return false when no protective-device batch operation is running', () => {

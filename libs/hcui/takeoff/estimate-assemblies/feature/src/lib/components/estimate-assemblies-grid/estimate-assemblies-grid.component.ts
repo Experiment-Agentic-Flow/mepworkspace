@@ -26,7 +26,7 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { AssemblyDefinition } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AssemblyRollupView } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-estimate-assemblies-takeoff-grid',
@@ -48,9 +48,10 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @Input() isToolbarVisible = true;
   @Input() gridStoreKey = 'estimate-assemblies-grid';
 
-  takeoffAssemblyClicked = output<{ itemId: string; catalog: string }>();
+  takeoffAssemblyClicked = output<AssemblyRollupView>();
+  assemblySelected = output<AssemblyRollupView>();
 
-  private selectedRows = new BehaviorSubject<{ itemId: string; catalog: string }[]>(undefined);
+  private selectedRows = new BehaviorSubject<AssemblyRollupView[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
   private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
@@ -61,7 +62,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
-    private estimateTakeoffApi: EstimateTakeoffApi,
+    private estimateTakeoffApi: EstimateTakeoffApi
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -131,13 +132,17 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.selection.mode = 'single';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.keyboardNavigation.editOnKeyPress = true;
-    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: AssemblyDefinition[] }) => {
+    this.gridOptions.onSelectionChanged = (e: { selectedRowsData: AssemblyRollupView[] }) => {
       this.selectedRows.next(e.selectedRowsData);
+      if (e.selectedRowsData.length === 1) {
+        this.assemblySelected.emit(e.selectedRowsData[0]);
+      }
     };
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.onDataErrorOccurred = (grid) => {

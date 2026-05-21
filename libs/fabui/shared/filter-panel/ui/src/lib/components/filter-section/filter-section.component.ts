@@ -46,16 +46,25 @@ export class FilterSectionComponent {
   // Internal state
   searchTerm = signal<string>('');
 
-  // Computed filtered options based on search
+  // Computed filtered options based on search, sorted alphabetically by label with blank-value option first
   readonly filteredOptions = computed(() => {
     const opts = this.options();
     const search = this.searchTerm().toLowerCase().trim();
 
+    const sortOptions = (list: FilterOption[]): FilterOption[] =>
+      [...list].sort((a, b) => {
+        if (a.value === '' && b.value !== '') return -1;
+        if (b.value === '' && a.value !== '') return 1;
+        return a.label.localeCompare(b.label);
+      });
+
     if (!search) {
-      return opts;
+      return sortOptions(opts);
     }
 
-    return opts.filter((opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search));
+    return sortOptions(
+      opts.filter((opt) => opt.label.toLowerCase().includes(search) || opt.value.toLowerCase().includes(search))
+    );
   });
 
   // Computed: all selected

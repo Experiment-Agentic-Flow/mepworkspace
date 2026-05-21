@@ -340,7 +340,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,748.33 ft²", "261.33 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with custom scale containing no annotatoins")]
@@ -416,10 +416,12 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     private void ValidatePolygonAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
     {
       PointCoords[] selectPolygonCoords = { new(875, 225) };
+      PointCoords[] deSelectPolygonCoords = { new(500, 500) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
       Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
     }
 
     private void ValidateRectangleAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
