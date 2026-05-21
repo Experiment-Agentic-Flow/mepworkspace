@@ -54,7 +54,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '24%',
+      width: '25%', 
       validationRules: [
         createRequiredRule({
           type: 'required',
@@ -69,7 +69,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'activeVersion.versionText',
       caption: this.translocoService.translate('modelsFeature.newModelList.version'),
       cssClass: 'editable-cell',
-      width: 60,
+      width: '70px',
       allowSorting: true,
       allowEditing: true,
     });
@@ -80,7 +80,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'newestAvailableVersion',
       caption: '',
       cssClass: 'read-only-cell',
-      width: 50,
+      width: '50px',
       allowEditing: false,
       customCellTemplate: {
         templateName: 'versionIconTemplate',
@@ -110,6 +110,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'activeVersion.uploadedAt',
       dataType: 'date',
+      width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns  
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('modelsFeature.newModelList.uploaded'),
       cssClass: 'read-only-cell',
@@ -122,7 +123,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'previousVersions',
       caption: '',
       cssClass: 'read-only-cell',
-      width: 250,
+      width: '250px',
       allowResizing: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
