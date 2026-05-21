@@ -871,7 +871,8 @@ export class ProjectsFilterPanelContentComponent {
     const toDate = this.dueDateTo();
 
     if (fromDate) {
-      const fromDateObj = new Date(fromDate);
+      const [fy, fm, fd] = fromDate.split('-').map(Number);
+      const fromDateObj = new Date(fy, fm - 1, fd);
       // Only create chip if date is valid
       if (!isNaN(fromDateObj.getTime())) {
         const formattedFrom = fromDateObj.toLocaleDateString(navigator.language, {
@@ -890,7 +891,8 @@ export class ProjectsFilterPanelContentComponent {
     }
 
     if (toDate) {
-      const toDateObj = new Date(toDate);
+      const [ty, tm, td] = toDate.split('-').map(Number);
+      const toDateObj = new Date(ty, tm - 1, td);
       // Only create chip if date is valid
       if (!isNaN(toDateObj.getTime())) {
         const formattedTo = toDateObj.toLocaleDateString(navigator.language, {

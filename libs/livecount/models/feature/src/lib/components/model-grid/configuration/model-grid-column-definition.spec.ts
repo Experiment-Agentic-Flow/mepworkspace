@@ -71,7 +71,16 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '20%',
+        },
+      },
+      {
+        propertyName: 'showHidePreviousVersions',
+        expected: {
+          dataField: 'previousVersions',
+          caption: '',
+          cssClass: 'read-only-cell',
+          width: 250,
+          allowResizing: false,
         },
       },
     ];
@@ -138,6 +147,51 @@ describe('ModelGridColumnDefinition', () => {
 
       const result = definitions.sortingMethod('test 2', 'test 1');
       expect(result).toBe(1);
+    });
+  });
+
+  describe('uploaded column date formatting', () => {
+    const testDate = new Date(2026, 4, 15); // 15 May 2026
+
+    it('should format date as MM/DD/YYYY when active lang is en-US', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.getActiveLang = () => 'en-US';
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      // Act
+      const formatted = definitions.uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(formatted).toBe('05/15/2026');
+    });
+
+    it('should format date as DD/MM/YYYY when active lang is en-GB', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.getActiveLang = () => 'en-GB';
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      // Act
+      const formatted = definitions.uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(formatted).toBe('15/05/2026');
+    });
+
+    it('should produce different date formats for en-US and en-GB', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+
+      transloco.getActiveLang = () => 'en-US';
+      const usDefinitions = TestBed.inject(ModelGridColumnDefinition);
+      const usFormatted = usDefinitions.uploaded.format.formatter(testDate);
+
+      transloco.getActiveLang = () => 'en-GB';
+      const gbFormatted = TestBed.inject(ModelGridColumnDefinition).uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(usFormatted).not.toBe(gbFormatted);
     });
   });
 

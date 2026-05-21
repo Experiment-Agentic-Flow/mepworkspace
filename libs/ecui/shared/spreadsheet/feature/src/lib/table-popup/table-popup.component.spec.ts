@@ -56,7 +56,7 @@ describe('TablePopupComponent', () => {
       let data = {
         columnInfos: columnInfos,
         columnHeadersLogic: new SortingColumnHeadersLogic<Object>(),
-        deletedItemMessage:deletedMessage
+        headingText: deletedMessage
       };
 
       component.init(data);

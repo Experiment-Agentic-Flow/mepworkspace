@@ -35,5 +35,12 @@ test("Login Test", async ({ page, getLogin, envConfig }) => {
   const login = getLogin("ProjectOwner");
 
   await loginToSite(page, login, envConfig.baseUrl, envConfig.automationLogin ?? true);
-  await expect(allEstimatesPage.breadcrumb).toBeVisible({ timeout: 30000 });
+  // Post-login readiness is now signalled by the toolbar "Create Estimate"
+  // button being ENABLED (not just visible) — that is the gate that proves
+  // the post-login bootstrap chain (auth/user identity, license, permissions,
+  // customer forest) has fully wired up the NgRx state the wizard depends
+  // on. The previous `breadcrumb` visibility check was removed from
+  // `AllEstimatesPage` during HON-38253 because it could turn green before
+  // bootstrap completed and produced flakes on cold logins.
+  await expect(allEstimatesPage.createEstimateButton).toBeEnabled({ timeout: 30000 });
 });

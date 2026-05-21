@@ -1,15 +1,22 @@
-import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { AppComponent } from './app.component';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
+import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
+      ],
       declarations: [AppComponent],
       providers: [
         {

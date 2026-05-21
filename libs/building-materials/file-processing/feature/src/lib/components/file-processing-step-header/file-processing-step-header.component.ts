@@ -92,7 +92,13 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const step = file.steps.find((s) => s.name === stepName);
     return step?.status;
   });
-  readonly isSaveDisabled = computed(() => this.currentStepStatus() === FileJobStepStatus.Completed);
+  readonly isSaveDisabled = computed(
+    () =>
+      this.currentStepStatus() === FileJobStepStatus.Completed ||
+      this.currentStep() === ProcessingStep.MatchingComparison ||
+      this.currentStep() === ProcessingStep.BusinessRules ||
+      (this.currentStep() === ProcessingStep.Mapping && !this.hasMappingChanged())
+  );
 
   readonly currentStepStatusClass = computed(() => {
     const status = this.currentStepStatus();
