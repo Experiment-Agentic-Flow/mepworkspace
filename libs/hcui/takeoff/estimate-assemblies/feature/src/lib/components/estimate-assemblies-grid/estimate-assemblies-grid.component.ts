@@ -11,7 +11,8 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService as EstimateAssembliesDatasourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -53,13 +54,13 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
 
   private selectedRows = new BehaviorSubject<AssemblyRollupView[]>(undefined);
   private datasourceBuilder = inject(EstimateAssembliesDatasourceBuilderService);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly itemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     private columnDefinitions: EstimateAssembliesGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
     private viewContainerRef: ViewContainerRef,
     private estimateTakeoffApi: EstimateTakeoffApi
@@ -104,7 +105,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       this.itemUpdateNotificationsService.notifyEstimateItemUpdate();
     };
 
-    this.coreTakeoffFacade.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.coreTakeoffApi.takeoffSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
 
