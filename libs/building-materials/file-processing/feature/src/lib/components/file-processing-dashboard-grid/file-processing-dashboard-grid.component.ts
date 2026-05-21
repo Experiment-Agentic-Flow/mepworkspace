@@ -4,11 +4,13 @@ import {
   DxDataGridComponent,
   DxDataGridModule,
   DxSelectBoxModule,
+  DxTagBoxModule,
   DxTextBoxModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
+import { ValueChangedEvent as TagBoxValueChangedEvent } from 'devextreme/ui/tag_box';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
@@ -17,6 +19,7 @@ import {
   FILE_JOB_STATUS_LABEL,
   FILE_JOB_PRIORITY_ICON,
   FileJobPriority,
+  Country,
   FileJob,
   FileJobStepName,
 } from '@hcworkspace/building-materials/file-processing/model';
@@ -31,6 +34,7 @@ import { FileStatusPopupContentComponent } from '../file-status-popup-content/fi
   imports: [
     DxDataGridModule,
     DxSelectBoxModule,
+    DxTagBoxModule,
     DxTextBoxModule,
     DxTooltipModule,
     FileJobStatusIconPipe,
@@ -51,6 +55,7 @@ export class FileProcessingDashboardGridComponent {
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
   readonly priorities = Object.values(FileJobPriority);
   readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
+  readonly countryOptions = Object.values(Country);
   readonly priorityReadOnlyStatuses = new Set([
     FileJobStatus.Completed,
     FileJobStatus.Failed,
@@ -104,6 +109,14 @@ export class FileProcessingDashboardGridComponent {
 
   onPriorityChange(_file: FileJob, e: ValueChangedEvent): void {
     if (!e.event) return;
+  }
+
+  onCountriesChange(_file: FileJob, e: TagBoxValueChangedEvent): void {
+    if (!e.event) return;
+    if (!e.value?.length) {
+      e.component.option('value', e.previousValue);
+      return;
+    }
   }
 
   clearTooltipId(fileId: string): void {
