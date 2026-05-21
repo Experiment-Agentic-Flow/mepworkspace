@@ -110,7 +110,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
   private resizeObserver: ResizeObserver;
-  private resizeDebounceTimer: ReturnType<typeof setTimeout>;
   private readonly isGridEmpty = computed(() => this.itemCount() <= 0);
   private readonly hasFewerThanTwoItems = computed(() => this.itemCount() < 2);
   private readonly disabledColor = '#F1F1F6';
@@ -899,7 +898,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.destroyed$.next();
     this.resizeObserver?.disconnect();
-    clearTimeout(this.resizeDebounceTimer);
   }
 
   /** When context menu is enabled, double-clicking near a column separator auto-fits that column. */
@@ -915,18 +913,19 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   /**
    * Observes the grid container for size changes (e.g. from as-split panel resizes)
    * and hides the focus overlay during the resize to prevent it from appearing at
-   * stale coordinates. After the resize stabilizes, the overlay is revealed.
+   * stale coordinates.
    *
    * Uses opacity:0 instead of display:none so the overlay remains in the DOM layout.
-   * After the debounce, updateDimensions() tells DevExtreme to recalculate all internal
-   * positions (including the focus overlay) using the final post-resize coordinates.
-   * A single rAF then waits for DevExtreme to finish before revealing.
+   * The overlay stays hidden until DevExtreme fires its 'focusedCellChanged' event
+   * (triggered by user interaction: click or keyboard navigation). That event fires AFTER DevExtreme has
+   * positioned the overlay, so we can safely reveal without any timing hacks.
    */
   private observeContainerResize(): void {
     const el = this.dxGridElementRef?.nativeElement;
-    if (!el) return;
+    if (!el || typeof ResizeObserver === 'undefined') return;
 
     let lastWidth = el.offsetWidth;
+    let revealHandler: (() => void) | null = null;
 
     this.resizeObserver = new ResizeObserver(() => {
       const currentWidth = el.offsetWidth;
@@ -934,16 +933,16 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       lastWidth = currentWidth;
 
       el.classList.add('mep-grid--container-resizing');
-      clearTimeout(this.resizeDebounceTimer);
-      this.resizeDebounceTimer = setTimeout(() => {
-        // Layout is settled (150ms after last resize). Tell DevExtreme to
-        // recalculate dimensions — this repositions the focus overlay using
-        // the correct post-resize cell coordinates.
-        this.dxGrid?.instance?.updateDimensions();
-        requestAnimationFrame(() => {
+
+      // Attach reveal listener only once (guard against repeated ResizeObserver callbacks)
+      if (!revealHandler) {
+        revealHandler = () => {
+          this.dxGrid?.instance?.off('focusedCellChanged', revealHandler);
+          revealHandler = null;
           el.classList.remove('mep-grid--container-resizing');
-        });
-      }, 150);
+        };
+        this.dxGrid?.instance?.on('focusedCellChanged', revealHandler);
+      }
     });
 
     this.resizeObserver.observe(el);
