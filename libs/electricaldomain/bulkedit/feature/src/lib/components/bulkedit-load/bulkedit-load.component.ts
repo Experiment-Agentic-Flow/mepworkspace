@@ -9,22 +9,52 @@ import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'ed-bulkedit-load',
-  imports: [CommonModule, BulkEditGridComponent],
+  imports: [CommonModule, BulkEditGridComponent, TranslocoDirective],
   templateUrl: './bulkedit-load.component.html',
-  styleUrl: './bulkedit-load.component.scss',
+  styleUrls: ['./bulkedit-load.component.scss'],
 })
 export class BulkEditLoadComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly translocoService = inject(TranslocoService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
 
   bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
+
+  private readonly columnStrings = {
+    name: this.translocoService.translate('bulkedit.load.columns.name'),
+    description: this.translocoService.translate('bulkedit.load.columns.description'),
+    loadType: this.translocoService.translate('bulkedit.load.columns.loadType'),
+    isDomesticLighting: this.translocoService.translate('bulkedit.load.columns.isDomesticLighting'),
+    socketUsedByInstructedOrSkilledPerson: this.translocoService.translate('bulkedit.load.columns.socketUsedByInstructedOrSkilledPerson'),
+    socketNotInDwelling: this.translocoService.translate('bulkedit.load.columns.socketNotInDwelling'),
+    socketUsedUnderSupervision: this.translocoService.translate('bulkedit.load.columns.socketUsedUnderSupervision'),
+    socketIsForSpecificEquipment: this.translocoService.translate('bulkedit.load.columns.socketIsForSpecificEquipment'),
+    installedInLocationWhichRequiresAfdd: this.translocoService.translate('bulkedit.load.columns.installedInLocationWhichRequiresAfdd'),
+    lengthToFirstFitting: this.translocoService.translate('bulkedit.load.columns.lengthToFirstFitting'),
+    designCurrent: this.translocoService.translate('bulkedit.load.columns.designCurrent'),
+    powerFactor: this.translocoService.translate('bulkedit.load.columns.powerFactor'),
+    thirdHarmonic: this.translocoService.translate('bulkedit.load.columns.thirdHarmonic'),
+    earthFaultValue: this.translocoService.translate('bulkedit.load.columns.earthFaultValue'),
+    isDuty: this.translocoService.translate('bulkedit.load.columns.isDuty'),
+    diversityFactor: this.translocoService.translate('bulkedit.load.columns.diversityFactor'),
+    connectionType: this.translocoService.translate('bulkedit.load.columns.connectionType'),
+    maxCableSize: this.translocoService.translate('bulkedit.load.columns.maxCableSize'),
+    useGlobalVoltageDropLimit: this.translocoService.translate('bulkedit.load.columns.useGlobalVoltageDropLimit'),
+    voltageDropLimitPercentage: this.translocoService.translate('bulkedit.load.columns.voltageDropLimitPercentage'),
+    duty: this.translocoService.translate('bulkedit.load.dutyOrStandby.duty'),
+    standby: this.translocoService.translate('bulkedit.load.dutyOrStandby.standby'),
+    yes: this.translocoService.translate('bulkedit.common.yes'),
+    no: this.translocoService.translate('bulkedit.common.no'),
+    auto: this.translocoService.translate('bulkedit.common.auto'),
+  } as const;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -111,7 +141,7 @@ export class BulkEditLoadComponent implements OnInit {
     columns: [
       {
         dataField: 'name',
-        caption: 'Name',
+        caption: this.columnStrings.name,
         dataType: 'string',
         allowEditing: false,
         width: 120,
@@ -121,7 +151,7 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'description',
-        caption: 'Description',
+        caption: this.columnStrings.description,
         dataType: 'string',
         allowEditing: false,
         width: 130,
@@ -130,7 +160,7 @@ export class BulkEditLoadComponent implements OnInit {
       // ── Load Type
       {
         dataField: 'loadTypeId',
-        caption: 'Load Type',
+        caption: this.columnStrings.loadType,
         allowEditing: false,
         width: 200,
         minWidth: 150,
@@ -143,15 +173,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'isDomesticLighting',
-        caption: 'Domestic Lighting',
+        caption: this.columnStrings.isDomesticLighting,
         allowEditing: false,
         cssClass: 'narrow-column-header',
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -159,15 +189,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'socketUsedByInstructedOrSkilledPerson',
-        caption: 'Socket — Instructed/Skilled Person',
+        caption: this.columnStrings.socketUsedByInstructedOrSkilledPerson,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -175,15 +205,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'socketNotInDwelling',
-        caption: 'Socket Not in Dwelling',
+        caption: this.columnStrings.socketNotInDwelling,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -191,15 +221,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'socketUsedUnderSupervision',
-        caption: 'Socket Under Supervision',
+        caption: this.columnStrings.socketUsedUnderSupervision,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -207,15 +237,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'socketIsForSpecificEquipment',
-        caption: 'Socket for Specific Equipment',
+        caption: this.columnStrings.socketIsForSpecificEquipment,
         allowEditing: false,
         cssClass: 'narrow-column-header',
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -223,15 +253,15 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'installedInLocationWhichRequiresAfdd',
-        caption: 'Requires AFDD Location',
+        caption: this.columnStrings.installedInLocationWhichRequiresAfdd,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
@@ -239,7 +269,7 @@ export class BulkEditLoadComponent implements OnInit {
       },
       {
         dataField: 'lengthToFirstFitting',
-        caption: 'Length to First Fitting (m)',
+        caption: this.columnStrings.lengthToFirstFitting,
         dataType: 'number',
         cssClass: 'narrow-column-header',
         allowEditing: false,
@@ -247,14 +277,14 @@ export class BulkEditLoadComponent implements OnInit {
         minWidth: 90
       },
        // ── Loading
-      { dataField: 'designCurrent', caption: 'Design Current (A)', dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
-      { dataField: 'powerFactor',   caption: 'Power Factor',        dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
-      { dataField: 'thirdHarmonic', caption: 'Third Harmonic (%)',   dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      { dataField: 'designCurrent', caption: this.columnStrings.designCurrent, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      { dataField: 'powerFactor',   caption: this.columnStrings.powerFactor, dataType: 'number', allowEditing: false, width: 110, minWidth: 90  },
+      { dataField: 'thirdHarmonic', caption: this.columnStrings.thirdHarmonic, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
 
       // ── Earth Fault Disconnection
       {
         dataField: 'earthFaultValue',
-        caption: 'Earth Fault Disconnection Limit',
+        caption: this.columnStrings.earthFaultValue,
         allowEditing: true,
         allowFiltering: true,
         allowHeaderFiltering: true,
@@ -270,25 +300,25 @@ export class BulkEditLoadComponent implements OnInit {
 
       {
         dataField: 'isDuty',
-        caption: 'Duty / Standby',
+        caption: this.columnStrings.isDuty,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 90,
         minWidth: 70,
         lookup: {
           dataSource: [
-            { value: true, text: 'Duty' },
-            { value: false, text: 'Standby' },
+            { value: true, text: this.columnStrings.duty },
+            { value: false, text: this.columnStrings.standby },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
         },
       },
-      { dataField: 'diversityFactor', caption: 'Diversity', dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
+      { dataField: 'diversityFactor', caption: this.columnStrings.diversityFactor, dataType: 'number', allowEditing: false, width: 120, minWidth: 100 },
       // ── Connection type
       {
         dataField: 'connectionType',
-        caption: 'Connection Type',
+        caption: this.columnStrings.connectionType,
         allowEditing: false,
         width: 200,
         minWidth: 150,
@@ -300,24 +330,24 @@ export class BulkEditLoadComponent implements OnInit {
         calculateDisplayValue: (rowData: any) => rowData.connectionTypeDisplay || '',
       },
       // ── Voltage Drop
-      { dataField: 'maxCableSize', caption: 'Max Cable Size (mm²)', dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
+      { dataField: 'maxCableSize', caption: this.columnStrings.maxCableSize, dataType: 'number', allowEditing: false, width: 140, minWidth: 120 },
       {
         dataField: 'useGlobalVoltageDropLimit',
-        caption: 'Use Global VD Limit',
+        caption: this.columnStrings.useGlobalVoltageDropLimit,
         cssClass: 'narrow-column-header',
         allowEditing: false,
         width: 110,
         minWidth: 90,
         lookup: {
           dataSource: [
-            { value: true, text: 'Yes' },
-            { value: false, text: 'No' },
+            { value: true, text: this.columnStrings.yes },
+            { value: false, text: this.columnStrings.no },
           ],
           valueExpr: 'value',
           displayExpr: 'text',
         },
       },
-      { dataField: 'voltageDropLimitPercentage', caption: 'Voltage Drop Limit (%)', dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
+      { dataField: 'voltageDropLimitPercentage', caption: this.columnStrings.voltageDropLimitPercentage, dataType: 'number', allowEditing: false, width: 150, minWidth: 130 },
     ],
   };
 
@@ -406,7 +436,7 @@ export class BulkEditLoadComponent implements OnInit {
   private mapEarthFaultOptions(opts: any): { value: string; description: string; disabled: boolean }[] {
     const items: { value: string; description: string; disabled: boolean }[] = [];
 
-    items.push({ value: 'auto', description: 'Auto', disabled: false });
+    items.push({ value: 'auto', description: this.columnStrings.auto, disabled: false });
 
     const availableOptions = opts.disconnectionTime?.availableOptions ?? [];
     for (const opt of availableOptions) {

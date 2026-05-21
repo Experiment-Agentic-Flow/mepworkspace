@@ -14,6 +14,7 @@
         "no": "No",
         "save": "Save",
         "cancel": "Cancel",
+        "auto": "Auto",
         "loadingEditor": "Loading editor..."
     },
     "protectiveDevice": {
@@ -124,6 +125,36 @@
             "compliant": "Compliant",
             "nonCompliant": "Non-Compliant",
             "compliantWithWarning": "Compliant (Warning: 30 mA RCD is required)"
+        }
+    },
+    "load": {
+        "emptyState": "No loads found for this project.",
+        "loadingState": "Loading loads...",
+        "columns": {
+            "name": "Name",
+            "description": "Description",
+            "loadTypeId": "Load Type",
+            "isDomesticLighting": "Domestic Lighting",
+            "socketUsedByInstructedOrSkilledPerson": "Socket — Instructed/Skilled Person",
+            "socketNotInDwelling": "Socket Not in Dwelling",
+            "socketUsedUnderSupervision": "Socket Under Supervision",
+            "socketIsForSpecificEquipment": "Socket for Specific Equipment",
+            "installedInLocationWhichRequiresAfdd": "Requires AFDD Location",
+            "lengthToFirstFitting": "Length to First Fitting (m)",
+            "designCurrent": "Design Current (A)",
+            "powerFactor": "Power Factor",
+            "thirdHarmonic": "Third Harmonic (%)",
+            "earthFaultValue": "Earth Fault Disconnection Limit",
+            "isDuty": "Duty / Standby",
+            "diversityFactor": "Diversity",
+            "connectionType": "Connection Type",
+            "maxCableSize": "Max Cable Size (mm²)",
+            "useGlobalVoltageDropLimit": "Use Global VD Limit",
+            "voltageDropLimitPercentage": "Voltage Drop Limit (%)"
+        },
+        "dutyOrStandby": {
+            "duty": "Duty",
+            "standby": "Standby"
         }
     }
 }
