@@ -124,7 +124,8 @@ export class ProjectWizardLocationComponent {
 				city: value.city ?? null,
 				stateProvince: value.stateProvince ?? null,
 				postalCode: value.postalCode ?? null,
-				country: value.country ?? null,
+				//country: value.country ?? null,
+        country: 'US', //!!! hardcoded to US as per pm request - FAB-399
 			},
 		};
 	}
