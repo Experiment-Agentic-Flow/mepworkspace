@@ -11,7 +11,6 @@
       />
       <input
         #versionTextInput
-        class="text-center"
         type="text"
         name="versionText"
         data-testid="previous-version-text"
@@ -21,7 +20,7 @@
     </section>
 
     <section>
-      <span class="uploadedDate text-center">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
+      <span class="uploadedDate">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
     </section>
   </div>
 }
