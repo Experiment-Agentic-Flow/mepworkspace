@@ -55,6 +55,7 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'thirdLevelFolder', required: false, levelFolder: true },
     { key: 'catalogueNumber', required: false },
     { key: 'itemDescription', required: true },
+    { key: 'takeoffType', required: true },
     { key: 'size', required: false },
     { key: 'material', required: false },
     { key: 'itemType', required: false },
@@ -70,7 +71,6 @@ export class ImportItemsComponent implements OnChanges {
     { key: 'NECA 2', required: false },
     { key: 'NECA 3', required: false },
     { key: 'laborUnit', required: false },
-    { key: 'takeoffType', required: true },
     { key: 'priceCode', required: false },
   ];
 
