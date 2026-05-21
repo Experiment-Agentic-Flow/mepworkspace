@@ -89,14 +89,36 @@
   flex: 1;
   min-width: 0;
 
+  .assembly-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 4px;
+    min-width: 0;
+  }
+
   .assembly-name {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
     color: var(--fab-color-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .assembly-status-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.5;
+    margin-left: auto;
   }
 
   .assembly-meta {
