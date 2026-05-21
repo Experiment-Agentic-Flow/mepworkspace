@@ -49,7 +49,6 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'activeVersion.name',
       caption: this.translocoService.translate('modelsFeature.newModelList.name'),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
       sortingMethod: this.sortingMethod,
       allowSorting: true,
       allowEditing: true,
@@ -70,6 +69,9 @@ export class ModelGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('modelsFeature.newModelList.version'),
     cssClass: 'editable-cell',
     width: '7%',
+    sortOrder: 'asc',
+    sortIndex: 0,
+    sortingMethod: this.sortingMethod,
     customCellTemplate: {
       templateName: 'versionTemplate',
       component: VersionCellTemplateComponent,

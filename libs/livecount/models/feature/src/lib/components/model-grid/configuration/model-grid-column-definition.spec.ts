@@ -195,4 +195,26 @@ describe('ModelGridColumnDefinition', () => {
     });
   });
 
+  describe('version column sort configuration', () => {
+    it('version column should have sortOrder asc', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortOrder).toBe('asc');
+    });
+
+    it('version column should have sortIndex 0', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortIndex).toBe(0);
+    });
+
+    it('version column should have a sortingMethod defined', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortingMethod).toBeDefined();
+    });
+
+    it('name column should not have a default sortOrder', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.name.sortOrder).toBeUndefined();
+    });
+  });
+
 });
