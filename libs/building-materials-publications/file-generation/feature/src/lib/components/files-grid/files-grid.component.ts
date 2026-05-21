@@ -11,6 +11,7 @@ import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextre
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
+import { devextremeDatagridUtils } from '../../utils';
 import { GridPagerComponent } from '../grid-pager/grid-pager.component';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
@@ -40,13 +41,17 @@ export class FilesGridComponent {
       { text: 'Changed', value: ['changes', '=', true] },
       { text: 'Unchanged', value: ['changes', '=', false] },
     ],
+    status: (options) => {
+      options.dataSource.postProcess = (results) =>
+        results.map((item) => ({ ...item, text: ExportFileStatusLabel[item.key] }));
+    },
   };
 
   readonly files = input<Export[]>();
 
   readonly deletedFileName = toSignal(this.fileGenerationFacade.deletedExportFileName$, { initialValue: null });
 
-  isFilterApplied = signal<boolean>(false);
+  isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -83,12 +88,12 @@ export class FilesGridComponent {
 
     grid.clearFilter();
     grid.clearSorting();
-    this.isFilterApplied.set(false);
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    const hasSorting = event.fullName && event.fullName.includes('sortOrder');
-    this.isFilterApplied.set(hasFilter || hasSorting);
+  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+    const hasFilter = devextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = devextremeDatagridUtils.hasSortingApplied(event);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }

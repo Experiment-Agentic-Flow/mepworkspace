@@ -12,7 +12,7 @@
         showScrollbar: 'onHover',
         rowRenderingMode: 'virtual',
       }"
-      (onOptionChanged)="updateFilterAppliedState($event)"
+      (onOptionChanged)="updateFilterSortingAppliedState($event)"
     >
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxo-data-grid-header-filter
@@ -20,6 +20,7 @@
         [allowSearch]="true"
         [allowSelectAll]="false"
         height="345"
+        width="250"
       ></dxo-data-grid-header-filter>
 
       <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
@@ -30,7 +31,9 @@
         alignment="left"
         [minWidth]="400"
         [allowSorting]="true"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter width="395"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="status"
         caption="Status"
@@ -38,7 +41,9 @@
         [minWidth]="145"
         [allowSorting]="true"
         cellTemplate="statusTemplate"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter [dataSource]="gridFiltersConfig.status"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="changes"
         caption="Changes"
