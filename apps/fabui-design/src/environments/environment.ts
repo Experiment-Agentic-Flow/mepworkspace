@@ -16,4 +16,9 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://dev-corsaapi.mepdevelopment.net/corsaservice',
   fab3dViewerRemoteUrl: 'http://localhost:4202',
+  // Staging TC — required for localhost; production TC does not work on localhost
+  protoTcProjectMap: {
+    'PROJ-001': { projectId: 'yo3lngPShY4', fileId: 'rsMneTzaHKY' },
+    'PROJ-006': { projectId: 'fw1diuMv6YY', fileId: 'tqMrP5EYq4w' },
+  },
 };

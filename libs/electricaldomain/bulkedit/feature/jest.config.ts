@@ -12,7 +12,7 @@ export default {
       },
     ],
   },
-  transformIgnorePatterns: ['node_modules/(?!(@angular|@jsverse|@ngneat|rxjs|.*\\.mjs$))'],
+  transformIgnorePatterns: ['node_modules/(?!(@angular|@ngneat|@jsverse|rxjs|.*\\.mjs$))'],
   snapshotSerializers: [
     'jest-preset-angular/build/serializers/no-ng-attributes',
     'jest-preset-angular/build/serializers/ng-snapshot',
