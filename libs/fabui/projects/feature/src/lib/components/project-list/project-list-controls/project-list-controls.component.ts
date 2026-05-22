@@ -48,6 +48,7 @@ export class ProjectListControlsComponent {
     createdat: 'Create Date',
     description: 'Description',
     estimatedcompletion: 'Estimated Completion',
+    'generalcontractor.name': 'General Contractor',
     jobsitecity: 'Jobsite City',
     jobsitecountry: 'Jobsite Country',
     jobsitepostalcode: 'Jobsite Postal Code',

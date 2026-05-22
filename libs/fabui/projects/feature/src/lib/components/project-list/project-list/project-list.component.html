@@ -45,6 +45,13 @@
       [caption]="'projects.viewTable.columns.name' | transloco"
       cellTemplate="nameCell"
     ></dxi-data-grid-column>
+        <dxi-data-grid-column
+      dataField="generalContractor.name"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.generalContractor' | transloco"
+      cellTemplate="generalContractorCell"
+    ></dxi-data-grid-column>
     <dxi-data-grid-column
       dataField="projectType"
       [allowSorting]="false"
@@ -73,13 +80,6 @@
       [caption]="'projects.viewTable.columns.tags' | transloco"
       cellTemplate="tagsCell"
     ></dxi-data-grid-column>
-    <dxi-data-grid-column
-      dataField="generalContractor.name"
-      [allowSorting]="false"
-      [allowFiltering]="false"
-      [caption]="'projects.viewTable.columns.generalContractor' | transloco"
-      cellTemplate="generalContractorCell"
-    ></dxi-data-grid-column>
 
     <div *dxTemplate="let cellData of 'colorCell'">
       <div [style.backgroundColor]="cellData.value" class="color-cell"></div>
@@ -95,6 +95,10 @@
           {{ cellData.value }}
         </a>
       </b>
+    </div>
+
+    <div *dxTemplate="let cellData of 'generalContractorCell'">
+      <span>{{ getGeneralContractorName(cellData.data) }}</span>
     </div>
 
     <div *dxTemplate="let cellData of 'statusCell'">
@@ -119,9 +123,6 @@
       </div>
     </div>
 
-    <div *dxTemplate="let cellData of 'generalContractorCell'">
-      <span>{{ getGeneralContractorName(cellData.data) }}</span>
-    </div>
 
   </dx-data-grid>
 }
@@ -227,7 +228,8 @@
             -->
             @if (getGeneralContractorName(item)) {
               <div class="project-list__list-metadata">
-                <span>GC: {{ getGeneralContractorName(item) }}</span>
+                <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                <span>{{ getGeneralContractorName(item) }}</span>
               </div>
             }
           </div>
@@ -365,16 +367,16 @@
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
                 <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
               </div>
+              @if (getGeneralContractorName(item)) {
+                <div class="project-list__card-summary--summary-item">
+                  <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                  <span>{{ getGeneralContractorName(item) }}</span>
+                </div>
+              }
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>
                 <span>{{ item.projectType }}</span>
               </div>
-              @if (getGeneralContractorName(item)) {
-                <div class="project-list__card-summary--summary-item">
-                  <span>GC:</span>
-                  <span>{{ getGeneralContractorName(item) }}</span>
-                </div>
-              }
             </div>
             <div class="project-list__card-tags">
               @for(tag of item.tags; track tag ) {

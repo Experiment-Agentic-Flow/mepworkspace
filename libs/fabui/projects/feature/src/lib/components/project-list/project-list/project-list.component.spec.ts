@@ -9,6 +9,12 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 describe('ProjectListComponent', () => {
 	let component: ProjectListComponent;
 	let fixture: ComponentFixture<ProjectListComponent>;
+	const gcProject = {
+		generalContractor: {
+			id: 'gc-1',
+			name: 'Main Contractor',
+		},
+	} as any;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
@@ -46,6 +52,15 @@ describe('ProjectListComponent', () => {
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
+	});
+
+	it('should return the general contractor name when set', () => {
+		expect(component.getGeneralContractorName(gcProject)).toBe('Main Contractor');
+	});
+
+	it('should return null when the general contractor is not set', () => {
+		expect(component.getGeneralContractorName({ generalContractor: null } as any)).toBeNull();
+		expect(component.getGeneralContractorName({} as any)).toBeNull();
 	});
 
 	it('should normalize tags by trimming and removing duplicates', () => {
