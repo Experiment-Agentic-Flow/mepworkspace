@@ -11,7 +11,7 @@ import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextre
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
-import { devextremeDatagridUtils } from '../../utils';
+import { DevextremeDatagridUtils } from '../../utils';
 import { GridPagerComponent } from '../grid-pager/grid-pager.component';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
@@ -92,8 +92,8 @@ export class FilesGridComponent {
   }
 
   protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
-    const hasFilter = devextremeDatagridUtils.hasFilterApplied(this.dataGrid);
-    const hasSorting = devextremeDatagridUtils.hasSortingApplied(event);
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }

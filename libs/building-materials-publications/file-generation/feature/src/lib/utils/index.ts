@@ -1,1 +1,1 @@
-export * from './devextreme-datagrid-utils/devextreme-datagrid-utils';
+export * as DevextremeDatagridUtils from './devextreme-datagrid-utils/devextreme-datagrid-utils';
