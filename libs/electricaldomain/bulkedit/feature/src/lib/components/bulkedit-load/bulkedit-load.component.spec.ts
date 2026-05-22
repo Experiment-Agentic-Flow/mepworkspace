@@ -1,15 +1,17 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
 import { BulkEditLoadComponent } from './bulkedit-load.component';
-import { BulkEditFacade } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 
 describe('BulkEditLoadComponent', () => {
   let component: BulkEditLoadComponent;
   let fixture: ComponentFixture<BulkEditLoadComponent>;
   let bulkEditFacadeMock: BulkEditFacade;
+  let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
   let mockParamMap: { get: jest.Mock };
 
   beforeEach(async () => {
@@ -17,9 +19,17 @@ describe('BulkEditLoadComponent', () => {
 
     bulkEditFacadeMock = MockService(BulkEditFacade);
     bulkEditFacadeMock.bulkLoadsSignal = signal([]);
+    bulkEditFacadeMock.bulkLoadsLoadedSignal = signal(true);
     bulkEditFacadeMock.loadRowOptionsSignal = signal({});
+    bulkEditFacadeMock.isWaitingForFilterSignal = signal(false);
     bulkEditFacadeMock.getBulkLoads = jest.fn();
     bulkEditFacadeMock.getRowLoadOptionsWithCurrentState = jest.fn();
+
+    filterProviderMock = {
+      filter$: EMPTY,
+      requestFilter: jest.fn(),
+      shouldWaitForFilter: false,
+    };
 
     mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
 
@@ -27,6 +37,7 @@ describe('BulkEditLoadComponent', () => {
       imports: [BulkEditLoadComponent],
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
+        { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
         {
           provide: ActivatedRoute,
           useValue: { parent: { snapshot: { paramMap: mockParamMap } } },
@@ -46,8 +57,16 @@ describe('BulkEditLoadComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should request the load filter when created', () => {
+    // Act
+    createComponent();
+
+    // Assert
+    expect(filterProviderMock.requestFilter).toHaveBeenCalledWith('load');
+  });
+
   describe('ngOnInit', () => {
-    it('should dispatch getBulkLoads when projectId is present', () => {
+    it('should dispatch getBulkLoads when projectId is present and waitForFilter is disabled', () => {
       // Arrange
       mockParamMap.get.mockReturnValue('proj-1');
 
@@ -58,7 +77,7 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1');
     });
 
-    it('should NOT dispatch getBulkLoads when projectId is absent', () => {
+    it('should not dispatch getBulkLoads when projectId is absent', () => {
       // Arrange
       mockParamMap.get.mockReturnValue(null);
 
@@ -67,6 +86,65 @@ describe('BulkEditLoadComponent', () => {
 
       // Assert
       expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch getBulkLoads on init when waitForFilter is enabled', () => {
+      // Arrange
+      filterProviderMock.shouldWaitForFilter = true;
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch getBulkLoads with included load ids when the filter arrives', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      filterProviderMock.shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      createComponent();
+
+      // Act
+      filterSubject.next({ include: ['load-1', 'load-2'] });
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', ['load-1', 'load-2']);
+    });
+
+    it('should dispatch getBulkLoads without load ids when only excluded load ids are provided', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      filterProviderMock.shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      createComponent();
+
+      // Act
+      filterSubject.next({ exclude: ['load-2'] });
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
+    });
+
+    it('should exclude loads from the visible grid data when the filter excludes ids', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      filterProviderMock.shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+      bulkEditFacadeMock.bulkLoadsSignal = signal([
+        { id: 'load-1', name: 'Load 1', description: 'Visible load' } as any,
+        { id: 'load-2', name: 'Load 2', description: 'Hidden load' } as any,
+      ]);
+      createComponent();
+
+      // Act
+      filterSubject.next({ exclude: ['load-2'] });
+
+      // Assert
+      expect(component.gridDataSource()).toEqual([
+        expect.objectContaining({ id: 'load-1', name: 'Load 1' }),
+      ]);
     });
   });
 });

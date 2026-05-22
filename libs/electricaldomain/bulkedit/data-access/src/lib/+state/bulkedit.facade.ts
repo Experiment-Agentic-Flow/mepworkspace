@@ -136,7 +136,7 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
-  getBulkLoads(projectId: string, loadIds?: string[]) {
+  getBulkLoads(projectId: string, loadIds?: string[] | null): void {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
 
