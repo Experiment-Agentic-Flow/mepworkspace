@@ -6,23 +6,24 @@ import * as Viewer3DAction from './viewer-3d.actions';
 
 @Injectable()
 export class Viewer3DEffects {
-  getBillOfMaterials$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(Viewer3DAction.getBillOfMaterials),
-      mergeMap(() =>
-        this.viewer3DService.getBillOfMaterials().pipe(
-          map((response) => {
-            return Viewer3DAction.getBillOfMaterialsSuccess({
-              billOfMaterials: response,
-            });
-          }),
-          catchError((error) => {
-            return of(Viewer3DAction.getBillOfMaterialsFailure({ error }));
-          })
-        )
-      )
-    )
-  );
+  //!MW! Drop...
+  // getBillOfMaterials$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(Viewer3DAction.getBillOfMaterials),
+  //     mergeMap(() =>
+  //       this.viewer3DService.getBillOfMaterials().pipe(
+  //         map((response) => {
+  //           return Viewer3DAction.getBillOfMaterialsSuccess({
+  //             billOfMaterials: response,
+  //           });
+  //         }),
+  //         catchError((error) => {
+  //           return of(Viewer3DAction.getBillOfMaterialsFailure({ error }));
+  //         })
+  //       )
+  //     )
+  //   )
+  // );
 
   constructor(
     private actions$: Actions,
