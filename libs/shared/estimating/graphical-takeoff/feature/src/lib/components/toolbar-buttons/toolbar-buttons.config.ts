@@ -48,7 +48,9 @@ export class ToolbarButtonsConfig {
     map(([isDigitalDrawingLoaded, autocountContext, activeDrawingScale]) => {
       return (
         isDigitalDrawingLoaded &&
-        activeDrawingScale?.id && autocountContext.type !== AutocountContextType.AddingMissedSymbols
+        activeDrawingScale?.id &&
+        autocountContext.type !== AutocountContextType.ReviewingOnDrawing &&
+        autocountContext.type !== AutocountContextType.AddingMissedSymbols
       );
     })
   );
@@ -222,7 +224,7 @@ export class ToolbarButtonsConfig {
     },
     isActive$: this.autocountApi.activeContext$.pipe(
       map((context) => {
-        return context.type === AutocountContextType.ListingResults || context.type === AutocountContextType.ReviewingOnDrawing;
+        return context.type === AutocountContextType.ListingResults;
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
