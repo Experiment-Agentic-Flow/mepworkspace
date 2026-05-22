@@ -424,12 +424,17 @@ export class LibraryTabPage extends BasePage {
     const firstRow = this.resultRows.first();
     await expect(firstRow, {
       message:
-        "No Trade Service search results were rendered. Check the " +
-        "search term matches a catalog item indexed for the test " +
-        "customer's region. The Trade Service catalog (Topaz/" +
-        "BuildingData) is license-scoped — if the user lacks the " +
-        "catalog license the provider returns zero results without an " +
-        "error.",
+        "No search results were rendered for the active provider. " +
+        "Check (1) the search term matches a catalog item the active " +
+        "provider can return, (2) the provider was selected correctly " +
+        "via `ensureProvider(...)` before calling `search(...)`, and " +
+        "(3) the test customer's region / license entitlements expose " +
+        "the provider. Some providers (e.g. Trade Service / Topaz / " +
+        "BuildingData) are license-scoped and return zero results — " +
+        "with no error — for an unlicensed user; a freshly-created " +
+        "Custom Library list propagates asynchronously and may also " +
+        "miss the first query if invoked before the create-list POST " +
+        "completes.",
     }).toBeVisible({ timeout: 15_000 });
 
     // DevExtreme grid resiliency: wait for the LoadPanel overlay to

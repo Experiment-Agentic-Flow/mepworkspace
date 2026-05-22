@@ -184,18 +184,29 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     //   - `unitPrice`: 25.50 — non-trivial decimal that exposes
     //     locale-formatting / currency-symbol issues in the validator's
     //     `parseGridNumber` normaliser if any creep back in.
-    //   - `netPrice`: SAME value as `unitPrice` (25.50). The standard
-    //     pricing formula is
-    //     `netPrice = unitPrice × discountMultiplier / priceQuantity`;
-    //     with our resolver-default `discountMultiplier: 1.0` and
-    //     `priceQuantity: 1`, the formula collapses to
-    //     `netPrice = unitPrice`. We hard-code the value rather than
-    //     computing it in test code so the spec stays formula-free
-    //     (the "no formulas in test code" rule from HON-38344's
-    //     audit-trail design). **If you change `unitPrice`,
-    //     `discountMultiplier`, or `priceQuantity` you MUST update
-    //     `netPrice` to match** — there is no runtime cross-check.
-    //     The Items-tab Custom Library grid renders the "price"
+    //   - `netPrice`: DERIVED from
+    //     `unitPrice * discountMultiplier / priceQuantity` at setup
+    //     time. With the resolver-default `discountMultiplier = 1`
+    //     and `priceQuantity = 1` the value collapses to `unitPrice`,
+    //     but we express it as the formula so a future maintainer
+    //     who edits any of the three inputs cannot drift the cells
+    //     apart without realising — silent drift between `unitPrice`
+    //     and `netPrice` is exactly the silent-pass class the
+    //     four-lens prompts call out.
+    //
+    //     This is SETUP-DATA derivation, NOT an assertion-side
+    //     formula. The "no formulas in test code" rule (HON-38344
+    //     audit-trail design) applies specifically to EXPECTED
+    //     values used in assertions — those must come from the
+    //     backend's create-POST response so the test never
+    //     hand-rolls the backend's pricing math. The Expected
+    //     numbers used by `verifyRowFromBackend` here still come
+    //     from `created.netPrice`, `created.priceTotal`, etc., so
+    //     deriving the SETUP `netPrice` from `unitPrice` does not
+    //     violate the rule.
+    //
+    //     Why the Items-tab grid needs netPrice populated at all:
+    //     the Items-tab Custom Library grid renders the "price"
     //     column from `itemProps.netPrice` (NOT `unitPrice`); see
     //     `ColumnFactory.columns` in
     //     `libs/shared/estimating/content-provider/item-library/`
@@ -216,7 +227,13 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     const catalogNumber = `CL-CAT-${runId}`;
     const sizeString = "1/2 in";
     const unitPrice = 25.5;
-    const netPrice = 25.5;
+    // Mirror the resolver defaults so the derivation reads as
+    // literally as the formula on paper. If a future change passes
+    // overrides for either of these, update both the override AND
+    // the literal here so the derivation stays accurate.
+    const discountMultiplier = 1;
+    const priceQuantity = 1;
+    const netPrice = (unitPrice * discountMultiplier) / priceQuantity;
     const laborHours = 0.5;
 
     // Step 1a — Residual cleanup. Deletes every Custom Library list

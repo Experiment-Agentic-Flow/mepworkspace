@@ -43,6 +43,19 @@ function getDottedField(obj: unknown, path: string): unknown {
  *     normalises consistently with the backend's `assemblyLength: 0`.
  *     This mirrors the contract HON-38253 / HON-38322 specs used before
  *     the refactor; preserving it keeps cross-spec behaviour identical.
+ *   - Parenthetical accounting negatives (`"($1,234.56)"`,
+ *     `"(1,234.56)"`) → recognised BEFORE the generic strip and
+ *     converted to a leading-minus form (`"-1234.56"`). Without this
+ *     pre-conversion the strip below would discard the parentheses
+ *     alongside the currency symbol and silently flip the sign — a
+ *     classic `parseGridNumber` silent-pass: a backend `priceTotal`
+ *     of `-127.50` rendered as `"($127.50)"` would compare equal to
+ *     a backend value of `+127.50` and pass without surfacing the
+ *     sign mismatch. Today no audit-trail column we verify
+ *     legitimately renders a negative value (every numeric column in
+ *     `NUMERIC_GRID_FIELDS` is a non-negative pricing/labor/quantity
+ *     metric), so this guard is defence against future columns or
+ *     locale-format flips rather than a fix for a live failure.
  *   - `null` (NOT `""`, but a string that parses to nothing) → the
  *     function returns `null`. The caller compares this against the
  *     numeric Expected (e.g. `5`), which never equals `null`, so the
@@ -55,7 +68,17 @@ function getDottedField(obj: unknown, path: string): unknown {
  */
 function parseGridNumber(raw: string): number | null {
   if (raw === "") return 0;
-  const stripped = raw.replace(/[^\d.\-]/g, "");
+  // Detect parenthetical-accounting negatives BEFORE the digit-only
+  // strip so the sign survives. We use the trimmed string as the
+  // bracket-match anchor (locale formatting can leave leading/
+  // trailing whitespace) but operate the parentheses-strip on the
+  // original so any leading currency symbol still gets removed by
+  // the generic strip below.
+  const trimmed = raw.trim();
+  const isAccountingNegative =
+    trimmed.startsWith("(") && trimmed.endsWith(")");
+  const signed = isAccountingNegative ? "-" + raw.replace(/[()]/g, "") : raw;
+  const stripped = signed.replace(/[^\d.\-]/g, "");
   if (stripped === "" || stripped === "-" || stripped === ".") return null;
   const n = Number(stripped);
   return Number.isFinite(n) ? n : null;
@@ -466,10 +489,15 @@ export class AuditTrailGridPage extends BasePage {
    *      `Number(...)` on the Expected side. Strings (including
    *      currency-prefixed values) become numbers; locale formatting
    *      is stripped automatically.
-   *   6. **Cardinality.** Before snapshotting cells, the validator
-   *      asserts EXACTLY ONE row matches the description. Duplicate
-   *      rows surface as a hard error, never as a silent first-match
-   *      pass.
+   *   6. **Cardinality.** After the cell-value poll succeeds, the
+   *      validator asserts EXACTLY ONE row matches the description.
+   *      Running cardinality on the settled grid closes the TOCTOU
+   *      window that an "after-existence-gate, before-snapshot"
+   *      cardinality check would leave open — `findRowIndex` would
+   *      otherwise silently absorb a duplicate that landed during the
+   *      polling window by returning the FIRST match index. Duplicate
+   *      rows now surface as a hard error, never as a silent
+   *      first-match pass.
    *   7. **Hydration.** Cell reads happen inside `expect.poll(...)`
    *      with a 30 s default timeout. The poll function returns `null`
    *      while the row is still hydrating (so the poll retries) and a
@@ -596,18 +624,15 @@ export class AuditTrailGridPage extends BasePage {
     // Stage 1 — existence gate. Use the substring-matching helper
     // (`rowByDescription`) so the gate is robust to DevExtreme cells
     // that inject hidden control text into `textContent`. The
-    // cardinality guard below performs the exact-match check.
+    // cardinality guard runs in Stage 3 below — see the rationale on
+    // ordering there.
     await expect
       .poll(async () => this.rowByDescription(description).count(), {
         timeout,
       })
       .toBeGreaterThan(0);
 
-    // Stage 2 — cardinality. Hard-throw on !== 1 so duplicate rows
-    // never silently pass against the first match.
-    await this.expectExactlyOneRow(description);
-
-    // Stage 3 — snapshot + diff. Combined Expected (text + numeric)
+    // Stage 2 — snapshot + diff. Combined Expected (text + numeric)
     // is produced once outside the poll to keep the diff stable across
     // retries.
     const textFields = Object.keys(expectedTextCells);
@@ -638,5 +663,28 @@ export class AuditTrailGridPage extends BasePage {
         { timeout }
       )
       .toEqual(expected);
+
+    // Stage 3 — cardinality. Hard-throw on !== 1 so duplicate rows
+    // never silently pass against the first match.
+    //
+    // Why this runs AFTER the value-match poll (was Stage 2 prior to
+    // the May 2026 TOCTOU fix)
+    //   The earlier ordering ran cardinality immediately after the
+    //   existence gate. Between that synchronous snapshot and the
+    //   value-match poll's own `allInnerTexts()` reads, a duplicate
+    //   row appearing in-flight would slip past cardinality (it
+    //   passed when the snapshot saw 1 row) and then be silently
+    //   tolerated by `findRowIndex`, which always returns the FIRST
+    //   match index. Running cardinality after the value-match poll
+    //   guarantees the check runs on the grid's settled state: any
+    //   duplicate that landed during the polling window is caught
+    //   here, not silently absorbed by first-match selection.
+    //
+    //   We deliberately do NOT move the check INSIDE the poll body
+    //   because `expect.poll` catches thrown errors and treats them
+    //   as "keep retrying" — a duplicate detected mid-poll would
+    //   then time out with a generic "did not satisfy" message
+    //   instead of the cardinality helper's descriptive throw.
+    await this.expectExactlyOneRow(description);
   }
 }
