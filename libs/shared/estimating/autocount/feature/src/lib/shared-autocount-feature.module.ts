@@ -25,7 +25,6 @@ import { AutoCountEditableCategoryComponent } from './components/autocount-edita
 import { AutoCountEditableNameComponent } from './components/autocount-editable-name/autocount-editable-name.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
-import { AutocountReviewHeaderComponent } from './components/autocount-review-header/autocount-review-header.component';
 import { AutoCountReviewInGridComponent } from './components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewPanelComponent } from './components/autocount-review-panel/autocount-review-panel.component';
 import { AutocountReviewOnDrawingComponent } from './components/autocount-review-on-drawing/autocount-review-on-drawing.component';
@@ -66,7 +65,6 @@ import { DxSwitchModule } from 'devextreme-angular';
     AutoCountContainerComponent,
     AutocountRepeatSearchComponent,
     AutocountResultMatchesComponent,
-    AutocountReviewHeaderComponent,
     AutoCountReviewInGridComponent,
     AutocountReviewPanelComponent,
     AutocountReviewOnDrawingComponent,

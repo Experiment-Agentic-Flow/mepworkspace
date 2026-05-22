@@ -68,7 +68,9 @@ describe('Autocount Reducer', () => {
     [
       { previous: AutocountContextType.None, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.ListingResults, expected: AutocountContextType.None },
-      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.ReviewingOnDrawing, expected: AutocountContextType.None },
+      { previous: AutocountContextType.ReviewingInGrid, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.AddingMissedSymbols, expected: AutocountContextType.ListingResults },
     ].forEach(({ previous, expected }) => {
       it(`should set context to ${expected} if context was ${previous}`, () => {
         state.activeContext = { type: previous } as AutocountContext;
