@@ -274,6 +274,57 @@ const reducer = createReducer(
     bulkProtectiveDevicesLoaded: true,
     bulkProtectiveDevicesError: error
   })),
+  
+  on(BulkEditActions.updateBulkProtectiveDeviceRow, (state, { targetRows, changes }) => ({
+    ...state,
+    // Using a Set keeps lookup O(1) during the map pass.
+    bulkProtectiveDevices: (() => {
+      const targetSet = new Set(targetRows.map(row => `${row.ownerId}|${row.locationId}`));
+      return state.bulkProtectiveDevices.map((device) => {
+        const key = `${device.ownerId}|${device.locationId}`;
+        return targetSet.has(key) ? { ...device, ...changes } : device;
+      });
+    })(),
+    modifiedProtectiveDeviceKeys: [
+      ...state.modifiedProtectiveDeviceKeys,
+      ...targetRows.map(row => `${row.ownerId}|${row.locationId}`).filter(key => !state.modifiedProtectiveDeviceKeys.includes(key))
+    ],
+  })),
+
+  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
+    ...state,
+    bulkChangingDevices: true,
+  })),
+
+  on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
+    const modifiedKey = `${ownerId}|${locationId}`;
+    const updatedDevices = state.bulkProtectiveDevices.map((device) =>
+      device.ownerId?.toString() === ownerId && device.locationId === locationId
+        ? 
+          { 
+            ...device, ...deviceCombinationEntity.currentState,
+            hasRcd: deviceCombinationEntity.options?.ocpd?.hasRcd,
+            hasAfdd: deviceCombinationEntity.options?.ocpd?.hasAfdd,
+            error: null,
+          } // update with new state from server
+        : device
+    );
+    
+    return {
+      ...state,
+      bulkProtectiveDevices: updatedDevices,
+      bulkChangingDevices: false,
+      modifiedProtectiveDeviceKeys: state.modifiedProtectiveDeviceKeys.includes(modifiedKey)
+        ? state.modifiedProtectiveDeviceKeys
+        : [...state.modifiedProtectiveDeviceKeys, modifiedKey],
+    };
+  }),
+
+  on(BulkEditActions.bulkChangeDeviceRowFailure, (state, { ownerId, locationId, error }) => ({
+    ...state,
+    bulkChangingDevices: false,
+  })),
+  
   on(BulkEditActions.batchUpdateProtectiveDevices, (state, { devices }) => {
     const batchKeys = devices
       .map((d) => `${d.ownerId}|${d.locationId}`)
