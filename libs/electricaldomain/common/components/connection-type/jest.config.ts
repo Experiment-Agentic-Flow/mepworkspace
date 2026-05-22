@@ -5,7 +5,7 @@ module.exports = {
   preset: 'jest-preset-angular',
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   moduleDirectories: ['node_modules'],
-  transformIgnorePatterns: ['node_modules/(?!(.*\\.mjs$|@preact/signals-core|devextreme|devextreme-angular))'],
+  transformIgnorePatterns: ['node_modules/(?!(.*\\.mjs$|@jsverse|@preact/signals-core|devextreme|devextreme-angular))'],
   globals: {
     'ts-jest': {
       tsconfig: '<rootDir>/tsconfig.spec.json',
