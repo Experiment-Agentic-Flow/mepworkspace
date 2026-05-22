@@ -5,6 +5,6 @@ export const ExportFileStatusLabel = {
   [ExportFileStatus.Ready]: 'Ready',
   [ExportFileStatus.Failed]: 'Failed',
   [ExportFileStatus.Merged]: 'Merged',
-  [ExportFileStatus.MergeInProgress]: 'In Progress',
-  [ExportFileStatus.MergeFailed]: 'Failed',
+  [ExportFileStatus.MergeInProgress]: 'Merging',
+  [ExportFileStatus.MergeFailed]: 'Merge Failed',
 };

@@ -64,8 +64,6 @@
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    [fixed]="true"
-    fixedPosition="left"
     cellTemplate="colorStripeTemplate"
     cssClass="col-color-stripe"
   />
@@ -202,19 +200,19 @@
     cellTemplate="descriptionTemplate"
   />
 
-  <!-- Actions -->
+  <!-- Actions — rendered as a floating overlay outside the scroll area, not a fixed column -->
   <dxi-data-grid-column
     caption=""
-    [width]="108"
-    [minWidth]="108"
+    [width]="0"
+    [minWidth]="0"
+    [visible]="false"
     [allowSorting]="false"
     [allowFiltering]="false"
     [allowGrouping]="false"
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    cellTemplate="actionsTemplate"
-    cssClass="col-actions"
+    cssClass="col-actions-hidden"
   />
 
   <!-- ==================== CELL TEMPLATES ==================== -->
@@ -310,13 +308,6 @@
   <!-- Actions -->
   <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
     <button
-      class="action-icon-btn add-group"
-      (click)="onAddGroupClick(cell.data); $event.stopPropagation()"
-      title="Add group"
-    >
-      <modus-wc-icon name="folder_special" decorative size="sm"></modus-wc-icon>
-    </button>
-    <button
       class="action-icon-btn edit"
       (click)="onEditClick(cell.data); $event.stopPropagation()"
       title="Edit work package"
@@ -332,6 +323,34 @@
     </button>
   </div>
 </dx-data-grid>
+
+<!-- Floating row action buttons — positioned over the right edge of the grid,
+     outside the DX scroll area so they are always visible regardless of
+     how many columns are shown. -->
+@if (hoveredRow()) {
+  <div
+    class="floating-actions"
+    [style.top.px]="hoveredRowTop()"
+    [style.height.px]="hoveredRowHeight()"
+    (mouseleave)="onFloatingActionsLeave()"
+    (mouseenter)="onFloatingActionsEnter()"
+  >
+    <button
+      class="action-icon-btn edit"
+      (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
+      title="Edit work package"
+    >
+      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+    </button>
+    <button
+      class="action-icon-btn delete"
+      (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
+      title="Delete work package"
+    >
+      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+    </button>
+  </div>
+}
 
 <!-- Skeleton loading overlay -->
 @if (loading() && workPackages().length === 0) {

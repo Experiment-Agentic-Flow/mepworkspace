@@ -70,6 +70,7 @@ export class AssemblyFacade {
   // Loading & Errors
   public readonly loading$: Observable<boolean>;
   public readonly error$: Observable<string | null>;
+  public readonly fabricationDataInitialized$: Observable<boolean>;
 
   // Derived
   public readonly canCreateAssembly$: Observable<boolean>;
@@ -139,6 +140,7 @@ export class AssemblyFacade {
 
     this.loading$ = this.store.pipe(select(assemblyQuery.selectLoading));
     this.error$ = this.store.pipe(select(assemblyQuery.selectError));
+    this.fabricationDataInitialized$ = this.store.pipe(select(assemblyQuery.selectFabricationDataInitialized));
 
     this.canCreateAssembly$ = this.store.pipe(select(assemblyQuery.selectCanCreateAssembly));
     this.assemblyStatusCounts$ = this.store.pipe(select(assemblyQuery.selectAssemblyStatusCounts));
@@ -200,12 +202,11 @@ export class AssemblyFacade {
    */
   public mergeRegistrySeedForModel(panelModelId: string, fileName?: string): void {
     const seed = resolveModelWpSeed(panelModelId, fileName);
-    if (!seed) return;
     this.store.dispatch(
       AssemblyActions.mergeRegistryFabricationSeed({
         panelModelId,
-        workPackages: seed.workPackages,
-        assemblies: seed.assemblies,
+        workPackages: seed?.workPackages ?? [],
+        assemblies: seed?.assemblies ?? [],
       })
     );
   }
