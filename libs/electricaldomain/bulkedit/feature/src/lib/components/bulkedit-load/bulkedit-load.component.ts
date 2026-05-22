@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { BulkEditFacade, BulkEditFilter, BulkEditGridOptions, DisplayableViewLoad, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditFacade, BulkEditGridOptions, DisplayableViewLoad, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import CustomStore from 'devextreme/data/custom_store';
@@ -29,7 +29,7 @@ export class BulkEditLoadComponent implements OnInit {
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
-  private readonly bulkEditFilterSignal = signal<BulkEditFilter | undefined>(undefined);
+  bulkEditFilter: string[] | undefined = undefined;
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -329,9 +329,9 @@ export class BulkEditLoadComponent implements OnInit {
   constructor() {
     this.filterProvider.requestFilter('load');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilterSignal.set(filter);
+      this.bulkEditFilter = filter?.include as string[] | undefined;
       if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
-        this.loadBulkLoads();
+        this.bulkEditFacade.getBulkLoads(this.projectId, this.bulkEditFilter);
       }
     });
   }
@@ -341,22 +341,9 @@ export class BulkEditLoadComponent implements OnInit {
       .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it
 
     const projectId = this.projectId;
-    if (projectId && !this.filterProvider.shouldWaitForFilter) {
-      this.loadBulkLoads();
+    if (projectId  && !this.isWaitingForFilterSignal()) {
+      this.bulkEditFacade.getBulkLoads(this.projectId, this.bulkEditFilter);
     }
-  }
-
-  private loadBulkLoads(): void {
-    this.bulkEditFacade.getBulkLoads(this.projectId, this.getNormalizedLoadIds(this.bulkEditFilterSignal()?.include));
-  }
-
-  private getNormalizedLoadIds(rawValue: unknown): string[] | undefined {
-    if (!Array.isArray(rawValue)) {
-      return undefined;
-    }
-
-    const loadIds = rawValue.filter((value): value is string => typeof value === 'string' && value.length > 0);
-    return loadIds.length > 0 ? loadIds : undefined;
   }
 
   private onEditorPreparing(event: EditorPreparingEvent): void {
