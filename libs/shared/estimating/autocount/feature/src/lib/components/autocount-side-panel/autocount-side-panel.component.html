@@ -208,14 +208,10 @@
 
 <div class="review-panel-overlay" [class.visible]="showReviewPanel()">
   @if (showReviewPanel()) {
-    <mep-autocount-review-panel
+    <mep-autocount-review-on-drawing
       [primarySearchId]="reviewPrimarySearchId()"
       [subSearchId]="reviewSubSearchId()"
-      [showMissedSymbolsToggle]="true"
-      [showBackButton]="true"
-      (close)="onCloseReviewPanel()"
-      (reviewInGrid)="onReviewInGrid()"
-      (reviewOnDrawing)="onReviewOnDrawing()"
+      (reviewInGridClicked)="onReviewInGrid($event)"
     />
   }
 </div>

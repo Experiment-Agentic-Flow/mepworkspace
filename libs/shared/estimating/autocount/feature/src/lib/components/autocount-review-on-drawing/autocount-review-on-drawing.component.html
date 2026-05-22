@@ -1,10 +1,9 @@
-  <ng-template #contentTemplate>
-    <mep-autocount-review-panel
-      [primarySearchId]="primarySearchId"
-      [subSearchId]="subSearchId"
-      [showMissedSymbolsToggle]="true"
-      (close)="onClose()"
-      [showCloseButton]="false"
-      [showBackButton]="true"
-    />
-  </ng-template>
+<mep-autocount-review-panel
+  [primarySearchId]="primarySearchId"
+  [subSearchId]="subSearchId"
+  [showMissedSymbolsToggle]="true"
+  [showBackButton]="true"
+  [showCloseButton]="false"
+  (close)="onClose()"
+  (reviewInGrid)="onReviewInGrid()"  
+/>
