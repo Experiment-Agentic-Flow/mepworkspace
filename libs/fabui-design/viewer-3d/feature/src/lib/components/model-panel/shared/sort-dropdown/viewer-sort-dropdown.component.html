@@ -1,0 +1,66 @@
+<div class="viewer-sort-dropdown">
+  <!-- Borderless trigger + Modus outlined "sort" icon (trimble.com/modus-outlined/sort) -->
+  <button
+    type="button"
+    class="viewer-sort-trigger"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-haspopup="menu"
+    (click)="toggle($event)"
+  >
+    <modus-wc-icon name="sort" decorative size="sm" class="viewer-sort-trigger-icon"></modus-wc-icon>
+  </button>
+
+  @if (menuOpen()) {
+    <div class="viewer-sort-menu" role="presentation">
+      <div role="menu">
+        @for (opt of options(); track opt.value) {
+          <div class="viewer-sort-menu-item" [class.selected]="isDimensionSelected(opt.value)">
+            <button
+              type="button"
+              role="menuitemradio"
+              [attr.aria-checked]="isDimensionSelected(opt.value)"
+              class="viewer-sort-item-body"
+              (click)="selectSort(opt.value, undefined, $event)"
+            >
+              @if (opt.icon) {
+                <modus-wc-icon [name]="opt.icon" decorative size="sm" class="viewer-sort-menu-icon"></modus-wc-icon>
+              }
+              <span class="viewer-sort-menu-label">{{ opt.label }}</span>
+            </button>
+            <div class="viewer-sort-item-trailing">
+              @if (isDimensionSelected(opt.value)) {
+                <modus-wc-icon name="check" decorative size="sm" class="viewer-sort-check"></modus-wc-icon>
+              }
+              <div class="viewer-sort-item-arrows">
+                <button
+                  type="button"
+                  class="viewer-sort-item-dir-btn"
+                  [class.active]="isDimensionSelected(opt.value) && direction() === 'asc'"
+                  [attr.aria-pressed]="isDimensionSelected(opt.value) && direction() === 'asc'"
+                  [attr.aria-label]="'Sort by ' + opt.label + ', ascending'"
+                  title="Ascending"
+                  (click)="selectSort(opt.value, 'asc', $event)"
+                >
+                  <modus-wc-icon name="arrow_up" decorative size="sm" class="viewer-sort-item-dir-icon"></modus-wc-icon>
+                </button>
+                <button
+                  type="button"
+                  class="viewer-sort-item-dir-btn"
+                  [class.active]="isDimensionSelected(opt.value) && direction() === 'desc'"
+                  [attr.aria-pressed]="isDimensionSelected(opt.value) && direction() === 'desc'"
+                  [attr.aria-label]="'Sort by ' + opt.label + ', descending'"
+                  title="Descending"
+                  (click)="selectSort(opt.value, 'desc', $event)"
+                >
+                  <modus-wc-icon name="arrow_down" decorative size="sm" class="viewer-sort-item-dir-icon"></modus-wc-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
