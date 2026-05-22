@@ -17,6 +17,7 @@
           noDataText="No results found"
           keyExpr="docSelectKey"
           [dataSource]="manufacturers()"
+          [height]="'calc(100vh - 345px)'"
           [showBorders]="true"
           [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"

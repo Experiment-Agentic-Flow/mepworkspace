@@ -4,8 +4,9 @@
       #dataGrid
       id="files-generation-grid"
       class="files-generation-grid"
-      [dataSource]="files()"
       noDataText="No results found"
+      [dataSource]="files()"
+      [height]="'calc(100vh - 242px)'"
       [showBorders]="true"
       [scrolling]="{
         useNative: false,
