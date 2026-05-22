@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
-import { CoreTakeoffAction, CoreTakeoffBroadcast, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { inject, Injectable } from '@angular/core';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffAction, CoreTakeoffBroadcast } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/core/util';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -10,10 +11,12 @@ import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
 @Injectable()
 export class LibraryTakeoffCalculationEffects {
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoreTakeoffBroadcast.takeoffCountChanged, CoreTakeoffBroadcast.takeoffLengthChanged),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
@@ -35,7 +38,7 @@ export class LibraryTakeoffCalculationEffects {
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CoreTakeoffBroadcast.takeoffCountChanged, CoreTakeoffBroadcast.takeoffLengthChanged),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$, this.store.select(LibraryTakeoffQuery.getContentCatalog)),
       filter(
         ([action, activeTakeoff, contentCatalog]) =>
           contentCatalog === activeTakeoff.catalog && action.updatedValue != null && action.updatedValue != undefined
@@ -58,7 +61,7 @@ export class LibraryTakeoffCalculationEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.sizeSelected),
       switchMap((_) => this.store.select(LibraryTakeoffQuery.getSelectedSizePriceLabor).pipe(take(1))),
-      withLatestFrom(this.coreTakeoffFacade.activeTakeoff$),
+      withLatestFrom(this.coreTakeoffApi.activeTakeoff$),
       map(([size, takeoff]) => {
         const quantity = takeoff.count || takeoff.length;
         return CoreTakeoffAction.priceAndLaborCalculated({
@@ -73,5 +76,5 @@ export class LibraryTakeoffCalculationEffects {
     )
   );
 
-  constructor(private actions$: Actions, private coreTakeoffFacade: CoreTakeoffFacade, private store: Store) {}
+  constructor(private actions$: Actions, private store: Store) {}
 }

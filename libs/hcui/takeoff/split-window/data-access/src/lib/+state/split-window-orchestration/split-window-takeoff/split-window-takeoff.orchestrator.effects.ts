@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -12,11 +13,12 @@ import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowTakeOffOrchestratorEffects {
+  private coreTakeoffApi = inject(CoreTakeoffApi);
+
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
   setActiveTakeoff$ = createEffect(
@@ -25,8 +27,8 @@ export class SplitWindowTakeOffOrchestratorEffects {
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
         withLatestFrom(
           this.splitWindowDrawingFacade.isWindowDrawingDetached$,
-          this.coreTakeoffFacade.takeoffStarted$,
-          this.coreTakeoffFacade.takeoffContext$
+          this.coreTakeoffApi.takeoffStarted$,
+          this.coreTakeoffApi.takeoffContext$
         ),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _, takeoffStarted, takeoffContext]) => {
