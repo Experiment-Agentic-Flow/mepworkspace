@@ -172,9 +172,8 @@ export class AutoCountSidePanelComponent implements AfterViewInit {
     this.autocountFacade.closeContext();
   }
 
-  onReviewInGrid(): void {
-    this.reviewInGridClicked.emit({ searchId: this.reviewPrimarySearchId(), subSearchId: this.reviewSubSearchId() });
-    this.autocountFacade.reviewInGrid();
+  onReviewInGrid(event: { searchId: string; subSearchId?: string }): void {
+    this.reviewInGridClicked.emit(event);
   }
 
   onReviewOnDrawing(): void {

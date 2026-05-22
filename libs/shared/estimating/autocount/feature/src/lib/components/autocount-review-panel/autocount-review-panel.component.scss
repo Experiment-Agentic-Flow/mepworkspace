@@ -39,6 +39,12 @@ i[role='button'] {
     padding-right: 16px;
   }
 
+  > #autoCountSidePanelSelectionSection,
+  > #annotationOptions {
+    padding-top: 24px;
+  }
+
+
   > #autoCountSidePanelName {
     padding-top: $spacing-03;
   }
@@ -283,7 +289,7 @@ hr {
 
 
 #autoCountSidePanelCategorySection {
-  padding: 16px;
+  padding: 16px 16px 8px 16px;
 }
 
 .switch-container {

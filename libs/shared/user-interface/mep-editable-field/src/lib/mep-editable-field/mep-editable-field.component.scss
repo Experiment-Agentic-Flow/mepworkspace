@@ -4,14 +4,13 @@ span {
   @include h3text;
   line-height: 33px;
 
-  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
 
   input {
     @include h3text;
-    min-width: 280px;
+    min-width: 100%;
   }
 
   .field-value {
