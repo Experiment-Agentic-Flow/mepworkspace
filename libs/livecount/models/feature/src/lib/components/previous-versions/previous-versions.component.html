@@ -1,5 +1,5 @@
 @for (previousVersion of previousVersions(); track previousVersion.versionNumber) {
-  <div class="row">
+  <div class="previous-version-row">
     <section>
       <input
         #modelNameInput
@@ -11,7 +11,6 @@
       />
       <input
         #versionTextInput
-        class="text-center"
         type="text"
         name="versionText"
         [value]="previousVersion.versionText"
@@ -20,7 +19,7 @@
     </section>
 
     <section>
-      <span class="uploadedDate text-center">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
+      <span class="uploadedDate">{{ previousVersion.uploadedAt | translocoDate: { year: 'numeric', month: '2-digit', day: '2-digit' } : activeLang }}</span>
     </section>
   </div>
 }

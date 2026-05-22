@@ -6,12 +6,12 @@ import { ModelActionsService } from '../../../../services/model-actions.service'
 import { Model3D } from '@hcworkspace/livecount/models/model';
 
 @Component({
-  selector: 'mep-version-cell-template',
-  templateUrl: './version-cell-template.component.html',
-  styleUrls: ['./version-cell-template.component.scss'],
+  selector: 'mep-version-icon-cell-template',
+  templateUrl: './version-icon-cell-template.component.html',
+  styleUrls: ['./version-icon-cell-template.component.scss'],
   imports: [DxTooltipModule, TranslocoModule, RowHoverInitDirective],
 })
-export class VersionCellTemplateComponent {
+export class VersionIconCellTemplateComponent {
   private readonly hoveredRow = signal<Element | null>(null);
 
   constructor(private readonly modelActionsService: ModelActionsService) {}
