@@ -85,6 +85,7 @@
       "createdat": "Create Date",
       "description": "Description",
       "estimatedcompletion": "Estimated Completion",
+      "generalContractor": "General Contractor",
       "jobsitecity": "Jobsite City",
       "jobsitecountry": "Jobsite Country",
       "jobsitepostalcode": "Jobsite Postal Code",

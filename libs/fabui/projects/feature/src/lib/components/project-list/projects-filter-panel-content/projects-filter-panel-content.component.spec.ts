@@ -31,6 +31,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       priority: ProjectPriority.High,
       projectType: 'commercial',
       assignedShop: 'Shop A',
+      generalContractor: { id: 'gc-1', name: 'Builder One' },
       company: 'Company A',
       estimatedCompletion: '2026-03-15',
     } as unknown as Project,
@@ -42,6 +43,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       priority: ProjectPriority.Medium,
       projectType: 'residential',
       assignedShop: 'Shop B',
+      generalContractor: { id: 'gc-2', name: 'Builder Two' },
       company: 'Company B',
       estimatedCompletion: '2026-04-20',
     } as unknown as Project,
@@ -53,6 +55,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       priority: ProjectPriority.Low,
       projectType: 'industrial',
       assignedShop: 'Shop A',
+      generalContractor: null,
       company: 'Company A',
       estimatedCompletion: '2026-02-10',
     } as unknown as Project,
@@ -65,6 +68,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
+    selectedGeneralContractor: 'all',
     selectedCompany: 'all',
     selectedTags: [],
     sortBy: 'number',
@@ -110,7 +114,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [{ provide: DataAccessFacade, useValue: mockDataAccessFacade }, { provide: ProjectsService, useValue: mockProjectsService }],
+      providers: [
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: ProjectsService, useValue: mockProjectsService },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -232,6 +239,14 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const commercialOption = projectTypeSection?.options.find((opt) => opt.value === 'commercial');
       expect(commercialOption?.count).toBe(1);
+    });
+
+    it('should include general contractor section with placeholder option before API options are loaded', () => {
+      const config = component.filterConfig();
+      const generalContractorSection = config.sections.find((s) => s.id === 'generalContractor');
+
+      expect(generalContractorSection).toBeDefined();
+      expect(generalContractorSection?.options).toEqual([{ value: '', label: '', count: 0 }]);
     });
 
     it('should cascade due date range to other section counts', () => {
@@ -592,6 +607,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const emittedState = emitSpy.mock.calls[0][0];
       expect(emittedState.selectedStatus).toBe('all');
+      expect(emittedState.selectedGeneralContractor).toBe('all');
     });
   });
 
