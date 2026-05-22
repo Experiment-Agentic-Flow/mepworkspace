@@ -97,9 +97,11 @@ export class BomPartsDataSourceBuilderService {
   private mapPartToBOMItem(part: any): BOMItem {
     return {
       id: part.id,
-      partId: part.partId,
+      partId: part.partId, //!MW! TODO: Drop this eventually
       productName: part.data.productName,
+      domain: part.data.domain,
       category: part.data.category,
+      partType: part.data.partType,
       quantity: 1,
       length: part.data.length,
       totalWeight: part.data.weight,
