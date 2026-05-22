@@ -63,6 +63,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           width: '50px',
           allowEditing: false,
+          allowSorting: false,
         },
       }
         ,{
@@ -73,6 +74,7 @@ describe('ModelGridColumnDefinition', () => {
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
           width: '14%',
+          allowSorting: true,
         },
       },
       {
@@ -83,6 +85,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           dataType: 'date',
           width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns
+          allowSorting: true,
         },
       },
       {
@@ -93,6 +96,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           width: '250px',
           allowResizing: false,
+          allowSorting: false,
         },
       },
     ];
