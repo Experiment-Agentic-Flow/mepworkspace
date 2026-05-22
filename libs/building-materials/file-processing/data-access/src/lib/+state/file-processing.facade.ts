@@ -81,12 +81,8 @@ export class FileProcessingFacade {
     this.store.dispatch(FileProcessingActions.loadManufacturers());
   }
 
-  saveFileMetadata(metadata: FileMetadata): void {
-    this.uploadedFileId$.pipe(take(1)).subscribe((fileId) => {
-      if (fileId) {
-        this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
-      }
-    });
+  saveFileMetadata(fileId: string, metadata: Partial<FileMetadata>): void {
+    this.store.dispatch(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
   }
 
   getFiles(): void {
