@@ -6,7 +6,7 @@
           type="text"
           name="modelName"
           max="250"
-          [formControl]="$any(getNameControl(i))"
+          [formControl]="getNameControl(i)"
           [class.input-error]="getNameControl(i).invalid && getNameControl(i).touched"
           (blur)="onNameBlur($event, i)"
           (keydown.enter)="onNameKeydown($event, i)"
@@ -22,7 +22,7 @@
       <input
         type="text"
         name="versionText"
-        [formControl]="$any(getVersionTextControl(i))"
+        [formControl]="getVersionTextControl(i)"
         (blur)="onVersionTextBlur(i)"
         (keydown.enter)="onVersionTextKeydown($event, i)"
         data-testid="version-text-input"

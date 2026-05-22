@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Model3D, UpdateModelVersionFieldRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
@@ -49,12 +49,12 @@ export class PreviousVersionsComponent {
     });
   }
 
-  getNameControl(i: number): AbstractControl {
-    return this.versionsFormArray.at(i).get('name')!;
+  getNameControl(i: number): FormControl {
+    return this.versionsFormArray.at(i).get('name') as FormControl;
   }
 
-  getVersionTextControl(i: number): AbstractControl {
-    return this.versionsFormArray.at(i).get('versionText')!;
+  getVersionTextControl(i: number): FormControl {
+    return this.versionsFormArray.at(i).get('versionText') as FormControl;
   }
 
   onNameBlur(event: FocusEvent, i: number): void {
