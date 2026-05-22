@@ -1,3 +1,31 @@
+//--- General styles for all modes ---
+:host {
+  modus-wc-chip ::ng-deep .modus-wc-chip.modus-wc-btn.modus-wc-btn-xs {
+    max-width: 16rem;
+    padding: 0;
+    border-radius: 1rem;
+    background-color: var(--fab-color-surface-secondary);
+    color: var(--fab-color-text-primary);
+    border: 1px solid var(--fab-color-border-default);
+    transition: all var(--fab-motion-duration-fast, 150ms) var(--fab-motion-ease-standard, ease-out);
+    &:hover {
+      background-color: var(--fab-color-interactive-pale);
+      color: var(--fab-color-interactive-primary);
+      border-color: var(--fab-color-interactive-primary);
+    }
+    & .modus-wc-chip-label {
+      padding: 0.25rem 0.625rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 0.6875rem;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
 //--- LIST MODE specific styles ---
 .project-list__list-item {
   display: flex;
@@ -66,10 +94,10 @@
     background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
     color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
     & .text-light {
-      color: var(--fab-color-text-primary);
+      color: #171c1e;
     }
     & .text-dark {
-      color: var(--fab-color-text-inverse);
+      color: #f1f1f6;
     }
     @media (prefers-color-scheme: dark) {
       background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
@@ -265,10 +293,10 @@
     background-color: var(--fab-color-interactive-primary); /* default color if item.color is not provided */
     color: var(--fab-color-text-inverse); /* always white text, project color should always be a solid color */
     & .text-light {
-      color: var(--fab-color-text-primary);
+      color: #171c1e;
     }
     & .text-dark {
-      color: var(--fab-color-text-inverse);
+      color: #f1f1f6;
     }
     @media (prefers-color-scheme: dark) {
       background-color: var(--fab-color-interactive-active); /* default color if item.color is not provided */
@@ -402,26 +430,10 @@
 
     }
     & .project-list__card-tags {
-
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       list-style: none;
-
-      /*--- replaced with modus chip ---
-      & .tag-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 0rem;
-
-        & .tag-item-txt {
-          max-width: 9rem;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-      */
     }
     & .project-list__card-progress {
       max-width: 100%;
@@ -506,26 +518,10 @@
   }
 
   & .project-list__table-tags {
-
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     list-style: none;
-
-    /*--- replaced with modus chip ---
-    & .tag-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 0rem;
-
-      & .tag-item-txt {
-        max-width: 9rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
-    */
   }
 
 }
