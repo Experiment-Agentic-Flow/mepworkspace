@@ -14,6 +14,7 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DevextremeDatagridUtils } from '../../../utils';
 import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
 
 @Component({
@@ -37,7 +38,7 @@ export class SelectManufacturerComponent {
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
-  protected isFilterApplied = signal<boolean>(false);
+  protected isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -58,11 +59,13 @@ export class SelectManufacturerComponent {
     }
 
     grid.clearFilter();
-    this.updateFilterAppliedState();
+    grid.clearSorting();
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }
