@@ -44,29 +44,30 @@ export class Viewer3DService {
 
   constructor(private httpClient: HttpClient) {}
 
-  getBillOfMaterials(): Observable<BOMItem[]> {
-    //!MW! TODO: Need to implement pagination or infinite scrolling
-    const searchParams: SearchPartsRequest = {
-      pagination: { type: 'offset', pageIndex: 0, pageSize: 500 },
-    };
-    return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/part/search`, searchParams).pipe(
-      map((response) => {
-        return response.data.map(
-          (part: any) =>
-            ({
-              id: part.id,
-              partId: part.partId,
-              name: part.data.productName,
-              category: part.data.category,
-              quantity: 0, // Quantity is not returned by API, so default to 0
-              length: part.data.length,
-              totalWeight: part.data.weight,
-              status: '', // Status is not returned by API, so default to ''
-              size: part.data.size,
-              weight: part.data.weight,
-            }) as BOMItem
-        );
-      })
-    );
-  }
+  //!MW! Drop...
+  // getBillOfMaterials(): Observable<BOMItem[]> {
+  //   //!MW! TODO: Need to implement pagination or infinite scrolling
+  //   const searchParams: SearchPartsRequest = {
+  //     pagination: { type: 'offset', pageIndex: 0, pageSize: 500 },
+  //   };
+  //   return this.httpClient.post<any>(`${this.API_SERVICE_BASE_URI}/part/search`, searchParams).pipe(
+  //     map((response) => {
+  //       return response.data.map(
+  //         (part: any) =>
+  //           ({
+  //             id: part.id,
+  //             partId: part.partId,
+  //             name: part.data.productName,
+  //             category: part.data.category,
+  //             quantity: 0, // Quantity is not returned by API, so default to 0
+  //             length: part.data.length,
+  //             totalWeight: part.data.weight,
+  //             status: '', // Status is not returned by API, so default to ''
+  //             size: part.data.size,
+  //             weight: part.data.weight,
+  //           }) as BOMItem
+  //       );
+  //     })
+  //   );
+  // }
 }

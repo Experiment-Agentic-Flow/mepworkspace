@@ -1,7 +1,7 @@
 export interface BOMItem {
   id: string;
   partId: string;
-  name: string;
+  productName: string;
   category: string;
   quantity: number;
   length?: number;

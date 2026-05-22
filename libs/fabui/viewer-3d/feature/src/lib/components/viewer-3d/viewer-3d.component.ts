@@ -76,11 +76,11 @@ export class Viewer3DComponent implements OnInit {
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
     this.panelSize.set(this.getStoredPanelSize());
-    this.viewer3DFacade.getBillOfMaterials();
+    // this.viewer3DFacade.getBillOfMaterials(); //!MW!
   }
 
   onRetryOrRefresh(): void {
-    this.viewer3DFacade.getBillOfMaterials();
+    // this.viewer3DFacade.getBillOfMaterials(); //!MW!
   }
 
   togglePanel(): void {
