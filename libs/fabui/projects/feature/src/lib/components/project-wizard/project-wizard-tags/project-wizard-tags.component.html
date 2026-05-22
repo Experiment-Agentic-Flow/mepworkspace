@@ -7,6 +7,8 @@
           <div class="wizard-step-form__input-stack">
             <fabui-modus-wc-text
               [formControlName]="'tag'"
+              [customLabel]="t('wizard.steps.tags.addTag')"
+              [includeSearch]="true"
               [size]="'md'"
               [bordered]="true"
               [placeholder]="
@@ -93,7 +95,7 @@
             }
           </ul>
         }
-        <div class="wizard-step-form__tags-counter">{{ tags().length }} {{ t('wizard.steps.tags.of') }} {{ maxTags }} {{ t('wizard.steps.tags.tags') }}</div>
+        <div class="wizard-step-form__tags-counter" [ngClass]="{ 'tag-limit-reached': isTagLimitReached() }">{{ tags().length }} {{ t('wizard.steps.tags.of') }} {{ maxTags }} {{ t('wizard.steps.tags.tags') }}</div>
       </div>
     </div>
   </fieldset>

@@ -41,7 +41,7 @@ const WIZARD_STEPS: readonly WizardStep[] = [
 // Some initial values to make it easier to fill out the form
 const INITIAL_PROJECT_DRAFT: Partial<Project> = {
   color: undefined, // Note color will be set based on the last project's color
-  status: '',
+  status: 'active', // FAB-392
   // Note that startDate is now set in wizard basics component
   projectType: '',
   tags: [],
