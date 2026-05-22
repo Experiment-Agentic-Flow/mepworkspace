@@ -86,12 +86,8 @@ body {
 }
 
 *::-webkit-scrollbar {
-  display: flex;
-  padding: 20px 2px;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 8px;
-  align-self: stretch;
+  display: block;
+  //padding: 20px 2px;
   width: 8px;
   height: 8px;
 }
