@@ -12,7 +12,7 @@
         showScrollbar: 'onHover',
         rowRenderingMode: 'virtual',
       }"
-      (onContentReady)="updateFilterAppliedState()"
+      (onOptionChanged)="updateFilterSortingAppliedState($event)"
     >
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxo-data-grid-header-filter
@@ -20,6 +20,7 @@
         [allowSearch]="true"
         [allowSelectAll]="false"
         height="345"
+        width="250"
       ></dxo-data-grid-header-filter>
 
       <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
@@ -30,23 +31,25 @@
         alignment="left"
         [minWidth]="400"
         [allowSorting]="true"
-        [allowFiltering]="false"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter width="395"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="status"
         caption="Status"
         alignment="left"
         [minWidth]="145"
-        [allowSorting]="false"
-        [allowFiltering]="false"
+        [allowSorting]="true"
         cellTemplate="statusTemplate"
-      ></dxi-data-grid-column>
+      >
+        <dxo-header-filter [dataSource]="gridFiltersConfig.status"></dxo-header-filter>
+      </dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="changes"
         caption="Changes"
         alignment="left"
         [minWidth]="145"
-        [allowSorting]="false"
+        [allowSorting]="true"
         cellTemplate="changesTemplate"
       >
         <dxo-header-filter [dataSource]="gridFiltersConfig.changes"></dxo-header-filter>
@@ -122,7 +125,7 @@
         caption="Created By"
         alignment="left"
         [minWidth]="175"
-        [allowSorting]="false"
+        [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeDate"

@@ -640,6 +640,153 @@ describe('AssemblyMapperService', () => {
     });
   });
 
+  describe('mapComponentDefinitionToLineItem', () => {
+  it('should map an AssemblyComponentDefinition to a Partial<EstimateLineItem>', () => {
+    const subject = TestBed.inject(AssemblyMapperService);
+
+    const componentDefinition = {
+      calculationBase: CalculationBaseType.Length,
+      catalog: 'component-catalog',
+      catalogNumber: 'catalog-123',
+      color: 'red',
+      discountMultiplier: 0.85,
+      finish: 'glossy',
+      installationType: 'surface-mount',
+      itemDescription: 'Test Component Description',
+      itemFrequency: 5,
+      itemId: 'component-item-id-123',
+      itemQuantity: 10,
+      itemType: 'Conduit',
+      labor: 2.5,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 100,
+      laborType: LaborUnits.TrimbleLabor,
+      laborValues: { standard: 2.5, overtime: 3.5 },
+      manufacturer: 'ACME Corp',
+      material: 'Steel',
+      measureType: ItemMeasureType.Length,
+      netPrice: 95.5,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.CompanyPriced,
+      priceQuantity: 10,
+      sizeString: '1/2"',
+      tsi: 'TSI-12345',
+      unitPrice: 100,
+      upc: 'UPC-67890',
+    };
+
+    // Act
+    const result = subject.mapComponentDefinitionToLineItem(componentDefinition as any);
+
+    // Assert
+    expect(result).toEqual({
+      id: expect.any(String),
+      assemblyProperties: {
+        calculationBase: CalculationBaseType.Length,
+        itemFrequency: 5,
+        itemQuantity: 10,
+      },
+      catalog: 'component-catalog' as Catalog,
+      catalogNumber: 'catalog-123',
+      componentProperties: {
+        color: 'red',
+        finish: 'glossy',
+        installationType: 'surface-mount',
+        material: 'Steel',
+        upc: 'UPC-67890',
+        tsi: 'TSI-12345',
+      },
+      discountMultiplier: 0.85,
+      itemDescription: 'Test Component Description',
+      itemId: 'component-item-id-123',
+      itemType: 'Conduit',
+      labor: 2.5,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 100,
+      laborType: LaborUnits.TrimbleLabor,
+      laborValues: { standard: 2.5, overtime: 3.5 },
+      manufacturer: 'ACME Corp',
+      measureType: ItemMeasureType.Length,
+      netPrice: 95.5,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.CompanyPriced,
+      priceQuantity: 10,
+      quantity: 10,
+      sizeString: '1/2"',
+      unitPrice: 100,
+    });
+
+    // Verify a new GUID was generated for the id
+    expect(Guid.isGuid(result.id)).toBeTruthy();
+  });
+
+  it('should handle optional properties being undefined', () => {
+    const subject = TestBed.inject(AssemblyMapperService);
+
+    const minimalComponentDefinition = {
+      calculationBase: CalculationBaseType.Count,
+      catalog: 'test-catalog',
+      discountMultiplier: 1,
+      itemDescription: 'Minimal Component',
+      itemFrequency: 1,
+      itemId: 'minimal-id',
+      itemQuantity: 1,
+      labor: 0,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 1,
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.NotSet,
+      priceQuantity: 1,
+      unitPrice: 0,
+    };
+
+    // Act
+    const result = subject.mapComponentDefinitionToLineItem(minimalComponentDefinition as any);
+
+    // Assert
+    expect(result).toEqual({
+      id: expect.any(String),
+      assemblyProperties: {
+        calculationBase: CalculationBaseType.Count,
+        itemFrequency: 1,
+        itemQuantity: 1,
+      },
+      catalog: 'test-catalog' as Catalog,
+      catalogNumber: undefined,
+      componentProperties: {
+        color: undefined,
+        finish: undefined,
+        installationType: undefined,
+        material: undefined,
+        upc: undefined,
+        tsi: undefined,
+      },
+      discountMultiplier: 1,
+      itemDescription: 'Minimal Component',
+      itemId: 'minimal-id',
+      itemType: undefined,
+      labor: 0,
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborQuantity: 1,
+      laborType: undefined,
+      laborValues: undefined,
+      manufacturer: undefined,
+      measureType: ItemMeasureType.Count,
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceOrigin: PriceOrigin.NotSet,
+      priceQuantity: 1,
+      quantity: 1,
+      sizeString: undefined,
+      unitPrice: 0,
+    });
+
+    expect(Guid.isGuid(result.id)).toBeTruthy();
+  });
+});
+
   describe('getCalculationBaseType', () => {
     it('should return the assemblyProperties calculation base if set', () => {
       const subject = TestBed.inject(AssemblyMapperService);
