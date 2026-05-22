@@ -178,6 +178,7 @@
     "undo": "Revert",
     "save": "Save",
     "update": "Update",
+    "saveChanges": "Save Changes",
     "saving": "Saving...",
     "delete": "Delete",
     "deleting": "Deleting...",
@@ -209,8 +210,8 @@
         "subtitle": "Choose which platforms to integrate with your project (optional)"
       },
       "tags":{
-        "title": "Tags",
-        "subtitle": "Add identifiers and labels for this project"
+        "title": "Project Tags",
+        "subtitle": "Add tags to categorize and organize your project (optional)"
       }
     }
   },
@@ -348,8 +349,8 @@
         "stateProvincePlaceholder": "CO"
       },
       "tags": {
-        "title": "Tags",
-        "subtitle": "Add identifiers and labels for this project",
+        "title": "Project Tags",
+        "subtitle": "Add tags to categorize and organize your project (optional)",
         "add": "Add",
         "addTag": "Add Tag",
         "create": "Create",
