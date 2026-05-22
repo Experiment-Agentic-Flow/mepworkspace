@@ -86,6 +86,19 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
     });
 
+    it('should not dispatch getBulkLoads on init when waitForFilter is enabled', () => {
+      // Arrange
+      const filterSubject = new BehaviorSubject<any>(undefined);
+      shouldWaitForFilter = true;
+      filterProviderMock.filter$ = filterSubject.asObservable();
+
+      // Act
+      createComponent();
+
+      // Assert
+      expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
+    });
+
     it('should not dispatch getBulkLoads when projectId is absent', () => {
       // Arrange
       mockParamMap.get.mockReturnValue(null);

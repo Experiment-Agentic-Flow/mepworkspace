@@ -29,7 +29,7 @@ export class BulkEditLoadComponent implements OnInit {
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
 
-  bulkEditFilter: string[] | undefined = undefined;
+  private readonly bulkEditFilterSignal = signal<string[] | undefined>(undefined);
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -329,9 +329,10 @@ export class BulkEditLoadComponent implements OnInit {
   constructor() {
     this.filterProvider.requestFilter('load');
     this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
-      this.bulkEditFilter = filter?.include as string[] | undefined;
-      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
-        this.bulkEditFacade.getBulkLoads(this.projectId, this.bulkEditFilter);
+      this.bulkEditFilterSignal.set(filter?.include as string[] | undefined);
+
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && filter !== undefined) {
+        this.loadBulkLoads();
       }
     });
   }
@@ -341,9 +342,13 @@ export class BulkEditLoadComponent implements OnInit {
       .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it
 
     const projectId = this.projectId;
-    if (projectId  && !this.isWaitingForFilterSignal()) {
-      this.bulkEditFacade.getBulkLoads(this.projectId, this.bulkEditFilter);
+    if (projectId && !this.filterProvider.shouldWaitForFilter) {
+      this.loadBulkLoads();
     }
+  }
+
+  private loadBulkLoads(): void {
+    this.bulkEditFacade.getBulkLoads(this.projectId, this.bulkEditFilterSignal());
   }
 
   private onEditorPreparing(event: EditorPreparingEvent): void {
