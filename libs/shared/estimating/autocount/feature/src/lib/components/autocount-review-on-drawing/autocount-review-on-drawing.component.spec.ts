@@ -5,7 +5,6 @@ import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/m
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { AutocountReviewHeaderComponent } from '../autocount-review-header/autocount-review-header.component';
 import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 import { AutocountReviewOnDrawingComponent } from './autocount-review-on-drawing.component';
 
@@ -33,7 +32,6 @@ describe('AutocountReviewOnDrawingComponent', () => {
       ],
       declarations: [
         AutocountReviewOnDrawingComponent,
-        MockComponent(AutocountReviewHeaderComponent),
         MockComponent(AutocountReviewPanelComponent),
       ],
       providers: [
@@ -65,12 +63,33 @@ describe('AutocountReviewOnDrawingComponent', () => {
   });
 
   describe('onReviewInGrid', () => {
-    it('should call reviewInGrid on the facade', () => {
+    it('should emit reviewInGridClicked with primarySearchId and subSearchId when called', () => {
+      // Arrange
       createComponent();
+      component.primarySearchId = 'search-123';
+      component.subSearchId = 'sub-456';
+      jest.spyOn(component.reviewInGridClicked, 'emit');
 
+      // Act
       component.onReviewInGrid();
 
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: 'sub-456' });
       expect(autocountFacade.reviewInGrid).toHaveBeenCalled();
+    });
+
+    it('should emit reviewInGridClicked with undefined subSearchId when subSearchId is not set', () => {
+      // Arrange
+      createComponent();
+      component.primarySearchId = 'search-123';
+      component.subSearchId = undefined;
+      jest.spyOn(component.reviewInGridClicked, 'emit');
+
+      // Act
+      component.onReviewInGrid();
+
+      // Assert
+      expect(component.reviewInGridClicked.emit).toHaveBeenCalledWith({ searchId: 'search-123', subSearchId: undefined });
     });
   });
 

@@ -15,6 +15,7 @@
             class="view-toggle-btn"
             [class.active]="!isReviewingOnDrawing()"
             (click)="reviewInGrid.emit()"
+            title="{{ t('reviewInGridButtonTootltip') }}"
           >
             <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
           </button>
@@ -22,6 +23,7 @@
             class="view-toggle-btn"
             [class.active]="isReviewingOnDrawing()"
             (click)="reviewOnDrawing.emit()"
+            title="{{ t('reviewOnDrawingButtonTooltip') }}"
           >
             <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
           </button>

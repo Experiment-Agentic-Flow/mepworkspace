@@ -106,7 +106,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   );
 
   allCountableAnnotations: Annotation[] = [];
-  readonly isManageLayersVisible: Signal<boolean>;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -115,9 +114,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     private drawingsApi: DrawingsApi,
     private annotationsFacade: AnnotationsFacade,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationLayersApi: AnnotationLayersApi
   ) {
-    this.isManageLayersVisible = toSignal(annotationLayersApi.isManageLayersVisible$, { initialValue: false });
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });

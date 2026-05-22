@@ -42,7 +42,9 @@
     "addMissedSymbols": "Ajouter des symboles manqués",
     "addClassToAILibrary": "Ajouter la classe à la bibliothèque de symboles d'IA",
     "addClassToAILibraryTooltip": "Ajoutez cette classe de symboles à la bibliothèque de symboles d'IA de votre entreprise dans la section Comptage automatique de la page Dessins. Vous pouvez gérer les classes de symboles dans les Paramètres.",
-    "deleteSelectedResults": "Supprimer les résultats sélectionnés"
+    "deleteSelectedResults": "Supprimer les résultats sélectionnés",
+    "reviewInGridButtonTootltip": "Revue dans le tableau",
+    "reviewOnDrawingButtonTooltip": "In raster controleren"
   },
   "search": {
     "cancelButton": "Annuler",

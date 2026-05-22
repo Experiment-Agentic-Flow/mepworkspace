@@ -7,7 +7,6 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
-import { AutocountReviewHeaderComponent } from '../autocount-review-header/autocount-review-header.component';
 import { AutocountReviewPanelComponent } from '../autocount-review-panel/autocount-review-panel.component';
 import { AutoCountReviewInGridComponent } from './autocount-review-in-grid.component';
 
@@ -42,7 +41,6 @@ describe('AutoCountReviewInGridComponent', () => {
       declarations: [
         AutoCountReviewInGridComponent,
         MockComponent(AutocountResultMatchesComponent),
-        MockComponent(AutocountReviewHeaderComponent),
         MockComponent(AutocountReviewPanelComponent),
       ],
       providers: [
@@ -197,6 +195,16 @@ describe('AutoCountReviewInGridComponent', () => {
       component.onReviewOnDrawing();
 
       expect(autocountFacade.reviewOnDrawing).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should complete without errors', () => {
+      // Arrange
+      createComponent();
+
+      // Act & Assert
+      expect(() => component.ngOnDestroy()).not.toThrow();
     });
   });
 
