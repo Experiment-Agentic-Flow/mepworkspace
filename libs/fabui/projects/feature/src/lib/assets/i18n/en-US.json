@@ -21,7 +21,8 @@
     "projectManager": "Project Manager",
     "shopForeman": "Shop Foreman",
     "siteSuperintendent": "Site Superintendent",
-    "searchFiltersPlaceholder": "Search filters..."
+    "searchFiltersPlaceholder": "Search filters...",
+    "undefinedOption": "(Undefined)"
   },
   "toolbar": {
     "filters": "Filters",

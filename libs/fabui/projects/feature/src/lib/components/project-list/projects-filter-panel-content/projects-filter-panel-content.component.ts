@@ -382,12 +382,11 @@ export class ProjectsFilterPanelContentComponent {
       .pipe(take(1))
       .subscribe({
         next: (response) => {
-          let options = response.data.map((group) => {
+          const options = response.data.map((group) => {
             const value = group.groupKey[0]?.value ?? '';
+            // Empty value represents projects with no value set (e.g. no general contractor assigned)
             return { value, label: value, count: group.itemCount };
           });
-          // Filter out empty/null values for sections like generalContractor
-          options = options.filter(({ value }) => !!this.normalizeText(value));
           this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: options }));
         },
         error: () => {
@@ -875,7 +874,8 @@ export class ProjectsFilterPanelContentComponent {
         }
 
         const option = section.options.find((opt) => opt.value === value);
-        const displayLabel = option?.label || value;
+        const rawLabel = option?.label || value;
+        const displayLabel = value === '' ? this.translocoService.translate('projects.filter.undefinedOption') : rawLabel;
         const formatter = config.labelFormatters?.[section.id];
         const finalLabel = formatter ? formatter(displayLabel) : displayLabel;
 
