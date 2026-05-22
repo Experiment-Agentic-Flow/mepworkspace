@@ -6,6 +6,7 @@ import { BulkEditApplyService, BulkEditDeviceQpProviderService, BulkEditFacade, 
 import { BulkEditComponent, BulkEditGridComponent, getTranslatedColumnCaption } from '@hcworkspace/electricaldomain/bulkedit/feature';
 import {
   DefaultRegulation, 
+  BooleanOptions,
   DeviceCombinationOptions,
   getCircuitProtectionDeviceType,
   getDeviceName,
@@ -20,7 +21,7 @@ import {
 import { ProjectFacade } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CellClickEvent, ContentReadyEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, CellPreparedEvent, ContentReadyEvent, EditingStartEvent, EditorPreparingEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Component({
@@ -250,6 +251,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     },
     width: '100%',
     onRowUpdating: (event) => this.onRowUpdating(event),
+    onCellPrepared: (event) => this.onCellPrepared(event),
+    onEditingStart: (event) => this.onEditingStart(event),
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
     onCellClick: (event) => this.onCellClick(event),
@@ -280,6 +283,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         afdd : deviceField === AFDD ? this.buildSelectedDevice() : null,
         hasRcd : this.navigationService.hasRcd,
         hasAfdd : this.navigationService.hasAfdd,
+        ocpdOptions: this.navigationService.ocpdOptions,
+        rcdOptions: this.navigationService.rcdOptions,
+        afddOptions: this.navigationService.afddOptions
       };
 
       // Collect the pre-edit DisplayableDeviceCombination for each target row
@@ -401,6 +407,24 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const currentRow = event.row?.data as DisplayableDeviceCombination | undefined;
+    const earthFaultSelectivityOptions = this.getEarthFaultSelectivityOptions(event.dataField, currentRow);
+    if (earthFaultSelectivityOptions) {
+      const isDisabled = earthFaultSelectivityOptions.available === false;
+      const tooltip = isDisabled ? earthFaultSelectivityOptions.notAvailableReason : undefined;
+
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: isDisabled,
+        hint: tooltip,
+        elementAttr: {
+          ...(event.editorOptions?.elementAttr ?? {}),
+          title: tooltip ?? '',
+        },
+      };
+      return;
+    }
+
     const ownerId = event.row?.data?.ownerId?.toString() as string | undefined;
     if (!ownerId) {
       return;
@@ -440,6 +464,40 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     }
   }
 
+  private onCellPrepared(event: CellPreparedEvent): void {
+    if (event.rowType !== 'data' || !event.cellElement) {
+      return;
+    }
+
+    const options = this.getEarthFaultSelectivityOptions(
+      event.column?.dataField,
+      event.data as DisplayableDeviceCombination | undefined,
+    );
+
+    const cellElement = event.cellElement as HTMLElement;
+    if (!options || options.available !== false) {
+      cellElement.classList.remove('disabled-cell');
+      cellElement.removeAttribute('title');
+      cellElement.removeAttribute('aria-disabled');
+      return;
+    }
+
+    cellElement.classList.add('disabled-cell');
+    cellElement.setAttribute('title', options.notAvailableReason ?? '');
+    cellElement.setAttribute('aria-disabled', 'true');
+  }
+
+  private onEditingStart(event: EditingStartEvent): void {
+    const options = this.getEarthFaultSelectivityOptions(
+      event.column?.dataField,
+      event.data as DisplayableDeviceCombination | undefined,
+    );
+
+    if (options?.available === false) {
+      event.cancel = true;
+    }
+  }
+
   /**
    * Handles the selection changed event from the data grid.
    * It updates the local state of selected row keys based on the current selection in the grid.
@@ -460,6 +518,22 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
    */
   private getProtectiveDeviceOptions(ownerId: string): DeviceCombinationOptions | null {
     return this.bulkEditFacade.protectiveDeviceRowOptionsSignal()[ownerId]?.options ?? null;
+  }
+
+  private getEarthFaultSelectivityOptions(
+    dataField: string | undefined,
+    rowData: DisplayableDeviceCombination | null | undefined,
+  ): BooleanOptions | null | undefined {
+    switch (dataField) {
+      case 'ocpdEarthFaultSelectivity':
+        return rowData?.ocpdOptions?.isExemptFromEarthFaultSelectivityChecks;
+      case 'rcdEarthFaultSelectivity':
+        return rowData?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks;
+      case 'afddEarthFaultSelectivity':
+        return rowData?.afddOptions?.isExemptFromEarthFaultSelectivityChecks;
+      default:
+        return null;
+    }
   }
 
   private onCellClick(event: CellClickEvent): void {

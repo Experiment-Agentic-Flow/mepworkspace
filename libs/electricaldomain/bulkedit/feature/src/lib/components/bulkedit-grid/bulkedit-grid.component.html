@@ -16,6 +16,7 @@
   [wordWrapEnabled]="gridOptions().wordWrapEnabled ?? false"
   [height]="gridOptions().height ?? 'auto'"
   [width]="gridOptions().width ?? '100%'"
+  (onCellPrepared)="handleCellPrepared($event)"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
   (onRowUpdating)="handleRowUpdating($event)"

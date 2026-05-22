@@ -13,12 +13,15 @@ import { Project, ProjectFacade } from '@hcworkspace/electricaldomain/controlpan
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   CellClickEvent,
+  CellPreparedEvent,
   ContentReadyEvent,
+  EditingStartEvent,
   EditorPreparingEvent,
   RowUpdatingEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
 import {
+  BooleanOptions,
   CircuitProtectionDeviceType,
   DeviceCombinationOptions,
   ProtectiveDevice,
@@ -62,7 +65,8 @@ type MockedProjectFacade = Pick<ProjectFacade, never>;
 type GridColumnLike = {
   dataField?: string;
   allowEditing?: boolean;
-  allowFiltering?: boolean;dataType?: string;
+  allowFiltering?: boolean;
+  dataType?: string;
   calculateCellValue?: (rowData: Record<string, unknown>) => unknown;
   calculateDisplayValue?: (rowData: Record<string, unknown>) => string;
 };
@@ -155,6 +159,13 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     ocpd: {
       hasRcd: true,
       hasAfdd: false,
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    afddOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+    },
+    rcdOptions: {
+      isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
     },
     conductor: {
       locationId: 'loc-123',
@@ -166,13 +177,43 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   const createRowUpdatingEvent = (key: string | undefined, newData: Record<string, unknown>): RowUpdatingEvent =>
     ({ key, newData }) as unknown as RowUpdatingEvent;
 
-  const createEditorPreparingEvent = (dataField: string, parentType: string, ownerId?: string): EditorPreparingEvent =>
+  const createEditorPreparingEvent = (
+    dataField: string,
+    parentType: string,
+    rowData?: Record<string, unknown>
+  ): EditorPreparingEvent =>
     ({
       dataField,
       parentType,
-      row: { data: ownerId ? { ownerId } : {} },
+      row: { data: rowData ?? {} },
       editorOptions: {},
     }) as unknown as EditorPreparingEvent;
+
+  const createCellPreparedEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): CellPreparedEvent =>
+    ({
+      rowType: 'data',
+      column: { dataField },
+      data: rowData,
+      cellElement: document.createElement('td'),
+    }) as unknown as CellPreparedEvent;
+
+  const createEditingStartEvent = (
+    dataField: string,
+    rowData?: Record<string, unknown>
+  ): EditingStartEvent =>
+    ({
+      data: rowData,
+      column: { dataField },
+      cancel: false,
+    }) as unknown as EditingStartEvent;
+
+  const createBooleanOptions = (available: boolean, notAvailableReason = ''): BooleanOptions => ({
+    available,
+    notAvailableReason,
+  });
 
   const createProtectiveDeviceRowOptionsState = (
     ownerId: string,
@@ -612,6 +653,62 @@ describe('BulkEditProtectiveDeviceComponent', () => {
   // });
 
   describe('onEditorPreparing', () => {
+    it('should disable ocpdEarthFaultSelectivity editor and add tooltip when option is unavailable', () => {
+      const event = createEditorPreparingEvent('ocpdEarthFaultSelectivity', 'dataRow', {
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'OCPD reason'),
+        },
+      });
+
+      component['onEditorPreparing'](event);
+
+      expect(event.editorOptions.disabled).toBe(true);
+      expect(event.editorOptions.hint).toBe('OCPD reason');
+      expect(event.editorOptions.elementAttr).toEqual(expect.objectContaining({ title: 'OCPD reason' }));
+    });
+
+    it('should enable ocpdEarthFaultSelectivity editor when option is available', () => {
+      const event = createEditorPreparingEvent('ocpdEarthFaultSelectivity', 'dataRow', {
+        ocpdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, 'ignored'),
+        },
+      });
+
+      component['onEditorPreparing'](event);
+
+      expect(event.editorOptions.disabled).toBe(false);
+      expect(event.editorOptions.hint).toBeUndefined();
+      expect(event.editorOptions.elementAttr).toEqual(expect.objectContaining({ title: '' }));
+    });
+
+    it('should disable rcdEarthFaultSelectivity editor and add tooltip when option is unavailable', () => {
+      const event = createEditorPreparingEvent('rcdEarthFaultSelectivity', 'dataRow', {
+        rcdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+        },
+      });
+
+      component['onEditorPreparing'](event);
+
+      expect(event.editorOptions.disabled).toBe(true);
+      expect(event.editorOptions.hint).toBe('RCD reason');
+      expect(event.editorOptions.elementAttr).toEqual(expect.objectContaining({ title: 'RCD reason' }));
+    });
+
+    it('should disable afddEarthFaultSelectivity editor and add tooltip when option is unavailable', () => {
+      const event = createEditorPreparingEvent('afddEarthFaultSelectivity', 'dataRow', {
+        afddOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'AFDD reason'),
+        },
+      });
+
+      component['onEditorPreparing'](event);
+
+      expect(event.editorOptions.disabled).toBe(true);
+      expect(event.editorOptions.hint).toBe('AFDD reason');
+      expect(event.editorOptions.elementAttr).toEqual(expect.objectContaining({ title: 'AFDD reason' }));
+    });
+
     it('should disable hasRcd editor when ocpd does not support it', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
         createProtectiveDeviceRowOptionsState(
@@ -622,7 +719,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -637,7 +734,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -654,7 +751,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasAfdd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -671,7 +768,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('locationId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('locationId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -688,7 +785,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         )
       );
 
-      const event = createEditorPreparingEvent('ownerId', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('ownerId', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -696,7 +793,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     });
 
     it('should not customize editor for non-dataRow parent type', () => {
-      const event = createEditorPreparingEvent('hasRcd', 'header', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'header', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
@@ -714,11 +811,70 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     it('should not customize editor when protective device options are not found', () => {
       bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal({});
 
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component['onEditorPreparing'](event);
 
       expect(event.editorOptions.disabled).toBeUndefined();
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add disabled cell styling and tooltip when selectivity option is unavailable', () => {
+      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
+        rcdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+        },
+      });
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(true);
+      expect((event.cellElement as HTMLElement).getAttribute('title')).toBe('RCD reason');
+      expect((event.cellElement as HTMLElement).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('should clear disabled cell styling when selectivity option is available', () => {
+      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
+        rcdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+      });
+      (event.cellElement as HTMLElement).classList.add('disabled-cell');
+      (event.cellElement as HTMLElement).setAttribute('title', 'old');
+      (event.cellElement as HTMLElement).setAttribute('aria-disabled', 'true');
+
+      component['onCellPrepared'](event);
+
+      expect((event.cellElement as HTMLElement).classList.contains('disabled-cell')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('title')).toBe(false);
+      expect((event.cellElement as HTMLElement).hasAttribute('aria-disabled')).toBe(false);
+    });
+  });
+
+  describe('onEditingStart', () => {
+    it('should cancel editing when selectivity option is unavailable', () => {
+      const event = createEditingStartEvent('afddEarthFaultSelectivity', {
+        afddOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'AFDD reason'),
+        },
+      });
+
+      component['onEditingStart'](event);
+
+      expect(event.cancel).toBe(true);
+    });
+
+    it('should allow editing when selectivity option is available', () => {
+      const event = createEditingStartEvent('afddEarthFaultSelectivity', {
+        afddOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(true, ''),
+        },
+      });
+
+      component['onEditingStart'](event);
+
+      expect(event.cancel).toBe(false);
     });
   });
 
@@ -902,11 +1058,37 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should call onEditorPreparing when editor preparing event is triggered', () => {
       const spyOnEditorPreparing = jest.spyOn(component as any, 'onEditorPreparing');
-      const event = createEditorPreparingEvent('hasRcd', 'dataRow', 'owner-123');
+      const event = createEditorPreparingEvent('hasRcd', 'dataRow', { ownerId: 'owner-123' });
 
       component.gridOptions.onEditorPreparing?.(event);
 
       expect(spyOnEditorPreparing).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onCellPrepared when cell prepared event is triggered', () => {
+      const spyOnCellPrepared = jest.spyOn(component as any, 'onCellPrepared');
+      const event = createCellPreparedEvent('rcdEarthFaultSelectivity', {
+        rcdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+        },
+      });
+
+      component.gridOptions.onCellPrepared?.(event);
+
+      expect(spyOnCellPrepared).toHaveBeenCalledWith(event);
+    });
+
+    it('should call onEditingStart when editing start event is triggered', () => {
+      const spyOnEditingStart = jest.spyOn(component as any, 'onEditingStart');
+      const event = createEditingStartEvent('rcdEarthFaultSelectivity', {
+        rcdOptions: {
+          isExemptFromEarthFaultSelectivityChecks: createBooleanOptions(false, 'RCD reason'),
+        },
+      });
+
+      component.gridOptions.onEditingStart?.(event);
+
+      expect(spyOnEditingStart).toHaveBeenCalledWith(event);
     });
 
     it('should call onSelectionChanged when selection changed event is triggered', () => {

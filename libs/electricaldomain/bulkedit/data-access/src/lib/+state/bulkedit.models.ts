@@ -1,6 +1,7 @@
 import { CableEuroClassification, CableOptions, GroupingArrangement, ReducedNeutral, ViewCable, Cpc, CableLength, AllowanceType } from '@hcworkspace/electricaldomain/cable/data-access';
 import { LoadOptions, ViewLoad } from '@hcworkspace/electricaldomain/load/data-access';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditCanceledEvent,
   EditingStartEvent,
@@ -13,7 +14,7 @@ import {
   SavedEvent,
   SelectionChangedEvent,
 } from 'devextreme/ui/data_grid';
-import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, DeviceCombination, DeviceCombinationOptions, DeviceOptions, MaxDisconnectionTimeMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Guid } from 'guid-typescript';
 
 export interface BulkEditEntity {
@@ -147,6 +148,7 @@ export interface BulkEditGridOptions {
   };
 
   onCellValueChanged?: (event: any) => void;
+  onCellPrepared?: (event: CellPreparedEvent) => void;
   onEditingStart?: (event: EditingStartEvent) => void;
   onEditorPreparing?: (event: EditorPreparingEvent) => void;
   onRowClick?: (event: any) => void;
@@ -437,6 +439,9 @@ export interface DisplayableDeviceCombination extends DeviceCombination {
   protectedComponentName? : string;
   hasRcd? : boolean;
   hasAfdd? : boolean;
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
 }
 
 export interface BulkEditProtectiveDeviceRowOptions {

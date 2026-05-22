@@ -25,6 +25,7 @@ import {
 } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { BulkEditFilterHeaderBtnDirective } from '../directives/bulkedit-filter-header-btn.directive';
 import {
+  CellPreparedEvent,
   ContentReadyEvent,
   EditingStartEvent,
   EditorPreparingEvent,
@@ -258,6 +259,7 @@ export class BulkEditGridComponent implements OnDestroy {
   onEditingStopped = output<{ data: any; column: string }>();
   onSaved = output<SavedEvent>();
   onCellValueChanged = output<any>();
+  onCellPrepared = output<CellPreparedEvent>();
   onEditingStart = output<EditingStartEvent>();
   onEditorPreparing = output<EditorPreparingEvent>();
   onRowUpdating = output<RowUpdatingEvent>();
@@ -302,6 +304,11 @@ export class BulkEditGridComponent implements OnDestroy {
     this.gridOptions()?.onCellValueChanged?.(event);
     this.onBulkValueChanged.emit(event);
     this.onCellValueChanged.emit(event);
+  }
+
+  handleCellPrepared(event: CellPreparedEvent): void {
+    this.gridOptions()?.onCellPrepared?.(event);
+    this.onCellPrepared.emit(event);
   }
 
   handleEditingStart(event: EditingStartEvent): void {

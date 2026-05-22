@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceOptions, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -29,6 +29,10 @@ export class ProtectivedeviceSelectorNavigationService {
   hasAfdd : boolean | null;
   deviceData: DeviceDataId | null;
 
+  ocpdOptions?: DeviceOptions | null;
+  afddOptions?: DeviceOptions | null;
+  rcdOptions?: DeviceOptions | null;
+
   constructor() {
     this.deviceCallerPath = "";
     this.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -46,6 +50,9 @@ export class ProtectivedeviceSelectorNavigationService {
     this.hasRcd = false;
     this.hasAfdd = false;
     this.deviceData = null;
+    this.ocpdOptions = null;
+    this.afddOptions = null;
+    this.rcdOptions = null;
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
