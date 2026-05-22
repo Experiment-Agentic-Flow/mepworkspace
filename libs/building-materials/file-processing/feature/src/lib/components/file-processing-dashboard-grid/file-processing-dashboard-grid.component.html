@@ -91,7 +91,6 @@
       >
         <dx-select-box
           class="priority-select"
-          fieldTemplate="priorityFieldTpl"
           itemTemplate="priorityItemTpl"
           [dataSource]="priorities"
           [dropDownOptions]="priorityDropDownOptions"
@@ -99,7 +98,8 @@
           [value]="cell.value"
           (onValueChanged)="onPriorityChange(cell.data, $event)"
         >
-          <div *dxTemplate="let val of 'priorityFieldTpl'">
+          <dxo-select-box-field-addons beforeTemplate="priorityBeforeAddon" afterTemplate="priorityAfterAddon" />
+          <div *dxTemplate="let val of 'priorityBeforeAddon'">
             @if (val) {
               <div [class]="'priority-cell ' + val.toLowerCase()">
                 <div class="priority-content">
@@ -110,10 +110,13 @@
                   ></modus-wc-icon>
                   <span class="priority-label">{{ val }}</span>
                 </div>
-                <modus-wc-icon custom-class="priority-caret ml-1" name="caret_down" size="xs"></modus-wc-icon>
               </div>
             }
-            <dx-text-box [value]="val" [visible]="false" />
+          </div>
+          <div *dxTemplate="let val of 'priorityAfterAddon'">
+            @if (val) {
+              <modus-wc-icon custom-class="priority-caret" name="caret_down" size="xs"></modus-wc-icon>
+            }
           </div>
           <div *dxTemplate="let item of 'priorityItemTpl'">
             <div [class]="'priority-cell ' + item.toLowerCase()">
@@ -154,23 +157,28 @@
       >
         <dx-tag-box
           class="country-tag-box"
-          fieldTemplate="countriesFieldTpl"
           itemTemplate="countryItemTpl"
           [dataSource]="countryOptions"
+          [displayExpr]="'country'"
+          [valueExpr]="'shortCountry'"
           [readOnly]="priorityReadOnlyStatuses.has(cell.data.status)"
           [showSelectionControls]="true"
           [value]="cell.value"
           (onValueChanged)="onCountriesChange(cell.data, $event)"
         >
-          <div *dxTemplate="let vals of 'countriesFieldTpl'">
+          <dxo-tag-box-field-addons beforeTemplate="countriesBeforeAddon" afterTemplate="countriesAfterAddon" />
+          <div *dxTemplate="let vals of 'countriesBeforeAddon'">
             <div class="country-cell">
-              <span class="country-label">{{ (vals || []).join(', ') }}</span>
-              <modus-wc-icon custom-class="country-caret ml-1" name="caret_down" size="xs"></modus-wc-icon>
+              <span class="country-label">{{ getCountryLabels(vals) }}</span>
             </div>
-            <dx-text-box [value]="(vals || []).join(', ')" [visible]="false" />
+          </div>
+          <div *dxTemplate="let vals of 'countriesAfterAddon'">
+            @if (vals?.length) {
+              <modus-wc-icon custom-class="country-caret" name="caret_down" size="xs"></modus-wc-icon>
+            }
           </div>
           <div *dxTemplate="let item of 'countryItemTpl'">
-            <div class="country-item">{{ item }}</div>
+            <div class="country-item">{{ item.country }}</div>
           </div>
         </dx-tag-box>
       </modus-wc-tooltip>

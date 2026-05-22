@@ -94,47 +94,54 @@
     .priority-cell {
       display: flex;
       align-items: center;
-      justify-content: space-between;
 
-      &.urgent .priority-label,
-      &.urgent .priority-icon {
-        color: $col_red_dark;
+      &.urgent,
+      &.high {
+        .priority-label,
+        .priority-icon {
+          color: $col_red_dark;
+        }
       }
 
-      &.high .priority-label,
-      &.high .priority-icon {
-        color: $col_red_dark;
+      &.medium {
+        .priority-label,
+        .priority-icon {
+          color: $col_yellow_dark;
+        }
       }
 
-      &.medium .priority-label,
-      &.medium .priority-icon {
-        color: $col_yellow_dark;
-      }
-
-      &.low .priority-label,
-      &.low .priority-icon {
-        color: $col_trimble_brand_blue_dark;
+      &.low {
+        .priority-label,
+        .priority-icon {
+          color: $col_trimble_brand_blue_dark;
+        }
       }
     }
 
-    .priority-select {
+    .priority-select,
+    .country-tag-box {
+      .dx-texteditor-container {
+        display: none;
+      }
+
+      .dx-dropdowneditor-field-after-template-wrapper {
+        display: flex;
+        justify-content: flex-end;
+
+        .dx-template-wrapper {
+          display: flex;
+          align-items: center;
+        }
+      }
+
       &.dx-state-readonly {
         cursor: not-allowed;
-
-        .priority-caret {
-          display: none;
-        }
       }
 
       &.dx-texteditor {
         background: transparent;
         border: none;
         box-shadow: none;
-
-        &.dx-state-hover {
-          background: rgba(0, 0, 0, 0.04);
-          border-radius: 4px;
-        }
 
         &.dx-state-focused {
           border: none;
@@ -147,38 +154,23 @@
       }
     }
 
+    .priority-select {
+      &.dx-state-readonly .priority-caret {
+        display: none;
+      }
+    }
+
     .country-cell {
       display: flex;
       align-items: center;
-      justify-content: space-between;
     }
 
     .country-tag-box {
-      &.dx-state-readonly {
-        cursor: not-allowed;
-
-        .country-caret {
-          display: none;
-        }
+      .dx-tag {
+        display: none;
       }
 
-      &.dx-texteditor {
-        background: transparent;
-        border: none;
-        box-shadow: none;
-
-        &.dx-state-hover {
-          background: rgba(0, 0, 0, 0.04);
-          border-radius: 4px;
-        }
-
-        &.dx-state-focused {
-          border: none;
-          box-shadow: none;
-        }
-      }
-
-      .dx-dropdowneditor-button {
+      &.dx-state-readonly .country-caret {
         display: none;
       }
     }
@@ -200,30 +192,41 @@
         align-items: center;
         height: 40px;
       }
+
+      &.dx-list-item-selected,
+      &.dx-state-selected {
+        background-color: $col_blue_pale;
+      }
+
+      &.dx-state-hover {
+        background-color: $col_neutral_gray_0;
+      }
     }
 
     .priority-cell {
       display: flex;
       align-items: center;
 
-      &.urgent .priority-label,
-      &.urgent .priority-icon {
-        color: $col_red_dark;
+      &.urgent,
+      &.high {
+        .priority-label,
+        .priority-icon {
+          color: $col_red_dark;
+        }
       }
 
-      &.high .priority-label,
-      &.high .priority-icon {
-        color: $col_red_dark;
+      &.medium {
+        .priority-label,
+        .priority-icon {
+          color: $col_yellow_dark;
+        }
       }
 
-      &.medium .priority-label,
-      &.medium .priority-icon {
-        color: $col_yellow_dark;
-      }
-
-      &.low .priority-label,
-      &.low .priority-icon {
-        color: $col_trimble_brand_blue_dark;
+      &.low {
+        .priority-label,
+        .priority-icon {
+          color: $col_trimble_brand_blue_dark;
+        }
       }
     }
   }
@@ -281,7 +284,7 @@
         &::after {
           content: 'check_bold';
           font-family: 'modus-icons';
-          font-size: 12px;
+          font-size: $font-size-12;
         }
       }
     }
@@ -307,24 +310,24 @@
         line-height: 24px;
         font-size: $font-size-14;
 
-        &.notstarted {
-          color: $col_neutral_gray_6;
-        }
-        &.processing {
-          color: $col_trimble_brand_blue_dark;
-        }
-        &.inprogress {
-          color: $col_trimble_brand_blue_dark;
-        }
-        &.completed {
-          color: $col_green_dark;
-        }
-        &.failed {
-          color: $col_red_dark;
-        }
+        &.notstarted,
         &.terminated {
           color: $col_neutral_gray_6;
         }
+
+        &.inprogress,
+        &.processing {
+          color: $col_trimble_brand_blue_dark;
+        }
+
+        &.completed {
+          color: $col_green_dark;
+        }
+
+        &.failed {
+          color: $col_red_dark;
+        }
+
         &.warning {
           color: $col_yellow_dark;
         }
