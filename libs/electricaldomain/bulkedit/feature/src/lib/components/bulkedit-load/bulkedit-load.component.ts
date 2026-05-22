@@ -1,8 +1,9 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditFacade, BulkEditGridOptions, DisplayableViewLoad } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { BulkEditFacade, BulkEditFilter, BulkEditGridOptions, DisplayableViewLoad, BulkEditFilterProviderService } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { BulkEditGridComponent } from '../bulkedit-grid/bulkedit-grid.component';
 import CustomStore from 'devextreme/data/custom_store';
@@ -12,19 +13,23 @@ import { filter, map } from 'rxjs/operators';
 
 @Component({
   selector: 'ed-bulkedit-load',
-  imports: [CommonModule, BulkEditGridComponent],
+  imports: [CommonModule, TranslocoDirective, BulkEditGridComponent],
   templateUrl: './bulkedit-load.component.html',
   styleUrl: './bulkedit-load.component.scss',
 })
 export class BulkEditLoadComponent implements OnInit {
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly filterProvider = inject(BulkEditFilterProviderService);
 
   /** Observable of loadRowOptions — used by the CustomStore's async load(). */
   private readonly loadRowOptions$ = toObservable(this.bulkEditFacade.loadRowOptionsSignal);
 
   bulkLoadsSignal = this.bulkEditFacade.bulkLoadsSignal;
   bulkLoadsLoadedSignal = this.bulkEditFacade.bulkLoadsLoadedSignal;
+  isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
+
+  private readonly bulkEditFilterSignal = signal<BulkEditFilter | undefined>(undefined);
 
   private get projectId(): string {
     return this.route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -321,14 +326,37 @@ export class BulkEditLoadComponent implements OnInit {
     ],
   };
 
+  constructor() {
+    this.filterProvider.requestFilter('load');
+    this.filterProvider.filter$.pipe(takeUntilDestroyed()).subscribe((filter) => {
+      this.bulkEditFilterSignal.set(filter);
+      if (this.projectId && this.filterProvider.shouldWaitForFilter && !this.isWaitingForFilterSignal()) {
+        this.loadBulkLoads();
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.gridOptions.width = this.gridOptions.columns
       .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it
 
     const projectId = this.projectId;
-    if (projectId) {
-      this.bulkEditFacade.getBulkLoads(projectId);
+    if (projectId && !this.filterProvider.shouldWaitForFilter) {
+      this.loadBulkLoads();
     }
+  }
+
+  private loadBulkLoads(): void {
+    this.bulkEditFacade.getBulkLoads(this.projectId, this.getNormalizedLoadIds(this.bulkEditFilterSignal()?.include));
+  }
+
+  private getNormalizedLoadIds(rawValue: unknown): string[] | undefined {
+    if (!Array.isArray(rawValue)) {
+      return undefined;
+    }
+
+    const loadIds = rawValue.filter((value): value is string => typeof value === 'string' && value.length > 0);
+    return loadIds.length > 0 ? loadIds : undefined;
   }
 
   private onEditorPreparing(event: EditorPreparingEvent): void {
