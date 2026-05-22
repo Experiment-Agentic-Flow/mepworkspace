@@ -87,12 +87,12 @@
       <!-- Summary -->
       <dxo-data-grid-summary>
         <!-- Visual-only: show selected-items count in PART ID total cell for count-option visibility -->
-        <dxi-data-grid-total-item
+        <!-- <dxi-data-grid-total-item
           column="partId"
           summaryType="count"
           [showInColumn]="'partId'"
           [customizeText]="formatSelectedItemsCount"
-        ></dxi-data-grid-total-item>
+        ></dxi-data-grid-total-item> -->
 
         <dxi-data-grid-total-item column="quantity" summaryType="sum" displayFormat="{0}"></dxi-data-grid-total-item>
         <dxi-data-grid-total-item
@@ -146,7 +146,7 @@
       </dxo-data-grid-summary>
 
       <!-- Columns -->
-      <dxi-data-grid-column
+      <!-- <dxi-data-grid-column
         dataField="partId"
         [caption]="'viewer3D.columns.partId' | transloco"
         [width]="110"
@@ -154,7 +154,7 @@
         sortOrder="asc"
         [allowHiding]="false"
         [allowGrouping]="false"
-      ></dxi-data-grid-column>
+      ></dxi-data-grid-column> -->
 
       <dxi-data-grid-column
         dataField="productName"
@@ -165,10 +165,25 @@
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column
+        dataField="domain"
+        [caption]="'viewer3D.columns.domain' | transloco"
+        [width]="100"
+        [minWidth]="75"
+      ></dxi-data-grid-column>
+
+      <dxi-data-grid-column
         dataField="category"
         [caption]="'viewer3D.columns.category' | transloco"
         [width]="130"
         [minWidth]="110"
+      ></dxi-data-grid-column>
+
+      <dxi-data-grid-column
+        dataField="partType"
+        [caption]="'viewer3D.columns.partType' | transloco"
+        [width]="100"
+        [minWidth]="75"
+        [visible]="false"
       ></dxi-data-grid-column>
 
       <dxi-data-grid-column

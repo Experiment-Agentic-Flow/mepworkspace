@@ -199,14 +199,15 @@ export class BomGridComponent implements OnInit {
       return;
     }
 
-    if (event.rowType === 'data') {
-      const rowKey = event.key;
-      if (this.dataGrid.instance.isRowSelected(rowKey)) {
-        this.dataGrid.instance.deselectRows([rowKey]);
-      } else {
-        this.dataGrid.instance.selectRows([rowKey], true);
-      }
-    }
+    //!MW! TODO: Temporarily disable row click selecting
+    // if (event.rowType === 'data') {
+    //   const rowKey = event.key;
+    //   if (this.dataGrid.instance.isRowSelected(rowKey)) {
+    //     this.dataGrid.instance.deselectRows([rowKey]);
+    //   } else {
+    //     this.dataGrid.instance.selectRows([rowKey], true);
+    //   }
+    // }
   }
 
   onSelectionChanged(event: DxDataGridTypes.SelectionChangedEvent): void {

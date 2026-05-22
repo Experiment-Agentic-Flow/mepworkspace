@@ -14,9 +14,10 @@
   "retry": "Retry",
   "refresh": "Refresh",
   "columns": {
-    "partId": "PART ID",
     "name": "NAME",
+    "domain": "DOMAIN",
     "category": "CATEGORY",
+    "partType": "PART TYPE",
     "quantity": "QTY",
     "size": "SIZE",
     "length": "LENGTH",
