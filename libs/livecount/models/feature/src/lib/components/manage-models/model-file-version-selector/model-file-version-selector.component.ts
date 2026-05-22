@@ -8,7 +8,6 @@ import {
   MODEL_3D_ACCEPTED_FILE_EXTENSIONS,
   ProcessedStatusCode,
   VersionTreeNode,
-  Model3D,
 } from '@hcworkspace/livecount/models/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';

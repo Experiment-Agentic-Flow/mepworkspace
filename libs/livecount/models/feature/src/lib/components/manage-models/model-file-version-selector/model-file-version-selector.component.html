@@ -4,7 +4,7 @@
       [filesOrFolders]="modelFolders$ | async"
       [rootFolderId]="rootFolderId$ | async"
       (onFolderIdActivated)="activateFolder($event)"
-      [showCheckboxes] = "false"
+      [showCheckboxes]="false"
     ></mep-tree-view-folders>
   </div>
 
@@ -12,70 +12,71 @@
     <div class="files-table">
       <label class="all-files-label">{{ t('newModelList.modelName') }}</label>
 
-      @let treeNodes = filesVersionsTreeNodes$ | async;
-      @let isLoading = isLoadingTreeNodes$ | async;
-      @let modelFilesEmpty = (modelFiles$ | async)?.length === 0;
-
-      @if (modelFilesEmpty) {
+      @if ((modelFiles$ | async)?.length === 0) {
         <div class="file-view-container" *transloco="let tf; read: 'projectFilesFeature'">
           <mep-infographic-compact
             imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
-            title="{{ tf('newFileList.projectIsEmpty.title') }}">
-            {{ 
-              tf('newFileList.projectIsEmpty.messageBeforeLink')
-            }}
-            <a [routerLink]="documentManagerRouteLink">{{ tf('newFileList.projectIsEmpty.messageLink') }}</a>{{ tf('newFileList.projectIsEmpty.messageAfterLink') }}
+            title="{{ tf('newFileList.projectIsEmpty.title') }}"
+          >
+            {{ tf('newFileList.projectIsEmpty.messageBeforeLink') }}
+            <a [routerLink]="documentManagerRouteLink">{{ tf('newFileList.projectIsEmpty.messageLink') }}</a
+            >{{ tf('newFileList.projectIsEmpty.messageAfterLink') }}
           </mep-infographic-compact>
         </div>
       } @else {
-        <div class="files-tree-view-container" [mepSpinner]="isLoading" mepSpinnerSize="medium">
+        <div class="files-tree-view-container" [mepSpinner]="isLoadingTreeNodes$ | async" mepSpinnerSize="medium">
           <dx-tree-view
-            [items]="treeNodes"
+            [items]="filesVersionsTreeNodes$ | async"
             itemTemplate="fileVersionTemplate"
             [selectNodesRecursive]="false"
             [focusStateEnabled]="false"
             [selectByClick]="false"
             [noDataText]="''"
           >
-          <div *dxTemplate="let node of 'fileVersionTemplate'" class="tree-item-wrapper">
-            @if (!node.items || node.items.length === 0) {
-              <label class="version-selector">
-                <input
-                  class="version-selector-radio"
-                  type="radio"
-                  name="fileVersionSelectionRadioGroup"
-                  [value]="node.id"
-                  (change)="onFileVersionSelected(node)"
-                  [disabled]="node.isDisabled"
-                />
-                  <span>@if (node.versionPrefix) {<strong>{{ node.versionPrefix }}</strong>} {{ node.name }}</span>
-              </label>
+            <div *dxTemplate="let node of 'fileVersionTemplate'" class="tree-item-wrapper">
+              @if (!node.items || node.items.length === 0) {
+                <div class="version-selector">
+                  <input
+                    class="version-selector-radio"
+                    type="radio"
+                    name="fileVersionSelectionRadioGroup"
+                    [value]="node.id"
+                    (change)="onFileVersionSelected(node)"
+                    [disabled]="node.isDisabled"
+                  />
+                  @if (node.versionPrefix) {
+                    <strong>{{ node.versionPrefix }}</strong>
+                    <strong class="version-separator">.</strong>
+                  }
 
-               @if (node.isAdded) {
-                <div class="added-label">{{ t('newModelList.addedLabel') }}</div>
-              }
-
-              @if (node.isDisabled && node.disableInfo) {
-                <div #warningIconNode>
-                  <i  id="warning-icon-{{ node.id }}" class="modus-icons">alert_outlined</i>
-                  <dx-tooltip
-                    [target]="warningIconNode"
-                    showEvent="mouseenter"
-                    hideEvent="mouseleave"
-                    [hideOnOutsideClick]="false"
-                    position="top"
-                  >
-                    <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
-                      <span>{{ node.disableInfo }}</span>
-                    </div>
-                  </dx-tooltip>
+                  <span class="version-name">{{ node.name }}</span>
                 </div>
+
+                @if (node.isAdded) {
+                  <div class="added-label">{{ t('newModelList.addedLabel') }}</div>
+                }
+
+                @if (node.isDisabled && node.disableInfo) {
+                  <div #warningIconNode>
+                    <i id="warning-icon-{{ node.id }}" class="modus-icons">alert_outlined</i>
+                    <dx-tooltip
+                      [target]="warningIconNode"
+                      showEvent="mouseenter"
+                      hideEvent="mouseleave"
+                      [hideOnOutsideClick]="false"
+                      position="top"
+                    >
+                      <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
+                        <span>{{ node.disableInfo }}</span>
+                      </div>
+                    </dx-tooltip>
+                  </div>
+                }
+              } @else {
+                <span>{{ node.name }}</span>
               }
-            } @else {
-              <span>{{ node.name }}</span>
-            }
-          </div>
-        </dx-tree-view>
+            </div>
+          </dx-tree-view>
         </div>
       }
     </div>
