@@ -73,8 +73,7 @@ export const restoreDrawingVersionSuccess = createAction(
 );
 
 export const restoreDrawingVersionFailed = createAction(
-  '[Version Drawings] Restore Drawing Version Failed',
-  props<{ correlationId: string, description: string, errorMessage: string }>()
+  '[Version Drawings] Restore Drawing Version Failed'
 );
 
 
