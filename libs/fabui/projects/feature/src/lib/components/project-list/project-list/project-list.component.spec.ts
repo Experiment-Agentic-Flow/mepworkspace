@@ -2,16 +2,33 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { EMPTY } from 'rxjs';
+import { MockService } from 'ng-mocks';
 import { ProjectListComponent } from './project-list.component';
 import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 
 describe('ProjectListComponent', () => {
 	let component: ProjectListComponent;
 	let fixture: ComponentFixture<ProjectListComponent>;
+	let projectsFacade: ProjectsFacade;
+	let pickListFacade: PickListFacade;
 
 	beforeEach(async () => {
 		jest.resetAllMocks();
+		projectsFacade = MockService(ProjectsFacade, {
+			getProjects: jest.fn(),
+			loading$: EMPTY,
+			projects$: EMPTY,
+			pagination$: EMPTY,
+			error$: EMPTY,
+		});
+		pickListFacade = MockService(PickListFacade, {
+			getPickList: jest.fn(),
+			picklist$: EMPTY,
+			loading$: EMPTY,
+			error$: EMPTY,
+		});
 		await TestBed.configureTestingModule({
 			imports: [
 				ProjectListComponent,
@@ -26,16 +43,8 @@ describe('ProjectListComponent', () => {
 			],
 			providers: [
 				provideZoneChangeDetection(),
-				{
-					provide: ProjectsFacade,
-					useValue: {
-						getProjects: jest.fn(),
-						loading$: of(false),
-						projects$: of([]),
-						pagination$: of({ totalItems: 0 }),
-						error$: of(null),
-					},
-				},
+				{ provide: ProjectsFacade, useValue: projectsFacade },
+				{ provide: PickListFacade, useValue: pickListFacade },
 			],
 			schemas: [CUSTOM_ELEMENTS_SCHEMA],
 		}).compileComponents();
@@ -354,12 +363,20 @@ describe('ProjectListComponent', () => {
 	});
 
 	it('should return status color mappings', () => {
+		fixture.componentRef.setInput('mappedPickLists', {
+			status: [
+				{ value: 'Active', label: 'Active' },
+				{ value: 'On-Hold', label: 'On Hold' },
+				{ value: 'Completed', label: 'Completed' },
+			],
+		});
+		fixture.detectChanges();
+
 		expect(component.getStatusColor('Completed')).toBe('success');
-		expect(component.getStatusColor('in-progress')).toBe('warning');
+		expect(component.getStatusColor('active')).toBe('primary');
 		expect(component.getStatusColor('on-hold')).toBe('danger');
+		expect(component.getStatusColor('in-progress')).toBe('');
 		expect(component.getStatusColor('unknown')).toBe('');
-		expect(component.getStatusColor('pending')).toBe('secondary');
-		expect(component.getStatusColor('not-started')).toBe('primary');
 	});
 
 	it('should return empty status color when status is undefined', () => {

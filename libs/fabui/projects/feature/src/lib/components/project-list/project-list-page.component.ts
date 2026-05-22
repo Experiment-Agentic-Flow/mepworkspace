@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import {
   KeywordSearchField,
@@ -20,6 +20,8 @@ import { ProjectListComponent } from './project-list/project-list.component';
 import { ProjectsToolbarPanelComponent } from './projects-toolbar-panel/projects-toolbar-panel.component';
 
 import { PROJECT_LIST_FILTER_CONTEXT } from '@hcworkspace/fabui/projects/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
+import { PickList, PickListItem } from '@hcworkspace/fabui/shared/picklist/model';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 
 @Component({
@@ -49,6 +51,7 @@ export class ProjectListPageComponent {
   readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly syncingFromUrl = signal(false);
+  private readonly pickListFacade = inject(PickListFacade);
 
   private readonly webStorage = inject(WebStorageService);
 
@@ -67,6 +70,17 @@ export class ProjectListPageComponent {
   readonly filterPanelProjects = signal<Project[]>([]);
   readonly filterPanelLoading = signal(true);
   readonly filterPanelError = signal<string | null>(null);
+  readonly pickLists = toSignal(this.pickListFacade.picklist$, { initialValue: [] as PickList[] });
+  readonly mappedPickLists = computed(() => {
+    const mapped: Record<string, PickListItem[]> = {};
+    this.pickLists().forEach((list) => {
+      const key = list?.name?.toLowerCase();
+      if (key) {
+        mapped[key] = list.items ?? [];
+      }
+    });
+    return mapped;
+  });
   readonly currentFilterState = signal<ProjectsFilterState>({
     searchTerm: '',
     selectedStatus: 'all',
@@ -97,6 +111,10 @@ export class ProjectListPageComponent {
   );
 
   constructor() {
+    //--- add all picklists needed in project list page and its children
+    //--- set inputs in child components to use the picklists from the facade
+    this.pickListFacade.getPickList(['Status', 'ProjectType']);
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const storedState = this.webStorage.get(PROJECT_LIST_FILTER_CONTEXT);
       this.syncingFromUrl.set(true);
