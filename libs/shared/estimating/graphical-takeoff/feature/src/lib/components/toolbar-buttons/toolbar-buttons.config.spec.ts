@@ -769,9 +769,8 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeTrue();
     });
 
-    it('should NOT disable when autocountContext is ReviewingOnDrawing', async () => {
-      // ReviewingOnDrawing is not AddingMissedSymbols, so canDrawAnnotations$ remains true
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+    it('should disable when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ReviewingOnDrawing,
@@ -781,12 +780,11 @@ describe('ToolbarButtonsConfig', () => {
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeFalse();
+      expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeTrue();
     });
 
     it('should disable when autocountContext is AddingMissedSymbols', async () => {
-      // AddingMissedSymbols is the only context that sets canDrawAnnotations$ to false via the context check
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.AddingMissedSymbols,
@@ -799,14 +797,13 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeTrue();
     });
 
-    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is not AddingMissedSymbols', async () => {
+    it('should enable when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.autoCount.isDisabled$)).toBeFalse();
     });
-
     it('should toggle listing results when clicked', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       config.autoCount.onClick();
@@ -824,18 +821,7 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
     });
 
-    it('should be active when activeContext is ReviewingOnDrawing', async () => {
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({
-          type: AutocountContextType.ReviewingOnDrawing,
-        })
-      );
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.autoCount.isActive$)).toBeTrue();
-    });
-
-    it('should not be active when activeContext is not ListingResults or ReviewingOnDrawing', async () => {
+    it('should not be active when activeContext is not ListingResults', async () => {
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(of({ type: AutocountContextType.None }));
 
       const config = TestBed.inject(ToolbarButtonsConfig);
