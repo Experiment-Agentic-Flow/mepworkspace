@@ -217,8 +217,8 @@ export class LibraryTakeoffPanelPage extends BasePage {
    *         `[searchable]="false"` (rare on this surface but free to
    *         guard against).
    *
-   * Locator strategy mirrors `LibraryTabPage.ensureTradeServiceProvider`:
-   * read the active value text first, switch only on mismatch, and use
+   * Locator strategy mirrors `LibraryTabPage.ensureProvider`: read the
+   * active value text first, switch only on mismatch, and use
    * `getByRole('listbox')` for the option lookup (ng-select 20.x has
    * no `role="option"` per the AssembliesTabPage empirical-bundle
    * note — see that POM's JSDoc for the verification record).
@@ -248,7 +248,7 @@ export class LibraryTakeoffPanelPage extends BasePage {
 
     // Open the dropdown and pick the Count Based option. Same
     // selector strategy as the provider dropdown — see
-    // `LibraryTabPage.ensureTradeServiceProvider` for the empirical
+    // `LibraryTabPage.ensureProvider` for the empirical
     // verification record on the `getByRole("listbox")` choice.
     await this.measureTypeDropdown.locator(".ng-select-container").click();
     const option = this.page

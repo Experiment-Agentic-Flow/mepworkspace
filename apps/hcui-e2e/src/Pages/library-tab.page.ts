@@ -234,31 +234,41 @@ export class LibraryTabPage extends BasePage {
   }
 
   /**
-   * Verify the currently-selected provider is "Trade Service", and select
+   * Verify the currently-selected provider is `providerName`, and select
    * it explicitly if it is not.
    *
+   * Generalised from HON-38344's `ensureTradeServiceProvider()` to support
+   * HON-38417's "Custom Library" provider selection (and any future
+   * provider scenario). Idempotent: no-ops on the happy path, recovers
+   * cleanly on the rare path.
+   *
    * Default state on first use
-   *   The Topaz Component / BuildingData "Trade Service" provider is the
-   *   default for ProjectOwner users on NA Electrical (see
+   *   The default provider depends on the estimate's region / industry
+   *   pairing — see
    *   `libs/hcui/takeoff/library/feature/src/lib/application-services/`
-   *   `state.service.ts` for the per-region/industry provider list
-   *   wiring). With `rememberLastUsedProvider: true` plus a fresh-context
-   *   test (worker page = new local storage), the dropdown lands on
-   *   Trade Service automatically — but a prior test on the same worker
-   *   that picked a different provider would persist that choice via
-   *   localStorage. The verify-then-select pattern below is idempotent:
-   *   no-ops on the happy path, recovers cleanly on the rare path.
+   *   `state.service.ts` for the wiring. For ProjectOwner users on NA
+   *   Electrical the default is the Topaz Component / BuildingData
+   *   "Trade Service" provider. With `rememberLastUsedProvider: true`
+   *   plus a fresh-context test (worker page = new local storage), the
+   *   dropdown lands on the region/industry default automatically — but
+   *   a prior test on the same worker that picked a different provider
+   *   would persist that choice via localStorage. Tests should ALWAYS
+   *   call this method with their required provider before searching to
+   *   side-step that worker-bleed risk.
+   *
+   * @param providerName — Exact visible text of the option in the
+   *   provider dropdown, e.g. `"Trade Service"` (HON-38344) or
+   *   `"Custom Library"` (HON-38417). The string must match the active
+   *   locale's transloco translation — supported test locales (en-US,
+   *   en-GB) use the same English strings, so the constants embedded in
+   *   specs do not need locale switching today.
    */
-  async ensureTradeServiceProvider(): Promise<void> {
-    // i18n: "Trade Service" is the `providerName` for both the
-    // BuildingData provider and the Topaz Component (North America)
-    // provider in en-US / en-GB / fr / de — see
-    // `libs/hcui/content-providers/feature/src/lib/i18n/{en-US,en-GB,
-    // fr,de}.json` keys `buildingData.providerName` and
-    // `topaz.providerName`. Tests run in en-US/en-GB only, so this
-    // string is locale-stable for the supported test matrix.
-    const tradeServiceProviderName = "Trade Service";
-
+  async ensureProvider(providerName: string): Promise<void> {
+    if (!providerName || providerName.length === 0) {
+      throw new Error(
+        "[LibraryTabPage] ensureProvider requires a non-empty providerName."
+      );
+    }
     // Read the current selection by inspecting the dropdown's value
     // container. ng-select renders the active value inside `.ng-value`,
     // and the inner span's text content is the provider's display name.
@@ -284,11 +294,11 @@ export class LibraryTabPage extends BasePage {
         ? (await activeValueText.first().innerText()).trim()
         : "";
 
-    if (currentText === tradeServiceProviderName) {
+    if (currentText === providerName) {
       return;
     }
 
-    // Open the dropdown and pick the Trade Service option by its
+    // Open the dropdown and pick the requested provider option by its
     // visible text inside the listbox.
     //
     // The open-click target is `.ng-select-container` (the host
@@ -317,16 +327,16 @@ export class LibraryTabPage extends BasePage {
     await this.providerDropdown.locator(".ng-select-container").click();
     const option = this.page
       .getByRole("listbox")
-      .getByText(tradeServiceProviderName, { exact: true });
+      .getByText(providerName, { exact: true });
     await expect(option, {
       message:
-        'Trade Service provider option not found in #content-sources ' +
+        `"${providerName}" provider option not found in #content-sources ` +
         "dropdown. The estimate's region/industry pairing may not " +
-        "include the Topaz Component (NA Electrical) or BuildingData " +
-        "provider — see the library-takeoff provider configuration in " +
-        "`libs/hcui/takeoff/library/feature/src/lib/application-services/" +
-        "state.service.ts`. Confirm the seeded estimate's industry is " +
-        "Electrical and the user's customer region matches.",
+        "include this provider — see the library-takeoff provider " +
+        "configuration in `libs/hcui/takeoff/library/feature/src/lib/" +
+        "application-services/state.service.ts`. Confirm the seeded " +
+        "estimate's region / industry exposes the expected provider " +
+        "and that the spec is using the correct locale string.",
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
   }
