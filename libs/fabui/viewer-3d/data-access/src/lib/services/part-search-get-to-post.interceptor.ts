@@ -63,6 +63,7 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       : undefined;
     const dxFilter: unknown[] | undefined = p.has('filter') ? JSON.parse(p.get('filter')!) : undefined;
     const dxGroup: Array<{ selector: string }> | undefined = p.has('group') ? JSON.parse(p.get('group')!) : undefined;
+    const projectId: string | undefined = p.has('projectid') ? p.get('projectid')! : undefined;
     const modelId: string | undefined = p.has('modelid') ? p.get('modelid')! : undefined;
 
     const groupDepth = dxGroup?.length ?? 0;
@@ -101,16 +102,20 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       }
     }
 
-    // Inject modelId as a Corsa filter condition when provided by the caller.
-    if (modelId) {
-      const modelIdCondition: CorsaCondition = { field: 'modelid', operator: 'eq', values: [modelId] };
-      if (!filters) {
-        filters = { group: 'AND', conditions: [modelIdCondition] };
-      } else if ('group' in filters && filters.group === 'AND') {
-        (filters as CorsaFilterGroup).conditions.push(modelIdCondition);
-      } else {
-        filters = { group: 'AND', conditions: [filters, modelIdCondition] };
-      }
+    // Always inject server-side filter conditions plus any caller-provided scope filters.
+    // objecttype ne IFCDISTRIBUTIONPORT: ports are structural connectors, never BOM items.
+    const injectedConditions: CorsaCondition[] = [
+      { field: 'objecttype', operator: 'ne', values: ['IFCDISTRIBUTIONPORT'] },
+    ];
+    if (projectId) injectedConditions.push({ field: 'projectid', operator: 'eq', values: [projectId] });
+    if (modelId) injectedConditions.push({ field: 'modelid', operator: 'eq', values: [modelId] });
+
+    if (!filters) {
+      filters = { group: 'AND', conditions: injectedConditions };
+    } else if ('group' in filters && filters.group === 'AND') {
+      (filters as CorsaFilterGroup).conditions.push(...injectedConditions);
+    } else {
+      filters = { group: 'AND', conditions: [filters, ...injectedConditions] };
     }
 
     const search = keyword || filters ? { ...(keyword && { keyword }), ...(filters && { filters }) } : undefined;

@@ -92,7 +92,7 @@ export class BomGridComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined); // No particular modelId for now
+    this.dataSource = this.bomPartsDataSourceBuilderService.getDataSource(undefined, undefined); // No particular projectId or modelId for now
   }
 
   /**

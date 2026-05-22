@@ -20,11 +20,11 @@ export class BomPartsDataSourceBuilderService {
    * Builds a DevExtreme `DataSource` for BOM parts.
    * @returns A new `DataSource` instance. Call this once per grid initialization.
    */
-  getDataSource(modelId: string | undefined): DataSource {
+  getDataSource(projectId: string | undefined, modelId: string | undefined): DataSource {
     const customStore = new CustomStore({
       key: 'id',
       load: (dxLoadOptions: LoadOptions) => {
-        return this.loadComponents(modelId, dxLoadOptions).catch((e) => {
+        return this.loadComponents(projectId, modelId, dxLoadOptions).catch((e) => {
           this.toastService.error(e.message);
           throw new Error(e.message);
         });
@@ -38,9 +38,17 @@ export class BomPartsDataSourceBuilderService {
     return this.dataSource;
   }
 
-  private loadComponents(modelId: string | undefined, dxLoadOptions: LoadOptions): Promise<any> {
+  private loadComponents(
+    projectId: string | undefined,
+    modelId: string | undefined,
+    dxLoadOptions: LoadOptions
+  ): Promise<any> {
     const dxParams = buildDxQueryParams(dxLoadOptions);
-    const params = modelId ? { ...dxParams, modelid: modelId } : dxParams;
+    const params = {
+      ...dxParams,
+      ...(projectId && { projectid: projectId }),
+      ...(modelId && { modelid: modelId }),
+    };
     const url = `${this.corsaApiBaseURI}/part/search`;
     console.log('\nLoading BOM parts with DevExtreme load options:', dxLoadOptions); //!MW!
     console.log('Translated to API request with URL:', url, 'and params:', params); //!MW!
