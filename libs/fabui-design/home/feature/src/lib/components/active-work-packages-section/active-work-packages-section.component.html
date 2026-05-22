@@ -12,7 +12,9 @@
     @for (wp of workPackages(); track wp.id) {
       <button type="button" class="wp-row wp-row--action" (click)="onActivateWorkPackage(wp)">
         <modus-wc-tooltip [text]="wp.projectName" position="right">
-          <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+          <div class="wp-color-bar-trigger">
+            <div class="wp-color-bar" [style.background-color]="wp.projectColor ?? '#0063a3'"></div>
+          </div>
         </modus-wc-tooltip>
         <div class="wp-id-group">
           <div class="wp-package-id">{{ wp.packageId }}</div>

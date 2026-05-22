@@ -68,25 +68,13 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [Then(@"the estimator draws the primary automated takeoff search results then verifies count")]
     public void ThenTheEstimatorDrawsThePrimaryAutomatedTakeoffSearchResultsThenVerifiesCount()
     {
-      PointCoords[] xyPointCoords = { new(925, 410) };
+      PointCoords[] xyPointCoords = { new(1162, 575) };
 
-      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal("47 of 47", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
-    }
-
-    [Then(@"the estimator performs a secondary search of the automated takeoff")]
-    public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoff()
-    {
-      RectangleCoords secondarySearchxyCoords = new(785, 300, 1050, 505);
-
-      _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
-      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
-      _spinner.WaitForAiDetectionSpinnerToBeInvisible();
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "26/26", 1);
     }
 
     [When(@"the estimator adds missed symbols to the automated takeoff search")]

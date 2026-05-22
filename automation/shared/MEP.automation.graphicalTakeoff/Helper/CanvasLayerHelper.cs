@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Office.CoverPageProps;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -12,6 +13,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private Spinners _spinners;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
 
     public CanvasLayerHelper(WebDriverManager WebDriverManager)
     {
@@ -19,11 +22,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _webDriverManager = WebDriverManager;
       _canvasLayerPage = new CanvasLayerPage(_webDriverManager);
       _spinners = new Spinners(_webDriverManager);
+      _graphicalTakeoffAnnotationSidePanelPage = new GraphicalTakeoffAnnotationSidePanelPage(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
+      _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 
     public void CreateCustomLayerWithAssociatedStyle()
     {
+      SetLayerAndStyleToDefault();
       _canvasLayerPage.WaitUntilLayerDropdownIsVisible();
       _canvasLayerPage.ClickLayerDropdown();
       _canvasLayerPage.ClickManageLayers();
@@ -74,6 +80,25 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _canvasLayerPage.ClickAnnotationPropertiesLayerDropdown();
       _canvasLayerPage.ClickSpecificRecordLayerComboBox(layerName);
+    }
+
+    public void SetLayerAndStyleToDefault()
+    {
+      _canvasLayerPage.WaitUntilLayerDropdownIsVisible();
+
+      string currentLayer = _canvasLayerPage.ReturnCurrentLayerValue();
+      if (!currentLayer.Contains("Default"))
+      {
+        SelectLayerByNameFromDropdown("Default");
+      }
+
+      string currentStyle = _graphicalTakeoffAnnotationPage.ReturnCurrentStyleValue();
+      if (!currentStyle.Contains("Default"))
+      {
+        _graphicalTakeoffAnnotationPage.ClickStyleDropdownToolbar();
+        _graphicalTakeoffAnnotationSidePanelPage.SendKeysStyleFilter("Default");
+        _graphicalTakeoffAnnotationPage.ClickSpecificRecordStyleComboBox("Default");
+      }
     }
   }
 }
