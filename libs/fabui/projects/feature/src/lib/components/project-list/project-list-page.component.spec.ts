@@ -3,10 +3,12 @@ import { NO_ERRORS_SCHEMA, provideZoneChangeDetection } from '@angular/core';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { MockService } from 'ng-mocks';
 import { ProjectListPageComponent } from './project-list-page.component';
 import { Router } from '@angular/router';
 import { ProjectsFacade, ProjectsService } from '@hcworkspace/fabui/projects/data-access';
+import { PickListFacade } from '@hcworkspace/fabui/shared/picklist/data-access';
 import { WebStorageService } from '@hcworkspace/fabui/shared/web-storage/data-access';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
 describe('ProjectListPageComponent', () => {
@@ -14,10 +16,15 @@ describe('ProjectListPageComponent', () => {
 	let fixture: ComponentFixture<ProjectListPageComponent>;
 	let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 	let router: Router;
+	let pickListFacade: PickListFacade;
 
 	beforeEach(async () => {
 		jest.resetAllMocks();
 		queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+		pickListFacade = MockService(PickListFacade, {
+			getPickList: jest.fn(),
+			picklist$: EMPTY,
+		});
 
 		TestBed.overrideComponent(ProjectListPageComponent, {
 			set: {
@@ -54,6 +61,10 @@ describe('ProjectListPageComponent', () => {
 						totalActiveProjects$: of(0),
 						totalAvgCompletion$: of(0),
 					},
+				},
+				{
+					provide: PickListFacade,
+					useValue: pickListFacade,
 				},
 				{
 					provide: ProjectsService,

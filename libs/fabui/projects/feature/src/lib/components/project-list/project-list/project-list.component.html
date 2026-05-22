@@ -93,7 +93,7 @@
 
     <div *dxTemplate="let cellData of 'statusCell'">
       <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
-        <span class="pn-txt-ellipsis">{{ ('projects.status.' + cellData.value) | transloco}}</span>
+        <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
       </modus-wc-badge>
     </div>
 
@@ -229,7 +229,7 @@
         <div class="project-list__list-actions">
           <div class="project-list__list-actions--top">
             <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-              <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
+              <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
             </modus-wc-badge>
           </div>
           <div class="project-list__list-actions--bottom"></div>
@@ -345,7 +345,7 @@
             </div>
             <div class="project-list__card-actions">
               <modus-wc-badge size="sm" color="{{ getStatusColor(item.status) }}" variant="counter">
-                <span class="pn-txt-ellipsis">{{ ('projects.status.' + item.status) | transloco}}</span>
+                <span class="pn-txt-ellipsis">{{ getStatusLabel(item.status) }}</span>
               </modus-wc-badge>
             </div>
           </div>
@@ -369,7 +369,7 @@
               </div>
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>
-                <span>{{ item.projectType }}</span>
+                <span>{{ getProjectTypeLabel(item.projectType) }}</span>
               </div>
             </div>
             <div class="project-list__card-tags">
