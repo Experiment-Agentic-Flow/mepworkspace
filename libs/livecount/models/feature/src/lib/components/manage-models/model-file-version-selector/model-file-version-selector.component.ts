@@ -215,12 +215,11 @@ export class ModelFileVersionSelectorComponent implements OnInit {
       return [
         {
           id: `${file.id}-parent`,
-          description: file.name,
+          name: file.name,
           items: versions.map((version) => ({
             id: version.versionId,
-            description: `${version.name} v${version.revision}`,
-            // Raw version name for model versioning; description has the "v{revision}" suffix for display
-            versionName: version.name,
+            name: version.name,
+            versionPrefix: `V.${version.revision}`,
             fileId: file.id,
             isAdded: addedFiles.some((model) => model.activeVersion.connectVersionId === version.versionId),
             isDisabled: version.disabled,
@@ -234,9 +233,7 @@ export class ModelFileVersionSelectorComponent implements OnInit {
     return [
       {
         id: version.versionId,
-        description: version.name,
-        // Same as description for single-version files (no revision suffix needed)
-        versionName: version.name,
+        name: version.name,
         fileId: file.id,
         isAdded: addedFiles?.length > 0,
         isDisabled: version.disabled,
@@ -258,7 +255,7 @@ export class ModelFileVersionSelectorComponent implements OnInit {
 
   onFileVersionSelected(node: VersionTreeNode): void {
     this.modelFileVersionSelected.emit({
-      fileName: node.versionName,
+      fileName: node.name,
       connectFileId: node.fileId,
       versionId: node.id,
     });

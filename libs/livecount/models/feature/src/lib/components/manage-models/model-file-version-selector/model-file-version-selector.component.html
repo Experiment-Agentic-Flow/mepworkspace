@@ -48,7 +48,7 @@
                   (change)="onFileVersionSelected(node)"
                   [disabled]="node.isDisabled"
                 />
-                  <span> {{ node.description }} </span>
+                  <span>@if (node.versionPrefix) {<strong>{{ node.versionPrefix }}</strong>} {{ node.name }}</span>
               </label>
 
                @if (node.isAdded) {
@@ -72,7 +72,7 @@
                 </div>
               }
             } @else {
-              <span>{{ node.description }}</span>
+              <span>{{ node.name }}</span>
             }
           </div>
         </dx-tree-view>
