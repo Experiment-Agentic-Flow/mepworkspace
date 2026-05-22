@@ -249,6 +249,36 @@ describe('ProjectsFilterPanelContentComponent', () => {
       expect(generalContractorSection?.options).toEqual([{ value: '', label: '', count: 0 }]);
     });
 
+    it('should include general contractor options and undefined option after API options are loaded', () => {
+      // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
+      mockProjectsService.getProjectGrouping = jest.fn(() =>
+        of({
+          data: [
+            { groupKey: [{ field: 'generalcontractor.name', value: 'Builder One' }], itemCount: 1 },
+            { groupKey: [{ field: 'generalcontractor.name', value: 'Builder Two' }], itemCount: 1 },
+            { groupKey: [{ field: 'generalcontractor.name', value: '' }], itemCount: 1 },
+          ],
+        })
+      );
+
+      // Act — expand the accordion to trigger fetchUniqueOptions
+      component.onSectionExpandedChanged({ sectionId: 'generalContractor', expanded: true });
+      fixture.detectChanges();
+
+      // Assert
+      const config = component.filterConfig();
+      const generalContractorSection = config.sections.find((s) => s.id === 'generalContractor');
+
+      expect(generalContractorSection).toBeDefined();
+      expect(generalContractorSection?.options).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'Builder One', count: 1 }),
+          expect.objectContaining({ value: 'Builder Two', count: 1 }),
+          expect.objectContaining({ value: '', count: 1 }),
+        ])
+      );
+    });
+
     it('should cascade due date range to other section counts', () => {
       component.onDueDateChanged({
         dateFrom: '2026-03-01',
