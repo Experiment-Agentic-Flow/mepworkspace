@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -23,7 +24,7 @@ export class GenerateLineItemOrchestratorEffects {
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly lineItemMapper = inject(EstimateLineItemMapperService);
   private readonly actions$ = inject(Actions);
-  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly coreTakeoffApi = inject(CoreTakeoffApi);
   private readonly automaticFittingsFacade = inject(AutomaticFittingsFacade);
   private readonly takeoffWbsBuilderService = inject(TakeoffWbsBuilderService);
   private readonly stateService = inject(TakeoffOrchestratorDataAccessStateServiceInterface);
@@ -41,7 +42,7 @@ export class GenerateLineItemOrchestratorEffects {
       ofType(generateLineItem),
       switchMap((action) => {
         return zip(
-          this.coreTakeoffFacade.activeTakeoff$,
+          this.coreTakeoffApi.activeTakeoff$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           of(this.hcuiWbsApi.suggestedTags()),
