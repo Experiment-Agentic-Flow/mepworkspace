@@ -301,5 +301,15 @@
 		.dx-datagrid-content .dx-data-row:nth-child(odd) > td.readonly-column {
 			background-color: #e8ecf2;
 		}
+
+		.dx-datagrid-content .dx-data-row > td.disabled-cell {
+			color: #7c8088;
+			background-color: #eef1f5;
+			cursor: not-allowed;
+		}
+
+		.dx-datagrid-content .dx-data-row:nth-child(odd) > td.disabled-cell {
+			background-color: #e8ecf2;
+		}
 	}
 }
