@@ -2,11 +2,23 @@
 
 :host {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-start;
+  align-items: flex-start;
   height: 100%;
+  width: 100%;
+  min-width: 0;
+
+   & > div {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 
   bulkedit-grid {
+    display: block;   
     width: 100%;
+    min-width: 0;
   }
 }

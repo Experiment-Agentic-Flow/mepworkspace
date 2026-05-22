@@ -351,12 +351,27 @@ export class BulkEditGridComponent implements OnDestroy {
     // console.log('Selected rows:', event.selectedRowsData);
   }
 
-  handleContentReady(event: ContentReadyEvent): void {
-    const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
-    if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
-    this.gridOptions()?.onContentReady?.(event);
-    this.onContentReady.emit(event);
+handleContentReady(event: ContentReadyEvent): void {
+  const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
+  if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+
+  const instance = this.dataGrid?.instance;
+  if (!instance) return;
+
+  const scrollingBefore = instance.option('scrolling.useNative');
+  
+  if (scrollingBefore !== false) {
+    instance.option('scrolling.useNative', false);
+    
+
+    setTimeout(() => {
+      instance.updateDimensions();
+    }, 0);
   }
+
+  this.gridOptions()?.onContentReady?.(event);
+  this.onContentReady.emit(event);
+}
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
