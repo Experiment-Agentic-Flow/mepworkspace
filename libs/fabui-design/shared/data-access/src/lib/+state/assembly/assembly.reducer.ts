@@ -46,6 +46,8 @@ export interface AssemblyState {
   workPackageLoading: boolean;
   previewLoading: boolean;
   suggestionsLoading: boolean;
+  /** True once mergeRegistryFabricationSeed has run for the current model load. */
+  fabricationDataInitialized: boolean;
 
   // Errors
   error: string | null;
@@ -80,6 +82,7 @@ export const initialAssemblyState: AssemblyState = {
   workPackageLoading: false,
   previewLoading: false,
   suggestionsLoading: false,
+  fabricationDataInitialized: false,
 
   error: null,
   workPackageError: null,
@@ -230,6 +233,7 @@ export const assemblyReducer = createReducer(
     ...state,
     loading: true,
     error: null,
+    fabricationDataInitialized: false,
   })),
 
   on(AssemblyActions.loadAssemblyDataSuccess, (state, { modelId, items }) => {
@@ -593,6 +597,49 @@ export const assemblyReducer = createReducer(
     workPackageLoading: false,
     workPackageError: error,
   })),
+
+  on(AssemblyActions.mergeRegistryFabricationSeed, (state, { panelModelId, workPackages, assemblies }) => {
+    const assemblyMap = { ...state.assemblyMap };
+    for (const a of assemblies) {
+      const mi = a.modelInfo ?? {
+        modelId: panelModelId,
+        versionId: '',
+        name: panelModelId,
+        isLoaded: true,
+      };
+      const existing = assemblyMap[a.id];
+      if (existing) {
+        // Seed is authoritative: overlay all seed fields onto the spool-detected entry
+        assemblyMap[a.id] = { ...existing, ...a, modelInfo: { ...mi, modelId: panelModelId } };
+      } else {
+        assemblyMap[a.id] = { ...a, modelInfo: { ...mi, modelId: panelModelId } };
+      }
+    }
+
+    const workPackageMap = { ...state.workPackageMap };
+    for (const wp of workPackages) {
+      if (wp.fabItemType !== 'wp') continue;
+      const mi = wp.modelInfo ?? {
+        modelId: panelModelId,
+        versionId: '',
+        name: panelModelId,
+        isLoaded: true,
+      };
+      const existing = workPackageMap[wp.id];
+      if (existing) {
+        workPackageMap[wp.id] = { ...existing, ...wp, modelInfo: { ...mi, modelId: panelModelId } };
+      } else {
+        workPackageMap[wp.id] = { ...wp, modelInfo: { ...mi, modelId: panelModelId } };
+      }
+    }
+
+    return {
+      ...state,
+      assemblyMap,
+      workPackageMap,
+      fabricationDataInitialized: true,
+    };
+  }),
 
   // ----------------------------------------
   // WORK PACKAGE ASSOCIATION

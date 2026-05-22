@@ -5,6 +5,7 @@ import {
   AssemblyItem,
   NewAssemblyComponent,
   AssemblyDefinition,
+  AssemblyComponentDefinition,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { MeasureType } from '@hcworkspace/shared/estimating/content/assembly-library/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -185,6 +186,49 @@ export class AssemblyMapperService {
       }),
       measureType: assemblyDefinition.measureType,
     } as Assembly;
+  }
+
+  mapComponentDefinitionToLineItem(
+    assemblyComponentDefinition: AssemblyComponentDefinition
+  ): Partial<EstimateLineItem> {
+    const def = assemblyComponentDefinition;
+    const lineItem: Partial<EstimateLineItem> = {
+      id: Guid.create().toString(),
+      assemblyProperties: {
+        calculationBase: def.calculationBase,
+        itemFrequency: def.itemFrequency,
+        itemQuantity: def.itemQuantity,
+      },
+      catalog: def.catalog as Catalog,
+      catalogNumber: def.catalogNumber,
+      componentProperties: {
+        color: def.color,
+        finish: def.finish,
+        installationType: def.installationType,
+        material: def.material,
+        upc: def.upc,
+        tsi: def.tsi,
+      },
+      discountMultiplier: def.discountMultiplier,
+      itemDescription: def.itemDescription,
+      itemId: def.itemId,
+      itemType: def.itemType,
+      labor: def.labor,
+      laborOrigin: def.laborOrigin,
+      laborQuantity: def.laborQuantity,
+      laborType: def.laborType,
+      laborValues: def.laborValues,
+      manufacturer: def.manufacturer,
+      measureType: def.measureType,
+      netPrice: def.netPrice,
+      origin: def.origin,
+      priceOrigin: def.priceOrigin,
+      priceQuantity: def.priceQuantity,
+      quantity: def.itemQuantity,
+      sizeString: def.sizeString,
+      unitPrice: def.unitPrice,
+    };
+    return lineItem;
   }
 
   mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {

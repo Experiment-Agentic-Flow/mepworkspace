@@ -7,15 +7,24 @@ import {
   ExportFileActions,
   ExportFileStatusLabel,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
-import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
+import { DevextremeDatagridUtils } from '../../utils';
+import { GridPagerComponent } from '../grid-pager/grid-pager.component';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
 @Component({
   selector: 'mep-files-grid',
-  imports: [CommonModule, DxDataGridModule, DxTooltipModule, FileActionsMenuComponent, FileChangesTotalPipe],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxTooltipModule,
+    FileActionsMenuComponent,
+    FileChangesTotalPipe,
+    GridPagerComponent,
+  ],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -26,20 +35,23 @@ export class FilesGridComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
 
-  protected readonly gridPageSize = 10;
   protected readonly ExportFileStatusLabel = ExportFileStatusLabel;
   protected readonly gridFiltersConfig = {
     changes: [
       { text: 'Changed', value: ['changes', '=', true] },
       { text: 'Unchanged', value: ['changes', '=', false] },
     ],
+    status: (options) => {
+      options.dataSource.postProcess = (results) =>
+        results.map((item) => ({ ...item, text: ExportFileStatusLabel[item.key] }));
+    },
   };
 
   readonly files = input<Export[]>();
 
   readonly deletedFileName = toSignal(this.fileGenerationFacade.deletedExportFileName$, { initialValue: null });
 
-  isFilterApplied = signal<boolean>(false);
+  isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -75,11 +87,13 @@ export class FilesGridComponent {
     }
 
     grid.clearFilter();
-    this.updateFilterAppliedState();
+    grid.clearSorting();
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }
