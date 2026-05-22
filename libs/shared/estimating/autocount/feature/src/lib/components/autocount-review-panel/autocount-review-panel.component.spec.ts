@@ -31,6 +31,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { AutoCountEditableCategoryComponent } from '../autocount-editable-category/autocount-editable-category.component';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutocountReviewPanelComponent } from './autocount-review-panel.component';
 
 describe('AutocountReviewPanelComponent', () => {
@@ -103,6 +105,8 @@ describe('AutocountReviewPanelComponent', () => {
         AutocountReviewPanelComponent,
         MockComponent(StyleSelectorComponent),
         MockComponent(LayerSelectorComponent),
+        MockComponent(AutoCountEditableCategoryComponent),
+        MockComponent(AutoCountEditableNameComponent),
         DxSliderTestDoubleComponent,
         DxTooltipTestDoubleComponent,
       ],
@@ -1397,5 +1401,87 @@ describe('AutocountReviewPanelComponent', () => {
 
       expect(result).toBe(false);
     }));
+  });
+
+  describe('isReviewingOnDrawing', () => {
+    it('should return true when context is ReviewingOnDrawing', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(true);
+    });
+
+    it('should return true when context is AddingMissedSymbols', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(true);
+    });
+
+    it('should return false when context is ReviewingInGrid', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.ReviewingInGrid } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(false);
+    });
+
+    it('should return false when context is None', () => {
+      // Arrange
+      jest.spyOn(autocountFacade, 'activeContext').mockImplementation(
+        signal({ type: AutocountContextType.None } as AutocountContext)
+      );
+
+      // Act
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+
+      // Assert
+      expect(component.isReviewingOnDrawing()).toBe(false);
+    });
+  });
+
+  describe('reviewInGrid output', () => {
+    it('should emit when reviewInGrid is emitted', () => {
+      // Arrange
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewInGrid, 'emit');
+
+      // Act
+      component.reviewInGrid.emit();
+
+      // Assert
+      expect(component.reviewInGrid.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('reviewOnDrawing output', () => {
+    it('should emit when reviewOnDrawing is emitted', () => {
+      // Arrange
+      createComponent({ primarySearchId: 'search-id', subSearchId: undefined });
+      jest.spyOn(component.reviewOnDrawing, 'emit');
+
+      // Act
+      component.reviewOnDrawing.emit();
+
+      // Assert
+      expect(component.reviewOnDrawing.emit).toHaveBeenCalled();
+    });
   });
 });

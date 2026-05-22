@@ -42,7 +42,9 @@
     "addMissedSymbols": "[Add Missed Symbols]",
     "addClassToAILibrary": "[Add class to AI symbol library]",
     "addClassToAILibraryTooltip": "[Add this symbol class to your company AI symbol library for use in Auto takeoff from the Drawings page. Symbol classes can be managed in Settings.]",
-    "deleteSelectedResults": "Ausgewählte Ergebnisse löschen"
+    "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
+    "reviewInGridButtonTootltip": "[Review in grid]",
+    "reviewOnDrawingButtonTooltip": "[Review on drawing]"
   },
   "search": {
     "cancelButton": "Abbrechen",

@@ -32,6 +32,7 @@ import {
   SnackbarComponent,
   SnackbarConfig,
 } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -120,6 +121,7 @@ describe('AutoCountContainerComponent', () => {
         MockComponent(AutocountReviewOnDrawingComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(FeatureSnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
       ],
       providers: [
@@ -236,6 +238,16 @@ describe('AutoCountContainerComponent', () => {
       takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.areaTakeoff } as TakeoffInProgress);
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+
+    it('should NOT close the autocount context if a manual count takeoff is in progress', () => {
+      const takeoffInProgress = new Subject<TakeoffInProgress>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(takeoffInProgress);
+
+      createComponent();
+      takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.manualCountTakeoff } as TakeoffInProgress);
+
+      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
     });
   });
 
@@ -380,17 +392,20 @@ describe('AutoCountContainerComponent', () => {
           templateRef: expect.any(TemplateRef),
           onClose: expect.any(Function),
         });
+      });
+
+      it('should call resetContext on close', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ListingResults });
 
         const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
         onClose();
-        expect(autocountFacade.closeContext).toHaveBeenCalled(); // should close context if listing results
 
-        activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
-        activeContext.set({ type: AutocountContextType.DrawingPrimarySearch });
-        (autocountFacade.closeContext as jest.Mock).mockReset();
-
-        onClose();
-        expect(autocountFacade.closeContext).not.toHaveBeenCalled(); // should not close context if not listing results
+        expect(autocountFacade.resetContext).toHaveBeenCalled();
       });
     });
 
@@ -412,66 +427,60 @@ describe('AutoCountContainerComponent', () => {
         expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
           expect.objectContaining({
             id: 'autoCount',
-            title: 'autoCount.panel.autoCountReviewLabel',
+            title: 'autoCount.panel.autoCount',
             onClose: expect.any(Function),
           })
         );
       });
 
-      it('should call closeContext on close when manage layers is NOT visible', () => {
+      it('should call resetContext on close', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
 
         createComponent();
 
         activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
-        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
-
-        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
-        onClose();
-
-        expect(autocountFacade.closeContext).toHaveBeenCalled();
-        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
-      });
-
-      it('should call resetContext on close when manage layers IS visible', () => {
-        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
-        annotationLayersApi.isManageLayersVisible$ = of(true);
-
-        createComponent();
-
-        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
-        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
 
         const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
         onClose();
 
         expect(autocountFacade.resetContext).toHaveBeenCalled();
-        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
       });
+    });
 
-      it('should not change context on close when context has already changed away', () => {
+    describe('on ReviewingInGrid', () => {
+      it('should set right canvas panel without closing it first', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+        (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockReset();
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockReset();
+
+        activeContext$.next({ type: AutocountContextType.ReviewingInGrid });
+
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'autoCount',
+            title: 'autoCount.panel.autoCount',
+            onClose: expect.any(Function),
+          })
+        );
+      });
+
+      it('should call resetContext on close', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
 
         createComponent();
 
-        activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
-        activeContext.set({ type: AutocountContextType.ReviewingOnDrawing });
+        activeContext$.next({ type: AutocountContextType.ReviewingInGrid });
 
         const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
-        activeContext.set({ type: AutocountContextType.None });
         onClose();
 
-        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
-        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
+        expect(autocountFacade.resetContext).toHaveBeenCalled();
       });
     });
 
@@ -651,47 +660,24 @@ describe('AutoCountContainerComponent', () => {
         expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
           expect.objectContaining({
             id: 'autoCount',
-            title: 'autoCount.panel.autoCountReviewLabel',
+            title: 'autoCount.panel.autoCount',
             onClose: expect.any(Function),
           })
         );
       });
 
-      it('should call closeContext on close when manage layers is NOT visible', () => {
+      it('should call resetContext on close', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
 
         createComponent();
 
         activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
-        activeContext.set({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
-
-        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
-        onClose();
-
-        expect(autocountFacade.closeContext).toHaveBeenCalled();
-        expect(autocountFacade.resetContext).not.toHaveBeenCalled();
-      });
-
-      it('should call resetContext on close when manage layers IS visible', () => {
-        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext$ = activeContext$;
-        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
-        autocountFacade.activeContext = activeContext;
-        annotationLayersApi.isManageLayersVisible$ = of(true);
-
-        createComponent();
-
-        activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
-        activeContext.set({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
 
         const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.lastCall[0].onClose;
         onClose();
 
         expect(autocountFacade.resetContext).toHaveBeenCalled();
-        expect(autocountFacade.closeContext).not.toHaveBeenCalled();
       });
     });
   });
@@ -1087,6 +1073,120 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
+  describe('onReviewInGridFromPanel', () => {
+    it('should set reviewPanelSearchId and reviewPanelSubSearchId', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onReviewInGridFromPanel({ searchId: 'search-123', subSearchId: 'sub-456' });
+
+      // Assert
+      expect(component.reviewPanelSearchId).toBe('search-123');
+      expect(component.reviewPanelSubSearchId).toBe('sub-456');
+    });
+
+    it('should set reviewPanelSearchId without subSearchId when not provided', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onReviewInGridFromPanel({ searchId: 'search-123' });
+
+      // Assert
+      expect(component.reviewPanelSearchId).toBe('search-123');
+      expect(component.reviewPanelSubSearchId).toBeUndefined();
+    });
+  });
+
+  describe('template @if conditions', () => {
+    it('should show the repeat search popup when context is DefiningRepeatSearch', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.DefiningRepeatSearch } as AutocountContext);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const popup = fixture.debugElement.query(By.css(`#${component.autoCountRepeatSearchPopupId}`));
+      expect(popup).toBeTruthy();
+    });
+
+    it('should not show the repeat search popup when context is not DefiningRepeatSearch', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.None } as AutocountContext);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const popup = fixture.debugElement.query(By.css(`#${component.autoCountRepeatSearchPopupId}`));
+      expect(popup).toBeFalsy();
+    });
+
+    it('should show the snackbar when autoCountSnackbarConfig$ emits a value', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch } as AutocountContext);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const snackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+      expect(snackbar).toBeTruthy();
+    });
+
+    it('should not show the snackbar when autoCountSnackbarConfig$ emits null', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.None } as AutocountContext);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const snackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+      expect(snackbar).toBeFalsy();
+    });
+
+    it('should show the feature snackbar when autoTakeoffReviewConfig$ emits a value', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.NotifyingAutomatedFound } as AutocountContext);
+      annotationsFacade.annotationGroups$ = of([]);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
+      expect(featureSnackbar).toBeTruthy();
+    });
+
+    it('should not show the feature snackbar when autoTakeoffReviewConfig$ emits undefined', async () => {
+      // Arrange
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.None } as AutocountContext);
+      annotationsFacade.annotationGroups$ = of([]);
+
+      // Act
+      createComponent();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      // Assert
+      const featureSnackbar = fixture.debugElement.query(By.directive(FeatureSnackbarComponent));
+      expect(featureSnackbar).toBeFalsy();
+    });
+  });
+
   describe('onContentReady', () => {
     [
       {
@@ -1223,6 +1323,26 @@ describe('AutoCountContainerComponent', () => {
       contentElement.onmousewheel(e);
 
       expect(e.stopPropagation).not.toHaveBeenCalledWith();
+    });
+
+    it('should do nothing when element id does not match any known popup id', () => {
+      // Arrange
+      createComponent();
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+
+      const parentElement = document.createElement('div');
+      const contentElement = document.createElement('div');
+      parentElement.appendChild(contentElement);
+
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'unknownPopupId' },
+      };
+
+      // Act & Assert
+      expect(() => popup.onContentReady.emit(args)).not.toThrow();
+      expect(contentElement.style.padding).toBe('');
     });
   });
 
@@ -1552,6 +1672,21 @@ describe('AutoCountContainerComponent', () => {
       popup.onShown.emit();
 
       expect(component.autoCountSearchPopupComponent.selectNameInput).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should emit on the unsubscribe subject', () => {
+      // Arrange
+      createComponent();
+      const nextSpy = jest.fn();
+      component.unsubscribe.subscribe({ next: nextSpy });
+
+      // Act
+      component.ngOnDestroy();
+
+      // Assert
+      expect(nextSpy).toHaveBeenCalled();
     });
   });
 });

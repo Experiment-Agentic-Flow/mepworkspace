@@ -42,7 +42,9 @@
     "addMissedSymbols": "Gemiste symbolen toevoegen",
     "addClassToAILibrary": "Voeg de klasse toe aan de AI-symboolbibliotheek",
     "addClassToAILibraryTooltip": "Voeg deze symboolklasse toe aan de AI-symboolbibliotheek van uw bedrijf om te gebruiken in Automatisch tellen vanaf de Tekeningen pagina. Symboolklassen kunnen worden beheerd in Instellingen.",
-    "deleteSelectedResults": "Geselecteerde resultaten verwijderen"
+    "deleteSelectedResults": "Geselecteerde resultaten verwijderen",
+    "reviewInGridButtonTootltip": "Révision du dessin",
+    "reviewOnDrawingButtonTooltip": "Op tekening reviewen"
   },
   "search": {
     "cancelButton": "Annuleren",
