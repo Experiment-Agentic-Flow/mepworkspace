@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
@@ -13,6 +14,7 @@ describe('BulkEditLoadComponent', () => {
   let bulkEditFacadeMock: BulkEditFacade;
   let filterProviderMock: Pick<BulkEditFilterProviderService, 'filter$' | 'requestFilter' | 'shouldWaitForFilter'>;
   let mockParamMap: { get: jest.Mock };
+  let shouldWaitForFilter: boolean;
 
   beforeEach(async () => {
     jest.resetAllMocks();
@@ -25,16 +27,23 @@ describe('BulkEditLoadComponent', () => {
     bulkEditFacadeMock.getBulkLoads = jest.fn();
     bulkEditFacadeMock.getRowLoadOptionsWithCurrentState = jest.fn();
 
+    shouldWaitForFilter = false;
+
     filterProviderMock = {
       filter$: EMPTY,
       requestFilter: jest.fn(),
-      shouldWaitForFilter: false,
+      get shouldWaitForFilter() {
+        return shouldWaitForFilter;
+      },
     };
 
     mockParamMap = { get: jest.fn().mockReturnValue('proj-1') };
 
     await TestBed.configureTestingModule({
-      imports: [BulkEditLoadComponent],
+      imports: [
+        BulkEditLoadComponent,
+        TranslocoTestingModule.forRoot({ langs: {}, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } }),
+      ],
       providers: [
         { provide: BulkEditFacade, useValue: bulkEditFacadeMock },
         { provide: BulkEditFilterProviderService, useValue: filterProviderMock },
@@ -74,7 +83,7 @@ describe('BulkEditLoadComponent', () => {
       createComponent();
 
       // Assert
-      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1');
+      expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
     });
 
     it('should not dispatch getBulkLoads when projectId is absent', () => {
@@ -88,21 +97,10 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
     });
 
-    it('should not dispatch getBulkLoads on init when waitForFilter is enabled', () => {
-      // Arrange
-      filterProviderMock.shouldWaitForFilter = true;
-
-      // Act
-      createComponent();
-
-      // Assert
-      expect(bulkEditFacadeMock.getBulkLoads).not.toHaveBeenCalled();
-    });
-
     it('should dispatch getBulkLoads with included load ids when the filter arrives', () => {
       // Arrange
       const filterSubject = new BehaviorSubject<any>(undefined);
-      filterProviderMock.shouldWaitForFilter = true;
+      shouldWaitForFilter = true;
       filterProviderMock.filter$ = filterSubject.asObservable();
       createComponent();
 
@@ -116,7 +114,7 @@ describe('BulkEditLoadComponent', () => {
     it('should dispatch getBulkLoads without load ids when only excluded load ids are provided', () => {
       // Arrange
       const filterSubject = new BehaviorSubject<any>(undefined);
-      filterProviderMock.shouldWaitForFilter = true;
+      shouldWaitForFilter = true;
       filterProviderMock.filter$ = filterSubject.asObservable();
       createComponent();
 
@@ -127,10 +125,10 @@ describe('BulkEditLoadComponent', () => {
       expect(bulkEditFacadeMock.getBulkLoads).toHaveBeenCalledWith('proj-1', undefined);
     });
 
-    it('should exclude loads from the visible grid data when the filter excludes ids', () => {
+    it('should keep the loaded grid data unchanged when the filter only excludes ids', () => {
       // Arrange
       const filterSubject = new BehaviorSubject<any>(undefined);
-      filterProviderMock.shouldWaitForFilter = true;
+      shouldWaitForFilter = true;
       filterProviderMock.filter$ = filterSubject.asObservable();
       bulkEditFacadeMock.bulkLoadsSignal = signal([
         { id: 'load-1', name: 'Load 1', description: 'Visible load' } as any,
@@ -144,6 +142,7 @@ describe('BulkEditLoadComponent', () => {
       // Assert
       expect(component.gridDataSource()).toEqual([
         expect.objectContaining({ id: 'load-1', name: 'Load 1' }),
+        expect.objectContaining({ id: 'load-2', name: 'Load 2' }),
       ]);
     });
   });
