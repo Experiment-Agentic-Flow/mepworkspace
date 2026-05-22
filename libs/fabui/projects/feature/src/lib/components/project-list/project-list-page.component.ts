@@ -74,6 +74,7 @@ export class ProjectListPageComponent {
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
+    selectedGeneralContractor: 'all',
     selectedTags: [],
     sortBy: 'number',
   });
@@ -90,6 +91,7 @@ export class ProjectListPageComponent {
     if (state.selectedProjectType !== 'all') count++;
     if (state.selectedDueDate !== 'all') count++;
     if (state.selectedAssignedShop !== 'all') count++;
+    if (state.selectedGeneralContractor !== 'all') count++;
     return count;
   });
 
