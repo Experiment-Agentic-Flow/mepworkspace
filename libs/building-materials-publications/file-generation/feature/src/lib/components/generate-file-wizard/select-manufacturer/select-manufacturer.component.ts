@@ -14,7 +14,7 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
-import { devextremeDatagridUtils } from '../../../utils';
+import { DevextremeDatagridUtils } from '../../../utils';
 import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
 
 @Component({
@@ -64,8 +64,8 @@ export class SelectManufacturerComponent {
   }
 
   protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
-    const hasFilter = devextremeDatagridUtils.hasFilterApplied(this.dataGrid);
-    const hasSorting = devextremeDatagridUtils.hasSortingApplied(event);
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }

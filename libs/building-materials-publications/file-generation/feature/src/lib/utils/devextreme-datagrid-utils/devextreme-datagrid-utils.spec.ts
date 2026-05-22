@@ -1,8 +1,8 @@
 import { DxDataGridComponent, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 
-import { devextremeDatagridUtils } from './devextreme-datagrid-utils';
+import * as devextremeDatagridUtils from './devextreme-datagrid-utils';
 
-describe('devextremeDatagridUtils', () => {
+describe('DevextremeDatagridUtils', () => {
   describe('hasFilterApplied', () => {
     it('should return true when combined filter exists', () => {
       const dataGrid = {
