@@ -14,10 +14,12 @@ import { FileGenerationFacade } from '@hcworkspace/building-materials-publicatio
 import { Manufacturer, WIZARD_STEPS_TITLE } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxDataGridComponent, DxDataGridModule, DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DevextremeDatagridUtils } from '../../../utils';
+import { GridPagerComponent } from '../../grid-pager/grid-pager.component';
 
 @Component({
   selector: 'mep-select-manufacturer',
-  imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [DxDataGridModule, SharedUserInterfaceMepSpinnerModule, GridPagerComponent],
   templateUrl: './select-manufacturer.component.html',
   styleUrls: ['./select-manufacturer.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -28,7 +30,6 @@ export class SelectManufacturerComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
 
   protected readonly title = WIZARD_STEPS_TITLE.manufacturer;
-  protected readonly gridPageSize = 10;
 
   readonly selectedValue = input<Manufacturer>(null);
   readonly publicationKey = input<number>();
@@ -37,7 +38,7 @@ export class SelectManufacturerComponent {
   readonly manufacturers = toSignal<Manufacturer[]>(this.fileGenerationFacade.manufacturers$, { initialValue: null });
   readonly loading = computed(() => !this.manufacturers());
 
-  protected isFilterApplied = signal<boolean>(false);
+  protected isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -58,11 +59,13 @@ export class SelectManufacturerComponent {
     }
 
     grid.clearFilter();
-    this.updateFilterAppliedState();
+    grid.clearSorting();
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }

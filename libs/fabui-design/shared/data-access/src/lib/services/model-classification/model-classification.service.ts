@@ -11,13 +11,22 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
 }
 
 /**
- * Default classification from filename when no override exists.
- *
- * Returns `'new'` for files that look ambiguous (e.g. coordination views)
- * so they land in the "New model" triage section. Files with a clear
- * role get auto-classified to keep the triage list short.
+ * TC project IDs whose models are pre-classified via filename heuristics
+ * so Corsa / Reference / Other sections are pre-populated for testing.
+ * All other projects default every model to `'new'` (triage flow).
  */
-export function defaultClassificationFromFileName(fileName: string): ModelClassificationType {
+const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
+  'yo3lngPShY4', // Downtown Office Complex
+  'fw1diuMv6YY', // University Science Building
+]);
+
+/**
+ * Filename-based classification heuristic.
+ *
+ * Used only for demo projects listed in `DEMO_PROJECTS_WITH_HEURISTICS`
+ * to pre-populate sections for testing.
+ */
+export function classifyByFileName(fileName: string): ModelClassificationType {
   const lower = (fileName || '').toLowerCase();
 
   if (lower.includes('westminster') || lower.includes('wesminster')) {
@@ -35,6 +44,28 @@ export function defaultClassificationFromFileName(fileName: string): ModelClassi
   }
 
   return 'other';
+}
+
+/**
+ * Default classification when no session override exists.
+ *
+ * Demo projects (Downtown Office Complex) use filename heuristics;
+ * all other projects return `'new'` so models land in the triage
+ * section behind the "Fetch New Models" scan gate.
+ */
+export function defaultClassificationFromFileName(fileName: string, projectId?: string | null): ModelClassificationType {
+  if (projectId && DEMO_PROJECTS_WITH_HEURISTICS.has(projectId)) {
+    return classifyByFileName(fileName);
+  }
+  return 'new';
+}
+
+/**
+ * Filename-based **suggestion** shown in the triage UI
+ * ("Suggested: Fab", "Suggested: Reference", etc.).
+ */
+export function suggestClassificationFromFileName(fileName: string): ModelClassificationType {
+  return classifyByFileName(fileName);
 }
 
 /**
@@ -91,7 +122,7 @@ export class ModelClassificationService {
    */
   getEffectiveClassification(projectId: string | null, modelId: string, fileName: string): ModelClassificationType {
     if (!projectId) {
-      return defaultClassificationFromFileName(fileName);
+      return defaultClassificationFromFileName(fileName, projectId);
     }
     const removed = this.removedModelIds.get(projectId);
     if (removed?.has(modelId)) {
@@ -101,7 +132,7 @@ export class ModelClassificationService {
     if (o !== undefined) {
       return o;
     }
-    return defaultClassificationFromFileName(fileName);
+    return defaultClassificationFromFileName(fileName, projectId);
   }
 
   /**
@@ -116,7 +147,7 @@ export class ModelClassificationService {
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(fileName: string): ModelClassificationType {
-    return defaultClassificationFromFileName(fileName);
+    return suggestClassificationFromFileName(fileName);
   }
 
   classify(projectId: string, modelId: string, type: ModelClassificationType, fileName?: string): void {

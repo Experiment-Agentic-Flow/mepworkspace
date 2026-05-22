@@ -18,6 +18,9 @@ import { Task } from './models/task.model';
 import { MockDatabase } from './models/mock-database.model';
 import { normalizeMockProject, type ProjectSeed } from './mock-project-normalize';
 import { PROJECT_COLOR_PALETTE } from '@hcworkspace/fabui-design/shared/util';
+// File-replaced per Angular build (dev/stg/prod); path import triggers Nx boundary — intentional for mock seeds.
+// eslint-disable-next-line @nx/enforce-module-boundaries -- prototype TC IDs must track app environment replacements
+import { environment } from 'apps/fabui-design/src/environments/environment';
 
 // ==================== WORKERS ====================
 
@@ -142,7 +145,9 @@ const MOCK_PROJECTS_SEED = [
     generalContractor: 'BuildTech Construction Inc.',
     projectPhoto: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
     color: PROJECT_COLOR_PALETTE[0],
-    trimbleConnectProjectId: 'TC-2024-001',
+    // Trimble Connect project UUID from environment (staging for localhost / dev; prod in prod build)
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.['PROJ-001']?.projectId ?? 'yo3lngPShY4',
     trimbleConnectProjectName: 'Downtown Office Complex',
     trimbleConnectMode: 'link' as const,
     tags: ['Commercial', 'High Priority', 'Electrical', 'HVAC'],
@@ -314,30 +319,31 @@ const MOCK_PROJECTS_SEED = [
     description:
       'Specialized MEP for research laboratories including fume hoods, compressed air, vacuum systems, and precise temperature control.',
     location: 'University Campus, Building 7',
-    status: ProjectStatus.Completed,
-    priority: ProjectPriority.High,
-    startDate: new Date('2023-09-01T00:00:00Z'),
-    estimatedCompletion: new Date('2024-06-30T00:00:00Z'),
-    actualCompletion: new Date('2024-06-15T00:00:00Z'),
+    status: ProjectStatus.Active,
+    priority: ProjectPriority.Medium,
+    startDate: new Date('2026-04-01T00:00:00Z'),
+    estimatedCompletion: new Date('2027-03-31T00:00:00Z'),
+    actualCompletion: undefined,
     materialType: 'mechanical',
     budget: 2800000,
-    spent: 2750000,
-    completion: 100,
-    teamSize: 28,
+    spent: 140000,
+    completion: 5,
+    teamSize: 8,
     projectManager: 'David Wilson',
     foreman: 'Emily Davis',
     superintendent: 'Richard Martinez',
     generalContractor: 'University Construction Services',
     projectPhoto: 'https://images.unsplash.com/photo-1503594384566-461fe158e797?w=800&q=80',
     color: PROJECT_COLOR_PALETTE[5],
-    trimbleConnectProjectId: 'TC-2023-006',
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.['PROJ-006']?.projectId ?? 'fw1diuMv6YY',
     trimbleConnectProjectName: 'University Science Building',
     trimbleConnectMode: 'link' as const,
-    tags: ['Education', 'Laboratory', 'Specialized Systems', 'Completed'],
+    tags: ['Education', 'Laboratory', 'Specialized Systems', 'Phase 1'],
     buildingType: 'infrastructure',
     projectType: 'Mechanical',
-    createdAt: new Date('2023-08-01T10:00:00Z'),
-    lastModifiedAt: new Date('2024-06-15T17:00:00Z'),
+    createdAt: new Date('2026-03-15T10:00:00Z'),
+    lastModifiedAt: new Date('2026-04-01T09:00:00Z'),
     // Proper Address Fields
     shippingStreetAddress: '3400 University Avenue',
     shippingCity: 'Austin',
@@ -667,10 +673,12 @@ const generateTestProjects = (): ProjectSeed[] => {
   return testProjects;
 };
 
-export const MOCK_PROJECTS: Project[] = [
-  ...(MOCK_PROJECTS_SEED as ProjectSeed[]),
-  ...generateTestProjects(),
-].map((p) => normalizeMockProject(p) as Project);
+/** Share-out prototype: only these Corsa projects appear in lists and dashboards */
+export const PROTOTYPE_PROJECT_IDS = ['PROJ-001', 'PROJ-006'] as const;
+
+export const MOCK_PROJECTS: Project[] = (MOCK_PROJECTS_SEED as ProjectSeed[])
+  .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id as (typeof PROTOTYPE_PROJECT_IDS)[number]))
+  .map((p) => normalizeMockProject(p) as Project);
 
 // ==================== WORK PACKAGES ====================
 // TODO: Fix WorkPackage mock data to match model

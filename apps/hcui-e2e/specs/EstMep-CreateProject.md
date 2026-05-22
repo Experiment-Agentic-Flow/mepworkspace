@@ -33,9 +33,11 @@ assert they were persisted.
 
 **Pre-conditions**
 
-- The authenticated `ProjectOwner` storageState is provisioned by
-  `auth.setup.ts` (configured in `playwright.config.ts` as the
-  `EstMep-ProjectOwner` project's dependency).
+- The authenticated `ProjectOwner` storageState is provisioned by the
+  workspace-level `global-setup.ts` (declared via `globalSetup` in
+  `playwright.config.ts`) and refreshed per-worker by the
+  `loggedInContext` fixture (`src/Fixtures/index.ts`), which the
+  `EstMep-ProjectOwner` Playwright project's tests opt into.
 - The Projects API client (`projectsApi` fixture) is available and the
   prod-guard allows the active environment (dev or stg).
 
