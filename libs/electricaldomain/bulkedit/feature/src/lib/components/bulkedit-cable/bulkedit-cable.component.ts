@@ -206,7 +206,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
           cable.euroClassificationDisplayName?.smokeProductionDisplayName,
           cable.euroClassificationDisplayName?.flamingDropletsDisplayName,
           cable.euroClassificationDisplayName?.acidityDisplayName,
-        ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== "Undefined"); // TODO use undefinedString for "Undefined" after updating the backend
+        ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
         return dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
       })(),
   
@@ -361,7 +361,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     spacing: this.translocoService.translate('bulkedit.cable.columns.spacing'),
     yes: this.translocoService.translate('bulkedit.common.yes'),
     no: this.translocoService.translate('bulkedit.common.no'),
-    autoThermalInsulation: this.translocoService.translate('bulkedit.cable.thermalInsulation.auto'),
+    auto: this.translocoService.translate('bulkedit.common.auto'),
     manualThermalInsulation: this.translocoService.translate('bulkedit.cable.thermalInsulation.manual'),
     complianceRulesCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.compliant'),
     complianceRulesNonCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.nonCompliant'),
@@ -613,7 +613,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
             minWidth: 80,
             lookup: {
               dataSource: [
-                { value: false, description: this.columnStrings.autoThermalInsulation },
+                { value: false, description: this.columnStrings.auto },
                 { value: true, description: this.columnStrings.manualThermalInsulation },
               ],
               valueExpr: 'value',
@@ -628,7 +628,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
                 ? ''
                 : rowData.ciMode
                   ? this.columnStrings.manualThermalInsulation
-                  : this.columnStrings.autoThermalInsulation
+                  : this.columnStrings.auto
             },
           },
           {
@@ -2151,7 +2151,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // Auto cables always display "Auto"
     if (compositeValue === 'auto') {
-      return 'Auto';
+      return this.columnStrings.auto;
     }
 
     // 1. Try cable-specific options first (rating is per-cable, not global)
@@ -2639,7 +2639,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // 1. Add "Auto" as the first item
     items.push({
       value: 'auto',
-      description: 'Auto',
+      description: this.columnStrings.auto,
       disabled: false,
     });
 
@@ -2709,7 +2709,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     // 1. Add "Auto" as the first item
     items.push({
       value: 'auto',
-      description: 'Auto',
+      description: this.columnStrings.auto,
       disabled: false,
     });
 
