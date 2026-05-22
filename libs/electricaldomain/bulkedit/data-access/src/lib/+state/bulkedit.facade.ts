@@ -115,6 +115,10 @@ export class BulkEditFacade {
     return this.store.selectSignal(BulkEditSelectors.selectRowOptionsForProtectiveDevice(ownerId));
   }
 
+  updateBulkProtectiveDeviceRow(targetRows: { ownerId: string; locationId: string }[], changes: Partial<DisplayableDeviceCombination>): void {
+    this.store.dispatch(BulkEditActions.updateBulkProtectiveDeviceRow({ targetRows, changes }));
+  }
+
   batchUpdateProtectiveDevices(
     projectId: string,
     devices: DisplayableDeviceCombination[],
