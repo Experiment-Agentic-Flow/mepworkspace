@@ -14,7 +14,8 @@
         "no": "Nee",
         "save": "Opslaan",
         "cancel": "Annuleren",
-        "loadingEditor": "Editor laden..."
+        "loadingEditor": "Editor laden...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -73,7 +74,6 @@
         "cpc": {
             "cpc": "Beveiligingsgeleider",
             "separate": "Afzonderlijk",
-            "auto": "Automatisch",
             "integral": "Geïntegreerd",
             "armoured": "Aardegeleider",
             "earth": "Aardscherm",
@@ -106,8 +106,7 @@
             "air": "Lucht"
         },
         "thermalInsulation": {
-            "manual": "Handmatig",
-            "auto": "Automatisch"
+            "manual": "Handmatig"
         },
         "designAllowance": {
             "label": "Ontwerptolerantie",
