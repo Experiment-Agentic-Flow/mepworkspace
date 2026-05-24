@@ -14,11 +14,21 @@ export enum TotalsPageRowItemType {
   Spacer = 2,
   NetCosts = 3,
   GrandTotal = 4,
-  CostType = 5,
-    // these are for diplaying tablular, they are run-time only
-    PercentNet = 5,
-    Hours = 6,
-    WbsTableEntry = 7,    
+
+  // these are for diplaying Ledger, they are run-time only
+  LedgerCostType = 10,
+  LedgerSpacer = 11,
+
+  // these are for diplaying Tablular, they are run-time only
+  TabularSpacer = 20,
+  TabularHours = 21,
+  TabularPercentOfNetCosts = 22,
+  TabularNetCostsPerUnit = 23,
+  TabularPercentOfGrandCosts = 24,
+  TabularGrandCostsPerUnit = 25,
+
+  // these are for diplaying Summary Table, they are run-time only
+  WbsTableEntry = 30    
 }
 
 // this is an item that exists for displaying the totals page views
@@ -37,6 +47,9 @@ export class TotalsPageItemValueToTextMaps {
 }
 
 export class TotalsPageRowItem extends EstimatingEntity {
+  static costTypeFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotalsByCostTypeCode") + ".*." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+  static totalFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+
   excludeFromReports: boolean = false;
 
   totalsPageItem: TotalsPageItem;
@@ -129,7 +142,7 @@ export class TotalsPageRowItem extends EstimatingEntity {
     return this.type === TotalsPageRowItemType.GrandTotal;
   };
   get isCostTypeTotal(): boolean {
-    return this.type === TotalsPageRowItemType.CostType;
+    return this.type === TotalsPageRowItemType.LedgerCostType;
   };
   get isMarkup(): boolean {
     return this.type === TotalsPageRowItemType.Markup;
@@ -140,6 +153,12 @@ export class TotalsPageRowItem extends EstimatingEntity {
   get isSpacer(): boolean {
     return this.type === TotalsPageRowItemType.Spacer;
   }
+  get isLedgerSpacer(): boolean {
+    return this.type === TotalsPageRowItemType.LedgerSpacer;
+  }
+  get isTabularSpacer(): boolean {
+    return this.type === TotalsPageRowItemType.TabularSpacer;
+  }  
   get isPercentMarkup(): boolean {
     return this.isMarkup && this.calcType === MarkupCalcType.Percent;
   }
@@ -258,7 +277,30 @@ export class TotalsPageRowItem extends EstimatingEntity {
   }
 
   public getFieldValue(fieldName: string): any {
-    const value = FieldPath.getValueFromPropertyPath(this, fieldName);
+    let value = FieldPath.getValueFromPropertyPath(this, fieldName);
+
+    if (this.type === TotalsPageRowItemType.TabularNetCostsPerUnit || this.type === TotalsPageRowItemType.TabularGrandCostsPerUnit) {
+      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        const projectQuantity = this.estimate.estimateInfo.sections?.jobEstimate?.jobSize ?? 0;
+        value = projectQuantity ? (value ?? 0)/projectQuantity : 0;
+      }
+    } else if (this.type === TotalsPageRowItemType.TabularPercentOfNetCosts) {
+      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        const netCosts = this.estimate.netCosts?.total ?? 0;
+        value = netCosts ? 100*(value ?? 0)/netCosts : 0;
+      }
+    } else if (this.type === TotalsPageRowItemType.TabularPercentOfGrandCosts) {
+      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        const grandTotal = this.estimate.total ?? 0;
+        value = grandTotal ? 100*(value ?? 0)/grandTotal : 0;
+      }
+    } else if (this.type === TotalsPageRowItemType.TabularHours) {
+      if (FieldPath.matchPartialPaths(fieldName, TotalsPageRowItem.costTypeFieldPath) || fieldName === TotalsPageRowItem.totalFieldPath) {
+        fieldName = fieldName.substring(0, fieldName.length -(FieldPath.nameof<TotalsPageItemCalculatedValue>("total").length));
+        fieldName += FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity");
+        value = FieldPath.getValueFromPropertyPath(this, fieldName);      
+      }
+    }
 
     return value;
   }
@@ -277,41 +319,36 @@ export class TotalsPageRowItem extends EstimatingEntity {
     return FieldPath.setValueFromPropertyPath(estimateItem, fieldName, value);
   }
 
-  public static generateFromEstimate(estimate: Estimate, tabular = true): TotalsPageRowItem[] {
+  // we build all rows, for both tabular and ledger style, and let nonViewInfoConditions on the tabular or ledger views filter out the rows not needed
+  public static generateFromEstimate(estimate: Estimate): TotalsPageRowItem[] {
     const totalsPageRowItems: TotalsPageRowItem[] = [];
-    let order = 1;
     let netCostsSum = 0;
-    //const netCosts: { [costTypeCode: string]: TotalsPageItemCalculatedValue } = {};
     const allCostTypes = [... estimate.costTypes.getAll()];
 
     allCostTypes.sort((a,b) => a.order - b.order);
     estimate.loadNetCostsFromItems();
 
-    if ( ! tabular) {
-      let totalsPageRowItem: TotalsPageRowItem;
-      // allCostTypes includes deleted-but-used cost types, at the end of the list
-      allCostTypes.forEach(ct => {
-        totalsPageRowItem = new TotalsPageRowItem(estimate, ct.id, ct.name);
-        totalsPageRowItem.calculatedTotals.total = estimate.netCostsByCostCode[ct.code].total;
-        totalsPageRowItem.calculatedTotals.quantity = estimate.netCostsByCostCode[ct.code].quantity;
-        totalsPageRowItem.order = order++;
-        totalsPageRowItem.type = TotalsPageRowItemType.CostType;
-        totalsPageRowItem.costTypeCode = ct.code;
-        netCostsSum += totalsPageRowItem.calculatedTotals.total;
-        totalsPageRowItems.push(totalsPageRowItem);
-      });
-
-      // add a blank row after categories
-      totalsPageRowItem = new TotalsPageRowItem(estimate, "", "");
-      totalsPageRowItem.type = TotalsPageRowItemType.Spacer;
-      totalsPageRowItem.order = order++;
+    let totalsPageRowItem: TotalsPageRowItem;
+    // allCostTypes includes deleted-but-used cost types, at the end of the list
+    allCostTypes.forEach(ct => {
+      totalsPageRowItem = new TotalsPageRowItem(estimate, ct.id, ct.name);
+      totalsPageRowItem.calculatedTotals.total = estimate.netCostsByCostCode[ct.code].total;
+      totalsPageRowItem.calculatedTotals.quantity = estimate.netCostsByCostCode[ct.code].quantity;
+      totalsPageRowItem.type = TotalsPageRowItemType.LedgerCostType;
+      totalsPageRowItem.costTypeCode = ct.code;
+      netCostsSum += totalsPageRowItem.calculatedTotals.total;
       totalsPageRowItems.push(totalsPageRowItem);
-    }
+    });
+
+    // add a blank row after categories
+    totalsPageRowItem = new TotalsPageRowItem(estimate, "", "");
+    totalsPageRowItem.type = TotalsPageRowItemType.LedgerSpacer;
+    totalsPageRowItems.push(totalsPageRowItem);
 
     // get Markup and Subtotal rows
     const items = estimate.totalsPageItems.getAll().sort((a,b) => TotalsPageItem.sort(a,b));
 
-    items.forEach(totalsPageItem => {
+    for (const totalsPageItem of items) {
       if (totalsPageItem.isNetCosts || totalsPageItem.isGrandTotal || totalsPageItem.active) {
         const totalsPageRowItem = new TotalsPageRowItem(estimate, totalsPageItem.id, totalsPageItem.name);
         totalsPageRowItem.totalsPageItem = totalsPageItem;
@@ -319,6 +356,8 @@ export class TotalsPageRowItem extends EstimatingEntity {
 
         //totalsPageRowItem.idOfTotalsPageItem = totalsPageItem.id;
         if (totalsPageItem.isNetCosts) {
+          totalsPageItem.calculatedTotals = estimate.netCosts;
+          totalsPageItem.calculatedTotalsByCostTypeCode = estimate.netCostsByCostCode;
           totalsPageRowItem.type = TotalsPageRowItemType.NetCosts;
           totalsPageRowItem.calculatedTotals = totalsPageItem.calculatedTotals;
           totalsPageRowItem.calculatedTotalsByCostTypeCode = totalsPageItem.calculatedTotalsByCostTypeCode;
@@ -353,59 +392,64 @@ export class TotalsPageRowItem extends EstimatingEntity {
           totalsPageRowItem.type = TotalsPageRowItemType.Spacer;
         }
 
-        totalsPageRowItem.order = order++;
         totalsPageRowItems.push(totalsPageRowItem);
       }
 
-    if (tabular && totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.NetCosts) {
-        const totalsPageRowItemPercentNet = new TotalsPageRowItem(estimate, 'percentNetId', 'Percent Net');  // these names have to be localized elsewhere
-        const totalsPageItemNetCosts = totalsPageRowItems.last();
-        
-        totalsPageRowItemPercentNet.type = TotalsPageRowItemType.PercentNet;
-        totalsPageRowItemPercentNet.totalsPageItem = new TotalsPageItem(estimate, totalsPageRowItemPercentNet.id, totalsPageRowItemPercentNet.name);
-        totalsPageRowItemPercentNet.order = order++;
-        totalsPageRowItems.push(totalsPageRowItemPercentNet);
-        
-        const totalsPageRowItemHours = new TotalsPageRowItem(estimate, 'hoursId', 'Hours'); // these names have to be localized elsewhere
-        totalsPageRowItemHours.type = TotalsPageRowItemType.Hours;
+      // if we just inserted the net costs row, we can work on these rows that are based off the net costs
+      if (totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.NetCosts) {
+        const totalsPageRowItemNetCosts = totalsPageRowItems.pop();
+        const totalsPageRowItemPercentNet = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularPercentOfNetCosts, totalsPageRowItemNetCosts);
+        const totalsPageRowItemHours = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularHours, totalsPageRowItemNetCosts);
+        const totalsPageRowItemNetCostsPerUnit = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularNetCostsPerUnit, totalsPageRowItemNetCosts);
+        const items = [totalsPageRowItemNetCosts, totalsPageRowItemPercentNet, totalsPageRowItemHours, totalsPageRowItemNetCostsPerUnit];
 
-        if (!totalsPageRowItemHours.calculatedTotalsByCostTypeCode) {
-          totalsPageRowItemHours.calculatedTotalsByCostTypeCode = {}
-        }
+        // this data will be configurable via the side panel in the future - for now we will just show these 4 rows in this order
+        const itemOrder = [TotalsPageRowItemType.NetCosts, TotalsPageRowItemType.TabularPercentOfNetCosts, TotalsPageRowItemType.TabularNetCostsPerUnit, TotalsPageRowItemType.TabularHours];
 
-        if (!totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode) {
-          totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode = {}
-        }
-
-        allCostTypes.forEach(ct => {
-          if (!totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code]) {
-            totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code] = new TotalsPageItemCalculatedValue();
+        for (let type of itemOrder) {
+          const item = items.find(item => item.type === type);
+          if (item) {
+            totalsPageRowItems.push(item);
           }
-
-          totalsPageRowItemHours.calculatedTotalsByCostTypeCode[ct.code].total = estimate.netCostsByCostCode[ct.code].quantity;
-
-          if (!totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code]) {
-            totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code] = new TotalsPageItemCalculatedValue();
-          }                  
-
-          let netTotal = totalsPageItemNetCosts.calculatedTotals?.total ?? 0;
-          if (netTotal) {
-            let netNetByCost = 0;
-            if (totalsPageItemNetCosts?.calculatedTotalsByCostTypeCode[ct.code]) 
-              netNetByCost = totalsPageItemNetCosts?.calculatedTotalsByCostTypeCode[ct.code].total;
-
-            totalsPageRowItemPercentNet.calculatedTotalsByCostTypeCode[ct.code].total = 100 * (netNetByCost/netTotal);
-          }
-        });
-
-        totalsPageRowItemHours.totalsPageItem = new TotalsPageItem(estimate, totalsPageRowItemHours.id, totalsPageRowItemHours.name);
-        totalsPageRowItemHours.order = order++;
-        totalsPageRowItems.push(totalsPageRowItemHours);
+        } 
       }
-    });
+
+      // if we just inserted the grand total row, add these after it
+      if (totalsPageRowItems.length && totalsPageRowItems.last().type === TotalsPageRowItemType.GrandTotal) {
+        const totalsPageRowItemGrandCosts = totalsPageRowItems.pop();
+        const totalsPageRowItemPercentGrand = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularPercentOfGrandCosts, totalsPageRowItemGrandCosts);
+        const totalsPageRowItemGrandCostsPerUnit = TotalsPageRowItem.createTablularRowItem(estimate, TotalsPageRowItemType.TabularGrandCostsPerUnit, totalsPageRowItemGrandCosts);
+        const items = [totalsPageRowItemGrandCosts, totalsPageRowItemPercentGrand, totalsPageRowItemGrandCostsPerUnit];
+
+        // this data will be configurable via the side panel in the future - for now we will just show these 3 rows in this order
+        const itemOrder = [TotalsPageRowItemType.GrandTotal, TotalsPageRowItemType.TabularPercentOfGrandCosts, TotalsPageRowItemType.TabularGrandCostsPerUnit];
+
+        for (let type of itemOrder) {
+          const item = items.find(item => item.type === type);
+          if (item) {
+            totalsPageRowItems.push(item);
+          }
+        } 
+      }
+    }
+
+    let order = 1;
+    totalsPageRowItems.forEach((tpi) => tpi.order = order++);
 
     return totalsPageRowItems;
   }
+
+  static createTablularRowItem(estimate: Estimate, type:TotalsPageRowItemType, copyCosts: TotalsPageRowItem): TotalsPageRowItem {
+    const name = TotalsPageRowItemType[type];
+    const id = Guid.create().toString();
+    const totalsPageRowItem = new TotalsPageRowItem(estimate, id, name);
+    totalsPageRowItem.type = type;
+    totalsPageRowItem.calculatedTotals = copyCosts.calculatedTotals;
+    totalsPageRowItem.calculatedTotalsByCostTypeCode = copyCosts.calculatedTotalsByCostTypeCode;
+
+    totalsPageRowItem.totalsPageItem = new TotalsPageItem(estimate, id, name);    
+    return totalsPageRowItem; 
+  } 
 }
 
 export class TotalsPageRowItemGroupRow extends TotalsPageRowItem implements EstimatingGroupEntity {

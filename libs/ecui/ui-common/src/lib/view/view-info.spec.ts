@@ -82,6 +82,25 @@ describe('ViewInfo', () => {
       vc1.not = true;
       expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
     });
+    it('conditionsMatch InSetOfValues', () => {
+      let match: boolean;
+      const vcin1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
+      const vcin2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+      vcin1.criteria = ConditionCriteria.InSetOfValues;
+      vcin2.criteria = ConditionCriteria.InSetOfValues;
+
+      vcin1.setOfValues = [0, 1, 2];
+      vcin2.setOfValues = [0, 1, 3];
+      // same conds
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeFalsy();
+
+      vcin1.setOfValues = [0, 1, 2];
+      vcin2.setOfValues = [0, 1, 2];
+      // same conds
+      match = ViewInfo.conditionsMatch([vcin1], [vcin2]);
+      expect(match).toBeTruthy();
+    });
   });
 
   describe('deepCloneNoTransient', () => {

@@ -338,7 +338,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
     if (item.viewInfoKey === ViewInfoKeys.Takeoff) {
       item.icon = "ticons-view_column";
-    } else if (item.viewInfoKey === ViewInfoKeys.TotalsPage) {
+    } else if (item.viewInfoKey === ViewInfoKeys.TotalsPage || item.viewInfoKey === ViewInfoKeys.TotalsPageLedger) {
       item.icon = "ticons-sum";
     }
 

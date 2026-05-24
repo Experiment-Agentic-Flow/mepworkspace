@@ -330,6 +330,11 @@ describe('ConditionUtils', () => {
       dataItem.tag = "help";
       match = ConditionUtils.recordMatchesConditions(dataItem, conditionInfos);
       expect(match).toBeFalsy();
+
+      setOfValuesNameCondition.not = true;      
+      dataItem.tag = "help";
+      match = ConditionUtils.recordMatchesConditions(dataItem, conditionInfos);
+      expect(match).toBeTruthy();      
     });
 
     it('should match or and undefined value etc', () => {

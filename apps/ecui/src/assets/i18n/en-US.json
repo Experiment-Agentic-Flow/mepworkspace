@@ -1510,10 +1510,14 @@
       "isAlternateActive": "TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
-      "percentNetRowName": "Percent Net",
+      "percentOfNetCostsRowName": "Percent of Net Costs",
+      "netCostsPerUnitRowName": "Net Costs per Project Unit",
       "hoursRowName": "Hours",
+      "percentOfGrandCostsRowName": "Percent of Grand Total",
+      "grandCostsPerUnitRowName": "Grand Total per Project Unit",
       "id": "Id",
       "name": "Name",
+      "value": "Markup Value",
       "calculated_total": "Total",
       "percent": "Percent",
       "calculated_quantity": "Hours",

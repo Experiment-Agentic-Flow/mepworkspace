@@ -126,7 +126,7 @@ import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstimateInfo, EstimateInfoSections } from '../../data/Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
-import { TotalsPageItem } from '../../data/totalspageitem';
+import { TotalsPageItem, TotalsPageItemCalculatedValue } from '../../data/totalspageitem';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
 import { ViewInfoLoader } from '../../views/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
@@ -930,6 +930,39 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     cond.value = true;
     return cond;
+  }
+
+  static getTabularTotalsPageConditions(): ViewConditionInfo[] {
+    const setOfTypes = [TotalsPageRowItemType.LedgerCostType, TotalsPageRowItemType.LedgerSpacer];
+    const condition = new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.InSetOfValues);
+    condition.setOfValues = setOfTypes;
+    condition.not = true;  // this makes InSetOfValues work as "does not belong to this set"
+
+    return [condition];
+  }
+
+  static getLedgerTotalsPageConditions(): ViewConditionInfo[] {
+    const setOfTypes = [TotalsPageRowItemType.TabularPercentOfNetCosts, TotalsPageRowItemType.TabularPercentOfGrandCosts, TotalsPageRowItemType.TabularNetCostsPerUnit, TotalsPageRowItemType.TabularGrandCostsPerUnit, TotalsPageRowItemType.TabularHours, TotalsPageRowItemType.TabularSpacer];
+    const condition = new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.InSetOfValues);
+    condition.setOfValues = setOfTypes;
+    condition.not = true; // this makes InSetOfValues work as "does not belong to this set"
+
+    return [condition];
+  }
+
+  getTabularTotalsPageNonInsertableFieldInfoNames(): string[] {
+    const fieldNames: string[]  = [];
+    fieldNames.push(TotalsPageRowItem.nameof("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"));
+    return fieldNames;
+  }
+
+  getLedgerTotalsPageNonInsertableFieldInfoNames(): string[] {
+    const fieldNames: string[]  = [];
+    this.estimate.costTypes.forEach((costType) => {
+      fieldNames.push(TotalsPageRowItem.nameof("calculatedTotalsByCostTypeCode") + "." + costType.code + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"));
+    })
+
+    return fieldNames;
   }
 
   get uiContext(): { components: { component: any; data: any }[] } {
@@ -2377,12 +2410,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private readonly totalFunctors = {
     itemExcludedFunc: (dataItem: TotalsPageRowItem): boolean => dataItem.excludeFromReports,
     beforePrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) {
+      if (dataItem.type === TotalsPageRowItemType.Spacer || dataItem.type === TotalsPageRowItemType.TabularSpacer || dataItem.type === TotalsPageRowItemType.LedgerSpacer) {
         dataItem.name = "&nbsp;";
       }
     },
     afterPrintFunc: (dataItem: TotalsPageRowItem): void => {
-      if (dataItem.type === TotalsPageRowItemType.Spacer) {
+      if (dataItem.type === TotalsPageRowItemType.Spacer || dataItem.type === TotalsPageRowItemType.TabularSpacer || dataItem.type === TotalsPageRowItemType.LedgerSpacer) {
         dataItem.name = "";
       }
     },
@@ -2402,12 +2435,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   isTotalsPageView(view: ViewInfo) {
-    let isTakeoffView = false;
-    if (view && view.key === ViewInfoKeys.TotalsPage) {
-      isTakeoffView = true;
-    }
-
-    return isTakeoffView;
+    return (view?.key === ViewInfoKeys.TotalsPage || view?.key === ViewInfoKeys.TotalsPageLedger);
   }
 
   get isSortingViewDisabled(): boolean {
@@ -2488,6 +2516,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           viewRecTypeIdChanged = view.viewRecTypeId != oldViewInfoViewRecTypeId;
 
           this.viewState.nonViewInfoConditions = [];
+          this.viewState.nonInsertableFieldInfoNames = [];
           this.viewState.itemsHaveLevels = false;
 
           if (view.viewRecTypeId == TypeId.EstimateItem) {
@@ -2504,6 +2533,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
               condActive.booleanOr = false; // both have to be true
 
               this.viewState.nonViewInfoConditions = [condAssembly, condActive];
+            }
+          } else if (view.viewRecTypeId == TypeId.TotalsPageItem || view.viewRecTypeId == TypeId.TotalsPageRowItem) {
+            if (view.key === ViewInfoKeys.TotalsPage) {
+              this.viewState.nonViewInfoConditions = EstimateComponent.getTabularTotalsPageConditions();
+              this.viewState.nonInsertableFieldInfoNames = this.getTabularTotalsPageNonInsertableFieldInfoNames();
+            } else if (view.key === ViewInfoKeys.TotalsPageLedger) {
+              this.viewState.nonViewInfoConditions = EstimateComponent.getLedgerTotalsPageConditions();
+              this.viewState.nonInsertableFieldInfoNames = this.getLedgerTotalsPageNonInsertableFieldInfoNames();
             }
           } else if (view.viewRecTypeId === TypeId.WbsItem) {
             this.updateWbsItemGridByWbsType(view, this.selectedWbsTypeIdForWbsItemGrid);
@@ -2532,7 +2569,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.panelToolbarChangeView(
             view.viewRecTypeId === TypeId.EstimateItem,
             view.key === ViewInfoKeys.Takeoff,
-            view.key === ViewInfoKeys.TotalsPage
+            view.key === ViewInfoKeys.TotalsPage || view.key === ViewInfoKeys.TotalsPageLedger
           );
           this.changeHelper.changeView(view.viewRecTypeId);
 
