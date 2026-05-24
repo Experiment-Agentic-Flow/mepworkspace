@@ -1760,7 +1760,7 @@ describe('EstimateComponent', () => {
       const viewRow1 = new ViewRow(entity1);
       component.spreadSheetSelectedItemChanged(viewRow1);
 
-      entity1.type = TotalsPageRowItemType.CostType;
+      entity1.type = TotalsPageRowItemType.LedgerCostType;
       entity1.estimate = <any>{ totalsPageItemNetCostId: '1' };
       component.spreadSheetSelectedItemChanged(viewRow1);
 

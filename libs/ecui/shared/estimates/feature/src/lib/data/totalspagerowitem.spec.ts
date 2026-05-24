@@ -66,15 +66,14 @@ describe('TotalsPageRowItem', () => {
       estimate.totalsPageItems.add(item);
 
       item.type = TotalsPageItemType.Subtotal;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
 
       item.type = TotalsPageItemType.Markup;
       item.calcType = MarkupCalcType.Percent;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
 
       item.active = false;
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, false)).toBeDefined();
-      expect(TotalsPageRowItem.generateFromEstimate(estimate, true)).toBeDefined();
+      expect(TotalsPageRowItem.generateFromEstimate(estimate)).toBeDefined();
       expect(TotalsPageRowItemGroupRow.factory(true, estimate, undefined)).toBeDefined();
 
       let totalsPageRowItem = new TotalsPageRowItem('', '');
