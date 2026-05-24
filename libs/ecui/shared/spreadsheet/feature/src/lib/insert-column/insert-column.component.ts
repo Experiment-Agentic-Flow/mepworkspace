@@ -78,6 +78,10 @@ export class InsertColumnComponent implements AfterViewChecked {
     return this.insertColumnManager ? this.insertColumnManager.disabledMembers : [];
   }
 
+  get hiddenMembers(): string[] {
+    return this.insertColumnManager ? this.insertColumnManager.hiddenMembers : [];
+  }
+
   clearAndFocus() {
     this.searchTextLogic.value = '';
     this.searchTextLogic.clearError();
@@ -95,5 +99,6 @@ export class InsertColumnComponent implements AfterViewChecked {
 export class InsertColumnManager {
   displayCategories: DisplayCategory[] = [];
   disabledMembers: string[] = [];
+  hiddenMembers: string[] = [];
   insertedCallback: (selected: any[]) => void;
 }

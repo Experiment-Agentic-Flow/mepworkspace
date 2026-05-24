@@ -39,6 +39,7 @@ export class ViewState {
   private _viewRecTotals: ViewGroupRec;
   private _viewRecFieldInfos: FieldInfo[];
 
+  public nonInsertableFieldInfoNames: string[];
   public combineLikeItemsInfo = new CombineLikeItemsInfo();
   public combineLikeItemsIsEnabled = false;
 
@@ -406,7 +407,7 @@ export class ViewState {
 
     let refreshRows = true;
     let previousViewInfo = this._viewInfo;
-    const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId;
+    const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId && viewInfo.key === previousViewInfo.key;
 
     const sameSortsAndConditions = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
     if (sameSortsAndConditions && sameViewRecTypeId) {
@@ -1700,6 +1701,8 @@ export class ViewState {
 
       this.insertColumnIndex = colIndex;
       this.insertColumnManager.disabledMembers = this.columns.map(c => c.fieldName);
+      this.insertColumnManager.hiddenMembers = this.nonInsertableFieldInfoNames ?? [];
+
       this.showInsertColumnModal();
     }
   }

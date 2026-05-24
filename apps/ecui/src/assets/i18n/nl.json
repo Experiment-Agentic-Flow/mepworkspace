@@ -1502,11 +1502,14 @@
       "isAlternateActive": "nl - TODO: Is Alternate Active"
     },
     "totalsPageRowItem": {
-      "percentNetRowName": "nl - Percent Net",
-      "hoursRowName": "nl - Hours",      
+      "percentOfNetCostsRowName": "nl - Percent of Net Costs",
+      "netCostsPerUnitRowName": "nl - Net Costs per Project Unit",
+      "hoursRowName": "nl - Hours",
+      "percentOfGrandCostsRowName": "nl - Percent of Grand Total",
+      "grandCostsPerUnitRowName": "nl - Grand Total per Project Unit",
       "id": "nl - Id",
-      "value": "nl - Value",
       "name": "nl - Name",
+      "value": "nl - Markup Value",
       "calculated_total": "nl - Total",
       "percent": "nl - Percent",
       "calculated_quantity": "nl - Hours",

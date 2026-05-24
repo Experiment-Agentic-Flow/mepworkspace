@@ -410,7 +410,7 @@ export class Transition {
 
       this.viewState.viewRecManager = this.estimateViewRecManager;
       this.viewState.viewRecFieldInfos = this.allTotalsPageRowItemFields;
-            const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageRowItem);
+      const displayCategories = this.loadFieldDisplayCategories(TypeId.TotalsPageRowItem);
       this.viewState.insertColumnManager.displayCategories = [...displayCategories];
       this.setupFooterText(this.estimate, typeId);
     } else if (typeId === TypeId.WbsItem) {

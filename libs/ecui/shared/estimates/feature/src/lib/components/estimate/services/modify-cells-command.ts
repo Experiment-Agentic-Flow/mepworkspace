@@ -59,7 +59,7 @@ export class ModifyCellsCommand {
   public queryCommand(state: CommandState, arg?: any): boolean {
     const selection = this.viewState.getSelection();
     const viewInfo = this.viewState.getViewInfo();
-    const isEstimateItems = !(viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems);
+    const isEstimateItems = !(viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems);
 
     let canModify = isEstimateItems;
 

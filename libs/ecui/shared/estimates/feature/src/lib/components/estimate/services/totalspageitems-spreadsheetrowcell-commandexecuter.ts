@@ -434,7 +434,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
           // copy only certain rows on totals page
           if (copyThisRow && row.dataItem && (row.dataItem instanceof TotalsPageRowItem)) {
             const tprowitem = row.dataItem as TotalsPageRowItem;
-            copyThisRow = tprowitem.type != TotalsPageRowItemType.CostType &&
+            copyThisRow = tprowitem.type != TotalsPageRowItemType.LedgerCostType &&
                                       !tprowitem.isNetCosts &&
                                       !tprowitem.isGrandTotal;
           }
@@ -513,7 +513,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
               const tpRowItem = row.dataItem as TotalsPageRowItem;
               if (canCopy) {
                 canCopy = tpRowItem.id &&
-                                    tpRowItem.type !== TotalsPageRowItemType.CostType &&
+                                    tpRowItem.type !== TotalsPageRowItemType.LedgerCostType &&
                                     !tpRowItem.isNetCosts &&
                                     !tpRowItem.isGrandTotal;
               }
@@ -539,7 +539,7 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
         const tpRow = row.dataItem as TotalsPageRowItem;
         // Sometimes dataItem is EstimateItem
         if (row.dataItem instanceof TotalsPageRowItem) {
-          canCopy = (row && ! ViewRow.isDummyRow(row) && tpRow.type !== TotalsPageRowItemType.CostType && tpRow.canCopyCell(column.fieldName));
+          canCopy = (row && ! ViewRow.isDummyRow(row) && tpRow.type !== TotalsPageRowItemType.LedgerCostType && tpRow.canCopyCell(column.fieldName));
         }
       }
     }
@@ -823,7 +823,11 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     } else if (this.clipboard.containsRawText) {
       if (selection.isSingleCell && ViewRow.isDataItemRow(row)) {
         const tpRowItem = row.dataItem as TotalsPageRowItem;
-        canPaste = tpRowItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        //make sure there is a 'col' - user can click on the column to the right of the last column and we will get here with a missing 'col'
+        if (col) {
+          canPaste = tpRowItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellPaste);
+        }
+
         if (canPaste) {
           canPaste = this.canPasteRawTextClipboardValue(col, row);
         }

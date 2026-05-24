@@ -830,7 +830,8 @@ export class DefaultTwineViews {
     const viewName = "Totals Page - Ledger"
 
     const columnFieldNames = [
-      FieldPath.nameof<TotalsPageRowItem>("percent"),
+      FieldPath.nameof<TotalsPageRowItem>("calcType"),
+      FieldPath.nameof<TotalsPageRowItem>("value"),
       FieldPath.nameof<TotalsPageRowItem>("name"),
       FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total"),
       FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("quantity"),
@@ -846,8 +847,8 @@ export class DefaultTwineViews {
     const view = new ViewInfo(TypeId.TotalsPageRowItem, viewName, FieldPath.nameof<TotalsPageRowItem>("name"), undefined, columns, sorts, conditions);
     view.type = ViewInfoType.TrimbleSupplied;
     view.name = this.translation.translate('estimates.views.twineViews.totalsPageLedger');
-    view.id = viewName;
-    view.key = ViewInfoKeys.TotalsPage;
+    view.id = ViewInfoKeys.TotalsPageLedger;
+    view.key = ViewInfoKeys.TotalsPageLedger;
     return view;
   }
 
@@ -878,14 +879,30 @@ export class DefaultTwineViews {
     view.id = ViewInfoKeys.TotalsPage;
     view.key = ViewInfoKeys.TotalsPage;
 
+    const costTypeFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotalsByCostTypeCode") + ".*." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+    const totalFieldPath = FieldPath.nameof<TotalsPageRowItem>("calculatedTotals") + "." + FieldPath.nameof<TotalsPageItemCalculatedValue>("total");
+    const typeFieldPath = FieldPath.nameof<TotalsPageRowItem>("type");
+
     view.rowFormattingRules = [
-      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.PercentNet)],
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, typeFieldPath, "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularPercentOfNetCosts)],
         format: "P1:Z-",
-        matchColumnFieldName: ""
+        matchColumnFieldNames: [costTypeFieldPath, totalFieldPath]
       },
-      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, FieldPath.nameof<TotalsPageRowItem>("type"), "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.Hours)],
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, typeFieldPath, "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularPercentOfGrandCosts)],
+        format: "P1:Z-",
+        matchColumnFieldNames: [costTypeFieldPath, totalFieldPath]
+      },
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, typeFieldPath, "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularNetCostsPerUnit)],
+        format: "N2:Z-",
+        matchColumnFieldNames: [costTypeFieldPath, totalFieldPath]
+      },
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, typeFieldPath, "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularGrandCostsPerUnit)],
+        format: "N2:Z-",
+        matchColumnFieldNames: [costTypeFieldPath, totalFieldPath]
+      },
+      { conditions: [new ViewConditionInfo(TypeId.TotalsPageRowItem, typeFieldPath, "", DataType.Number, ConditionCriteria.EqualTo, TotalsPageRowItemType.TabularHours)],
         format: "N0:Z-",
-        matchColumnFieldName: ""
+        matchColumnFieldNames: [costTypeFieldPath, totalFieldPath]
       }
     ];
 
@@ -1072,7 +1089,12 @@ export class DefaultTwineViews {
     view = this.createTabularTotalsPageView();
     if (view) {
       this.namedViews.push({ name: view.name, creator: () => this.createTabularTotalsPageView() });
-	}
+	  }
+	
+    view = this.createLedgerTotalsPageView();
+    if (view) {
+      this.namedViews.push({ name: view.name, creator: () => this.createLedgerTotalsPageView() });
+	  }
 	
     view = this.createWbsItemView();
     if (view) {

@@ -354,15 +354,25 @@ export class ViewConditionInfo implements ConditionInfo {
     if (cond1.fieldDisplayName !== cond2.fieldDisplayName) {
       return false;
     }
+
     if (cond1.dataType !== cond2.dataType) {
       return false;
     }
+    
     if (cond1.criteria !== cond2.criteria) {
       return false;
     }
 
-    if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2) {
-      return false;
+    if (cond1.criteria === ConditionCriteria.InSetOfValues) {
+      const cond1SetOfValues = JSON.stringify(cond1.setOfValues);
+      const cond2SetOfValues = JSON.stringify(cond2.setOfValues);
+      if (cond1SetOfValues !== cond2SetOfValues) {
+        return false;
+      }
+    } else {
+      if (cond1.value !== cond2.value || cond1.value2 !== cond2.value2) {
+        return false;
+      }
     }
 
     if (cond1.matchCase !== cond2.matchCase) {
@@ -576,7 +586,7 @@ export class ViewOperationData {
 
 export interface ViewInfoRowFormattingRule {
   conditions: ViewConditionInfo[];
-  matchColumnFieldName: string;
+  matchColumnFieldNames: string[];
   format: string;
 }
 

@@ -30,6 +30,7 @@
         <div class="card scroll-box" style="height: calc(100% - 40px);">
           <div class="card-body p-0">
             <twineworkspace-field-list [displayCategories]="displayCategories" [disabledMembers]="disabledMembers"
+              [hiddenMembers]="hiddenMembers"
               [searchText]="searchTextLogic?.hasValue ? searchTextLogic?.value.trim() : ''"
               [searchTextMinLength]="searchTextMinLength" [selectionMode]="fieldSelectionMode" [headerMode]="fieldHeaderMode"
               (selectedIds)="onSelectedFieldIds($event)" (searchedCount)="onSearchedCount($event)">

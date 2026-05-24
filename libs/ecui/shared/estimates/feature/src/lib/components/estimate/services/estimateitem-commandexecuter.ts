@@ -110,7 +110,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       state.isDisabled = !canOpen;
 
       const viewInfo = this.viewState.getViewInfo();
-      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
         state.isHidden = !canOpen;
       }
     }
@@ -243,7 +243,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
       state.isDisabled = !canReprice;
 
       const viewInfo = this.viewState.getViewInfo();
-      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+      if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
         state.isHidden = canReprice;
         canReprice = false;
       }
@@ -386,7 +386,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         state.isDisabled = !canReprice;
 
         const viewInfo = this.viewState.getViewInfo();
-        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.WbsItems) {
+        if (viewInfo.key === ViewInfoKeys.TotalsPage || viewInfo.key === ViewInfoKeys.TotalsPageLedger || viewInfo.key === ViewInfoKeys.WbsItems) {
           state.isHidden = canReprice;
         }
       }

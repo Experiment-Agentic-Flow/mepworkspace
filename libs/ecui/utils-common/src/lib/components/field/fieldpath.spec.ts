@@ -140,6 +140,10 @@ describe('FieldPath', () => {
       expect(result).toBe(2);
       result = FieldPath.matchPartialPaths("test.1.hello", "test.1.hello");
       expect(result).toBe(3);
+      result = FieldPath.matchPartialPaths("test.*.hello", "test.1.hello");
+      expect(result).toBe(3);      
+      result = FieldPath.matchPartialPaths("test.*.hello", "test.1.*");
+      expect(result).toBe(3);      
     });
   });
 
