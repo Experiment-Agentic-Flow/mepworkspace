@@ -19,6 +19,7 @@ import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/esti
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedEstimatingSymbolPointsFeatureModule } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { IconButtonComponent } from '@hcworkspace/shared/estimating/user-interface/icon-button';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
@@ -112,6 +113,7 @@ import { featureScopeFactory } from './transloco.scope';
     DrawingFullNamePipe,
     LinkToEstimatingComponent,
     AutoBranchingRouteSelectorComponent,
+    IconButtonComponent,
   ],
   declarations: [
     AddImageComponent,
