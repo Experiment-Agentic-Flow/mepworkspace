@@ -191,7 +191,7 @@ describe('GenerateFileWizardComponent', () => {
   });
 
   it('should delegate export parameters change to the service', () => {
-    const exportParameters: Partial<ExportParameters> = { issueDate: '04/06/2026' };
+    const exportParameters: Partial<ExportParameters> = { issueDate: '04/07/2026' };
 
     component.handleExportParametersChanged(exportParameters);
 
