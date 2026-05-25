@@ -50,7 +50,8 @@ export class AddDrawingsWithoutConnectComponent {
           estimateId: this.selectedEstimateId,
           autoRenameDrawings: isAutoRenameEnabled,
           autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
-          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined
+          autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
+          isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
         }
       );
 

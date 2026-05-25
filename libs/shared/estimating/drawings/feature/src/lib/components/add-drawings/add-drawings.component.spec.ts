@@ -52,6 +52,7 @@ describe('AddDrawingsComponent', () => {
       allActiveAndInactiveDrawings$: of(mockDrawings),
       isAutoRenameEnabled: signal(true),
       runTitleBlockExtraction: signal(false),
+      isTextSearchEnabled: signal(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -749,7 +750,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: '',
-          autoRenameSuffix: ''
+          autoRenameSuffix: '',
+          isTextSearchEnabled: false
         }
       );
       expect(console.log).not.toHaveBeenCalled();
@@ -856,7 +858,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: 'DRAWING_',
-          autoRenameSuffix: '_V1'
+          autoRenameSuffix: '_V1',
+          isTextSearchEnabled: false
         }
       );
 
@@ -897,7 +900,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: '',
-          autoRenameSuffix: ''
+          autoRenameSuffix: '',
+          isTextSearchEnabled: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -956,7 +960,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: '',
-          autoRenameSuffix: ''
+          autoRenameSuffix: '',
+          isTextSearchEnabled: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -993,7 +998,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: '',
-          autoRenameSuffix: ''
+          autoRenameSuffix: '',
+          isTextSearchEnabled: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -1034,7 +1040,8 @@ describe('AddDrawingsComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: 'PRE_',
-          autoRenameSuffix: '_SUF'
+          autoRenameSuffix: '_SUF',
+          isTextSearchEnabled: false
         }
       );
 
@@ -1060,7 +1067,35 @@ describe('AddDrawingsComponent', () => {
         [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
         {
           estimateId: 'selected_estimate_Id',
-          autoRenameDrawings: false
+          autoRenameDrawings: false,
+          isTextSearchEnabled: false
+        }
+      );
+    });
+
+    it('should pass isTextSearchEnabled as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      (projectFilesFacade.uploadFileToConnect as jest.Mock).mockReturnValue(
+        Promise.resolve({ connectFileIdPromise: 'connectFileId' })
+      );
+      jest.spyOn(drawingsFacade, 'runTitleBlockExtraction').mockImplementation(signal(true));
+      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+
+      createComponent();
+
+      await component.onFileUploaded(mockFile);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledExactlyOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: expect.anything() }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: true,
+          autoRenamePrefix: '',
+          autoRenameSuffix: '',
+          isTextSearchEnabled: true
         }
       );
     });
