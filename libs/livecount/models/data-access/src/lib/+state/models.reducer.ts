@@ -108,6 +108,26 @@ export const partialModelsReducer = createReducer<ModelsState>(
       modelsList: updatedModelsList,
     };
   }),
+  on(ModelsActions.updateModelFieldSuccess, (state, action) => {
+    const { modelId, fieldName, updatedValue, versionNumber } = action.request;
+    return {
+      ...state,
+      modelsList: state.modelsList.map((model) => {
+        if (model.id !== modelId) return model;
+
+        const isActiveVersion = model.activeVersion?.versionNumber === versionNumber;
+        return {
+          ...model,
+          activeVersion: isActiveVersion
+            ? { ...model.activeVersion, [fieldName]: updatedValue }
+            : model.activeVersion,
+          versions: model.versions.map((v) =>
+            v.versionNumber === versionNumber ? { ...v, [fieldName]: updatedValue } : v
+          ),
+        };
+      }),
+    };
+  }),
   on(ModelsActions.handleModelConversionSuccess, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: true,
