@@ -33,8 +33,7 @@ describe('ViewOptionsComponent', () => {
       selectedView$: EMPTY,
       saveGridViewSuccessEvent$: EMPTY,
       deleteGridViewSuccessEvent$: EMPTY,
-      updateGridViewFailureEvent$: EMPTY,
-      saveGridViewFailureEvent$: EMPTY,
+      gridViewSaveFailureEvent$: EMPTY,
       setGridEdited: (isEdited: boolean) => isGridEditedSignal.set(isEdited),
       isGridEdited: isGridEditedSignal,
     });
@@ -196,25 +195,10 @@ describe('ViewOptionsComponent', () => {
   });
 
   describe('Save changes failure toast', () => {
-    it('should call toastService.error when updateGridViewFailureEvent$ emits', () => {
+    it('should call toastService.error when gridViewSaveFailureEvent$ emits', () => {
       // Arrange
       const failureSubject = new BehaviorSubject<void>(undefined);
-      gridViewsFacade.updateGridViewFailureEvent$ = failureSubject.asObservable();
-      gridViewsFacade.saveGridViewFailureEvent$ = EMPTY;
-      createComponent();
-
-      // Act
-      failureSubject.next();
-
-      // Assert
-      expect(toastService.error).toHaveBeenCalledWith('gridViewsFeature.views.saveChangesFailureToast');
-    });
-
-    it('should call toastService.error when saveGridViewFailureEvent$ emits', () => {
-      // Arrange
-      const failureSubject = new BehaviorSubject<void>(undefined);
-      gridViewsFacade.saveGridViewFailureEvent$ = failureSubject.asObservable();
-      gridViewsFacade.updateGridViewFailureEvent$ = EMPTY;
+      gridViewsFacade.gridViewSaveFailureEvent$ = failureSubject.asObservable();
       createComponent();
 
       // Act
@@ -226,8 +210,7 @@ describe('ViewOptionsComponent', () => {
 
     it('should not call toastService.error when no failure events emit', () => {
       // Arrange
-      gridViewsFacade.updateGridViewFailureEvent$ = EMPTY;
-      gridViewsFacade.saveGridViewFailureEvent$ = EMPTY;
+      gridViewsFacade.gridViewSaveFailureEvent$ = EMPTY;
       createComponent();
 
       // Assert

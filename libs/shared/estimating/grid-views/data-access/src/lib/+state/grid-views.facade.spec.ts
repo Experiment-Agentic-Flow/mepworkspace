@@ -143,12 +143,12 @@ describe('GridViewsFacade', () => {
     });
   });
 
-  describe('updateGridViewFailureEvent$', () => {
+  describe('gridViewSaveFailureEvent$', () => {
     it('should emit when updateGridViewFailure is dispatched', () => {
       // Arrange
       const facade = TestBed.inject(GridViewsFacade);
       const emissions: unknown[] = [];
-      facade.updateGridViewFailureEvent$.subscribe(e => emissions.push(e));
+      facade.gridViewSaveFailureEvent$.subscribe(e => emissions.push(e));
 
       // Act
       actionsSubject.next(GridViewsActions.updateGridViewFailure({ error: 'err' }));
@@ -156,14 +156,12 @@ describe('GridViewsFacade', () => {
       // Assert
       expect(emissions.length).toBe(1);
     });
-  });
 
-  describe('saveGridViewFailureEvent$', () => {
     it('should emit when saveGridViewFailure is dispatched', () => {
       // Arrange
       const facade = TestBed.inject(GridViewsFacade);
       const emissions: unknown[] = [];
-      facade.saveGridViewFailureEvent$.subscribe(e => emissions.push(e));
+      facade.gridViewSaveFailureEvent$.subscribe(e => emissions.push(e));
 
       // Act
       actionsSubject.next(GridViewsActions.saveGridViewFailure({ error: 'err' }));
