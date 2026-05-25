@@ -27,7 +27,7 @@ export function resolveCpcDisplayText(rowData: any, translocoService: TranslocoS
   if (cpcValue.separateConductor?.isUsed) {
     displayText += translocoService.translate('bulkedit.cable.cpc.separate');
     if (cpcValue.separateConductor?.isAuto) {
-      displayText += ` (${translocoService.translate('bulkedit.cable.cpc.auto')})`;
+      displayText += ` (${translocoService.translate('bulkedit.common.auto')})`;
     } else {
         const sizeValue = cpcDisplayName?.separateConductorSizeDisplayName;
       if (sizeValue) {

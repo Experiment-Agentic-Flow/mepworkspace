@@ -26,6 +26,7 @@ import * as AssemblyActions from './assembly.actions';
 import { assemblyQuery } from './assembly.selectors';
 import { ViewerStateMachineService } from '../../services/viewer/viewer-state-machine.service';
 import {
+  finalizeModelWpSeedForPanel,
   resolveModelWpSeed,
 } from '../../mock-data/model-work-packages.mock';
 
@@ -202,11 +203,12 @@ export class AssemblyFacade {
    */
   public mergeRegistrySeedForModel(panelModelId: string, fileName?: string): void {
     const seed = resolveModelWpSeed(panelModelId, fileName);
+    const hydrated = seed ? finalizeModelWpSeedForPanel(seed, panelModelId) : undefined;
     this.store.dispatch(
       AssemblyActions.mergeRegistryFabricationSeed({
         panelModelId,
-        workPackages: seed?.workPackages ?? [],
-        assemblies: seed?.assemblies ?? [],
+        workPackages: hydrated?.workPackages ?? [],
+        assemblies: hydrated?.assemblies ?? [],
       })
     );
   }

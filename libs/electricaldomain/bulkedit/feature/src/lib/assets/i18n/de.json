@@ -14,8 +14,8 @@
         "no": "Nein",
         "save": "Speichern",
         "cancel": "Abbrechen",
-        "auto": "Automatisch",
-        "loadingEditor": "Editor wird geladen..."
+        "loadingEditor": "Editor wird geladen...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -74,7 +74,6 @@
         "cpc": {
             "cpc": "Schutzleiter",
             "separate": "Separat",
-            "auto": "Automatisch",
             "integral": "Integriert",
             "armoured": "Panzerung",
             "earth": "Erdleiter",
@@ -107,8 +106,7 @@
             "air": "Luft"
         },
         "thermalInsulation": {
-            "manual": "Manuell",
-            "auto": "Automatisch"
+            "manual": "Manuell"
         },
         "designAllowance": {
             "label": "Auslegungstoleranz",

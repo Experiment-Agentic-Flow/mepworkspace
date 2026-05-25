@@ -62,6 +62,7 @@ docs/
 ### Troubleshooting & Fixes
 
 - [3D Viewer Black Screen Fix](./troubleshooting/3D-VIEWER-BLACK-SCREEN-FIX.md) - Missing web3d packages
+- [Production local OAuth (`prod-local`)](./troubleshooting/PROD_LOCAL_OAUTH.md) - `invalid_grant` redirect_uri on localhost
 - [Modus 2.0 Fix](./troubleshooting/MODUS-2.0-FIX.md) - DOMException / duplicate custom element
 - [Shared Library Refactor Rollback](./troubleshooting/ROLLBACK-shared-library-refactor.md) - Rollback steps
 - [Viewer Toolbar Overflow Fix](./troubleshooting/VIEWER_TOOLBAR_OVERFLOW_FIX.md) - Toolbar button overflow
