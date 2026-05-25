@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { MEPFormTemplateDirective, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -21,16 +21,16 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   let component: CustomItemsTakeoffDetailComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffDetailComponent>;
   let customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
 
   beforeEach(async () => {
     customItemsTakeoffDetailFacade = MockService(CustomItemsTakeoffDetailFacade);
     spyOnAllFunctions(customItemsTakeoffDetailFacade);
     customItemsTakeoffDetailFacade.contentSize$ = EMPTY;
 
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    spyOnAllFunctions(coreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = EMPTY;
+    coreTakeoffApi = MockService(CoreTakeoffApi);
+    spyOnAllFunctions(coreTakeoffApi);
+    coreTakeoffApi.activeTakeoff$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
@@ -42,7 +42,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+      providers: [{ provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -84,14 +84,14 @@ describe('CustomItemsTakeoffDetailComponent', () => {
       expect(catalogComponent).toBeTruthy();
     });
 
-    it('should set catalogNumber with value from coreTakeoffFacade', () => {
+    it('should set catalogNumber with value from CoreTakeoffApi', () => {
       const takeoffDetail: ActiveTakeoff = {
         catalog: Catalog.Custom,
         catalogNumber: 'catalogNumber',
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      coreTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       expect(component.catalogNumber).toEqual('catalogNumber');
@@ -118,7 +118,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         description: 'itemDescription',
         itemId: 'itemId',
       } as ActiveTakeoff;
-      coreTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
+      coreTakeoffApi.activeTakeoff$ = of(takeoffDetail);
       initComponent();
 
       const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));

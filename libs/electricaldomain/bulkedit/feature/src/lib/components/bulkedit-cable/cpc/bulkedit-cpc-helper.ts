@@ -1,20 +1,21 @@
-import { BulkEditCableRowOptions, BulkEditColumnOptions, DisplayableCpc } from '@hcworkspace/electricaldomain/bulkedit/data-access';
-import { cpc, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-//import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DisplayableComplianceRules, DisplayableViewCable, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditColumnOptions, DisplayableCpc } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { Cpc } from '@hcworkspace/electricaldomain/cable/data-access';
+import { TranslocoService } from '@jsverse/transloco';
 
-export function getCpcColumn(): BulkEditColumnOptions {
+export function getCpcColumn(translocoService: TranslocoService): BulkEditColumnOptions {
   return {
     dataField: 'cpc',
-    caption: 'Cpc',
+    caption: translocoService.translate('bulkedit.cable.cpc.cpc'),
+    cssClass: 'column-header',
     allowEditing: true,
     width: 200,
     minWidth: 150,
-    calculateDisplayValue: (rowData: any) => resolveCpcDisplayText(rowData),
+    calculateDisplayValue: (rowData: any) => resolveCpcDisplayText(rowData, translocoService),
     editCellTemplate: 'cpcCellTemplate',
   };
 }
 
-export function resolveCpcDisplayText(rowData: any): string {
+export function resolveCpcDisplayText(rowData: any, translocoService: TranslocoService): string {
   if (!rowData.cpc) {
     return '';
   }
@@ -24,9 +25,9 @@ export function resolveCpcDisplayText(rowData: any): string {
   const cpcDisplayName = rowData.cpcDisplayName as DisplayableCpc;
 
   if (cpcValue.separateConductor?.isUsed) {
-    displayText += 'Separate';
+    displayText += translocoService.translate('bulkedit.cable.cpc.separate');
     if (cpcValue.separateConductor?.isAuto) {
-      displayText += ' (Auto)';
+      displayText += ` (${translocoService.translate('bulkedit.common.auto')})`;
     } else {
         const sizeValue = cpcDisplayName?.separateConductorSizeDisplayName;
       if (sizeValue) {
@@ -36,27 +37,27 @@ export function resolveCpcDisplayText(rowData: any): string {
   }
 
   if (cpcValue.integralConductor?.isUsed) {
-    displayText += 'Integral';
+    displayText += translocoService.translate('bulkedit.cable.cpc.integral');
   }
 
   if (cpcValue.armouredConductor?.isUsed) {
-    displayText += ', Armoured';
+    displayText += `, ${translocoService.translate('bulkedit.cable.cpc.armoured')}`;
   }
 
   if (cpcValue.earthConductor?.isUsed) {
-    displayText += ', Earth';
+    displayText += `, ${translocoService.translate('bulkedit.cable.cpc.earth')}`;
   }
 
   if (cpcValue.sheathedConductor?.isUsed) {
-    displayText += ', Sheathed';
+    displayText += `, ${translocoService.translate('bulkedit.cable.cpc.sheathed')}`;
   }
 
   if (cpcValue.metallicTrunking?.isUsed) {
-    displayText += ', Metallic Trunking';
+    displayText += `, ${translocoService.translate('bulkedit.cable.cpc.metallicTrunking')}`;
   }
 
   if (cpcValue.metallicConduit?.isUsed) {
-    displayText += ', Metallic Conduit';
+    displayText += `, ${translocoService.translate('bulkedit.cable.cpc.metallicConduit')}`;
   }
 
   return displayText.replace(/^, /, ''); // Remove leading comma if present

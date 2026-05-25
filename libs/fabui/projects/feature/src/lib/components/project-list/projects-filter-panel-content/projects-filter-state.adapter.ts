@@ -6,12 +6,13 @@ export interface ProjectsFilterDateRange {
   dateTo: string | null;
 }
 
-type ProjectsFilterSectionId = 'status' | 'projectType' | 'assignedShop';
+type ProjectsFilterSectionId = 'status' | 'projectType' | 'assignedShop' | 'generalContractor';
 
 type ProjectsFilterMappedStateKey =
   | 'selectedStatus'
   | 'selectedProjectType'
-  | 'selectedAssignedShop';
+  | 'selectedAssignedShop'
+  | 'selectedGeneralContractor';
 
 interface ProjectsStateSectionMapping {
   sectionId: ProjectsFilterSectionId;
@@ -24,6 +25,7 @@ const SECTION_MAPPINGS: ProjectsStateSectionMapping[] = [
   { sectionId: 'status', stateKey: 'selectedStatus' },
   { sectionId: 'projectType', stateKey: 'selectedProjectType' },
   { sectionId: 'assignedShop', stateKey: 'selectedAssignedShop' },
+  { sectionId: 'generalContractor', stateKey: 'selectedGeneralContractor' },
 ];
 
 function toSelectionArray(value: string | string[] | undefined): string[] {
@@ -90,6 +92,7 @@ export function buildProjectsFilterStateFromSelection(
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
+    selectedGeneralContractor: 'all',
     selectedTags: currentState?.selectedTags || [],
     sortBy: currentState?.sortBy || 'number',
   };

@@ -111,8 +111,17 @@ export class Layers {
 
   /**
    * Builds the wizard-shaped payload for a given estimate id and tenant.
-   * Extracted as a public helper so tests can assert on it without
-   * having to round-trip through the network.
+   * Extracted as a `static` public helper to keep the imperative
+   * `createLayersTree` body short and to make the request shape
+   * inspectable from the outside without sending an HTTP request.
+   *
+   * Today the e2e suite exercises this method indirectly via
+   * `createLayersTree` — there is no unit-test infrastructure under
+   * `apps/hcui-e2e` (Playwright e2e specs only), so the payload shape
+   * is verified end-to-end by the `LayersTree_<estimateId>` 201 the
+   * tree-create call produces. If a Jest/Vitest setup is added later,
+   * this method's pure construction step is the obvious first
+   * direct-assertion target — same input/output, no fixtures.
    */
   static buildLayersTreePayload(
     estimateId: string,

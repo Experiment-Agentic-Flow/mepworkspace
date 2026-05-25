@@ -1,6 +1,5 @@
-<div *dxTemplate="let cell of 'versionTemplate'" class="version-cell-container">
-  <div *transloco="let t; read: 'modelsFeature.newModelList'" class="version-cell-inner">
-    <span class="version-number-label">{{ cell.text }}</span>
+<div class="version-icon-container" *dxTemplate="let cell of 'versionIconTemplate'">
+  <ng-container *transloco="let t; read: 'modelsFeature.newModelList'">
     @if (cell.data.newestAvailableVersion != null) {
       <button
         #newVersionIcon
@@ -45,5 +44,5 @@
         <div *dxTemplate="let _ of 'content'">{{ t('addNewVersionTooltip') }}</div>
       </dx-tooltip>
     }
-  </div>
+  </ng-container>
 </div>

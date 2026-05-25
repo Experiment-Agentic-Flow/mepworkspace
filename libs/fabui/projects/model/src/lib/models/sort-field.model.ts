@@ -5,6 +5,7 @@ export const PROJECT_SORT_FIELDS = [
   'createdat',
   'description',
   'estimatedcompletion',
+  'generalcontractor.name',
   'jobsitecity',
   'jobsitecountry',
   'jobsitepostalcode',
