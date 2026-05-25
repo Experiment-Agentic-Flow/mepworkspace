@@ -134,7 +134,7 @@
         "columns": {
             "name": "Name",
             "description": "Beschreibung",
-            "loadTypeId": "Lasttyp",
+            "loadType": "Lasttyp",
             "isDomesticLighting": "Haushaltsbeleuchtung",
             "socketUsedByInstructedOrSkilledPerson": "Steckdose — Geschultes/Qualifiziertes Personal",
             "socketNotInDwelling": "Steckdose nicht in Wohngebäude",
