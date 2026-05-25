@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import {
   HcuiTakeoffCoreFeatureModule,
   MEPFormTemplateDirective,
@@ -27,26 +27,26 @@ import { SpecializedTakeoffPanelComponent } from './specialized-takeoff-panel.co
 describe('SpecializedTakeoffPanelComponent', () => {
   let component: SpecializedTakeoffPanelComponent;
   let fixture: ComponentFixture<SpecializedTakeoffPanelComponent>;
-
-  const assemblyFacadeMock = MockService(AssemblyFacade, {
-    takeoffCommitted: jest.fn(),
-    stageItemAddedToPreview: jest.fn(),
-    specializedAssemblyDescriptionChanged: jest.fn(),
-    assemblyCategoryChanged: jest.fn(),
-  });
-  const estimatesApiMock = MockService(EstimatesApi);
-  const coreTakeoffFacadeMock = MockService(CoreTakeoffFacade);
-  const navigationApiMock = MockService(NavigationApi);
+  let assemblyFacadeMock: AssemblyFacade;
+  let estimatesApiMock: EstimatesApi;
+  let coreTakeoffApiMock: CoreTakeoffApi;
+  let navigationApiMock: NavigationApi;
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    // Initialize mocks with minimal default values to satisfy the component's initialization dependencies.
-    // These values should not be used for test asssertions. Each test can and should override these values as needed.
-    assemblyFacadeMock.specializedAssemblyDescription = signal(undefined);
-    estimatesApiMock.currency = signal('');
-    coreTakeoffFacadeMock.activeTakeoff = signal({} as any);
-    navigationApiMock.sidebarWidth = signal('');
+    // Initialize mocks fresh each test with minimal default values.
+    // Each test can override these values as needed for its specific scenario.
+    assemblyFacadeMock = MockService(AssemblyFacade, {
+      takeoffCommitted: jest.fn(),
+      stageItemAddedToPreview: jest.fn(),
+      specializedAssemblyDescriptionChanged: jest.fn(),
+      assemblyCategoryChanged: jest.fn(),
+      specializedAssemblyDescription: signal(undefined),
+    });
+    estimatesApiMock = MockService(EstimatesApi, { currency: signal('') });
+    coreTakeoffApiMock = MockService(CoreTakeoffApi, { activeTakeoff: signal({} as any) });
+    navigationApiMock = MockService(NavigationApi, { sidebarWidth: signal('') });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -63,7 +63,6 @@ describe('SpecializedTakeoffPanelComponent', () => {
         { provide: NavigationApi, useValue: navigationApiMock },
         { provide: AssemblyFacade, useValue: assemblyFacadeMock },
         { provide: EstimatesApi, useValue: estimatesApiMock },
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeMock },
       ],
     })
       .overrideComponent(SpecializedTakeoffPanelComponent, {
@@ -92,6 +91,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
           ],
         },
       })
+      .overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApiMock })
       .compileComponents();
   });
 
@@ -152,7 +152,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
   describe('Base assembly', () => {
     describe('Accordian', () => {
       it('should set the title to match that of the selected assembly for takeoff', () => {
-        coreTakeoffFacadeMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({ id: 'takeoff-1', description: 'Assembly A' } as any);
         createComponent();
 
         expect(component.takeoffStages()[0].title).toBe('Assembly A');
@@ -214,7 +214,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       });
 
       it('should add items to preview and expand accessories accordion when clicked, and collapse wbs accordion', () => {
-        coreTakeoffFacadeMock.activeTakeoff = signal({ itemId: 'item-123', pricing: { priceTotal: 50 }, labor: { laborTotal: 25 } } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-123', pricing: { priceTotal: 50 }, labor: { laborTotal: 25 } } as any);
         createComponent();
 
         component.onAddBaseAssemblyClicked();
@@ -225,7 +225,7 @@ describe('SpecializedTakeoffPanelComponent', () => {
       });
 
       it('should call stageItemAddedToPreview with undefined totals when pricing/labor is absent', () => {
-        coreTakeoffFacadeMock.activeTakeoff = signal({ itemId: 'item-456' } as any);
+        coreTakeoffApiMock.activeTakeoff = signal({ itemId: 'item-456' } as any);
         createComponent();
 
         component.onAddBaseAssemblyClicked();

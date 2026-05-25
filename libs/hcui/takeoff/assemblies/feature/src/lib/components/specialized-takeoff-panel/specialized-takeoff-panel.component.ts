@@ -5,7 +5,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SpecializedTakeoffStages } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { NavigationApi } from '@hcworkspace/shared/application/navigation/api';
@@ -44,9 +44,9 @@ export class SpecializedTakeoffPanelComponent {
   private navigationApi = inject(NavigationApi);
   private assemblyFacade = inject(AssemblyFacade);
   private estimatesApi = inject(EstimatesApi);
-  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private coreTakeoffApi = inject(CoreTakeoffApi);
   private translocoService = inject(TranslocoService);
-  private baseAssemblyDescription = computed(() => this.coreTakeoffFacade.activeTakeoff().description || '');
+  private baseAssemblyDescription = computed(() => this.coreTakeoffApi.activeTakeoff().description || '');
 
   featureScope = featureScopeName;
   visible = model<boolean>(true);
@@ -100,7 +100,7 @@ export class SpecializedTakeoffPanelComponent {
   }
 
   onAddBaseAssemblyClicked() {
-    const activeTakeoff = this.coreTakeoffFacade.activeTakeoff();
+    const activeTakeoff = this.coreTakeoffApi.activeTakeoff();
     this.assemblyFacade.stageItemAddedToPreview(activeTakeoff.itemId, activeTakeoff.pricing?.priceTotal, activeTakeoff.labor?.laborTotal);
     this.selectedStageIndex = SpecializedTakeoffStages.Accessories;
     this.selectedWbsAccordionIndex = -1; // collapse WBS accordion after adding base assembly items to preview grid

@@ -53,30 +53,33 @@ export class AssemblyListItemComponent {
     }
   }
 
-  getStatusBadgeColor(): string {
+  getStatusLabel(): string {
     const status = this.assembly().fabDataAssembly?.assemblyStatus;
-    if (!status) return 'high-contrast';
+    return !status || status === AssemblyStatusType.None ? 'Not Started' : status;
+  }
 
+  getStatusChipBgColor(): string {
+    const status = this.assembly().fabDataAssembly?.assemblyStatus;
     switch (status) {
-      case AssemblyStatusType.None:
-        return 'high-contrast';
       case AssemblyStatusType.ReadyForFabrication:
-        return 'warning';
+        return '#e87722';
       case AssemblyStatusType.InFabrication:
-        return 'primary';
+        return '#0063a3';
       case AssemblyStatusType.Fabricated:
+        return '#1e8a44';
       case AssemblyStatusType.Shipped:
+        return '#0891b2';
       case AssemblyStatusType.Installed:
-        return 'success';
+        return '#1e8a44';
       case AssemblyStatusType.Mixed:
-        return 'secondary';
+        return '#6a6e79';
       default:
-        return 'high-contrast';
+        return '#6a6e79';
     }
   }
 
-  getStatusLabel(): string {
-    return this.assembly().fabDataAssembly?.assemblyStatus || 'None';
+  getStatusChipTextColor(): string {
+    return '#ffffff';
   }
 
   getMaterialColor(material: string): string {
