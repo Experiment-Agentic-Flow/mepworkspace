@@ -144,6 +144,7 @@ import { logrocketDataAccessConfig } from './module-configs/logrocket-data-acces
 import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { navigationConfig } from './module-configs/navigation.config';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
@@ -172,6 +173,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 import { provideUserCompanySettingsConfig } from '@hcworkspace/shared/estimating/user-company-settings/api';
+import { provideUserProfileConfig, UserProfileConfig } from '@hcworkspace/shared/user-profile/api';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -283,6 +285,11 @@ const env = browserWindow['__environment'] || {};
         feature_companyDetails: signal(environment.featureCompanyDetails)
       };
     }),
+    provideUserProfileConfig((): UserProfileConfig => {
+      return {
+        isNewUserProfileEnabled: signal(true),
+      };
+    }),
   ],
   imports: [
     AppEndpointModule,
@@ -349,7 +356,7 @@ const env = browserWindow['__environment'] || {};
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
-    SharedApplicationNavigationDataAccessModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
     SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,

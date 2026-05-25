@@ -1,15 +1,12 @@
-import { Location } from '@angular/common';
-import { Component, inject, NgZone, OnInit, OnDestroy, Renderer2, signal, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, NgZone, OnInit, OnDestroy, Renderer2, ChangeDetectorRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { cloneDeep } from 'lodash';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { KeyboardEventKey, SnackbarEntryMessageType, SnackbarService, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import {
   ConnectionStatus,
   FormatParse,
   MultiWindowMessage,
-  ModalUrlService,
   MultiWindowManager,
   TranslationUtils,
 } from '@hcworkspace/ecui/utils-common';
@@ -23,9 +20,7 @@ import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
-import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
 import * as wijmoInput from '@mescius/wijmo.input';
@@ -35,17 +30,6 @@ import { Store } from '@ngrx/store';
 validateDevExtremeLicense();
 validateWijmoLicense();
 
-class FeatureMenuItem {
-  text: string;
-  translocoKey: string;
-  link: string;
-  icon: string;
-  isSvgIcon = true;
-  selected = false;
-  featureName: string;
-  id: string;
-}
-
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -53,11 +37,6 @@ class FeatureMenuItem {
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
-  showVerticalMenu = false;
-  showRightNavMenu = true;
-  menuData = null;
-  featureMenuItems: FeatureMenuItem[] = [];
-  graphicalTakeoffMenuItems: FeatureMenuItem[] = [];
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
@@ -95,18 +74,6 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly featureName2DTO = 'TwoDTO';
 
   alive = true;
-
-  userName: string;
-  userEmail: string;
-  companyName: string;
-  private unsubscribe = new Subject<void>();
-
-  titleBarItem = signal<TitleBarItem | undefined>(undefined);
-  allTitleBarItems: TitleBarItem[];
-
-  idleTimeout: number = 0;
-  estimateId: string;
-  allEstimates: MEPEstimateDto[];
   disableApplication = false;
   isTranslationLoaded = false;
 
@@ -136,14 +103,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private translation: TranslocoService,
-    private readonly modalUrlService: ModalUrlService,
     private customerFacade: CustomerFacade,
     private companySetupFacade: CompanySetupFacade,
-    private location: Location,
     private sharedEstimateService: SharedEstimateService,
-    private titleBarService: TitleBarService,
     private aptrinsicService: AptrinsicService,
-    private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
@@ -176,50 +139,15 @@ export class AppComponent implements OnInit, OnDestroy {
       // Check if current route is the customer page (shared page with independent spinner)
       this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
 
-      if (event.url.includes(this.drawingsURL)) {
+      if (event.url.includes('/drawings')) {
         const estimateIdFromUrl = event.url.split('=')[1];
         this.setEstimateId(estimateIdFromUrl);
-
-        const activeEstimate = this.allEstimates.find((estimate) => estimate.id === estimateIdFromUrl);
         this.multiWindowManager.scheduleRegisterAsChild(estimateIdFromUrl);
-
-        this.titleBarItem.set({ id: activeEstimate.id, name: activeEstimate.name });
-
-        this.showRightNavMenu = false;
-      } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
-        // TODO MEPTW-5689
-        // The code that was previously here was setting up the correct estimate name in the title bar for scenarios with multiple estimates opened in different windows.
-        // But the drawings which were actually loaded were not necessarily the correct ones.
-        this.showRightNavMenu = false;
-      } else {
-        this.showRightNavMenu = true;
       }
-
-      const drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.featureName2DTO);
-      if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
-        if (!this.featureMenuItems.includes(drawingsMenu)) {
-          let estimateMenuIndex = this.featureMenuItems.findIndex(
-            (f) => f.featureName === this.featureNameEstimates
-          );
-          if (estimateMenuIndex > -1) {
-            this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
-          }
-        }
-      } else {
-        this.featureMenuItems.remove(drawingsMenu);
-      }
-
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) {
-        this.setTitleBarItem(undefined)
-      };
     });
   }
 
-  wijmoSetup() {
-    // The Wijmo Date Picker has a a drop-arrow to show display calendar selector UI, but the Date-Time picker shows a nice calendar icon
-    // (as well as a time icon) to display the calendar selector UI.  We would like to show the calendar icon for the Date Picker too.
-    // This is Wijmo's suggest solution for this. (see https://developer.mescius.com/wijmo/demos/Input/InputDate/Customization/angular)
-
+  private wijmoSetup() {
     wijmoInput.InputDate.controlTemplate =
       '<div style="position:relative" class="wj-template">' +
       '<div class="wj-input">' +
@@ -267,11 +195,9 @@ export class AppComponent implements OnInit, OnDestroy {
         withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
       )
       .subscribe(([x, lr]) => {
-        this.userName = x.name;
-        this.userEmail = x.email;
-        localStorage.setItem('userName', this.userName);
-        localStorage.setItem('userEmail', this.userEmail);
-        localStorage.setItem('userId', x.uuid);
+        localStorage.setItem('userName', x!.name);
+        localStorage.setItem('userEmail', x!.email);
+        localStorage.setItem('userId', x!.uuid);
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
         localStorage.setItem('environment_dev', environment.env === 'dev' ? true.toString() : false.toString());
@@ -281,8 +207,6 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
     this.logRocketService.initLogRocket();
-
-    this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
       localStorage.setItem('languageId', lang);
@@ -371,38 +295,17 @@ export class AppComponent implements OnInit, OnDestroy {
       this.setEstimateId(id);
     });
 
-    this.titleBarService.allTitleBarItems$.pipe(takeUntil(this.unsubscribe)).subscribe((allTitleBarItems) => {
-      this.allTitleBarItems = allTitleBarItems;
-    });
-
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
-      let titleBarItem = this.titleBarItemNameChange(nameAndId);
-      this.setTitleBarItem(titleBarItem);
-    });
-
-    this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
-      this.titleBarItemChanged(titleBarItem);
-    });
-
-    this.utilityService.signOut$.subscribe((data) => {
-      if (data) {
-        this.signOut();
-      }
-    });
-
-    // Listen estimate grid info name changes and update 2d takeoff page state and title bar
+    // Listen estimate grid info name changes and update state
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: MultiWindowMessage) => {
       if (value.event === 'renameEstimate') {
-        let estimate: MEPEstimateDto = value.data.estimate;
+        const estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(cloneDeep(estimate));
-        this.titleBarItem.set({ id: estimate.id, name: estimate.name });
       }
     });
 
     // sync ngrx store on multiple tabs
     this.renderer.listen('window', 'storage', (event) => {
       if (event.key.startsWith('ngxmw_w')) {
-        // Ignore ngx-multi-window events to prevent pollution of the redux dev tools action log
         return;
       }
       this.store.dispatch(new Storage(event.key));
@@ -410,20 +313,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
       this.ngZone.run(() => {
-        let drawingsMenu = this.featureMenuItems.find((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
         if (status.connectionStatus === ConnectionStatus.Connected || status.connectionStatus === ConnectionStatus.Pending) {
-          if (drawingsMenu && !drawingsMenu.selected) {
-            drawingsMenu.selected = true;
-            this.cdr.detectChanges();
-            this.estimatesFacade.openingCanvasTab(false);
-
-          }
+          this.estimatesFacade.openingCanvasTab(false);
         } else if (status.connectionStatus === ConnectionStatus.Disconnected) {
-          if (drawingsMenu && drawingsMenu.selected) {
-            drawingsMenu.selected = false;
-            this.estimatesFacade.openingCanvasTab(false);
-            this.cdr.detectChanges();
-          }
+          this.estimatesFacade.openingCanvasTab(false);
           if (status.selfWasChild) {
             if (!this.disableApplication) {
               this.disableApplication = true;
@@ -439,76 +332,12 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private showAlert(key: string) {
-    let message = this.translation.translate(key);
+    const message = this.translation.translate(key);
     alert(message);
   }
 
-  get isSharedPage(): boolean {
-    const currentPath = this.location.path();
-    return (
-      currentPath.indexOf(this.drawingsURL) > -1 ||
-      currentPath.indexOf(this.graphicalTakeoffURL) > -1 ||
-      currentPath.indexOf(this.settingsURL) > -1 ||
-      currentPath.indexOf(this.eulaURL) > -1
-    );
-  }
-
-  setEstimateId(id: string) {
+  setEstimateId(id: string | undefined) {
     this.estimateId = id;
-  }
-
-  private navigateAndSelect(url: string, id: string) {
-    this.router.navigate([url]).then(() => this.titleBarService.selectTitleBarItem(id));
-  }
-
-  switchTitleBarItem(id: string) {
-    if (id) {
-      const titleBarMode = this.titleBarService.titleBarMode;
-
-      if (titleBarMode === TitleBarMode.Estimate) {
-        const url = this.estimateURL + '/' + id;
-        this.setEstimateId(id);
-        this.navigateAndSelect(url, id);
-      } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
-        const url = this.labEqRateTableURL + '/' + id;
-        this.navigateAndSelect(url, id);
-      } else if (titleBarMode === TitleBarMode.LabEqDatabase) {
-        const url = this.labEqDatabaseURL + '/' + id;
-        this.navigateAndSelect(url, id);
-      }
-    }
-  }
-
-  returnToParent() {
-    const titleBarMode = this.titleBarService.titleBarMode;
-    const currentTitleBarItem = this.titleBarItem();
-    if (titleBarMode === TitleBarMode.Estimate) {
-      const estimate = currentTitleBarItem as Estimate;
-      if (estimate) {
-        this.router.navigate([`/projects/${estimate.projectId}/estimates`]);
-      }
-    } else if (titleBarMode === TitleBarMode.LabEqRateTable) {
-      const labEqRateTable = currentTitleBarItem as LabEqRateTable;
-      if (labEqRateTable) {
-        this.router.navigate([`/labor/tables/${labEqRateTable.databaseId}`]);
-      }
-    }
-  }
-
-  private isSidebarShow(event: NavigationEnd): boolean {
-    if (event.url === this.settingsURL || event.url === this.eulaURL) {
-      return false;
-    }
-    return true;
-  }
-
-  private setTitleBarItem(titleBarItem: TitleBarItem) {
-    if (titleBarItem && (this.router.url.includes(titleBarItem.id) || !titleBarItem.id)) {
-      this.titleBarItem.set(titleBarItem);
-    } else {
-      this.allTitleBarItems = undefined;
-      this.titleBarItem.set(undefined);
-    }
   }
 
   ngOnDestroy() {
@@ -707,15 +536,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   languageChanged() {
     FormatParse.translationLoaded(this.translation);
-    this.translateMenuItems();
     document.title = this.translation.translate('appName');
-    this.setTitleBarLabels();
   }
 
-  dumpTranslocoDifferences(event: TranslocoEvents) {
+  private dumpTranslocoDifferences(event: TranslocoEvents) {
     if (event?.payload && event?.payload.scope === null) {
-      let langNames = this.translation.getAvailableLangs();
-      let otherNameLang = event.payload.langName;
+      const langNames = this.translation.getAvailableLangs();
+      const otherNameLang = event.payload.langName;
       let baseLangName: string = '';
       if (typeof langNames[0] == 'string') {
         baseLangName = langNames[0];
@@ -725,10 +552,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
       if (otherNameLang != baseLangName) {
         try {
-          let translations = this.translation['translations'] as Map<string, object>;
-          let baseLang = translations.get(baseLangName);
-          let otherLang = translations.get(otherNameLang);
-          if (otherLang) {
+          const translations = this.translation['translations'] as Map<string, object>;
+          const baseLang = translations.get(baseLangName);
+          const otherLang = translations.get(otherNameLang);
+          if (baseLang && otherLang) {
             TranslationUtils.compareLanguages(
               { key: baseLangName, value: baseLang },
               { key: otherNameLang, value: otherLang }
