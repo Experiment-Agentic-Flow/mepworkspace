@@ -75,7 +75,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   } as const;
   private pendingBatchUpdate : {
     devices: DisplayableDeviceCombination[],
-    selectedDevice: DisplayableDeviceCombination,
+    perRowAppliedStates: DisplayableDeviceCombination[],
     selectedKeys: string[],
   } | null = null; 
  
@@ -83,6 +83,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     { value: true, text: 'Yes' },
     { value: false, text: 'No' },
   ];
+  private readonly EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
 
   bulkProtectiveDevicesSignal = this.bulkEditFacade.bulkProtectiveDevicesSignal;
   bulkProtectiveDevicesLoadedSignal = this.bulkEditFacade.bulkProtectiveDevicesLoadedSignal;
@@ -269,21 +270,28 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
       const targetRows = this.navigationService.bulkEditTargetRows;
       const deviceField = getDeviceUITypeName(this.navigationService.deviceType);
 
-      const selectedDevice : DisplayableDeviceCombination = {
-        ocpd : deviceField === OCPD ? this.buildSelectedDevice() : null,
-        rcd : deviceField === RCD ? this.buildSelectedDevice() : null,
-        afdd : deviceField === AFDD ? this.buildSelectedDevice() : null,
-        hasRcd : this.navigationService.hasRcd,
-        hasAfdd : this.navigationService.hasAfdd,
-      };
-
       // Collect the pre-edit DisplayableDeviceCombination for each target row
       const devices = this.bulkProtectiveDevicesSignal().filter(d => targetRows.some(row => row.ownerId === d.ownerId && row.locationId === d.locationId));
+
+      const perRowAppliedStates = devices.map(device => {
+        const existingDevice = device[deviceField.toLowerCase() as 'ocpd' | 'rcd' | 'afdd'];
+        const newDevice = this.buildSelectedDevice(existingDevice?.id || this.EMPTY_GUID);
+
+        return {
+          ...device,
+          ocpd: null,
+          rcd: null,
+          afdd: null,
+          [deviceField.toLowerCase()]: newDevice,
+          hasRcd: this.navigationService.hasRcd,
+          hasAfdd: this.navigationService.hasAfdd,
+        } as DisplayableDeviceCombination;
+      });
 
       // Capture — don't dispatch yet (grid isn't rendered)
       this.pendingBatchUpdate = {
         devices,
-        selectedDevice,
+        perRowAppliedStates,
         selectedKeys: [...this.navigationService.bulkEditSelectedKeys],
       };
     }
@@ -512,10 +520,10 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
 
   private onContentReady(event : ContentReadyEvent): void {
     if (this.pendingBatchUpdate) {
-      const { devices, selectedDevice, selectedKeys } = this.pendingBatchUpdate;
+      const { devices, perRowAppliedStates, selectedKeys } = this.pendingBatchUpdate;
       this.pendingBatchUpdate = null;
 
-      this.bulkEditFacade.batchUpdateProtectiveDevices(this.projectId, devices, selectedDevice);
+      this.bulkEditFacade.batchUpdateProtectiveDevices(this.projectId, devices, perRowAppliedStates);
       
       this.preserveGridSelection(event.component, selectedKeys);
       return;
@@ -534,7 +542,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   }
   
   // The whole object needs to be built to avoid the coercions in the backend
-  private buildSelectedDevice() : ProtectiveDevice {
+  private buildSelectedDevice(existingDeviceId: string) : ProtectiveDevice {
     return {
       protectiveDeviceType: {
         pdKey: {
@@ -545,7 +553,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         },
         circuitProtectionDeviceType: this.navigationService.deviceType,
       },
-      id: this.navigationService.selectedDevice?.id ?? '',
+      id: existingDeviceId,
       isAutoRating: this.navigationService.isAutoRating ?? false,
       rating: this.navigationService.rating ?? 0,
       family: this.navigationService.deviceData?.family ?? null,
