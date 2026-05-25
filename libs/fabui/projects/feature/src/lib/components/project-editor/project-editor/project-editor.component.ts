@@ -13,7 +13,7 @@ import { ProjectEditorSiteAddressComponent } from '../project-editor-site-addres
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
+import { ModusWcButton, ModusWcIcon, ModusWcSkeleton } from '@trimble-oss/moduswebcomponents-angular';
 import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
@@ -30,6 +30,7 @@ import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shar
     ProjectEditorTagsComponent,
     ModusWcButton,
     ModusWcIcon,
+    ModusWcSkeleton,
     FabuiLayoutComponent,
     FabuiModusWcModal,
   ],
@@ -237,6 +238,15 @@ export class ProjectEditorComponent {
 
   backLink(): UrlTree | string[] {
     return buildReturnUrlLink(this.router, this.returnUrl());
+  }
+
+  navigateBack(): void {
+    const link = this.backLink();
+    if (link instanceof UrlTree) {
+      this.router.navigateByUrl(link);
+      return;
+    }
+    this.router.navigate(link);
   }
 
   private buildUpdateRequest(_base: Project | null, draft: Partial<Project>): UpdateProjectRequest {

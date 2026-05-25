@@ -1,17 +1,31 @@
 <fabui-layout *transloco="let t; prefix: 'projects.editor'">
   <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="project-editor__header">
-    <div fabuiLeft>
-      <a class="project-editor__header-back" [routerLink]="backLink()">
-        <modus-wc-button [size]="'md'" [variant]="'borderless'" [color]="'primary'">
+    <div fabuiLeft class="project-editor__header--left">
+      <!--
+      <a class="project-editor__header-back" [routerLink]="backLink()">Back</a>
+      -->
+      <modus-wc-button
+        [type]="'button'"
+        [size]="'md'"
+        [shape]="'square'"
+        [variant]="'borderless'"
+        [color]="'tertiary'"
+        (buttonClick)="navigateBack()"
+      >
           <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
-          <span>BACK</span>
-        </modus-wc-button>
-      </a>
+      </modus-wc-button>
     </div>
-    <div fabuiContent>
-      <h1>{{ project()?.name || t('title') }}</h1>
+    <div fabuiContent class="project-editor__header--content">
+      @if (project()) {
+        <h1>{{ project()?.name }}</h1>
+        <h2>{{ project()?.description }}</h2>
+      } @else {
+        <modus-wc-skeleton [shape]="'rectangle'" [width]="'75%'" [height]="'2rem'"></modus-wc-skeleton>
+        <div [style.height]="'0.25rem'"></div>
+        <modus-wc-skeleton [shape]="'rectangle'" [width]="'50%'" [height]="'1.5rem'"></modus-wc-skeleton>
+      }
     </div>
-    <div fabuiRight></div>
+    <div fabuiRight class="project-editor__header--right"></div>
   </fabui-layout>
 
   <fabui-layout fabuiContent [direction]="'row'" [fill]="'content'" [responsive]="{sm: { direction: 'column', layout: 'header-content-footer' }}" class="project-editor__body">

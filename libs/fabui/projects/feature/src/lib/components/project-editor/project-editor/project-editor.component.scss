@@ -22,8 +22,32 @@
   @extend .gap;
   @extend .pad;
   padding-bottom: 0;
-  & h1 {
-    margin: 0;
+  & .project-editor__header--left {
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  & .project-editor__header--content {
+    min-height: 3.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    & h1 {
+      margin: 0;
+    }
+    & h2 {
+      margin: 0;
+      font-size: var(--modus-wc-font-size-sm, 0.875rem);
+      color: var(--fab-color-text-secondary);
+      line-height: 1.5;
+      font-weight: 400;
+    }
+  }
+  & .project-editor__header--right {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
   }
 }
 
