@@ -1,0 +1,66 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+
+  // default is secondary-ghost
+  --selected-bg: #{$col_blue_pale};
+  --hover-bg: #{$col_neutral_gray_0};
+  --active-bg: #{$col_neutral_gray_1};
+  --fg: #{$col_trimble_brand_neutral_gray};
+  --active-fg: var(--fg);
+  --selected-fg: #{$col_blue};
+
+  &.alt-ghost {
+    --hover-bg: #{$col_purple_pale_1};
+    --active-bg: #{$col_purple_pale_2};
+    --fg: #{$col_purple};
+    --active-fg: #{$col_purple_dark};
+  }
+
+  ::ng-deep svg-icon {
+    --fill: var(--fg);
+    --stroke: var(--fg);
+  }
+
+  &.selected {
+    // define .selected style before :hover etc. to ensure :hover etc. styles take precedence
+    background: var(--selected-bg);
+
+    ::ng-deep svg-icon {
+      --fill: var(--selected-fg);
+      --stroke: var(--selected-fg);
+    }
+  }
+
+  &:hover {
+    background: var(--hover-bg);
+
+    ::ng-deep svg-icon {
+      --fill: var(--fg);
+      --stroke: var(--fg);
+    }
+  }
+
+  &:active {
+    background: var(--active-bg);
+
+    ::ng-deep svg-icon {
+      --fill: var(--active-fg);
+      --stroke: var(--active-fg);
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &[disabled] {
+    opacity: 0.3;
+  }
+}
