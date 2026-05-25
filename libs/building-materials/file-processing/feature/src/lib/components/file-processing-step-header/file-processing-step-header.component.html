@@ -1,7 +1,10 @@
 <div class="file-processing-header-container">
-  @if (isFileLoading()) {
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  } @else {
+  @if (isFileLoading() || stepLoadingService.isLoading()) {
+    <div class="step-loading-overlay" [mepSpinner]="true" mepSpinnerSize="small" mepSpinnerPosition="centre">
+      <span class="step-loading-text">Loading data...</span>
+    </div>
+  }
+  @if (!isFileLoading()) {
     <div class="header">
       <div class="header-top">
         <modus-wc-tooltip [content]="file()?.fileName ?? ''" position="bottom">

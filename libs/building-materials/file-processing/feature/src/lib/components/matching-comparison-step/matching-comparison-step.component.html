@@ -19,6 +19,7 @@
       [columnAutoWidth]="true"
       [remoteOperations]="{ paging: true }"
       [scrolling]="{ useNative: false, showScrollbar: 'onHover' }"
+      [loadPanel]="{ enabled: isFirstLoadDone() }"
       (onCellPrepared)="onCellPrepared($event)"
       (onRowClick)="onRowClick($event)"
       (onRowPrepared)="onRowPrepared($event)"
