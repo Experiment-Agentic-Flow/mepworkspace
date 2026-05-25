@@ -54,7 +54,6 @@ export class WorkPackageListComponent {
 
   // Outputs
   readonly workPackageClicked = output<IFabItem>();
-  readonly focusInViewerRequested = output<IFabItem>();
   readonly openInFocusRequested = output<IFabItem>();
   readonly editRequested = output<IFabItem>();
   readonly deleteRequested = output<IFabItem>();

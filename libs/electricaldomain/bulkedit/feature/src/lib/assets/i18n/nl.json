@@ -14,7 +14,8 @@
         "no": "Nee",
         "save": "Opslaan",
         "cancel": "Annuleren",
-        "loadingEditor": "Editor laden..."
+        "loadingEditor": "Editor laden...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {  
         "emptyState": "Geen beveiligingsapparaten gevonden voor dit project.",
@@ -24,7 +25,10 @@
             "protectedComponentName": "Naam beschermd onderdeel",
             "ocpd": "OCPD",
             "rcd": "RCD",
-            "afdd": "AFDD"
+            "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD aardlekselectiviteit",
+      "rcdEarthFaultSelectivity": "RCD aardlekselectiviteit",
+      "afddEarthFaultSelectivity": "AFDD aardlekselectiviteit"
         }
     },
     "cable": {
@@ -70,7 +74,6 @@
         "cpc": {
             "cpc": "Beveiligingsgeleider",
             "separate": "Afzonderlijk",
-            "auto": "Automatisch",
             "integral": "Geïntegreerd",
             "armoured": "Aardegeleider",
             "earth": "Aardscherm",
@@ -103,8 +106,7 @@
             "air": "Lucht"
         },
         "thermalInsulation": {
-            "manual": "Handmatig",
-            "auto": "Automatisch"
+            "manual": "Handmatig"
         },
         "designAllowance": {
             "label": "Ontwerptolerantie",
