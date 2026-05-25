@@ -12,6 +12,7 @@ jest.mock('@trimble-oss/moduswebcomponents-angular', () => {
     ModusWcDate: makeStub('modus-wc-date'),
     ModusWcFileDropzone: makeStub('modus-wc-file-dropzone'),
     ModusWcIcon: makeStub('modus-wc-icon'),
+    ModusWcSkeleton: makeStub('modus-wc-skeleton'),
     ModusWcInputFeedback: makeStub('modus-wc-input-feedback'),
     ModusWcInputLabel: makeStub('modus-wc-input-label'),
     ModusWcModal: makeStub('modus-wc-modal'),
