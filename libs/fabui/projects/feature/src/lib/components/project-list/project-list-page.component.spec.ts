@@ -231,6 +231,7 @@ describe('ProjectListPageComponent', () => {
 		selectedProjectType: 'all',
 		selectedDueDate: 'all',
 		selectedAssignedShop: 'all',
+		selectedGeneralContractor: 'all',
 		selectedTags: [],
 		sortBy: 'number',
 	};
@@ -268,6 +269,11 @@ describe('ProjectListPageComponent', () => {
 
 		it('should count active assigned shop filter', () => {
 			component.currentFilterState.set({ ...baseFilterState, selectedAssignedShop: 'Shop A' });
+			expect(component.activeFilterCount()).toBe(1);
+		});
+
+		it('should count active general contractor filter', () => {
+			component.currentFilterState.set({ ...baseFilterState, selectedGeneralContractor: ['Builder One'] });
 			expect(component.activeFilterCount()).toBe(1);
 		});
 

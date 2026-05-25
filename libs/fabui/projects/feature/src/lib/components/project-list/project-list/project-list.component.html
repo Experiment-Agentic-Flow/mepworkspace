@@ -18,7 +18,7 @@
     <dxo-data-grid-load-panel [enabled]="false"></dxo-data-grid-load-panel>
 
     <dxo-data-grid-sorting mode="multiple" [showSortIndexes]="true"></dxo-data-grid-sorting>
-    
+
     <dxo-data-grid-paging [pageSize]="projectListPageSize()"></dxo-data-grid-paging>
     <dxo-data-grid-pager [showPageSizeSelector]="true" [allowedPageSizes]="[projectListPageSize(), 50, 100]" [showInfo]="true"></dxo-data-grid-pager>
 
@@ -45,6 +45,13 @@
       [allowFiltering]="false"
       [caption]="'projects.viewTable.columns.name' | transloco"
       cellTemplate="nameCell"
+    ></dxi-data-grid-column>
+        <dxi-data-grid-column
+      dataField="generalContractor.name"
+      [allowSorting]="false"
+      [allowFiltering]="false"
+      [caption]="'projects.viewTable.columns.generalContractor' | transloco"
+      cellTemplate="generalContractorCell"
     ></dxi-data-grid-column>
     <dxi-data-grid-column
       dataField="projectType"
@@ -91,6 +98,10 @@
       </b>
     </div>
 
+    <div *dxTemplate="let cellData of 'generalContractorCell'">
+      <span>{{ getGeneralContractorName(cellData.data) }}</span>
+    </div>
+
     <div *dxTemplate="let cellData of 'statusCell'">
       <modus-wc-badge size="sm" color="{{ getStatusColor(cellData.value) }}" variant="counter">
         <span class="pn-txt-ellipsis">{{ getStatusLabel(cellData.value) }}</span>
@@ -113,6 +124,7 @@
         }
       </div>
     </div>
+
 
   </dx-data-grid>
 }
@@ -224,6 +236,12 @@
               }
             </div>
             -->
+            @if (getGeneralContractorName(item)) {
+              <div class="project-list__list-metadata">
+                <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                <span>{{ getGeneralContractorName(item) }}</span>
+              </div>
+            }
           </div>
         </div>
         <div class="project-list__list-actions">
@@ -279,7 +297,7 @@
               </div>
               <div class="project-list__card-progress" [style.width.%]="100" [style.height.rem]="'0.6'" [style.marginTop.rem]="'0.5'">
                 <modus-wc-skeleton width="100%" height="100%"></modus-wc-skeleton>
-              </div>                      
+              </div>
             </div>
             <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
           </div>
@@ -353,7 +371,7 @@
             <div class="project-list__card-description">
               <span class="pn-txt-nl2br">{{ item.description }}</span>
             </div>
-            
+
             <div class="project-list__card-summary">
               <div class="project-list__card-summary--summary-item">
                 <modus-wc-icon name="map_marker" size="sm" class="summary-item-icon"></modus-wc-icon>
@@ -375,6 +393,12 @@
                 <modus-wc-icon name="calendar_clock" size="sm" class="summary-item-icon"></modus-wc-icon>
                 <span>{{ item.estimatedCompletion | formatDateTime:'date' }}</span>
               </div>
+              @if (getGeneralContractorName(item)) {
+                <div class="project-list__card-summary--summary-item">
+                  <modus-wc-icon name="hard_hat" size="sm" class="summary-item-icon"></modus-wc-icon>
+                  <span>{{ getGeneralContractorName(item) }}</span>
+                </div>
+              }
               <div class="project-list__card-summary--summary-item">
                 <span>Type:</span>
                 <span>{{ getProjectTypeLabel(item.projectType) }}</span>
@@ -404,7 +428,7 @@
                 color="primary"
               ></modus-wc-progress>
             </div>
-          
+
           </div>
           <div class="project-list__card-main--bottom" [style.display]="'none'"></div>
         </div>

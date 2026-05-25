@@ -14,7 +14,8 @@
         "no": "Nein",
         "save": "Speichern",
         "cancel": "Abbrechen",
-        "loadingEditor": "Editor wird geladen..."
+        "loadingEditor": "Editor wird geladen...",
+        "auto": "Automatisch"
     },
     "protectiveDevice": {
         "emptyState": "Keine Schutzgeräte für dieses Projekt gefunden.",
@@ -24,7 +25,10 @@
             "protectedComponentName": "Name der geschützten Komponente",
             "ocpd": "OCPD",
             "rcd": "RCD",
-            "afdd": "AFDD"
+            "afdd": "AFDD",
+      "ocpdEarthFaultSelectivity": "OCPD Erdschluss-Selektivität",
+      "rcdEarthFaultSelectivity": "RCD Erdschluss-Selektivität",
+      "afddEarthFaultSelectivity": "AFDD Erdschluss-Selektivität"
         }
     },
     "cable": {
@@ -70,7 +74,6 @@
         "cpc": {
             "cpc": "Schutzleiter",
             "separate": "Separat",
-            "auto": "Automatisch",
             "integral": "Integriert",
             "armoured": "Panzerung",
             "earth": "Erdleiter",
@@ -103,8 +106,7 @@
             "air": "Luft"
         },
         "thermalInsulation": {
-            "manual": "Manuell",
-            "auto": "Automatisch"
+            "manual": "Manuell"
         },
         "designAllowance": {
             "label": "Auslegungstoleranz",

@@ -66,9 +66,16 @@ export class FileGenerationEffects {
       switchMap(({ exportData }) =>
         this.fileGenerationService.createExport(exportData).pipe(
           map((response) => FileGenerationActions.createExportSuccess({ response })),
-          catchError((error) =>
-            of(FileGenerationActions.createExportFailure({ error: error?.message ?? 'Create export failed' }))
-          )
+          catchError((errorResponse) => {
+            return of(
+              FileGenerationActions.createExportFailure({
+                error: {
+                  errorMessage: errorResponse?.error?.title ?? 'Failed to create export',
+                  formFieldsErrors: errorResponse?.error?.errors,
+                },
+              })
+            );
+          })
         )
       )
     )

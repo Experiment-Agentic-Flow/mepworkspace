@@ -71,7 +71,12 @@ export class ProjectsFilterPanelContentComponent {
     status: (project) => this.normalizeStatus(project.status),
     projectType: (project) => project.projectType,
     assignedShop: (project) => this.normalizeText(project.assignedShop),
+    generalContractor: (project) => this.getGeneralContractorName(project),
   };
+
+  private getGeneralContractorName(project: ProjectFilterData): string | null {
+    return project.generalContractor?.name ?? null;
+  }
 
   // Inputs
   readonly projects = input<ProjectFilterData[]>([]);
@@ -229,6 +234,7 @@ export class ProjectsFilterPanelContentComponent {
         projectType: 'tertiary',
         dueDate: 'tertiary',
         assignedShop: 'tertiary',
+        generalContractor: 'tertiary',
       },
     };
   });
@@ -328,16 +334,31 @@ export class ProjectsFilterPanelContentComponent {
   }
 
   private buildUniqueOptions(
+    projects: ProjectFilterData[],
     accessor: (project: ProjectFilterData) => string | null | undefined,
     sectionId: string
   ): { value: string; label: string; count: number }[] {
-    const cached = this.uniqueSectionOptionsCache()[sectionId];
-    if (cached !== undefined) {
-      return cached;
+    const sectionConfig = UNIQUE_SECTION_CONFIG.find((section) => section.id === sectionId);
+
+    // Check cache first if section has an API field
+    if (sectionConfig?.apiField) {
+      const cached = this.uniqueSectionOptionsCache()[sectionId];
+      if (cached !== undefined) {
+        // Unique section counts are sourced from uniqueSectionOptionsCache refreshes.
+        return cached;
+      }
+      // Not yet loaded — return placeholder so section is visible and clickable.
+      // When the accordion is expanded, fetchUniqueOptions will be called to fetch from the API,
+      // and the cache will be updated, causing filterConfig to recompute automatically.
+      return [{ value: '', label: '', count: 0 }];
     }
-    // Not yet loaded — return a placeholder so the section is visible in the accordion.
-    // filterConfig will recompute automatically once the cache is populated.
-    return [{ value: '', label: '', count: 0 }];
+
+    // Fallback for sections without API field: compute options from input projects
+    const counts = this.countByAccessor(projects, accessor);
+    return Object.entries(counts)
+      .filter(([value]) => !!this.normalizeText(value))
+      .map(([value, count]) => ({ value, label: value, count }))
+      .sort((left, right) => left.label.localeCompare(right.label));
   }
 
   /**
@@ -367,6 +388,7 @@ export class ProjectsFilterPanelContentComponent {
         next: (response) => {
           const options = response.data.map((group) => {
             const value = group.groupKey[0]?.value ?? '';
+            // Empty value represents projects with no value set (e.g. no general contractor assigned)
             return { value, label: value, count: group.itemCount };
           });
           this.uniqueSectionOptionsCache.update((cache) => ({ ...cache, [sectionId]: options }));
@@ -562,7 +584,7 @@ export class ProjectsFilterPanelContentComponent {
             ? this.getMultiSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey]))
             : this.getSingleSelectedValues(section.id, this.normalizeSelectedValue(filterState?.[section.selectedKey])),
         getOptions: (projects: ProjectFilterData[]) =>
-          this.buildUniqueOptions(this.getAccessor(section.accessorKey), section.id),
+          this.buildUniqueOptions(projects, this.getAccessor(section.accessorKey), section.id),
         collapseOnSelect: false,
       })
     );
@@ -856,7 +878,8 @@ export class ProjectsFilterPanelContentComponent {
         }
 
         const option = section.options.find((opt) => opt.value === value);
-        const displayLabel = option?.label || value;
+        const rawLabel = option?.label || value;
+        const displayLabel = value === '' ? this.translocoService.translate('projects.filter.undefinedOption') : rawLabel;
         const formatter = config.labelFormatters?.[section.id];
         const finalLabel = formatter ? formatter(displayLabel) : displayLabel;
 

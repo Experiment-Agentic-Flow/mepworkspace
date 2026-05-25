@@ -484,12 +484,12 @@ export class ProjectWizardComponent {
   private buildCreatePayload(): CreateProjectRequest {
     const currentDraft = this.draft();
     return {
-      description: currentDraft.description as string,
-      name: currentDraft.name as string,
-      projectType: currentDraft.projectType as string,
-      startDate: currentDraft.startDate as string,
-      status: currentDraft.status as string,
-      assignedShop: currentDraft.assignedShop ?? null,
+      description: currentDraft.description ?? null,
+      name: currentDraft.name ?? null,
+      sequence: currentDraft.sequence ?? null,
+      status: currentDraft.status ?? null,
+      projectType: currentDraft.projectType ?? null,
+      startDate: this.toDateOnly(currentDraft.startDate),
       color: currentDraft.color ?? null,
       company: currentDraft.company ?? null,
       jobsiteAddress: currentDraft.jobsiteAddress ?? null,
@@ -497,26 +497,25 @@ export class ProjectWizardComponent {
       number: currentDraft.number ?? null,
       prefix: currentDraft.prefix ?? null,
       projectPhoto: currentDraft.projectPhoto ?? null,
-      sequence: currentDraft.sequence ?? null,
-      estimatedCompletion: currentDraft.estimatedCompletion ?? null,
-      actualCompletion: currentDraft.actualCompletion ?? null,
-      generalContractorId: currentDraft.generalContractor?.id ?? null,
+      estimatedCompletion: this.toDateOnly(currentDraft.estimatedCompletion),
+      actualCompletion: this.toDateOnly(currentDraft.actualCompletion),
       suffix: currentDraft.suffix ?? null,
       tags: currentDraft.tags ? [...currentDraft.tags] : null,
       trimbleConnect: currentDraft.trimbleConnect ?? null,
       projectManagement: currentDraft.projectManagement ?? null,
+      generalContractor: currentDraft.generalContractor ?? null,
     };
   }
 
   private buildUpdatePayload(): UpdateProjectRequest {
     const currentDraft = this.draft();
     return {
-      description: currentDraft.description as string,
-      name: currentDraft.name as string,
-      projectType: currentDraft.projectType as string,
-      startDate: currentDraft.startDate as string,
-      status: currentDraft.status as string,
-      assignedShop: currentDraft.assignedShop as string,
+      description: currentDraft.description ?? null,
+      name: currentDraft.name ?? null,
+      sequence: currentDraft.sequence ?? null,
+      status: currentDraft.status ?? null,
+      projectType: currentDraft.projectType ?? null,
+      startDate: this.toDateOnly(currentDraft.startDate),
       color: currentDraft.color ?? null,
       company: currentDraft.company ?? null,
       jobsiteAddress: currentDraft.jobsiteAddress ?? null,
@@ -524,14 +523,33 @@ export class ProjectWizardComponent {
       number: currentDraft.number ?? null,
       prefix: currentDraft.prefix ?? null,
       projectPhoto: currentDraft.projectPhoto ?? null,
-      sequence: currentDraft.sequence ?? null,
-      estimatedCompletion: currentDraft.estimatedCompletion ?? null,
+      estimatedCompletion: this.toDateOnly(currentDraft.estimatedCompletion),
       actualCompletion: currentDraft.actualCompletion ?? null,
-      generalContractorId: currentDraft.generalContractor?.id ?? null,
       suffix: currentDraft.suffix ?? null,
       tags: currentDraft.tags ? [...currentDraft.tags] : null,
       trimbleConnect: currentDraft.trimbleConnect ?? null,
       projectManagement: currentDraft.projectManagement ?? null,
+      generalContractor: currentDraft.generalContractor ?? null,
     };
+  }
+
+  private toDateOnly(value: string | null | undefined): string | null {
+    if (!value) {
+      return null;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      return null;
+    }
+
+    const year = parsed.getFullYear();
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

@@ -12,6 +12,7 @@ import {
 import { RawDataTransformationStepComponent } from './raw-data-transformation-step.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 describe('RawDataTransformationStepComponent', () => {
   let component: RawDataTransformationStepComponent;
@@ -66,6 +67,7 @@ describe('RawDataTransformationStepComponent', () => {
         { provide: FileProcessingFacade, useValue: facadeStub },
         FileProcessingToastService,
         StepStrategyRegistryService,
+        FileProcessingStepLoadingService,
       ],
     }).compileComponents();
 
@@ -329,6 +331,7 @@ describe('RawDataTransformationStepComponent', () => {
           { provide: FileProcessingFacade, useValue: facadeStub },
           FileProcessingToastService,
           StepStrategyRegistryService,
+          FileProcessingStepLoadingService,
         ],
       }).compileComponents();
 
@@ -416,6 +419,7 @@ describe('RawDataTransformationStepComponent', () => {
             { provide: FileProcessingFacade, useValue: facadeStub },
             FileProcessingToastService,
             StepStrategyRegistryService,
+            FileProcessingStepLoadingService,
           ],
         }).compileComponents();
 

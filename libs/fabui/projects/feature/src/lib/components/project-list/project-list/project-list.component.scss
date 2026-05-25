@@ -193,6 +193,20 @@
     flex-direction: row;
     gap: 0.5rem;
 
+    & .project-list__list-metadata {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--fab-color-text-primary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.4;
+
+      & .summary-item-icon {
+        color: var(--fab-color-text-secondary);
+      }
+    }
+
     & .project-list__list-tags {
       display: flex;
       flex-wrap: wrap;
