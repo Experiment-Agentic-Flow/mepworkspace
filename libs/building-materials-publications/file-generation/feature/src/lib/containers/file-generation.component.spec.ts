@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent } from 'ng-mocks';
+import { NoAccessModalComponent } from '../components/no-access-modal/no-access-modal.component';
 import { NotificationsManagerService } from '../services';
 import { FileGenerationComponent } from './file-generation.component';
 
@@ -13,6 +15,8 @@ describe('FileGenerationComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     notificationsManagerMock = {
       toastConfig: signal(null).asReadonly() as ReturnType<typeof signal>,
       dismissToast: jest.fn(),
@@ -21,7 +25,12 @@ describe('FileGenerationComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FileGenerationComponent],
       providers: [{ provide: NotificationsManagerService, useValue: notificationsManagerMock }],
-    }).compileComponents();
+    })
+      .overrideComponent(FileGenerationComponent, {
+        remove: { imports: [NoAccessModalComponent] },
+        add: { imports: [MockComponent(NoAccessModalComponent)] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(FileGenerationComponent);
     component = fixture.componentInstance;

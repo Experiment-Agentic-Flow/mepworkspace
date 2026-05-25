@@ -2,7 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItemMapperService } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -37,7 +38,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
   let activeTakeoff: any;
   const estimateId = 'est_1234';
   let hcuiWbsApi: HcuiWbsApi;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let automaticFittingsFacade: AutomaticFittingsFacade;
   let stateService: TakeoffOrchestratorDataAccessStateServiceInterface;
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
@@ -61,7 +62,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     };
 
     activeTakeoff = createMockActiveTakeoff();
-    coreTakeoffFacade = {
+    coreTakeoffApi = {
       activeTakeoff$: of(activeTakeoff),
     } as any;
 
@@ -89,7 +90,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
-        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useValue: coreTakeoffApi },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useValue: stateService },
@@ -138,7 +139,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should dispatch the createComponentLineItemsAnnotations action if auto fitting are enabled but line item is count based', () => {
       activeTakeoff.measureType = ItemMeasureType.Count;
-      coreTakeoffFacade.activeTakeoff$ = of(activeTakeoff);
+      coreTakeoffApi.activeTakeoff$ = of(activeTakeoff);
 
       automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
       annotationGroupsSignal.set(annotationGroups);
@@ -336,7 +337,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should only emit once when the action emits regardless of how many times the observables emit', () => {
       const activeTakeoffBehaviorSubject = new BehaviorSubject(undefined);
-      coreTakeoffFacade.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
+      coreTakeoffApi.activeTakeoff$ = activeTakeoffBehaviorSubject.asObservable();
 
       const selectedDrawingBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedDrawing$ = selectedDrawingBehaviorSubject.asObservable();

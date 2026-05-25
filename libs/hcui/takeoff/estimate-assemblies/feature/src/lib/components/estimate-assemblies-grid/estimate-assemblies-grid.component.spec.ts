@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection, signal, WritableSignal } from '@angular/core';
-import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import {
   EstimateAssembliesDataSourceBuilderService,
   EstimateAssembliesGridFacade,
@@ -40,7 +41,7 @@ describe('EstimateAssembliesGridComponent', () => {
       },
     };
 
-    const coreTakeoffFacade = {
+    const coreTakeoffApi = {
       takeoffSaved$: new Subject(),
     };
 
@@ -80,7 +81,7 @@ describe('EstimateAssembliesGridComponent', () => {
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
         { provide: StateService, useFactory: () => stateService },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: CoreTakeoffApi, useFactory: () => coreTakeoffApi },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiMock },
         { provide: EstimateItemUpdateNotificationsService, useFactory: () => itemUpdateNotificationsServiceMock },
         provideZoneChangeDetection(),
@@ -123,9 +124,9 @@ describe('EstimateAssembliesGridComponent', () => {
     it('should refresh grid when the takeoffSaved$ emits a value', () => {
       const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
       jest.spyOn(estimateAssembliesDataSourceBuilderService, 'getDataSource');
-      const facade = TestBed.inject(CoreTakeoffFacade);
+      const api = TestBed.inject(CoreTakeoffApi);
       let takeoffSavedSubject = new Subject<any>();
-      facade.takeoffSaved$ = takeoffSavedSubject.asObservable();
+      api.takeoffSaved$ = takeoffSavedSubject.asObservable();
 
       TestBed.inject(StateService);
       const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);

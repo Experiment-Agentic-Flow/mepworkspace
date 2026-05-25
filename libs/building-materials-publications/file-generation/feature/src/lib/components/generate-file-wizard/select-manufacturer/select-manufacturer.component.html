@@ -1,7 +1,7 @@
 <div class="select-manufacturer-container">
   <div class="select-manufacturer-title">
     <h2 class="title">{{ title }}</h2>
-    @if (isFilterApplied()) {
+    @if (isFilterSortingApplied()) {
       <modus-wc-button color="primary" size="md" type="button" variant="borderless" (buttonClick)="resetFilters()">
         Reset Filters
       </modus-wc-button>
@@ -21,7 +21,7 @@
           [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
-          (onContentReady)="updateFilterAppliedState()"
+          (onOptionChanged)="updateFilterSortingAppliedState($event)"
         >
           <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
           <dxo-pager [visible]="false" />
