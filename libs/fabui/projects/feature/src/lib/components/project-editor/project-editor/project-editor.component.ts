@@ -254,9 +254,9 @@ export class ProjectEditorComponent {
     const payload = {
       description: draft.description ?? null,
       name: draft.name ?? null,
-      startDate: draft.startDate ?? null,
+      sequence: draft.sequence ?? null,
       status: draft.status ?? null,
-      assignedShop: draft.assignedShop ?? null,
+      startDate: this.toDateOnly(draft.startDate),
       color: draft.color ?? null,
       company: draft.company ?? null,
       jobsiteAddress: draft.jobsiteAddress ?? null,
@@ -265,13 +265,13 @@ export class ProjectEditorComponent {
       prefix: draft.prefix ?? null,
       projectPhoto: draft.projectPhoto ?? null,
       projectType: draft.projectType ?? null,
-      sequence: draft.sequence ?? null,
-      estimatedCompletion: draft.estimatedCompletion ?? null,
-      actualCompletion: draft.actualCompletion ?? null,
+      estimatedCompletion: this.toDateOnly(draft.estimatedCompletion),
+      actualCompletion: this.toDateOnly(draft.actualCompletion),
       suffix: draft.suffix ?? null,
       tags: draft.tags ?? null,
       trimbleConnect: draft.trimbleConnect ?? null,
       projectManagement: draft.projectManagement ?? null,
+      generalContractor: draft.generalContractor ?? null,
     };
 
     return payload;
@@ -279,6 +279,26 @@ export class ProjectEditorComponent {
 
   private isTabId(value: string | null): value is ProjectEditorTabId {
     return value === 'basics' || value === 'siteAddress' || value === 'integrations' || value === 'tags';
+  }
+
+  private toDateOnly(value: string | null | undefined): string | null {
+    if (!value) {
+      return null;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      return null;
+    }
+
+    const year = parsed.getFullYear();
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
 }

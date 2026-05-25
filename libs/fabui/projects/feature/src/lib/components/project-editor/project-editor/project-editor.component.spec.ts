@@ -306,7 +306,6 @@ describe('ProjectEditorComponent', () => {
         name: null,
         startDate: null,
         status: null,
-        assignedShop: null,
         color: null,
         company: null,
         jobsiteAddress: null,
@@ -322,6 +321,7 @@ describe('ProjectEditorComponent', () => {
         tags: null,
         trimbleConnect: null,
         projectManagement: null,
+        generalContractor: null,
       }),
       'projects.project-update'
     );
@@ -335,7 +335,6 @@ describe('ProjectEditorComponent', () => {
       name: 'name',
       startDate: '2026-01-01',
       status: 'active',
-      assignedShop: 'shop',
       color: 'blue',
       company: 'company',
       jobsiteAddress: { addressLine1: '123 Main' } as unknown as never,
@@ -362,7 +361,6 @@ describe('ProjectEditorComponent', () => {
         name: 'name',
         startDate: '2026-01-01',
         status: 'active',
-        assignedShop: 'shop',
         color: 'blue',
         company: 'company',
         jobsiteAddress: { addressLine1: '123 Main' },

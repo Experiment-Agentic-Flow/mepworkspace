@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   input,
   output,
   signal,
@@ -51,6 +52,13 @@ import { WorkPackageListComponent } from './components/work-package-list/work-pa
 import { WorkPackageGroupFormComponent } from './components/work-package-group-form/work-package-group-form.component';
 import { WorkPackageGroupFormData } from './components/work-package-group-form/work-package-group-form.models';
 import { AssemblyFormData } from '../assemblies-tab/components/assembly-form/assembly-form.component';
+import { ViewerSortDropdownComponent } from '../shared/sort-dropdown/viewer-sort-dropdown.component';
+import {
+  sortWorkPackagesForViewer,
+  VIEWER_WP_SORT_DIMENSION_OPTIONS,
+  type ViewerSortDirection,
+  type ViewerWpSortDimension,
+} from '../shared/viewer-panel-sort';
 import { collectWorkPackageElementIds } from './work-package-utils';
 
 /**
@@ -82,6 +90,7 @@ import { collectWorkPackageElementIds } from './work-package-utils';
     WorkPackageFormComponent,
     WorkPackageListComponent,
     WorkPackageGroupFormComponent,
+    ViewerSortDropdownComponent,
   ],
   templateUrl: './work-packages-tab.component.html',
   styleUrl: './work-packages-tab.component.scss',
@@ -93,6 +102,7 @@ export class WorkPackagesTabComponent {
   private viewerStateMachine = inject(ViewerStateMachineService);
   private wpService = inject(WorkPackagesService);
   private projectsFacade = inject(ProjectsFacade);
+  private elRef = inject(ElementRef);
 
   @ViewChild(WorkPackageFormComponent) private wpForm?: WorkPackageFormComponent;
 
@@ -107,6 +117,8 @@ export class WorkPackagesTabComponent {
   readonly hasLoadedModels = input<boolean>(false);
   /** When false, hide create flows (requires a visible Corsa model). */
   readonly allowFabricationCreate = input<boolean>(true);
+  /** True once fabrication seed merge has completed for the current model load. */
+  readonly fabricationDataInitialized = input<boolean>(false);
 
   // Outputs
   readonly createRequested = output<void>();
@@ -164,6 +176,45 @@ export class WorkPackagesTabComponent {
   readonly devMode = isDevMode;
 
   // Computed
+
+  /** Work packages with status enriched from WorkPackagesService (the source of truth for status). */
+  readonly statusEnrichedWorkPackages = computed(() => {
+    const wps = this.workPackages();
+    const wpRecords = this.wpService.workPackages();
+    const statusMap = new Map(wpRecords.map((w) => [w.id, w.status]));
+    return wps.map((wp) => {
+      const status = statusMap.get(wp.id);
+      if (status && wp.fabDataWorkPackage?.status !== status) {
+        return { ...wp, fabDataWorkPackage: { ...wp.fabDataWorkPackage, status } };
+      }
+      return wp;
+    });
+  });
+
+  /** Viewer panel sort: dimension + ascending/descending (see viewer-sort-dropdown). */
+  readonly viewerWpSortDimensionOptions = VIEWER_WP_SORT_DIMENSION_OPTIONS;
+
+  readonly wpViewerSortDimension = signal<ViewerWpSortDimension>('created');
+
+  readonly wpViewerSortDirection = signal<ViewerSortDirection>('desc');
+
+  /** Work packages ordered for the side-panel list + inline assembly form pickers. */
+  readonly sortedViewerWorkPackages = computed(() =>
+    sortWorkPackagesForViewer(
+      this.statusEnrichedWorkPackages(),
+      this.wpViewerSortDimension(),
+      this.wpViewerSortDirection()
+    )
+  );
+
+  onWpViewerDimensionChange(value: string): void {
+    this.wpViewerSortDimension.set(value as ViewerWpSortDimension);
+  }
+
+  onWpViewerDirectionChange(dir: ViewerSortDirection): void {
+    this.wpViewerSortDirection.set(dir);
+  }
+
   readonly usedWpColors = computed(() =>
     this.workPackages()
       .map((wp) => wp.workPackageColor)
@@ -226,6 +277,8 @@ export class WorkPackagesTabComponent {
               this.wpService.updateWorkPackage(workPackage.id, {
                 tags: formData.tags,
                 workshopSlug: formData.workshopSlug,
+                vdcDueDate: formData.vdcDueDate || undefined,
+                fabricationStartDate: formData.fabricationStartDate || undefined,
               }).subscribe();
             }
           }
@@ -629,27 +682,6 @@ export class WorkPackagesTabComponent {
     this.workPackageClicked.emit(wp);
   }
 
-  /** Enter WP focus mode (ghost other content) — explicit control, not the default card click. */
-  async onWorkPackageFocusInViewer(wp: IFabItem): Promise<void> {
-    const assemblies = this.allAssemblies();
-    const workPackages = this.workPackages();
-
-    this.expandedWpId.set(wp.id);
-    this.looseComponentsPanelActive.set(false);
-    this.selectedWorkPackageId.set(wp.id);
-
-    this.viewerStateMachine.focusWorkPackage(wp.id, wp.name);
-    this.viewerStateMachine.softFocusMode.set(true);
-
-    const elementIds = collectWorkPackageElementIds(wp, assemblies);
-    if (elementIds.length > 0) {
-      await this.viewerIntegration.selectAndZoomToElements(elementIds);
-    }
-
-    await this.viewerStateMachine.applyVisualRules(this.viewerIntegration, assemblies, workPackages);
-    this.workPackageClicked.emit(wp);
-  }
-
   async onLooseComponentsClicked(event: { workPackageId: string; elementIds: string[] }): Promise<void> {
     this.viewerStateMachine.clearAssemblySubFocus();
     this.looseActiveGroupId.set(null);
@@ -834,6 +866,12 @@ export class WorkPackagesTabComponent {
     if (wpRecord?.status) {
       enriched['status'] = wpRecord.status;
     }
+    if (wpRecord?.vdcDueDate) {
+      enriched['vdcDueDate'] = wpRecord.vdcDueDate instanceof Date ? wpRecord.vdcDueDate : new Date(wpRecord.vdcDueDate);
+    }
+    if (wpRecord?.fabricationStartDate) {
+      enriched['fabricationStartDate'] = wpRecord.fabricationStartDate instanceof Date ? wpRecord.fabricationStartDate : new Date(wpRecord.fabricationStartDate);
+    }
     this.editingWorkPackage.set(
       Object.keys(enriched).length > 0 ? ({ ...wp, ...enriched } as IFabItem) : wp
     );
@@ -885,7 +923,10 @@ export class WorkPackagesTabComponent {
       endDate: data.endDate ? new Date(data.endDate) : new Date(),
       color: data.color,
       description: data.description || undefined,
+      status: data.status,
       tags: data.tags,
+      vdcDueDate: data.vdcDueDate || undefined,
+      fabricationStartDate: data.fabricationStartDate || undefined,
     };
     this.assemblyFacade.updateWorkPackage(request);
 
@@ -972,6 +1013,7 @@ export class WorkPackagesTabComponent {
     this.lastCreatedName.set(name);
     this.lastCreatedWpId.set(wpId);
     this.showSuccessToast.set(true);
+    this.scrollFormToTop();
     this.successTimer = setTimeout(() => {
       this.dismissSuccessToast();
     }, 3500);
@@ -992,9 +1034,17 @@ export class WorkPackagesTabComponent {
     this.lastSavedName.set(name);
     this.lastSavedWpId.set(wpId);
     this.showSavedToast.set(true);
+    this.scrollFormToTop();
     this.savedTimer = setTimeout(() => {
       this.dismissSavedToast();
     }, 2500);
+  }
+
+  private scrollFormToTop(): void {
+    const tabContent = (this.elRef.nativeElement as HTMLElement).querySelector('.tab-content');
+    if (tabContent) {
+      tabContent.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   private dismissSavedToast(): void {

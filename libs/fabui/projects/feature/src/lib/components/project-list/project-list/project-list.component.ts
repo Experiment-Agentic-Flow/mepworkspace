@@ -33,7 +33,7 @@ import { LoadOptions } from 'devextreme/data/load_options';
 import { filter, firstValueFrom, map, skipWhile, withLatestFrom } from 'rxjs';
 import { featureScopeFactory } from '../../../transloco.scope';
 
-type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'estimatedcompletion' | 'tags';
+type ApiFilterField = 'status' | 'projecttype' | 'assignedshop' | 'generalcontractor.name' | 'estimatedcompletion' | 'tags';
 
 @Component({
   selector: 'fabui-project-list',
@@ -205,6 +205,10 @@ export class ProjectListComponent {
       },
     });
   });
+
+  public getGeneralContractorName(project: any): string | null {
+    return project.generalContractor?.name ?? null;
+  }
 
   private buildRequestKey(request: SearchProjectsRequest): string {
     return JSON.stringify(request);
@@ -383,6 +387,7 @@ export class ProjectListComponent {
     this.appendFilterCondition(conditions, 'status', filterState.selectedStatus);
     this.appendFilterCondition(conditions, 'projecttype', filterState.selectedProjectType);
     this.appendFilterCondition(conditions, 'assignedshop', filterState.selectedAssignedShop);
+    this.appendFilterCondition(conditions, 'generalcontractor.name', filterState.selectedGeneralContractor);
 
     const dueDate = filterState.selectedDueDate;
     if (Array.isArray(dueDate)) {

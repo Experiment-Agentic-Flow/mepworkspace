@@ -333,26 +333,45 @@ describe('FileGenerationEffects', () => {
       });
     });
 
-    it('should dispatch createExportFailure with service error message', (done) => {
+    it('should dispatch createExportFailure with server validation error payload', (done) => {
       fileGenerationService.createExport.mockReturnValue(
-        throwError(() => ({ message: 'Service failed to create export' }))
+        throwError(() => ({
+          error: {
+            title: 'Service failed to create export',
+            errors: { publicationType: ['Required field'] },
+          },
+        }))
       );
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Service failed to create export' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Service failed to create export',
+              formFieldsErrors: { publicationType: ['Required field'] },
+            },
+          })
+        );
         done();
       });
     });
 
-    it('should dispatch createExportFailure with fallback message when error message is missing', (done) => {
+    it('should dispatch createExportFailure with fallback message when error payload is missing', (done) => {
       fileGenerationService.createExport.mockReturnValue(throwError(() => ({ status: 500 })));
 
       actions$ = of(FileGenerationActions.createExport({ exportData }));
 
       effects.createExport$.subscribe((action) => {
-        expect(action).toEqual(FileGenerationActions.createExportFailure({ error: 'Create export failed' }));
+        expect(action).toEqual(
+          FileGenerationActions.createExportFailure({
+            error: {
+              errorMessage: 'Failed to create export',
+              formFieldsErrors: undefined,
+            },
+          })
+        );
         done();
       });
     });

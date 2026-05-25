@@ -175,7 +175,6 @@ export class WorkPackagesService {
         isReleasedToShop: true,
         releasedAt: now,
         releasedBy: 'Prototype',
-        status: wp.status === 'Draft' ? 'Ready' : wp.status,
         workAreaSlugs,
         workshopAssignments,
       };
