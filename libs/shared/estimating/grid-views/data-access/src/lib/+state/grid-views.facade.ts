@@ -84,7 +84,7 @@ export class GridViewsFacade {
   setDefaultView(defaultView: View){
     this.store.dispatch(GridViewsActions.setDefaultView({ defaultView }));
   }
-  
+
   setGridEdited(isGridEdited: boolean): void {
     this._isGridEdited.set(isGridEdited);
   }
