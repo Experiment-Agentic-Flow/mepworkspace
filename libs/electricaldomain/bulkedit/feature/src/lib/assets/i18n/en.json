@@ -14,8 +14,8 @@
         "no": "No",
         "save": "Save",
         "cancel": "Cancel",
-        "auto": "Auto",
-        "loadingEditor": "Loading editor..."
+        "loadingEditor": "Loading editor...",
+        "auto": "Auto"
     },
     "protectiveDevice": {
         "emptyState": "No protective devices found for this project.",
@@ -74,7 +74,6 @@
         "cpc": {
             "cpc": "Cpc",
             "separate": "Separate",
-            "auto": "Auto",
             "integral": "Integral",
             "armoured": "Armoured",
             "earth": "Earth",
@@ -107,8 +106,7 @@
             "air": "Air"
         },
         "thermalInsulation": {
-            "manual": "Manual",
-            "auto": "Auto"
+            "manual": "Manual"
         },
         "designAllowance": {
           "label": "Design Allowance",

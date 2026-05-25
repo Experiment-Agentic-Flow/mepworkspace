@@ -105,7 +105,7 @@ export class CustomEuroClassEditorComponent implements OnInit, OnDestroy {
       this.opts?.acidity?.available
         ? (this.opts.acidity.availableOptions.find(o => o.value === this.ec.acidity)?.displayValue ?? null)
         : null,
-    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== "Undefined"); // TODO use undefinedString for "Undefined" after updating the backend
+    ].filter((v): v is string => v !== null && v !== undefined && v !== '' && v !== undefinedString);
 
     this.value = dpNameParts.length > 0 ? dpNameParts.join(', ') : undefinedString;
   }
