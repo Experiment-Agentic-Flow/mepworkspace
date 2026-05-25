@@ -841,7 +841,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       [{ blob: file, fileName: file.name, connectFileId: null }],
       {
         estimateId: this.selectedEstimateId,
-        autoRenameDrawings: false
+        autoRenameDrawings: false,
+        isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
       }
     );
   };

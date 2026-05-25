@@ -22,6 +22,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       uploadDrawings: jest.fn().mockResolvedValue(undefined),
       isAutoRenameEnabled: signal(true),
       runTitleBlockExtraction: signal(false),
+      isTextSearchEnabled: signal(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -92,7 +93,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: '',
-          autoRenameSuffix: ''
+          autoRenameSuffix: '',
+          isTextSearchEnabled: false
         }
       );
     });
@@ -117,7 +119,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
             estimateId: 'selected_estimate_Id',
             autoRenameDrawings: expected,
             autoRenamePrefix: undefined,
-            autoRenameSuffix: undefined
+            autoRenameSuffix: undefined,
+            isTextSearchEnabled: false
           }
         );
       });
@@ -136,7 +139,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         [{ blob: file, fileName: 'filename', connectFileId: null }],
         {
           estimateId: 'selected_estimate_Id',
-          autoRenameDrawings: false
+          autoRenameDrawings: false,
+          isTextSearchEnabled: false
         }
       );
     });
@@ -173,7 +177,8 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: true,
           autoRenamePrefix: 'PREFIX_',
-          autoRenameSuffix: '_SUFFIX'
+          autoRenameSuffix: '_SUFFIX',
+          isTextSearchEnabled: false
         }
       );
 
@@ -193,7 +198,26 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         [{ blob: file, fileName: 'filename', connectFileId: null }],
         {
           estimateId: 'selected_estimate_Id',
-          autoRenameDrawings: false
+          autoRenameDrawings: false,
+          isTextSearchEnabled: false
+        }
+      );
+    });
+
+    it('should pass isTextSearchEnabled as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+      jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
+
+      createComponent();
+
+      const file = new File([''], 'filename');
+      await component.onFileUploaded(file);
+
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith(
+        [{ blob: file, fileName: 'filename', connectFileId: null }],
+        {
+          estimateId: 'selected_estimate_Id',
+          autoRenameDrawings: false,
+          isTextSearchEnabled: true
         }
       );
     });

@@ -489,6 +489,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        isTextSearchEnabled: undefined,
       });
     });
 
@@ -522,6 +523,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        isTextSearchEnabled: undefined,
       });
     });
 
@@ -555,6 +557,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        isTextSearchEnabled: undefined,
       });
     });
 
@@ -587,6 +590,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'REV-A ',
         autoRenameSuffix: undefined,
+        isTextSearchEnabled: undefined,
       });
     });
 
@@ -619,6 +623,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: ' -DRAFT',
+        isTextSearchEnabled: undefined,
       });
     });
 
@@ -652,6 +657,40 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'PROJECT_',
         autoRenameSuffix: '_V2',
+        isTextSearchEnabled: undefined,
+      });
+    });
+
+    it('should pass isTextSearchEnabled when provided in options', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+
+      estimatesApi.selectedEstimate$ = of({
+        measurementSystem: MeasurementSystem.UsScale,
+      } as Estimate);
+
+      const subject = TestBed.inject(DrawingsFacade);
+      jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+      jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+        await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+        return;
+      });
+
+      await subject.uploadDrawings([], {
+        estimateId: 'estimate-id',
+        autoRenameDrawings: false,
+        isTextSearchEnabled: true
+      });
+
+      expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+        estimateId: 'estimate-id',
+        connectFileId: 'connect-file-id',
+        documentId: 'drawing-id',
+        scaleId: NOT_SET_SCALE_ID,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
+        autoRenamePrefix: undefined,
+        autoRenameSuffix: undefined,
+        isTextSearchEnabled: true,
       });
     });
 
@@ -685,7 +724,37 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
+        isTextSearchEnabled: undefined,
       });
+    });
+  });
+
+  describe('isTextSearchEnabled', () => {
+    it('should return true when TruEst_LC_2DCanvas_TextSearch flag is enabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation((flag) => {
+          if (flag === 'TruEst_LC_2DCanvas_TextSearch') {
+            return signal(true);
+          }
+          return signal(false);
+        }),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(true);
+    });
+
+    it('should return false when TruEst_LC_2DCanvas_TextSearch flag is disabled', () => {
+      const mockFeatureFlagsApi = {
+        getFlagStatus: jest.fn().mockImplementation(() => signal(false)),
+      };
+      TestBed.overrideProvider(FeatureFlagsApi, { useValue: mockFeatureFlagsApi });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      expect(facade.isTextSearchEnabled()).toBe(false);
     });
   });
 

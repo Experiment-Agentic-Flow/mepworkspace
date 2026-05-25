@@ -13,4 +13,5 @@ export interface DocumentToConvert {
   runTitleBlockExtraction: boolean;
   autoRenamePrefix?: string;
   autoRenameSuffix?: string;
+  isTextSearchEnabled?: boolean;
 }
