@@ -389,6 +389,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
+    if (!state.selectedStageItem) return state;
     const runs = state.assemblyParallelRuns;
     const items = action.items.map((item) => ({
       ...item,

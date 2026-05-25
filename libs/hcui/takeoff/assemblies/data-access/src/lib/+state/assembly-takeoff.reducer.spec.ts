@@ -3146,6 +3146,25 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems[0].priceQuantity).toBe(5);
       expect(result.assemblyItems[0].laborQuantity).toBe(3);
     });
+
+    it('should return state unchanged when selectedStageItem is undefined', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: undefined,
+        assemblyItems: [],
+        stageHeaders: {},
+        assemblyParallelRuns: 1,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyAction.specializedStageItemDetailsLoaded({
+          items: [<any>{ calculationBase: CalculationBaseType.Count, quantity: 1, frequency: 1 }],
+        })
+      );
+
+      expect(result).toBe(testState);
+    });
   });
 
   describe('specializedStageItemDetailsLoadFailure', () => {
