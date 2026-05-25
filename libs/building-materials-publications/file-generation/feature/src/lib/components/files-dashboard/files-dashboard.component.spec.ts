@@ -53,7 +53,7 @@ describe('FilesDashboardComponent', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
-    MockInstance(FilesGridComponent, 'isFilterApplied', signal(false));
+    MockInstance(FilesGridComponent, 'isFilterSortingApplied', signal(false));
 
     fileGenerationFacadeMock = {
       getExports$: EMPTY,
