@@ -134,7 +134,7 @@
         "columns": {
             "name": "Name",
             "description": "Description",
-            "loadTypeId": "Load Type",
+            "loadType": "Load Type",
             "isDomesticLighting": "Domestic Lighting",
             "socketUsedByInstructedOrSkilledPerson": "Socket — Instructed/Skilled Person",
             "socketNotInDwelling": "Socket Not in Dwelling",

@@ -134,7 +134,7 @@
         "columns": {
             "name": "Naam",
             "description": "Beschrijving",
-            "loadTypeId": "Lasttype",
+            "loadType": "Lasttype",
             "isDomesticLighting": "Huishoudelijke verlichting",
             "socketUsedByInstructedOrSkilledPerson": "Stopcontact — Opgeleide/Bevoegde Persoon",
             "socketNotInDwelling": "Stopcontact niet in woning",
