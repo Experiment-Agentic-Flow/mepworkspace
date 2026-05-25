@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import * as ModelsOrchestratorActions from './models-orchestrator/models-orchestrator.actions';
 import { ModelsQuery } from './models.selectors';
 import {
   AddModelDetails,
@@ -31,14 +30,6 @@ export class ModelsFacade {
 
   loadModels(estimateId: string, includeFileDownloadURL: boolean, checkNewVersionAvailability: boolean) {
     this.store.dispatch(ModelsActions.loadModels({ estimateId, includeFileDownloadURL, checkNewVersionAvailability }));
-  }
-
-  addModelsButtonClicked() {
-    this.store.dispatch(ModelsOrchestratorActions.createHubConnection());
-  }
-
-  cancelAddModel() {
-    this.store.dispatch(ModelsOrchestratorActions.disconnectHubConnection());
   }
 
   addModel(model: AddModelDetails) {
@@ -75,6 +66,10 @@ export class ModelsFacade {
 
   handleModelConversionFailure(jobModelId: string) {
     this.store.dispatch(ModelsActions.handleModelConversionFailure({ jobModelId }));
+  }
+
+  updateModelConversionInProgress(percentage: number) {
+    this.store.dispatch(ModelsActions.updateModelConversionInProgress({ percentage }));
   }
 
   createDeleteModelsSignalRConnection() {
