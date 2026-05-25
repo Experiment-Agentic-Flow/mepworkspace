@@ -1,6 +1,6 @@
 import { Component, computed, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { Subject } from 'rxjs';
+import { merge, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoModule, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
@@ -83,6 +83,17 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
           viewName: createdView.name,
         });
         this.toastService.success(message);
+      });
+
+    merge(
+      this.gridViewsFacade.updateGridViewFailureEvent$,
+      this.gridViewsFacade.saveGridViewFailureEvent$
+    )
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(
+          this.translocoService.translate('gridViewsFeature.views.saveChangesFailureToast')
+        );
       });
   }
 
