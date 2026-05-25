@@ -99,6 +99,14 @@
         [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
+        dataField="createdAt"
+        caption="Creation Date"
+        alignment="left"
+        [minWidth]="175"
+        [allowSorting]="true"
+        cellTemplate="dateTemplate"
+      ></dxi-data-grid-column>
+      <dxi-data-grid-column
         dataField="issueDate"
         caption="Issue Date"
         alignment="left"
@@ -133,7 +141,7 @@
         alignment="left"
         [minWidth]="175"
         [allowSorting]="true"
-        cellTemplate="mergeDateTemplate"
+        cellTemplate="dateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
@@ -243,7 +251,7 @@
         }
       </div>
 
-      <div *dxTemplate="let cell of 'mergeDateTemplate'">
+      <div *dxTemplate="let cell of 'dateTemplate'">
         <span>{{ cell.value | date: 'LLL d y hh:mm a' | uppercase }}</span>
       </div>
     </dx-data-grid>
