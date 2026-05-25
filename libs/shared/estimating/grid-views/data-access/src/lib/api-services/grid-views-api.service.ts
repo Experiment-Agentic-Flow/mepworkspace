@@ -13,6 +13,7 @@ export class GridViewsApiService implements GridViewsApi {
   readonly selectedView$ = this.gridViewsFacade.selectedView$;
   readonly selectedView = this.gridViewsFacade.selectedView;
   readonly isGridEdited = this.gridViewsFacade.isGridEdited;
+  readonly updateGridViewSuccessEvent$ = this.gridViewsFacade.updateGridViewSuccessEvent$;
 
   public constructor(private readonly gridViewsFacade: GridViewsFacade) {}
 
