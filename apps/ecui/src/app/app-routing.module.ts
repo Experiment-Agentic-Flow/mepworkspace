@@ -37,6 +37,7 @@ import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { AccessGuard } from './services/guards/access.guard';
+import { menuType } from './menu/menu-type';
 
 const authGuards: any[] = [canActivateWithValidAuthentication, AccessGuard];
 
@@ -111,46 +112,51 @@ const appRoutes: Routes = [
       isSidebarShown: false,
     },
   },
-  { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards] },
-  { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards] },
-  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: ROUTE_PATHS.LIBRARIES, children: [...librariesRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: ROUTE_PATHS.LIBRARIES + '/system-tables', children: [...librariesRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'libraries/cost-types/list', component: CostTypeTableComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
   {
     path: 'libraries/key-quantity-type/list',
     component: KeyQuantityTypeTableComponent,
     canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards] },
-  { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards] },
-  { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards] },
-  { path: ROUTE_PATHS.ESTIMATES, children: [...estimatingRoutes], canActivate: [...authGuards] },
-  { path: 'units/list', component: UnitComponent, canActivate: [...authGuards] },
-  { path: 'formulas/list', component: FormulasComponent, canActivate: [...authGuards] },
-  { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards] },
-  { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
-  { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'wbs/list', component: WbsHierarchyTableComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'wbs/edit/:wbsId', component: WbsComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: ROUTE_PATHS.ESTIMATES, children: [...estimatingRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] } },
+  { path: 'units/list', component: UnitComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'formulas/list', component: FormulasComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: 'formulas/edit/:formulaId', component: EditFormulaComponent, canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] } },
+  { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuProjects'] } },
+  { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards], data: { menuType: menuType.home, menuItemIds: ['menuEstimates'] } },
 
   {
     path: 'labor/databases/list',
     component: LabEqDatabasesContainer,
     canActivate: [...authGuards],
     resolve: [DatabaseResolver],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
   {
     path: 'labor/tables/:databaseId',
     component: LabEqDatabaseTablesContainer,
     canActivate: [...authGuards],
     resolve: [DatabaseTablesResolver],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
   {
     path: 'labor/ratetables/:rateTableId',
     component: LabEqRateTableComponent,
     canActivate: [...authGuards],
     resolve: [RateTableMemberResolverService],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
   {
     path: 'labor/crews/:crewId',
     component: LabEqCrewContainerComponent,
     canActivate: [...authGuards],
+    data: { menuType: menuType.home, menuItemIds: ['menuCostLibrary'] },
   },
   {
     path: ROUTE_PATHS.API_ERROR,
@@ -185,6 +191,7 @@ const appRoutes: Routes = [
     children: [...drawingRoutes],
     canActivate: [...authGuards],
     resolve: [drawingsResolver, UnitsResolver],
+    data: { menuType: menuType.shared, menuItemIds: ['menuDrawings'] },
   },
   {
     // This functionality is used to open the graphical takeoff drawing in a detached window
@@ -208,6 +215,7 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/ecui/graphical-takeoff/feature').then((m) => m.EcuiGraphicalTakeoffFeatureModule),
     canActivate: [...authGuards],
+    data: { menuType: menuType.shared, menuItemIds: ['menuTakeoff'] },
   },
   {
     path: ROUTE_PATHS.SETTINGS,
@@ -223,6 +231,24 @@ const appRoutes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'companysettings',
+    canActivate: [canActivateWithValidAuthentication],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then(
+        (m) => m.SharedApplicationSettingsFeatureModule
+      ),
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },
