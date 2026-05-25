@@ -15,4 +15,8 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   corsaURI: 'https://stg-corsaapi.mepdevelopment.net/corsaservice',
+  protoTcProjectMap: {
+    'PROJ-001': { projectId: 'yo3lngPShY4', fileId: 'rsMneTzaHKY' },
+    'PROJ-006': { projectId: 'fw1diuMv6YY', fileId: 'tqMrP5EYq4w' },
+  },
 };

@@ -319,7 +319,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       {
         _lengthHelper.DrawUnlinkedLengthOnLayerStyle("custom", xyPointCoords);
       }
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(isLinked ? _linkedState : _unlinkedState);

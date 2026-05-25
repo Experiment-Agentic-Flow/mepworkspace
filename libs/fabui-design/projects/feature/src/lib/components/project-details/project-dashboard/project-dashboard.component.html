@@ -210,13 +210,24 @@
 
           @if (otherSectionModels().length > 0) {
             <div class="model-section model-section--other">
-              <div class="model-section-header">
+              <div
+                class="model-section-header model-section-header--collapsible"
+                (click)="otherSectionCollapsed.set(!otherSectionCollapsed())"
+              >
+                <modus-wc-icon
+                  [name]="otherSectionCollapsed() ? 'chevron_right' : 'chevron_down'"
+                  size="sm"
+                  decorative
+                  class="collapse-chevron"
+                ></modus-wc-icon>
                 <span class="model-section-title">Other models ({{ otherSectionModels().length }})</span>
               </div>
-              @for (model of otherSectionModels(); track model.id) {
-                <ng-container
-                  *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
-                ></ng-container>
+              @if (!otherSectionCollapsed()) {
+                @for (model of otherSectionModels(); track model.id) {
+                  <ng-container
+                    *ngTemplateOutlet="modelRow; context: { $implicit: model, showBadge: false }"
+                  ></ng-container>
+                }
               }
             </div>
           }
