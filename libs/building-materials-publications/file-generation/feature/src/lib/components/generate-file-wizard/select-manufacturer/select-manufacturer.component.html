@@ -21,7 +21,7 @@
           [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
-          (onOptionChanged)="updateFilterSortingAppliedState($event)"
+          (onContentReady)="updateFilterSortingAppliedState()"
         >
           <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
           <dxo-pager [visible]="false" />
