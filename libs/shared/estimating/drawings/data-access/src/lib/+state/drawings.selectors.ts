@@ -6,6 +6,7 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { OcrSearchState } from './drawings.reducer';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -237,6 +238,10 @@ const getCurrentActiveAndInactiveDrawings = createSelector(
   }
 );
 
+const getOcrSearchState = createSelector(getDrawingsState, (state): OcrSearchState => state.ocrSearch);
+const getOcrSearchMatches = createSelector(getOcrSearchState, (s) => s.matches);
+const getOcrSearchStatus = createSelector(getOcrSearchState, (s) => s.status);
+
 export const drawingsQuery = {
   getError,
   getAllActiveDrawings,
@@ -265,4 +270,7 @@ export const drawingsQuery = {
   getTotalDrawingsToConvert,
   getDrawingsConverted,
   getIsAutoRenameEnabled,
+  getOcrSearchState,
+  getOcrSearchMatches,
+  getOcrSearchStatus,
 };

@@ -1,12 +1,12 @@
 import { ApplicationRef, Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, OcrSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 @Component({ selector: 'svg-icon', template: '', standalone: true })
 class SvgIconStubComponent {
@@ -16,7 +16,19 @@ import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mo
 import { SearchTextPopupComponent } from './search-text-popup.component';
 
 function createMockDrawing(id: string, name: string, isNoDrawing = false): Drawing {
-  return { id, name, order: 0, isNoDrawing } as Drawing;
+  return { id, name, order: 0, isNoDrawing, pngPath: `https://storage.example.com/${id}.png` } as Drawing;
+}
+
+function getMockOcrMatches(drawingId: string, query: string): OcrSearchMatch[] {
+  const fileKey = `https://storage.example.com/${drawingId}.png`;
+  if (query.toLowerCase().includes('panel')) {
+    return [
+      { drawingId, fileKey, bbox: [10, 12, 110, 32] },
+      { drawingId, fileKey, bbox: [170, 800, 240, 830] },
+      { drawingId, fileKey, bbox: [400, 800, 530, 830] },
+    ];
+  }
+  return [];
 }
 
 describe('SearchTextPopupComponent', () => {
@@ -24,7 +36,7 @@ describe('SearchTextPopupComponent', () => {
   let component: SearchTextPopupComponent;
   const isSearchTextVisibleSignal = signal(false);
   const loadedDrawingId$ = new BehaviorSubject<string>('DWG-001');
-  const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([]);
+  const allActiveDrawings$ = new BehaviorSubject<Drawing[]>([createMockDrawing('DWG-001', 'Drawing 1')]);
 
   const sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
     isSearchTextVisible: isSearchTextVisibleSignal,
@@ -37,6 +49,10 @@ describe('SearchTextPopupComponent', () => {
   const drawingsFacadeMock = MockService(DrawingsFacade, {
     allActiveDrawings$: allActiveDrawings$.asObservable(),
     selectDrawing: jest.fn(),
+    searchDrawingOcr: jest.fn().mockImplementation((drawingId: string, _fileKey: string, query: string) =>
+      of(getMockOcrMatches(drawingId, query))
+    ),
+    clearOcrSearch: jest.fn(),
   });
 
   beforeEach(async () => {
@@ -77,6 +93,8 @@ describe('SearchTextPopupComponent', () => {
       })
       .compileComponents();
 
+    allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1')]);
+    loadedDrawingId$.next('DWG-001');
     fixture = TestBed.createComponent(SearchTextPopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -237,7 +255,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should reset all-drawings search state when the popup closes so the badge is cleared', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
       component.searchText.set('panel');
       component.performSearch();
       isSearchTextVisibleSignal.set(true);
@@ -482,7 +500,7 @@ describe('SearchTextPopupComponent', () => {
   });
 
   describe('searchResultMatches', () => {
-    it('should populate search result matches from mock OCR data when searching', () => {
+    it('should populate search result matches when performing a search', () => {
       component.searchText.set('panel');
 
       component.performSearch();
@@ -523,16 +541,15 @@ describe('SearchTextPopupComponent', () => {
       expect(component.currentResultIndex()).toBe(0);
     });
 
-    it('should include drawingId and element in each match', () => {
+    it('should include drawingId and bbox in each match', () => {
       component.searchText.set('panel');
 
       component.performSearch();
 
       const match = component.searchResultMatches()[0];
       expect(match.drawingId).toBeTruthy();
-      expect(match.element).toBeTruthy();
-      expect(match.element.text).toBeTruthy();
-      expect(match.element.boundingBox).toBeDefined();
+      expect(match.bbox).toBeDefined();
+      expect(Array.isArray(match.bbox)).toBe(true);
     });
 
   });
@@ -664,12 +681,10 @@ describe('SearchTextPopupComponent', () => {
     });
 
     it('should use active index -1 when the active result belongs to a different drawing than current', () => {
-      const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
-      const element2 = MOCK_DRAWING_OCR_RESULTS[1].ocrElements![0];
       // Set up: two matches, first from DWG-001 (current), second from DWG-002 (not current)
       component.searchResultMatches.set([
-        { drawingId: 'DWG-001', element: element1 },
-        { drawingId: 'DWG-002', element: element2 },
+        { drawingId: 'DWG-001', fileKey: 'https://storage.example.com/DWG-001.png', bbox: [10, 12, 110, 32] },
+        { drawingId: 'DWG-002', fileKey: 'https://storage.example.com/DWG-002.png', bbox: [170, 800, 240, 830] },
       ]);
       component.searchResultsTotal.set(2);
       component.currentResultIndex.set(2); // active global result is from DWG-002
@@ -683,9 +698,8 @@ describe('SearchTextPopupComponent', () => {
     });
 
     it('should use active index -1 when activeGlobal is out of bounds of searchResultMatches', () => {
-      const element1 = MOCK_DRAWING_OCR_RESULTS[0].ocrElements![0];
       // One match for the current drawing
-      component.searchResultMatches.set([{ drawingId: 'DWG-001', element: element1 }]);
+      component.searchResultMatches.set([{ drawingId: 'DWG-001', fileKey: 'https://storage.example.com/DWG-001.png', bbox: [10, 12, 110, 32] }]);
       component.searchResultsTotal.set(1);
       component.currentResultIndex.set(100); // searchResultMatches()[99] is undefined
       fixture.detectChanges();
@@ -728,7 +742,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should open dropdown when all-drawings search already done and dropdown is closed', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -744,7 +758,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should close dropdown when all-drawings search already done and dropdown is open', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -762,6 +776,7 @@ describe('SearchTextPopupComponent', () => {
   describe('searchAllDrawings (via handleSearchAllDrawingsClick)', () => {
     beforeEach(() => {
       allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Current Drawing'),
         createMockDrawing('real-d1', 'Trimble WCO page 1'),
         createMockDrawing('real-d2', 'Trimble WCO page 2'),
         createMockDrawing('real-d3', 'Trimble WCO page 3'),
@@ -959,6 +974,7 @@ describe('SearchTextPopupComponent', () => {
     it('should exclude drawings with isNoDrawing: true from allDrawingsResults', () => {
       jest.useFakeTimers();
       allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Current Drawing'),
         createMockDrawing('no-drawing', 'No Drawing', true),
         createMockDrawing('real-d1', 'Drawing A'),
         createMockDrawing('real-d2', 'Drawing B'),
@@ -979,6 +995,7 @@ describe('SearchTextPopupComponent', () => {
       // Simulate production case: isNoDrawing may be undefined on the placeholder object
       const noDrawingPlaceholder = { ...createMockDrawing('no-drawing', 'No Drawing', false), order: 1000000 };
       allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Current Drawing'),
         noDrawingPlaceholder,
         createMockDrawing('real-d1', 'Drawing A'),
         createMockDrawing('real-d2', 'Drawing B'),
@@ -996,10 +1013,14 @@ describe('SearchTextPopupComponent', () => {
 
     it('should only show results for the first MOCK_DRAWINGS_WITH_RESULTS_COUNT other drawings', () => {
       jest.useFakeTimers();
-      // Create more drawings than the limit; extras should get no mock results
-      const manyDrawings = Array.from({ length: MOCK_DRAWINGS_WITH_RESULTS_COUNT + 3 }, (_, i) =>
-        createMockDrawing(`extra-d${i + 1}`, `Drawing ${i + 1}`)
-      );
+      // Create more drawings than the limit; extras should get no mock results.
+      // Include the current drawing (DWG-001) so performSearch() can proceed.
+      const manyDrawings = [
+        createMockDrawing('DWG-001', 'Current Drawing'),
+        ...Array.from({ length: MOCK_DRAWINGS_WITH_RESULTS_COUNT + 3 }, (_, i) =>
+          createMockDrawing(`extra-d${i + 1}`, `Drawing ${i + 1}`)
+        ),
+      ];
       allActiveDrawings$.next(manyDrawings);
       component.searchText.set('panel');
       component.performSearch();
@@ -1031,7 +1052,7 @@ describe('SearchTextPopupComponent', () => {
   describe('closeAllDrawingsDropdown', () => {
     it('should set isAllDrawingsDropdownOpen to false', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1047,7 +1068,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should close the dropdown when closeAllDrawingsDropdown is called', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       showPopup();
       component.searchText.set('panel');
       component.performSearch();
@@ -1068,6 +1089,7 @@ describe('SearchTextPopupComponent', () => {
     beforeEach(() => {
       jest.useFakeTimers();
       allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Current Drawing'),
         createMockDrawing('real-d1', 'HVAC Drawing'),
         createMockDrawing('real-d2', 'Electrical Drawing'),
         createMockDrawing('real-d3', 'Plumbing Drawing'),
@@ -1111,7 +1133,7 @@ describe('SearchTextPopupComponent', () => {
   describe('clearSearch with allDrawings state', () => {
     it('should reset allDrawingsTotalCount when clearing', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1128,7 +1150,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should close the all-drawings dropdown when clearing', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1144,7 +1166,7 @@ describe('SearchTextPopupComponent', () => {
 
     it('should reset allDrawingsResults when clearing', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1161,7 +1183,7 @@ describe('SearchTextPopupComponent', () => {
   describe('performSearch resets allDrawings state', () => {
     it('should reset allDrawingsTotalCount when a new performSearch is called', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1181,7 +1203,7 @@ describe('SearchTextPopupComponent', () => {
   describe('selectDrawingFromResults', () => {
     it('should close the all-drawings dropdown when called', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1197,13 +1219,13 @@ describe('SearchTextPopupComponent', () => {
 
     it('should call drawingsFacade.selectDrawing with the drawing id', () => {
       jest.useFakeTimers();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
       jest.runAllTimers();
       fixture.detectChanges();
-      const targetResult = component.allDrawingsResults()[0];
+      const targetResult = component.allDrawingsResults().find((r) => r.drawing.id !== 'DWG-001')!;
 
       component.selectDrawingFromResults(targetResult);
 
@@ -1214,7 +1236,7 @@ describe('SearchTextPopupComponent', () => {
     it('should render the drawing items as clickable in the dropdown', () => {
       jest.useFakeTimers();
       showPopup();
-      allActiveDrawings$.next([createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
+      allActiveDrawings$.next([createMockDrawing('DWG-001', 'Drawing 1'), createMockDrawing('d1', 'Drawing 1'), createMockDrawing('d2', 'Drawing 2')]);
       component.searchText.set('panel');
       component.performSearch();
       component.handleSearchAllDrawingsClick();
@@ -1363,6 +1385,7 @@ describe('SearchTextPopupComponent', () => {
       jest.useFakeTimers();
       showPopup();
       allActiveDrawings$.next([
+        createMockDrawing('DWG-001', 'Drawing 1'),
         createMockDrawing('d1', 'Drawing 1'),
         createMockDrawing('d2', 'Drawing 2'),
         createMockDrawing('d3', 'Drawing 3'),

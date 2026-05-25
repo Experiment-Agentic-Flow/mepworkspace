@@ -10,15 +10,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, OcrSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { EMPTY, Subject } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { DrawingSearchResult } from '../../models/drawing-search-result';
-import { SearchResultMatch } from '../../models/drawing-ocr-result';
 import { MOCK_DRAWING_OCR_RESULTS, MOCK_DRAWINGS_WITH_RESULTS_COUNT } from './mock-drawing-ocr-results';
 
 @Component({
@@ -37,7 +38,7 @@ export class SearchTextPopupComponent {
   readonly searchText = signal('');
   readonly searchResultsTotal = signal<number | null>(null);
   readonly currentResultIndex = signal(1);
-  readonly searchResultMatches = signal<SearchResultMatch[]>([]);
+  readonly searchResultMatches = signal<OcrSearchMatch[]>([]);
 
   readonly isSearching = signal(false);
   readonly isSearchingAllDrawings = signal(false);
@@ -63,6 +64,14 @@ export class SearchTextPopupComponent {
   private readonly currentDrawingId!: Signal<string | undefined>;
   private readonly previousDrawingId = signal<string | undefined>(undefined);
 
+  /** The pngPath of the current drawing — used as the fileKey for OCR search queries. */
+  private readonly currentDrawingFileKey = computed(
+    () => this.allActiveDrawings().find((d) => d.id === this.currentDrawingId())?.pngPath ?? null
+  );
+
+  /** Triggers a new OCR search; switchMap cancels any in-flight request. */
+  private readonly searchTrigger$ = new Subject<{ drawingId: string; fileKey: string; query: string }>();
+
   /** Set to true when a search is aborted (close/clear) to prevent async completions from applying highlights. */
   private searchAborted = false;
   /** Set to true when a drawing navigation was initiated from within the search popup (all-drawings dropdown). */
@@ -85,7 +94,7 @@ export class SearchTextPopupComponent {
     const activeGlobal = this.searchResultMatches()[this.currentResultIndex() - 1];
     if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return -1;
 
-    return matches.findIndex((m) => m.element === activeGlobal.element);
+    return matches.findIndex((m) => m.bbox === activeGlobal.bbox);
   });
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
@@ -121,8 +130,32 @@ export class SearchTextPopupComponent {
         this.currentResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
+        this.drawingsFacade.clearOcrSearch();
       }
     });
+
+    this.searchTrigger$
+      .pipe(
+        switchMap(({ drawingId, fileKey, query }) =>
+          this.drawingsFacade.searchDrawingOcr(drawingId, fileKey, query).pipe(
+            catchError(() => {
+              this.isSearching.set(false);
+              this.searchResultsTotal.set(0);
+              this.currentResultIndex.set(0);
+              return EMPTY;
+            })
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe((matches) => {
+        if (!this.searchAborted) {
+          this.searchResultMatches.set(matches);
+          this.searchResultsTotal.set(matches.length);
+          this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+        }
+        this.isSearching.set(false);
+      });
 
     effect(() => {
       if (!this.hasSearchBeenPerformed()) {
@@ -130,8 +163,9 @@ export class SearchTextPopupComponent {
       }
 
       const highlights: OcrSearchHighlight[] = this.currentDrawingMatches().map((m) => ({
-        boundingBox: m.element.boundingBox,
-        pageNumber: m.element.pageNumber,
+        boundingBox: m.bbox,
+        // TODO [HON-38327]: The OCR search API does not return page numbers. Defaulting to 1 (single-page drawings).
+        pageNumber: 1,
       }));
 
       this.sharedGraphicalTakeoffApi.highlightOcrSearchResults(highlights, this.activeDrawingHighlightIndex());
@@ -153,6 +187,7 @@ export class SearchTextPopupComponent {
     this.currentResultIndex.set(1);
     this.searchResultMatches.set([]);
     this.resetAllDrawingsSearch();
+    this.drawingsFacade.clearOcrSearch();
     this.sharedGraphicalTakeoffApi.clearOcrSearchHighlights();
     this.focusInput();
   }
@@ -162,15 +197,16 @@ export class SearchTextPopupComponent {
       return;
     }
 
+    const drawingId = this.currentDrawingId();
+    const fileKey = this.currentDrawingFileKey();
+    if (!drawingId || !fileKey) {
+      return;
+    }
+
     this.searchAborted = false;
     this.isSearching.set(true);
     this.resetAllDrawingsSearch();
-
-    const matches = this.computeMatchesForDrawing(this.currentDrawingId());
-    this.searchResultMatches.set(matches);
-    this.searchResultsTotal.set(matches.length);
-    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
-    this.isSearching.set(false);
+    this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
   }
 
   selectDrawingFromResults(result: DrawingSearchResult): void {
@@ -317,27 +353,14 @@ export class SearchTextPopupComponent {
     }, 500);
   }
 
-  private computeMatchesForDrawing(drawingId: string | undefined): SearchResultMatch[] {
-    if (!drawingId) return [];
-    // TODO: replace MOCK_DRAWING_OCR_RESULTS with real per-drawing OCR API call.
-    // For now, attribute all mock results to the given drawing so highlights are visible.
-    const query = this.searchText().toLowerCase();
-    const matches: SearchResultMatch[] = [];
-    for (const drawing of MOCK_DRAWING_OCR_RESULTS) {
-      for (const element of drawing.ocrElements ?? []) {
-        if (element.text.toLowerCase().includes(query)) {
-          matches.push({ drawingId, element });
-        }
-      }
-    }
-    return matches;
-  }
 
   private switchToDrawing(drawingId: string): void {
-    const matches = this.computeMatchesForDrawing(drawingId);
-    this.searchResultMatches.set(matches);
-    this.searchResultsTotal.set(matches.length);
-    this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+    const fileKey = this.allActiveDrawings().find((d) => d.id === drawingId)?.pngPath;
+    if (!fileKey) {
+      return;
+    }
+    this.isSearching.set(true);
+    this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
   }
 
   private focusDrawingItemByIndex(index: number): void {

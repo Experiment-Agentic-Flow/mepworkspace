@@ -10,6 +10,7 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  OcrSearchMatch,
   RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
@@ -21,8 +22,8 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { combineLatest, firstValueFrom } from 'rxjs';
-import { delay, map, take, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, firstValueFrom, Observable } from 'rxjs';
+import { delay, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -70,6 +71,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { OcrSearchActions } from './ocr-search.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -434,5 +436,32 @@ export class DrawingsFacade {
 
   setDrawingsAutoRenameCheckbox(isAutoRenameEnabled: boolean) {
     this.store.dispatch(setDrawingsAutoRenameCheckbox({ isAutoRenameEnabled }));
+  }
+
+  /**
+   * Dispatches an OCR text search for the given drawing file key, waits for the result,
+   * and returns an observable that emits the matched bounding boxes.
+   *
+   * @param drawingId  Client-side drawing id (for state correlation).
+   * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
+   * @param query      Text to search for.
+   */
+  searchDrawingOcr(drawingId: string, fileKey: string, query: string): Observable<OcrSearchMatch[]> {
+    this.store.dispatch(OcrSearchActions.searchDrawingOcr({ drawingId, fileKey, query }));
+    return this.store.select(drawingsQuery.getOcrSearchStatus).pipe(
+      filter((status) => status === 'success' || status === 'failure'),
+      take(1),
+      withLatestFrom(this.store.select(drawingsQuery.getOcrSearchMatches)),
+      map(([status, matches]) => {
+        if (status === 'failure') {
+          throw new Error('OCR search failed');
+        }
+        return matches;
+      })
+    );
+  }
+
+  clearOcrSearch(): void {
+    this.store.dispatch(OcrSearchActions.clearOcrSearch());
   }
 }
