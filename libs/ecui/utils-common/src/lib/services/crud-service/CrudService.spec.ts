@@ -3,9 +3,9 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { Injectable } from '@angular/core';
-import { CrudService, CrudServiceStub, JsonPatch } from './CrudService';
+import { CrudService, CrudServiceStub } from './CrudService';
 import { MockCrudService } from './mock.crud.service';
-import { of } from 'rxjs';
+import { JsonPatch } from './json-patch';
 
 class Entity {
   id: string;

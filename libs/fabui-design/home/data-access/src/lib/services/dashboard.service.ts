@@ -142,7 +142,6 @@ export class DashboardService {
         const bDate = new Date(b.needByDate ?? 0).getTime();
         return aDate - bDate;
       })
-      .slice(0, 10)
       .map((wp) => {
         const wpProject = wpProjectIndex.get(wp.projectId);
         const facadeProject = facadeProjectIndex.get(wp.projectId);

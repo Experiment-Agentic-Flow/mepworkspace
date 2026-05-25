@@ -1313,8 +1313,10 @@
         "cancelButton": "nl - Cancel",
         "close": "nl - Close"
       },
-      "deletedItemPopup": {
-        "deletedItemMessage": "nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update.",
+      "repriceProblemItemsPopup": {
+        "problemItemsMessage": "nl - The following could not be found in the chosen cost library, if you choose to continue these items will be skipped during this update.",
+        "noCostLibraryMessage": "nl - No Cost Library associated with the Item.",
+        "inactiveCostLibraryMessage": "nl - Inactive Cost Library associated with the Item.",
         "deletedLibraryMessage": "nl - Original Cost Library unavailable or deleted."
       },
       "Takeoff2DPopup": {
@@ -1926,7 +1928,7 @@
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo",
       "estimateItem.EstimateItemExplorer": "nl - Edit Estimate Item...",
-      "estimateItem.RepriceEstimateItem": "nl - Reprice from cost library",
+      "estimateItem.RepriceEstimateItem": "nl - Reprice from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate...",
       "estimateItem.UpdateEstimateItemsFromLinkedMeasurements": "nl - Update from linked annotations",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
