@@ -86,6 +86,18 @@ function initIconMode(iconMode: IconModeService): () => void {
   };
 }
 
+/** Map app-specific env labels to values accepted by {@link ENVIRONMENT_TYPE} in shared platform libraries. */
+function resolvePlatformEnvironmentType(): 'dev' | 'stg' | 'prod' {
+  if (environment.type === 'prod-local') {
+    return 'prod';
+  }
+  const t = environment.type;
+  if (t === 'dev' || t === 'stg' || t === 'prod') {
+    return t;
+  }
+  throw new Error(`Unsupported fabui-design environment.type for platform tokens: ${t}`);
+}
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -130,7 +142,7 @@ function initIconMode(iconMode: IconModeService): () => void {
       deps: [IconModeService],
       multi: true,
     },
-    { provide: ENVIRONMENT_TYPE, useFactory: () => environment.type },
+    { provide: ENVIRONMENT_TYPE, useFactory: () => resolvePlatformEnvironmentType() },
     { provide: ENVIRONMENT_REGION, useFactory: () => environment.region },
     { provide: FABUI_DESIGN_CORSA_API_URI, useValue: environment.corsaURI },
     { provide: FABUI_DESIGN_3D_VIEWER_REMOTE_URL, useValue: environment.fab3dViewerRemoteUrl ?? 'http://localhost:4202' },

@@ -1,10 +1,10 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import {
   CreateCustomItemDetailFacade,
   CustomItemValidationService
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -21,9 +21,9 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
 
   private estimateId: string = null;
   private unsubscribe$ = new Subject<void>();
+  private coreTakeoffApi = inject(CoreTakeoffApi);
 
   constructor(
-    private coreTakeoffFacade: CoreTakeoffFacade,
     private createCustomItemDetailFacade: CreateCustomItemDetailFacade,
     private customItemValidationService: CustomItemValidationService,
     private stateService: StateService
@@ -66,17 +66,17 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
 
   private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
-      this.coreTakeoffFacade.descriptionUpdated(description);
+      this.coreTakeoffApi.descriptionUpdated(description);
     });
 
     this.takeoffForm.controls.catalogNumber.valueChanges
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((catalogNumber) => {
-        this.coreTakeoffFacade.catalogNumberUpdated(catalogNumber);
+        this.coreTakeoffApi.catalogNumberUpdated(catalogNumber);
       });
 
     this.takeoffForm.controls.itemType.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
-      this.coreTakeoffFacade.itemTypeUpdated(itemType);
+      this.coreTakeoffApi.itemTypeUpdated(itemType);
     });
 
     this.takeoffForm.controls.sizeDimensions.valueChanges
@@ -86,7 +86,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
       });
 
     this.takeoffForm.controls.manufacturer.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((manufacturer) => {
-      this.coreTakeoffFacade.manufacturerUpdated(manufacturer);
+      this.coreTakeoffApi.manufacturerUpdated(manufacturer);
     });
   }
 
