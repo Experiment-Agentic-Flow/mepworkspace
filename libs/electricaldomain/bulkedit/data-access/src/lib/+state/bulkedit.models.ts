@@ -360,7 +360,7 @@ export interface BatchUpdateCablesRequest {
 // Request body for PATCH batchupdate/{projectId}
 export interface BatchUpdateDeviceCombinationRequest {
   devicesToUpdate: DisplayableDeviceCombination[];
-  appliedState: DisplayableDeviceCombination;
+  appliedStates: DisplayableDeviceCombination[];
 }
 
 export interface BatchUpdateDeviceCombinationResult {
