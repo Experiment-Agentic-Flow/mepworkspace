@@ -15,6 +15,7 @@ import {
 } from './+state/version-drawings/version-drawings.reducer';
 import { VersionDrawingsApiService } from './api-services/version-drawings-api.service';
 import { ConsumeDrawingsCommandsEffect } from './+state/consumers/consume-drawings-commands.effect';
+import { DrawingsOcrSearchEffects } from './+state/drawings-ocr-search.effects';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -30,6 +31,7 @@ import { featureScopeFactory } from './transloco.scope';
       PublishDrawingsEventsEffects,
       VersionDrawingsEffects,
       ConsumeDrawingsCommandsEffect,
+      DrawingsOcrSearchEffects,
     ]),
   ],
   providers: [

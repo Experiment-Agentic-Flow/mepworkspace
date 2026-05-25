@@ -6,6 +6,7 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
+  OcrSearchMatch,
   RenameDrawingContext,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -74,6 +75,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { OcrSearchActions } from './ocr-search.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -115,6 +117,16 @@ export interface DrawingsState {
   previousScale: Scale;
 
   isAutoRenameEnabled: boolean;
+
+  ocrSearch: OcrSearchState;
+}
+
+export interface OcrSearchState {
+  status: 'idle' | 'loading' | 'success' | 'failure';
+  drawingId: string | null;
+  query: string | null;
+  matches: OcrSearchMatch[];
+  error: unknown;
 }
 
 export const initialState: DrawingsState = {
@@ -145,6 +157,14 @@ export const initialState: DrawingsState = {
   drawingsRealigned: false,
   previousScale: null,
   isAutoRenameEnabled: true,
+
+  ocrSearch: {
+    status: 'idle',
+    drawingId: null,
+    query: null,
+    matches: [],
+    error: null,
+  },
 };
 
 const reducer = createReducer(
@@ -790,6 +810,44 @@ const reducer = createReducer(
   on(setDrawingsAutoRenameCheckbox, (state, action) => ({
     ...state,
     isAutoRenameEnabled: action.isAutoRenameEnabled,
+  })),
+  on(OcrSearchActions.searchDrawingOcr, (state, action) => ({
+    ...state,
+    ocrSearch: {
+      status: 'loading' as const,
+      drawingId: action.drawingId,
+      query: action.query,
+      matches: [],
+      error: null,
+    },
+  })),
+  on(OcrSearchActions.searchDrawingOcrSuccess, (state, action) => ({
+    ...state,
+    ocrSearch: {
+      ...state.ocrSearch,
+      status: 'success' as const,
+      matches: action.matches,
+      error: null,
+    },
+  })),
+  on(OcrSearchActions.searchDrawingOcrFailure, (state, action) => ({
+    ...state,
+    ocrSearch: {
+      ...state.ocrSearch,
+      status: 'failure' as const,
+      matches: [],
+      error: action.error,
+    },
+  })),
+  on(OcrSearchActions.clearOcrSearch, (state) => ({
+    ...state,
+    ocrSearch: {
+      status: 'idle' as const,
+      drawingId: null,
+      query: null,
+      matches: [],
+      error: null,
+    },
   }))
 );
 
