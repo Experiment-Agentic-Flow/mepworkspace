@@ -77,6 +77,7 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: UploadFileStatus.Done,
     uploadedFileId: response.fileId,
+    uploadFileError: null,
   })),
   on(FileProcessingActions.uploadFileFailure, (state, { error }) => ({
     ...state,
@@ -88,6 +89,7 @@ const reducer = createReducer(
     ...state,
     uploadFileStatus: null,
     uploadedFileId: null,
+    uploadFileError: null,
   })),
 
   on(FileProcessingActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
