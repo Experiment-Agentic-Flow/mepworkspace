@@ -4,7 +4,6 @@ export const PROJECT_KEYWORD_SEARCH_FIELDS = [
   'name',
   'notes',
   'number',
-  'primarymaterial',
 ] as const;
 
 export type KeywordSearchField = (typeof PROJECT_KEYWORD_SEARCH_FIELDS)[number];

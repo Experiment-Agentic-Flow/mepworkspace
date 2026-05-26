@@ -307,19 +307,7 @@ describe('FileProcessing Reducer', () => {
       uploadedAt: '2026-01-01',
     };
 
-    it('should reset uploadFileStatus to null', () => {
-      const previousState: FileProcessingState = {
-        ...initialFileProcessingState,
-        uploadFileStatus: UploadFileStatus.Done,
-      };
-      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
-
-      const result = fileProcessingReducer(previousState, action);
-
-      expect(result.uploadFileStatus).toBeNull();
-    });
-
-    it('should append response to empty list when fileProcessingJobs is null', () => {
+    it('should return empty array when fileProcessingJobs is null', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileProcessingJobs: null,
@@ -328,12 +316,27 @@ describe('FileProcessing Reducer', () => {
 
       const result = fileProcessingReducer(previousState, action);
 
-      expect(result.fileProcessingJobs).toHaveLength(1);
-      expect(result.fileProcessingJobs![0].fileId).toBe(response.fileId);
+      expect(result.fileProcessingJobs).toEqual([]);
     });
 
-    it('should append response to existing list', () => {
-      const existingJob = { fileId: 'existing' } as any;
+    it('should replace the matching job with the updated response', () => {
+      const matchingJob = { fileId: '99', fileName: 'old.xlsx' } as any;
+      const otherJob = { fileId: 'other', fileName: 'other.xlsx' } as any;
+      const previousState: FileProcessingState = {
+        ...initialFileProcessingState,
+        fileProcessingJobs: [matchingJob, otherJob],
+      };
+      const action = FileProcessingActions.saveFileMetadataSuccess({ response });
+
+      const result = fileProcessingReducer(previousState, action);
+
+      expect(result.fileProcessingJobs).toHaveLength(2);
+      expect(result.fileProcessingJobs![0]).toEqual(response);
+      expect(result.fileProcessingJobs![1]).toEqual(otherJob);
+    });
+
+    it('should leave jobs unchanged when no job matches the response fileId', () => {
+      const existingJob = { fileId: 'different-id', fileName: 'other.xlsx' } as any;
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         fileProcessingJobs: [existingJob],
@@ -342,8 +345,8 @@ describe('FileProcessing Reducer', () => {
 
       const result = fileProcessingReducer(previousState, action);
 
-      expect(result.fileProcessingJobs).toHaveLength(2);
-      expect(result.fileProcessingJobs![1].fileId).toBe(response.fileId);
+      expect(result.fileProcessingJobs).toHaveLength(1);
+      expect(result.fileProcessingJobs![0]).toEqual(existingJob);
     });
   });
 

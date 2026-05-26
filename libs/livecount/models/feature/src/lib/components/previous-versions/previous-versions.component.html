@@ -1,20 +1,31 @@
-@for (previousVersion of previousVersions(); track previousVersion.versionNumber) {
-  <div class="previous-version-row">
+@for (previousVersion of previousVersions(); track previousVersion.versionNumber; let i = $index) {
+  <div class="row" data-testid="previous-version-row">
     <section>
+      <div class="name-field">
+        <input
+          type="text"
+          name="modelName"
+          max="250"
+          [formControl]="getNameControl(i)"
+          [class.input-error]="getNameControl(i).invalid && getNameControl(i).touched"
+          (blur)="onNameBlur($event, i)"
+          (keydown.enter)="onNameKeydown($event, i)"
+          (keydown.tab)="onNameKeydown($event, i)"
+          data-testid="name-input"
+        />
+        @if (getNameControl(i).invalid && getNameControl(i).touched) {
+        <span class="validation-message" data-testid="name-error">
+          {{ 'modelsFeature.validations.modelNameRequiredMessage' | transloco }}
+        </span>
+         }
+      </div>
       <input
-        #modelNameInput
-        type="text"
-        name="modelName"
-        max="250"
-        [value]="previousVersion.name"
-        readonly
-      />
-      <input
-        #versionTextInput
         type="text"
         name="versionText"
-        [value]="previousVersion.versionText"
-        readonly
+        [formControl]="getVersionTextControl(i)"
+        (blur)="onVersionTextBlur(i)"
+        (keydown.enter)="onVersionTextKeydown($event, i)"
+        data-testid="version-text-input"
       />
     </section>
 
