@@ -12,6 +12,7 @@ import {
   FileJobStepStatus,
   FileProcessingStepStrategy,
   ComparisonProductStatus,
+  MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
@@ -932,6 +933,92 @@ describe('FileProcessingStepHeaderComponent', () => {
         expect(component.isUpdatedFilterActive()).toBe(false);
         expect(component.isUnchangedFilterActive()).toBe(false);
         expect(component.isTotalFilterActive()).toBe(false);
+      });
+    });
+  });
+
+  describe('mapping status filter', () => {
+    describe('initial state', () => {
+      it('isMappedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('isUnmappedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUnmappedFilterActive()).toBe(false);
+      });
+
+      it('isIgnoredFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+    });
+
+    describe('onMappingFilterClick()', () => {
+      it('should activate Mapped filter when clicked once', () => {
+        initComponent();
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        expect(component.isMappedFilterActive()).toBe(true);
+        expect(component.isUnmappedFilterActive()).toBe(false);
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+
+      it('should deactivate Mapped filter when clicked twice (toggle off)', () => {
+        initComponent();
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should activate Unmapped filter independently', () => {
+        initComponent();
+
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        expect(component.isUnmappedFilterActive()).toBe(true);
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should activate Ignored filter independently', () => {
+        initComponent();
+
+        component.onMappingFilterClick(MappingStepStatus.Ignored);
+
+        expect(component.isIgnoredFilterActive()).toBe(true);
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should allow multiple filters active at the same time', () => {
+        initComponent();
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        expect(component.isMappedFilterActive()).toBe(true);
+        expect(component.isUnmappedFilterActive()).toBe(true);
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+    });
+
+    describe('registry.clear() resets mapping filters', () => {
+      it('should reset all mapping filter signals to false after registry.clear()', () => {
+        initComponent();
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        registry.clear();
+
+        expect(component.isMappedFilterActive()).toBe(false);
+        expect(component.isUnmappedFilterActive()).toBe(false);
+        expect(component.isIgnoredFilterActive()).toBe(false);
       });
     });
   });
