@@ -66,6 +66,20 @@ export class CustomLibraries {
    * Path prefix for the List Management microservice. Composed once in the
    * constructor (`apiBaseUrl + "/contentlistmanager"`) so the per-call URL
    * builders stay legible.
+   *
+   * Why this is `private readonly` (instance) and not `static readonly`
+   * alongside the domain constants below: this property is the
+   * INFRASTRUCTURE routing prefix and mirrors the pattern used by the
+   * sibling `Estimates.ts` client (`estimateDataPath`,
+   * `takeoffOrchestratorPath`) where the same instance-property shape is
+   * load-bearing for the JSDoc-documented "future host override is a
+   * one-line change" extension point. The `CUSTOM_LIBRARY_CATEGORY` and
+   * `ITEM_SOURCE` constants below are intentionally STATIC because they
+   * are PROTOCOL invariants — values consumed by callers as
+   * `CustomLibraries.CUSTOM_LIBRARY_CATEGORY` (no instance required) and
+   * which cannot vary per environment, deployment, or override. The
+   * asymmetry is deliberate: paths follow the sibling client; protocol
+   * constants are exposed statically.
    */
   private readonly listManagementPath = "/contentlistmanager";
 
@@ -76,6 +90,10 @@ export class CustomLibraries {
    * search adapter filters list lookups by this category, so any list
    * created under a different category will not surface in the Items-tab
    * "Custom Library" provider search.
+   *
+   * Exposed as `static readonly` (rather than instance-private like
+   * `listManagementPath`) because it is a protocol invariant — see the
+   * note on `listManagementPath` above for the full asymmetry rationale.
    */
   static readonly CUSTOM_LIBRARY_CATEGORY = "Estimating:ItemLibrary";
 
@@ -85,6 +103,9 @@ export class CustomLibraries {
    * `apps/hcui/src/assets/i18n/en-US.json` → `"CustomLibrary": "Custom Library"`
    * mapping. Matches `Catalog.ItemLibrary` in
    * `libs/data-models/estimate-models/src/lib/models/catalog.ts`.
+   *
+   * Exposed as `static readonly` for the same protocol-invariant reason as
+   * `CUSTOM_LIBRARY_CATEGORY` — see the `listManagementPath` block above.
    */
   static readonly ITEM_SOURCE = "ItemLibrary";
 
@@ -494,9 +515,23 @@ export class CustomLibraries {
         );
       }
     }
-    console.log(
+    // Promote the summary line to `console.error` when any individual
+    // delete failed so a CI log dashboard that surfaces error-level
+    // lines (collapsing warn / log by default) still shows the
+    // human-readable "X deleted, Y failed of Z" tally — the line
+    // that makes partial cleanup failure obvious at a glance. The
+    // per-list failures already log at `console.error` above; without
+    // this branching the aggregate tally would hide beneath them in
+    // a collapsed log group. When `failed === 0` the summary stays
+    // at `console.log` so a happy-path run does not emit spurious
+    // error-level noise.
+    const summary =
       `[CustomLibraries API] Residual cleanup for prefix "${namePrefix}" — ` +
-        `${succeeded} deleted, ${failed} failed (out of ${residuals.length} matches).`
-    );
+      `${succeeded} deleted, ${failed} failed (out of ${residuals.length} matches).`;
+    if (failed > 0) {
+      console.error(summary);
+    } else {
+      console.log(summary);
+    }
   }
 }

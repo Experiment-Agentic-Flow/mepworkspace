@@ -309,7 +309,10 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // selected in the Items-tab dropdown before searching. For this
     // spec the selection is always "Trade Service" (the dropdown's
     // default; idempotently re-asserted via
-    // `itemsTab.ensureTradeServiceProvider()` above).
+    // `itemsTab.ensureProvider("Trade Service")` above — note the
+    // earlier `ensureTradeServiceProvider()` was renamed to the
+    // generic `ensureProvider(name)` as part of the HON-38417 POM
+    // refactor, see the call site comment block at the top of step 3).
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: { catalog: "Trade Service" },

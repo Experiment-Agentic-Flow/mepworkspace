@@ -9,6 +9,7 @@ import { test, expect } from "../../Fixtures/index";
 import type { IEstimateLineItem } from "../../Core/Configuration/types";
 import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
+import { generateRunId } from "../../Utils/run-id";
 
 /**
  * HON-38417 — Count-based Custom Library item takeoff via UI (with
@@ -161,10 +162,13 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     const countQuantity = "5";
     // Per-invocation runId so back-to-back runs (and any concurrent
     // worker, even though the suite currently pins `workers: 1`)
-    // never collide on Custom Library descriptions.
-    const runId = `${Date.now().toString(36)}-${Math.random()
-      .toString(36)
-      .slice(2, 6)}`;
+    // never collide on Custom Library descriptions. Sourced from the
+    // shared `generateRunId` helper rather than inlined — the helper's
+    // JSDoc explicitly calls out per-spec copies as a DRY trap that
+    // bites when the generation strategy needs to change (e.g. when
+    // the suite is scaled to multiple workers and `workerIndex` needs
+    // to be mixed into the prefix).
+    const runId = generateRunId();
     const customLibraryName = `E2E-CustomLibrary-${runId}`;
 
     // Realistic catalog values for the Custom Library item. These
@@ -282,12 +286,15 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
         laborHours,
       }
     );
-    createdCustomLibraryListId = list.id;
 
     // Sanity check — the create helper already throws on missing ids
     // but the assertion message here gives a clearer narrative if
     // the underlying API contract ever shifts to return a 202-style
-    // accepted-but-not-ready response.
+    // accepted-but-not-ready response. The `createdCustomLibraryListId`
+    // assignment is deferred until AFTER the truthy check passes so the
+    // `afterEach` cleanup guard (`if (createdCustomLibraryListId)`)
+    // correctly skips DELETE when the POST returned no id — matching
+    // the `createdLineItemId` discipline applied below.
     expect(
       list.id,
       `Custom Library list creation must return a non-empty id. ` +
@@ -298,6 +305,7 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
       `Custom Library item creation must return a non-empty id. ` +
         `Response: ${JSON.stringify(item)}`
     ).toBeTruthy();
+    createdCustomLibraryListId = list.id;
 
     // Step 3 — Land on /all-estimates, wait for the seeded estimate
     // row, and double-click into it. Same orchestration chain
@@ -406,18 +414,25 @@ test.describe("Estimate Items Tab — Custom Library count-based takeoff (UI)", 
     // skips the DELETE when the POST returned no id.
     createdLineItemId = created.id;
 
-    // Assert the response carries the description we sent at item
-    // creation. The audit-trail row validator below matches the row
-    // by description, so a missing / mismatched description here
-    // would produce a confusing "row not found in 20s" timeout
-    // rather than a focused message pointing at the POST response.
+    // Assert the response carries the EXACT description we sent at
+    // item creation. Unlike the Trade Service spec — where the
+    // description is catalog-supplied and unknown at test time —
+    // here we created the Custom Library item ourselves with
+    // `description: customLibraryName`, so equality is the right
+    // check. `.toBe(customLibraryName)` (not `.toBeTruthy()`) catches
+    // the "wrong-item response" failure class: a residual item that
+    // slipped through `deleteResidualLists`, a search hit that
+    // returned a different list's item, or a future server-side
+    // mutation that strips/rewrites the description on commit. With
+    // equality, any of those produce a focused diff in the failure
+    // message rather than a confusing "audit-trail row not found"
+    // timeout downstream.
     expect(
       created.itemDescription,
-      `POST .../components/create must return a non-empty itemDescription ` +
-        `for audit-trail row matching. The Custom Library item was created ` +
-        `with description="${customLibraryName}". ` +
+      `POST .../components/create must return the exact description we sent ` +
+        `at item creation ("${customLibraryName}") for audit-trail row matching. ` +
         `Response body: ${JSON.stringify(created)}`
-    ).toBeTruthy();
+    ).toBe(customLibraryName);
 
     // The panel auto-closes once the create succeeds — confirm
     // before moving on so the audit-trail poll is not racing the
