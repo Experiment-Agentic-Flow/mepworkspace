@@ -1,8 +1,5 @@
 <div class="business-rules-configuration-step">
-  @if (!calculationRows().length) {
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  } @else {
-    <dx-data-grid
+  <dx-data-grid
       class="bm-grid file-processing-step-grid"
       [dataSource]="calculationRows()"
       [showBorders]="false"
@@ -96,5 +93,4 @@
         Select EDMS Target Field
       </modus-wc-button>
     </div>
-  }
 </div>

@@ -130,6 +130,17 @@
           "optimization": true,
           "outputHashing": "all"
         },
+        "prod-local": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fabui-design/src/environments/environment.ts",
+              "with": "apps/fabui-design/src/environments/environment.prod-local.ts"
+            }
+          ],
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        },
         "stg": {
           "fileReplacements": [
             {
@@ -171,6 +182,9 @@
       "configurations": {
         "prod": {
           "buildTarget": "fabui-design:build:prod"
+        },
+        "prod-local": {
+          "buildTarget": "fabui-design:build:prod-local"
         },
         "stg": {
           "buildTarget": "fabui-design:build:stg"

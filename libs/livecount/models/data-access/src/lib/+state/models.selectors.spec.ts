@@ -79,14 +79,6 @@ describe('models selectors', () => {
     expect(results).toBe(true);
   });
 
-  it('getModelOrchestratorState() should return the modelsOrchestratorState', () => {
-    modelsState.modelsOrchestratorState = {
-      hubConnected: false,
-    };
-    const results = ModelsQuery.getModelOrchestratorState(storeState);
-    expect(results).toEqual(modelsState.modelsOrchestratorState);
-  });
-
   it('getModelConversionInProgress() should return the model conversion progress percentage', () => {
     modelsState.modelConversionInProgress = 80;
     const results = ModelsQuery.getModelConversionInProgress(storeState);

@@ -1,4 +1,5 @@
 import {
+  CreateExportError,
   Export,
   FieldSet,
   FileGenerationEntity,
@@ -205,6 +206,22 @@ describe('FileGeneration Selectors', () => {
       const result = FileGenerationSelectors.selectCreatedExportId(stateWithoutCreatedExportId);
 
       expect(result).toBeNull();
+    });
+
+    it('selectCreateExportError() should return the create export error', () => {
+      const createExportError: CreateExportError = {
+        errorMessage: 'Unable to create export',
+      };
+      const stateWithCreateExportError: FileGenerationPartialState = {
+        fileGeneration: {
+          ...state.fileGeneration,
+          createExportError,
+        },
+      };
+
+      const result = FileGenerationSelectors.selectCreateExportError(stateWithCreateExportError);
+
+      expect(result).toEqual(createExportError);
     });
 
     it('selectIsDownloading() should return true when a download is in progress', () => {
