@@ -168,7 +168,7 @@ describe('PreviousVersionsComponent', () => {
       createComponent(model);
 
       const versionTexts = fixture.debugElement
-        .queryAll(By.css('[data-testid="previous-version-text"]'))
+        .queryAll(By.css('[data-testid="version-text-input"]'))
         .map((el) => el.nativeElement.value);
       expect(versionTexts).toEqual(['v3', 'v2', 'v1']);
     });
