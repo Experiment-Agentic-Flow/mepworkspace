@@ -23,6 +23,7 @@ import {
   WORKFLOW_STEPS_METADATA,
   FILE_JOB_STEP_STATUS_ICON,
   ComparisonProductStatus,
+  MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
@@ -78,6 +79,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   readonly ComparisonProductStatus = ComparisonProductStatus;
+  readonly MappingStepStatus = MappingStepStatus;
   readonly currentStepStatus = computed(() => {
     const file = this.file();
     const currentStep = this.currentStep();
@@ -117,6 +119,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     const filters = this.registry.comparisonStatusFilter();
     return filters.has(ComparisonProductStatus.New) && filters.has(ComparisonProductStatus.Updated) && filters.has(ComparisonProductStatus.Unchanged);
   });
+
+  readonly isMappedFilterActive = computed(() => this.registry.mappingStatusFilter().has(MappingStepStatus.Mapped));
+  readonly isUnmappedFilterActive = computed(() => this.registry.mappingStatusFilter().has(MappingStepStatus.Unmapped));
+  readonly isIgnoredFilterActive = computed(() => this.registry.mappingStatusFilter().has(MappingStepStatus.Ignored));
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -238,6 +244,10 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   onTotalFilterClick(): void {
     this.registry.selectAllComparisonStatuses();
+  }
+
+  onMappingFilterClick(status: MappingStepStatus): void {
+    this.registry.toggleMappingStatus(status);
   }
 
   private refreshFile(): void {

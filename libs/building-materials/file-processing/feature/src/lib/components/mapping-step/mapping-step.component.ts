@@ -84,6 +84,14 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
       targetFields: row.ignored ? [IGNORE_TARGET_FIELD.name] : row.targetFields,
     }))
   );
+  readonly filteredMappingRows = computed(() => {
+    const rows = this.mappingRows();
+    const filter = this.registry.mappingStatusFilter();
+    if (filter.size === 0) {
+      return rows;
+    } 
+    return rows.filter((row) => filter.has(this.getStatus(row) as MappingStepStatus));
+  });
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
 
   readonly mappingOrigin = MappingOrigin;
