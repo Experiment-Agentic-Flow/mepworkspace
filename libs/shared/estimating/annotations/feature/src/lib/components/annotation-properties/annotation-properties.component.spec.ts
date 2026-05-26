@@ -223,6 +223,55 @@ describe('AnnotationPropertiesComponent', () => {
         });
       });
     });
+
+    describe('showAutoOpen', () => {
+      it('should not open annotation details panel when showAutoOpen is false and annotation is selected', () => {
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
+
+        createComponent();
+        fixture.componentRef.setInput('showAutoOpen', false);
+
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).not.toHaveBeenCalled();
+      });
+
+      it('should open annotation details panel when showAutoOpen is true and annotation is selected', () => {
+        const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
+        jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
+          if (key === autoOpenAnnotationDetails_settingsKey) {
+            return signal(true);
+          }
+          return signal(defaultValue);
+        });
+
+        createComponent();
+
+        selectedAnnotationGroup.next({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: annotationDetailsCanvasPanelId,
+          title: 'sharedAnnotations.annotationDetails.annotationDetails',
+          templateRef: expect.any(TemplateRef),
+          headerTemplateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+      });
+    });
   });
 
   describe('multipleGroupsSelected$', () => {

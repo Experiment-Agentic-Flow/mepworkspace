@@ -73,21 +73,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   keepAnnotationSelected: boolean;
 
   public noItemSelectedMessage = '';
-  public itemCalculatorLabel = '';
   public itemCalculatorPassPrefix = '';
   public addItemButtonLabel = '';
   public linkedItemsButtonLabel = '';
   public showingPassReview = false;
 
   private noAnnotationSelectedLabel: string;
-
-  get itemCalculatorHeader(): string {
-    if (this.showingPassReview) {
-      return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
-    }
-
-    return this.itemCalculatorLabel;
-  }
 
   public passesByNumber: { [passNumberAsString: string]: PassModel };
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -161,7 +152,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
   languageChanged() {
     this.noItemSelectedMessage = this.translocoService.translate('canvasSidePanel.noItemSelectedMessage');
-    this.itemCalculatorLabel = this.translocoService.translate('canvasSidePanel.itemCalculator');
     this.itemCalculatorPassPrefix = this.translocoService.translate('passes.passReviewPrefix');
     this.addItemButtonLabel = this.translocoService.translate('canvasSidePanel.addItemButton');
     this.linkedItemsButtonLabel = this.translocoService.translate('canvasSidePanel.linkedItemsButton');

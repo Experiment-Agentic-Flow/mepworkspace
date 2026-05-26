@@ -13,6 +13,7 @@ export function provideEcuiSharedGraphicalTakeoffConfig() : Provider {
     return {
       feature_areaTool: signal(true),
       feature_multiPage: signal(true),
+      showAutoOpenAnnotationDetails: signal(false),
       customWorkflowToolbarButtons: signal([
         {
           onClick: () => {

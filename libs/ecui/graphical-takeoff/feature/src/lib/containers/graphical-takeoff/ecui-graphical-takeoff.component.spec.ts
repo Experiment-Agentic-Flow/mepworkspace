@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideZoneChangeDetection } from '@angular/core';
+import { provideZoneChangeDetection, signal } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
@@ -8,15 +8,17 @@ import { MultiWindowMessage, MultiWindowManager } from '@hcworkspace/ecui/utils-
 import { ValueAndUnit } from '@hcworkspace/ecui/utils-common-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject, TakeoffAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { GraphicalTakeoffCalculatorToggler } from '../../application-services/graphical-takeoff-calculator-toggler';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
@@ -39,6 +41,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
   let toggler: GraphicalTakeoffCalculatorToggler;
+  let userSettingsApi: UserSettingsApi;
+  let annotationsFacade: AnnotationsFacade;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -59,6 +63,14 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      linkedSetting: (_key, defaultValue) => signal(defaultValue),
+    });
+
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroup$: EMPTY,
+    });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get annotationGroupsLoaded$() {
@@ -176,6 +188,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
         provideZoneChangeDetection(),
       ],
     }).compileComponents();
@@ -328,6 +342,70 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
+    });
+
+    describe('autoOpen', () => {
+      it('should open the takeoff calculator panel when auto-open is enabled and an annotation is selected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        spyOn(toggler, 'openTakeoffCalculatorPanel').and.callThrough();
+
+        selectedAnnotationGroup$.next({ annotations: [{}] } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(toggler.openTakeoffCalculatorPanel).toHaveBeenCalled();
+      });
+
+      it('should close the takeoff calculator panel when auto-open is enabled and annotation is deselected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>({ annotations: [{}] } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        expect(toggler.closeTakeoffCalculatorPanel).toHaveBeenCalled();
+      });
+
+      it('should not affect the panel when auto-open is disabled and an annotation is selected', () => {
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        spyOn(toggler, 'openTakeoffCalculatorPanel').and.callThrough();
+        spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+
+        selectedAnnotationGroup$.next({ annotations: [{}] } as AnnotationGroup);
+        fixture.detectChanges();
+
+        expect(toggler.openTakeoffCalculatorPanel).not.toHaveBeenCalled();
+        expect(toggler.closeTakeoffCalculatorPanel).not.toHaveBeenCalled();
+      });
+
+      it('should update the auto-open setting when setAutoOpen is called', () => {
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.autoOpenEnabled()).toBeFalse();
+        component.setAutoOpen({ value: true });
+        expect(component.autoOpenEnabled()).toBeTrue();
+      });
     });
   });
 
