@@ -55,7 +55,7 @@ export class SidebarEffects {
           switchMap((sessionToken) => {
             const platformSdk = this.createPlatformSdk(sessionToken.accessToken);
             return from(
-              platformSdk.agents.listThreads({
+              platformSdk.agents.listThreadsV2({
                 agents: [environment.agentChatFeatures.chatAgentId],
               })
             ).pipe(
@@ -88,7 +88,7 @@ export class SidebarEffects {
         this.mepAuthenticateFacade.sessionToken$.pipe(
           switchMap((sessionToken) => {
             const platformSdk = this.createPlatformSdk(sessionToken.accessToken);
-            return from(platformSdk.agents.deleteThread(action.id)).pipe(
+            return from(platformSdk.agents.deleteThreadV2(action.id)).pipe(
               map(() => SidebarActions.loadThreads()),
               catchError((error) =>
                 of(

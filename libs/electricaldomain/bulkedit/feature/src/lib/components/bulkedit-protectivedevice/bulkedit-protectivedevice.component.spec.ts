@@ -45,8 +45,9 @@ type MockedBulkEditFacade = Pick<
   | 'batchApplyingProtectiveDevicesSignal'
   | 'modifiedProtectiveDeviceKeysSignal'
   | 'getBulkProtectiveDevices'
-  | 'batchApplyProtectiveDevices'
   | 'batchUpdateProtectiveDevices'
+  | 'batchApplyProtectiveDevices'
+  | 'updateBulkProtectiveDeviceRow'
 >;
 
 type MockedActivatedRoute = Pick<ActivatedRoute, 'parent' | 'snapshot'>;
@@ -56,14 +57,13 @@ type MockedBulkEditFilterProviderService = Pick<
   'requestFilter' | 'filter$' | 'shouldWaitForFilter'
 >;
 
-type MockedProtectivedeviceSelectorNavigationService = Pick<ProtectivedeviceSelectorNavigationService, never>;
-
 type MockedProjectFacade = Pick<ProjectFacade, never>;
 
 type GridColumnLike = {
   dataField?: string;
   allowEditing?: boolean;
-  allowFiltering?: boolean;
+  allowFiltering?: boolean;dataType?: string;
+  calculateCellValue?: (rowData: Record<string, unknown>) => unknown;
   calculateDisplayValue?: (rowData: Record<string, unknown>) => string;
 };
 
@@ -126,9 +126,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     connections: null,
     name: 'Test Project',
     regulation: Regulation.UkAmendment3,
-  };
-  let projectFacade: Partial<ProjectFacade> = {
-    fetchedProject$: of(project),
   };
   let filterSubject: BehaviorSubject<{ include?: DeviceOwnershipFilter[] } | undefined>;
 
@@ -205,10 +202,9 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       batchApplyingProtectiveDevicesSignal: signal(false),
       modifiedProtectiveDeviceKeysSignal: signal<string[]>([]),
       getBulkProtectiveDevices: jest.fn(),
-      updateBulkProtectiveDeviceRow: jest.fn(),
       batchUpdateProtectiveDevices: jest.fn(),
       batchApplyProtectiveDevices: jest.fn(),
-      bulkChangeDevice: jest.fn(),
+      updateBulkProtectiveDeviceRow: jest.fn(),
     };
 
     bulkEditApplyServiceMock = {
@@ -223,6 +219,11 @@ describe('BulkEditProtectiveDeviceComponent', () => {
     };
 
     activatedRouteMock = {
+      queryParams: of({
+        showOcpd: 'true',
+        showRcd: 'true',
+        showAfdd: 'true'
+      }),
       snapshot: {
         queryParamMap: {
           get: jest.fn().mockReturnValue(null),
@@ -268,7 +269,6 @@ describe('BulkEditProtectiveDeviceComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: BulkEditComponent, useValue: bulkEditComponentMock },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationServiceMock },
-        { provide: ProjectFacade, useValue: projectFacade },
         { provide: Router, useValue: routerMock },
         { provide: ProtectivedeviceSelectorNavigationService, useValue: navigationServiceMock },
         { provide: ProjectFacade, useValue: projectFacadeMock },
@@ -404,7 +404,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
     it('should have grid options configured correctly', () => {
       expect(component.gridOptions.keyExpr).toBe('compositeKey');
-      expect(component.gridOptions.columns).toHaveLength(5);
+      expect(component.gridOptions.columns).toHaveLength(8);
       expect(component.gridOptions.paging.enabled).toBe(false);
       expect(component.gridOptions.editing.mode).toBe('cell');
       expect(component.gridOptions.selection.mode).toBe('multiple');
@@ -417,7 +417,10 @@ describe('BulkEditProtectiveDeviceComponent', () => {
       expect(dataFields).toContain('rcd');
       expect(dataFields).toContain('afdd');
       expect(dataFields).toContain('displayableOwnerName');
-      expect(dataFields).toContain('protectedComponentName');
+      expect(dataFields).toContain('protectedComponentName'); 
+      expect(dataFields).toContain('ocpdEarthFaultSelectivity');
+      expect(dataFields).toContain('rcdEarthFaultSelectivity');
+      expect(dataFields).toContain('afddEarthFaultSelectivity');
     });
   });
 
@@ -874,7 +877,7 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(editableDataFields).not.toContain('locationId');
       expect(editableDataFields).not.toContain('ocpd');
-      expect(editableDataFields).not.toContain('displayableOwnerName');
+      expect(editableDataFields).not.toContain('displayableOwnerName'); 
     });
 
     it('should have correct filtering configuration for columns', () => {
@@ -1346,5 +1349,77 @@ describe('BulkEditProtectiveDeviceComponent', () => {
 
       expect(bulkEditFacadeMock.batchApplyProtectiveDevices).toHaveBeenCalledWith(mockProjectId, [device1]);
     });
-  });
+  }); 
+ 
+    it('should configure rcd earth fault selectivity column using device value', () => {
+      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'rcdEarthFaultSelectivity') as GridColumnLike | undefined;
+
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            ocpd: {
+              hasRcd: true,
+              hasAfdd: false,
+              isExemptFromEarthFaultSelectivityChecks: { available: false, notAvailableReason: 'n/a' },
+            },
+            rcdOptions: {
+              isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+            },
+          })
+        )
+      );
+      component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = bulkEditFacadeMock.protectiveDeviceRowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
+
+      expect(selectivityColumn?.dataType).toBeUndefined();
+      expect(selectivityColumn?.calculateCellValue?.({
+        ownerId: 'owner-123',
+        ocpd: createMockProtectiveDevice({ isExemptFromEarthFaultSelectivityChecks: false }),
+        rcd: createMockProtectiveDevice({ id: 'rcd-1', isExemptFromEarthFaultSelectivityChecks: true }),
+      })).toBe(true);
+    });
+
+    it('should return ocpd earth fault selectivity when the device value exists', () => {
+      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'ocpdEarthFaultSelectivity') as GridColumnLike | undefined;
+
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            ocpd: {
+              hasRcd: true,
+              hasAfdd: false,
+              isExemptFromEarthFaultSelectivityChecks: { available: false, notAvailableReason: 'n/a' },
+            },
+          })
+        )
+      );
+      component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = bulkEditFacadeMock.protectiveDeviceRowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
+
+      expect(selectivityColumn?.calculateCellValue?.({
+        ownerId: 'owner-123',
+        ocpd: createMockProtectiveDevice({ isExemptFromEarthFaultSelectivityChecks: true }),
+      })).toBe(true);
+    });
+
+    it('should return afdd earth fault selectivity when afdd option is available', () => {
+      const selectivityColumn = component.gridOptions.columns.find((col) => col.dataField === 'afddEarthFaultSelectivity') as GridColumnLike | undefined;
+
+      bulkEditFacadeMock.protectiveDeviceRowOptionsSignal = signal(
+        createProtectiveDeviceRowOptionsState(
+          'owner-123',
+          createMockDeviceCombinationOptions({
+            afddOptions: {
+              isExemptFromEarthFaultSelectivityChecks: { available: true, notAvailableReason: '' },
+            },
+          })
+        )
+      );
+      component['bulkEditFacade'].protectiveDeviceRowOptionsSignal = bulkEditFacadeMock.protectiveDeviceRowOptionsSignal as BulkEditFacade['protectiveDeviceRowOptionsSignal'];
+
+      expect(selectivityColumn?.calculateCellValue?.({
+        ownerId: 'owner-123',
+        afdd: createMockProtectiveDevice({ id: 'afdd-1', isExemptFromEarthFaultSelectivityChecks: true }),
+      })).toBe(true);
+    });
 });
