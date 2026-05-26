@@ -4,8 +4,8 @@
       #dataGrid
       id="files-generation-grid"
       class="files-generation-grid"
-      [dataSource]="files()"
       noDataText="No results found"
+      [dataSource]="files()"
       [showBorders]="true"
       [scrolling]="{
         useNative: false,
@@ -248,5 +248,5 @@
       </div>
     </dx-data-grid>
   </div>
-  <mep-grid-pager #pager [items]="files()" />
+  <mep-grid-pager #pager [items]="files()" [grid]="dataGrid" />
 </div>
