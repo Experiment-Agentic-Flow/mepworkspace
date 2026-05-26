@@ -53,6 +53,18 @@
   position: absolute;
 }
 
+:host ::ng-deep #summaryGrid {
+  .dx-command-select {
+    width: $spacing-06;
+    min-width: $spacing-06;
+  }
+
+  .dx-command-expand {
+    width: $spacing-06;
+    min-width: $spacing-06;
+  }
+}
+
 ::ng-deep .select-project-dialog .ngneat-dialog-backdrop .ngneat-dialog-content {
   overflow: visible !important;
 }
