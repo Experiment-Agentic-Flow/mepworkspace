@@ -251,11 +251,21 @@ test. Cleanup deletes the list (cascading to the item) in `afterEach`.
   explicit assertion rather than smuggle it in.
 - **Editing the Custom Library item via UI.** Outside the takeoff
   flow this scenario exercises.
-- **Audit-trail catalog-supplied columns** (`catalogNumber`,
-  `componentProperties.*`, pricing / labor) — same exclusion as
-  HON-38344. The backend-driven `verifyRowFromBackend` covers
-  whatever the create POST returns, so this is governed entirely
-  by the response shape.
+- **WBS-aware audit-trail verification.** WBS columns are checked
+  for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
+  (subscribing the seed estimate to real trees and asserting
+  populated values) is out of scope for HON-38417; tracked
+  separately. See *Expected outcomes* above and the WBS block in
+  `audit-trail-fields.ts`. NOTE: catalog-supplied columns
+  (`catalogNumber`, `componentProperties.*`, pricing / labor) ARE
+  verified via the backend-driven `verifyRowFromBackend` —
+  whatever the create POST returns is asserted against the grid.
+  Step 1b explicitly populates `catalogNumber`, `unitPrice`,
+  `netPrice`, and `laborHours` with non-trivial values precisely
+  so this coverage exercises real data, not the resolver's
+  all-zero defaults. The non-goal is hand-verifying those columns
+  against hard-coded Expected values; the validator does it
+  dynamically.
 
 ## Notes for reviewers
 
