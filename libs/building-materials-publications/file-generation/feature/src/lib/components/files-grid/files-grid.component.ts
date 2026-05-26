@@ -96,4 +96,12 @@ export class FilesGridComponent {
     const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
+
+  protected calculateChangesSort(rowData: Export): number {
+    if (!rowData.changes) {
+      return 0;
+    }
+
+    return Object.values(rowData.changesDetails).reduce((acc, curr) => acc + curr, 0);
+  }
 }
