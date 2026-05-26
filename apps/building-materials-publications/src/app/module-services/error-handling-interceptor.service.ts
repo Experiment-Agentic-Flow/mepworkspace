@@ -67,6 +67,10 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
       result = true;
     }
 
+    if (error.status === 400) {
+      result = true;
+    }
+
     return result;
   }
 }
