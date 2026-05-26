@@ -150,7 +150,7 @@ describe('FilesGridComponent', () => {
       jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(false);
       jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
-      (component as any).updateFilterSortingAppliedState({ fullName: '' });
+      (component as any).updateFilterSortingAppliedState();
 
       expect(component.isFilterSortingApplied()).toBe(false);
     });

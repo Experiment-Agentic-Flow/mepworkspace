@@ -12,7 +12,7 @@
  */
 
 import { Worker } from './models/worker.model';
-import { Project, ProjectStatus, ProjectPriority } from './models/project.model';
+import { Project, ProjectStatus } from './models/project.model';
 import { WorkPackage } from './models/work-package.model';
 import { Task } from './models/task.model';
 import { MockDatabase } from './models/mock-database.model';
@@ -131,10 +131,8 @@ const MOCK_PROJECTS_SEED = [
       'Complete MEP installation for new 12-story office building in downtown financial district. High-profile project requiring premium finishes and advanced HVAC systems.',
     location: 'Downtown, District 1',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.High,
     startDate: new Date('2024-01-15T00:00:00Z'),
     estimatedCompletion: new Date('2024-12-31T00:00:00Z'),
-    materialType: 'mixed',
     budget: 2500000,
     spent: 1200000,
     completion: 65,
@@ -173,10 +171,8 @@ const MOCK_PROJECTS_SEED = [
       'Full MEP fit-out for 150,000 sq ft warehouse with specialized cooling systems for temperature-sensitive storage.',
     location: 'Industrial Park, Sector 7',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
     startDate: new Date('2024-03-01T00:00:00Z'),
     estimatedCompletion: new Date('2024-08-31T00:00:00Z'),
-    materialType: 'steel',
     budget: 1800000,
     spent: 950000,
     completion: 45,
@@ -210,10 +206,8 @@ const MOCK_PROJECTS_SEED = [
       'Critical MEP systems for new hospital wing including emergency power, medical gas systems, and infection control HVAC.',
     location: 'Medical District, Building C',
     status: ProjectStatus.Planning,
-    priority: ProjectPriority.Critical,
     startDate: new Date('2024-12-01T00:00:00Z'),
     estimatedCompletion: new Date('2025-09-30T00:00:00Z'),
-    materialType: 'mechanical',
     budget: 3200000,
     spent: 250000,
     completion: 8,
@@ -247,10 +241,8 @@ const MOCK_PROJECTS_SEED = [
       'MEP infrastructure upgrade for 75-store shopping center including new HVAC zones, upgraded electrical service, and fire suppression.',
     location: 'Shopping District, Zone 5',
     status: ProjectStatus.OnHold,
-    priority: ProjectPriority.Low,
     startDate: new Date('2024-05-01T00:00:00Z'),
     estimatedCompletion: new Date('2024-11-30T00:00:00Z'),
-    materialType: 'mixed',
     budget: 1450000,
     spent: 580000,
     completion: 35,
@@ -283,10 +275,8 @@ const MOCK_PROJECTS_SEED = [
       'Complete MEP systems for 200-unit high-rise residential building with pool, fitness center, and parking garage.',
     location: 'Riverside District, Tower A',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
     startDate: new Date('2024-02-15T00:00:00Z'),
     estimatedCompletion: new Date('2025-01-31T00:00:00Z'),
-    materialType: 'piping',
     budget: 2100000,
     spent: 1450000,
     completion: 72,
@@ -320,11 +310,9 @@ const MOCK_PROJECTS_SEED = [
       'Specialized MEP for research laboratories including fume hoods, compressed air, vacuum systems, and precise temperature control.',
     location: 'University Campus, Building 7',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
     startDate: new Date('2026-04-01T00:00:00Z'),
     estimatedCompletion: new Date('2027-03-31T00:00:00Z'),
     actualCompletion: undefined,
-    materialType: 'mechanical',
     budget: 2800000,
     spent: 140000,
     completion: 5,
@@ -364,10 +352,8 @@ const MOCK_PROJECTS_SEED = [
       'General Hospital HVAC and plumbing renovation. Major infrastructure upgrade including new mechanical systems, plumbing overhaul, and HVAC modernization.',
     location: 'Healthcare District, Building A',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.High,
     startDate: new Date('2024-02-01T00:00:00Z'),
     estimatedCompletion: new Date('2025-06-30T00:00:00Z'),
-    materialType: 'mixed',
     budget: 3500000,
     spent: 1750000,
     completion: 48,
@@ -403,10 +389,8 @@ const MOCK_PROJECTS_SEED = [
       'Tech Center North commercial building. Modern office complex with advanced HVAC systems, server room cooling, and sustainable energy solutions.',
     location: 'Tech Park, Building 3',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
     startDate: new Date('2024-03-15T00:00:00Z'),
     estimatedCompletion: new Date('2025-03-31T00:00:00Z'),
-    materialType: 'mechanical',
     budget: 2800000,
     spent: 1120000,
     completion: 38,
@@ -442,10 +426,8 @@ const MOCK_PROJECTS_SEED = [
       'Metro Station #4 infrastructure project. Underground transit station with complex ventilation, fire suppression, and electrical systems.',
     location: 'Downtown Transit Hub',
     status: ProjectStatus.Planning,
-    priority: ProjectPriority.Critical,
     startDate: new Date('2024-06-01T00:00:00Z'),
     estimatedCompletion: new Date('2026-12-31T00:00:00Z'),
-    materialType: 'steel',
     budget: 8500000,
     spent: 850000,
     completion: 12,
@@ -481,10 +463,8 @@ const MOCK_PROJECTS_SEED = [
       'Residential Tower B MEP systems. 25-story luxury residential building with modern plumbing, HVAC, and electrical infrastructure.',
     location: 'Waterfront District, Tower B',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.Medium,
     startDate: new Date('2024-01-20T00:00:00Z'),
     estimatedCompletion: new Date('2025-09-30T00:00:00Z'),
-    materialType: 'piping',
     budget: 4200000,
     spent: 2520000,
     completion: 58,
@@ -520,10 +500,8 @@ const MOCK_PROJECTS_SEED = [
       'Downtown Plaza commercial complex. Mixed-use development with retail, office, and parking facilities requiring comprehensive MEP systems.',
     location: 'Central Business District',
     status: ProjectStatus.OnHold,
-    priority: ProjectPriority.Low,
     startDate: new Date('2024-04-01T00:00:00Z'),
     estimatedCompletion: new Date('2025-08-31T00:00:00Z'),
-    materialType: 'mixed',
     budget: 3100000,
     spent: 930000,
     completion: 28,
@@ -559,10 +537,8 @@ const MOCK_PROJECTS_SEED = [
       'University Campus expansion project. New academic buildings with specialized lab facilities, lecture halls, and research centers.',
     location: 'University District, West Campus',
     status: ProjectStatus.Active,
-    priority: ProjectPriority.High,
     startDate: new Date('2024-02-15T00:00:00Z'),
     estimatedCompletion: new Date('2025-12-15T00:00:00Z'),
-    materialType: 'mechanical',
     budget: 5500000,
     spent: 2200000,
     completion: 42,
@@ -593,9 +569,7 @@ const MOCK_PROJECTS_SEED = [
 const generateTestProjects = (): ProjectSeed[] => {
   const testProjects: ProjectSeed[] = [];
   const statuses = [ProjectStatus.Active, ProjectStatus.Planning, ProjectStatus.OnHold, ProjectStatus.Completed];
-  const priorities = [ProjectPriority.Low, ProjectPriority.Medium, ProjectPriority.High, ProjectPriority.Critical];
   const projectTypes = ['Mechanical', 'HVAC', 'Plumbing', 'Electrical', 'Fire Protection'];
-  const materialTypes = ['steel', 'piping', 'mechanical', 'mixed'];
   const cities = [
     'New York',
     'Chicago',
@@ -627,9 +601,7 @@ const generateTestProjects = (): ProjectSeed[] => {
   for (let i = 13; i <= 200; i++) {
     const paddedNum = String(i).padStart(3, '0');
     const statusIndex = i % statuses.length;
-    const priorityIndex = i % priorities.length;
     const typeIndex = i % projectTypes.length;
-    const materialIndex = i % materialTypes.length;
     const cityIndex = i % cities.length;
     const photoIndex = i % projectPhotos.length;
 
@@ -643,10 +615,8 @@ const generateTestProjects = (): ProjectSeed[] => {
       description: `This is a test project ${i} for pagination testing. Contains standard MEP work.`,
       location: `${cities[cityIndex]}, District ${i % 10}`,
       status: statuses[statusIndex],
-      priority: priorities[priorityIndex],
       startDate: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T00:00:00Z`),
       estimatedCompletion: new Date(`2025-${String((i % 12) + 1).padStart(2, '0')}-15T00:00:00Z`),
-      materialType: materialTypes[materialIndex] as 'steel' | 'piping' | 'mechanical' | 'mixed',
       budget: 500000 + i * 10000,
       spent: (500000 + i * 10000) * (0.2 + (i % 8) * 0.1),
       completion: (i * 7) % 100,
@@ -657,7 +627,7 @@ const generateTestProjects = (): ProjectSeed[] => {
       generalContractor: `Test Contractor ${i % 5}`,
       projectPhoto: projectPhotos[photoIndex],
       color: PROJECT_COLOR_PALETTE[i % PROJECT_COLOR_PALETTE.length],
-      tags: [`Project-${i}`, projectTypes[typeIndex], materialTypes[materialIndex]],
+      tags: [`Project-${i}`, projectTypes[typeIndex]],
       buildingType: i % 3 === 0 ? 'commercial' : i % 3 === 1 ? 'industrial' : 'residential',
       projectType: projectTypes[typeIndex],
       createdAt: new Date(`2024-${String((i % 12) + 1).padStart(2, '0')}-01T10:00:00Z`),
@@ -673,11 +643,86 @@ const generateTestProjects = (): ProjectSeed[] => {
   return testProjects;
 };
 
+/**
+ * Company-specific variants of PROJ-001 (Downtown Office Complex).
+ * Each company gets a separate Trimble Connect project with duplicated models.
+ */
+const DOWNTOWN_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorIndex: number }> = [
+  { suffix: 'BR', company: 'Braconier', colorIndex: 12 },
+  { suffix: 'DV', company: 'DV Brown', colorIndex: 13 },
+  { suffix: 'DM', company: 'Dilfo Mechanical', colorIndex: 14 },
+  { suffix: 'FF', company: 'F+F Mechanical', colorIndex: 15 },
+  { suffix: 'GP', company: 'Gunthorpe Plumbing', colorIndex: 16 },
+  { suffix: 'HF', company: 'Harrell Fish', colorIndex: 17 },
+  { suffix: 'KC', company: 'K Company', colorIndex: 18 },
+  { suffix: 'TR', company: 'TS Raulston', colorIndex: 19 },
+];
+
+const downtownBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-001')! as ProjectSeed;
+
+const DOWNTOWN_COMPANY_PROJECTS: ProjectSeed[] = DOWNTOWN_COMPANY_VARIANTS.map(({ suffix, company, colorIndex }) => {
+  const key = `PROJ-001-${suffix}`;
+  return {
+    ...downtownBase,
+    id: key,
+    name: `Downtown Office Complex (${company})`,
+    number: `NYC-2024-001-${suffix}`,
+    suffix: `001-${suffix}`,
+    color: PROJECT_COLOR_PALETTE[colorIndex],
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.[key]?.projectId ?? downtownBase.trimbleConnectProjectId,
+    trimbleConnectProjectName: `Downtown Office Complex (${company})`,
+  } satisfies ProjectSeed;
+});
+
+(MOCK_PROJECTS_SEED as ProjectSeed[]).push(...DOWNTOWN_COMPANY_PROJECTS);
+
+/**
+ * Company-specific variants of PROJ-006 (University Science Building).
+ * Same contractor list/order as Downtown variants for predictable keys.
+ */
+const UNIVERSITY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorIndex: number }> = [
+  { suffix: 'BR', company: 'Braconier', colorIndex: 0 },
+  { suffix: 'DV', company: 'DV Brown', colorIndex: 1 },
+  { suffix: 'DM', company: 'Dilfo Mechanical', colorIndex: 2 },
+  { suffix: 'FF', company: 'F+F Mechanical', colorIndex: 3 },
+  { suffix: 'GP', company: 'Gunthorpe Plumbing', colorIndex: 4 },
+  { suffix: 'HF', company: 'Harrell Fish', colorIndex: 5 },
+  { suffix: 'KC', company: 'K Company', colorIndex: 6 },
+  { suffix: 'TR', company: 'TS Raulston', colorIndex: 7 },
+];
+
+const universityBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-006')! as ProjectSeed;
+
+const UNIVERSITY_COMPANY_PROJECTS: ProjectSeed[] = UNIVERSITY_COMPANY_VARIANTS.map(
+  ({ suffix, company, colorIndex }) => {
+    const key = `PROJ-006-${suffix}`;
+    return {
+      ...universityBase,
+      id: key,
+      name: `University Science Building (${company})`,
+      number: `ATX-2023-006-${suffix}`,
+      suffix: `006-${suffix}`,
+      color: PROJECT_COLOR_PALETTE[colorIndex],
+      trimbleConnectProjectId:
+        environment.protoTcProjectMap?.[key]?.projectId ?? universityBase.trimbleConnectProjectId,
+      trimbleConnectProjectName: `University Science Building (${company})`,
+    } satisfies ProjectSeed;
+  }
+);
+
+(MOCK_PROJECTS_SEED as ProjectSeed[]).push(...UNIVERSITY_COMPANY_PROJECTS);
+
 /** Share-out prototype: only these Corsa projects appear in lists and dashboards */
-export const PROTOTYPE_PROJECT_IDS = ['PROJ-001', 'PROJ-006'] as const;
+export const PROTOTYPE_PROJECT_IDS: readonly string[] = [
+  'PROJ-001',
+  ...DOWNTOWN_COMPANY_VARIANTS.map(({ suffix }) => `PROJ-001-${suffix}`),
+  'PROJ-006',
+  ...UNIVERSITY_COMPANY_VARIANTS.map(({ suffix }) => `PROJ-006-${suffix}`),
+];
 
 export const MOCK_PROJECTS: Project[] = (MOCK_PROJECTS_SEED as ProjectSeed[])
-  .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id as (typeof PROTOTYPE_PROJECT_IDS)[number]))
+  .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id))
   .map((p) => normalizeMockProject(p) as Project);
 
 // ==================== WORK PACKAGES ====================

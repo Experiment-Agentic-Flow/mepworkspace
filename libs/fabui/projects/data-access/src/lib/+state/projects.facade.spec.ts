@@ -17,9 +17,7 @@ const createProject = (overrides: Partial<Project> = {}): Project => ({
   name: 'Demo Project',
   startDate: iso,
   status: 'in-progress',
-  priority: 'high',
   description: 'Test project',
-  materialType: 'steel',
   projectType: 'HVAC',
   jobsiteAddress: {
     city: 'Denver',
@@ -35,6 +33,7 @@ describe('ProjectsFacade', () => {
   let selectorProjects: any[];
 
   beforeEach(() => {
+    jest.resetAllMocks();
     actionsSubject = new Subject<Action>();
     selectorProjects = [createProject({ id: 'list' })];
 
@@ -120,8 +119,6 @@ describe('ProjectsFacade', () => {
       name: 'Create Project',
       description: 'Create Description',
       status: 'pending',
-      priority: 'medium',
-      materialType: 'steel',
       projectType: 'HVAC',
       startDate: iso,
     };
@@ -136,8 +133,6 @@ describe('ProjectsFacade', () => {
       name: 'Update Project',
       description: 'Update Description',
       status: 'in-progress',
-      priority: 'high',
-      materialType: 'steel',
       startDate: iso,
     };
     facade.updateProject('project-1', project, 'project-update');
