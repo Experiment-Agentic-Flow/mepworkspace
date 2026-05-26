@@ -80,10 +80,65 @@ await createModal.clickCreate();
 const postResponse = await page.waitForResponse(/* … */);    // may hang
 ```
 
-Always include both `method()` and a status check (`r.ok()` or
-`r.status() >= 200 && r.status() < 300`) — without them, an unrelated
-preflight or 4xx response can satisfy the predicate and the test
-passes for the wrong reason.
+Two valid patterns exist in this suite for where the status check
+lives. Pick by failure ergonomics, not by habit.
+
+**Pattern A — status IN the predicate** (preferred for
+"non-2xx is implausible" endpoints, e.g. TC project create):
+
+```ts
+const postResponse = page.waitForResponse(
+  (r) =>
+    r.url().includes("/tc/api/2.0/projects") &&
+    r.request().method() === "POST" &&
+    r.ok(),
+  { timeout: 30_000 }
+);
+await createModal.clickCreate();
+```
+
+Use when a 4xx from the same endpoint is implausible for application
+reasons (e.g. infra-only failure modes). The status check filters out
+preflights and any unrelated 4xx that might satisfy URL + method.
+`CreateProject.spec.ts` uses this pattern.
+
+**Pattern B — status OUT of the predicate, checked after `await`**
+(preferred for endpoints whose 4xx body carries actionable error info,
+e.g. the takeoff-orchestrator create):
+
+```ts
+// URL + method only — NOT status. Including status in the predicate
+// would mean a 4xx (validation / auth error) never satisfies it and
+// the test emits a generic 30 s timeout instead of the actual HTTP
+// error.
+const createLineItemResponse = page.waitForResponse(
+  (r) =>
+    /\/estimatelineitem\/v1\/[^/]+\/components\/create/.test(r.url()) &&
+    r.request().method() === "POST",
+  { timeout: 60_000 }
+);
+await takeoffPanel.clickCommit();
+
+const response = await createLineItemResponse;
+if (!response.ok()) {
+  const body = await response.text().catch(() => "<unreadable body>");
+  throw new Error(
+    `POST /estimatelineitem/.../components/create returned ` +
+      `${response.status()} ${response.statusText()} — ${body}`
+  );
+}
+```
+
+Every takeoff spec (`EstimateItemTakeoff`, `EstimateItemTakeoffLength`,
+`EstimateAssemblyTakeoff`, `EstimateTradeServiceItemTakeoff`,
+`EstimateCustomLibraryItemTakeoff`) uses Pattern B with that exact
+rationale comment. The failure diagnostic is the difference: a 4xx
+under Pattern A becomes `waitForResponse: Timeout 30000ms exceeded`;
+the same 4xx under Pattern B becomes
+`POST /... returned 400 Bad Request — {"errors":["unitPrice must be >= 0"]}`.
+
+In both patterns the `method()` check is non-negotiable — it filters
+out the CORS preflight `OPTIONS`.
 
 ## 4. Capture-and-clean
 
@@ -91,8 +146,18 @@ UI tests that create resources should capture the server-assigned ID
 from the network response and delete it in `afterEach`. Cleanup runs
 even when the test fails.
 
+The pattern has **two halves** — both are required:
+
 ```ts
 let createdProjectId: string | undefined;
+
+// Belt-and-braces: reset before each test so a failure that throws
+// BEFORE the `createdProjectId = created.id;` line cannot let the
+// NEXT test inherit a stale id and DELETE the wrong project. Every
+// takeoff spec in the suite applies this reset for the same reason.
+test.beforeEach(() => {
+  createdProjectId = undefined;
+});
 
 test.afterEach(async ({ projectsApi }) => {
   if (createdProjectId) {
@@ -105,25 +170,48 @@ test("…", async ({ page }) => {
   const post = page.waitForResponse(/* … */);
   await modal.clickCreate();
   const created = (await (await post).json()) as IProject;
+  // Assign ONLY after the response is known good — see the
+  // `expect(created.id).toBeTruthy()` pattern in the takeoff specs.
   createdProjectId = created.id;
   // …
 });
 ```
 
+Cleanup failures inside the `afterEach` should be logged at
+`console.error`, not `console.warn` — CI log dashboards collapse
+warn-level lines and a leaked resource is operator-noticeable noise
+that should rise to the top of the run summary.
+
 For worker-scoped resources, do the cleanup in the fixture's
-`finally` block, not in `afterEach`.
+`finally` block, not in `afterEach` — see the
+`sharedTakeoffEstimate` example in
+[examples.md](examples.md#worker-scoped-resource-fixture).
 
-## 5. Modal accessible-name as a sanity check
+## 5. Modal identity check — current limitation
 
-Before filling a Create / Edit modal, assert the dialog's accessible
-name matches what you expect. Cheap insurance against the form
-reloading in the wrong mode.
+The team would like a `toHaveAccessibleName("Create Project")`
+style sanity check before filling a Create / Edit modal — but the
+HCUI dialog markup no longer propagates the heading text onto the
+`role="dialog"` element's accessible name (the heading still
+renders as a visible `<h2>`, just not via `aria-labelledby` on the
+dialog). The earlier check was removed from `CreateProject.spec.ts`
+for exactly that reason; see the comment block at the call site.
+
+Use the method that opened the modal as the implicit identity check
+(`openCreateModal` vs `openEditModalFor`), and if you genuinely need
+a defensive identity assertion, locate the visible heading instead:
 
 ```ts
-const modal = await projectsPage.openCreateModal();
-await expect(modal.modal).toHaveAccessibleName("Create Project");
-await modal.fillForm(fields);
+const createModal = await projectsPage.openCreateModal();
+// Optional explicit identity check — heading visibility, not
+// dialog accessible name.
+await expect(createModal.headingCreate).toBeVisible();
+await createModal.fillForm(fields);
 ```
+
+If a future HCUI upgrade restores `aria-labelledby` on the dialog,
+revert to the cheaper `toHaveAccessibleName` assertion and update
+this section.
 
 ## 6. Grid-row visibility with reload-and-poll
 
@@ -245,3 +333,75 @@ entire suite — see [README.md](README.md) anti-patterns. If you're
 adding a new POM that drives a navigation via a grid dblclick, do
 NOT hand-roll the gesture: extend the helper if its contract is
 insufficient, and surface the new variant here.
+
+## 11. Audit-trail row verification — `verifyRowFromBackend`
+
+Section 2 above shows the legacy pattern: a `expect.poll` per cell
+against `AuditTrailGridPage.getCellValuesForRow`. As of HON-38344,
+audit-trail verification has a dedicated, data-driven validator that
+should be the default for any new spec:
+
+```ts
+const auditTrail = await estimatePage.openAuditTrailTab();
+await auditTrail.verifyRowFromBackend(created, {
+  extraInvariants: { catalog: "Trade Service" },
+});
+
+// Optional, follow-up assertion when the spec also needs the WBS
+// "not auto-tagged" contract.
+await auditTrail.expectWbsCellsEmpty(created, { timeout: 10_000 });
+```
+
+`verifyRowFromBackend(lineItem, opts?)` (in
+`src/Pages/audit-trail-grid.page.ts`) compares the audit-trail row
+against the `IEstimateLineItem` returned by the create-POST. It is
+the single entry point for row-level audit-trail assertions.
+
+### What it asserts
+
+- **Coverage is driven by `BACKEND_TO_GRID_FIELD`** in
+  `src/Pages/audit-trail-fields.ts` — the single source of truth for
+  which backend fields the validator compares against which grid
+  columns (~20 columns by default for HON-38344). To extend coverage,
+  edit that map; do NOT add per-spec inline field lists.
+- **Cardinality guard.** Asserts exactly one matching row exists.
+  Catches the "regression that takes off the same item twice"
+  failure class that a `findRowIndex` first-match silently misses.
+  The cardinality assertion runs AFTER the value-match poll has
+  settled, closing a TOCTOU window where a stale duplicate could
+  satisfy the count check before the new row hydrates.
+- **Null-text vs null-numeric policy** (see the policy block at the
+  top of `audit-trail-fields.ts`):
+  - Text-typed null/undefined backend values → asserted as `""` in
+    the grid (the "null → empty cell" rendering contract is itself
+    verified, loudly failing if the UI ever switches to `"N/A"` or
+    `"(blank)"`).
+  - Numeric-typed null/undefined backend values → silently skipped.
+    No probe-verified contract exists yet for how the grid renders
+    null numerics; treating null as "unverified" prevents a silent
+    pass against an inferred zero. To start asserting a previously-
+    null numeric column, populate it via test setup or promote it
+    to `SETUP_INVARIANT_EXPECTATIONS`.
+- **`extraInvariants`** is the escape hatch for UI-translated columns
+  whose value is not derivable from the response body. The canonical
+  example is the `catalog` column — its value comes from the
+  catalog-provider dropdown the test selected (e.g. `"Trade Service"`,
+  `"Custom Library"`), not from any field in the POST response.
+
+### What it does NOT cover
+
+- **WBS columns** (`workBreakdown1`..`workBreakdown6`) are
+  intentionally absent from `BACKEND_TO_GRID_FIELD` because their
+  values are per-customer and not deterministic. Use the sibling
+  `expectWbsCellsEmpty(lineItem, { timeout })` to assert the "no
+  auto-tag" contract on those columns when relevant.
+- **Hidden columns** (`metadata.createdDate` and similar): would
+  need column-picker enablement first.
+
+### When the legacy `expect.poll` per cell pattern is still OK
+
+If you are not checking an audit-trail row — e.g. polling a single
+input value after a save, or watching a totals cell update — the
+generic `expect.poll(async () => …)` pattern from §2 remains
+correct. `verifyRowFromBackend` is specialised to the audit-trail
+grid + `IEstimateLineItem` shape; everything else uses §2.
