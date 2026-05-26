@@ -155,4 +155,14 @@ describe('ProjectListControlsComponent', () => {
 
 		expect(emitSpy).toHaveBeenCalledWith(['name']);
 	});
+
+	it('should emit general contractor sort field changes when valid', () => {
+		const emitSpy = jest.spyOn(component.sortFieldChange, 'emit');
+
+		component.onSortFieldChange('generalcontractor.name');
+
+		expect(emitSpy).toHaveBeenCalledWith('generalcontractor.name');
+	});
+
 });
+

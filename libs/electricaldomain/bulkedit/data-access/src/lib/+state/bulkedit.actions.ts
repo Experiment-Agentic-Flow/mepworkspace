@@ -110,17 +110,6 @@ export const updateBulkProtectiveDeviceRow = createAction(
   props<{ targetRows: {ownerId: string, locationId: string}[], changes: Partial<DisplayableDeviceCombination> }>()
 );
 
-export const bulkChangeDevice = createAction(
-  '[BulkEdit] Bulk Change Device',
-  props<{
-    projectId: string;
-    targetRows: { ownerId: string; locationId: string }[];
-    deviceType: CircuitProtectionDeviceType;
-    deviceDataId: DeviceDataId;
-    isAutoRating: boolean;
-    rating: number;
-  }>()
-);
 export const bulkChangeDeviceRowSuccess = createAction(
   '[BulkEdit] Bulk Change Device Row Success',
   props<{ ownerId: string; locationId: string; deviceCombinationEntity: DeviceCombinationEntity }>()

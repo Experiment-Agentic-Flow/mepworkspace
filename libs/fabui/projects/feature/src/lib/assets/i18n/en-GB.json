@@ -21,7 +21,8 @@
     "projectManager": "Project Manager",
     "shopForeman": "Shop Foreman",
     "siteSuperintendent": "Site Superintendent",
-    "searchFiltersPlaceholder": "Search filters..."
+    "searchFiltersPlaceholder": "Search filters...",
+    "undefinedOption": "(Undefined)"
   },
   "toolbar": {
     "filters": "Filters",
@@ -85,6 +86,7 @@
       "createdat": "Create Date",
       "description": "Description",
       "estimatedcompletion": "Estimated Completion",
+      "generalContractor": "General Contractor",
       "jobsitecity": "Jobsite City",
       "jobsitecountry": "Jobsite Country",
       "jobsitepostalcode": "Jobsite Postal Code",
@@ -129,7 +131,8 @@
       "projectType": "Type",
       "status": "Status",
       "estimatedCompletion": "End Date",
-      "tags": "Tags"
+      "tags": "Tags",
+      "generalContractor": "General Contractor"
     }
   },
   "common": {
