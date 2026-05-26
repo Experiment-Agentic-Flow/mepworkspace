@@ -30,6 +30,7 @@ import { FileStatusPopupContentComponent } from '../file-status-popup-content/fi
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 @Component({
   selector: 'mep-file-processing-step-header',
@@ -46,6 +47,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly registry = inject(StepStrategyRegistryService);
   readonly toastService = inject(FileProcessingToastService);
   private readonly navigationService = inject(FileProcessingNavigationService);
+  readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   readonly mappingStatusCounts = toSignal(this.fileProcessingFacade.mappingStatusCounts$, {
     initialValue: { mapped: 0, unmapped: 0, ignored: 0 },
@@ -226,7 +228,9 @@ export class FileProcessingStepHeaderComponent implements OnInit {
 
   private refreshFile(): void {
     const fileIdParam = this.fileId()?.fileId;
-    this.fileProcessingFacade.getFile(fileIdParam);
+    if (fileIdParam) {
+      this.fileProcessingFacade.getFile(fileIdParam);
+    }
   }
 
   private handleSuccessAndNavigateNext(): void {
