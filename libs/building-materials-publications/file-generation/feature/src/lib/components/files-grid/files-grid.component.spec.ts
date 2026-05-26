@@ -103,7 +103,7 @@ describe('FilesGridComponent', () => {
     );
   });
 
-  it('should call deleteExport when action is Delete and file is not InProgress', () => {
+  it('should call deleteExport when action is Delete', () => {
     component.executeFileAction(ExportFileActions.Delete, mockFiles[0]);
 
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
@@ -130,17 +130,20 @@ describe('FilesGridComponent', () => {
       expect(() => component.resetFilters()).not.toThrow();
     });
 
-    it('should clear filters and sorting and set isFilterSortingApplied to false', () => {
-      const mockInstance = {
-        clearFilter: jest.fn(),
-        clearSorting: jest.fn(),
+    it('should clear all filters and sorting and set isFilterSortingApplied to false', () => {
+      const clearAllFiltersSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllFilters').mockImplementation();
+      const clearAllSortingSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllSorting').mockImplementation();
+
+      const dataGridMock = {
+        instance: {},
       };
-      (component as any).dataGrid = { instance: mockInstance };
+      (component as any).dataGrid = dataGridMock;
+      component.isFilterSortingApplied.set(true);
 
       component.resetFilters();
 
-      expect(mockInstance.clearFilter).toHaveBeenCalled();
-      expect(mockInstance.clearSorting).toHaveBeenCalled();
+      expect(clearAllFiltersSpy).toHaveBeenCalledWith(dataGridMock);
+      expect(clearAllSortingSpy).toHaveBeenCalledWith(dataGridMock);
       expect(component.isFilterSortingApplied()).toBe(false);
     });
   });
