@@ -209,8 +209,9 @@ describe('ModelFileVersionSelectorComponent', () => {
       expect(treeNodes).toBeDefined();
       expect(treeNodes.length).toBe(1);
       expect(treeNodes[0].id).toEqual('v1');
-      expect(treeNodes[0].description).toEqual('model.ifc');
+      expect(treeNodes[0].name).toEqual('model.ifc');
       expect(treeNodes[0].isDisabled).toBe(false);
+      expect(treeNodes[0].versionPrefix).toBeUndefined();
     }));
 
     it('should disable file when processing status is not ProcessedStatusCode', fakeAsync(() => {
@@ -263,6 +264,8 @@ describe('ModelFileVersionSelectorComponent', () => {
       expect(treeNodes[0].items.length).toBe(2);
       expect(treeNodes[0].items[0].id).toEqual('v1');
       expect(treeNodes[0].items[1].id).toEqual('v2');
+      expect(treeNodes[0].items[0].versionPrefix).toEqual('V.2');
+      expect(treeNodes[0].items[1].versionPrefix).toEqual('V.1');
     }));
   });
 
@@ -337,8 +340,7 @@ describe('ModelFileVersionSelectorComponent', () => {
 
       const node: VersionTreeNode = {
         id: 'v1',
-        description: 'model.ifc',
-        versionName: 'model.ifc',
+        name: 'model.ifc',
         fileId: 'file-1',
         isAdded: false,
         isDisabled: false,

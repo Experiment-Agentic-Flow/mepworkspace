@@ -39,6 +39,11 @@ export const selectCreatedExportId = createSelector(
   (state: FileGenerationState) => state.createdExportId
 );
 
+export const selectCreateExportError = createSelector(
+  selectFileGenerationState,
+  (state: FileGenerationState) => state.createExportError
+);
+
 export const selectMergedExportId = createSelector(
   selectFileGenerationState,
   (state: FileGenerationState) => state.mergedExportId
