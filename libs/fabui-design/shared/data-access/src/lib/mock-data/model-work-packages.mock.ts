@@ -5151,14 +5151,69 @@ function buildUniversityScienceSeed(): ModelWpSeed {
 }
 
 
+/**
+ * Company-specific variants of PROJ-001 (Downtown Office Complex).
+ * Each company gets a separate TC project with the same model files duplicated.
+ */
+const DOWNTOWN_COMPANY_KEYS = [
+  'PROJ-001-BR', 'PROJ-001-DV', 'PROJ-001-DM', 'PROJ-001-FF',
+  'PROJ-001-GP', 'PROJ-001-HF', 'PROJ-001-KC', 'PROJ-001-TR',
+] as const;
+
+function buildDowntownCompanySeed(projKey: string): ModelWpSeed {
+  const base = buildWestminsterSeed();
+  const tcProjectId = environment.protoTcProjectMap?.[projKey]?.projectId ?? base.trimbleConnectProjectId;
+  const tcFileId = environment.protoTcProjectMap?.[projKey]?.fileId;
+  return {
+    ...base,
+    modelId: `westminster-seed-${projKey}`,
+    projectId: projKey,
+    trimbleConnectProjectId: tcProjectId,
+    trimbleFileId: tcFileId ?? base.trimbleFileId,
+  };
+}
+
+/**
+ * Company-specific variants of PROJ-006 (University Science Building).
+ * Mirrors Downtown keys/order (BR, DV, DM, FF, GP, HF, KC, TR).
+ */
+const UNIVERSITY_COMPANY_KEYS = [
+  'PROJ-006-BR',
+  'PROJ-006-DV',
+  'PROJ-006-DM',
+  'PROJ-006-FF',
+  'PROJ-006-GP',
+  'PROJ-006-HF',
+  'PROJ-006-KC',
+  'PROJ-006-TR',
+] as const;
+
+function buildUniversityCompanySeed(projKey: string): ModelWpSeed {
+  const base = buildUniversityScienceSeed();
+  const tcProjectId = environment.protoTcProjectMap?.[projKey]?.projectId ?? base.trimbleConnectProjectId;
+  const tcFileId = environment.protoTcProjectMap?.[projKey]?.fileId;
+  return {
+    ...base,
+    modelId: `university-seed-${projKey}`,
+    projectId: projKey,
+    trimbleConnectProjectId: tcProjectId,
+    trimbleFileId: tcFileId ?? base.trimbleFileId,
+  };
+}
+
 /** Authoritative per-model registry (extend for additional Corsa projects / TRB files). */
-export const MODEL_WP_SEED: ModelWpSeed[] = [buildWestminsterSeed(), buildUniversityScienceSeed()];
+export const MODEL_WP_SEED: ModelWpSeed[] = [
+  buildWestminsterSeed(),
+  buildUniversityScienceSeed(),
+  ...DOWNTOWN_COMPANY_KEYS.map(buildDowntownCompanySeed),
+  ...UNIVERSITY_COMPANY_KEYS.map(buildUniversityCompanySeed),
+];
 
 /** In-memory extras (viewer-created) keyed by logical model key (TC file id or seed modelId). */
 const runtimeExtraByModelKey = new Map<string, { workPackages: IFabItem[]; assemblies: IFabItem[] }>();
 
 function normalizeFileKey(name: string): string {
-  return name.trim().toLowerCase();
+  return name.trim().toLowerCase().replace('wesminster', 'westminster');
 }
 
 /** Build `{uuid}.trb-` fragment used in viewer element ids ({@see ViewerIntegrationService.parseElementId}). */
@@ -5196,16 +5251,30 @@ function rewriteFabItemViewerEntityPrefix(item: IFabItem, fromPrefix: string, to
 }
 
 /**
- * Deep-clone seed fabrication trees and remap pasted staging TC file prefixes to the loaded Trimble file id,
+ * Deep-clone seed fabrication trees and remap TC file prefixes to the loaded Trimble file id,
  * so work package / assembly itemIds resolve in prod Connect deployments.
+ *
+ * Entity IDs in the seed come from two sources:
+ *  1. Hardcoded literals pasted from staging (use staging file ID prefix)
+ *  2. Dynamic `westminsterLoose()` / `universityLoose()` (use environment-aware prefix)
+ * Both must be rewritten when the loaded model has a different file ID.
  */
 export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: string): ModelWpSeed {
-  const stagingPrefix =
-    seed.projectId === 'PROJ-006'
-      ? UNIVERSITY_STAGING_ENTITY_PREFIX
-      : seed.projectId === 'PROJ-001'
-        ? WESTMINSTER_STAGING_ENTITY_PREFIX
-        : null;
+  const isUniversity = seed.projectId.startsWith('PROJ-006');
+  const isDowntown = seed.projectId.startsWith('PROJ-001');
+
+  const stagingPrefix = isUniversity
+    ? UNIVERSITY_STAGING_ENTITY_PREFIX
+    : isDowntown
+      ? WESTMINSTER_STAGING_ENTITY_PREFIX
+      : null;
+
+  const envPrefix = isUniversity
+    ? universityViewerEntityPrefix
+    : isDowntown
+      ? westminsterViewerEntityPrefix
+      : null;
+
   const targetPrefix = viewerEntityIdPrefix(panelModelId);
 
   const cloned: ModelWpSeed = {
@@ -5214,13 +5283,20 @@ export function finalizeModelWpSeedForPanel(seed: ModelWpSeed, panelModelId: str
     assemblies: seed.assemblies.map((a) => cloneFabItemWithoutParent(a)),
   };
 
-  if (stagingPrefix !== null && stagingPrefix !== targetPrefix) {
+  const rewriteAll = (fromPrefix: string) => {
     for (const wp of cloned.workPackages) {
-      rewriteFabItemViewerEntityPrefix(wp, stagingPrefix, targetPrefix);
+      rewriteFabItemViewerEntityPrefix(wp, fromPrefix, targetPrefix);
     }
     for (const a of cloned.assemblies) {
-      rewriteFabItemViewerEntityPrefix(a, stagingPrefix, targetPrefix);
+      rewriteFabItemViewerEntityPrefix(a, fromPrefix, targetPrefix);
     }
+  };
+
+  if (stagingPrefix !== null && stagingPrefix !== targetPrefix) {
+    rewriteAll(stagingPrefix);
+  }
+  if (envPrefix !== null && envPrefix !== stagingPrefix && envPrefix !== targetPrefix) {
+    rewriteAll(envPrefix);
   }
 
   return cloned;
