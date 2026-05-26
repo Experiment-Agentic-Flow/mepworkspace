@@ -3,28 +3,52 @@
 Real, currently-passing patterns from `apps/hcui-e2e`. Use these as the
 nearest-neighbour template when generating a new spec.
 
-## Auth-only smoke (page seed)
+## Feature seed (bootstrap a canonical starting state)
 
-`src/Tests/EstMep/Projects.seed.spec.ts` — bootstraps the canonical
-"authenticated Projects listing" starting state. Reuse this seed for any
-future UI scenario that operates on `/projects`.
+`src/Tests/EstMep/Estimate.seed.spec.ts` — bootstraps the canonical
+"Estimate detail page, Estimate Item tab" starting state every
+takeoff-type UI scenario operates against. Reuse this seed for any
+future UI scenario that starts on `/estimate-takeoff` against the
+worker-shared estimate. Other seeds in the suite:
+`CreateProject.seed.spec.ts` (lands on `/projects` ready to open the
+Create Project modal) and `CreateEstimate.seed.spec.ts`.
 
 ```ts
 import { test } from "../../Fixtures/index";
-import { ProjectsPage } from "../../Pages/projects.page";
+import { AllEstimatesPage } from "../../Pages/all-estimates.page";
+import { EstimatePage } from "../../Pages/estimate.page";
 
-test.describe("Projects page seed", () => {
-  test("lands on the authenticated Projects page", async ({ page }) => {
-    const projectsPage = new ProjectsPage(page);
-    await projectsPage.goto();
-    await projectsPage.waitForGrid();
+test.describe("Estimate detail page seed", () => {
+  test("lands on the Estimate Item tab of the shared takeoff Estimate", async ({
+    page,
+    sharedTakeoffEstimate,
+  }) => {
+    const allEstimatesPage = new AllEstimatesPage(page);
+    await allEstimatesPage.goto();
+    await allEstimatesPage.waitForEstimateRow(
+      sharedTakeoffEstimate.estimateName
+    );
+    await allEstimatesPage.goToEstimate(sharedTakeoffEstimate.estimateName);
+
+    const estimatePage = new EstimatePage(page);
+    await estimatePage.waitForReady();
+    await estimatePage.openEstimateItemsTab();
   });
 });
 ```
 
-Key idea: a seed has **no assertions on business logic**. It only proves
-the bootstrap path is reachable, so the planner / generator / healer in
-the Playwright Agents loop can rely on it as a starting state.
+Key ideas:
+
+- A seed has **no assertions on business logic**. It only proves the
+  bootstrap path is reachable, so the planner / generator / healer in
+  the Playwright Agents loop can rely on it as a starting state.
+- "The act of `waitForEstimateRow` returning IS the assertion" — when
+  a POM helper's post-condition is `cell.waitFor({ state: "visible" })`,
+  a follow-up `expect(...).toBeVisible()` is a no-op and is deliberately
+  omitted (see `Estimate.seed.spec.ts` JSDoc).
+- Worker-scoped resources (Project + Estimate here) come from
+  `sharedTakeoffEstimate` — the seed creates no additional state of
+  its own.
 
 ## API-only lifecycle
 
@@ -42,7 +66,8 @@ const RUN_ID = Date.now().toString(36);
 
 test.beforeAll(() => {
   // Resolve licenseId here, not at module scope, so the auth file is
-  // only read after auth.setup.ts has guaranteed it exists.
+  // only read after the `loggedInContext` worker fixture has guaranteed
+  // a live login and persisted AUTH_FILE.
   const licenseId = readConnectLicenseId(AUTH_FILE);
   const today = new Date();
   const oneYear = new Date(today);
@@ -82,7 +107,8 @@ test.describe("Project lifecycle (API)", () => {
 
 Notes:
 - `PROJECT_PAYLOAD` is built in `beforeAll`, not at module scope, so
-  `readConnectLicenseId` runs after `auth.setup.ts`.
+  `readConnectLicenseId` runs after the `loggedInContext` worker
+  fixture has persisted `AUTH_FILE`.
 - Per-test `RUN_ID` (or per-call `generateRunId()`) keeps names unique
   even when two tests run in the same millisecond.
 
@@ -99,8 +125,16 @@ test("Create Project via UI and verify round-trip", async ({ page }) => {
   await projectsPage.goto();
   await projectsPage.waitForGrid();
 
+  // The modal's identity is implicit in the method that opened it
+  // (`openCreateModal` vs `openEditModalFor`). An earlier version of
+  // this example asserted `toHaveAccessibleName("Create Project")` here
+  // — that was dropped because HCUI's dialog markup no longer
+  // propagates the heading text onto the `role="dialog"` element's
+  // accessible name (the heading still renders as a visible <h2>, just
+  // not via `aria-labelledby` on the dialog). If a defensive identity
+  // check is genuinely needed, use a heading locator instead:
+  //   await expect(createModal.headingCreate).toBeVisible();
   const createModal = await projectsPage.openCreateModal();
-  await expect(createModal.modal).toHaveAccessibleName("Create Project");
   await createModal.fillForm(form);
 
   // Listener registered BEFORE clickCreate to avoid the race where the
@@ -180,10 +214,17 @@ sharedTakeoffEstimate: [
       // while it has children), then the project itself. Each step is
       // wrapped independently so a failure in one does not skip the
       // next.
+      //
+      // Cleanup failures are logged at console.error (not console.warn)
+      // because CI log dashboards collapse warn-level lines by default
+      // — a leaked Estimate or Project is operator-noticeable noise that
+      // should rise to the top of the run summary, not hide in a
+      // collapsed group. The takeoff specs apply the same rule for
+      // per-test cleanup; the worker fixture inherits it.
       try { await estimatesApi.deleteAllEstimatesForProject(project.id); }
-      catch (e) { console.warn(/* … */); }
+      catch (e) { console.error(/* … */); }
       try { await projectsApi.deleteProject(project.id); }
-      catch (e) { console.warn(/* … */); }
+      catch (e) { console.error(/* … */); }
       await ctx.dispose();
     }
   },
@@ -226,5 +267,5 @@ async createEstimate(data: ICreateEstimateRequest): Promise<IEstimate> {
 | New worker fixture | `sharedTakeoffEstimate` in `Fixtures/index.ts` |
 | New UI test | `CreateProject.spec.ts` |
 | New API test | `Project.spec.ts` |
-| New seed | `Projects.seed.spec.ts` |
+| New seed | `Estimate.seed.spec.ts` (page-level seed for takeoff scenarios) or `CreateProject.seed.spec.ts` (modal-entry seed) |
 | Grid dblclick → navigation gesture | `BasePage.resilientDblClickRow` (in `base.page.ts`) — call it from your POM as in `all-estimates.page.ts::goToEstimate`. See [assertions.md §10](assertions.md) for the failure modes it defends against. |
