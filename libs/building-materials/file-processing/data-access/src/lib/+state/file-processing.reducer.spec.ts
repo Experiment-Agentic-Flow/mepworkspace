@@ -203,6 +203,7 @@ describe('FileProcessing Reducer', () => {
       const previousState: FileProcessingState = {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
+        uploadFileError: 'Previous upload failed',
       };
       const action = FileProcessingActions.uploadFileSuccess({
         response: {
@@ -226,6 +227,7 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.uploadFileStatus).toBe(UploadFileStatus.Done);
       expect(result.uploadedFileId).toBe('abc-123');
+      expect(result.uploadFileError).toBeNull();
     });
   });
 
@@ -235,6 +237,7 @@ describe('FileProcessing Reducer', () => {
         ...initialFileProcessingState,
         uploadFileStatus: UploadFileStatus.Uploading,
         uploadedFileId: 'abc-123',
+        uploadFileError: 'Some error',
       };
       const action = FileProcessingActions.cancelUpload();
 
@@ -242,6 +245,7 @@ describe('FileProcessing Reducer', () => {
 
       expect(result.uploadFileStatus).toBeNull();
       expect(result.uploadedFileId).toBeNull();
+      expect(result.uploadFileError).toBeNull();
     });
   });
 
