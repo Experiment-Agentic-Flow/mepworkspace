@@ -31,6 +31,7 @@ import { AFDD, OCPD, RCD } from 'libs/electricaldomain/common/data-access/src/li
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
+  private readonly earthFaultSelectivityColumn = 'rcdEarthFaultSelectivity';
 
   private readonly bulkEditFacade = inject(BulkEditFacade);
   private readonly route = inject(ActivatedRoute);
@@ -39,7 +40,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
   private readonly projectFacade = inject(ProjectFacade);
   private readonly bulkEditComponent = inject(BulkEditComponent);
   private readonly applyService = inject(BulkEditApplyService);
-  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', 'ocpdEarthFaultSelectivity', 'rcdEarthFaultSelectivity', 'afddEarthFaultSelectivity'];
+  private readonly multiEditColumns: readonly string[] = ['displayableOwnerName', 'protectedComponentName', 'ocpd', 'rcd', 'afdd', this.earthFaultSelectivityColumn];
   private readonly translocoService = this.bulkEditComponent.translocoService;
   private readonly deviceQpProvider = inject(BulkEditDeviceQpProviderService);
 
@@ -67,11 +68,9 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     displayableOwnerName: 'Owner Name',
     protectedComponentName: 'Protected Component Name',
     ocpd: 'OCPD', 
-    ocpdEarthFaultSelectivity: 'OCPD Earth Fault Selectivity',
     rcd: 'RCD', 
     rcdEarthFaultSelectivity: 'RCD Earth Fault Selectivity',
     afdd: 'AFDD', 
-    afddEarthFaultSelectivity: 'AFDD Earth Fault Selectivity',
   } as const;
   private pendingBatchUpdate : {
     devices: DisplayableDeviceCombination[],
@@ -133,31 +132,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 300,
         visible: this.deviceQpProvider.showOcpd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.ocpd, this.translocoService.translate("common.device.auto") , null),
-      }, 
-      {
-        dataField: 'ocpdEarthFaultSelectivity',
-        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpdEarthFaultSelectivity', this.defaultColumnCaptions.ocpdEarthFaultSelectivity),
-        headerCellTemplate: (container) => {
-          const fullHeader = getTranslatedColumnCaption(
-            this.translocoService,
-            'protectiveDevice.columns.ocpdEarthFaultSelectivity',
-            this.defaultColumnCaptions.ocpdEarthFaultSelectivity,
-          );
-          container.textContent = fullHeader;
-          container.title = fullHeader;
-        },
-        cssClass: 'narrow-column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        width: 100,
-        minWidth: 80,
-        lookup: {
-          dataSource: this.yesNoLookup,
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-        calculateCellValue: (rowData) => this.getDeviceEarthFaultSelectivityValue(rowData, 'ocpd'),
-        setCellValue: (newData, value, currentRowData) => this.setDeviceEarthFaultSelectivityValue(newData, currentRowData, 'ocpd', value),
       },
       {
         dataField: 'rcd',
@@ -191,8 +165,8 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
           valueExpr: 'value',
           displayExpr: 'text',
         },
-        calculateCellValue: (rowData) => this.getDeviceEarthFaultSelectivityValue(rowData, 'rcd'),
-        setCellValue: (newData, value, currentRowData) => this.setDeviceEarthFaultSelectivityValue(newData, currentRowData, 'rcd', value),
+        calculateCellValue: (rowData) => this.getEarthFaultSelectivityValue(rowData),
+        setCellValue: (newData, value, currentRowData) => this.setEarthFaultSelectivityValue(newData, currentRowData, value),
       },
       {
         dataField: 'afdd',
@@ -203,31 +177,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
-      }, 
-      {
-        dataField: 'afddEarthFaultSelectivity',
-        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.afddEarthFaultSelectivity', this.defaultColumnCaptions.afddEarthFaultSelectivity),
-        headerCellTemplate: (container) => {
-          const fullHeader = getTranslatedColumnCaption(
-            this.translocoService,
-            'protectiveDevice.columns.afddEarthFaultSelectivity',
-            this.defaultColumnCaptions.afddEarthFaultSelectivity,
-          );
-          container.textContent = fullHeader;
-          container.title = fullHeader;
-        },
-        cssClass: 'narrow-column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        width: 100,
-        minWidth: 80,
-        lookup: {
-          dataSource: this.yesNoLookup,
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-        calculateCellValue: (rowData) => this.getDeviceEarthFaultSelectivityValue(rowData, 'afdd'),
-        setCellValue: (newData, value, currentRowData) => this.setDeviceEarthFaultSelectivityValue(newData, currentRowData, 'afdd', value),
       },
     ],
     paging: {
@@ -318,7 +267,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     const [ownerId, locationId] = compositeKey.split('|');
     const newData = event.newData ?? {};
     const currentRow = this.bulkProtectiveDevicesSignal().find(
-      (device) => device.ownerId === ownerId && device.locationId === locationId
+      (device) => device.ownerId?.toString() === ownerId && device.locationId?.toString() === locationId
     );
     const localChanges = this.getProtectiveDeviceChanges(newData, currentRow);
 
@@ -349,32 +298,24 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
    */
   private getProtectiveDeviceChanges(newData: Record<string, any>, currentRow?: DisplayableDeviceCombination): Record<string, any> {
     const changes: Record<string, any> = {};
+    const directMultiEditColumns = this.multiEditColumns.filter((column) => column !== this.earthFaultSelectivityColumn);
 
-    for (const column of this.multiEditColumns) {
+    for (const column of directMultiEditColumns) {
       if (column in newData) {
         changes[column] = newData[column];
       }
     }
 
-    if ('ocpdEarthFaultSelectivity' in newData && currentRow?.['ocpd']) {
-      changes['ocpd'] = {
-        ...currentRow['ocpd'],
-        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['ocpdEarthFaultSelectivity']),
-      };
-    }
+    if (this.earthFaultSelectivityColumn in newData) {
+      const earthFaultDeviceField = this.getEarthFaultSelectivityDeviceField(currentRow);
+      const earthFaultDevice = earthFaultDeviceField ? currentRow?.[earthFaultDeviceField] : null;
 
-    if ('rcdEarthFaultSelectivity' in newData && currentRow?.['rcd']) {
-      changes['rcd'] = {
-        ...currentRow['rcd'],
-        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['rcdEarthFaultSelectivity']),
-      };
-    }
-
-    if ('afddEarthFaultSelectivity' in newData && currentRow?.['afdd']) {
-      changes['afdd'] = {
-        ...currentRow['afdd'],
-        isExemptFromEarthFaultSelectivityChecks: Boolean(newData['afddEarthFaultSelectivity']),
-      };
+      if (earthFaultDeviceField && earthFaultDevice && this.isEarthFaultSelectivityAvailable(currentRow?.ownerId)) {
+        changes[earthFaultDeviceField] = {
+          ...earthFaultDevice,
+          isExemptFromEarthFaultSelectivityChecks: Boolean(newData[this.earthFaultSelectivityColumn]),
+        };
+      }
     }
 
     return changes;
@@ -433,6 +374,13 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         disabled: protectiveDeviceOptions.conductor?.ownerId === undefined,
       };
     }
+
+    if (event.dataField === this.earthFaultSelectivityColumn) {
+      event.editorOptions = {
+        ...event.editorOptions,
+        disabled: !this.canEditEarthFaultSelectivity(event.row?.data),
+      };
+    }
   }
 
   /**
@@ -455,6 +403,43 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
    */
   private getProtectiveDeviceOptions(ownerId: string): DeviceCombinationOptions | null {
     return this.bulkEditFacade.protectiveDeviceRowOptionsSignal()[ownerId]?.options ?? null;
+  }
+
+  private isEarthFaultSelectivityAvailable(ownerId?: string | null): boolean {
+    if (!ownerId) {
+      return false;
+    }
+
+    return Boolean(
+      this.getProtectiveDeviceOptions(ownerId)?.rcdOptions?.isExemptFromEarthFaultSelectivityChecks?.available
+    );
+  }
+
+  private getEarthFaultSelectivityDeviceField(
+    rowData:
+      | Pick<DisplayableDeviceCombination, 'ownerId' | 'hasRcd' | 'ocpd' | 'rcd'>
+      | null
+      | undefined,
+  ): 'ocpd' | 'rcd' | null {
+    if (rowData?.rcd) {
+      return 'rcd';
+    }
+
+    const hasIntegratedRcd = this.getProtectiveDeviceOptions(rowData?.ownerId ?? '')?.ocpd?.hasRcd ?? rowData?.hasRcd;
+    if (hasIntegratedRcd && rowData?.ocpd) {
+      return 'ocpd';
+    }
+
+    return null;
+  }
+
+  private canEditEarthFaultSelectivity(
+    rowData:
+      | Pick<DisplayableDeviceCombination, 'ownerId' | 'hasRcd' | 'ocpd' | 'rcd'>
+      | null
+      | undefined,
+  ): boolean {
+    return this.isEarthFaultSelectivityAvailable(rowData?.ownerId) && this.getEarthFaultSelectivityDeviceField(rowData) !== null;
   }
 
   private onCellClick(event: CellClickEvent): void {
@@ -579,27 +564,35 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     this.bulkEditFacade.batchApplyProtectiveDevices(projectId, proposedStates);
   }
 
-  private getDeviceEarthFaultSelectivityValue(
-    rowData: { ownerId?: string; ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null; afdd?: ProtectiveDevice | null } | null | undefined,
-    deviceField: 'ocpd' | 'rcd' | 'afdd',
+  private getEarthFaultSelectivityValue(
+    rowData:
+      | Pick<DisplayableDeviceCombination, 'ownerId' | 'hasRcd' | 'ocpd' | 'rcd'>
+      | null
+      | undefined,
   ): boolean | null {
-    const device = rowData?.[deviceField];
+    const device = rowData?.['rcd'];
     return device ? device.isExemptFromEarthFaultSelectivityChecks : null;
   }
 
-  private setDeviceEarthFaultSelectivityValue(
+  private setEarthFaultSelectivityValue(
     newData: Record<string, any>,
-    currentRowData: { ocpd?: ProtectiveDevice | null; rcd?: ProtectiveDevice | null; afdd?: ProtectiveDevice | null } | null | undefined,
-    deviceField: 'ocpd' | 'rcd' | 'afdd',
+    currentRowData:
+      | Pick<DisplayableDeviceCombination, 'ownerId' | 'hasRcd' | 'ocpd' | 'rcd'>
+      | null
+      | undefined,
     value: unknown,
   ): void {
     const checked = Boolean(value);
-    const device = currentRowData?.[deviceField];
-    if (!device) {
-      return;
+    const device = currentRowData?.['rcd'];
+
+    if (device) {
+      newData['rcd'] = {
+        ...device,
+        isExemptFromEarthFaultSelectivityChecks: checked,
+      };
     }
 
-    const dataField = `${deviceField}EarthFaultSelectivity`;
+    const dataField = this.earthFaultSelectivityColumn;
     newData[dataField] = checked;
   }
 }  
