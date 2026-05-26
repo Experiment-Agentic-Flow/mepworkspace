@@ -14,7 +14,8 @@ When adding or reviewing a `.spec.ts`, POM, fixture, or API client under
 | Topic | Path |
 |-------|------|
 | Playwright config | `apps/hcui-e2e/playwright.config.ts` |
-| Auth setup | `apps/hcui-e2e/src/Tests/EstMep/auth.setup.ts` |
+| Global setup | `apps/hcui-e2e/src/Core/Configuration/global-setup.ts` |
+| Auth worker fixture | `loggedInContext` in `apps/hcui-e2e/src/Fixtures/index.ts` |
 | Storage state file | `apps/hcui-e2e/.auth/ProjectOwner.json` (gitignored) |
 | Resolved env | `apps/hcui-e2e/.auth/resolved-config.json` (gitignored) |
 | Env JSONs | `apps/hcui-e2e/config/environments/{Dev,Stg,Local}Env.json` |
@@ -59,27 +60,41 @@ When adding a new API base URL:
 1. Add the literal key to both `DevEnv.json` and `StgEnv.json`.
 2. Add the matching field to `IEnvironmentConfiguration` in
    `src/Core/Configuration/types.ts`.
-3. Add the parse-and-map line in `ConfigurationHelper.parseEnvironmentJson()`.
+3. Add the parse-and-map line in `ConfigurationHelper.mapEnvironmentConfig()`.
 4. Read it via `envConfig.<keyName>` in fixtures, never via
    `process.env.<X>` and never via `ConfigurationHelper.environmentConfiguration`
    inside a test.
 
-### 2. Auth (Cognito storageState pattern)
+### 2. Auth (live Cognito UI login, worker-scoped)
 
-`EstMep-setup` is a Playwright "setup project" that runs `auth.setup.ts`
-before any spec. Steps:
+Auth runs in two phases:
 
-1. Check `.auth/ProjectOwner.json` freshness (file mtime + JWT `exp` claim).
-2. If fresh, return immediately (saves ~10–20 s).
-3. Otherwise call `loginToSite()` and persist `page.context().storageState()`.
+1. **Process-once: `global-setup.ts`** (referenced from
+   `playwright.config.ts::globalSetup`). Resolves the env config + Azure
+   credentials and writes `.auth/resolved-config.json`. Does NOT perform
+   a UI login — credential resolution only.
+2. **Worker-once: the `loggedInContext` worker fixture** in
+   `src/Fixtures/index.ts`. Drives the real Cognito sign-in form
+   through a live BrowserContext that stays alive for the worker's
+   lifetime, then waits until the post-login bootstrap chain
+   (auth/identity/permissions/license/customer-forest) has actually
+   completed (toolbar "Create Estimate" button ENABLED, not just
+   visible). The live context is handed to every test in that worker.
 
-Specs run under the `EstMep-ProjectOwner` project, which injects the saved
-`storageState` so every test starts authenticated. The bearer token for
-API calls is extracted from the same file via
-`extractBearerToken(AUTH_FILE)` — see `src/Auth/token-helper.ts`.
+The earlier design used a `storageState` replay file produced by an
+`auth.setup.ts` setup project. That file (and the setup project) were
+removed because cookies + localStorage came back on context reload but
+the IN-MEMORY NgRx slices populated by login-time effects did not, and
+the takeoff route resolver silently cancelled. See the `loggedInContext`
+fixture's JSDoc in `Fixtures/index.ts` for the full rationale (kept
+in-code because it explains the "why" of the current design).
 
-`AUTH_FILE` lives at `.auth/ProjectOwner.json` and is gitignored. Never
-commit it. Never log its contents.
+`loggedInContext` also writes the resulting storageState to
+`AUTH_FILE` (`.auth/ProjectOwner.json`) as a side effect, so the
+per-test API client fixtures (`projectsApi`, `estimatesApi`) can read
+the bearer token from disk via `extractBearerToken(AUTH_FILE)` (see
+`src/Auth/token-helper.ts`). `AUTH_FILE` is gitignored. Never commit
+it. Never log its contents.
 
 ### 3. Fixtures (composition of three layers)
 
@@ -156,16 +171,18 @@ in the client itself, not in the test — see
 
 | File | Pattern | Example |
 |------|---------|---------|
-| Page seed | `<PageName>.seed.spec.ts` | `Projects.seed.spec.ts` |
+| Feature seed | `<Feature>.seed.spec.ts` | `Estimate.seed.spec.ts`, `CreateProject.seed.spec.ts`, `CreateEstimate.seed.spec.ts` |
 | API-only test | `<Feature>.spec.ts` (uses `projectsApi` etc.) | `Project.spec.ts` |
 | UI test | `<Feature>.spec.ts` | `CreateProject.spec.ts` |
 | POM | `<page-kebab>.page.ts` | `projects.page.ts` |
 | API client | `<Resource>/<Resource>.ts` | `Projects/Projects.ts` |
 | Type | added to `Core/Configuration/types.ts` | `IProject`, `IEstimate` |
 
-Seed files bootstrap a canonical "starting state" for any UI scenario on
-that page (Create, Edit, Delete, Search). Add a new seed only when the
-scenario starts on a page no existing seed covers.
+Seed files bootstrap a canonical "starting state" for a UI scenario
+family — e.g. `Estimate.seed.spec.ts` lands the user on
+`/estimate-takeoff` for a fresh worker-scoped estimate, which every
+takeoff-related UI spec then drives. Add a new seed only when the
+scenario starts from a state no existing seed covers.
 
 ### 7. Assertion patterns
 

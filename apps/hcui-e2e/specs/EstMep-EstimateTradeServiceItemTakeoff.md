@@ -151,12 +151,22 @@ UI test starts from a deterministic blank Estimate.
    (`#searchSpinner [data-test="mep-spinner-background"]`) to retract
    before reading results.
 6. Click the first result row in the results grid
-   (`#results-panel-view .dx-data-row` — first), then click
-   **Takeoff** (`#buttonAddItem`).
+   (`#results-panel-view .dx-data-row` — first). This enables the
+   Takeoff button via the action panel's selection signal but does
+   NOT fire the create POST yet.
 7. Register a `page.waitForResponse(...)` listener for
-   `POST /estimatelineitem/v1/{estimateId}/components/create` **before**
-   the Takeoff click — race-prevention pattern from HON-38228.
-8. On the library takeoff panel (`#libraryTakeoffPanel`):
+   `POST /estimatelineitem/v1/{estimateId}/components/create`
+   **before** the Takeoff / Commit clicks below — HON-38228
+   race-prevention. The listener is registered here (rather than
+   immediately before the Commit click in step 8) so a future
+   refactor that consolidates the two clicks does not need to
+   revisit predicate placement. Use URL + method only in the
+   predicate, NOT status — see
+   [assertions.md §3](../docs/playwright-testing/assertions.md)
+   Pattern B for the rationale.
+8. Click **Takeoff** (`#buttonAddItem`). The Library Takeoff side
+   panel (`#libraryTakeoffPanel`) opens.
+9. On the library takeoff panel (`#libraryTakeoffPanel`):
    - Verify the measure-type dropdown is on **"Count Based"**. If not,
      open it and select the option by visible text (same
      `getByRole("listbox").getByText` pattern as the provider
@@ -166,13 +176,15 @@ UI test starts from a deterministic blank Estimate.
    - Type **`5`** into the count input. The
      `dx-number-box` only commits on `keyup`, so we use
      `pressSequentially` + trailing `Tab` instead of `fill`.
-   - Click **Commit** (`#submitButton`). The panel auto-closes on
-     success.
-9. Capture the `id` and `itemDescription` from the create response so
-   cleanup can delete the line item AND so the audit-trail poll has an
-   exact description to match against (TP7102's description is
-   catalog-supplied and intentionally NOT hard-coded in the test).
-10. Switch to the **Audit Trail** tab (or read the audit-trail grid
+   - Click **Commit** (`#submitButton`). The Commit click fires the
+     create POST captured by the listener registered in step 7.
+     The panel auto-closes on success.
+10. Capture the `id` and `itemDescription` from the create response so
+    cleanup can delete the line item AND so the audit-trail row
+    validator has an exact description to match against (TP7102's
+    description is catalog-supplied and intentionally NOT hard-coded
+    in the test).
+11. Switch to the **Audit Trail** tab (or read the audit-trail grid
     directly in the adaptive split-pane layout).
 
 **Expected outcomes**
@@ -184,52 +196,91 @@ UI test starts from a deterministic blank Estimate.
   (stability gate, not a functional assertion).
 - A new audit-trail row exists whose `itemDescription` cell equals
   the description returned by the create POST.
-- The asserted columns on that row match the table below, via a
-  single `expect.poll(...).toEqual(...)` over a batched snapshot
-  returned by `AuditTrailGridPage.getCellValuesForRow(description,
-  fields)`.
+- The row's cell values are verified by a single call to
+  `AuditTrailGridPage.verifyRowFromBackend(created, opts)` (in
+  `src/Pages/audit-trail-grid.page.ts`). The validator is
+  **strictly data-driven** — every Expected value comes from the
+  `IEstimateLineItem` returned by the create-POST, no test-side
+  formulas. See
+  [assertions.md §11](../docs/playwright-testing/assertions.md) for
+  the full validator contract.
 
-  Text columns:
+  The single call expands to:
 
-  | Column            | Expected value                                                        |
-  |-------------------|-----------------------------------------------------------------------|
-  | `itemDescription` | `created.itemDescription` from the POST response.                    |
-  | `origin`          | `Manual` — the takeoff is manual (no annotation).                     |
-  | `drawingId`       | `No drawing` — seed estimate has no drawings.                         |
+  - A **cardinality guard** asserting exactly one row matches
+    `itemDescription` (after the value-match poll has settled, so a
+    stale duplicate cannot satisfy the count check before the new
+    row hydrates).
+  - A **cell-level snapshot** covering every column in
+    `BACKEND_TO_GRID_FIELD` (`src/Pages/audit-trail-fields.ts`):
+    `itemDescription`, `catalogNumber`, `manufacturer`, `sizeString`,
+    `unitPrice`, `labor`, `priceQuantity`, `laborQuantity`,
+    `netPrice`, `priceTotal`, `laborTotal`, `discountMultiplier`,
+    `origin`, the four `componentProperties.*` fields
+    (`installationType`, `material`, `color`, `finish`), and the
+    renames `quantity → count` and `assemblyLength → length`.
+  - **Setup invariants** (`SETUP_INVARIANT_EXPECTATIONS`) for cells
+    the create-POST response does not carry directly — e.g.
+    `drawingId` rendered as `"No drawing"` because the seed estimate
+    has no drawings.
+  - **Per-call `extraInvariants`** for the `catalog` column —
+    expected to be `"Trade Service"` for this scenario because that
+    is the provider selected in step 4. The catalog column is not
+    derivable from the response body (the backend stores a provider
+    GUID; the grid renders the user-facing translation), so it is
+    passed in explicitly:
 
-  Numeric columns (compared via `Number(...)`; empty cells normalised
-  to `0` so the diff stays readable):
+    ```ts
+    await auditTrail.verifyRowFromBackend(created, {
+      extraInvariants: { catalog: "Trade Service" },
+    });
+    ```
 
-  | Column            | Expected value | Why                                                       |
-  |-------------------|----------------|-----------------------------------------------------------|
-  | `count`           | `5`            | Count typed on the takeoff panel in step 8.               |
-  | `length`          | `0`            | Length is empty for count-based items.                    |
+  Null-value handling (also documented in `audit-trail-fields.ts`):
 
-**Deliberately NOT asserted in this scenario:**
+  - **Text-typed null/undefined** backend values are asserted as
+    `""` (empty cell). The "null → empty cell" rendering rule is
+    itself verified; if the UI ever switches to `"N/A"`, `"(blank)"`,
+    or similar, the assertion fails loudly. For Trade Service items
+    `componentProperties.color` and `componentProperties.finish` are
+    routinely null and exercise this branch.
+  - **Numeric-typed null/undefined** backend values are silently
+    skipped. The grid's null-numeric rendering contract has not been
+    probe-verified, and treating null as "unverified" prevents a
+    silent pass against an inferred zero. To start asserting a
+    previously-null numeric column, populate it via test setup or
+    promote it to `SETUP_INVARIANT_EXPECTATIONS`.
 
-- `catalog`, `catalogNumber`, `componentProperties.*`: catalog-supplied
-  fields whose audit-trail rendering may apply locale-specific
-  formatting we have not empirically verified yet. The create POST
-  response carries the raw values; once the conservative assertion
-  block is green, a follow-up iteration can extend the snapshot to
-  cover these columns.
-- Pricing / labor cells (`unitPrice`, `priceQuantity`, `labor`,
-  `laborQuantity`): catalog-supplied, with formatting that varies by
-  region / currency. Same exclusion that the HON-38253 / HON-38322
-  specs apply for their derived columns.
-- Derived columns (`netPrice`, `priceTotal`, `laborTotal`,
-  `discountMultiplier`): out of scope for the same reason as in the
-  sibling specs.
-- WBS-extended columns: per-customer values, not deterministic across
-  environments.
-- `metadata.createdDate`: hidden by default; would need column-picker
-  enablement.
+- **WBS columns** (`workBreakdown1`..`workBreakdown6`) are NOT in
+  `BACKEND_TO_GRID_FIELD` (per-customer, not deterministic). The
+  spec asserts the "no auto-tag" contract on them via the sibling
+  `AuditTrailGridPage.expectWbsCellsEmpty(created, { timeout: 10_000 })`:
+  every WBS column that the grid actually rendered must display an
+  empty cell on this row, because the takeoff flow above never
+  selected a WBS tag. The "if present" qualifier matters — an
+  earlier run revealed `workBreakdown2` rendering on a seed
+  estimate believed to have no tree subscriptions, so the column
+  set is discovered at runtime rather than hard-coded.
+
+**Out of `verifyRowFromBackend` scope by design:**
+
+- **WBS-extended columns** — covered separately by
+  `expectWbsCellsEmpty` above; intentionally absent from
+  `BACKEND_TO_GRID_FIELD` because their values are per-customer.
+  Full WBS coverage would require subscribing the seed estimate to
+  real trees and promoting `workBreakdownN` to the field map; see
+  the "What full WBS coverage would take" block in
+  `audit-trail-fields.ts`.
+- **`metadata.createdDate`** — hidden by default; would need
+  column-picker enablement before the validator could see it.
+- **Hidden / future columns** — extend `BACKEND_TO_GRID_FIELD` to
+  cover them; no spec-level edit required.
 
 **Cleanup (afterEach)**
 
 - DELETE the line item via
   `estimatesApi.deleteLineItem(estimateId, lineItemId)` using the id
-  captured in step 9. Always runs, even if the test failed mid-way.
+  captured in step 10. Always runs, even if the test failed mid-way.
   Cleanup failures are logged at **error** level (rather than warn)
   so CI log dashboards surface stale line items prominently — see
   the `console.error` rationale in the spec for the full reasoning.
@@ -241,9 +292,12 @@ UI test starts from a deterministic blank Estimate.
 
 ## Non-goals for this test
 
-- **Catalog-supplied audit-trail columns** (`catalog`, `catalogNumber`,
-  `componentProperties.*`, pricing / labor). See *Expected outcomes*
-  above for the reasoning and the follow-up path.
+- **WBS-aware audit-trail verification.** WBS columns are checked
+  for emptiness via `expectWbsCellsEmpty`, but full WBS coverage
+  (subscribing the seed estimate to real trees and asserting
+  populated values) is out of scope; tracked separately. See
+  *Expected outcomes* above and the WBS block in
+  `audit-trail-fields.ts`.
 - **Length-based Trade Service items.** The flow exists (the
   measure-type dropdown's "Length Based" option is functional on this
   surface and the `LibraryTakeoffPanelPage.fillLength` helper is
