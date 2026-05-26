@@ -4,8 +4,8 @@
       #dataGrid
       id="files-generation-grid"
       class="files-generation-grid"
-      [dataSource]="files()"
       noDataText="No results found"
+      [dataSource]="files()"
       [showBorders]="true"
       [scrolling]="{
         useNative: false,
@@ -99,6 +99,14 @@
         [allowSorting]="true"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
+        dataField="createdAt"
+        caption="Creation Date"
+        alignment="left"
+        [minWidth]="185"
+        [allowSorting]="true"
+        cellTemplate="dateTemplate"
+      ></dxi-data-grid-column>
+      <dxi-data-grid-column
         dataField="issueDate"
         caption="Issue Date"
         alignment="left"
@@ -131,9 +139,9 @@
         dataField="mergeDate"
         caption="Merge Date"
         alignment="left"
-        [minWidth]="175"
+        [minWidth]="185"
         [allowSorting]="true"
-        cellTemplate="mergeDateTemplate"
+        cellTemplate="dateTemplate"
       ></dxi-data-grid-column>
       <dxi-data-grid-column
         dataField="mergeCount"
@@ -243,10 +251,10 @@
         }
       </div>
 
-      <div *dxTemplate="let cell of 'mergeDateTemplate'">
+      <div *dxTemplate="let cell of 'dateTemplate'">
         <span>{{ cell.value | date: 'LLL d y hh:mm a' | uppercase }}</span>
       </div>
     </dx-data-grid>
   </div>
-  <mep-grid-pager #pager [items]="files()" />
+  <mep-grid-pager #pager [items]="files()" [grid]="dataGrid" />
 </div>

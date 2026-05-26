@@ -3,9 +3,12 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
+  effect,
   input,
   linkedSignal,
+  signal,
 } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 
 @Component({
   selector: 'mep-grid-pager',
@@ -17,9 +20,14 @@ import {
 export class GridPagerComponent<T = unknown> {
   readonly items = input<T[]>([]);
   readonly pageSizeOptions = input<number[]>([10, 25, 50, 100]);
+  readonly grid = input<DxDataGridComponent | null>(null);
+
+  private readonly filteredItems = signal<T[] | null>(null);
+  private readonly effectiveItems = computed(() => this.filteredItems() ?? this.items());
+  private lastFilterJson = '';
 
   readonly currentPage = linkedSignal(() => {
-    this.items();
+    this.effectiveItems();
     return 1;
   });
 
@@ -31,7 +39,7 @@ export class GridPagerComponent<T = unknown> {
     },
   });
 
-  protected readonly totalCount = computed(() => this.items().length);
+  protected readonly totalCount = computed(() => this.effectiveItems().length);
   protected readonly totalPages = computed(() => Math.ceil(this.totalCount() / this.pageSize()) || 1);
 
   protected readonly startRecord = computed(() =>
@@ -46,8 +54,48 @@ export class GridPagerComponent<T = unknown> {
 
   readonly pagedItems = computed(() => {
     const start = (this.currentPage() - 1) * this.pageSize();
-    return this.items().slice(start, start + this.pageSize());
+    return this.effectiveItems().slice(start, start + this.pageSize());
   });
+
+  constructor() {
+    effect(() => {
+      this.items();
+      this.lastFilterJson = '';
+      this.filteredItems.set(null);
+    });
+
+    effect((onCleanup) => {
+      const gridInstance = this.grid()?.instance;
+      this.filteredItems.set(null);
+      this.lastFilterJson = '';
+      if (!gridInstance) {
+        return;
+      }
+
+      const onContentReady = () => {
+        const combinedFilter = gridInstance.getCombinedFilter();
+        const filterJson = combinedFilter ? JSON.stringify(combinedFilter) : '';
+
+        if (filterJson === this.lastFilterJson) {
+          return;
+        }
+        this.lastFilterJson = filterJson;
+
+        if (combinedFilter) {
+          gridInstance
+            .getDataSource()
+            .store()
+            .load({ filter: combinedFilter })
+            .then((items) => this.filteredItems.set(items as T[]));
+        } else {
+          this.filteredItems.set(null);
+        }
+      };
+
+      gridInstance.on('contentReady', onContentReady);
+      onCleanup(() => gridInstance.off('contentReady', onContentReady));
+    });
+  }
 
   protected onPageChange(event: Event): void {
     const newPage = (event as CustomEvent<{ newPage: number }>).detail.newPage;
