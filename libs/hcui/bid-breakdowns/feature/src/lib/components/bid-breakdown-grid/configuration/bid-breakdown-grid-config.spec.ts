@@ -29,7 +29,6 @@ describe('BidBreakdownGridConfig', () => {
     { dataField: 'totalCost', caption: 'Total', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'totalPerQty', caption: 'Total/Qty', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'quantity', caption: 'Quantity', dataType: 'number' },
-    { dataField: 'totalMaterialAndLabor', caption: 'Total Material & Labor', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'materialCost', caption: 'Material', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },
     { dataField: 'totalLaborHrs', caption: 'Total Labor Hrs', dataType: 'number', cellTemplate: 'precisionThreeCell' },
     { dataField: 'totalLaborCost', caption: 'Total Labor', dataType: 'number', headerCellTemplate: 'currencyHeaderCell' },

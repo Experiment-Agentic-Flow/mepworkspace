@@ -177,6 +177,7 @@ const reducer = createReducer(
   })),
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
+    calculations: null,
   })),
   on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
     ...state,

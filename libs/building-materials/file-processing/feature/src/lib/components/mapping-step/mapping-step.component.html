@@ -1,8 +1,5 @@
 <div class="mapping-step-container">
-  @if (!mappingRows().length) {
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  } @else {
-    <div class="mapping-step-grid">
+  <div class="mapping-step-grid">
       <dx-data-grid
         class="bm-grid file-processing-step-grid"
         keyExpr="sourceField"
@@ -148,5 +145,4 @@
         </div>
       </dx-data-grid>
     </div>
-  }
 </div>

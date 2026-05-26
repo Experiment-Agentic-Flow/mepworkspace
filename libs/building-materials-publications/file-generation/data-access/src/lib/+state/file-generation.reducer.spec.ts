@@ -366,17 +366,25 @@ describe('FileGeneration Reducer', () => {
       expect(result.error).toBeUndefined();
     });
 
-    it('createExportFailure should clear created export id and set error', () => {
+    it('createExportFailure should clear created export id and set createExportError', () => {
       const previousState: FileGenerationState = {
         ...initialFileGenerationState,
         createdExportId: 'export-previous',
       };
-      const action = FileGenerationActions.createExportFailure({ error: 'Unable to create export' });
+      const action = FileGenerationActions.createExportFailure({
+        error: {
+          errorMessage: 'Unable to create export',
+          formFieldsErrors: { publicationType: ['Required field'] },
+        },
+      });
 
       const result: FileGenerationState = fileGenerationReducer(previousState, action);
 
       expect(result.createdExportId).toBeNull();
-      expect(result.error).toBe('Unable to create export');
+      expect(result.createExportError).toEqual({
+        errorMessage: 'Unable to create export',
+        formFieldsErrors: { publicationType: ['Required field'] },
+      });
     });
 
     it('deleteExport should clear deletedExportFileName and error', () => {
