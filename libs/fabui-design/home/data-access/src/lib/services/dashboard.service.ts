@@ -11,7 +11,6 @@ import {
   DataAccessFacade,
   Project,
   ProjectStatus,
-  ProjectPriority,
   WpFocusParentProjectRef,
 } from '@hcworkspace/fabui-design/shared/data-access';
 import { DashboardMetrics, DashboardProject, DashboardWorkPackage, DashboardIssue } from '../models/dashboard.model';
@@ -26,12 +25,6 @@ const STATUS_DISPLAY: Record<string, string> = {
   [ProjectStatus.Planning]: 'Planning',
 };
 
-const PRIORITY_DISPLAY: Record<string, string> = {
-  [ProjectPriority.Low]: 'Low',
-  [ProjectPriority.Medium]: 'Medium',
-  [ProjectPriority.High]: 'High',
-  [ProjectPriority.Critical]: 'Critical',
-};
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
@@ -102,7 +95,7 @@ export class DashboardService {
         description: project.description,
         location: project.location,
         status: project.status ? STATUS_DISPLAY[project.status] ?? project.status : undefined,
-        priority: project.priority ? PRIORITY_DISPLAY[project.priority] ?? project.priority : undefined,
+        priority: undefined,
         estimatedCompletion: project.estimatedCompletion,
         generalContractor: project.generalContractor,
         totalWorkPackages: total,
