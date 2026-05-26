@@ -12,7 +12,7 @@
         showScrollbar: 'onHover',
         rowRenderingMode: 'virtual',
       }"
-      (onOptionChanged)="updateFilterSortingAppliedState($event)"
+      (onContentReady)="updateFilterSortingAppliedState()"
     >
       <dxo-data-grid-sorting mode="single"></dxo-data-grid-sorting>
       <dxo-data-grid-header-filter

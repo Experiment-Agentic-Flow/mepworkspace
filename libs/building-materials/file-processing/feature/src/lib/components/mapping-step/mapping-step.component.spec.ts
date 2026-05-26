@@ -17,6 +17,7 @@ import { MappingStepComponent } from './mapping-step.component';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 const AI_FIELD = 'AiField';
 const DEFAULT_FIELD = 'DefaultField';
@@ -40,6 +41,10 @@ describe('MappingStepComponent', () => {
   let fileMapping$: BehaviorSubject<FileMapping | null>;
   let targetFields$: BehaviorSubject<TargetField[]>;
   let hasMappingChanged$: BehaviorSubject<boolean>;
+  let getTargetFieldsSuccess$: Subject<void>;
+  let getTargetFieldsFailure$: Subject<void>;
+  let getFileMappingSuccess$: Subject<void>;
+  let getFileMappingFailure$: Subject<void>;
   let mockFacade: Partial<FileProcessingFacade>;
   let mockNavigationService: jest.Mocked<FileProcessingNavigationService>;
 
@@ -56,6 +61,10 @@ describe('MappingStepComponent', () => {
     fileMapping$ = new BehaviorSubject<FileMapping | null>(null);
     targetFields$ = new BehaviorSubject<TargetField[]>([]);
     hasMappingChanged$ = new BehaviorSubject<boolean>(false);
+    getTargetFieldsSuccess$ = new Subject<void>();
+    getTargetFieldsFailure$ = new Subject<void>();
+    getFileMappingSuccess$ = new Subject<void>();
+    getFileMappingFailure$ = new Subject<void>();
 
     mockFacade = {
       originalFileMapping$: originalFileMapping$.asObservable(),
@@ -69,6 +78,10 @@ describe('MappingStepComponent', () => {
       confirmSaveFileMappingSuccess$: EMPTY,
       fileProcessingJob$: EMPTY,
       hasMappingChanged$: hasMappingChanged$.asObservable(),
+      getTargetFieldsSuccess$: getTargetFieldsSuccess$.asObservable() as any,
+      getTargetFieldsFailure$: getTargetFieldsFailure$.asObservable() as any,
+      getFileMappingSuccess$: getFileMappingSuccess$.asObservable() as any,
+      getFileMappingFailure$: getFileMappingFailure$.asObservable() as any,
       getTargetFields: jest.fn(),
       getFileMapping: jest.fn(),
       clearFileMapping: jest.fn(),
@@ -91,6 +104,7 @@ describe('MappingStepComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
         { provide: FileProcessingNavigationService, useValue: mockNavigationService },
       ],
     }).compileComponents();
@@ -248,6 +262,7 @@ describe('MappingStepComponent', () => {
           { provide: Router, useValue: { navigate: jest.fn() } },
           StepStrategyRegistryService,
           FileProcessingToastService,
+          FileProcessingStepLoadingService,
           {
             provide: FileProcessingNavigationService,
             useValue: {
@@ -802,6 +817,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -839,6 +855,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: routerMock },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -872,6 +889,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: routerMock },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -903,6 +921,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -935,6 +954,7 @@ describe('MappingStepComponent', () => {
             { provide: Router, useValue: { navigate: jest.fn() } },
             StepStrategyRegistryService,
             FileProcessingToastService,
+            FileProcessingStepLoadingService,
             { provide: FileProcessingNavigationService, useValue: mockNavigationService },
           ],
         }).compileComponents();
@@ -959,6 +979,75 @@ describe('MappingStepComponent', () => {
       const registry = TestBed.inject(StepStrategyRegistryService);
 
       expect(registry.currentStrategy()).toBeTruthy();
+    });
+  });
+
+  describe('step loading', () => {
+    let stepLoadingService: FileProcessingStepLoadingService;
+
+    beforeEach(() => {
+      stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+    });
+
+    it('should call markLoading on init', () => {
+      const markLoadingSpy = jest.spyOn(stepLoadingService, 'markLoading');
+      const freshFixture = TestBed.createComponent(MappingStepComponent);
+      freshFixture.detectChanges();
+
+      expect(markLoadingSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when both getTargetFields and getFileMapping succeed', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getTargetFieldsSuccess$.next();
+      getFileMappingSuccess$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when getTargetFields fails and getFileMapping succeeds', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getTargetFieldsFailure$.next();
+      getFileMappingSuccess$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when getTargetFields succeeds and getFileMapping fails', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getTargetFieldsSuccess$.next();
+      getFileMappingFailure$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when both APIs fail', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getTargetFieldsFailure$.next();
+      getFileMappingFailure$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should not call markLoaded until both APIs have responded', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getTargetFieldsSuccess$.next();
+      // getFileMapping has not responded yet
+
+      expect(markLoadedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call markLoaded on destroy', () => {
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      fixture.destroy();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
     });
   });
 

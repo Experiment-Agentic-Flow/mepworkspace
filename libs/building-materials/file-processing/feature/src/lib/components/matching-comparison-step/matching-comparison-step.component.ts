@@ -8,6 +8,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
@@ -27,6 +28,7 @@ import { FileProcessingFacade } from '@hcworkspace/building-materials/file-proce
 import { ActivatedRoute, Router } from '@angular/router';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
@@ -53,6 +55,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly toastService = inject(FileProcessingToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private previousSelectedRowIndex: number | null = null;
 
@@ -61,13 +64,14 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
-  private readonly statusFilter = [ComparisonProductStatus.Updated, ComparisonProductStatus.New].join(',');
+  private readonly statusFilter = computed(() => [...this.registry.activeComparisonFilter()].join(','));
 
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
   });
 
   readonly isSaving = signal(false);
+  readonly isFirstLoadDone = signal(false);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
@@ -142,7 +146,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
 
-      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter);
+      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter());
 
       return firstValueFrom(
         race(
@@ -162,6 +166,8 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
               }));
 
               this.currentPageRows.set(rows);
+              this.stepLoadingService.markLoaded();
+              this.isFirstLoadDone.set(true);
 
               return {
                 data: rows,
@@ -171,6 +177,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
           ),
           this.fileProcessingFacade.getComparisonResultsFailure$.pipe(
             map(({ error }) => {
+              this.stepLoadingService.markLoaded();
               throw new Error(error);
             })
           )
@@ -193,9 +200,19 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       this.showChangedOnly();
       this.dataGrid()?.instance?.repaint();
     });
+
+    effect(() => {
+      this.registry.comparisonStatusFilter();
+      if (untracked(this.isFirstLoadDone)) {
+        this.selectedRowIndex.set(null);
+        this.panelOpen.set(false);
+        this.dataGrid()?.instance?.refresh();
+      }
+    });
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
 
     this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -211,6 +228,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
   }
 

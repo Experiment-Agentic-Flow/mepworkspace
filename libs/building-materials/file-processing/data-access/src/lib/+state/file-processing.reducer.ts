@@ -102,8 +102,9 @@ const reducer = createReducer(
 
   on(FileProcessingActions.saveFileMetadataSuccess, (state, { response }) => ({
     ...state,
-    uploadFileStatus: null,
-    fileProcessingJobs: [...(state.fileProcessingJobs ?? []), response],
+    fileProcessingJobs: (state.fileProcessingJobs ?? []).map((job) =>
+      job.fileId === response.fileId ? response : job
+    ),
   })),
   on(FileProcessingActions.saveFileMetadataFailure, (state, { error }) => ({
     ...state,
@@ -177,6 +178,7 @@ const reducer = createReducer(
   })),
   on(FileProcessingActions.getCalculations, (state) => ({
     ...state,
+    calculations: null,
   })),
   on(FileProcessingActions.getCalculationsSuccess, (state, { calculations }) => ({
     ...state,
