@@ -165,10 +165,16 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // Step 3 — Open the Items tab (catalog search) and verify the
     // provider dropdown is on "Trade Service". The dropdown should
     // default to Trade Service for ProjectOwner / NA Electrical
-    // users, but `ensureTradeServiceProvider` is idempotent so it's
-    // safe to call even when the default is already correct.
+    // users, but `ensureProvider` is idempotent so it's safe to call
+    // even when the default is already correct.
+    //
+    // `ensureProvider(name)` replaces the prior
+    // `ensureTradeServiceProvider()` — generalised in the HON-38417
+    // POM refactor so HON-38344 (Trade Service) and HON-38417
+    // (Custom Library) share one parameterised method instead of
+    // duplicating the open + select flow per provider.
     const itemsTab = await estimatePage.openLibraryTab();
-    await itemsTab.ensureTradeServiceProvider();
+    await itemsTab.ensureProvider("Trade Service");
 
     // Step 4 — Search for "TP7102" and click Search. The POM also
     // waits for the search spinner overlay to retract before returning
@@ -303,7 +309,10 @@ test.describe("Estimate Items Tab — Trade Service count-based takeoff (UI)", (
     // selected in the Items-tab dropdown before searching. For this
     // spec the selection is always "Trade Service" (the dropdown's
     // default; idempotently re-asserted via
-    // `itemsTab.ensureTradeServiceProvider()` above).
+    // `itemsTab.ensureProvider("Trade Service")` above — note the
+    // earlier `ensureTradeServiceProvider()` was renamed to the
+    // generic `ensureProvider(name)` as part of the HON-38417 POM
+    // refactor, see the call site comment block at the top of step 3).
     const auditTrail = await estimatePage.openAuditTrailTab();
     await auditTrail.verifyRowFromBackend(created, {
       extraInvariants: { catalog: "Trade Service" },
