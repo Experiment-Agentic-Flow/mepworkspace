@@ -10,6 +10,7 @@ import {
   orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsToNewDrawingsCompleted,
   restoreDrawingVersion,
+  restoreDrawingVersionErrored,
   restoreDrawingVersionSuccess,
 } from './version-drawings.actions';
 import { VersionDrawingsFacade } from './version-drawings.facade';
