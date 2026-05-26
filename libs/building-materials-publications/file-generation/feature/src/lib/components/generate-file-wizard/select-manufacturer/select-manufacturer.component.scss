@@ -7,6 +7,10 @@
   gap: 24px;
   color: $col_neutral_gray_10;
 
+  .manufacturers-grid {
+    height: calc(100vh - 345px);
+  }
+
   .select-manufacturer-title {
     display: flex;
     align-items: center;
