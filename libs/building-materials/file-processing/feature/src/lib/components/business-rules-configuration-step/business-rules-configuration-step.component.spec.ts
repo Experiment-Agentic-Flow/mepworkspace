@@ -5,6 +5,7 @@ import { FileProcessingFacade } from '@hcworkspace/building-materials/file-proce
 import { EMPTY, Subject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 describe('BusinessRulesConfigurationStepComponent', () => {
   let component: BusinessRulesConfigurationStepComponent;
@@ -61,11 +62,15 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     overrides?: {
       confirmCalculationsSuccess$?: Subject<void>;
       confirmCalculationsFailure$?: Subject<void>;
+      getCalculationsSuccess$?: Subject<void>;
+      getCalculationsFailure$?: Subject<void>;
       fileId?: string | null;
     }
   ) {
     const confirmCalculationsSuccess$ = overrides?.confirmCalculationsSuccess$ ?? new Subject<void>();
     const confirmCalculationsFailure$ = overrides?.confirmCalculationsFailure$ ?? new Subject<void>();
+    const getCalculationsSuccess$ = overrides?.getCalculationsSuccess$ ?? new Subject<void>();
+    const getCalculationsFailure$ = overrides?.getCalculationsFailure$ ?? new Subject<void>();
     const fileId = overrides?.fileId !== undefined ? overrides.fileId : 'test-file-id';
     const mockFacade = {
       calculations$: of(calculations),
@@ -73,6 +78,8 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       confirmCalculations: jest.fn(),
       confirmCalculationsSuccess$: confirmCalculationsSuccess$.asObservable(),
       confirmCalculationsFailure$: confirmCalculationsFailure$.asObservable(),
+      getCalculationsSuccess$: getCalculationsSuccess$.asObservable() as any,
+      getCalculationsFailure$: getCalculationsFailure$.asObservable() as any,
     } as unknown as jest.Mocked<FileProcessingFacade>;
 
     TestBed.resetTestingModule();
@@ -93,6 +100,7 @@ describe('BusinessRulesConfigurationStepComponent', () => {
           },
         },
         StepStrategyRegistryService,
+        FileProcessingStepLoadingService,
       ],
     }).compileComponents();
 
@@ -106,6 +114,8 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       mockFacade,
       confirmCalculationsSuccess$,
       confirmCalculationsFailure$,
+      getCalculationsSuccess$,
+      getCalculationsFailure$,
     };
   }
 
@@ -255,35 +265,12 @@ describe('BusinessRulesConfigurationStepComponent', () => {
     });
 
     it('should not call confirmCalculations when fileId is null', async () => {
-      TestBed.resetTestingModule();
-      const facadeWithoutId = {
-        calculations$: of(mockCalculations),
-        getCalculations: jest.fn(),
-        confirmCalculations: jest.fn(),
-        confirmCalculationsSuccess$: EMPTY,
-        confirmCalculationsFailure$: EMPTY,
-      } as unknown as jest.Mocked<FileProcessingFacade>;
+      const { component: c, mockFacade } = await setupComponent(mockCalculations, { fileId: null });
 
-      await TestBed.configureTestingModule({
-        imports: [BusinessRulesConfigurationStepComponent],
-        providers: [
-          { provide: FileProcessingFacade, useValue: facadeWithoutId },
-          {
-            provide: ActivatedRoute,
-            useValue: { parent: { snapshot: { paramMap: { get: jest.fn().mockReturnValue(null) } } } },
-          },
-          StepStrategyRegistryService,
-        ],
-      }).compileComponents();
+      c.onContinue();
 
-      const testFixture = TestBed.createComponent(BusinessRulesConfigurationStepComponent);
-      const testComponent = testFixture.componentInstance;
-      testFixture.detectChanges();
-
-      testComponent.onContinue();
-
-      expect(facadeWithoutId.confirmCalculations).not.toHaveBeenCalled();
-      expect(testComponent.isSaving()).toBe(false);
+      expect(mockFacade.confirmCalculations).not.toHaveBeenCalled();
+      expect(c.isSaving()).toBe(false);
     });
   });
 
@@ -311,6 +298,57 @@ describe('BusinessRulesConfigurationStepComponent', () => {
       confirmCalculationsFailure$.next();
 
       expect(c.isSaving()).toBe(false);
+    });
+  });
+
+  describe('step loading', () => {
+    it('should call markLoading on init', async () => {
+      const markLoadingSpy = jest.spyOn(FileProcessingStepLoadingService.prototype, 'markLoading');
+
+      await setupComponent();
+
+      expect(markLoadingSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when getCalculations succeeds', async () => {
+      const getCalculationsSuccess$ = new Subject<void>();
+      await setupComponent(mockCalculations, { getCalculationsSuccess$ });
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getCalculationsSuccess$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should call markLoaded when getCalculations fails', async () => {
+      const getCalculationsFailure$ = new Subject<void>();
+      await setupComponent(mockCalculations, { getCalculationsFailure$ });
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      getCalculationsFailure$.next();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
+    });
+
+    it('should not call markLoaded before getCalculations responds', async () => {
+      await setupComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      // neither success nor failure emitted — markLoaded must not fire
+      expect(markLoadedSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call markLoaded on destroy', async () => {
+      const { fixture: f } = await setupComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const markLoadedSpy = jest.spyOn(stepLoadingService, 'markLoaded');
+
+      f.destroy();
+
+      expect(markLoadedSpy).toHaveBeenCalled();
     });
   });
 

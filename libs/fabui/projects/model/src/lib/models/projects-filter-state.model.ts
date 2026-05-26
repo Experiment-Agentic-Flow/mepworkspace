@@ -8,6 +8,7 @@ export interface ProjectsFilterState {
   selectedProjectType: ProjectsFilterValue;
   selectedDueDate: ProjectsFilterValue;
   selectedAssignedShop: ProjectsFilterValue;
+  selectedGeneralContractor: ProjectsFilterValue;
   selectedTags: string[];
   sortBy: string;
 }
