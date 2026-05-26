@@ -84,6 +84,10 @@
     &.row-selected > td:not(.cell-changed) {
       background-color: #e8f4fd;
 
+      .changed-cell-template {
+        background-color: #e8f4fd;
+      }
+
       .status-cell {
         background-color: #e8f4fd;
       }
