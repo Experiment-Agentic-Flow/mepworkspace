@@ -673,11 +673,86 @@ const generateTestProjects = (): ProjectSeed[] => {
   return testProjects;
 };
 
+/**
+ * Company-specific variants of PROJ-001 (Downtown Office Complex).
+ * Each company gets a separate Trimble Connect project with duplicated models.
+ */
+const DOWNTOWN_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorIndex: number }> = [
+  { suffix: 'BR', company: 'Braconier', colorIndex: 12 },
+  { suffix: 'DV', company: 'DV Brown', colorIndex: 13 },
+  { suffix: 'DM', company: 'Dilfo Mechanical', colorIndex: 14 },
+  { suffix: 'FF', company: 'F+F Mechanical', colorIndex: 15 },
+  { suffix: 'GP', company: 'Gunthorpe Plumbing', colorIndex: 16 },
+  { suffix: 'HF', company: 'Harrell Fish', colorIndex: 17 },
+  { suffix: 'KC', company: 'K Company', colorIndex: 18 },
+  { suffix: 'TR', company: 'TS Raulston', colorIndex: 19 },
+];
+
+const downtownBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-001')! as ProjectSeed;
+
+const DOWNTOWN_COMPANY_PROJECTS: ProjectSeed[] = DOWNTOWN_COMPANY_VARIANTS.map(({ suffix, company, colorIndex }) => {
+  const key = `PROJ-001-${suffix}`;
+  return {
+    ...downtownBase,
+    id: key,
+    name: `Downtown Office Complex (${company})`,
+    number: `NYC-2024-001-${suffix}`,
+    suffix: `001-${suffix}`,
+    color: PROJECT_COLOR_PALETTE[colorIndex],
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.[key]?.projectId ?? downtownBase.trimbleConnectProjectId,
+    trimbleConnectProjectName: `Downtown Office Complex (${company})`,
+  } satisfies ProjectSeed;
+});
+
+(MOCK_PROJECTS_SEED as ProjectSeed[]).push(...DOWNTOWN_COMPANY_PROJECTS);
+
+/**
+ * Company-specific variants of PROJ-006 (University Science Building).
+ * Same contractor list/order as Downtown variants for predictable keys.
+ */
+const UNIVERSITY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorIndex: number }> = [
+  { suffix: 'BR', company: 'Braconier', colorIndex: 0 },
+  { suffix: 'DV', company: 'DV Brown', colorIndex: 1 },
+  { suffix: 'DM', company: 'Dilfo Mechanical', colorIndex: 2 },
+  { suffix: 'FF', company: 'F+F Mechanical', colorIndex: 3 },
+  { suffix: 'GP', company: 'Gunthorpe Plumbing', colorIndex: 4 },
+  { suffix: 'HF', company: 'Harrell Fish', colorIndex: 5 },
+  { suffix: 'KC', company: 'K Company', colorIndex: 6 },
+  { suffix: 'TR', company: 'TS Raulston', colorIndex: 7 },
+];
+
+const universityBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-006')! as ProjectSeed;
+
+const UNIVERSITY_COMPANY_PROJECTS: ProjectSeed[] = UNIVERSITY_COMPANY_VARIANTS.map(
+  ({ suffix, company, colorIndex }) => {
+    const key = `PROJ-006-${suffix}`;
+    return {
+      ...universityBase,
+      id: key,
+      name: `University Science Building (${company})`,
+      number: `ATX-2023-006-${suffix}`,
+      suffix: `006-${suffix}`,
+      color: PROJECT_COLOR_PALETTE[colorIndex],
+      trimbleConnectProjectId:
+        environment.protoTcProjectMap?.[key]?.projectId ?? universityBase.trimbleConnectProjectId,
+      trimbleConnectProjectName: `University Science Building (${company})`,
+    } satisfies ProjectSeed;
+  }
+);
+
+(MOCK_PROJECTS_SEED as ProjectSeed[]).push(...UNIVERSITY_COMPANY_PROJECTS);
+
 /** Share-out prototype: only these Corsa projects appear in lists and dashboards */
-export const PROTOTYPE_PROJECT_IDS = ['PROJ-001', 'PROJ-006'] as const;
+export const PROTOTYPE_PROJECT_IDS: readonly string[] = [
+  'PROJ-001',
+  ...DOWNTOWN_COMPANY_VARIANTS.map(({ suffix }) => `PROJ-001-${suffix}`),
+  'PROJ-006',
+  ...UNIVERSITY_COMPANY_VARIANTS.map(({ suffix }) => `PROJ-006-${suffix}`),
+];
 
 export const MOCK_PROJECTS: Project[] = (MOCK_PROJECTS_SEED as ProjectSeed[])
-  .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id as (typeof PROTOTYPE_PROJECT_IDS)[number]))
+  .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id))
   .map((p) => normalizeMockProject(p) as Project);
 
 // ==================== WORK PACKAGES ====================
