@@ -10,6 +10,8 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  OcrDrawingCountResult,
+  OcrDrawingBboxResult,
   OcrSearchMatch,
   RenameDrawingContext,
   RunScaleDetectionOption,
@@ -23,7 +25,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { combineLatest, firstValueFrom, Observable } from 'rxjs';
-import { delay, filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { delay, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -71,7 +73,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { OcrSearchActions } from './ocr-search.actions';
+import { OcrAllDrawingsSearchActions, OcrSearchActions } from './ocr-search.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -463,5 +465,61 @@ export class DrawingsFacade {
 
   clearOcrSearch(): void {
     this.store.dispatch(OcrSearchActions.clearOcrSearch());
+  }
+
+  /**
+   * Dispatches a count search across all drawings in the currently selected estimate,
+   * waits for the result, and returns an observable that emits per-drawing match counts.
+   *
+   * @param query  Text to search for.
+   */
+  countAllDrawingsOcr(query: string): Observable<OcrDrawingCountResult[]> {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      take(1),
+      switchMap((estimateId) => {
+        this.store.dispatch(OcrAllDrawingsSearchActions.countAllDrawingsOcr({ estimateId, query }));
+        return this.store.select(drawingsQuery.getOcrAllDrawingsCountStatus).pipe(
+          filter((status) => status === 'success' || status === 'failure'),
+          take(1),
+          withLatestFrom(this.store.select(drawingsQuery.getOcrAllDrawingsCounts)),
+          map(([status, counts]) => {
+            if (status === 'failure') {
+              throw new Error('OCR all-drawings count search failed');
+            }
+            return counts;
+          })
+        );
+      })
+    );
+  }
+
+  /**
+   * Dispatches a bbox search across all drawings in the currently selected estimate,
+   * waits for the result, and returns an observable that emits all matching bounding boxes.
+   *
+   * @param query  Text to search for.
+   */
+  searchAllDrawingsOcr(query: string): Observable<OcrDrawingBboxResult[]> {
+    return this.estimatesApi.selectedEstimateId$.pipe(
+      take(1),
+      switchMap((estimateId) => {
+        this.store.dispatch(OcrAllDrawingsSearchActions.searchAllDrawingsOcr({ estimateId, query }));
+        return this.store.select(drawingsQuery.getOcrAllDrawingsSearchStatus).pipe(
+          filter((status) => status === 'success' || status === 'failure'),
+          take(1),
+          withLatestFrom(this.store.select(drawingsQuery.getOcrAllDrawingsResults)),
+          map(([status, results]) => {
+            if (status === 'failure') {
+              throw new Error('OCR all-drawings bbox search failed');
+            }
+            return results;
+          })
+        );
+      })
+    );
+  }
+
+  clearAllDrawingsOcrSearch(): void {
+    this.store.dispatch(OcrAllDrawingsSearchActions.clearAllDrawingsOcrSearch());
   }
 }
