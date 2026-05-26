@@ -2,6 +2,7 @@ export * from './lib/+state/drawings.actions';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.reducer';
 export * from './lib/+state/drawings.selectors';
+export * from './lib/+state/drawings-ocr-all-search.effects';
 export * from './lib/+state/ocr-search.actions';
 export * from './lib/api-services/drawing-ocr-search-api.service';
 export * from './lib/services/drawings.service';

@@ -6,7 +6,7 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { OcrSearchState } from './drawings.reducer';
+import { OcrAllDrawingsSearchState, OcrSearchState } from './drawings.reducer';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
@@ -242,6 +242,15 @@ const getOcrSearchState = createSelector(getDrawingsState, (state): OcrSearchSta
 const getOcrSearchMatches = createSelector(getOcrSearchState, (s) => s.matches);
 const getOcrSearchStatus = createSelector(getOcrSearchState, (s) => s.status);
 
+const getOcrAllDrawingsSearchState = createSelector(
+  getDrawingsState,
+  (state): OcrAllDrawingsSearchState => state.ocrAllDrawingsSearch
+);
+const getOcrAllDrawingsCountStatus = createSelector(getOcrAllDrawingsSearchState, (s) => s.countStatus);
+const getOcrAllDrawingsCounts = createSelector(getOcrAllDrawingsSearchState, (s) => s.counts);
+const getOcrAllDrawingsSearchStatus = createSelector(getOcrAllDrawingsSearchState, (s) => s.searchStatus);
+const getOcrAllDrawingsResults = createSelector(getOcrAllDrawingsSearchState, (s) => s.results);
+
 export const drawingsQuery = {
   getError,
   getAllActiveDrawings,
@@ -273,4 +282,9 @@ export const drawingsQuery = {
   getOcrSearchState,
   getOcrSearchMatches,
   getOcrSearchStatus,
+  getOcrAllDrawingsSearchState,
+  getOcrAllDrawingsCountStatus,
+  getOcrAllDrawingsCounts,
+  getOcrAllDrawingsSearchStatus,
+  getOcrAllDrawingsResults,
 };

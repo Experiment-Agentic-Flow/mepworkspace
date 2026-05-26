@@ -6,6 +6,8 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
+  OcrDrawingBboxResult,
+  OcrDrawingCountResult,
   OcrSearchMatch,
   RenameDrawingContext,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -75,7 +77,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { OcrSearchActions } from './ocr-search.actions';
+import { OcrAllDrawingsSearchActions, OcrSearchActions } from './ocr-search.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -119,6 +121,7 @@ export interface DrawingsState {
   isAutoRenameEnabled: boolean;
 
   ocrSearch: OcrSearchState;
+  ocrAllDrawingsSearch: OcrAllDrawingsSearchState;
 }
 
 export interface OcrSearchState {
@@ -126,6 +129,16 @@ export interface OcrSearchState {
   drawingId: string | null;
   query: string | null;
   matches: OcrSearchMatch[];
+  error: unknown;
+}
+
+export interface OcrAllDrawingsSearchState {
+  countStatus: 'idle' | 'loading' | 'success' | 'failure';
+  searchStatus: 'idle' | 'loading' | 'success' | 'failure';
+  query: string | null;
+  estimateId: string | null;
+  counts: OcrDrawingCountResult[];
+  results: OcrDrawingBboxResult[];
   error: unknown;
 }
 
@@ -163,6 +176,16 @@ export const initialState: DrawingsState = {
     drawingId: null,
     query: null,
     matches: [],
+    error: null,
+  },
+
+  ocrAllDrawingsSearch: {
+    countStatus: 'idle',
+    searchStatus: 'idle',
+    query: null,
+    estimateId: null,
+    counts: [],
+    results: [],
     error: null,
   },
 };
@@ -846,6 +869,76 @@ const reducer = createReducer(
       drawingId: null,
       query: null,
       matches: [],
+      error: null,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.countAllDrawingsOcr, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      countStatus: 'loading' as const,
+      estimateId: action.estimateId,
+      query: action.query,
+      counts: [],
+      error: null,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.countAllDrawingsOcrSuccess, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      countStatus: 'success' as const,
+      counts: action.counts,
+      error: null,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.countAllDrawingsOcrFailure, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      countStatus: 'failure' as const,
+      counts: [],
+      error: action.error,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcr, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      searchStatus: 'loading' as const,
+      estimateId: action.estimateId,
+      query: action.query,
+      results: [],
+      error: null,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcrSuccess, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      searchStatus: 'success' as const,
+      results: action.results,
+      error: null,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.searchAllDrawingsOcrFailure, (state, action) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      ...state.ocrAllDrawingsSearch,
+      searchStatus: 'failure' as const,
+      results: [],
+      error: action.error,
+    },
+  })),
+  on(OcrAllDrawingsSearchActions.clearAllDrawingsOcrSearch, (state) => ({
+    ...state,
+    ocrAllDrawingsSearch: {
+      countStatus: 'idle' as const,
+      searchStatus: 'idle' as const,
+      query: null,
+      estimateId: null,
+      counts: [],
+      results: [],
       error: null,
     },
   }))
