@@ -17,17 +17,22 @@ import {
   ValidFileProcessingFormats,
 } from '@hcworkspace/livecount/models/model';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { ModelsOrchestratorApi } from '@hcworkspace/livecount/models/api';
-import { MockService } from 'ng-mocks';
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI, MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { signal } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('ModelsService', () => {
-  const modelsOrchestratorApi = MockService(ModelsOrchestratorApi, {
-    notificationGroupIdSignal: signal(''),
-    createHubConnection: jest.fn(),
-    disconnectHub: jest.fn(),
-  });
+  const mockCustomerId = 'customer-123';
+  const mockUserId = 'user-456';
+  const mockEstimateId = 'estimate-789';
+  const expectedAddGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_ADD_MODEL`;
+  const expectedDeleteGroupId = `${mockCustomerId}_${mockUserId}_${mockEstimateId}_DELETE_MODELS`;
+  const sagaHubURI = { url: 'https://test-saga-hub', hubName: 'TestSagaHub' };
+  const mockAuthenticateApi = { userId: signal(mockUserId) };
+  const mockCustomerApi = { selectedCustomerId: signal(mockCustomerId) };
+  const mockEstimatesApi = { selectedEstimateId: signal(mockEstimateId) };
   const models3DConfig: Models3DConfig = <any>{
     psetsURI: 'https://pset-test.uri.comlibs/',
   };
@@ -46,7 +51,10 @@ describe('ModelsService', () => {
         provideHttpClientTesting(),
         { provide: Store, useFactory: () => store },
         { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
-        { provide: ModelsOrchestratorApi, useValue: modelsOrchestratorApi },
+        { provide: MODEL_QUANTITY_TAKEOFF_SAGA_HUB_HOST_BASE_URI, useValue: sagaHubURI },
+        { provide: AuthenticateApi, useValue: mockAuthenticateApi },
+        { provide: CustomerApi, useValue: mockCustomerApi },
+        { provide: EstimatesApi, useValue: mockEstimatesApi },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
       ],
     });
@@ -100,7 +108,7 @@ describe('ModelsService', () => {
         activeProperties: [],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
-        notificationGroupId: '',
+        notificationGroupId: expectedAddGroupId,
       });
     });
   });
@@ -130,10 +138,9 @@ describe('ModelsService', () => {
     it('should delete multiple models with query parameters', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const jobId = 'jobID123';
-      const groupId = 'groupID456';
       const modelIds = ['modelID1', 'modelID2', 'modelID3'];
 
-      subject.deleteModels(jobId, groupId, modelIds).subscribe();
+      subject.deleteModels(jobId, modelIds).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
@@ -145,7 +152,26 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.params.getAll('modelIds')).toEqual(modelIds);
       expect(request.request.params.get('jobId')).toEqual(jobId);
-      expect(request.request.params.get('groupId')).toEqual(groupId);
+      expect(request.request.params.get('groupId')).toEqual(expectedDeleteGroupId);
+    });
+  });
+
+  describe('getAddModelsHub', () => {
+    it('should return hub config with add models groupId appended to saga hub URL', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const hub = subject.getAddModelsHub();
+      expect(hub.url).toBe(`${sagaHubURI.url}?groupId=${expectedAddGroupId}`);
+      expect(hub.hubName).toBe(sagaHubURI.hubName);
+    });
+  });
+
+  describe('getDeleteModelsHub', () => {
+    it('should return hub config with delete models groupId appended to base URI', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const hub = subject.getDeleteModelsHub();
+      expect(hub.url).toBe(`${model3DQuantityTakeoffURI}/deletemodelshub?groupId=${expectedDeleteGroupId}`);
+      expect(hub.hubName).toBe('DeleteModelsHub');
     });
   });
 
@@ -198,7 +224,7 @@ describe('ModelsService', () => {
         versionId: 'new-version-id',
         name: 'updated_model.rvt',
         thumbnailPath: 'data:image/png;base64,abc123',
-        notificationGroupId: '',
+        notificationGroupId: expectedAddGroupId,
       });
     });
   });

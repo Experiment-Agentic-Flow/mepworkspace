@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
   createRequiredRule,
@@ -12,8 +12,7 @@ import { ShowHidePreviousVersionsCellTemplateComponent } from '../template/show-
 @Injectable({
   providedIn: 'root',
 })
-export class ModelGridColumnDefinition implements OnDestroy {
-  isAlive = true;
+export class ModelGridColumnDefinition  {
   statusItems = [
     { id: "0", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.none') },
     { id: "1", value: this.translocoService.translate('modelsFeature.newModelList.modelStatus.inProgress') },
@@ -49,7 +48,6 @@ export class ModelGridColumnDefinition implements OnDestroy {
       dataField: 'activeVersion.name',
       caption: this.translocoService.translate('modelsFeature.newModelList.name'),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
       sortingMethod: this.sortingMethod,
       allowSorting: true,
       allowEditing: true,
@@ -70,6 +68,9 @@ export class ModelGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('modelsFeature.newModelList.version'),
       cssClass: 'editable-cell',
       width: '70px',
+      sortOrder: 'asc',
+      sortIndex: 0,
+      sortingMethod: this.sortingMethod,
       allowSorting: true,
       allowEditing: true,
     });
@@ -82,6 +83,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       cssClass: 'read-only-cell',
       width: '50px',
       allowEditing: false,
+      allowSorting: false,
       customCellTemplate: {
         templateName: 'versionIconTemplate',
         component: VersionIconCellTemplateComponent,
@@ -125,6 +127,7 @@ export class ModelGridColumnDefinition implements OnDestroy {
       cssClass: 'read-only-cell',
       width: '250px',
       allowResizing: false,
+      allowSorting: false,
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
         component: ShowHidePreviousVersionsCellTemplateComponent,
@@ -138,8 +141,5 @@ export class ModelGridColumnDefinition implements OnDestroy {
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
-  }
-  ngOnDestroy(): void {
-    this.isAlive = false;
   }
 }
