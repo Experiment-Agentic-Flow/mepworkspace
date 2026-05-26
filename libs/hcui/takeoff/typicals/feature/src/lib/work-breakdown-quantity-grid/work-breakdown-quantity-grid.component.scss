@@ -40,6 +40,51 @@
     padding-top: 6px;
     width: 563px;
     min-height: 0;
+
+    .no-breakdowns-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-color: $col_neutral_gray_4;
+      border-radius: 4px;
+      text-align: center;
+
+      .no-breakdowns-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: $col_trimble_brand_neutral_gray;
+        margin: 0 0 8px;
+      }
+
+      .no-breakdowns-message {
+        font-size: 12px;
+        color: $col_trimble_brand_neutral_gray;
+        margin: 0 0 16px;
+      }
+
+      .no-breakdowns-button {
+        font-size: 12px;
+      }
+    }
+
+    .create-tag-prompt {
+      padding: $spacing-02 0;
+      font-size: 12px;
+      color: $col_trimble_brand_neutral_gray;
+
+      .create-tag-link {
+        color: $col_trimble_brand_blue_dark;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
   }
 }
 

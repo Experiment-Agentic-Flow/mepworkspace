@@ -1,6 +1,7 @@
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
+  DestroyRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -8,12 +9,16 @@ import {
   OnInit,
   Output,
   SimpleChanges,
+  inject,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { WbsTagForTypical } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { CreateWbsTagComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -36,6 +41,7 @@ import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-gr
     TranslocoModule,
     NgSelectModule,
     FormsModule,
+    CreateWbsTagComponent,
   ],
   providers: [
     TypicalWbsGridConfig,
@@ -57,6 +63,8 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   @Input() wbsTagsList?: WbsTagForTypical[];
   @Input() selectedCategory?: { id: string; name: string };
 
+  private readonly destroyRef = inject(DestroyRef);
+
   gridOptions: MEPGridOptions;
   tagsList: any[] = [];
   wbsCategories: { id: string; name: string }[];
@@ -64,6 +72,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   estimateWbsTreeList: WorkBreakdownTree[];
   selectedValue: { id: string; name: string } = <any>{};
   alive = true;
+  isCreateWbsPopupVisible = signal(false);
 
   constructor(
     private typicalWbsGridConfig: TypicalWbsGridConfig,
@@ -82,6 +91,14 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+
+    this.hcuiWbsApi.createNodeSuccess$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.selectedCategoryId) {
+          this.updateDataSource();
+        }
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -176,5 +193,14 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  onCreateNewTagClick(): void {
+    this.hcuiWbsApi.categoryWbsTagId.set(this.selectedCategoryId);
+    this.isCreateWbsPopupVisible.set(true);
+  }
+
+  closeCreateNewTagPopUp(): void {
+    this.isCreateWbsPopupVisible.set(false);
   }
 }
