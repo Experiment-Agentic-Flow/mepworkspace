@@ -131,4 +131,20 @@ describe('ErrorHandlingInterceptorService', () => {
 
     expect(toastService.error).not.toHaveBeenCalled();
   });
+
+  it(`should intercept an HTTP error and skip displaying a toast message when error status is 400`, () => {
+    httpClient.get('/test').subscribe({
+      error: () => {},
+    });
+
+    const req = httpMock.expectOne('/test');
+    const mockError = new HttpErrorResponse({
+      status: 400,
+      statusText: 'Bad Request',
+    });
+
+    req.flush(null, mockError);
+
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
 });

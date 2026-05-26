@@ -27,6 +27,7 @@ import { FileProcessingFacade } from '@hcworkspace/building-materials/file-proce
 import { ActivatedRoute, Router } from '@angular/router';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 import { firstValueFrom, map, race } from 'rxjs';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 
@@ -53,6 +54,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   private readonly toastService = inject(FileProcessingToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly stepLoadingService = inject(FileProcessingStepLoadingService);
 
   private previousSelectedRowIndex: number | null = null;
 
@@ -68,6 +70,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   });
 
   readonly isSaving = signal(false);
+  readonly isFirstLoadDone = signal(false);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
 
   readonly isContinueDisabled = computed(
@@ -162,6 +165,8 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
               }));
 
               this.currentPageRows.set(rows);
+              this.stepLoadingService.markLoaded();
+              this.isFirstLoadDone.set(true);
 
               return {
                 data: rows,
@@ -171,6 +176,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
           ),
           this.fileProcessingFacade.getComparisonResultsFailure$.pipe(
             map(({ error }) => {
+              this.stepLoadingService.markLoaded();
               throw new Error(error);
             })
           )
@@ -196,6 +202,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   ngOnInit(): void {
+    this.stepLoadingService.markLoading();
     this.registry.register(this);
 
     this.fileProcessingFacade.confirmComparisonSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -211,6 +218,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   }
 
   ngOnDestroy(): void {
+    this.stepLoadingService.markLoaded();
     this.registry.clear();
   }
 
