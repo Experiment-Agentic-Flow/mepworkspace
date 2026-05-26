@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { AddModelDetails, AddModelVersionDetails, ConnectFileVersion, Model3D } from '@hcworkspace/livecount/models/model';
 import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { CustomerApi, LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -12,9 +13,6 @@ import { ModelsService } from '../services/models.service';
 import * as ModelsActions from './models.actions';
 import { ModelsEffects, ngrxSignalr } from './models.effects';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
-import { signal } from '@angular/core';
 import { DeleteModelsStatus } from '../models/delete-models-status.model';
 
 describe(ModelsEffects.name, () => {
@@ -62,6 +60,10 @@ describe(ModelsEffects.name, () => {
   beforeEach(() => {
     actions$ = new ReplaySubject<any>(1);
     service = MockService(ModelsService);
+    jest.spyOn(service, 'getDeleteModelsHub').mockReturnValue({
+      url: 'model3dQuantityTakeoffBaseURI/deletemodelshub?groupId=customerId_userId_estimateId_DELETE_MODELS',
+      hubName: 'DeleteModelsHub',
+    });
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
     licenseApi = MockService(LicenseApi, {
       get licenseAccountId$() {
@@ -71,9 +73,6 @@ describe(ModelsEffects.name, () => {
 
     const estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimateId'),
-    });
-    const authenticateApi = MockService(AuthenticateApi, {
-      userId: signal('userId'),
     });
     const customerApi = MockService(CustomerApi, {
       selectedCustomerId: signal('customerId'),
@@ -89,9 +88,7 @@ describe(ModelsEffects.name, () => {
         { provide: LicenseApi, useValue: licenseApi },
         { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
-        { provide: AuthenticateApi, useFactory: () => authenticateApi },
         { provide: CustomerApi, useFactory: () => customerApi },
-        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'model3dQuantityTakeoffBaseURI' },
       ],
     });
   });
