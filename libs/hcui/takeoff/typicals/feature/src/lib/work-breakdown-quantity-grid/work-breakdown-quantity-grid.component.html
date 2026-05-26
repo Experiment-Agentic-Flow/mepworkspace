@@ -21,10 +21,32 @@
     <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
   </div>
   <div class="typical-wbs-container">
+    @if (selectedCategoryId && tagsList.length === 0) {
+      <div class="no-breakdowns-placeholder">
+        <p class="no-breakdowns-title">{{ t('workBreakdown.noBreakdowns') }}</p>
+        <p class="no-breakdowns-message">{{ t('workBreakdown.noBreakdownsMessage') }}</p>
+        <button class="theme-button-secondary no-breakdowns-button" type="button" (click)="onCreateNewTagClick()">
+          {{ t('workBreakdown.newBreakdownTag') }}
+        </button>
+      </div>
+    }
     @defer (when tagsList.length > 0) {
       <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
         <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
       </div>
+      <div class="create-tag-prompt">
+        <span>{{ t('workBreakdown.createTagPromptPrefix') }}</span
+        ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('workBreakdown.createTagLink') }}</a
+        ><span>{{ t('workBreakdown.createTagPromptSuffix') }}</span>
+      </div>
     }
   </div>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+      [isSimpleMode]="true"
+    ></mep-create-wbs-tag>
+  }
 </div>

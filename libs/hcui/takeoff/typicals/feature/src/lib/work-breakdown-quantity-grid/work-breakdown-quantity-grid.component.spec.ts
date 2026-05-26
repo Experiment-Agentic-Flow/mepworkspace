@@ -1,4 +1,4 @@
-import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
+import { SimpleChange, provideZoneChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -8,7 +8,7 @@ import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridComponent } from './work-breakdown-quantity-grid.component';
@@ -68,6 +68,8 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     const hcuiWbsApiStub = {
       allWbsNodesList$: EMPTY,
+      createNodeSuccess$: EMPTY,
+      categoryWbsTagId: signal(''),
     };
 
     TestBed.configureTestingModule({
@@ -425,5 +427,71 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     });
 
     expect(component.tagsList).toEqual(expectedTagsList);
+  });
+
+  describe('onCreateNewTagClick', () => {
+    it('should set categoryWbsTagId on hcuiWbsApi and show popup when called', () => {
+      // Arrange
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      hcuiWbsApi.categoryWbsTagId = signal('');
+      initComponent();
+      component.selectedCategoryId = 'treeId1';
+
+      // Act
+      component.onCreateNewTagClick();
+
+      // Assert
+      expect(hcuiWbsApi.categoryWbsTagId()).toBe('treeId1');
+      expect(component.isCreateWbsPopupVisible()).toBe(true);
+    });
+  });
+
+  describe('closeCreateNewTagPopUp', () => {
+    it('should set isCreateWbsPopupVisible to false when called', () => {
+      // Arrange
+      initComponent();
+      component.isCreateWbsPopupVisible.set(true);
+
+      // Act
+      component.closeCreateNewTagPopUp();
+
+      // Assert
+      expect(component.isCreateWbsPopupVisible()).toBe(false);
+    });
+  });
+
+  describe('createNodeSuccess$ subscription', () => {
+    it('should call updateDataSource when createNodeSuccess$ emits and selectedCategoryId is set', () => {
+      // Arrange
+      const createNodeSubject = new Subject<void>();
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      hcuiWbsApi.createNodeSuccess$ = createNodeSubject.asObservable();
+      hcuiWbsApi.allWbsNodesList$ = of([]);
+      initComponent();
+      component.selectedCategoryId = 'treeId1';
+      const updateDataSourceSpy = jest.spyOn(component as any, 'updateDataSource');
+
+      // Act
+      createNodeSubject.next();
+
+      // Assert
+      expect(updateDataSourceSpy).toHaveBeenCalled();
+    });
+
+    it('should not call updateDataSource when createNodeSuccess$ emits and selectedCategoryId is not set', () => {
+      // Arrange
+      const createNodeSubject = new Subject<void>();
+      const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      hcuiWbsApi.createNodeSuccess$ = createNodeSubject.asObservable();
+      initComponent();
+      component.selectedCategoryId = undefined;
+      const updateDataSourceSpy = jest.spyOn(component as any, 'updateDataSource');
+
+      // Act
+      createNodeSubject.next();
+
+      // Assert
+      expect(updateDataSourceSpy).not.toHaveBeenCalled();
+    });
   });
 });
