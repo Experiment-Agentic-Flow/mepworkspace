@@ -36,6 +36,12 @@ describe('provideEcuiSharedGraphicalTakeoffConfig', () => {
     });
   });
 
+  describe('showAutoOpenAnnotationDetails', () => {
+    it('should disable annotation details auto-open', () => {
+      expect(sharedGraphicalTakeoffFeatures.showAutoOpenAnnotationDetails()).toBeFalse();
+    });
+  });
+
   describe('customWorkflowToolbarButtons', () => {
     it('should provide the ecui takeoff calculator toolbar button', () => {
       const [button] = sharedGraphicalTakeoffConfig.customWorkflowToolbarButtons();

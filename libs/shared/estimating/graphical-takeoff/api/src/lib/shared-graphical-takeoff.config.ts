@@ -15,6 +15,7 @@ interface ISharedGraphicalTakeoffConfig {
   readonly feature_ai_symbol_library?: Signal<boolean>;
   readonly feature_ai_rename?: Signal<boolean>;
   readonly feature_autoBranching?: Signal<boolean>;
+  readonly showAutoOpenAnnotationDetails?: Signal<boolean>;
   readonly customWorkflowToolbarButtons?: Signal<ToolbarButtonData[]>;
 }
 
@@ -45,6 +46,7 @@ export class SharedGraphicalTakeoffFeatures {
   readonly aiSymbolLibrary = this.config?.feature_ai_symbol_library || signal(false);
   readonly aiRename = this.config?.feature_ai_rename || signal(false);
   readonly autoBranching = this.config?.feature_autoBranching || signal(false);
+  readonly showAutoOpenAnnotationDetails = this.config?.showAutoOpenAnnotationDetails || signal(true);
 }
 
 @Injectable({

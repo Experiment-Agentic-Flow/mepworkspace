@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   effect,
+  input,
   Input,
   OnDestroy,
   signal,
@@ -54,6 +55,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showBusy = false;
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
+  public readonly showAutoOpen = input(true);
   @Input() isIsometric = false;
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
@@ -143,7 +145,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
     effect(() => {
       const groupSupported = this.selectedAnnotationGroupSupported();
-      if (this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+      if (this.showAutoOpen() && this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
         this.setAnnotationDetailsRightCanvasPanel(groupSupported);
       }
     });

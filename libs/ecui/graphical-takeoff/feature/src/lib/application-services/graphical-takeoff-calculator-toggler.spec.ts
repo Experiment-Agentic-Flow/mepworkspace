@@ -26,6 +26,13 @@ describe('GraphicalTakeoffCalculatorToggler', () => {
     });
   });
 
+  describe('openTakeoffCalculatorPanel', () => {
+    it('should set panel state to open', () => {
+      service.openTakeoffCalculatorPanel();
+      expect(service.isTakeoffCalculatorPanelOpen()).toBeTrue();
+    });
+  });
+
   describe('closeTakeoffCalculatorPanel', () => {
     it('should set panel state explicitly', () => {
       service.toggleTakeoffCalculatorPanel();
