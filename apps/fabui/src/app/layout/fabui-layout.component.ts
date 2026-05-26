@@ -46,6 +46,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   private readonly navStateService = inject(NavigationStateService);
   readonly layoutMenuFacade = inject(LayoutMenuFacade);
   private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
   // Responsive state
   isMobileView = signal(false);
@@ -66,7 +67,7 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
-  constructor(private activatedRoute: ActivatedRoute) {
+  constructor() {
     toSignal(
       this.router.events.pipe(
         filter((event: any) => event instanceof NavigationEnd),
