@@ -31,10 +31,16 @@ export class FileProcessingFacade {
   mappingStatusCounts$ = this.store.pipe(select(FileProcessingSelectors.selectMappingStatusCounts));
   unmappedRequiredFields$ = this.store.pipe(select(FileProcessingSelectors.selectUnmappedRequiredFields));
   hasMappingChanged$ = this.store.pipe(select(FileProcessingSelectors.selectHasMappingChanged));
+  getTargetFieldsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getTargetFieldsSuccess));
+  getTargetFieldsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getTargetFieldsFailure));
+  getFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getFileMappingSuccess));
+  getFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getFileMappingFailure));
   saveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingSuccess));
   saveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.saveFileMappingFailure));
   confirmSaveFileMappingSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingSuccess));
   confirmSaveFileMappingFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmSaveFileMappingFailure));
+  getCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsSuccess));
+  getCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.getCalculationsFailure));
   confirmCalculationsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsSuccess));
   confirmCalculationsFailure$ = this.actions$.pipe(ofType(FileProcessingActions.confirmCalculationsFailure));
   getComparisonResultsSuccess$ = this.actions$.pipe(ofType(FileProcessingActions.getComparisonResultsSuccess));

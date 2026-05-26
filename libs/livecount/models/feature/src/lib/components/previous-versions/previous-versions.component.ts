@@ -23,7 +23,6 @@ export class PreviousVersionsComponent {
         ...version,
         modelId: current.id,
         estimateId: current.estimateId,
-      }))
-      .sort((a, b) => b.versionNumber - a.versionNumber);
+      }));
   });
 }
