@@ -7,6 +7,7 @@ import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeC
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { DxLoadIndicatorModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
@@ -915,7 +916,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     scrolling: {
       showScrollbar: 'onHover', 
     },
-    height: '100%', 
+
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
@@ -926,11 +927,6 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
 
   ngOnInit(): void {
-
-    //const totalWidth = this.gridOptions.columns
-    //.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
-
-    //this.gridOptions.width = totalWidth;
 
     const projectId = this.projectId;
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 

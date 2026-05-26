@@ -1,12 +1,14 @@
 @use '../../../../../../common/styles/common.styles.scss';
 
 :host {
+  position: relative;
   display: flex;
-  justify-content: flex-start;
-  align-items: flex-start;
-  height: 100%;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
 
    & > div {
     width: 100%;
@@ -14,10 +16,15 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    flex: 1;
+    min-height: 0;
   }
 
   bulkedit-grid {
-    display: block;   
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
     width: 100%;
     min-width: 0;
   }
