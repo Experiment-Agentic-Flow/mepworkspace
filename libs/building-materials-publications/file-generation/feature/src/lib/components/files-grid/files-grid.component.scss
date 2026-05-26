@@ -1,6 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
+$grid-header-offset: 242px;
+
 .files-grid-container {
+  .files-generation-grid {
+    height: calc(100vh - #{$grid-header-offset});
+  }
+
   .file-status-label {
     display: inline-flex;
     align-items: center;
