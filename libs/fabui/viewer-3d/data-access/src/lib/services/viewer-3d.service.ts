@@ -1,10 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_SERVICE_BASE_URI } from '@hcworkspace/fabui/shared/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
-import { map, Observable } from 'rxjs';
 
-//!MW! TODO: Move these interfaces to a shared location since they are duplicated in multiple places now (e.g. ProjectsService, Viewer3DService, etc.)...
+// TODO: Move these interfaces to a shared location since they are duplicated in multiple places now (e.g. ProjectsService, Viewer3DService, etc.)...
 interface SortField {
   field: string;
   direction: 'asc' | 'desc';
@@ -44,9 +42,8 @@ export class Viewer3DService {
 
   constructor(private httpClient: HttpClient) {}
 
-  //!MW! Drop...
+  // TODO: Drop...
   // getBillOfMaterials(): Observable<BOMItem[]> {
-  //   //!MW! TODO: Need to implement pagination or infinite scrolling
   //   const searchParams: SearchPartsRequest = {
   //     pagination: { type: 'offset', pageIndex: 0, pageSize: 500 },
   //   };

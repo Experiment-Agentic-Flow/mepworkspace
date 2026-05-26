@@ -75,7 +75,7 @@ export class BomGridComponent implements OnInit {
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid!: DxDataGridComponent;
   @ViewChild('gridContainer', { static: false }) gridContainer?: ElementRef<HTMLElement>;
 
-  //!MW! TODO: Re-implement state storage (poss. w/o item selection persistence)
+  // TODO: Re-implement state storage (poss. w/o item selection persistence)
   // readonly stateStoring: StateStoring = {
   //   type: 'localStorage',
   //   enabled: true,
@@ -199,7 +199,7 @@ export class BomGridComponent implements OnInit {
       return;
     }
 
-    //!MW! TODO: Temporarily disable row click selecting
+    // TODO: Reinstate row click selecting (disabled for Remote Ops change)
     // if (event.rowType === 'data') {
     //   const rowKey = event.key;
     //   if (this.dataGrid.instance.isRowSelected(rowKey)) {
@@ -224,7 +224,7 @@ export class BomGridComponent implements OnInit {
   private emitSelectedItems(items: BOMItem[]): void {
     this.itemsSelected.emit(items);
     this.selectedItemsCount = items.length;
-    // this.dataGrid?.instance?.repaint(); //!MW! Rqd?
+    // this.dataGrid?.instance?.repaint(); // Rqd?
   }
 
   // Group totals formatting
