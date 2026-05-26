@@ -54,7 +54,7 @@ export const loadManufacturersFailure = createAction(
 
 export const saveFileMetadata = createAction(
   '[FileProcessing Page] Save File Metadata',
-  props<{ fileId: string; metadata: FileMetadata }>()
+  props<{ fileId: string; metadata: Partial<FileMetadata> }>()
 );
 export const saveFileMetadataSuccess = createAction(
   '[FileProcessing Page] Save File Metadata Success',

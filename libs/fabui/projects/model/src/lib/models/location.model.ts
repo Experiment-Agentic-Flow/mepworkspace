@@ -1,7 +1,6 @@
 export interface Location {
   addressLine1?: string | null;
   addressLine2?: string | null;
-  addressLine3?: string | null;
   city?: string | null;
   stateProvince?: string | null;
   postalCode?: string | null;

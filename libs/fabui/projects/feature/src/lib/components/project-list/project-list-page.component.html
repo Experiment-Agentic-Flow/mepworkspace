@@ -11,7 +11,7 @@
         <span>{{ 'projects.newProject' | transloco }}</span>
       </a>
     </div>
-    <div class="project-list__layout--widget-container">
+    <div class="project-list__layout--widget-container" [style.display]="'none'">
       <fabui-project-list-stats></fabui-project-list-stats>
     </div>
     <div class="project-list__layout--widget-container">
@@ -45,6 +45,8 @@
         [sortField]="sortField()"
         [sortOrder]="sortOrder()"
         [filterState]="currentFilterState()"
+        [pickLists]="pickLists()"
+        [mappedPickLists]="mappedPickLists()"
         (searchTagsChange)="searchTags.set($event)"
         (paginationLoadedChange)="paginationLoaded.set($event)"
         (paginationTotalChange)="paginationTotal.set($event)"
