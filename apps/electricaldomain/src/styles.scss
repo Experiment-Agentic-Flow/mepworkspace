@@ -85,14 +85,18 @@ body {
   white-space: pre-line;
 }
 
-*::-webkit-scrollbar {
-  display: block;
-  //padding: 20px 2px;
-  width: 8px;
-  height: 8px;
+.dx-scrollable-container::-webkit-scrollbar {
+  display: block !important;
+  height: 8px !important;
+  width: 8px !important;
 }
 
-*::-webkit-scrollbar-thumb {
+.dx-scrollable-container::-webkit-scrollbar-track {
+  background: #F1F5F9 !important;
+  border-radius: 3px !important;
+  }
+
+.dx-scrollable-container::-webkit-scrollbar-thumb {
   border-radius: 8px;
   background: var(--neutral-gray-2, #B7B9C3);
 }

@@ -102,9 +102,8 @@ export class BulkEditLoadComponent implements OnInit {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'never', 
+      showScrollbar: 'onHover',
     },
-    height: '100%',
     onEditorPreparing: (event: EditorPreparingEvent) => this.onEditorPreparing(event),
     onRowClick: (event: any) => this.onRowClick(event),
     onEditingStart: (event: any) => this.onEditingStart(event),
@@ -322,9 +321,7 @@ export class BulkEditLoadComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.gridOptions.width = this.gridOptions.columns
-      .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it
-
+    
     const projectId = this.projectId;
     if (projectId) {
       this.bulkEditFacade.getBulkLoads(projectId);
