@@ -3,7 +3,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
-import { ModelsFacade, ModelsOrchestratorFacade } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, Update3DModelRequest, UpdateModelVersionFieldRequest, Model3DWithVersionsExpansionState } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -36,7 +36,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isModelsOperationInProgress: Signal<boolean>;
   selectedEstimateId: string;
-  isHubConnected: boolean;
   isManageModalVisible = false;
   expandedRows: string[] = [];
 
@@ -48,19 +47,9 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private toastService: MepToastService,
     private estimatesApi: EstimatesApi,
-    private modelsOrchestratorFacade: ModelsOrchestratorFacade,
     private modelActionsService: ModelActionsService
   ) {
     this.configureGridOptions();
-    this.modelsOrchestratorFacade.resetHubConnection();
-    this.modelsOrchestratorFacade.isHubConnected$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((isHubConnected) => isHubConnected !== undefined)
-      )
-      .subscribe((isHubConnected) => {
-        this.isHubConnected = isHubConnected;
-      });
   }
 
   ngOnInit(): void {
@@ -75,11 +64,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.modelActionsService.updateVersionClicked$.pipe(takeUntil(this.unsubscribe$)).subscribe((model) => {
       this.selectedModelForVersioning = model;
       this.isUpdateVersionDialogVisible.set(true);
-
-      // Ensure SignalR hub is connected for real-time conversion progress
-      if (!this.isHubConnected) {
-        this.modelsFacade.addModelsButtonClicked();
-      }
     });
 
     // Get the selected estimate ID
@@ -127,7 +111,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {}
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-    this.modelsOrchestratorFacade.disconnectHub();
   }
   private configureGridOptions() {
     this.gridOptions = this.newModelListGridConfig.getGridOptions();
@@ -187,18 +170,12 @@ export class ModelGridComponent implements OnInit, AfterViewInit, OnDestroy {
   onAddNewModel(): void {
     this.isManageModalVisible = true;
     this.isAddNewVersion = false;
-    if (!this.isHubConnected) {
-      this.modelsFacade.addModelsButtonClicked();
-    }
   }
 
   onAddNewVersion(model: Model3D): void {
     this.isManageModalVisible = true;
     this.isAddNewVersion = true;
     this.selectedModelForVersioning = model;
-    if (!this.isHubConnected) {
-      this.modelsFacade.addModelsButtonClicked();
-    }
   }
 
   onManageModelClose(): void {

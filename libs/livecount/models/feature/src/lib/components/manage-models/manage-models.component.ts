@@ -90,7 +90,6 @@ export class ManageModelsComponent implements OnDestroy {
   }
 
   public cancelAddModel(): void {
-    this.modelsFacade.cancelAddModel();
     this.emitClose();
   }
 

@@ -1,6 +1,6 @@
 import { ProjectsFilterState, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 
-export type FilterAccessorKey = 'status' | 'projectType' | 'assignedShop';
+export type FilterAccessorKey = 'status' | 'projectType' | 'assignedShop' | 'generalContractor';
 
 export type PicklistKey = 'projectTypePicklist';
 
@@ -54,4 +54,12 @@ export const UNIQUE_SECTION_CONFIG: Array<{
   //   selectedKey: 'selectedAssignedShop',
   //   mode: 'multi',
   // },
+  {
+    id: 'generalContractor',
+    titleKey: 'projects.filter.generalContractor',
+    accessorKey: 'generalContractor',
+    apiField: 'generalcontractor.name',
+    selectedKey: 'selectedGeneralContractor',
+    mode: 'multi',
+  },
 ];
