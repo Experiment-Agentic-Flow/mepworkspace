@@ -58,6 +58,11 @@ export interface CreateExportResponse {
   exportId: string;
 }
 
+export interface CreateExportError {
+  errorMessage: string;
+  formFieldsErrors?: Record<string, string[]>;
+}
+
 export interface MergeExportResponse {
   id: string;
 }

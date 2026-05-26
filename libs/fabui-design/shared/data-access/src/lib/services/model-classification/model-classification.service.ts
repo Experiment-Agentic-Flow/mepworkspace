@@ -16,8 +16,10 @@ function overrideKey(projectId: string, modelId: string): OverrideKey {
  * All other projects default every model to `'new'` (triage flow).
  */
 const DEMO_PROJECTS_WITH_HEURISTICS = new Set([
-  'yo3lngPShY4', // Downtown Office Complex
-  'fw1diuMv6YY', // University Science Building
+  'yo3lngPShY4', // Downtown Office Complex (staging)
+  'fw1diuMv6YY', // University Science Building (staging)
+  'mhwSyBGKZc4', // Downtown Office Complex (production TC project)
+  'L8Si60RW_eE', // University Science Building (production TC project)
 ]);
 
 /**
