@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
 import { GridPagerComponent } from './grid-pager.component';
 
 describe('GridPagerComponent', () => {
@@ -271,5 +271,224 @@ describe('GridPagerComponent', () => {
       expect((component as any).pageSize()).toBe(25);
       expect((component as any).currentPage()).toBe(1);
     });
+  });
+
+  describe('grid input', () => {
+    let mockGridInstance: {
+      getCombinedFilter: jest.Mock;
+      getDataSource: jest.Mock;
+      on: jest.Mock;
+      off: jest.Mock;
+    };
+    let mockStore: { load: jest.Mock };
+    let mockGrid: { instance: typeof mockGridInstance };
+
+    const getContentReadyHandler = (): (() => void) => {
+      const registeredCall = mockGridInstance.on.mock.calls.find(([event]) => event === 'contentReady');
+      return registeredCall![1] as () => void;
+    };
+
+    beforeEach(() => {
+      jest.resetAllMocks();
+      mockStore = { load: jest.fn().mockResolvedValue([]) };
+      mockGridInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+        getDataSource: jest.fn().mockReturnValue({ store: jest.fn().mockReturnValue(mockStore) }),
+        on: jest.fn(),
+        off: jest.fn(),
+      };
+      mockGrid = { instance: mockGridInstance } as unknown as { instance: typeof mockGridInstance };
+    });
+
+    it('should subscribe to contentReady when grid is provided', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockGridInstance.on).toHaveBeenCalledWith('contentReady', expect.any(Function));
+    });
+
+    it('should unsubscribe from previous grid when grid changes', () => {
+      // Arrange
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const secondGridInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+        getDataSource: jest
+          .fn()
+          .mockReturnValue({ store: jest.fn().mockReturnValue({ load: jest.fn().mockResolvedValue([]) }) }),
+        on: jest.fn(),
+        off: jest.fn(),
+      };
+
+      // Act
+      fixture.componentRef.setInput('grid', { instance: secondGridInstance });
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockGridInstance.off).toHaveBeenCalledWith('contentReady', expect.any(Function));
+    });
+
+    it('should unsubscribe from grid when grid is set to null', () => {
+      // Arrange
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      // Act
+      fixture.componentRef.setInput('grid', null);
+      fixture.detectChanges();
+
+      // Assert
+      expect(mockGridInstance.off).toHaveBeenCalledWith('contentReady', expect.any(Function));
+    });
+
+    it('should update pagedItems with filtered results when filter is applied', fakeAsync(() => {
+      // Arrange
+      const allItems = Array.from({ length: 25 }, (_, i) => i);
+      const filteredItems = [1, 2, 3];
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value']);
+      mockStore.load.mockResolvedValue(filteredItems);
+      createComponent();
+      fixture.componentRef.setInput('items', allItems);
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+
+      // Act
+      getContentReadyHandler()();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.pagedItems()).toEqual(filteredItems);
+    }));
+
+    it('should restore all items when filter is removed', fakeAsync(() => {
+      // Arrange
+      const allItems = Array.from({ length: 25 }, (_, i) => i);
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value']);
+      mockStore.load.mockResolvedValue([1, 2, 3]);
+      createComponent();
+      fixture.componentRef.setInput('items', allItems);
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const handler = getContentReadyHandler();
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      // Act
+      mockGridInstance.getCombinedFilter.mockReturnValue(null);
+      handler();
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.pagedItems()).toEqual(allItems.slice(0, 10));
+    }));
+
+    it('should not re-fetch when contentReady fires with unchanged filter', fakeAsync(() => {
+      // Arrange
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value']);
+      mockStore.load.mockResolvedValue([1, 2, 3]);
+      createComponent();
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const handler = getContentReadyHandler();
+      handler();
+      flushMicrotasks();
+
+      // Act
+      handler();
+      flushMicrotasks();
+
+      // Assert
+      expect(mockStore.load).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should reset currentPage to 1 when filter changes', fakeAsync(() => {
+      // Arrange
+      const allItems = Array.from({ length: 50 }, (_, i) => i);
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value1']);
+      mockStore.load.mockResolvedValue(Array.from({ length: 30 }, (_, i) => i));
+      createComponent();
+      fixture.componentRef.setInput('items', allItems);
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const handler = getContentReadyHandler();
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+      (component as any).currentPage.set(2);
+
+      // Act
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value2']);
+      mockStore.load.mockResolvedValue([10, 20]);
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      // Assert
+      expect((component as any).currentPage()).toBe(1);
+    }));
+
+    it('should not reset currentPage when contentReady fires with unchanged filter', fakeAsync(() => {
+      // Arrange
+      const allItems = Array.from({ length: 50 }, (_, i) => i);
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value']);
+      mockStore.load.mockResolvedValue(Array.from({ length: 30 }, (_, i) => i));
+      createComponent();
+      fixture.componentRef.setInput('items', allItems);
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const handler = getContentReadyHandler();
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+      (component as any).currentPage.set(2);
+
+      // Act
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      // Assert
+      expect((component as any).currentPage()).toBe(2);
+    }));
+
+    it('should reset filteredItems and re-fetch when items input changes with active filter', fakeAsync(() => {
+      // Arrange
+      const initialItems = Array.from({ length: 15 }, (_, i) => i);
+      mockGridInstance.getCombinedFilter.mockReturnValue(['field', '=', 'value']);
+      mockStore.load.mockResolvedValue([1, 2, 3]);
+      createComponent();
+      fixture.componentRef.setInput('items', initialItems);
+      fixture.componentRef.setInput('grid', mockGrid);
+      fixture.detectChanges();
+      const handler = getContentReadyHandler();
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      // Act
+      const newItems = Array.from({ length: 15 }, (_, i) => i + 200);
+      mockStore.load.mockResolvedValue([200, 201]);
+      fixture.componentRef.setInput('items', newItems);
+      fixture.detectChanges();
+      fixture.detectChanges();
+
+      // Assert - filteredItems cleared; effectiveItems falls back to new items
+      expect(component.pagedItems()).toEqual(newItems.slice(0, 10));
+
+      // And the next contentReady re-fetches because lastFilterJson was reset
+      handler();
+      flushMicrotasks();
+      fixture.detectChanges();
+      expect(mockStore.load).toHaveBeenCalledTimes(2);
+    }));
   });
 });

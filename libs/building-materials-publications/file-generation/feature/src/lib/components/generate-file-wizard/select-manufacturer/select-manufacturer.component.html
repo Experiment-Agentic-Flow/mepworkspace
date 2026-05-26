@@ -106,7 +106,7 @@
           ></dxi-data-grid-column>
         </dx-data-grid>
       </div>
-      <mep-grid-pager #pager [items]="manufacturers() ?? []" />
+      <mep-grid-pager #pager [items]="manufacturers() ?? []" [grid]="dataGrid" />
     }
   </div>
 </div>
