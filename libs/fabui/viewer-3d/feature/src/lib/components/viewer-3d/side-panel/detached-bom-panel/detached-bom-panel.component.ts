@@ -86,7 +86,7 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   @ViewChild(BomGridComponent, { static: false }) bomGrid!: BomGridComponent;
 
-  //!MW! TODO: Drop these signals...
+  // TODO: Drop these signals...
   readonly items = signal<BOMItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -94,12 +94,12 @@ export class DetachedBOMPanelComponent implements OnInit {
   readonly headerTools: readonly ToolbarToolId[] = ['attach', 'refresh'];
 
   ngOnInit(): void {
-    // this.setupFacadeIntegration(); //!MW! Drop
+    // this.setupFacadeIntegration(); // TODO: Drop
 
     this.setDetachedWindowState(true);
 
     // Setup BroadcastChannel for communication with main window
-    // this.viewer3DFacade.getBillOfMaterials(); // Initial data load //!MW! WIP
+    // this.viewer3DFacade.getBillOfMaterials(); // Initial data load // TODO: Drop
     this.setupBroadcastChannel();
 
     window.addEventListener('beforeunload', this.onWindowClosing);
@@ -169,7 +169,7 @@ export class DetachedBOMPanelComponent implements OnInit {
     });
   }
 
-  //!MW! Drop...
+  // TODO: Drop...
   // private setupFacadeIntegration(): void {
   //   // Listen to facade for BOM data updates
   //   this.viewer3DFacade.billOfMaterials$
@@ -326,7 +326,7 @@ export class DetachedBOMPanelComponent implements OnInit {
 
   refreshData(): void {
     // Refresh data from facade
-    // this.viewer3DFacade.getBillOfMaterials(); //!MW! WIP
+    // this.viewer3DFacade.getBillOfMaterials(); // TODO: Refresh BOM grid component's DataSource
   }
 
   attachPanel(): void {

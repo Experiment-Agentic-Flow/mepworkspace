@@ -12,6 +12,18 @@ const PART_AGGREGATIONS = [
   { function: 'sum', field: 'weight', alias: 'weight_sum' },
 ] as const;
 
+/**
+ * Fixed groupBy fields for BOM quantity computation. Parts sharing all 6
+ * values are considered the same line item; itemCount becomes the quantity.
+ */
+const BOM_PART_GROUP_FIELDS = ['productname', 'domain', 'category', 'familyname', 'parttype', 'size'] as const;
+
+/** Aggregations requested alongside BOM grouped search. */
+const BOM_PART_AGGREGATIONS = [
+  { function: 'sum', field: 'length', alias: 'length_sum' },
+  { function: 'sum', field: 'weight', alias: 'weight_sum' },
+] as const;
+
 /** DX filter operators that map to Corsa keyword search rather than filter conditions. */
 const KEYWORD_OPERATORS = new Set(['contains', 'startswith']);
 
@@ -68,7 +80,10 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
 
     const groupDepth = dxGroup?.length ?? 0;
     const isGrouped = groupDepth > 0;
-    const targetUrl = isGrouped ? `${request.url}/grouped` : request.url;
+    // bomgrouped=true signals that the caller wants quantity via grouped search.
+    // BOM grouped mode is suppressed when DX itself is requesting grouping.
+    const isBomGrouped = p.has('bomgrouped') && !isGrouped;
+    const targetUrl = isGrouped || isBomGrouped ? `${request.url}/grouped` : request.url;
 
     // Pagination — always required by the Corsa schema
     const pagination =
@@ -120,16 +135,21 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
 
     const search = keyword || filters ? { ...(keyword && { keyword }), ...(filters && { filters }) } : undefined;
 
-    // Grouping — only the outermost group field is sent to Corsa per request.
-    // DevExtreme handles multi-level grouping via sequential drill-down requests:
-    // each level sends group[0] + an equality filter for the expanded parent group(s).
+    // Grouping — DX grouped mode sends only the outermost field (sequential drill-down);
+    // BOM grouped mode sends all 6 fixed fields in one request to compute quantities.
     const grouping = isGrouped
       ? {
           groupBy: [{ field: dxGroup![0].selector }],
           aggregations: PART_AGGREGATIONS,
           includeItems: false,
         }
-      : undefined;
+      : isBomGrouped
+        ? {
+            groupBy: BOM_PART_GROUP_FIELDS.map((f) => ({ field: f })),
+            aggregations: BOM_PART_AGGREGATIONS,
+            includeItems: false,
+          }
+        : undefined;
 
     const body = {
       ...(search && { search }),
@@ -145,13 +165,56 @@ export class PartSearchGetToPostInterceptor implements HttpInterceptor {
       body,
     });
 
-    return next.handle(postRequest).pipe(map((event) => this.transformResponse(event, isGrouped, groupDepth)));
+    return next
+      .handle(postRequest)
+      .pipe(map((event) => this.transformResponse(event, isGrouped, groupDepth, isBomGrouped)));
   }
 
-  private transformResponse(event: HttpEvent<unknown>, isGrouped: boolean, groupDepth: number): HttpEvent<unknown> {
+  private transformResponse(
+    event: HttpEvent<unknown>,
+    isGrouped: boolean,
+    groupDepth: number,
+    isBomGrouped: boolean
+  ): HttpEvent<unknown> {
     if (!(event instanceof HttpResponse)) return event;
 
     const body = event.body as any;
+
+    if (isBomGrouped) {
+      const groups: any[] = body?.data ?? [];
+      const data = groups.map((group: any) => {
+        const getKey = (field: string): any =>
+          (group.groupKey as any[] | undefined)?.find((k: any) => k.field === field)?.value ?? null;
+        const getAgg = (alias: string): number =>
+          (group.aggregations as any[] | undefined)?.find((a: any) => a.alias === alias)?.value ?? 0;
+        const quantity = group.itemCount ?? 1;
+
+        return {
+          // Stable unique key derived from the compound group identity.
+          id: BOM_PART_GROUP_FIELDS.map((f) => String(getKey(f) ?? '')).join('\0'),
+          partId: null,
+          data: {
+            productName: getKey('productname'),
+            domain: getKey('domain'),
+            category: getKey('category'),
+            familyName: getKey('familyname'),
+            partType: getKey('parttype'),
+            size: getKey('size'),
+            // Per-unit averages derived by dividing group totals by item count.
+            length: quantity > 0 ? getAgg('length_sum') / quantity : 0,
+            weight: quantity > 0 ? getAgg('weight_sum') / quantity : 0,
+          },
+          quantity,
+        };
+      });
+
+      return event.clone({
+        body: {
+          data,
+          totalCount: body?.pagination?.totalItems ?? 0,
+        },
+      });
+    }
 
     if (isGrouped) {
       const flatGroups: any[] = body?.data ?? [];

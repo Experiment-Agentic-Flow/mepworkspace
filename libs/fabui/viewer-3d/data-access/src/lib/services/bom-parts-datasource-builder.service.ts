@@ -46,15 +46,13 @@ export class BomPartsDataSourceBuilderService {
     const dxParams = buildDxQueryParams(dxLoadOptions);
     const params = {
       ...dxParams,
+      bomgrouped: true,
       ...(projectId && { projectid: projectId }),
       ...(modelId && { modelid: modelId }),
     };
     const url = `${this.corsaApiBaseURI}/part/search`;
-    console.log('\nLoading BOM parts with DevExtreme load options:', dxLoadOptions); //!MW!
-    console.log('Translated to API request with URL:', url, 'and params:', params); //!MW!
     return firstValueFrom(
       this.httpClient.get<any>(url, { params }).pipe(
-        tap((response) => console.log('API response received for BOM parts:', response)), //!MW!
         map((response) => {
           const isGrouped =
             Array.isArray(response.data) &&
@@ -97,12 +95,12 @@ export class BomPartsDataSourceBuilderService {
   private mapPartToBOMItem(part: any): BOMItem {
     return {
       id: part.id,
-      partId: part.partId, //!MW! TODO: Drop this eventually
+      partId: part.partId, // TODO: Drop this eventually
       productName: part.data.productName,
       domain: part.data.domain,
       category: part.data.category,
       partType: part.data.partType,
-      quantity: 1,
+      quantity: part.quantity,
       length: part.data.length,
       totalWeight: part.data.weight,
       status: '',
