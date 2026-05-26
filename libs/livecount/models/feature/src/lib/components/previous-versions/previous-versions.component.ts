@@ -36,11 +36,11 @@ export class PreviousVersionsComponent {
     effect(() => {
       const versions = this.previousVersions();
       this.versionsFormArray.clear({ emitEvent: false });
-      versions.forEach((v) => {
+      versions.forEach((version) => {
         this.versionsFormArray.push(
           new FormGroup({
-            name: new FormControl(v.name, [Validators.required, Validators.maxLength(250)]),
-            versionText: new FormControl(v.versionText ?? ''),
+            name: new FormControl(version.name, [Validators.required, Validators.maxLength(250)]),
+            versionText: new FormControl(version.versionText ?? ''),
           }),
           { emitEvent: false }
         );
