@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
 import { NotificationsManagerService } from '../../services';
+import * as DevextremeDatagridUtils from '../../utils/devextreme-datagrid-utils/devextreme-datagrid-utils';
 
 import { FilesGridComponent } from './files-grid.component';
 
@@ -44,6 +45,8 @@ describe('FilesGridComponent', () => {
   ];
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     deletedExportFileName$ = new Subject<string | null>();
 
     fileGenerationFacadeMock = {
@@ -104,6 +107,10 @@ describe('FilesGridComponent', () => {
     component.executeFileAction(ExportFileActions.Delete, mockFiles[0]);
 
     expect(fileGenerationFacadeMock.deleteExport).toHaveBeenCalledWith('export-1');
+    expect(notificationsManagerMock.showInfo).toHaveBeenCalledWith(
+      'Easton Bussman.pdf',
+      'delete has started. Please wait.'
+    );
   });
 
   it('should call mergeExport when action is Merge', () => {
@@ -123,21 +130,7 @@ describe('FilesGridComponent', () => {
       expect(() => component.resetFilters()).not.toThrow();
     });
 
-    it('should clear filters and update isFilterSortingApplied to false when no filter is active', () => {
-      const mockInstance = {
-        clearFilter: jest.fn(),
-        clearSorting: jest.fn(),
-      };
-      (component as any).dataGrid = { instance: mockInstance };
-
-      component.resetFilters();
-
-      expect(mockInstance.clearFilter).toHaveBeenCalled();
-      expect(mockInstance.clearSorting).toHaveBeenCalled();
-      expect(component.isFilterSortingApplied()).toBe(false);
-    });
-
-    it('should clear sorting and set isFilterSortingApplied to false when reset is called', () => {
+    it('should clear filters and sorting and set isFilterSortingApplied to false', () => {
       const mockInstance = {
         clearFilter: jest.fn(),
         clearSorting: jest.fn(),
@@ -153,20 +146,29 @@ describe('FilesGridComponent', () => {
   });
 
   describe('updateFilterSortingAppliedState', () => {
-    it('should set isFilterSortingApplied to false when no combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(null) };
-      (component as any).dataGrid = { instance: mockInstance };
+    it('should set isFilterSortingApplied to false when no filter or sorting is applied', () => {
+      jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(false);
+      jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
       (component as any).updateFilterSortingAppliedState({ fullName: '' });
 
       expect(component.isFilterSortingApplied()).toBe(false);
     });
 
-    it('should set isFilterSortingApplied to true when a combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']) };
-      (component as any).dataGrid = { instance: mockInstance };
+    it('should set isFilterSortingApplied to true when a filter is applied', () => {
+      jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(true);
+      jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
-      (component as any).updateFilterSortingAppliedState();
+      (component as any).updateFilterSortingAppliedState({ fullName: '' });
+
+      expect(component.isFilterSortingApplied()).toBe(true);
+    });
+
+    it('should set isFilterSortingApplied to true when sorting is applied', () => {
+      jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(false);
+      jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(true);
+
+      (component as any).updateFilterSortingAppliedState({ fullName: 'columns[0].sortOrder' });
 
       expect(component.isFilterSortingApplied()).toBe(true);
     });
@@ -201,6 +203,28 @@ describe('FilesGridComponent', () => {
 
       expect(processed[0].text).toBe(ExportFileStatusLabel[ExportFileStatus.Ready]);
       expect(processed[1].text).toBe(ExportFileStatusLabel[ExportFileStatus.Failed]);
+    });
+  });
+
+  describe('calculateChangesSort', () => {
+    it('should return 0 when changes is false', () => {
+      const file: Export = { ...mockFiles[0], changes: false };
+
+      const result = (component as any).calculateChangesSort(file);
+
+      expect(result).toBe(0);
+    });
+
+    it('should return sum of changesDetails values when changes is true', () => {
+      const file: Export = {
+        ...mockFiles[0],
+        changes: true,
+        changesDetails: { increase: 2, decrease: 1, new: 3, changed: 4 },
+      };
+
+      const result = (component as any).calculateChangesSort(file);
+
+      expect(result).toBe(10);
     });
   });
 });
