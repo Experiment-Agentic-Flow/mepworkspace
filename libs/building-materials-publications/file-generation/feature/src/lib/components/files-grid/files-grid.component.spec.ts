@@ -154,16 +154,22 @@ describe('FilesGridComponent', () => {
 
   describe('updateFilterSortingAppliedState', () => {
     it('should set isFilterSortingApplied to false when no combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(null) };
+      const mockInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+        getVisibleColumns: jest.fn().mockReturnValue([]),
+      };
       (component as any).dataGrid = { instance: mockInstance };
 
-      (component as any).updateFilterSortingAppliedState({ fullName: '' });
+      (component as any).updateFilterSortingAppliedState();
 
       expect(component.isFilterSortingApplied()).toBe(false);
     });
 
     it('should set isFilterSortingApplied to true when a combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']) };
+      const mockInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']),
+        getVisibleColumns: jest.fn().mockReturnValue([]),
+      };
       (component as any).dataGrid = { instance: mockInstance };
 
       (component as any).updateFilterSortingAppliedState();
