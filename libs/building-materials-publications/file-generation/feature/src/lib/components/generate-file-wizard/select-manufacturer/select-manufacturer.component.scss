@@ -1,6 +1,8 @@
 @use 'trimbleThemes/core/colors.scss' as *;
 @use 'trimbleThemes/theme.scss' as *;
 
+$grid-header-offset: 345px;
+
 .select-manufacturer-container {
   display: flex;
   flex-direction: column;
@@ -8,7 +10,7 @@
   color: $col_neutral_gray_10;
 
   .manufacturers-grid {
-    height: calc(100vh - 345px);
+    height: calc(100vh - #{$grid-header-offset});
   }
 
   .select-manufacturer-title {
