@@ -1,0 +1,197 @@
+# Trimble Connect Project Duplication for Company-Specific Sharing
+
+Use when duplicating a Trimble Connect project for multiple companies (e.g., sharing "Downtown Office Complex" with 8 different contractors, each getting their own TC project with duplicated models).
+
+## Why This Exists
+
+Trimble Connect cannot share a single project with multiple companies without security issues. The solution is to duplicate the TC project per company and map each duplicate into the fabui-design codebase so that each company sees their own project with independent model data, work packages, and assemblies.
+
+## Prerequisites
+
+Before starting, collect for each company variant:
+- **TC Project ID** — from the URL: `https://web.connect.trimble.com/projects/{projectId}/...`
+- **TC File ID** (optional) — the `modelId` parameter in viewer URLs, or from TC file properties. If unavailable, the runtime resolves it by filename.
+
+## Files to Modify (Checklist)
+
+### 1. Environment configs — `protoTcProjectMap`
+
+**Files:**
+- `apps/fabui-design/src/environments/environment.prod.ts`
+- `apps/fabui-design/src/environments/environment.prod-local.ts`
+
+**What:** Add one entry per company variant with a key like `PROJ-{base}-{SUFFIX}`.
+
+```typescript
+protoTcProjectMap: {
+  'PROJ-001':    { projectId: 'mhwSyBGKZc4', fileId: '9fVQggOQEVo' },  // original
+  'PROJ-001-BR': { projectId: 'JiiuYogHUaA' },                          // Braconier
+  // ... more company variants
+},
+```
+
+**Key format:** `PROJ-{number}-{2-letter company abbreviation}` (e.g., `PROJ-006-BR`).
+
+**Notes:**
+- `fileId` is optional; omit if unknown — the viewer resolves by filename at runtime.
+- Staging/dev environments (`environment.ts`, `environment.dev.ts`, `environment.stg.ts`) only need entries if staging TC duplicates exist.
+- The `IEnvironment` type (`ienvironment.ts`) is `Record<string, ProtoTcProjectEntry>` — no type changes needed.
+
+### 2. Mock project seeds — `mock-database.data.ts`
+
+**File:** `libs/fabui-design/shared/data-access/src/lib/mock-database.data.ts`
+
+**What:** Add a company variants array and factory, then push into `MOCK_PROJECTS_SEED` and expand `PROTOTYPE_PROJECT_IDS`.
+
+**Pattern (already implemented for PROJ-001):**
+```typescript
+const MY_COMPANY_VARIANTS: Array<{ suffix: string; company: string; colorIndex: number }> = [
+  { suffix: 'BR', company: 'Braconier', colorIndex: 12 },
+  // ...
+];
+
+const myBase = MOCK_PROJECTS_SEED.find((p) => p.id === 'PROJ-XXX')!;
+
+const MY_COMPANY_PROJECTS = MY_COMPANY_VARIANTS.map(({ suffix, company, colorIndex }) => {
+  const key = `PROJ-XXX-${suffix}`;
+  return {
+    ...myBase,
+    id: key,
+    name: `${myBase.name} (${company})`,
+    number: `${myBase.number}-${suffix}`,
+    suffix: `${myBase.suffix}-${suffix}`,
+    color: PROJECT_COLOR_PALETTE[colorIndex],
+    trimbleConnectProjectId:
+      environment.protoTcProjectMap?.[key]?.projectId ?? myBase.trimbleConnectProjectId,
+    trimbleConnectProjectName: `${myBase.name} (${company})`,
+  };
+});
+
+MOCK_PROJECTS_SEED.push(...MY_COMPANY_PROJECTS);
+```
+
+**Then update `PROTOTYPE_PROJECT_IDS`** to include the new keys.
+
+**Important:** `PROTOTYPE_PROJECT_IDS` type is `readonly string[]` (not `as const` tuple) to support dynamic spread.
+
+### 3. Model seeds — `model-work-packages.mock.ts`
+
+**File:** `libs/fabui-design/shared/data-access/src/lib/mock-data/model-work-packages.mock.ts`
+
+**What:** Add company-specific model seeds via a factory function and register in `MODEL_WP_SEED`.
+
+**Pattern (already implemented for PROJ-001):**
+```typescript
+const MY_COMPANY_KEYS = ['PROJ-XXX-BR', 'PROJ-XXX-DV', ...] as const;
+
+function buildMyCompanySeed(projKey: string): ModelWpSeed {
+  const base = buildOriginalSeed();  // e.g., buildUniversityScienceSeed()
+  const tcProjectId = environment.protoTcProjectMap?.[projKey]?.projectId ?? base.trimbleConnectProjectId;
+  const tcFileId = environment.protoTcProjectMap?.[projKey]?.fileId;
+  return {
+    ...base,
+    modelId: `my-seed-${projKey}`,
+    projectId: projKey,
+    trimbleConnectProjectId: tcProjectId,
+    trimbleFileId: tcFileId ?? base.trimbleFileId,
+  };
+}
+
+// Add to MODEL_WP_SEED array:
+export const MODEL_WP_SEED: ModelWpSeed[] = [
+  ...existingSeeds,
+  ...MY_COMPANY_KEYS.map(buildMyCompanySeed),
+];
+```
+
+### 4. Entity prefix rewriting — `finalizeModelWpSeedForPanel`
+
+**File:** `libs/fabui-design/shared/data-access/src/lib/mock-data/model-work-packages.mock.ts`
+
+**What:** Ensure the `projectId.startsWith(...)` check in `finalizeModelWpSeedForPanel` covers the new company variant project IDs.
+
+**Already handled for PROJ-001 variants** via `seed.projectId.startsWith('PROJ-001')`. If adding variants for a new base project (e.g., PROJ-006), add a corresponding branch:
+
+```typescript
+const isMyProject = seed.projectId.startsWith('PROJ-006');
+```
+
+The function does **two rewrite passes**:
+1. Staging prefix (hardcoded entity IDs from pasted console output)
+2. Environment-aware prefix (dynamic entity IDs from `westminsterLoose()` / `universityLoose()`)
+
+Both passes are necessary because entity IDs in the seed come from two sources with different prefixes.
+
+### 5. Model classification — `model-classification.service.ts`
+
+**File:** `libs/fabui-design/shared/data-access/src/lib/services/model-classification/model-classification.service.ts`
+
+**What:** `DEMO_PROJECTS_WITH_HEURISTICS` is already built dynamically from `environment.protoTcProjectMap`, so **no changes needed** when adding new entries to the map. New company TC project IDs are automatically included.
+
+### 6. Tests
+
+**File:** `libs/fabui-design/shared/data-access/src/lib/+state/service.spec.ts`
+
+**What:** The mock project count assertion uses `MOCK_PROJECTS.length` (dynamic), so **no changes needed** for new variants.
+
+## Gotchas and Lessons Learned
+
+### Filename typos in duplicated models
+
+When TC projects are duplicated, model filenames may have typos (e.g., "Wesminster" instead of "Westminster"). The `normalizeFileKey()` function in `model-work-packages.mock.ts` normalizes known typos:
+
+```typescript
+function normalizeFileKey(name: string): string {
+  return name.trim().toLowerCase().replace('wesminster', 'westminster');
+}
+```
+
+**If a new model has a filename typo**, add the normalization here AND in `classifyByFileName()` in `model-classification.service.ts` (which already handles `wesminster`).
+
+### Entity ID prefix rewriting has two layers
+
+Seed entity IDs come from:
+1. **Hardcoded literals** — pasted from staging, always use staging file ID prefix
+2. **Dynamic loose builders** (`westminsterLoose()`, etc.) — use environment-aware prefix (staging in dev, prod file ID in prod)
+
+`finalizeModelWpSeedForPanel` must rewrite BOTH. If only one is rewritten, company-variant models will show WP/assembly metadata in the panels but **the 3D viewer will be empty** (entity IDs don't match the loaded model).
+
+### File IDs are optional but improve matching
+
+Without `fileId` in `protoTcProjectMap`, seed resolution falls back to filename matching. This works but:
+- Finds the **first** seed with a matching filename (the base project), not the company-specific seed
+- The base seed's WP/assembly data is used (which is correct — all duplicates share the same model structure)
+- Entity prefix rewriting fixes the IDs for the loaded model
+
+If you have file IDs, add them — it enables direct `trimbleFileId` matching and avoids ambiguity.
+
+### `PROTOTYPE_PROJECT_IDS` controls visibility
+
+Only projects listed in `PROTOTYPE_PROJECT_IDS` appear in the app's project lists and dashboards. If a company variant doesn't show up, check this array first.
+
+## Verification Checklist
+
+After making changes:
+
+- [ ] `npx nx build fabui-design` passes
+- [ ] Company variant projects appear in the project list
+- [ ] Selecting a company project loads the correct TC project's models
+- [ ] Model classification works (Corsa / Reference / Other sections populate)
+- [ ] Opening the WP panel shows seeded work packages
+- [ ] Opening the Assemblies panel shows seeded assemblies
+- [ ] Focus view shows 3D geometry for work packages (entity IDs resolve)
+- [ ] Loose components are visible and selectable in the 3D viewer
+
+## Reference: Existing PROJ-001 (Downtown Office Complex) Variants
+
+| Key | Company | TC Project ID |
+|-----|---------|---------------|
+| `PROJ-001` | (original) | `mhwSyBGKZc4` |
+| `PROJ-001-BR` | Braconier | `JiiuYogHUaA` |
+| `PROJ-001-DV` | DV Brown | `-teOHCJuIXo` |
+| `PROJ-001-DM` | Dilfo Mechanical | `LLpo0oiyVCs` |
+| `PROJ-001-FF` | F+F Mechanical | `oJCv8VwX29U` |
+| `PROJ-001-GP` | Gunthorpe Plumbing | `CugfzilLQ8I` |
+| `PROJ-001-HF` | Harrell Fish | `2QVFF8MHERE` |
+| `PROJ-001-KC` | K Company | `PMr6hI-PdnM` |
+| `PROJ-001-TR` | TS Raulston | `xVAVx8EGCXA` |

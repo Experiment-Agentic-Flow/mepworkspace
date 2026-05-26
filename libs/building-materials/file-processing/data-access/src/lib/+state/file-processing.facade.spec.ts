@@ -315,41 +315,19 @@ describe('FileProcessingFacade', () => {
   });
 
   describe('saveFileMetadata()', () => {
-    it('should dispatch saveFileMetadata action with fileId from store and provided metadata', () => {
-      store.dispatch(
-        FileProcessingActions.uploadFileSuccess({
-          response: { fileId: 'file-123', status: FileJobStatus.Completed } as unknown as FileJob,
-        })
-      );
+    it('should dispatch saveFileMetadata action with the provided fileId and metadata', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const metadata: FileMetadata = {
+      const fileId = 'file-123';
+      const metadata: Partial<FileMetadata> = {
         manufacturerId: '1',
         priceEffectiveAt: '2026-01-01',
         countries: ['US'],
         currency: 'USD',
       };
 
-      facade.saveFileMetadata(metadata);
+      facade.saveFileMetadata(fileId, metadata);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        FileProcessingActions.saveFileMetadata({ fileId: 'file-123', metadata })
-      );
-    });
-
-    it('should not dispatch saveFileMetadata when uploadedFileId is null', () => {
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const metadata: FileMetadata = {
-        manufacturerId: '1',
-        priceEffectiveAt: '2026-01-01',
-        countries: ['US'],
-        currency: 'USD',
-      };
-
-      facade.saveFileMetadata(metadata);
-
-      expect(dispatchSpy).not.toHaveBeenCalledWith(
-        expect.objectContaining({ type: FileProcessingActions.saveFileMetadata.type })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
     });
   });
 
