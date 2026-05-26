@@ -13,6 +13,15 @@ import { canActivateDetachedLoginRedirect } from './guards/detached-login-redire
 import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
+import {
+  MODUS_DETACHED_BOM_PRELOAD_COMPONENTS,
+  MODUS_PROJECTS_DETAILS_PRELOAD_COMPONENTS,
+  MODUS_PROJECTS_EDITOR_PRELOAD_COMPONENTS,
+  MODUS_PROJECTS_LIST_PRELOAD_COMPONENTS,
+  MODUS_PROJECTS_WIZARD_PRELOAD_COMPONENTS,
+  MODUS_SETTINGS_PRELOAD_COMPONENTS,
+  MODUS_VIEWER_3D_PRELOAD_COMPONENTS,
+} from './module-services/modus-preload.service';
 
 import {
   ProjectDetailsPageComponent,
@@ -151,6 +160,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_PROJECTS_LIST_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -202,6 +212,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_PROJECTS_DETAILS_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -217,6 +228,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_PROJECTS_WIZARD_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -232,6 +244,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_PROJECTS_EDITOR_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -247,6 +260,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_VIEWER_3D_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -269,6 +283,7 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+      modusPreload: MODUS_DETACHED_BOM_PRELOAD_COMPONENTS,
     },
   },
   {
@@ -284,6 +299,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+      modusPreload: MODUS_SETTINGS_PRELOAD_COMPONENTS,
     },
   },
   {
