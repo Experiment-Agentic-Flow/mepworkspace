@@ -25,7 +25,7 @@ import {
   restoreDrawingVersion,
   restoreDrawingVersionStarted,
   restoreDrawingVersionSuccess,
-  restoreDrawingVersionFailed,
+  restoreDrawingVersionErrored,
 } from '../version-drawings/version-drawings.actions';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { VersionDrawingsService } from '../../services/version-drawings.service';
@@ -162,12 +162,12 @@ export class VersionDrawingsEffects {
           })
         );
 
-        const onRestoreDrawingVersionFailed$ = hub.on<{ correlationId }>('RestoreDrawingVersionError').pipe(
+        const onRestoreDrawingVersionError$ = hub.on<{ correlationId }>('RestoreDrawingVersionError').pipe(
           map((result) => {
             this.toastService.error(
               this.translocoService.translate('drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage')
             );
-            return restoreDrawingVersionFailed();
+            return restoreDrawingVersionErrored();
           })
         );
 
@@ -176,7 +176,7 @@ export class VersionDrawingsEffects {
           onVersionDrawingError$,
           onVersionDrawingCancelled$,
           onRestoreDrawingVersionSuccess$,
-          onRestoreDrawingVersionFailed$,
+          onRestoreDrawingVersionError$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })

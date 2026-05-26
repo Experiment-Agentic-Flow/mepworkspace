@@ -24,6 +24,7 @@ import {
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError,
   restoreDrawingVersion,
+  restoreDrawingVersionErrored,
   restoreDrawingVersionSuccess,
 } from './version-drawings.actions';
 import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
@@ -257,6 +258,51 @@ describe('VersionDrawingsEffects', () => {
           a: restoreDrawingVersionSuccess(),
           b: { type: 'fake-startSignalRHub', hub },
         })
+      );
+    });
+
+    it('should start hub, handle "RestoreDrawingVersionError" event, show error toast, and dispatch restoreDrawingVersionErrored action', () => {
+      // Arrange
+      const hub: any = {
+        on: jest.fn((eventName) => {
+          if (eventName === 'RestoreDrawingVersionError') {
+            return of({ correlationId: 'correlationId' });
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'VersionDrawingsHub', url: 'http://drawings.service' }),
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+
+      // Act & Assert
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: restoreDrawingVersionErrored(),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'drawingsDataAccess.restoreDrawingVersion.restoreDrawingVersionFailedMessage'
       );
     });
   });
