@@ -1,9 +1,17 @@
 @use 'trimbleThemes/theme.scss' as *;
 
 .typical-wbs-grid-container {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+
+  mep-grid {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 :host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
@@ -40,6 +48,8 @@
     padding-top: 6px;
     width: 563px;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
 
     .no-breakdowns-placeholder {
       display: flex;
