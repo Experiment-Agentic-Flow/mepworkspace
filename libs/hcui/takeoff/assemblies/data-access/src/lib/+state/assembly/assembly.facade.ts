@@ -22,9 +22,9 @@ export class AssemblyFacade {
   specializedAssemblyDescription: Signal<string>;
   specializedAccessoriesItems: Signal<SpecializedStageItem[]>;
   specializedWiringItems: Signal<SpecializedStageItem[]>;
-  selectedStageItem: Signal<SpecializedStageItem | undefined>;
   assemblyCategory: Signal<AssemblyCategory | undefined>;
   selectedStageHeader: Signal<StageHeader | undefined>;
+  selectedStageHeaderKey: Signal<string | undefined>;
 
   /**
    * Indicates whether any pending changes for assembly takeoff exist
@@ -55,9 +55,9 @@ export class AssemblyFacade {
     this.previewAssemblyItems = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewAssemblyItems);
     this.previewTotalPrice = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalPrice);
     this.previewTotalLabor = this.store.selectSignal(AssemblyTakeoffQuery.getPreviewTotalLabor);
-    this.selectedStageItem = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageItem);
     this.assemblyCategory = this.store.selectSignal(AssemblyTakeoffQuery.getAssemblyCategory);
     this.selectedStageHeader = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeader);
+    this.selectedStageHeaderKey = this.store.selectSignal(AssemblyTakeoffQuery.getSelectedStageHeaderKey);
   }
 
   assemblySelectedForTakeoff(
