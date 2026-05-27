@@ -101,7 +101,7 @@ export class AutomateSearchCategoryComponent {
     private viewContainerRef: ViewContainerRef,
     private schedulesApi: SchedulesApi,
     private toastService: MepToastService,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {
     this.setCheckedCategories();
     this.loadSchedules();
