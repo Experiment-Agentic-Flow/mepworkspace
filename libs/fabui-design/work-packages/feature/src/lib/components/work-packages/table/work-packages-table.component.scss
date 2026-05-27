@@ -505,11 +505,11 @@
 // FLOATING ACTION BUTTONS OVERLAY
 // ============================================
 
-// Rendered outside the DX scroll container so it is always visible
-// on the right edge regardless of horizontal scroll position.
+// Fixed to the visible table viewport (see .table-scroll-container), not the
+// full grid width, so horizontal scroll does not drag the buttons with the row.
 .floating-actions {
-  position: absolute;
-  right: 0;
+  position: fixed;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 0.125rem;
