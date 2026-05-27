@@ -6,21 +6,24 @@ import { TypicalsService } from './typicals.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { of } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import CustomStore from 'devextreme/data/custom_store';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { EditTypicalRequest } from 'libs/hcui/takeoff/orchestrator/model/src/lib/models/edit-typical-request';
 
+jest.mock('devextreme-aspnet-data-nojquery', () => ({
+  createStore: jest.fn(),
+}));
+
 jest.mock('devextreme/data/data_source', () => {
   return jest.fn().mockImplementation((config) => {
+    // Return a mock DataSource instance that exposes the config
     return {
-      _config: config,
-    };
-  });
-});
-
-jest.mock('devextreme/data/custom_store', () => {
-  return jest.fn().mockImplementation((config) => {
-    return {
+      filter: () => config.filter,
+      // Store the config for testing
       _config: config,
     };
   });
@@ -34,12 +37,17 @@ describe('TypicalsService', () => {
       selectedEstimateId$: of('123456'),
     };
 
+    const authenticateApiStub = {
+      accessToken$: of(accessTokenValue),
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         TypicalsService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: 'http://estimate-line-item.com' },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
       ],
     });
   });
@@ -65,25 +73,38 @@ describe('TypicalsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('getDataSourceConfiguration should create a DataSource that loads from the typicals endpoint', fakeAsync(() => {
-    const estimateLineItemURI = 'http://estimate-line-item.com';
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+  it('should append token on header before making request', async () => {
+    const getStore = (options) => new CustomStore(options);
+    const options = {
+      key: 'id',
+      onBeforeSend: (method, options) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
     const typicalsService = TestBed.inject(TypicalsService);
 
+    (AspNetData.createStore as jest.Mock).mockReturnValue(getStore(options));
+
+    typicalsService.getDataSourceConfiguration(null);
+    const beforeSendOptions = { headers: <any>{} };
+    await (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+  });
+
+  it('getDataSourceConfiguration should set the filter with estimateId and typical catalog', () => {
+    const expectedFilterOptions = [
+      ['estimateId', '=', '123456'],
+      ['catalog', '=', Catalog.Typical],
+    ];
+
+    const typicalsService = TestBed.inject(TypicalsService);
     const result = typicalsService.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
-
-    // Invoke the load function on the CustomStore config
-    const storeConfig = result._config.store._config;
-    expect(storeConfig.key).toEqual('id');
-
-    storeConfig.load();
-
-    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/123456`);
-    expect(req.request.method).toEqual('GET');
-    req.flush([{ id: '1', itemDescription: 'Item A' }]);
-  }));
+    expect(result.filter()).toEqual(expectedFilterOptions);
+  });
 
   it('getDataSourceConfiguration should sort on itemDescription', () => {
     // Setup
