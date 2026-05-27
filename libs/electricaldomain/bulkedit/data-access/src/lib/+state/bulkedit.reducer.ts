@@ -291,11 +291,6 @@ const reducer = createReducer(
     ],
   })),
 
-  on(BulkEditActions.bulkChangeDevice, (state, { targetRows }) => ({
-    ...state,
-    bulkChangingDevices: true,
-  })),
-
   on(BulkEditActions.bulkChangeDeviceRowSuccess, (state, { ownerId, locationId, deviceCombinationEntity }) => {
     const modifiedKey = `${ownerId}|${locationId}`;
     const updatedDevices = state.bulkProtectiveDevices.map((device) =>

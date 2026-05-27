@@ -63,9 +63,9 @@ export class SelectManufacturerComponent {
     this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterSortingAppliedState(event: DxDataGridTypes.OptionChangedEvent): void {
+  protected updateFilterSortingAppliedState(): void {
     const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
-    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(event);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
   }
 }

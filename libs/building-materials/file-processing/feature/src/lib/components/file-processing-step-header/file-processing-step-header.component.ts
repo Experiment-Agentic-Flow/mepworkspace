@@ -22,6 +22,7 @@ import {
   WORKFLOW_STEPS_SEQUENCE,
   WORKFLOW_STEPS_METADATA,
   FILE_JOB_STEP_STATUS_ICON,
+  ComparisonProductStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
@@ -44,7 +45,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fileProcessingFacade = inject(FileProcessingFacade);
-  private readonly registry = inject(StepStrategyRegistryService);
+  readonly registry = inject(StepStrategyRegistryService);
   readonly toastService = inject(FileProcessingToastService);
   private readonly navigationService = inject(FileProcessingNavigationService);
   readonly stepLoadingService = inject(FileProcessingStepLoadingService);
@@ -76,6 +77,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   );
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
+  readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly currentStepStatus = computed(() => {
     const file = this.file();
     const currentStep = this.currentStep();
@@ -102,14 +104,18 @@ export class FileProcessingStepHeaderComponent implements OnInit {
       (this.currentStep() === ProcessingStep.Mapping && !this.hasMappingChanged())
   );
 
-  readonly currentStepStatusClass = computed(() => {
-    const status = this.currentStepStatus();
-    return status ? status.toLowerCase() : '';
-  });
   readonly showSaveDraft = computed(() => {
     const step = this.currentStep();
     // TODO: also hide during Ingestion step when it's ready
     return step !== ProcessingStep.RawDataTransformation;
+  });
+
+  readonly isNewFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.New));
+  readonly isUpdatedFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.Updated));
+  readonly isUnchangedFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.Unchanged));
+  readonly isTotalFilterActive = computed(() => {
+    const filters = this.registry.comparisonStatusFilter();
+    return filters.has(ComparisonProductStatus.New) && filters.has(ComparisonProductStatus.Updated) && filters.has(ComparisonProductStatus.Unchanged);
   });
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
@@ -224,6 +230,14 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     this.currentStep.set(step);
     this.navigationService.setSkipGuard();
     this.router.navigate([step], { relativeTo: this.route });
+  }
+
+  onStatusFilterClick(status: ComparisonProductStatus): void {
+    this.registry.toggleComparisonStatus(status);
+  }
+
+  onTotalFilterClick(): void {
+    this.registry.selectAllComparisonStatuses();
   }
 
   private refreshFile(): void {

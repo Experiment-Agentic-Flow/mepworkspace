@@ -1,12 +1,8 @@
-import { Component, OnInit, inject, computed, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Viewer3DFacade } from '@hcworkspace/fabui/viewer3D/data-access';
-import { BOMItem } from '@hcworkspace/fabui/viewer3D/model';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FabuiToolbarComponent, ToolbarToolId } from '@hcworkspace/fabui/shared/common/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SidePanelComponent } from './side-panel/side-panel.component';
-import { map } from 'rxjs';
 
 const PANEL_STORAGE_KEYS = {
   COLLAPSED: 'bom-panel-collapsed',
@@ -39,18 +35,6 @@ const SIDE_PANEL_BOUNDS = {
   styleUrls: ['./viewer-3d.component.scss'],
 })
 export class Viewer3DComponent implements OnInit {
-  // Facade for state management
-  public readonly viewer3DFacade = inject(Viewer3DFacade);
-
-  // Signals for component state
-  public readonly billOfMaterials = toSignal(this.viewer3DFacade.billOfMaterials$, {
-    initialValue: [] as BOMItem[],
-  });
-  public readonly loading = toSignal(this.viewer3DFacade.loading$, { initialValue: false });
-  public readonly error = toSignal(this.viewer3DFacade.error$.pipe(map((error) => error?.message ?? null)), {
-    initialValue: null,
-  });
-
   // Panel state
   readonly panelOpen = signal<boolean>(true);
   readonly panelSize = signal<number>(SIDE_PANEL_BOUNDS.defaultSize);
@@ -76,11 +60,10 @@ export class Viewer3DComponent implements OnInit {
   ngOnInit(): void {
     this.panelOpen.set(this.getStorageValue(PANEL_STORAGE_KEYS.COLLAPSED) !== 'true');
     this.panelSize.set(this.getStoredPanelSize());
-    this.viewer3DFacade.getBillOfMaterials();
   }
 
   onRetryOrRefresh(): void {
-    this.viewer3DFacade.getBillOfMaterials();
+    // TODO: Refresh BOM grid component's DataSource
   }
 
   togglePanel(): void {
