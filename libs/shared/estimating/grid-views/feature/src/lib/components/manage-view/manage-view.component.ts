@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+﻿import { Component, inject, Input, OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { GridViewsFacade } from '@hcworkspace/shared/estimating/grid-views/data-access';
 import { Observable } from 'rxjs';
@@ -22,12 +22,14 @@ import { CreateViewComponent } from '../create-view/create-view.component';
   ],
 })
 export class ManageViewComponent implements OnInit {
+  @Input() gridId?: string;
   @Input() gridState: any;
   @Input() inactiveColumnsInfo: string[];
 
   isPopupVisible$: Observable<boolean>;
 
-  constructor(private mepGridViewsFacade: GridViewsFacade) {}
+  private readonly mepGridViewsFacade = inject(GridViewsFacade);
+
 
   ngOnInit(): void {
     this.isPopupVisible$ = this.mepGridViewsFacade.isPopupVisible$;

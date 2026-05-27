@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+﻿import { Component, computed, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -25,6 +25,7 @@ import { featureScopeFactory } from '../../transloco.scope';
   ],
 })
 export class ViewOptionsComponent implements OnInit, OnDestroy {
+  @Input() gridId?: string;
   optionsIds = {
     viewOptions: 'view-options',
     saveChanges: 'save-changes',
@@ -42,15 +43,14 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
   @Output() saveViewChanges = new EventEmitter();
   @Input() disabled = false;
 
-  constructor(
-    private gridViewsFacade: GridViewsFacade,
-    private dialogService: MepDialogService,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
-  ) {}
+  private readonly gridViewsFacade = inject(GridViewsFacade);
+  private readonly dialogService = inject(MepDialogService);
+  private readonly translocoService = inject(TranslocoService);
+  private readonly toastService = inject(MepToastService);
 
   ngOnInit(): void {
-    this.gridViewsFacade.selectedView$
+    this.gridViewsFacade
+      .selectedView$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((selectedView) => !!selectedView)
@@ -59,7 +59,8 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.currentView = selectedView;
       });
 
-    this.gridViewsFacade.deleteGridViewSuccessEvent$
+    this.gridViewsFacade
+      .deleteGridViewSuccessEvent$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)
@@ -73,7 +74,8 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.toastService.success(message);
       });
 
-    this.gridViewsFacade.saveGridViewSuccessEvent$
+    this.gridViewsFacade
+      .saveGridViewSuccessEvent$(this.gridId)
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((view) => !view.isDefaultView)
@@ -149,7 +151,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
     confirmDialog.afterClosed$.subscribe((confirmed) => {
       if (confirmed) {
-        this.gridViewsFacade.deleteGridView(this.currentView.id);
+        this.gridViewsFacade.deleteGridView(this.currentView.id, this.gridId);
       }
     });
   }
