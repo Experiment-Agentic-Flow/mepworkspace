@@ -20,6 +20,7 @@ export abstract class GridViewsApi {
   abstract checkApplicationSettingsGroupExists(gridId?: string): void;
   abstract setIsGridUpdated(isUpdated: boolean, gridId?: string): void;
   abstract loadSelectedViewGridConfig(gridId?: string): Promise<any>;
+  abstract updateGridViewSuccessEvent$(gridId?: string): Observable<View>;
 
   // ── Global (not per-grid) ─────────────────────────────────────────────────
   abstract readonly isGridEdited: Signal<boolean>;

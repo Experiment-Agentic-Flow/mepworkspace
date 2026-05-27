@@ -1,5 +1,6 @@
 import { WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, WbsItemDeleted, WbsItemCreated, WbsItemEdited, ClearWbsItemsState } from './wbs-items.actions';
-import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState } from './wbs-items-state.interface';
 import { WbsItemDto} from '../models/dto/wbsitem';
 
 describe('WbsItems Reducer', () => {

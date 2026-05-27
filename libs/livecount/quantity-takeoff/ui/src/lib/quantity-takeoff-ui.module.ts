@@ -12,9 +12,28 @@ import { MultiSelectDropdownComponent } from './components/multi-select-dropdown
 import { AddCustomPropertyComponent } from './components/add-custom-property/add-custom-property.component';
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule, DxButtonModule, AddCustomPropertyComponent],
-  declarations: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent, MultiSelectDropdownComponent],
-  exports: [ManagePropertyContainerComponent, ManagePropertyButtonComponent, ManagePropertyRowComponent,MultiSelectDropdownComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    AngularSplitModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    DxListModule,
+    DxTooltipModule,
+    DxButtonModule,
+    AddCustomPropertyComponent,
+    ManagePropertyContainerComponent,
+    ManagePropertyRowComponent,
+    MultiSelectDropdownComponent,
+    ManagePropertyButtonComponent,
+  ],
+  exports: [
+    ManagePropertyContainerComponent,
+    ManagePropertyButtonComponent,
+    ManagePropertyRowComponent,
+    MultiSelectDropdownComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

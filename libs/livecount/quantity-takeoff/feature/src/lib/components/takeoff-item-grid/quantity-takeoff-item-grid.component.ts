@@ -180,6 +180,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridViewsApi.setGridEdited(false);
+    this.gridViewsApi.updateGridViewSuccessEvent$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.gridViewsApi.setGridEdited(false);
+      });
     this.initializeGridWithEstimateData();
   }
 
@@ -410,7 +415,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       gridConfig: this.currentGridStateInfo,
       inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
     });
-    this.gridViewsApi.setGridEdited(false);
   }
 
   onColumnConfigurationApplied(updatedActiveColumns: PropertyInfo[]) {

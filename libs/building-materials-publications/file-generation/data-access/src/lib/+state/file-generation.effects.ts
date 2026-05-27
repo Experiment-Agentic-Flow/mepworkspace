@@ -84,7 +84,7 @@ export class FileGenerationEffects {
   deleteExport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.deleteExport),
-      switchMap(({ exportId }) =>
+      mergeMap(({ exportId }) =>
         this.fileGenerationService.deleteExport(exportId).pipe(
           map(() => FileGenerationActions.deleteExportSuccess({ exportId })),
           catchError((error) =>
@@ -98,7 +98,7 @@ export class FileGenerationEffects {
   downloadFile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.downloadFile),
-      switchMap(({ exportId, fileName }) =>
+      mergeMap(({ exportId, fileName }) =>
         this.fileGenerationService.getFileStream(exportId).pipe(
           tap((fileBlob: Blob) => {
             if (fileBlob.type === 'application/pdf') {
@@ -119,7 +119,7 @@ export class FileGenerationEffects {
   mergeExport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(FileGenerationActions.mergeExport),
-      switchMap(({ exportId }) =>
+      mergeMap(({ exportId }) =>
         this.fileGenerationService.mergeExport(exportId).pipe(
           concatMap((mergeResponse) =>
             this.fileGenerationService

@@ -11,7 +11,8 @@ import {
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldChooserFieldInfo } from '../field-list/field-list.model';
+import { FieldChooserFieldInfo, FieldInfoSelectionMode } from '../field-list/field-chooser-field-info';
+import { FieldInfoHeaderMode } from '../field-list/field-info-header';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldListComponent } from '../field-list/field-list.component';
 import $ from "jquery";

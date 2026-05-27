@@ -13,10 +13,8 @@ describe('ManagePropertyRowComponent', () => {
   beforeEach(async () => {
     jest.resetAllMocks();
     await TestBed.configureTestingModule({
-      declarations: [
-        ManagePropertyRowComponent
-      ],
       imports: [
+        ManagePropertyRowComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

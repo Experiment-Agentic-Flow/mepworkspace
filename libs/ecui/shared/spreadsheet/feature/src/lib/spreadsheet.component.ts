@@ -12,7 +12,8 @@ import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue, UserAppSettingsApplication } from '@hcworkspace/ecui/ui-common-model';
 import { TranslationLanguageChanged, FocusHelper, FormatParse, FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
+import { SpreadsheetHelper } from './spreadsheet-helper';
+import { IPrintExportFunctors } from './print-export-functors.interface';
 import { PrintOptionComponent } from './print-option/print-option.component';
 import { PrintOptions } from './print-option/print-options';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
@@ -28,42 +29,29 @@ import { ViewColumn } from '@hcworkspace/ecui/ui-common';
 import { ViewRec } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetColumnCommandExecuter } from './spreadsheet-command/spreadsheetcolumn-commandexecuter';
 import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheetcolumn-commandnames';
-import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
+import { ColumnPopupComponent } from './column-popup.component';
+import { ColumnOperationData } from './column-operation-data';
+import { ColumnInfoOperations } from './column-info-operations';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
 import { ToolbarHelper } from './toolbar/toolbar-helper';
 
 import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames'
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
-import { UnitCustomEditor, UnitEditorComponent } from "./unit-editor/unit-editor.component";
+import { UnitCustomEditor } from "./unit-editor/unit-custom-editor";
+import { UnitEditorComponent } from "./unit-editor/unit-editor.component";
 import { take } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { BannerService } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
-import { ContextMenu, TwineContextMenu, ContextMenuCommand } from './twine-context-menu/twine-context-menu';
+import { ContextMenuCommand } from './twine-context-menu/context-menu-command';
+import { ContextMenu, TwineContextMenu } from './twine-context-menu/twine-context-menu';
 import { InputUtils } from '@hcworkspace/ecui/ui-common';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
 import { NgClass, NgStyle } from '@angular/common';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { GridOptionsPopupComponent } from './grid-options-popup.component';
-
-export interface AutoCompleteCustomEditor {
-  getTextLogic: (fieldName: string) => TextInputLogic;
-  getSearchProvider: (fieldName: string) => SearchProvider;
-  getPlaceholder: (fieldName: string) => string;
-  getDisabled: (fieldName: string) => boolean;
-  getShowingDropdown: (fieldName: string) => boolean;
-  getSelectedIndex: (dataItem: object, fieldName: string) => number;
-
-  getInitialValue: (item: {id: string}, fieldName: string) => string | number | undefined;
-  setInitialValue: (item: {id: string}, fieldName: string) => void;
-
-  onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => void;
-  onAutoCompleteEntered: (item: {id: string}, fieldName: string) => void;
-
-  reloadSuggestions(dataItem: object, fieldName: string);
-}
-
+import { AutoCompleteCustomEditor } from './auto-complete-custom-editor.interface';
 
 // = Old TWINE's SpreadsheetComponent
 @Component({

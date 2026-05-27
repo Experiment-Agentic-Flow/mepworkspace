@@ -1,12 +1,19 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
-import { FilterableItem, FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { DxButtonModule, DxScrollViewModule } from 'devextreme-angular';
+import {
+  FilterableItem,
+  FilterableItemSelectionEvent,
+  FilterCategoryType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-multi-select-dropdown',
   templateUrl: './multi-select-dropdown.component.html',
   styleUrls: ['./multi-select-dropdown.component.scss'],
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, TranslocoModule, DxButtonModule, DxScrollViewModule],
 })
 export class MultiSelectDropdownComponent {
   @Input() dataSource: FilterableItem[] = [];
@@ -17,7 +24,7 @@ export class MultiSelectDropdownComponent {
   allSelected: boolean = true;
   previousSelectedStates: { id: string; selected: boolean }[] = [];
 
-  constructor(private translocoService: TranslocoService) {}
+  private readonly translocoService = inject(TranslocoService);
 
   get selectedItemsCount(): string {
     const selectedItemsCount = this.dataSource?.filter((m) => m.selected).length;
@@ -65,7 +72,7 @@ export class MultiSelectDropdownComponent {
     const filteredItems = this.dataSource.filter((field) => field.selected);
     this.filterSelectionApplied.emit({
       type: this.filterCategory,
-      items: filteredItems
+      items: filteredItems,
     });
     this.close();
   }

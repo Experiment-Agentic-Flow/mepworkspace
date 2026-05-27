@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
-import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
+import { UnitEditorComponent } from './unit-editor.component';
+import { UnitCustomEditor } from './unit-custom-editor';
 import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, StateService } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 
