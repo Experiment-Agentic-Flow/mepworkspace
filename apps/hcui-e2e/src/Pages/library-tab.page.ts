@@ -356,8 +356,6 @@ export class LibraryTabPage extends BasePage {
    *
    * Why we also wait for the spinner overlay to retract
    *   The button click fires the search but the results grid does not
-   *
-   * @param term — The search string to type into `#contentSearchInput`.
    *   start populating until the provider's search adapter returns.
    *   Waiting for the spinner overlay (`#searchSpinner
    *   [data-test="mep-spinner-background"]` — see the class JSDoc for
@@ -365,6 +363,8 @@ export class LibraryTabPage extends BasePage {
    *   host) to hide gives a deterministic gate instead of polling row
    *   count; row count alone could pass for "no results" before the
    *   search has even started.
+    *
+    * @param term — The search string to type into `#contentSearchInput`.
    */
   async search(term: string): Promise<void> {
     await this.searchInput.click();
