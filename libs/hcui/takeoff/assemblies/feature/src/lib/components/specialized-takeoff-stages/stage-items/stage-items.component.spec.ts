@@ -302,9 +302,10 @@ describe('StageItemsComponent', () => {
   });
 
   describe('state value sync', () => {
-    it('should sync count form control from assemblyCount$', () => {
+    it('should sync count form control from assemblyCount$ when stage header key is set', () => {
       const countSubject = new BehaviorSubject<number>(0);
       assemblyFacadeMock.assemblyCount$ = countSubject.asObservable();
+      (assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string>).set('header-1');
 
       setup();
       fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
@@ -315,7 +316,34 @@ describe('StageItemsComponent', () => {
       expect(component.measureForm.controls.count.value).toBe(42);
     });
 
-    it('should sync length form control from assemblyLength$', () => {
+    it('should not sync count form control from assemblyCount$ when no stage header key', () => {
+      const countSubject = new BehaviorSubject<number>(0);
+      assemblyFacadeMock.assemblyCount$ = countSubject.asObservable();
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      countSubject.next(42);
+
+      expect(component.measureForm.controls.count.value).not.toBe(42);
+    });
+
+    it('should sync length form control from assemblyLength$ when stage header key is set', () => {
+      const lengthSubject = new BehaviorSubject<number>(0);
+      assemblyFacadeMock.assemblyLength$ = lengthSubject.asObservable();
+      (assemblyFacadeMock.selectedStageHeaderKey as WritableSignal<string>).set('header-1');
+
+      setup();
+      fixture.componentRef.setInput('stageType', SpecializedTakeoffStages.Accessories);
+      fixture.detectChanges();
+
+      lengthSubject.next(99);
+
+      expect(component.measureForm.controls.length.value).toBe(99);
+    });
+
+    it('should not sync length form control from assemblyLength$ when no stage header key', () => {
       const lengthSubject = new BehaviorSubject<number>(0);
       assemblyFacadeMock.assemblyLength$ = lengthSubject.asObservable();
 
@@ -325,7 +353,7 @@ describe('StageItemsComponent', () => {
 
       lengthSubject.next(99);
 
-      expect(component.measureForm.controls.length.value).toBe(99);
+      expect(component.measureForm.controls.length.value).not.toBe(99);
     });
   });
 
