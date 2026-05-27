@@ -751,7 +751,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
       expect(console.log).not.toHaveBeenCalled();
@@ -859,7 +859,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: 'DRAWING_',
           autoRenameSuffix: '_V1',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
 
@@ -901,7 +901,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -961,7 +961,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -999,7 +999,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
@@ -1041,7 +1041,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: 'PRE_',
           autoRenameSuffix: '_SUF',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
 
@@ -1068,12 +1068,12 @@ describe('AddDrawingsComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
     });
 
-    it('should pass isTextSearchEnabled as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
       const fileContent = 'mock content';
       const fileName = 'mock_filename.pdf';
       const fileType = 'pdf';
@@ -1095,7 +1095,7 @@ describe('AddDrawingsComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: true
+          storeFileTextData: true
         }
       );
     });

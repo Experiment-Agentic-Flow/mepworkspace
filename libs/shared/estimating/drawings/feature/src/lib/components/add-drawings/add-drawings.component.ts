@@ -172,7 +172,7 @@ export class AddDrawingsComponent implements OnDestroy {
                   autoRenameDrawings: isAutoRenameEnabled,
                   autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
                   autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-                  isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
+                  storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
                 }
               );
             }
@@ -207,7 +207,7 @@ export class AddDrawingsComponent implements OnDestroy {
           autoRenameDrawings: isAutoRenameEnabled,
           autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
           autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-          isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
+          storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
         }
       );
 

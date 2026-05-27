@@ -1603,12 +1603,12 @@ describe('DrawingGridComponent', () => {
         {
           estimateId: 'estimate-id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
     });
 
-    it('should pass isTextSearchEnabled as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
       jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
       createComponent();
       component.selectedEstimateId = 'estimate-id';
@@ -1622,7 +1622,7 @@ describe('DrawingGridComponent', () => {
         {
           estimateId: 'estimate-id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: true
+          storeFileTextData: true
         }
       );
     });

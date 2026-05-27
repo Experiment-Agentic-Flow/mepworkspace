@@ -842,7 +842,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         estimateId: this.selectedEstimateId,
         autoRenameDrawings: false,
-        isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
+        storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
       }
     );
   };
