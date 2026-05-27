@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { ProjectWizardBasicsComponent } from '../../project-wizard/project-wizard-basics/project-wizard-basics.component';
-import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 
 @Component({
   selector: 'fabui-project-editor-basics',
@@ -10,7 +10,7 @@ import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-
   templateUrl: './project-editor-basics.component.html',
 })
 export class ProjectEditorBasicsComponent {
-  readonly project = input.required<Partial<ProjectWizardDraft>>();
-  readonly valueChange = output<Partial<ProjectWizardDraft>>();
+  readonly project = input.required<Partial<Project>>();
+  readonly valueChange = output<Partial<Project>>();
   readonly validityChange = output<boolean>();
 }

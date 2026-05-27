@@ -73,12 +73,6 @@
       "onHold": "On Hold",
       "completed": "Completed"
     },
-    "priority": {
-      "low": "Low",
-      "medium": "Medium",
-      "high": "High",
-      "critical": "Critical"
-    },
     "sortOptions": {
       "actualcompletion": "Actual Completion",
       "assignedshop": "Assigned Shop",
@@ -95,9 +89,6 @@
       "notes": "Notes",
       "number": "Project Number",
       "prefix": "Prefix",
-      "primarymaterial": "Primary Material",
-      "priority": "Priority",
-      "projectmaterialtype": "Project Material Type",
       "projecttype": "Project Type",
       "sequence": "Sequence",
       "startdate": "Start Date",
@@ -115,13 +106,6 @@
     "planning": "Planning",
     "pending": "Pending",
     "in-progress": "In Progress"
-  },
-  "priority": {
-    "all": "All Priority",
-    "critical": "Critical",
-    "high": "High",
-    "medium": "Medium",
-    "low": "Low"
   },
   "viewTable": {
     "columns": {
@@ -157,7 +141,6 @@
     "location": "Location",
     "metadata": "Metadata",
     "models": "Models",
-    "priority": "Priority",
     "progress": "Progress",
     "projectDetails": "Project Details",
     "projectManager": "Project Manager",
@@ -195,9 +178,10 @@
   "editor": {
     "title": "Project Details",
     "subtitle": "Update project information and preferences",
-    "undo": "Undo Changes",
+    "undo": "Revert",
     "save": "Save",
     "update": "Update",
+    "saveChanges": "Save Changes",
     "saving": "Saving...",
     "delete": "Delete",
     "deleting": "Deleting...",
@@ -214,6 +198,24 @@
       "siteAddress": "Site Address",
       "integrations": "Integrations",
       "tags": "Tags"
+    },
+    "sections": {
+      "basics":{
+        "title": "Basics",
+        "subtitle": "Configure basic project information and settings"
+      },
+      "siteAddress":{
+        "title": "Site Address",
+        "subtitle": "Configure project site address information"
+      },
+      "integrations":{
+        "title": "Integrations",
+        "subtitle": "Choose which platforms to integrate with your project (optional)"
+      },
+      "tags":{
+        "title": "Project Tags",
+        "subtitle": "Add tags to categorize and organize your project (optional)"
+      }
     }
   },
   "wizard": {
@@ -225,7 +227,7 @@
     "progressLabel": "{{ completed }} of {{ total }} steps completed",
     "reset": "Reset",
     "cancel": "Cancel",
-    "saveAndContinue": "Save & Continue",
+    "saveAndContinue": "Create & Continue",
     "save": "Save",
     "saving": "Saving...",
     "finish": "Finish",
@@ -245,7 +247,12 @@
     },
     "steps": {
       "basics": {
+        "title": "Basics",
+        "subtitle": "Configure basic project information and settings",
         "projectPhoto": "Project Photo",
+        "uploadPhotoPlaceholderText": "Drop image here",
+        "uploadPhotoPlaceholderSubtext": "or click to upload",
+        "projectColor": "Project Color",
         "selectPlaceholder": "Select an option...",
         "classification": "Classification",
         "description": "Description",
@@ -259,9 +266,6 @@
         "assignedShop": "Assigned Shop",
         "prefix": "Prefix",
         "prefixPlaceholder": "FAB",
-        "primaryMaterial": "Primary Material",
-        "primaryMaterialPlaceholder": "Steel, Copper, PVC…",
-        "priority": "Priority",
         "projectIdentification": "Project Identification",
         "projectName": "Project Name",
         "projectNamePlaceholder": "Example: Skyline Tower",
@@ -274,16 +278,22 @@
         "status": "Status",
         "suffix": "Suffix",
         "suffixPlaceholder": "NY",
-        "timelineStatus": "Timeline & Status"
+        "timelineStatus": "Timeline & Status",
+        "validation": {
+          "projectNameRequired": "Project name is required",
+          "projectNameMinLength": "Project name must be at least 2 characters",
+          "statusRequired": "Status is required",
+          "sequenceRequired": "Sequence is required"
+        }
       },
       "home": {
-        "connectExistingDescription": "Link to Project Sight or Trimble Connect.",
-        "connectExistingFeature1": "Link to Project Sight",
-        "connectExistingFeature2": "Link to Trimble Connect",
-        "connectExistingFeature3": "Sync existing data",
+        "connectExistingDescription": "Link to Trimble Connect.",
+        "connectExistingFeature1": "Link to Trimble Connect",
+        "connectExistingFeature2": "Sync existing data",
+        "connectExistingFeature3": "Reuse project settings",
         "connectExistingLabel": "Connect to Existing Project",
         "description": "Decide how you want to configure integrations.",
-        "formDescription": "Choose whether to configure ProjectSight and Trimble Connect during this wizard or complete that setup later.",
+        "formDescription": "Choose whether to configure Trimble Connect during this wizard or complete that setup later.",
         "formLabel": "How would you like to create your project?",
         "label": "Getting started",
         "newProjectDescription": "Set up a new project with all the details you need.",
@@ -293,9 +303,14 @@
         "newProjectLabel": "New project from scratch"
       },
       "integrations": {
+        "title": "Integrations",
+        "subtitle": "Choose which platforms to integrate with your project (optional)",
         "autoSyncAccessLabel": "Automatically sync access permissions when project members change",
         "cancel": "Cancel",
+        "warning": "Warning",
+        "changeTrimbleConnectProjectWarning": "Changing the Trimble Connect project could delete existing data, assemblies, and work packages in Corsa. This action cannot be undone.",
         "changeTrimbleConnectProject": "Change Trimble Connect Project",
+        "confirmChangeTrimbleConnectProject": "Yes, Change Project",
         "connectedProject": "Connected Project",
         "createNewProject": "Create new project",
         "createNewTCProject": "Create new Trimble Connect project",
@@ -305,24 +320,23 @@
         "linkExistingTCProject": "Link to existing Trimble Connect project",
         "mode": "Mode",
         "noIntegration": "No integration",
-        "projectSight": "ProjectSight",
-        "projectSightModeAriaLabel": "ProjectSight mode",
-        "projectSightPortfolioLabel": "ProjectSight portfolio",
-        "projectSightPortfolioPlaceholder": "Existing ProjectSight portfolio or project ID",
         "projectToLink": "Project to link",
         "selectAnOption": "Select an option...",
         "trimbleConnect": "Trimble Connect",
         "trimbleConnectDesc": "Cloud-based collaboration and model coordination",
         "trimbleConnectModeAriaLabel": "Trimble Connect mode",
-        "trimbleConnectProject": "Trimble Connect Project"
+        "trimbleConnectProject": "Trimble Connect Project",
+        "validation": {
+          "trimbleConnectProjectRequired": "Trimble Connect project is required"
+        }
       },
       "location": {
+        "title": "Site Address",
+        "subtitle": "Configure project site address information",
         "addressLine1": "Address Line 1",
         "addressLine1Placeholder": "123 Industrial Way",
         "addressLine2": "Address Line 2",
-        "addressLine3": "Address Line 3",
         "addressLine2Placeholder": "Suite 400",
-        "addressLine3Placeholder": "Building A",
         "city": "City",
         "cityPlaceholder": "Denver",
         "country": "Country",
@@ -338,6 +352,8 @@
         "stateProvincePlaceholder": "CO"
       },
       "tags": {
+        "title": "Project Tags",
+        "subtitle": "Add tags to categorize and organize your project (optional)",
         "add": "Add",
         "addTag": "Add Tag",
         "create": "Create",

@@ -12,13 +12,10 @@ export interface Project {
   description?: string | null;
   errors?: string[] | null;
   jobsiteAddress?: Location;
-  materialType?: string | null;
   name?: string | null;
   notes?: string | null;
   number?: string | null;
   prefix?: string | null;
-  primaryMaterial?: string | null;
-  priority?: string | null;
   projectPhoto?: string | null;
   projectType?: string | null;
   sequence?: string | null;

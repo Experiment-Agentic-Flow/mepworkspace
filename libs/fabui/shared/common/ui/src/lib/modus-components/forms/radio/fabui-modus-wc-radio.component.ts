@@ -8,8 +8,10 @@ import {
   output,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ModusSize } from '@trimble-oss/moduswebcomponents';
+import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-radio>` that implements `ControlValueAccessor`.
@@ -26,7 +28,7 @@ import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-radio',
   standalone: true,
-  imports: [ModusWcRadio],
+  imports: [ModusWcRadio, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-radio.component.scss',
   providers: [
@@ -37,19 +39,36 @@ import { ModusWcRadio } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
-    <modus-wc-radio
-      [customClass]="customClass()"
-      [disabled]="isDisabled"
-      [inputId]="inputId()"
-      [inputTabIndex]="inputTabIndex()"
-      [label]="label()"
-      [name]="name()"
-      [required]="required()"
-      [size]="size()"
-      [value]="currentValue"
-      (inputChange)="onInputChange($event)"
-      (inputBlur)="onInputBlur()"
-    ></modus-wc-radio>
+    <div class="fabui-control-row">
+      <modus-wc-radio
+        [customClass]="customClass()"
+        [disabled]="isDisabled || radioDisabled()"
+        [inputId]="inputId()"
+        [inputTabIndex]="inputTabIndex()"
+        [label]="label()"
+        [name]="name()"
+        [required]="required()"
+        [size]="size()"
+        [value]="currentValue"
+        (inputChange)="onInputChange($event)"
+        (inputBlur)="onInputBlur()"
+      ></modus-wc-radio>
+      @if (customLabel()) {
+        <fabui-modus-wc-label
+          [labelText]="customLabel()"
+          [forId]="inputId()"
+          [required]="required()"
+          [size]="size()"
+        />
+      }
+    </div>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcRadio implements ControlValueAccessor {
@@ -59,29 +78,67 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   inputTabIndex = input<number | undefined>(undefined);
   label = input<string | undefined>(undefined);
   name = input<string | undefined>(undefined);
+  radioDisabled = input(false);
   required = input(false);
   size = input<ModusSize | undefined>(undefined);
 
+  /**
+   * The value this radio button represents within a radio group.
+   *
+   * When provided, the component operates in **group mode**:
+   * - `writeValue(groupValue)` sets the checked state to `groupValue === radioValue()`
+   * - `onInputChange` emits the `radioValue()` string (not a boolean) when checked,
+   *   updating the shared `FormControl` to the selected option value.
+   *
+   * When omitted, the component operates in **boolean mode** (single standalone radio).
+   *
+   * Usage in a radio group with reactive forms:
+   * ```html
+   * @for (mode of modes; track mode) {
+   *   <fabui-modus-wc-radio
+   *     name="myGroup"
+   *     [label]="mode"
+   *     [radioValue]="mode"
+   *     formControlName="myGroup"
+   *   ></fabui-modus-wc-radio>
+   * }
+   * ```
+   */
+  radioValue = input<string | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` inline beside the radio button. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the radio row. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
+
   // ---- Output ----
-  /** Emits the boolean checked state whenever the value changes. */
-  valueChange = output<boolean>();
+  /** In single/boolean mode: emits the checked boolean. In group mode: emits the radioValue string when checked. */
+  valueChange = output<boolean | string>();
 
   // ---- Internal state ----
   currentValue = false;
   isDisabled = false;
 
   private readonly cdr = inject(ChangeDetectorRef);
-  private onChange: (value: boolean) => void = () => undefined;
+  private onChange: (value: boolean | string) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   // ---- ControlValueAccessor ----
 
-  writeValue(value: boolean | null): void {
-    this.currentValue = value ?? false;
+  writeValue(value: string | boolean | null): void {
+    const rv = this.radioValue();
+    if (rv !== undefined) {
+      // Group mode: checked when the incoming group value matches this radio's value.
+      this.currentValue = value === rv;
+    } else {
+      // Boolean mode: treat as a standalone checked/unchecked radio.
+      this.currentValue = typeof value === 'boolean' ? value : !!value;
+    }
     this.cdr.markForCheck();
   }
 
-  registerOnChange(fn: (value: boolean) => void): void {
+  registerOnChange(fn: (value: any) => void): void {
     this.onChange = fn;
   }
 
@@ -97,10 +154,22 @@ export class FabuiModusWcRadio implements ControlValueAccessor {
   // ---- Event handlers ----
 
   onInputChange(event: CustomEvent<InputEvent> | Event): void {
-    const value = extractCheckedValue(event);
-    this.currentValue = value;
-    this.onChange(value);
-    this.valueChange.emit(value);
+    const checked = extractCheckedValue(event);
+    const rv = this.radioValue();
+
+    if (rv !== undefined) {
+      // Group mode: only propagate the change when this radio becomes checked.
+      this.currentValue = checked;
+      if (checked) {
+        this.onChange(rv);
+        this.valueChange.emit(rv);
+      }
+    } else {
+      // Boolean mode.
+      this.currentValue = checked;
+      this.onChange(checked);
+      this.valueChange.emit(checked);
+    }
   }
 
   onInputBlur(): void {

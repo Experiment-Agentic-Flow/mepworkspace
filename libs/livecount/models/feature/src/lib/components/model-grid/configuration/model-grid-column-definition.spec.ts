@@ -63,6 +63,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           width: '50px',
           allowEditing: false,
+          allowSorting: false,
         },
       }
         ,{
@@ -73,6 +74,7 @@ describe('ModelGridColumnDefinition', () => {
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
           width: '14%',
+          allowSorting: true,
         },
       },
       {
@@ -83,6 +85,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           dataType: 'date',
           width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns
+          allowSorting: true,
         },
       },
       {
@@ -93,6 +96,7 @@ describe('ModelGridColumnDefinition', () => {
           cssClass: 'read-only-cell',
           width: '250px',
           allowResizing: false,
+          allowSorting: false,
         },
       },
     ];
@@ -204,6 +208,28 @@ describe('ModelGridColumnDefinition', () => {
 
       // Assert
       expect(usFormatted).not.toBe(gbFormatted);
+    });
+  });
+
+  describe('version column sort configuration', () => {
+    it('version column should have sortOrder asc', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortOrder).toBe('asc');
+    });
+
+    it('version column should have sortIndex 0', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortIndex).toBe(0);
+    });
+
+    it('version column should have a sortingMethod defined', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortingMethod).toBeDefined();
+    });
+
+    it('name column should not have a default sortOrder', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.name.sortOrder).toBeUndefined();
     });
   });
 
