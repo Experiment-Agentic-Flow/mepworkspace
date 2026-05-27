@@ -13,7 +13,7 @@ import { StateService } from "../../application-services/state.service";
 import { UiCommonModule } from '../../ui-common.module';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { ValueChecked } from '../filters/filter-conditions/value-checked';
-import { NoneCondition } from '../filters/filter-conditions/filter-conditions';
+import { NoneCondition } from '../filters/filter-conditions/none-condition';
 import { FieldChooserFieldInfo } from '../field-list/field-chooser-field-info';
 import { KeyboardEventKey } from '../../components/common/keyboard';
 import { ViewConditionInfo } from '../../view/view-condition-info';
