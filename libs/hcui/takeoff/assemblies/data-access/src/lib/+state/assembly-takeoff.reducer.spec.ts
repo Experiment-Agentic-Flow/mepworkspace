@@ -3591,7 +3591,7 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result).toBe(testState);
     });
 
-    it('should allow changes when only selectedStageHeaderKey is set (library-add flow)', () => {
+    it('should allow changes when only selectedStageHeaderKey is set (item search add flow)', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -3739,6 +3739,52 @@ describe('AssemblyTakeoffReducer ', () => {
   });
 
   describe('stageLengthChanged', () => {
+    it('should return state unchanged when neither selectedStageItem nor selectedStageHeaderKey is set', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: undefined,
+        selectedStageHeaderKey: undefined,
+        assemblyLength: 3,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageLengthChanged({ length: 99 }));
+
+      expect(result).toBe(testState);
+    });
+
+    it('should allow changes when only selectedStageHeaderKey is set (item search add flow)', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        selectedStageItem: undefined,
+        selectedStageHeaderKey: headerKey,
+        assemblyLength: 0,
+        assemblyItems: [],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'lib-item-1',
+              description: 'Lib Item',
+              count: 5,
+              length: 0,
+              runsToFill: 1,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyAction.stageLengthChanged({ length: 7 }));
+
+      expect(result.assemblyLength).toBe(7);
+      expect(result.stageHeaders[AssemblyCategory.SpecializedAccessories][0].length).toBe(7);
+    });
+
     it('should update assemblyLength', () => {
       const headerKey = 'header-key-1';
       const testState: AssemblyTakeoffState = {

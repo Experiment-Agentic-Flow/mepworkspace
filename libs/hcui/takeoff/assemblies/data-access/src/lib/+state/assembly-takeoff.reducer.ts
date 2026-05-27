@@ -515,6 +515,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyAction.stageLengthChanged, (state, { length }) => {
+    if (!state.selectedStageItem && !state.selectedStageHeaderKey) return state;
     const header = findSelectedStageHeader(state);
     return {
       ...state,
