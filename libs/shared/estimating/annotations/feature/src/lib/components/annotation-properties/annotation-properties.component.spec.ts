@@ -9,7 +9,7 @@ import {
   AnnotationGroup,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -37,6 +37,7 @@ describe('AnnotationPropertiesComponent', () => {
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let userSettingsApi: UserSettingsApi;
 
   beforeEach(async () => {
@@ -51,6 +52,10 @@ describe('AnnotationPropertiesComponent', () => {
       rightCanvasPanelData: signal(undefined),
       setRightCanvasPanel: jest.fn(),
       closeRightCanvasPanel: jest.fn(),
+    });
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      showAutoOpenAnnotationDetails: signal(true),
     });
 
     userSettingsApi = MockService(UserSettingsApi, {
@@ -82,6 +87,7 @@ describe('AnnotationPropertiesComponent', () => {
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: UserSettingsApi, useValue: userSettingsApi },
         provideZoneChangeDetection()
       ],
@@ -224,8 +230,8 @@ describe('AnnotationPropertiesComponent', () => {
       });
     });
 
-    describe('showAutoOpen', () => {
-      it('should not open annotation details panel when showAutoOpen is false and annotation is selected', () => {
+    describe('showAutoOpenAnnotationDetails', () => {
+      it('should not open annotation details panel when showAutoOpenAnnotationDetails feature is disabled and annotation is selected', () => {
         const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
         jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
@@ -234,9 +240,9 @@ describe('AnnotationPropertiesComponent', () => {
           }
           return signal(defaultValue);
         });
+        (sharedGraphicalTakeoffFeatures as any).showAutoOpenAnnotationDetails = signal(false);
 
         createComponent();
-        fixture.componentRef.setInput('showAutoOpen', false);
 
         selectedAnnotationGroup.next({
           annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
@@ -246,7 +252,7 @@ describe('AnnotationPropertiesComponent', () => {
         expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).not.toHaveBeenCalled();
       });
 
-      it('should open annotation details panel when showAutoOpen is true and annotation is selected', () => {
+      it('should open annotation details panel when showAutoOpenAnnotationDetails feature is enabled and annotation is selected', () => {
         const selectedAnnotationGroup = new BehaviorSubject<AnnotationGroup>(undefined);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup;
         jest.spyOn(userSettingsApi, 'linkedSetting').mockImplementation((key, defaultValue) => {
