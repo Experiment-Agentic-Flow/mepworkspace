@@ -1,17 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { ManagePropertyContainerComponent } from './manage-property-container.component';
-import { TranslocoTestingModule } from '@jsverse/transloco';
-import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { MockComponent, MockDirective, MockService, MockModule } from 'ng-mocks';
-import { DxScrollViewComponent, DxTemplateModule, DxTooltipComponent } from 'devextreme-angular';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
+import { AngularSplitModule } from 'angular-split';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { DxButtonModule, DxScrollViewComponent, DxTemplateModule } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { AddCustomPropertyComponent } from '../add-custom-property/add-custom-property.component';
 import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 import { FilterableItemSelectionEvent, FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
@@ -36,15 +38,8 @@ describe('ManagePropertyContainerComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [
-        ManagePropertyContainerComponent,
-        MockComponent(SplitComponent),
-        MockDirective(SplitAreaDirective),
-        MockComponent(DxScrollViewComponent),
-        MockComponent(DxTooltipComponent),
-        MockComponent(ManagePropertyRowComponent),
-      ],
       imports: [
+        ManagePropertyContainerComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -59,7 +54,21 @@ describe('ManagePropertyContainerComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         provideZoneChangeDetection(),
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(ManagePropertyContainerComponent, {
+        set: {
+          imports: [
+            CommonModule,
+            TranslocoModule,
+            MockModule(AngularSplitModule),
+            MockComponent(DxScrollViewComponent),
+            DxButtonModule,
+            MockComponent(ManagePropertyRowComponent),
+            MockComponent(AddCustomPropertyComponent),
+          ],
+        },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(ManagePropertyContainerComponent);
     component = fixture.componentInstance;
