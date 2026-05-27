@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterModule } from '@angular/router';
 import { ApiMessagesAlertComponent, ApiMessagesModalComponent } from '@hcworkspace/fabui/shared/api-messages/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoModule } from '@jsverse/transloco';
-import { filter, map, Subject, take } from 'rxjs';
+import { EMPTY, filter, finalize, map, merge, of, shareReplay, Subject, switchMap, take, timer } from 'rxjs';
 import { LayoutMenuFacade } from '../+state/layout-menu.facade';
 import { environment } from '../../environments/environment';
 import { NavigationStateService } from '../module-services/navigation-state.service';
@@ -67,6 +67,9 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
   // Profile dropdown state
   showProfileDropdown = signal(false);
 
+  // Route loading state
+  routeLoading = signal(false);
+
   constructor() {
     toSignal(
       this.router.events.pipe(
@@ -100,6 +103,41 @@ export class FabuiLayoutComponent implements OnInit, OnDestroy {
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntilDestroyed()).subscribe((expanded) => {
       this.sideNavExpanded.set(expanded);
     });
+
+    // Track route loading state — debounced start (150ms) + minimum visible time (500ms)
+    const navStart$ = this.router.events.pipe(filter((e) => e instanceof NavigationStart));
+    const navEnd$ = this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd || e instanceof NavigationCancel || e instanceof NavigationError)
+    );
+
+    navStart$
+      .pipe(
+        switchMap(() => {
+          // Eagerly subscribe to navEnd$ now so the event isn't missed during the 150ms debounce window
+          const end$ = navEnd$.pipe(take(1), shareReplay({ bufferSize: 1, refCount: false }));
+          const eagerSub = end$.subscribe();
+
+          return timer(150).pipe(
+            switchMap(() => {
+              if (eagerSub.closed) return EMPTY; // nav finished before debounce — skip indicator
+              const shownAt = Date.now();
+              return merge(
+                of(true),
+                end$.pipe(
+                  switchMap(() => timer(Math.max(0, 500 - (Date.now() - shownAt)))),
+                  map(() => false)
+                )
+              );
+            }),
+            finalize(() => {
+              eagerSub.unsubscribe();
+              this.routeLoading.set(false); // reset if chain is canceled by a new navigation
+            })
+          );
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((loading) => this.routeLoading.set(loading));
 
     // Subscribe to menu options - now separate top and bottom menus
     this.navStateService.menuOptions$.pipe(takeUntilDestroyed()).subscribe((menuOptions) => {
