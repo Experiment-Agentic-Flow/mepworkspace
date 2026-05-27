@@ -14,7 +14,8 @@ import { KeyboardEventKey } from '../../common/keyboard';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
 import { BetweenCondition } from '../filter-conditions/filter-conditions';
-import { FilterItem, FilterSource } from '../filter-conditions/filter-source';
+import { FilterSource } from '../filter-conditions/filter-source';
+import { FilterItem } from '../filter-conditions/filter-item';
 import { InnerFilterComponent } from "./inner-filter.component";
 
 describe(InnerFilterComponent.name, () => {

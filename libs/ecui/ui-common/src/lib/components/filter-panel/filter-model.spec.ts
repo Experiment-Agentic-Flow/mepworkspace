@@ -2,7 +2,7 @@ import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterModel } from './filter-model';
 import { FilterConditionTypes, NoneCondition, EmptyCondition, ContainCondition, StartWithCondition, EndWithCondition, GreaterCondition, GreaterEqualCondition, LessCondition, LessEqualCondition, EqualCondition, NotEqualCondition, BetweenCondition, NotEmptyCondition, IsTrueCondition, IsFalseCondition } from '../filters/filter-conditions/filter-conditions';
-import { ViewConditionInfo } from '../../view/view-info';
+import { ViewConditionInfo } from '../../view/view-condition-info';
 
 describe(FilterModel.name, () => {
 

@@ -12,7 +12,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { UiCommonModule } from '../../ui-common.module';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
+import { ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
+import { ViewColumnInfo } from '../../view/view-column-info';
 import { TestHelper } from '../../test-helper';
 
 describe(ViewPopupComponent.name, () => {

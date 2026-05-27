@@ -1,15 +1,17 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { LabEqDbsPartialState } from './labeqdb.reducer';
+import { LabEqDbsPartialState } from './lab-eq-dbs-partial-state.interface';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { DuplicateLabEqDb, RestoreLabEqDb, ClearLabEqDbUpdateError, LabEqDbHardDelete, ClearRestoredLabEqDb, ClearDeletedLabEqDb, ClearLabEqDb, ClearDuplicatedLabEqDb, ClearCreatedLabEqDb, ClearUpdatedLabEqDb } from './labeqdb.actions';
-import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
+import { LabEqDbDto, LabEqType } from '../models/dto/lab-eq-db-dto';
 import * as LabEqActions from './labeqdb.actions';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
 import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
-import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { LabEqBlendedRateTableDto } from '../models/dto/lab-eq-blended-rate-table-dto';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
 
 @Injectable()
 export class LabEqDbsFacade {

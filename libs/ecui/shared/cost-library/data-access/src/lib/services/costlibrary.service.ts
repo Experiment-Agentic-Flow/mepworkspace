@@ -1,7 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { CostLibraryDto, CostLibraryCreateDto } from '../models/dto/costlibraries/costlibrary';
+import { CostLibraryDto } from '../models/dto/costlibraries/cost-library-dto.interface';
+import { CostLibraryCreateDto } from '../models/dto/costlibraries/cost-library-create-dto.interface';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { ItemDto } from '../models/dto/costlibraries/item';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';

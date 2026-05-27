@@ -5,6 +5,7 @@ import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@jsverse/transloco";
 import { FindCommandNames } from "./find-commandnames";
+import { FindToolbarItem } from "./find-toolbar-item";
 
 export class FindState {
 
@@ -434,12 +435,4 @@ export class FindState {
 
     return found;
   }
-}
-
-export class FindToolbarItem {
-  visible: boolean = true;
-  disabled: boolean = false;
-  checked: boolean = false;
-  toolTip: string = "";
-  constructor(public id: string, public icon: string, public cmdName: string, public isSvgIcon = false) {}
 }

@@ -1,66 +1,10 @@
-import { ViewRec, ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-rec';
+import { ViewRec } from './view-rec.interface';
+import { ViewGroupRec, ViewRecGroupType, GroupRowFactory } from './view-group-rec.interface';
 import { ViewRow } from "./view-row";
 import { TrackableChange } from '@hcworkspace/ecui/utils-common';
-import { ChangeType, ChangeMethod, DataType, ValueToText, UndoableChangeField, UndoableChangeAddRecord, UndoableChangeDeleteRecord } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeType, ChangeMethod, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { AddSubtractZero } from "./view-table";
-
-export interface UpdateViewRecToService {
-  updateViewRec: (typeId: string, entity: ViewRec, fieldNames: string[], changeMethod: ChangeMethod) => void;
-}
-
-export interface AddViewRecToService {
-  addViewRec: (typeId: string, entity: ViewRec, addMethod: string) => void;
-}
-
-export class CssStyleOverride {
-  private static cellStyleTextMap = {
-    backgroundColor: "background-color",
-    color: "color",
-    fontStyle: "font-style",
-    fontWeight: "font-weight",
-    textIndent: "text-indent",
-    textAlign: "text-align",
-    border: "border",
-    borderLeftWidth: "border-left-width"
-  };
-
-  // These are the only style props we are concerned with, add more if you need them - must be same property names as CSSStyleDeclaration
-  // You *must* add an initial value in the static class initialValues() below
-  backgroundColor: string
-  color: string
-  fontStyle: string;
-  fontWeight: string;
-  textIndent: string;
-  textAlign: string;
-  borderLeftWidth: string;
-  border: string;
-
-  static initialValues(): CssStyleOverride {
-    const values = new CssStyleOverride();
-
-    values.backgroundColor = "";
-    values.color = "";
-    values.fontStyle = "";
-    values.fontWeight = "";
-    values.textIndent = "0px";
-    values.border = "";
-    values.borderLeftWidth = "";
-    values.textAlign = "left";
-
-    return values;
-  }
-
-  static cssPropNameToStyleName(prop: string): string {
-    let cssName = CssStyleOverride.cellStyleTextMap[prop];
-    if ( ! cssName) {
-      cssName = prop.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-      CssStyleOverride.cellStyleTextMap[prop] = cssName;
-    }
-
-    return cssName;
-  }
-
-}
+import { CssStyleOverride } from './css-style-override';
 
 // The viewState is given a ViewRecManager to off load certain actions to the owner of the viewRecs
 export interface ViewRecManager {
@@ -101,13 +45,4 @@ export interface ViewRecManager {
   viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
   getViewRecs(): ViewRec[];
   //setViewRecs(viewRecs: ViewRec[]);
-}
-
-export interface UndoableViewRecManager extends ViewRecManager {
-  uiContext: { components: { component: object; data: any }[] };
-  uiContextActiveComponent: { component: object; data: any };
-  applyUiContext(uiContext: { components: { component: any; data: any }[] });
-  doUndoRedoFieldChange: (uc: UndoableChangeField, isRedo: boolean, uiContext: object) => boolean;
-  doUndoRedoAddChange: (uc: UndoableChangeAddRecord, isRedo: boolean, uiContext: object) => boolean;
-  doUndoRedoDeleteChange: (uc: UndoableChangeDeleteRecord, isRedo: boolean, uiContext: object) => boolean;
 }
