@@ -1749,7 +1749,6 @@ describe('MEPGridComponent', () => {
       component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
       component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad = false;
 
-      fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
       fixture.detectChanges();
 
       // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
@@ -1783,7 +1782,6 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource has data', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
-        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
@@ -1980,7 +1978,6 @@ describe('MEPGridComponent', () => {
     describe('Reload', () => {
       it('should show when the datasource is replaced with an empty datasource', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
-        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         component.gridOptions.dataSource = [];
@@ -2001,7 +1998,6 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the datasource is replaced with an empty datasource and has been configured to show on initial load ONLY', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
         component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad = true;
-        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
@@ -3819,7 +3815,7 @@ describe('MEPGridComponent', () => {
       expect(mockObserve).toHaveBeenCalled();
     });
 
-    it('should add resizing class and attach focusedCellChanged listener when container width changes', () => {
+    it('should add resizing class and attach focusedCellChanged and cellClick listeners when container width changes', () => {
       const { fixture, component } = initComponent({ filterRow: {} });
       fixture.detectChanges();
 
@@ -3830,6 +3826,7 @@ describe('MEPGridComponent', () => {
 
       expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(true);
       expect(component.dxGrid.instance.on).toHaveBeenCalledWith('focusedCellChanged', expect.any(Function));
+      expect(component.dxGrid.instance.on).toHaveBeenCalledWith('cellClick', expect.any(Function));
     });
 
     it('should not add resizing class when width has not changed', () => {
@@ -3845,7 +3842,7 @@ describe('MEPGridComponent', () => {
       expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
     });
 
-    it('should not attach multiple focusedCellChanged listeners on repeated resize callbacks', () => {
+    it('should not attach multiple listeners on repeated resize callbacks', () => {
       const { fixture, component } = initComponent({ filterRow: {} });
       fixture.detectChanges();
 
@@ -3864,10 +3861,14 @@ describe('MEPGridComponent', () => {
       const focusedCellChangedCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
         ([eventName]) => eventName === 'focusedCellChanged'
       );
+      const cellClickCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'cellClick'
+      );
       expect(focusedCellChangedCalls.length).toBe(1);
+      expect(cellClickCalls.length).toBe(1);
     });
 
-    it('should remove resizing class and detach listener when focusedCellChanged fires', () => {
+    it('should remove resizing class and detach both listeners when focusedCellChanged fires', () => {
       const { fixture, component } = initComponent({ filterRow: {} });
       fixture.detectChanges();
 
@@ -3887,6 +3888,30 @@ describe('MEPGridComponent', () => {
 
       expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
       expect(component.dxGrid.instance.off).toHaveBeenCalledWith('focusedCellChanged', revealHandler);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('cellClick', revealHandler);
+    });
+
+    it('should remove resizing class when cellClick fires (same cell re-clicked after resize)', () => {
+      const { fixture, component } = initComponent({ filterRow: {} });
+      fixture.detectChanges();
+
+      const gridEl = component.dxGridElementRef.nativeElement;
+      jest.spyOn(gridEl, 'offsetWidth', 'get').mockReturnValue(500);
+
+      resizeCallback([] as any, {} as any);
+
+      // Get the resize revealHandler attached to cellClick (last registration, not the component's own onCellClick)
+      const cellClickCalls = (component.dxGrid.instance.on as jest.Mock).mock.calls.filter(
+        ([eventName]) => eventName === 'cellClick'
+      );
+      const revealHandler = cellClickCalls[cellClickCalls.length - 1][1];
+
+      // Simulate cellClick firing (user clicks the same already-focused cell)
+      revealHandler();
+
+      expect(gridEl.classList.contains('mep-grid--container-resizing')).toBe(false);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('focusedCellChanged', revealHandler);
+      expect(component.dxGrid.instance.off).toHaveBeenCalledWith('cellClick', revealHandler);
     });
 
     it('should allow re-attaching listener after previous handler has fired', () => {
