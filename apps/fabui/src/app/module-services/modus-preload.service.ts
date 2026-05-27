@@ -102,6 +102,9 @@ export class ModusPreloadService {
       .then(() => {
         element = this.document.createElement(tagName) as ModusElement;
         element.style.display = 'none';
+        if (tagName === 'modus-wc-modal') {
+          (element as HTMLElement & { modalId: string }).modalId = 'modus-preload-modal';
+        }
         this.document.body.appendChild(element);
         return element.componentOnReady?.() ?? Promise.resolve();
       })

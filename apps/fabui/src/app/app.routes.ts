@@ -235,7 +235,6 @@ export const appRoutes: Route[] = [
     path: '3Dviewer',
     loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.Viewer3DComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -254,7 +253,6 @@ export const appRoutes: Route[] = [
     // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
     canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
     canDeactivate: [canDeactivateDetachedBomStay],
-    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -276,7 +274,6 @@ export const appRoutes: Route[] = [
     path: 'settings',
     loadComponent: () => import('@hcworkspace/fabui/settings/feature').then((m) => m.SettingsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
