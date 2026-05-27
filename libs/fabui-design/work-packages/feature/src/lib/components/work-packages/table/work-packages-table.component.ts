@@ -121,10 +121,26 @@ export class WorkPackagesTableComponent implements AfterViewInit {
     return map;
   });
 
+  private resizeObserver?: ResizeObserver;
+
   ngAfterViewInit(): void {
     this.ngZone.runOutsideAngular(() => {
       setTimeout(() => this.setupHeaderHorizontalScroll(), 500);
+      this.setupLayoutResizeObserver();
     });
+  }
+
+  /** Refresh grid when the scroll container width changes (e.g. side panel open). */
+  private setupLayoutResizeObserver(): void {
+    const host = this.elRef.nativeElement as HTMLElement;
+    const target = host.closest('.table-scroll-container') ?? host.parentElement;
+    if (!target || typeof ResizeObserver === 'undefined') return;
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.dataGrid?.instance?.updateDimensions();
+    });
+    this.resizeObserver.observe(target);
+    this.destroyRef.onDestroy(() => this.resizeObserver?.disconnect());
   }
 
   /**
@@ -296,5 +312,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
    */
   showColumnChooser(): void {
     this.dataGrid?.instance?.showColumnChooser();
+  }
+
+  /** Re-measure grid after the page layout changes (e.g. side panel open/close). */
+  refreshLayout(): void {
+    this.dataGrid?.instance?.updateDimensions();
   }
 }

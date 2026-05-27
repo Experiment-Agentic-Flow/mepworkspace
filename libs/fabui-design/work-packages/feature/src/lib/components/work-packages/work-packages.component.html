@@ -106,25 +106,27 @@
               }
             </div>
           } @else {
-            <fabui-work-packages-table
-              [workPackages]="workPackages()"
-              [projects]="projects()"
-              [workshops]="workshops()"
-              [selectedIds]="selectedIds()"
-              [totalCount]="totalCount()"
-              [loading]="isLoading()"
-              [loadingMore]="isLoadingMore()"
-              [hideProjectColumn]="embedded()"
-              (selectionChange)="onSelectionChange($event)"
-              (statusChange)="onStatusChange($event)"
-              (priorityChange)="onPriorityChange($event)"
-              (workshopChange)="onWorkshopChange($event)"
-              (rowClick)="onWorkPackagePrimaryActivate($event)"
-              (editClick)="onEditWorkPackage($event)"
-              (deleteClick)="onDeleteWorkPackage($event)"
-              (addGroupClick)="onAddGroupToWorkPackage($event)"
-              (createClick)="onCreateWorkPackage()"
-            />
+            <div class="table-scroll-container">
+              <fabui-work-packages-table
+                [workPackages]="workPackages()"
+                [projects]="projects()"
+                [workshops]="workshops()"
+                [selectedIds]="selectedIds()"
+                [totalCount]="totalCount()"
+                [loading]="isLoading()"
+                [loadingMore]="isLoadingMore()"
+                [hideProjectColumn]="embedded()"
+                (selectionChange)="onSelectionChange($event)"
+                (statusChange)="onStatusChange($event)"
+                (priorityChange)="onPriorityChange($event)"
+                (workshopChange)="onWorkshopChange($event)"
+                (rowClick)="onWorkPackagePrimaryActivate($event)"
+                (editClick)="onEditWorkPackage($event)"
+                (deleteClick)="onDeleteWorkPackage($event)"
+                (addGroupClick)="onAddGroupToWorkPackage($event)"
+                (createClick)="onCreateWorkPackage()"
+              />
+            </div>
           }
         }
 

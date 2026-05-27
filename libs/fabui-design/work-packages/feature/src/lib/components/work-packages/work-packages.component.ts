@@ -377,6 +377,7 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(true);
     this.createPanelOpen.set(this.toolbarPanel()?.activeView() === 'create');
+    this.scheduleTableLayoutRefresh();
   }
 
   onToolbarPanelClosing(): void {
@@ -389,12 +390,19 @@ export class WorkPackagesComponent implements OnInit, OnDestroy {
     this.toolbarPanelClosing.set(false);
     this.toolbarPanelOpen.set(false);
     this.createPanelOpen.set(false);
+    this.scheduleTableLayoutRefresh();
   }
 
   onToolbarPanelResizeChanged(event: { width?: number; height?: number; layout: string }): void {
     if (event.width) {
       this.toolbarPanelWidth.set(event.width);
     }
+    this.scheduleTableLayoutRefresh();
+  }
+
+  private scheduleTableLayoutRefresh(): void {
+    // Run after margin transition so DX measures the scroll container, not squeezed columns
+    setTimeout(() => this.wpTable?.refreshLayout(), 220);
   }
 
   // ============================================
