@@ -9,7 +9,8 @@ import {
   CostLibraryDeleteError,
   ClearCostLibraryError,
 } from './costlibraries.actions';
-import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
+import { CostLibrariesState, initialState, costLibrariesReducer } from './costlibraries.reducer';
+import { CostLibrary } from './cost-library.interface';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 import { CostLibrariesLoadError, LoadCostLibraries } from '../../..';
 

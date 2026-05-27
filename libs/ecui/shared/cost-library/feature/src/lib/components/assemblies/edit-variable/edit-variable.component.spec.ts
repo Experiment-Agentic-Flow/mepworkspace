@@ -8,7 +8,8 @@ import {
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
-import { EditVariableComponent, VariableChoiceRow } from './edit-variable.component';
+import { EditVariableComponent } from './edit-variable.component';
+import { VariableChoiceRow } from './variable-choice-row';
 import { UnitSearchType, SuggestionSelection, TextInputLogic, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { MockComponent } from 'ng-mocks';

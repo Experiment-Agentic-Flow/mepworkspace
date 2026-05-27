@@ -1,5 +1,5 @@
 import { ModifyCellsUtils } from './modify-cells-utils';
-import { ModifyCellsOperation } from './modify-cells-model';
+import { ModifyCellsOperation } from './modify-cells-state';
 
 describe('ModifyCellsUtils', () => {
   describe('getModifiedNumberValue', () => {

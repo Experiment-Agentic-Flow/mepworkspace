@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { TestHelper } from '../../../test-helper';
-import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';

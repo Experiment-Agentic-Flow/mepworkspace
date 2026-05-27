@@ -1,4 +1,6 @@
-import { CreateMEPEstimateDto, MEPEstimate, MEPEstimateDto } from './estimate';
+import { CreateMEPEstimateDto } from './create-mep-estimate-dto';
+import { MEPEstimate } from './mep-estimate';
+import { MEPEstimateDto } from './mep-estimate-dto';
 
 describe('MEPEstimate', () => {
   let stringPayload = '{ "estimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';

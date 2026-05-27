@@ -21,12 +21,12 @@ import {
   ValueToText,
   ChangeMethod,
 } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateItem } from '../../../data/EstimateItem';
-import { Estimate, EstimateInfo } from '../../../data/Estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { Estimate, EstimateInfo } from '../../../data/estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
 import { Pass, PassValue } from '../../../data/pass';
-import { CostItem } from '../../../data/CostItem';
+import { CostItem } from '../../../data/cost-item';
 import {
   ChangeHistoryRow,
   ChangeHistoryRowEntry,
@@ -34,8 +34,9 @@ import {
 } from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
-import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';
-import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
+import { EstimatingEntity } from '../../../data/estimating-entity';
+import { TwineRec } from '../../../data/twine-rec';
+import { TotalsPageRowItem } from '../../../data/totals-page-row-item';
 import { cloneDeep } from 'lodash';
 import { ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 import { Guid } from 'guid-typescript';

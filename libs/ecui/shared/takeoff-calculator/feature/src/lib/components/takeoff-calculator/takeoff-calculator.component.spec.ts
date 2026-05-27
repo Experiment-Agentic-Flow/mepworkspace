@@ -21,12 +21,12 @@ import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/es
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import {
-  AnnotationsChange,
-  PassesChange,
   TakeoffCalculatorComponent,
-  TakeoffCalculatorResult,
   TakeoffCalculatorStatus,
 } from './takeoff-calculator.component';
+import { AnnotationsChange } from './annotations-change';
+import { PassesChange } from './passes-change';
+import { TakeoffCalculatorResult } from './takeoff-calculator-result';
 import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';

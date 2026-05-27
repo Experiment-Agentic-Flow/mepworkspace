@@ -8,7 +8,7 @@ import {
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
 import { EstimateError } from '../models/model';
 import { estimatesQuery } from './estimates.selectors';
 
