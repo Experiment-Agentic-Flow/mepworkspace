@@ -8,6 +8,7 @@ import { EvaluatedFormulaResult } from '../models/evaluated-formula-result';
 import { FormulaEngineFormula } from '../models/formula-engine-formula';
 import { FormulaEngineVariable } from '../models/formula-engine-variable';
 import { FormulaEngineVariableValue } from '../models/formula-engine-variable-value';
+import { EvaluatableFormulas } from '../models/evaluatable-formulas';
 
 const config: FormulaEngineConfig = <any>{ formulaEngineURI: 'https://dev-formulaEngineTest' };
 

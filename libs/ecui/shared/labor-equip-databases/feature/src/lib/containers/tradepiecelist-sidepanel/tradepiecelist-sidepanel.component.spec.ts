@@ -11,6 +11,7 @@ import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hc
 
 import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
+import { TradePieceListCheckBoxChange } from "./trade-piece-list-check-box-change";
 
 describe('TradePieceListSidePanelComponent', () => {
   let component: TradePieceListSidePanelComponent;

@@ -3,6 +3,7 @@ import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ToolbarItem } from './toolbar-item';
 import { ToolbarHelper } from './toolbar-helper';
 import { UndoRedoToolbarHelper } from './undo-redo-toolbar-helper';
+import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
 
 describe('ToolbarItem', () => {
   describe('initialization', () => {
