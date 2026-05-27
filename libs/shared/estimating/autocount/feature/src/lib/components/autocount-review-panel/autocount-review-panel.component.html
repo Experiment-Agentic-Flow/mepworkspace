@@ -12,21 +12,27 @@
         ></mep-autocount-editable-name>
         <div class="view-toggle">
           <button
+            #reviewInGridButton
             class="view-toggle-btn"
             [class.active]="!isReviewingOnDrawing()"
             (click)="reviewInGrid.emit()"
-            title="{{ t('reviewInGridButtonTootltip') }}"
           >
             <img src="assets/estimation/images/grid-view.svg" alt="Grid view" />
           </button>
+          <dx-tooltip [target]="reviewInGridButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div>{{ t('reviewInGridButtonTootltip') }}</div>
+          </dx-tooltip>
           <button
+            #reviewOnDrawingButton
             class="view-toggle-btn"
             [class.active]="isReviewingOnDrawing()"
             (click)="reviewOnDrawing.emit()"
-            title="{{ t('reviewOnDrawingButtonTooltip') }}"
           >
             <img src="assets/estimation/images/drawings.svg" alt="Review on drawing" />
           </button>
+          <dx-tooltip [target]="reviewOnDrawingButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            <div>{{ t('reviewOnDrawingButtonTooltip') }}</div>
+          </dx-tooltip>
         </div>
         @if (showCloseButton()) {
           <i class="modus-icons" role="button" id="closeAutoCountSidePanelBtn" (click)="close.emit()">close</i>
