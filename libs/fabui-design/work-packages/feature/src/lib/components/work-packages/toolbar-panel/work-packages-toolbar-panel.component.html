@@ -1,3 +1,33 @@
+<!-- Shared panel content template (used by both mobile and desktop panels) -->
+<ng-template #panelContent>
+  @if (activeView() === 'create') {
+    <fabui-wp-create-panel-content
+      [projectId]="projectId()"
+      [trimbleConnectProjectId]="trimbleConnectProjectId()"
+      [mode]="createMode()"
+      [workPackage]="editWorkPackage()"
+      (created)="wpCreated.emit($event)"
+      (updated)="wpUpdated.emit($event)"
+      (createdFor3D)="wpCreatedFor3D.emit($event)"
+      (cancelled)="onCreateCancelled()"
+    />
+  } @else if (activeView() === 'filters') {
+    <fabui-work-packages-filter-panel-content
+      [currentFilter]="currentFilter()"
+      (filterChange)="filterChange.emit($event)"
+      (closeRequested)="onCloseRequested()"
+    />
+  } @else if (activeView() === 'settings') {
+    <div class="coming-soon-content">
+      <div class="coming-soon-icon">
+        <modus-wc-icon name="tune" decorative size="md"></modus-wc-icon>
+      </div>
+      <h3>Coming Soon</h3>
+      <p>Work package settings and configuration options will be available in a future update.</p>
+    </div>
+  }
+</ng-template>
+
 <!-- Mobile: Floating FAB toolbar (separate from panel) -->
 @if (isMobileViewport()) {
   <fabui-floating-toolbar
@@ -23,27 +53,13 @@
       [draggable]="false"
       [collapsible]="false"
       [enableMobileSheet]="true"
-      [sheetMaxHeightPercent]="0.85"
-      [showSheetBackdrop]="false"
+      [sheetMaxHeightPercent]="activeView() === 'create' ? 0.9 : 0.85"
+      [showSheetBackdrop]="activeView() === 'create'"
       [panelId]="'work-packages-toolbar-panel-mobile'"
       (panelClose)="onPanelClosed()"
       (resizeChanged)="onResizeChanged($event)"
     >
-      @if (activeView() === 'filters') {
-        <fabui-work-packages-filter-panel-content
-          [currentFilter]="currentFilter()"
-          (filterChange)="filterChange.emit($event)"
-          (closeRequested)="onCloseRequested()"
-        />
-      } @else if (activeView() === 'settings') {
-        <div class="coming-soon-content">
-          <div class="coming-soon-icon">
-            <modus-wc-icon name="tune" decorative size="md"></modus-wc-icon>
-          </div>
-          <h3>Coming Soon</h3>
-          <p>Work package settings and configuration options will be available in a future update.</p>
-        </div>
-      }
+      <ng-container *ngTemplateOutlet="panelContent" />
     </fabui-side-panel>
   }
 } @else {
@@ -82,7 +98,7 @@
             [collapsible]="false"
             [minWidth]="280"
             [maxWidth]="600"
-            [defaultWidth]="340"
+            [defaultWidth]="activeView() === 'create' ? 420 : 340"
             [floatingOffsetX]="0"
             [floatingOffsetY]="0"
             [enableMobileSheet]="false"
@@ -90,21 +106,7 @@
             (panelClose)="onPanelClosed()"
             (resizeChanged)="onResizeChanged($event)"
           >
-            @if (activeView() === 'filters') {
-              <fabui-work-packages-filter-panel-content
-                [currentFilter]="currentFilter()"
-                (filterChange)="filterChange.emit($event)"
-                (closeRequested)="onCloseRequested()"
-              />
-            } @else if (activeView() === 'settings') {
-              <div class="coming-soon-content">
-                <div class="coming-soon-icon">
-                  <modus-wc-icon name="tune" decorative size="md"></modus-wc-icon>
-                </div>
-                <h3>Coming Soon</h3>
-                <p>Work package settings and configuration options will be available in a future update.</p>
-              </div>
-            }
+            <ng-container *ngTemplateOutlet="panelContent" />
           </fabui-side-panel>
         }
       </div>

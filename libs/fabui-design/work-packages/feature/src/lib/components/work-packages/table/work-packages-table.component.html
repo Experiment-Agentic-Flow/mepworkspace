@@ -400,9 +400,12 @@
     <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
-    <modus-wc-button color="primary" (buttonClick)="onCreateClick()">
-      <modus-wc-icon name="add" decorative></modus-wc-icon>
-      New Work Package
-    </modus-wc-button>
+      <modus-wc-button
+        color="primary"
+        (buttonClick)="onCreateClick()"
+      >
+        <modus-wc-icon name="add" decorative></modus-wc-icon>
+        New Work Package
+      </modus-wc-button>
   </div>
 }
