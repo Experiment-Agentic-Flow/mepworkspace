@@ -1,5 +1,5 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { APP_INITIALIZER, CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
@@ -71,8 +71,7 @@ import { SharedApplicationSettingsDataAccessModule } from 'libs/shared/applicati
 import { AuthCallbackErrorInterceptor } from './interceptors/auth-callback-error.interceptor';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { ModusPreloadService } from './module-services/modus-preload.service';
-import { ModusRoutePreloadService } from './module-services/modus-route-preload.service';
+
 import { API_SERVICE_BASE_URI } from './tokens';
 import {
   WorkPackagesDataAccessConfig,
@@ -168,22 +167,6 @@ import {
       provide: WorkPackagesDataAccessConfig,
       useFactory: (corsaApiUrl: string): WorkPackagesDataAccessConfig => ({ corsaApiUrl }),
       deps: [API_SERVICE_BASE_URI],
-    },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: (modusPreloadService: ModusPreloadService) => () => {
-        void modusPreloadService.preloadDefaults().catch(() => undefined);
-      },
-      deps: [ModusPreloadService],
-      multi: true,
-    },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: (modusRoutePreloadService: ModusRoutePreloadService) => () => {
-        modusRoutePreloadService.init();
-      },
-      deps: [ModusRoutePreloadService],
-      multi: true,
     },
     provideWebStorage(webStorageConfig),
   ],
