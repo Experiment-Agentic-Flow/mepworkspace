@@ -1,10 +1,21 @@
 import { I18nPluralPipe } from '@angular/common';
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, OnInit, ViewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { Export, ExportFileStatus } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { format as formatDate } from 'date-fns';
 import { NotificationsManagerService } from '../../services';
 import { FilesGridComponent } from '../files-grid/files-grid.component';
 import { GenerateFileButtonComponent } from '../generate-file-button/generate-file-button.component';
@@ -22,10 +33,9 @@ export class FilesDashboardComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly exportFiles = toSignal<Export[]>(this.fileGenerationFacade.getExports$, {
-    initialValue: null,
-  });
+  readonly exportFiles = signal<Export[]>(null);
   readonly totalFileItems = computed(() => this.exportFiles()?.length ?? 0);
   readonly loading = computed(() => !this.exportFiles());
 
@@ -87,9 +97,27 @@ export class FilesDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.fileGenerationFacade.getExports();
+
+    this.fileGenerationFacade.getExports$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((exports) => {
+      if (exports) {
+        this.exportFiles.set(this.mapExportFiles(exports));
+      }
+    });
   }
 
   openGenerateNewFileWizard(): void {
     this.router.navigate(['/file-generation/wizard']);
+  }
+
+  private mapExportFiles(exports: Export[]): Export[] {
+    return exports.map((exportItem) => ({
+      ...exportItem,
+      createdAt: exportItem.createdAt
+        ? formatDate(new Date(exportItem.createdAt), 'LLL d y hh:mm a').toUpperCase()
+        : exportItem.createdAt,
+      mergeDate: exportItem.mergeDate
+        ? formatDate(new Date(exportItem.mergeDate), 'LLL d y hh:mm a').toUpperCase()
+        : exportItem.mergeDate,
+    }));
   }
 }
