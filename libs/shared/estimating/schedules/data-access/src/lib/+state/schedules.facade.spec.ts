@@ -372,9 +372,9 @@ describe('SchedulesFacade', () => {
   describe('loadSchedules', () => {
     it('should dispatch a loadSchedules action', () => {
       const subject = TestBed.inject(SchedulesFacade);
-      subject.loadSchedules("est_1234", ["Category1", "Category2"]);
+      subject.loadSchedules("est_1234", [["Category1"], ["Category2"]]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: ["Category1", "Category2"], estimateId:"est_1234" }));
+      expect(store.dispatch).toHaveBeenCalledWith(AiDesignationsActions.loadSchedules({listCategories: [["Category1"], ["Category2"]], estimateId:"est_1234" }));
     });
   });
 

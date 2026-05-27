@@ -244,18 +244,6 @@ export class SchedulesEffects {
     )
   );
 
-  listsLoadedFailure$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementEvents.listsLoadedFailure),
-      map(() => {
-         this.toastService.error(
-              this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
-            );
-        return SchedulesActions.loadSchedulesFailed();
-      })
-    )
-  );
-
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.loadSchedules),
