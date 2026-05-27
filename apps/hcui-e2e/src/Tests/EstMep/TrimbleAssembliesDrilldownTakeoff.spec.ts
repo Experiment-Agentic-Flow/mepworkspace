@@ -103,8 +103,13 @@ import { EstimatePage } from "../../Pages/estimate.page";
  *     sibling POM method. Whichever direction the team takes, the
  *     migration is bounded — both options replace the body of the
  *     `verifyRowAgainstApi(...)` call sites, not the call sites
- *     themselves. TODO(HON-XXXXX): file the housekeeping ticket
- *     once the assembly-field mapping is empirically validated.
+ *     themselves. `TODO(HON-XXXXX)`: backfill the real ticket id
+ *     once filed; the `HON-XXXXX` literal is a deliberate
+ *     `git grep`-able marker per the team's four-lens convention
+ *     (see `apps/hcui-e2e/docs/pre-commit-review-prompts.md`,
+ *     "selector-stability audit" — placeholder TODOs are
+ *     explicitly endorsed as flagging the gap for the next sweep
+ *     rather than burying the staleness behind a comment alone).
  */
 
 interface FieldDiff {
@@ -249,20 +254,33 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
   let lastDiscoveredFields: readonly string[] = [];
   let lastEligibleFields: readonly string[] = [];
   // Tracks which eligible fields the verifier ACTUALLY compared (had a
-  // non-undefined API value) vs which were silently skipped because the
-  // API record did not carry that key. The previous log shape
+  // comparable API value of type string / number / null) vs which were
+  // silently skipped because the API value could not be text-compared
+  // against the rendered cell (no API value, or value was an array /
+  // boolean / object the comparison loop has no reliable rendering
+  // contract for). The previous log shape
   // (`Verified ${eligibleFields.length} of ${discoveredFields.length}`)
-  // conflated these two cases: a column with no API value (e.g. the
-  // `workBreakdownN` WBS cells whose values come from a render-time UI
-  // lookup, not the create-POST response) appeared in the "verified"
-  // count even though the comparison loop's `apiValue === undefined`
-  // branch silently continued without checking anything. That inflated
-  // the headline coverage number and obscured a genuine silent-pass
-  // hole: WBS cells in particular are NEVER actually verified by this
-  // helper and rely on the sibling `expectWbsCellsEmpty` call below to
-  // enforce their contract.
+  // conflated these cases: a column with no API value (e.g. the
+  // `workBreakdownN` WBS cells whose values come from a render-time
+  // UI lookup, not the create-POST response) appeared in the
+  // "verified" count even though the comparison loop's
+  // `apiValue === undefined` branch silently continued without
+  // checking anything. That inflated the headline coverage number
+  // and obscured a genuine silent-pass hole: WBS cells in particular
+  // are NEVER actually verified by this helper and rely on the
+  // sibling `expectWbsCellsEmpty` call below to enforce their
+  // contract.
+  //
+  // Booleans and arrays are bucketed alongside `undefined` in
+  // `skippedThisIteration` (rather than being silently dropped from
+  // BOTH buckets, as an earlier version of this code did). Their
+  // grid cells render via custom templates / checkbox glyphs / N/A
+  // formatters with no reliable `innerText()`, so they belong with
+  // the "no comparable value" group — same destination, different
+  // reason. The coverage log spells both reasons out so a reviewer
+  // can audit why a particular column was skipped.
   let lastComparedFields: readonly string[] = [];
-  let lastUndefinedApiFields: readonly string[] = [];
+  let lastSkippedFields: readonly string[] = [];
 
   await expect
     .poll(
@@ -275,7 +293,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
         lastDiscoveredFields = allFields;
         lastEligibleFields = fieldsToVerify;
         const comparedThisIteration: string[] = [];
-        const undefinedThisIteration: string[] = [];
+        const skippedThisIteration: string[] = [];
 
         const snapshot =
           scope === "parent"
@@ -316,10 +334,25 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
             // distinguish "we asserted this cell against the API"
             // from "we walked past this cell because no API value
             // existed to compare against."
-            undefinedThisIteration.push(field);
+            skippedThisIteration.push(field);
             continue;
           }
-          comparedThisIteration.push(field);
+
+          if (Array.isArray(apiValue)) {
+            // Array-typed fields (e.g. a nested `children` collection)
+            // are not currently materialised into a single grid cell
+            // by any audit-trail column we know of, and the verifier
+            // has no rendering contract for them. Bucket into
+            // `skippedThisIteration` rather than letting them fall
+            // through the type-check chain into nowhere — without
+            // this guard, an array-typed column would appear in
+            // neither the `compared_against_api` count nor the
+            // `skipped_no_comparable_value` count, silently
+            // inflating coverage on any future column whose
+            // dataField points at an array.
+            skippedThisIteration.push(field);
+            continue;
+          }
 
           if (apiValue === null) {
             if (!looksLikeNullOrZero(cellNorm)) {
@@ -330,6 +363,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
                 reason: "api-null-but-cell-nonzero",
               });
             }
+            comparedThisIteration.push(field);
             continue;
           }
 
@@ -343,6 +377,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
                 reason: "string-mismatch",
               });
             }
+            comparedThisIteration.push(field);
             continue;
           }
 
@@ -360,19 +395,29 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
                 reason: `number-mismatch (tolerance=${TOLERANCE})`,
               });
             }
+            comparedThisIteration.push(field);
             continue;
           }
 
           if (typeof apiValue === "boolean") {
             // Booleans render via custom templates / checkboxes; no
-            // reliable text to read. Skip.
+            // reliable text to read. Bucketed as "no comparable
+            // value" — same destination as the `undefined` branch
+            // because the verifier cannot honestly assert anything
+            // about a boolean cell from the rendered text.
+            skippedThisIteration.push(field);
             continue;
           }
 
-          // Arrays, objects we didn't flatten further — skip silently.
+          // Other complex types (plain objects we didn't flatten
+          // further, functions, symbols) — also bucketed as
+          // skipped. The coverage log surfaces these so a reviewer
+          // can spot a column whose API value the verifier doesn't
+          // know how to compare.
+          skippedThisIteration.push(field);
         }
         lastComparedFields = comparedThisIteration;
-        lastUndefinedApiFields = undefinedThisIteration;
+        lastSkippedFields = skippedThisIteration;
         return diffs;
       },
       {
@@ -398,26 +443,32 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
   //   - SKIP_LIST_SKIPPED: caller-opted-out fields (transform-rendered
   //     cells like `catalog` / `priceOrigin` / `drawingId`).
   //   - COMPARED_AGAINST_API: fields where the API record carried a
-  //     value AND the comparison succeeded — this is the HONEST
-  //     coverage number.
-  //   - SKIPPED_NO_API_VALUE: fields the grid rendered but the API
-  //     record did not carry (WBS columns are the canonical example;
-  //     they are rendered by a UI-only lookup against the estimate's
-  //     tree subscriptions). These remain a coverage hole at this
-  //     helper's layer; the spec compensates with the sibling
-  //     `expectWbsCellsEmpty` call.
+  //     comparable value (string / number / null) AND the comparison
+  //     succeeded — this is the HONEST coverage number.
+  //   - SKIPPED_NO_COMPARABLE_VALUE: fields the grid rendered but the
+  //     API record either (a) did not carry the key at all (WBS
+  //     columns are the canonical example — rendered by a UI-only
+  //     lookup against the estimate's tree subscriptions; the spec
+  //     compensates via the sibling `expectWbsCellsEmpty` call), or
+  //     (b) carried a value that the verifier has no rendering
+  //     contract for (array / boolean / nested object — DevExtreme
+  //     uses custom templates / checkboxes / `N/A` formatters for
+  //     these and `.innerText()` is unreliable).
   // A previous incarnation of this log claimed "Verified N of M"
-  // where N was the eligible count (including the SKIPPED_NO_API
-  // population), which overstated coverage. The explicit four-bucket
-  // breakdown removes that ambiguity without altering the verifier's
-  // behaviour — same comparisons, more honest reporting.
+  // where N was the eligible count (including the SKIPPED population),
+  // which overstated coverage. The explicit four-bucket breakdown
+  // removes that ambiguity. A subsequent fix moved booleans / arrays
+  // from being silently dropped from BOTH buckets (the worst kind of
+  // accounting hole) into the SKIPPED_NO_COMPARABLE_VALUE bucket so
+  // the headline number stays trustworthy when a future column's
+  // dataField points at one of those types.
   console.log(
     `[${contextLabel}] coverage: ` +
       `discovered=${lastDiscoveredFields.length}, ` +
       `eligible_after_skip_list=${lastEligibleFields.length}, ` +
       `compared_against_api=${lastComparedFields.length}, ` +
-      `skipped_no_api_value=${lastUndefinedApiFields.length} ` +
-      `[${lastUndefinedApiFields.join(", ") || "—"}], ` +
+      `skipped_no_comparable_value=${lastSkippedFields.length} ` +
+      `[${lastSkippedFields.join(", ") || "—"}], ` +
       `caller_skip_list=${[...skipFields].length} ` +
       `[${[...skipFields].join(", ")}]. ` +
       `Compared fields: ${lastComparedFields.join(", ")}.`
@@ -587,8 +638,14 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
     // Step 4 — Ensure Trimble Assemblies is the selected provider.
     await assembliesTab.ensureTrimbleAssembliesProvider();
 
-    // Step 5 — Register the commit POST listener BEFORE any UI step
-    // that could trigger the request (HON-38228 race-prevention).
+    // Step 5 — Register the commit POST listener BEFORE the drilldown
+    // walk, result-selection, and Commit click — the three steps that
+    // could trigger the assembly create POST (HON-38228 race-prevention).
+    // The listener IS registered AFTER `ensureTrimbleAssembliesProvider`
+    // (step 4) because provider selection does not fire any
+    // `assemblylineitem` request; if a future provider-selection
+    // implementation ever does, this listener position needs to move
+    // up accordingly.
     //
     // URL anchor — explicit end-of-path (`?` or `$`) to ensure ONLY the
     // create endpoint matches. The sibling `…/assemblylineitem/`

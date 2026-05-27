@@ -832,7 +832,44 @@ export class AssembliesTabPage extends BasePage {
       //
       // Whether we just expanded the container or it was already
       // expanded, the first child is the next visible row in the
-      // collection.
+      // collection — but the children may not be in the DOM yet if
+      // this is the initial-render moment for an already-expanded
+      // container. DevExtreme can mark `aria-expanded="true"`
+      // synchronously when materialising a row whose expanded state
+      // is restored from cached state, while the lazy-load effect
+      // (`SearchFilterEffects.beginLoadChildrenForCategory$`) is
+      // still in flight. Without this guard the walker would advance
+      // `cursor` past the parent before the first child arrived,
+      // read the parent's NEXT SIBLING as if it were a child, and
+      // descend into the wrong subtree.
+      //
+      // Same readiness pattern as the collapsed branch above, just
+      // without the preceding click and `aria-expanded` flip wait.
+      // Cheap when children are already present (poll returns on
+      // first attempt) and load-bearing when they aren't.
+      if (ariaExpanded === "true") {
+        const parentLevel = await currentRow.getAttribute("aria-level");
+        const expectedChildLevel =
+          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+        if (expectedChildLevel !== null) {
+          await expect
+            .poll(
+              async () =>
+                this.drilldownRows.nth(cursor + 1).getAttribute("aria-level"),
+              {
+                timeout: 10_000,
+                message:
+                  `Already-expanded container at cursor=${cursor} ` +
+                  `(aria-level=${parentLevel}) advanced without its ` +
+                  `first child appearing at aria-level=` +
+                  `${expectedChildLevel}. The lazy-load effect may still ` +
+                  `be in flight; check the network tab for the filter ` +
+                  `adapter's child-categories request.`,
+              }
+            )
+            .toBe(expectedChildLevel);
+        }
+      }
       cursor++;
     }
 
