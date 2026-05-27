@@ -37,7 +37,7 @@ import dxDataGrid, {
   InitializedEvent,
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
@@ -89,7 +89,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   readonly onDxGridInitialized = output<InitializedEvent>();
 
   isGroupingApplied = signal(false);
-  isInfoGraphicVisible$: Observable<boolean>;
+  isInfoGraphicVisible = signal(false);
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
     return `${this.renderedGridHeight - this.toolbarHeightOffset}px`;
@@ -784,7 +784,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupInfoGraphic() {
     let isInitialLoad = true;
-    this.isInfoGraphicVisible$ = this.itemCountService.totalCount$.pipe(
+    this.itemCountService.totalCount$.pipe(
       map(
         (count) =>
           (count <= 0 && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
@@ -792,8 +792,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       ),
       tap(() => {
         isInitialLoad = false;
-      })
-    );
+      }),
+      takeUntil(this.destroyed$)
+    ).subscribe(visible => this.isInfoGraphicVisible.set(visible));
   }
 
   onGroupingChanged() {
@@ -938,10 +939,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       if (!revealHandler) {
         revealHandler = () => {
           this.dxGrid?.instance?.off('focusedCellChanged', revealHandler);
+          this.dxGrid?.instance?.off('cellClick', revealHandler);
           revealHandler = null;
           el.classList.remove('mep-grid--container-resizing');
         };
         this.dxGrid?.instance?.on('focusedCellChanged', revealHandler);
+        this.dxGrid?.instance?.on('cellClick', revealHandler);
       }
     });
 
