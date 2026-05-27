@@ -158,7 +158,6 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    title: 'Work Packages',
     providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
@@ -176,7 +175,6 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    title: 'Work Packages',
     providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
