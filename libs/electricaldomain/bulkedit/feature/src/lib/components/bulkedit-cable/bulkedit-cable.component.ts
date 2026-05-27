@@ -7,7 +7,6 @@ import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeC
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { DxLoadIndicatorModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import { firstValueFrom } from 'rxjs';
