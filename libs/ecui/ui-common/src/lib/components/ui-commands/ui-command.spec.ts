@@ -1,4 +1,5 @@
-import { CommandRouter, CommandState } from './services/command-router';
+import { CommandRouter } from './services/command-router';
+import { CommandState } from './services/command-state';
 import { UiCommand } from './ui-command';
 
 describe(UiCommand.name, () => {

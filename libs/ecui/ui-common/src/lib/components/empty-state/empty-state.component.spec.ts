@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { EmptyStateComponent, EmptyStateData } from './empty-state.component';
+import { EmptyStateComponent } from './empty-state.component';
+import { EmptyStateData } from './empty-state-data';
 
 describe(EmptyStateComponent.name, () => {
   let fixture: ComponentFixture<EmptyStateComponent>;
