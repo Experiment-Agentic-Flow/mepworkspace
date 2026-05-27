@@ -12,7 +12,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, filter, map, merge, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, concatMap, filter, from, map, merge, of, reduce, switchMap, take, takeUntil } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/schedules/tokens';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -259,44 +259,53 @@ export class SchedulesEffects {
   loadSchedules$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SchedulesActions.loadSchedules),
-      map((action) => {
-        return ContentListManagementCommands.loadLists({ categories: action.listCategories, entityId: action.estimateId });
-      })
-    )
-  );  
-  
-  expandedListsLoadedSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
-      filter((_) => this.schedulesFacade.loadingInProgress()),
-      mergeMap((action) => {
-        if (!action.loadedLists || action.loadedLists.length === 0) {
-          return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
-        }
+      switchMap((action) => {
+        const { listCategories, estimateId } = action;
 
-        return this.schedulesService.getAiDesignationsByListIds(action.loadedLists.map(list => list.id)).pipe(
-          map((assemblies) => {
-            const aiSchedules = action.loadedLists.map(list => {
-              const schedule: AISchedule = {
-                id: Guid.create().toString(),
-                drawingId: '',
-                designations: assemblies.filter(assembly => assembly.listId === list.id).map(assembly => ({
-                  id: assembly.id,
-                  key: assembly.key,
-                  description: assembly.description,
-                })),
-                name: list.description,
-                category: assemblies.find(assembly => assembly.listId === list.id)?.scheduleCategory || ''
-              };
-              return schedule;
-            });
-            return SchedulesActions.loadSchedulesSuccess({ schedules: aiSchedules });
-          }),
-          catchError((error) => {
-            this.toastService.error(
-               this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+        const failure$ = this.actions$.pipe(
+          ofType(ContentListManagementEvents.listsLoadedFailure),
+          take(1)
+        );
+
+        return from(listCategories).pipe(
+          concatMap((category) => {
+            this.store.dispatch(
+              ContentListManagementCommands.loadLists({ categories: category, entityId: estimateId })
             );
-            return of(SchedulesActions.loadSchedulesFailed());
+            return this.actions$.pipe(
+              ofType(ContentListManagementEvents.expandedListsLoadedSuccess),
+              filter((_): boolean => !!this.schedulesFacade.loadingInProgress()),
+              take(1)
+            );
+          }),
+          takeUntil(failure$),
+          reduce((acc: any[], event) => [...acc, ...(event.loadedLists || [])], []),
+          switchMap((loadedLists) => {
+            if (!loadedLists.length) {
+              return of(SchedulesActions.loadSchedulesSuccess({ schedules: [] }));
+            }
+
+            return this.schedulesService.getAiDesignationsByListIds(loadedLists.map((list) => list.id)).pipe(
+              map((assemblies) =>
+                SchedulesActions.loadSchedulesSuccess({
+                  schedules: loadedLists.map((list) => ({
+                    id: Guid.create().toString(),
+                    drawingId: '',
+                    designations: assemblies
+                      .filter((assembly) => assembly.listId === list.id)
+                      .map((assembly) => ({ id: assembly.id, key: assembly.key, description: assembly.description })),
+                    name: list.description,
+                    category: assemblies.find((assembly) => assembly.listId === list.id)?.scheduleCategory || '',
+                  } as AISchedule)),
+                })
+              ),
+              catchError(() => {
+                this.toastService.error(
+                  this.translocoService.translate('schedulesDataAccess.effects.loadSchedulesFailed')
+                );
+                return of(SchedulesActions.loadSchedulesFailed());
+              })
+            );
           })
         );
       })
