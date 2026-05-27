@@ -11,7 +11,7 @@ import { AllEstimatesPage } from "../../Pages/all-estimates.page";
 import { EstimatePage } from "../../Pages/estimate.page";
 
 /**
- * HON-???? — Count-based Trade Service item takeoff via category drilldown
+ * HON-38419 — Count-based Trade Service item takeoff via category drilldown
  * (with audit-trail validation).
  *
  * Exercises the **category browse / drilldown** path of the Library / Item
