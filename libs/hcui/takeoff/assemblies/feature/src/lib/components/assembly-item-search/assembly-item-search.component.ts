@@ -1,8 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output, computed} from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, computed } from '@angular/core';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ContentSearchOptions,
+  ContentSearchProviderConfig,
+  SharedContentUnifiedSearchFeatureModule,
+} from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslocoModule } from '@jsverse/transloco';
@@ -49,7 +53,12 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   favoritesContentSearchOptions = new ContentSearchOptions();
   assembliesContentSearchOptions = new ContentSearchOptions();
   private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
-  isSpecializedTakeoff = computed(() => this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedBase);
+  isSpecializedTakeoff = computed(
+    () =>
+      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedBase ||
+      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedAccessories ||
+      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedWiring
+  );
 
   get toolbarOptions() {
     return ToolbarOptions;
