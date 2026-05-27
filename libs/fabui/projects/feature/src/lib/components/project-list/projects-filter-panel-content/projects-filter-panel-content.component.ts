@@ -879,7 +879,7 @@ export class ProjectsFilterPanelContentComponent {
 
         const option = section.options.find((opt) => opt.value === value);
         const rawLabel = option?.label || value;
-        const displayLabel = value === '' ? this.translocoService.translate('projects.filter.undefinedOption') : rawLabel;
+        const displayLabel = value === '' ? this.translocoService.translate('projects.filter.none') : rawLabel;
         const formatter = config.labelFormatters?.[section.id];
         const finalLabel = formatter ? formatter(displayLabel) : displayLabel;
 
