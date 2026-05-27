@@ -346,7 +346,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     describe('autoOpen', () => {
       it('should open the takeoff calculator panel when auto-open is enabled and an annotation is selected', () => {
-        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>(undefined);
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
         spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
 
@@ -363,7 +363,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       });
 
       it('should close the takeoff calculator panel when auto-open is enabled and annotation is deselected', () => {
-        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>({ annotations: [{}] } as AnnotationGroup);
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
         spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
 
@@ -379,8 +379,78 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         expect(toggler.closeTakeoffCalculatorPanel).toHaveBeenCalled();
       });
 
+      it('should not close the takeoff calculator panel on initialisation when no annotation is selected and auto-open is enabled', () => {
+        // Arrange
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
+
+        const localToggler = TestBed.inject(GraphicalTakeoffCalculatorToggler);
+        const closeSpy = spyOn(localToggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+
+        // Act
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Assert
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not close the takeoff calculator panel when it was opened manually (not auto-opened) and annotation is deselected', () => {
+        // Arrange
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => signal(true) as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // Act – open the panel manually (not through auto-open)
+        toggler.openTakeoffCalculatorPanel();
+        fixture.detectChanges();
+
+        const closeSpy = spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        // Assert – panel must NOT be closed because it was not auto-opened
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not close the panel when auto-open is toggled OFF then ON and no annotation is selected (stale flag reset)', () => {
+        // Arrange – start with auto-open ON and an annotation selected so the flag is set
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>({ annotations: [{}] } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
+        const autoOpenSignal = signal(true);
+        spyOn(userSettingsApi, 'linkedSetting').and.callFake((_key, _defaultValue) => autoOpenSignal as any);
+
+        fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        // autoOpenedTakeoffCalculatorPanel is now true
+
+        // Turn auto-open OFF (flag must be cleared on the early-return path)
+        autoOpenSignal.set(false);
+        fixture.detectChanges();
+
+        // Deselect annotation while auto-open is OFF (effect returns early, so flag stays cleared)
+        selectedAnnotationGroup$.next(undefined);
+        fixture.detectChanges();
+
+        // Re-enable auto-open – no annotation selected, flag should be false → no close
+        const closeSpy = spyOn(toggler, 'closeTakeoffCalculatorPanel').and.callThrough();
+        autoOpenSignal.set(true);
+        fixture.detectChanges();
+
+        // Assert
+        expect(closeSpy).not.toHaveBeenCalled();
+      });
+
       it('should not affect the panel when auto-open is disabled and an annotation is selected', () => {
-        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup>(undefined);
+        const selectedAnnotationGroup$ = new BehaviorSubject<AnnotationGroup | undefined>(undefined);
         annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroup$;
 
         fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
