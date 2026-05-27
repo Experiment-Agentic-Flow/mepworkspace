@@ -1,6 +1,6 @@
 <ng-container *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
   <ng-template #rightCanvasPanelHeaderTemplate>
-    @if (showAutoOpen()) {
+    @if (graphicalTakeoffFeatures.showAutoOpenAnnotationDetails()) {
       <mep-toggle-button
         id="autoOpenAnnotationDetailsToggle"
         [labelValue]="t('autoOpen')"

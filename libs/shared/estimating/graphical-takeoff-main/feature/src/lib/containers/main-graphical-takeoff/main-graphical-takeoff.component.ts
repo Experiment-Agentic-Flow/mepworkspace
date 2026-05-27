@@ -167,7 +167,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, AfterViewInit, OnD
 
   readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
   readonly selectedAddersElevation = this.annotationsFacade.selectedAnnotationsAdderElevation;
-  readonly showAutoOpenAnnotationDetails = this.sharedGraphicalTakeoffFeatures.showAutoOpenAnnotationDetails;
 
   adderElevationMode: '' | 'Elevation' | 'Adder' = '';
 
