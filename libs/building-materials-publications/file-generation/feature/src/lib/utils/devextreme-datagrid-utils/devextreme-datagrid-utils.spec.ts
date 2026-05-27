@@ -38,30 +38,46 @@ describe('DevextremeDatagridUtils', () => {
   });
 
   describe('hasSortingApplied', () => {
-    it('should return true when fullName contains sortOrder', () => {
-      const event = {
-        fullName: 'columns[0].sortOrder',
-      } as DxDataGridTypes.OptionChangedEvent;
+    it('should return true when at least one visible column has sort order', () => {
+      const dataGrid = {
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue([{ sortOrder: 'asc' }, { sortOrder: undefined }]),
+        },
+      } as unknown as DxDataGridComponent;
 
-      const result = devextremeDatagridUtils.hasSortingApplied(event);
+      const result = devextremeDatagridUtils.hasSortingApplied(dataGrid);
 
       expect(result).toBe(true);
     });
 
-    it('should return false when fullName does not contain sortOrder', () => {
-      const event = {
-        fullName: 'columns[0].caption',
-      } as DxDataGridTypes.OptionChangedEvent;
+    it('should return false when no visible columns have sort order', () => {
+      const dataGrid = {
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue([{ sortOrder: undefined }, {}]),
+        },
+      } as unknown as DxDataGridComponent;
 
-      const result = devextremeDatagridUtils.hasSortingApplied(event);
+      const result = devextremeDatagridUtils.hasSortingApplied(dataGrid);
 
       expect(result).toBe(false);
     });
 
-    it('should return undefined when event is missing', () => {
-      const event = undefined;
+    it('should return false when visible columns are not available', () => {
+      const dataGrid = {
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue(undefined),
+        },
+      } as unknown as DxDataGridComponent;
 
-      const result = devextremeDatagridUtils.hasSortingApplied(event);
+      const result = devextremeDatagridUtils.hasSortingApplied(dataGrid);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return undefined when datagrid is missing', () => {
+      const dataGrid = undefined;
+
+      const result = devextremeDatagridUtils.hasSortingApplied(dataGrid);
 
       expect(result).toBe(undefined);
     });

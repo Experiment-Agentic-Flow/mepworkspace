@@ -21,7 +21,7 @@
           [scrolling]="{ useNative: false, showScrollbar: 'onHover', rowRenderingMode: 'virtual' }"
           [selectedRowKeys]="[selectedValue()?.docSelectKey]"
           (onSelectionChanged)="manufacturerChanged($event)"
-          (onOptionChanged)="updateFilterSortingAppliedState($event)"
+          (onContentReady)="updateFilterSortingAppliedState()"
         >
           <dxo-data-grid-paging [pageSize]="pager.pageSize()" [pageIndex]="pager.currentPage() - 1" />
           <dxo-pager [visible]="false" />
@@ -106,7 +106,7 @@
           ></dxi-data-grid-column>
         </dx-data-grid>
       </div>
-      <mep-grid-pager #pager [items]="manufacturers() ?? []" />
+      <mep-grid-pager #pager [items]="manufacturers() ?? []" [grid]="dataGrid" />
     }
   </div>
 </div>

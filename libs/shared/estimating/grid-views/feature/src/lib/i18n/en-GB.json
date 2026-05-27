@@ -4,7 +4,8 @@
     "saveAs":"Save As",
     "deleteView":"Delete View",
     "discardChanges":"Discard Changes",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "saveChangesFailureToast": "Failed to save changes"
   },
   "manageView": {
     "saveNewView": "Save New View"

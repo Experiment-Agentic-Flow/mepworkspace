@@ -117,6 +117,10 @@ export class ProjectsFilterPanelContentComponent {
   readonly projectTypePicklist = signal<Array<{ value: string; label: string }>>([]);
 
   constructor() {
+    if (!this.sharedFacade.picklistsRead()) {
+      this.sharedFacade.getPicklists(['projectType']);
+    }
+
     combineLatest({
       projectTypePicklist: this.sharedFacade.projectTypePicklist$,
       // Other picklists can be added here as needed
