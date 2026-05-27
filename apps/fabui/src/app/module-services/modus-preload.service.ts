@@ -78,7 +78,13 @@ export class ModusPreloadService {
    */
   preloadAll(): Promise<void> {
     if (!this.allPreloaded) {
-      this.allPreloaded = this.preload(Object.keys(MODUS_COMPONENT_TAGS) as ModusComponentName[]);
+      this.allPreloaded = new Promise<void>((resolve) => {
+        if (typeof requestIdleCallback !== 'undefined') {
+          requestIdleCallback(() => resolve());
+        } else {
+          setTimeout(resolve, 0);
+        }
+      }).then(() => this.preload(Object.keys(MODUS_COMPONENT_TAGS) as ModusComponentName[]));
     }
     return this.allPreloaded;
   }
@@ -88,32 +94,28 @@ export class ModusPreloadService {
       return Promise.resolve();
     }
 
+    const container = this.document.createElement('div');
+    container.style.display = 'none';
+    container.setAttribute('aria-hidden', 'true');
+    this.document.body.appendChild(container);
+
     return Promise.all(
-      components.map((component) => this.preloadComponent(component).catch(() => undefined))
-    ).then(() => undefined);
-  }
-
-  private preloadComponent(component: ModusComponentName): Promise<void> {
-    const tagName = MODUS_COMPONENT_TAGS[component];
-    let element: ModusElement | null = null;
-
-    return customElements
-      .whenDefined(tagName)
-      .then(() => {
-        element = this.document.createElement(tagName) as ModusElement;
-        element.style.display = 'none';
-        if (tagName === 'modus-wc-modal') {
-          (element as HTMLElement & { modalId: string }).modalId = 'modus-preload-modal';
-        }
-        this.document.body.appendChild(element);
-        return element.componentOnReady?.() ?? Promise.resolve();
+      components.map((component) => {
+        const tagName = MODUS_COMPONENT_TAGS[component];
+        return customElements
+          .whenDefined(tagName)
+          .then(() => {
+            const element = this.document.createElement(tagName) as ModusElement;
+            if (tagName === 'modus-wc-modal') {
+              (element as HTMLElement & { modalId: string }).modalId = 'modus-preload-modal';
+            }
+            container.appendChild(element);
+            return element.componentOnReady?.() ?? Promise.resolve();
+          })
+          .catch(() => undefined);
       })
-      .catch(() => undefined)
-      .finally(() => {
-        if (element?.isConnected) {
-          element.remove();
-        }
-      })
-      .then(() => undefined);
+    ).then(() => {
+      container.remove();
+    });
   }
 }
