@@ -9,8 +9,8 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, } from '@hcworkspace/ecui/ui-common';
 import { of, throwError } from 'rxjs';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from "./totalspageitems-spreadsheetrowcell-commandexecuter";
 
 describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {

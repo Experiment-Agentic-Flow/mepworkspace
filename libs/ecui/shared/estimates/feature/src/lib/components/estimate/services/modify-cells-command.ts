@@ -20,13 +20,13 @@ import { ViewRow } from '@hcworkspace/ecui/ui-common';
 import {
   EstimateItem,
   EstimateItemParentFooter,
-} from '../../../data/EstimateItem';
+} from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 import { ModalAdapterIds } from '../modal-adapter-ids';
-import { CostItem } from '../../../data/CostItem';
+import { CostItem } from '../../../data/cost-item';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 export class ModifyCellsCommand {

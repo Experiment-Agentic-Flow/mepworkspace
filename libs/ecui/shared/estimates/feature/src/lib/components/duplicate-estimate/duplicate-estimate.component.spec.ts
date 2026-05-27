@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientModule } from '@angular/common/http';
-import { DuplicateEstimateComponent, DuplicateEstimateData } from './duplicate-estimate.component';
+import { DuplicateEstimateComponent } from './duplicate-estimate.component';
+import { DuplicateEstimateData } from './duplicate-estimate-data';
 
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';

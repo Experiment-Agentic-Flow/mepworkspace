@@ -18,7 +18,9 @@ import {
   SelectProject,
   UpdateProject,
 } from './projects.actions';
-import { ProjectsState, Entity, initialProjectsState, projectsReducer, ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
+import { initialProjectsState, projectsReducer, ECUI_PROJECTS_FEATURE_KEY } from './projects.reducer';
+import { ProjectsState } from './projects-state.interface';
+import { Entity } from './entity.interface';
 import { ProjectService } from '../services/project.service';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';

@@ -1,7 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { CreateProjectComponent, ConnectLicense } from './create-project.component';
+import { CreateProjectComponent } from './create-project.component';
+import { ConnectLicense } from './connect-license';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
 import { TranslocoTestingModule } from '@jsverse/transloco';

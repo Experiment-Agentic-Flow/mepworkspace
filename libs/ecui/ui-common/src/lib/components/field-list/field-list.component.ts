@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
-import { FieldChooserFieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
+import { FieldChooserFieldInfo, FieldInfoSelectionMode } from './field-chooser-field-info';
+import { FieldInfoHeader, FieldInfoHeaderMode } from './field-info-header';
 import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';

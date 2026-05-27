@@ -3,13 +3,7 @@ import { UnitSearchProvider, SuggestionSelection, AutoCompleteComponent } from '
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-
-export class UnitCustomEditor {
-  dataTypeId: string;
-  unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
-  translations: {[key: string]: string} = { placeholder: "" };
-  showingDropdown = false;
-}
+import { UnitCustomEditor } from './unit-custom-editor';
 
 @Component({
   selector: 'unit-editor',

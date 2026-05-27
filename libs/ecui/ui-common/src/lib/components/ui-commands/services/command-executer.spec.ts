@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { CommandExecuter, CommandNameMap } from './command-executer';
-import { CommandRouter, CommandState } from './command-router';
+import { CommandExecuter } from './command-executer';
+import { CommandNameMap } from './command-name-map';
+import { CommandRouter } from './command-router';
+import { CommandState } from './command-state';
 
 class TestCommandNames {
   static get Refresh(): string {

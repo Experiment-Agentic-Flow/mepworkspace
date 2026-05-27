@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { EstimateItemsPartialState } from './estimate-items.reducer';
+import { EstimateItemsPartialState } from './estimate-items-state.interface';
 import { estimateItemsQuery } from './estimate-items.selectors';
 import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';

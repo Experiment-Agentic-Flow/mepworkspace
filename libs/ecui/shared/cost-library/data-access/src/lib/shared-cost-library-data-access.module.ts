@@ -4,7 +4,8 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { AssembliesFacade } from './+state/assemblies/assemblies.facade'
 import { AssembliesEffects } from './+state/assemblies/assemblies.effects'
-import * as fromAssemblies from './+state/assemblies/assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY } from './+state/assemblies/assemblies-state.interface';
+import { reducer as assembliesReducer } from './+state/assemblies/assemblies.reducer';
 import {
   COSTLIBRARIES_FEATURE_KEY,
   initialState as costlibrariesInitialState,
@@ -18,7 +19,7 @@ import { HttpClientModule } from '@angular/common/http';
 @NgModule({
   imports: [CommonModule, HttpClientModule, StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, { initialState: costlibrariesInitialState }),
     EffectsModule.forFeature([CostLibrariesEffects]),
-    StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer),
+    StoreModule.forFeature(ASSEMBLIES_FEATURE_KEY, assembliesReducer),
     EffectsModule.forFeature([AssembliesEffects])],
   providers: [CostLibrariesFacade, AssembliesFacade]
 
