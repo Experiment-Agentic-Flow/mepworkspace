@@ -54,6 +54,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   private readonly selectedAnnotationGroupSignal = toSignal(this.annotationsFacade.selectedAnnotationGroup$);
+  private autoOpenedTakeoffCalculatorPanel = false;
 
   customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
@@ -125,13 +126,16 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     effect(() => {
       if (!this.autoOpenEnabled()) {
+        this.autoOpenedTakeoffCalculatorPanel = false;
         return;
       }
       const group = this.selectedAnnotationGroupSignal();
       const hasSelection = !!group?.annotations?.length;
       if (hasSelection) {
+        this.autoOpenedTakeoffCalculatorPanel = true;
         this.toggler.openTakeoffCalculatorPanel();
-      } else {
+      } else if (this.autoOpenedTakeoffCalculatorPanel) {
+        this.autoOpenedTakeoffCalculatorPanel = false;
         this.toggler.closeTakeoffCalculatorPanel();
       }
     });
