@@ -1,3 +1,56 @@
+@use 'trimbleThemes/core/mixins' as *;
+
 :host {
   display: block;
+  height: 100%;
+}
+
+.stage-items-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.selected-item-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+
+  .selected-item-description {
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+.header-details-container {
+  @include contentStack;
+  width: 50%;
+}
+
+:host ::ng-deep .measure-container {
+  display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1;
+  }
+
+  .clear-button {
+    position: sticky;
+    float: right;
+    margin-top: -24px;
+    margin-right: 4px;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
 }
