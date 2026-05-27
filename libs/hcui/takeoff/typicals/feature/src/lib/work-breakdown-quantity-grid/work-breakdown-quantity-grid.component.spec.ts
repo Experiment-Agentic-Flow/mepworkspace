@@ -444,6 +444,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       expect(hcuiWbsApi.categoryWbsTagId()).toBe('treeId1');
       expect(component.isCreateWbsPopupVisible()).toBe(true);
     });
+
   });
 
   describe('closeCreateNewTagPopUp', () => {

@@ -14,15 +14,48 @@
   }
 }
 
-:host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
+.typical-wbs-grid-container.wbs-grid-empty {
+  flex: none;
+  overflow: visible;
+  min-height: 0;
+
+  mep-grid {
+    flex: none;
+    height: auto;
+    overflow: visible;
+    min-height: 0;
+  }
+
+  ::ng-deep .dx-datagrid-rowsview {
+    display: none;
+  }
+}
+
+.wbs-no-data-placeholder {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-height: 110px;
-  min-height: 70px;
-  font-size: 14px;
-  color: #474655;
+  align-self: center;
+  width: fit-content;
+  gap: 8px;
+  padding: 16px 24px;
+  background-color: $col_neutral_gray_light;
+  border-radius: 8px;
+  margin-top: 4px;
+  text-align: center;
+
+  .wbs-no-data-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .wbs-no-data-message {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: $col_trimble_brand_neutral_gray;
+  }
 }
 
 .typicals-wbs-quantity-container {
@@ -50,33 +83,17 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 
-    .no-breakdowns-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      background-color: $col_neutral_gray_4;
-      border-radius: 4px;
-      text-align: center;
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
 
-      .no-breakdowns-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: $col_trimble_brand_neutral_gray;
-        margin: 0 0 8px;
-      }
-
-      .no-breakdowns-message {
-        font-size: 12px;
-        color: $col_trimble_brand_neutral_gray;
-        margin: 0 0 16px;
-      }
-
-      .no-breakdowns-button {
-        font-size: 12px;
-      }
+    &::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
     }
 
     .create-tag-prompt {
