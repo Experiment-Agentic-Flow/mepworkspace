@@ -42,8 +42,8 @@ import {
 import { CountBadgeComponent, LabelBadgeComponent, MOBILE_BREAKPOINT } from '@hcworkspace/fabui-design/shared/feature';
 import { ProjectDetailsToolbarPanelComponent } from './project-details-toolbar-panel/project-details-toolbar-panel.component';
 import { ProjectDashboardComponent, DashboardModel } from './project-dashboard/project-dashboard.component';
-import { WorkPackagesComponent } from '@hcworkspace/fabui-design/work-packages/feature';
-import { WorkPackagesService, WorkPackage as WpWorkPackage } from '@hcworkspace/fabui-design/work-packages/data-access';
+import { WorkPackagesComponent, CreateWorkPackageFormData, CreatedFor3DEvent } from '@hcworkspace/fabui-design/work-packages/feature';
+import { WorkPackagesService, WorkPackage as WpWorkPackage, CreateWorkPackagePayload } from '@hcworkspace/fabui-design/work-packages/data-access';
 
 // File and folder interfaces
 interface FileItem {
@@ -165,7 +165,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   toolbarPanelOpen = signal<boolean>(false);
   toolbarPanelClosing = signal<boolean>(false);
   toolbarPanelWidth = signal<number>(320);
-  readonly toolbarWidth = 48; // Width of the floating toolbar
+  readonly toolbarWidth = 48;
+
+  /** WP being edited in the create-wp panel view (null = create mode) */
+  wpEditTarget = signal<WpWorkPackage | null>(null);
 
   // Mobile viewport detection
   isMobileViewport = signal<boolean>(false);
@@ -1622,5 +1625,93 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     if (event.width) {
       this.toolbarPanelWidth.set(event.width);
     }
+  }
+
+  // ============================================================
+  // Embedded Work Package Create/Edit (via toolbar panel)
+  // ============================================================
+
+  onWpCreateRequested(proj: Project): void {
+    this.wpEditTarget.set(null);
+    this.toolbarPanel()?.reopenCreateWp();
+  }
+
+  onWpEditRequested(proj: Project, wp: WpWorkPackage): void {
+    this.wpEditTarget.set(wp);
+    this.toolbarPanel()?.reopenCreateWp();
+  }
+
+  onEmbeddedWpCreated(formData: CreateWorkPackageFormData): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: formData.projectId,
+      name: formData.name,
+      status: formData.status,
+      dueDate: formData.dueDate,
+      vdcDueDate: formData.vdcDueDate || undefined,
+      fabricationStartDate: formData.fabricationStartDate || undefined,
+      description: formData.description || undefined,
+      tags: formData.tags.length > 0 ? formData.tags : undefined,
+      workshopSlug: formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.toolbarPanel()?.close();
+        this.toastService.success(`Work package "${created.name}" created`);
+        this.loadProjectWorkPackages(this.projectId());
+      });
+  }
+
+  onEmbeddedWpUpdated(event: { id: string; data: CreateWorkPackageFormData }): void {
+    this.workPackagesService
+      .updateWorkPackage(event.id, {
+        name: event.data.name,
+        status: event.data.status,
+        dueDate: event.data.dueDate,
+        vdcDueDate: event.data.vdcDueDate || undefined,
+        fabricationStartDate: event.data.fabricationStartDate || undefined,
+        description: event.data.description,
+        tags: event.data.tags,
+        workshopSlug: event.data.workshopSlug,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((updated) => {
+        this.toolbarPanel()?.close();
+        this.wpEditTarget.set(null);
+        this.loadProjectWorkPackages(this.projectId());
+        if (updated) {
+          this.toastService.success(`Work package "${updated.name}" updated`);
+        }
+      });
+  }
+
+  onEmbeddedWpCreatedFor3D(event: CreatedFor3DEvent): void {
+    const payload: CreateWorkPackagePayload = {
+      projectId: event.formData.projectId,
+      name: event.formData.name,
+      status: event.formData.status,
+      dueDate: event.formData.dueDate,
+      vdcDueDate: event.formData.vdcDueDate || undefined,
+      fabricationStartDate: event.formData.fabricationStartDate || undefined,
+      description: event.formData.description || undefined,
+      tags: event.formData.tags.length > 0 ? event.formData.tags : undefined,
+      workshopSlug: event.formData.workshopSlug || undefined,
+    };
+
+    this.workPackagesService
+      .createWorkPackage(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((created) => {
+        this.toolbarPanel()?.close();
+        this.router.navigate(['/viewer-3d'], {
+          queryParams: { wpContext: 'true' },
+        });
+      });
+  }
+
+  onEmbeddedWpCancelled(): void {
+    this.wpEditTarget.set(null);
   }
 }

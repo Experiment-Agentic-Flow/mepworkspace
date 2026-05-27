@@ -15,7 +15,7 @@ This analysis targets the **canonical** components that ship the Work Package ma
 |---------|-------------------|
 | Project/master list shell, create/edit/delete, filter-aware scroll | `work-packages.component.ts` / `.html` |
 | List grid (DevExtreme) | `work-packages-table.component.ts` / `.html` / `.scss` |
-| Create/edit form | `work-package-create-dropdown.component.ts` / `.html` |
+| Create/edit form | `work-package-create-panel-content.component.ts` / `.html` (hosted inside `WorkPackagesToolbarPanelComponent`) |
 | Domain logic / mock API | `work-packages.service.ts` |
 | Filter panel | `work-packages-filter-panel-content.component.ts` / `.html` |
 | 3D viewer WP tab | `work-packages-tab.component.ts` (viewer-3d feature) |
@@ -144,7 +144,7 @@ All 5 acceptance criteria pass. No gaps.
 | # | Gap | Status | Detail |
 |---|-----|--------|--------|
 | X.1 | Two disconnected WP data models | **STILL OPEN** | Management uses `WorkPackage` (rich model with all fields) via `WorkPackagesService` (signals). Viewer uses `IFabItem` with `fabItemType: 'wp'` via NgRx `AssemblyFacade`. These are not synchronized. |
-| X.2 | No shared creation form | **STILL OPEN** | US-1/US-2/US-9 use `WorkPackageCreateDropdownComponent`. US-3 uses a separate `WorkPackageFormComponent` inside the viewer. No shared form or service. |
+| X.2 | No shared creation form | **STILL OPEN** | US-1/US-2/US-9 use `WorkPackageCreatePanelContentComponent` (inside `WorkPackageCreatePanelComponent`). US-3 uses a separate `WorkPackageFormComponent` inside the viewer. No shared form or service. |
 | X.3 | Viewer form drops fields silently | **STILL OPEN** | The 3D viewer form collects more fields than it sends. `WorkPackageCreateRequest` only accepts `name`, `endDate`, `color`, `description`. Status, tags, workshop, VDC date, and fab start are lost. |
 | X.4 | No real backend | **STILL OPEN** | Both paths use in-memory mock data (`MOCK_WORK_PACKAGES`). The service has `simulateDelay` calls. State resets on reload. |
 | X.5 | BOM "Create WP" is a stub | **STILL OPEN** | `bom-panel.component.ts` `onCreateWorkPackageRequested` shows a "coming soon" toast. |

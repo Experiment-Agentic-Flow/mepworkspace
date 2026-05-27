@@ -1,21 +1,6 @@
-<!-- Backdrop prevents interaction with content behind the dropdown -->
-<div class="dropdown-click-catcher"></div>
-
-<div class="dropdown-panel" #dropdownPanel>
-  <div class="dropdown-header">
-    <modus-wc-icon [name]="isEditMode() ? 'pencil' : 'add'" decorative size="sm"></modus-wc-icon>
-    <span class="dropdown-title">{{ isEditMode() ? 'Edit Work Package' : 'New Work Package' }}</span>
-    <modus-wc-button variant="borderless" color="secondary" size="xs" ariaLabel="Close" (buttonClick)="onCancel()">
-      <modus-wc-icon name="close" decorative size="sm"></modus-wc-icon>
-    </modus-wc-button>
-  </div>
-
-  <!-- ============================================ -->
-  <!-- STEP 1: Form                                 -->
-  <!-- ============================================ -->
+<div class="wp-create-panel-shell">
   @if (viewStep() === 'form') {
-    <div class="dropdown-body">
-      <!-- Project Selector (only on standalone WP page) -->
+    <div class="panel-body">
       @if (showProjectSelector()) {
         <div class="form-field project-field">
           @if (loadingProjects() && tcProjects().length === 0) {
@@ -58,7 +43,6 @@
         </div>
       }
 
-      <!-- Details Accordion -->
       <modus-wc-collapse
         collapse-id="create-wp-details"
         [bordered]="true"
@@ -159,7 +143,6 @@
         </div>
       </modus-wc-collapse>
 
-      <!-- Dates Accordion -->
       <modus-wc-collapse
         collapse-id="create-wp-dates"
         [bordered]="true"
@@ -197,7 +180,6 @@
         </div>
       </modus-wc-collapse>
 
-      <!-- Tags Accordion -->
       <modus-wc-collapse
         collapse-id="create-wp-tags"
         [bordered]="true"
@@ -282,8 +264,7 @@
       </modus-wc-collapse>
     </div>
 
-    <!-- Bottom Actions: Cancel | Create + Add 3D | Create/Save -->
-    <div class="dropdown-actions">
+    <div class="panel-actions">
       <modus-wc-button variant="borderless" color="secondary" size="md" (buttonClick)="onCancel()"
         >Cancel</modus-wc-button
       >
@@ -307,11 +288,8 @@
     </div>
   }
 
-  <!-- ============================================ -->
-  <!-- STEP 2: Model Selection                      -->
-  <!-- ============================================ -->
   @if (viewStep() === 'modelSelect') {
-    <div class="dropdown-body model-select-body">
+    <div class="panel-body model-select-body">
       <div class="model-step-header">
         <modus-wc-icon name="cube" decorative size="md" class="model-step-icon"></modus-wc-icon>
         <div class="model-step-text">
@@ -354,8 +332,7 @@
       }
     </div>
 
-    <!-- Bottom Actions: Back | Create in 3D Viewer -->
-    <div class="dropdown-actions">
+    <div class="panel-actions">
       <modus-wc-button variant="borderless" color="secondary" size="md" (buttonClick)="onBackToForm()">
         <modus-wc-icon name="arrow_back" decorative size="md"></modus-wc-icon>
         Back

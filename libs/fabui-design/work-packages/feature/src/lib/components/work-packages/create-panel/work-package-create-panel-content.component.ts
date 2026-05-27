@@ -10,7 +10,6 @@ import {
   inject,
   DestroyRef,
   ElementRef,
-  ViewChild,
   HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -62,7 +61,7 @@ export interface CreatedFor3DEvent {
 }
 
 @Component({
-  selector: 'fabui-wp-create-dropdown',
+  selector: 'fabui-wp-create-panel-content',
   standalone: true,
   imports: [
     CommonModule,
@@ -76,18 +75,16 @@ export interface CreatedFor3DEvent {
     ModusWcInputLabelComponent,
     ModusWcSelectComponent,
   ],
-  templateUrl: './work-package-create-dropdown.component.html',
-  styleUrl: './work-package-create-dropdown.component.scss',
+  templateUrl: './work-package-create-panel-content.component.html',
+  styleUrl: './work-package-create-panel-content.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class WorkPackageCreateDropdownComponent implements OnInit {
+export class WorkPackageCreatePanelContentComponent implements OnInit {
   private projectsFacade = inject(ProjectsFacade);
   private store = inject(Store);
   private destroyRef = inject(DestroyRef);
   private wpService = inject(WorkPackagesService);
   private elRef = inject(ElementRef);
-
-  @ViewChild('dropdownPanel', { static: false }) dropdownPanelRef?: ElementRef<HTMLElement>;
 
   /** Pre-set TC project ID (hides the project selector when embedded in project details) */
   readonly projectId = input<string | undefined>();
@@ -179,7 +176,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     if (tcPid) {
       const found = projects.find((p) => p.id === tcPid);
       if (found) return found;
-      // Mock TC ID doesn't match a real project — fall back to the first available project
       if (projects.length) return projects[0];
       return null;
     }
@@ -188,9 +184,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     return projects.find((p) => p.id === pid) ?? null;
   });
 
-  /** True when we have enough context to offer the "Create + Add 3D" flow */
   readonly hasTcLink = computed(() => {
-    // Show the button as soon as we know a TC link exists OR a real project resolved
     if (this.trimbleConnectProjectId() && !this.loadingProjects()) {
       return !!this.activeProject();
     }
@@ -208,7 +202,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     });
   });
 
-  /** Prefer TC `FSObject` rows whose name matches a seeded model for this project. */
   readonly registryMatchedTcFiles = computed((): FSObject[] => {
     const fromTc = this.availableModels();
     const proj = this.activeProject();
@@ -243,7 +236,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
   readonly selectedModel = computed(() => this.mergedModelPickList().find((f) => f.id === this.selectedModelId()));
 
-  // Accordion state – only one section open at a time, null = all collapsed
   readonly activeSection = signal<'details' | 'dates' | 'tags' | null>('details');
   readonly detailsExpanded = computed(() => this.activeSection() === 'details');
   readonly datesExpanded = computed(() => this.activeSection() === 'dates');
@@ -280,7 +272,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
 
   readonly statusBadgeColor = computed(() => STATUS_CONFIG[this.status()]?.color ?? 'secondary');
 
-  // Workshop
   readonly workshops = signal<Workshop[]>([]);
   readonly workshopSlug = signal('');
   readonly workshopOptions = computed(() => [
@@ -318,26 +309,22 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       this.numberSuffix.set(String(next).padStart(padding, '0'));
     }
 
-    // Load Trimble Connect projects
     this.loadingProjects.set(true);
     this.projectsFacade.allUserProjects$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((projects) => {
       this.tcProjects.set(projects || []);
       this.loadingProjects.set(false);
 
-      // Auto-select the first project so the 3D flow is available immediately
       if (projects?.length && !this.projectId() && !this.selectedProjectId()) {
         this.selectedProjectId.set(projects[0].id);
       }
     });
     this.projectsFacade.loadCustomerProjects();
 
-    // Subscribe to TC files for the model-select step
     this.projectsFacade.filesAndFolders$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((files) => {
       this.tcFiles.set(files || []);
       this.loadingTcFiles.set(false);
     });
 
-    // Load workshops and pre-populate if only one exists
     this.wpService
       .getWorkshops()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -348,60 +335,31 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
         }
       });
 
-    // Capture initial form state for dirty tracking (deferred to allow signal propagation)
     setTimeout(() => this.initialFormSnapshot.set(this.captureFormSnapshot()), 0);
   }
 
   constructor() {
     afterNextRender(() => {
-      this.positionDropdownPanel();
-      this.preventHorizontalScroll();
+      this.preventHorizontalScrollOnPanelBody();
     });
   }
 
-  /**
-   * Position the dropdown using `position: fixed` so it escapes all ancestor
-   * `overflow: hidden` containers (e.g. embedded WP tab inside project details).
-   */
-  private positionDropdownPanel(): void {
-    const panel = this.dropdownPanelRef?.nativeElement
-      ?? (this.elRef.nativeElement as HTMLElement).querySelector('.dropdown-panel') as HTMLElement;
+  /** Collapse grids can introduce horizontal scroll on focus; clamp scrollLeft inside the scrollable body. */
+  private preventHorizontalScrollOnPanelBody(): void {
+    const root = this.elRef.nativeElement as HTMLElement;
+    const panel = root.querySelector('.panel-body') as HTMLElement;
     if (!panel) return;
 
-    const trigger = (this.elRef.nativeElement as HTMLElement).parentElement;
-    if (!trigger) return;
-
-    const rect = trigger.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-
-    const top = rect.bottom + 4;
-    const right = vw - rect.right;
-    const availableHeight = vh - top - 8;
-
-    panel.style.position = 'fixed';
-    panel.style.top = `${top}px`;
-    panel.style.right = `${right}px`;
-    panel.style.left = 'auto';
-    panel.style.maxHeight = `${Math.min(580, availableHeight)}px`;
-  }
-
-  /**
-   * DaisyUI's collapse grid uses `overflow: hidden` which the browser can still
-   * programmatically scroll horizontally on Tab-focus. A capture-phase listener
-   * forcibly resets scrollLeft on any descendant that shifts.
-   */
-  private preventHorizontalScroll(): void {
-    const panel = this.dropdownPanelRef?.nativeElement
-      ?? (this.elRef.nativeElement as HTMLElement).querySelector('.dropdown-panel') as HTMLElement;
-    if (!panel) return;
-
-    panel.addEventListener('scroll', (e) => {
-      const target = e.target as HTMLElement;
-      if (target.scrollLeft !== 0) {
-        target.scrollLeft = 0;
-      }
-    }, { capture: true });
+    panel.addEventListener(
+      'scroll',
+      (e) => {
+        const target = e.target as HTMLElement;
+        if (target.scrollLeft !== 0) {
+          target.scrollLeft = 0;
+        }
+      },
+      { capture: true },
+    );
   }
 
   @HostListener('document:keydown.escape')
@@ -412,10 +370,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
       this.onCancel();
     }
   }
-
-  // ============================================
-  // FIELD HANDLERS
-  // ============================================
 
   onProjectSearchInput(event: CustomEvent<string> | Event): void {
     this.projectSearchTerm.set(extractModusValue(event));
@@ -473,8 +427,7 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   }
 
   onDateInputChange(event: CustomEvent<string> | Event): void {
-    const value = extractModusValue(event);
-    this.dueDate.set(value);
+    this.dueDate.set(extractModusValue(event));
   }
 
   onStatusChange(event: CustomEvent<string> | Event): void {
@@ -500,24 +453,14 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     this.fabricationStartDate.set(extractModusValue(event));
   }
 
-  // ============================================
-  // ACCORDION HANDLERS
-  // ============================================
-
   onSectionToggle(section: 'details' | 'dates' | 'tags', event: CustomEvent<boolean | { expanded: boolean }>): void {
     const expanded = extractModusExpandedState(event);
     if (expanded) {
       this.activeSection.set(section);
     } else if (this.activeSection() === section) {
-      // Only clear when the *active* section is collapsed by the user;
-      // ignore programmatic close events from non-active sections.
       this.activeSection.set(null);
     }
   }
-
-  // ============================================
-  // TAG HANDLERS
-  // ============================================
 
   onTagInputChange(event: CustomEvent<string> | Event): void {
     const value = extractModusValue(event);
@@ -567,17 +510,9 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
     }
   }
 
-  // ============================================
-  // MODEL HANDLERS
-  // ============================================
-
   onModelChange(event: CustomEvent<string> | Event): void {
     this.selectedModelId.set(extractModusValue(event));
   }
-
-  // ============================================
-  // STEP NAVIGATION
-  // ============================================
 
   onCreateAdd3DClick(): void {
     this.selectedModelId.set('');
@@ -610,10 +545,6 @@ export class WorkPackageCreateDropdownComponent implements OnInit {
   onBackToForm(): void {
     this.viewStep.set('form');
   }
-
-  // ============================================
-  // ACTIONS
-  // ============================================
 
   private buildFormData(): CreateWorkPackageFormData {
     const slug = this.workshopSlug();

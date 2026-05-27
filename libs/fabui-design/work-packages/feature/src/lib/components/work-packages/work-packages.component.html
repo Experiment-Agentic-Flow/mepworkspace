@@ -1,14 +1,22 @@
-<!-- Toolbar Panel (right side - filters) - hidden when embedded in another page -->
+<!-- Toolbar Panel (right side - filters, create, settings) - hidden when embedded -->
 @if (!embedded()) {
   <fabui-work-packages-toolbar-panel
     #toolbarPanel
     [currentFilter]="filter()"
     [activeFilterCount]="activeFilterCount()"
+    [projectId]="projectId()"
+    [trimbleConnectProjectId]="trimbleConnectProjectId()"
+    [createMode]="editingWorkPackage() ? 'edit' : 'create'"
+    [editWorkPackage]="editingWorkPackage()"
     (opened)="onToolbarPanelOpened()"
     (closing)="onToolbarPanelClosing()"
     (closed)="onToolbarPanelClosed()"
     (filterChange)="onFilterChange($event)"
     (resizeChanged)="onToolbarPanelResizeChanged($event)"
+    (wpCreated)="onWorkPackageCreated($event)"
+    (wpUpdated)="onWorkPackageUpdated($event)"
+    (wpCreatedFor3D)="onWorkPackageCreatedFor3D($event)"
+    (wpCancelled)="onWpCreateCancelled()"
   />
 }
 
@@ -17,9 +25,7 @@
   [class.with-toolbar-panel]="!embedded() && toolbarPanelOpen() && !isMobileViewport()"
   [class.panel-closing]="!embedded() && toolbarPanelClosing() && !isMobileViewport()"
   [class.embedded]="embedded()"
-  [style.margin-right.px]="
-    embedded() ? 0 : isMobileViewport() ? 0 : toolbarPanelOpen() ? toolbarPanelWidth() + toolbarWidth : toolbarWidth
-  "
+  [style.margin-right.px]="pageRightMarginPx()"
 >
   <!-- Fixed Header Container -->
   <div class="fixed-header-container">
@@ -32,22 +38,14 @@
             <p class="subtitle">Manage and prioritize fabrication work packages</p>
           </div>
           <div class="header-actions">
-            <modus-wc-button color="primary" [pressed]="showCreateDropdown()" (buttonClick)="onCreateWorkPackage()">
+            <modus-wc-button
+              color="primary"
+              [pressed]="createPanelOpen()"
+              (buttonClick)="onCreateWorkPackage()"
+            >
               <modus-wc-icon name="add" decorative></modus-wc-icon>
               New Work Package
             </modus-wc-button>
-            @if (showCreateDropdown()) {
-              <fabui-wp-create-dropdown
-                [projectId]="projectId()"
-                [trimbleConnectProjectId]="trimbleConnectProjectId()"
-                [mode]="editingWorkPackage() ? 'edit' : 'create'"
-                [workPackage]="editingWorkPackage()"
-                (created)="onWorkPackageCreated($event)"
-                (updated)="onWorkPackageUpdated($event)"
-                (createdFor3D)="onWorkPackageCreatedFor3D($event)"
-                (cancelled)="onCreateDropdownCancelled()"
-              />
-            }
           </div>
         </div>
       </div>
@@ -58,24 +56,11 @@
         <modus-wc-button
           color="primary"
           size="sm"
-          [pressed]="showCreateDropdown()"
           (buttonClick)="onCreateWorkPackage()"
         >
           <modus-wc-icon name="add" decorative></modus-wc-icon>
           New Work Package
         </modus-wc-button>
-        @if (showCreateDropdown()) {
-          <fabui-wp-create-dropdown
-            [projectId]="projectId()"
-            [trimbleConnectProjectId]="trimbleConnectProjectId()"
-            [mode]="editingWorkPackage() ? 'edit' : 'create'"
-            [workPackage]="editingWorkPackage()"
-            (created)="onWorkPackageCreated($event)"
-            (updated)="onWorkPackageUpdated($event)"
-            (createdFor3D)="onWorkPackageCreatedFor3D($event)"
-            (cancelled)="onCreateDropdownCancelled()"
-          />
-        }
       </div>
     }
 
@@ -209,7 +194,9 @@
   ></modus-wc-text-input>
 
   <modus-wc-button footer variant="outlined" (buttonClick)="onAddGroupCancel()">Cancel</modus-wc-button>
-  <modus-wc-button footer variant="fill" color="primary" [disabled]="!addGroupNameDraft().trim()" (buttonClick)="onAddGroupConfirm()">Add Group</modus-wc-button>
+  <modus-wc-button footer variant="fill" color="primary" [disabled]="!addGroupNameDraft().trim()" (buttonClick)="onAddGroupConfirm()"
+    >Add Group</modus-wc-button
+  >
 </fabui-modal>
 
 <!-- Delete Confirmation Modal -->
