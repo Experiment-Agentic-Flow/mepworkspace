@@ -18,6 +18,7 @@ import { HomePage } from "../Pages/home.page";
 import { Projects } from "../APIs/Projects/Projects";
 import { Estimates } from "../APIs/Estimates/Estimates";
 import { Layers } from "../APIs/Layers/Layers";
+import { CustomLibraries } from "../APIs/CustomLibraries/CustomLibraries";
 import {
   extractBearerToken,
   readConnectLicenseId,
@@ -104,6 +105,22 @@ export type AppFixtures = {
    * guard.
    */
   estimatesApi: Estimates;
+  /**
+   * Pre-configured Custom Libraries API client (List Management service)
+   * authenticated with the current session's Bearer token.
+   *
+   * Hosted on the SAME MEP Platform Services origin as `estimatesApi` —
+   * the List Management service lives at
+   * `${platformServicesUrl}/contentlistmanager`, so the fixture reuses
+   * `envConfig.estimatesApiBaseUrl` (with the standard
+   * `projectsApiBaseUrl` / `baseUrl` fallback chain) and the client
+   * appends the `/contentlistmanager` path internally. No separate env
+   * field is required.
+   *
+   * Used by HON-38417 to provision a Count- (or Length-) based Custom
+   * Library and clean up residuals from prior failed runs.
+   */
+  customLibrariesApi: CustomLibraries;
 };
 
 export type AppWorkerFixtures = {
@@ -499,6 +516,21 @@ export const test = base.extend<AppFixtures, AppWorkerFixtures>({
       envConfig.baseUrl;
     assertNonProdHost(apiBaseUrl, "estimatesApi");
     const api = new Estimates(request, token, apiBaseUrl);
+    await use(api);
+  },
+
+  customLibrariesApi: async ({ request, envConfig }, use) => {
+    const token = extractBearerToken(AUTH_FILE);
+    // Reuses the Platform Services origin (same host as Estimates). The
+    // `CustomLibraries` client appends `/contentlistmanager` internally so
+    // the fallback chain stays identical to `estimatesApi` — any env where
+    // estimates can run, Custom Library calls can run too.
+    const apiBaseUrl =
+      envConfig.estimatesApiBaseUrl ??
+      envConfig.projectsApiBaseUrl ??
+      envConfig.baseUrl;
+    assertNonProdHost(apiBaseUrl, "customLibrariesApi");
+    const api = new CustomLibraries(request, token, apiBaseUrl);
     await use(api);
   },
 

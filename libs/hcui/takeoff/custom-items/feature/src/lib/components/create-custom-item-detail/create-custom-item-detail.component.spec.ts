@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffApi } from '@hcworkspace/hcui/takeoff/core/api';
 import { MEPFormTemplateDirective, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
@@ -28,13 +28,18 @@ import { CreateCustomItemDetailComponent } from './create-custom-item-detail.com
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
   let fixture: ComponentFixture<CreateCustomItemDetailComponent>;
-  let coreTakeoffFacade: CoreTakeoffFacade;
+  let coreTakeoffApi: CoreTakeoffApi;
   let createCustomItemDetailFacade: CreateCustomItemDetailFacade;
 
   beforeEach(async () => {
-    coreTakeoffFacade = MockService(CoreTakeoffFacade);
-    spyOnAllFunctions(coreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = of({ description: '', catalogNumber: '' } as ActiveTakeoff);
+    coreTakeoffApi = MockService(CoreTakeoffApi, {
+      activeTakeoff$: of({ description: '', catalogNumber: '' } as ActiveTakeoff),
+      descriptionUpdated: jest.fn(),
+      catalogNumberUpdated: jest.fn(),
+      itemTypeUpdated: jest.fn(),
+      manufacturerUpdated: jest.fn(),
+    });
+    spyOnAllFunctions(coreTakeoffApi);
 
     createCustomItemDetailFacade = MockService(CreateCustomItemDetailFacade);
     spyOnAllFunctions(createCustomItemDetailFacade);
@@ -71,7 +76,6 @@ describe('CreateCustomItemDetailComponent', () => {
         MockComponent(ItemManufacturerComponent),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
         { provide: CustomItemValidationService, useValue: customItemValidationServiceSpy },
         { provide: StateService, useValue: stateServiceSpy },
         Store,
@@ -80,6 +84,7 @@ describe('CreateCustomItemDetailComponent', () => {
     }).compileComponents();
 
     TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
+    TestBed.overrideProvider(CoreTakeoffApi, { useFactory: () => coreTakeoffApi });
   });
 
   function initComponent() {
@@ -139,7 +144,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const description = 'desc-a';
       fixture.componentInstance.takeoffForm.controls.description.setValue(description, { emitEvent: true });
 
-      expect(coreTakeoffFacade.descriptionUpdated).toHaveBeenCalledWith(description);
+      expect(coreTakeoffApi.descriptionUpdated).toHaveBeenCalledWith(description);
     });
   });
 
@@ -160,7 +165,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
 
-      expect(coreTakeoffFacade.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
+      expect(coreTakeoffApi.catalogNumberUpdated).toHaveBeenCalledWith(catalogNumber);
     });
   });
 
@@ -177,9 +182,6 @@ describe('CreateCustomItemDetailComponent', () => {
 
   describe('Item type', () => {
     it('should configure the itemType as editable', () => {
-      const itemType = 'itemType';
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemType } as any);
       initComponent();
 
       const itemTypeComponent = fixture.debugElement
@@ -190,14 +192,11 @@ describe('CreateCustomItemDetailComponent', () => {
     });
 
     it('should update state when item type is changed', () => {
-      const itemTypeInitial = 'itemType';
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = of({ itemType: itemTypeInitial } as any);
       initComponent();
       const itemType = '1234';
       fixture.componentInstance.takeoffForm.controls.itemType.setValue(itemType, { emitEvent: true });
 
-      expect(coreTakeoffFacade.itemTypeUpdated).toHaveBeenCalledWith(itemType);
+      expect(coreTakeoffApi.itemTypeUpdated).toHaveBeenCalledWith(itemType);
     });
   });
 
@@ -218,7 +217,7 @@ describe('CreateCustomItemDetailComponent', () => {
       const manufacturer = '1234';
       fixture.componentInstance.takeoffForm.controls.manufacturer.setValue(manufacturer, { emitEvent: true });
 
-      expect(coreTakeoffFacade.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
+      expect(coreTakeoffApi.manufacturerUpdated).toHaveBeenCalledWith(manufacturer);
     });
   });
 

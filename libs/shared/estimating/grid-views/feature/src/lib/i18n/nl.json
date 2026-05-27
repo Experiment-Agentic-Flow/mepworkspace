@@ -4,7 +4,8 @@
     "saveAs": "Opslaan als",
     "deleteView": "Weergave verwijderen",
     "discardChanges": "Wijzigingen ongedaan maken",
-    "saveChanges": "Wijzigingen opslaan"
+    "saveChanges": "Wijzigingen opslaan",
+    "saveChangesFailureToast": "Wijzigingen opslaan mislukt"
   },
   "manageView": {
     "saveNewView": "Nieuwe weergave opslaan"
