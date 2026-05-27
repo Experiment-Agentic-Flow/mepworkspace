@@ -91,6 +91,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+    this.gridOptions.noDataText = '';
 
     this.hcuiWbsApi.createNodeSuccess$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -203,4 +204,5 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   closeCreateNewTagPopUp(): void {
     this.isCreateWbsPopupVisible.set(false);
   }
+
 }

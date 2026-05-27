@@ -21,24 +21,26 @@
     <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
   </div>
   <div class="typical-wbs-container">
-    @if (selectedCategoryId && tagsList.length === 0) {
-      <div class="no-breakdowns-placeholder">
-        <p class="no-breakdowns-title">{{ t('workBreakdown.noBreakdowns') }}</p>
-        <p class="no-breakdowns-message">{{ t('workBreakdown.noBreakdownsMessage') }}</p>
-        <button class="theme-button-secondary no-breakdowns-button" type="button" (click)="onCreateNewTagClick()">
-          {{ t('workBreakdown.newBreakdownTag') }}
-        </button>
-      </div>
-    }
-    @defer (when tagsList.length > 0) {
-      <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
+    @if (selectedCategoryId) {
+      <div class="typical-wbs-grid-container mep-grid mep-grid-compact action-items" [class.wbs-grid-empty]="tagsList.length === 0">
         <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
+        @if (tagsList.length === 0) {
+          <div class="wbs-no-data-placeholder">
+            <p class="wbs-no-data-title">{{ t('workBreakdown.noBreakdowns') }}</p>
+            <p class="wbs-no-data-message">{{ t('workBreakdown.noBreakdownsMessage') }}</p>
+            <button class="theme-button-primary-outline-small" (click)="onCreateNewTagClick()">
+              {{ t('workBreakdown.newBreakdownTag') }}
+            </button>
+          </div>
+        }
       </div>
-      <div class="create-tag-prompt">
-        <span>{{ t('workBreakdown.createTagPromptPrefix') }}</span
-        ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('workBreakdown.createTagLink') }}</a
-        ><span>{{ t('workBreakdown.createTagPromptSuffix') }}</span>
-      </div>
+      @if (tagsList.length > 0) {
+        <div class="create-tag-prompt">
+          <span>{{ t('workBreakdown.createTagPromptPrefix') }}</span
+          ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('workBreakdown.createTagLink') }}</a
+          ><span>{{ t('workBreakdown.createTagPromptSuffix') }}</span>
+        </div>
+      }
     }
   </div>
 
