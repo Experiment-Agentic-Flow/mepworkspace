@@ -48,8 +48,9 @@
         dataField="changes"
         caption="Changes"
         alignment="left"
-        [minWidth]="145"
+        [minWidth]="170"
         [allowSorting]="true"
+        [calculateSortValue]="calculateChangesSort"
         cellTemplate="changesTemplate"
       >
         <dxo-header-filter [dataSource]="gridFiltersConfig.changes"></dxo-header-filter>
