@@ -1,0 +1,28 @@
+{
+  "_warning": "DO NOT commit real credentials. UserName and CredentialsKey hold Azure App Config key references resolved at runtime. For local testing without Azure access, you may temporarily set UserName/Password to real values — run 'git restore config/environments/DevEnv.json' to discard before pushing.",
+  "Environment": "dev",
+  "BaseUrl": "https://admin-assist.dev.tradeservice.com",
+  "Region": null,
+  "ProductName": "AdminAssistPortal",
+  "ComponentName": "AdminAssistPortal",
+  "LinuxLogFolder": null,
+  "MongoDbSettings": {
+    "DatabaseName": ""
+  },
+  "MepAuthorizationSettings": {
+    "TransformClaims": true
+  },
+  "AutomationLogin": true,
+  "Users": {
+    "UserList": [
+      {
+        "CompanyName": "AdminUser",
+        "CredentialsKey": "",
+        "Password": "Aa6oCp8IPHHdZXawvo0Q99n4kWZQ9N6W",
+        "RegionIndustryId": "AdminUser",
+        "UserAccountType": "automation",
+        "UserName": "trimbletechcont2@trimbleautomation.com"
+      }
+    ]
+  }
+}
