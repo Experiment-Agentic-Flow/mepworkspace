@@ -66,78 +66,21 @@ const MODUS_COMPONENT_TAGS: Record<ModusComponentName, string> = {
   tooltip: 'modus-wc-tooltip',
 };
 
-const MODUS_BASE_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = ['button', 'icon'];
-
-export const MODUS_DEFAULT_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> =
-  MODUS_BASE_PRELOAD_COMPONENTS;
-
-export const MODUS_PROJECTS_LIST_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'badge',
-  'buttonGroup',
-  'checkbox',
-  'chip',
-  'collapse',
-  'numberInput',
-  'progress',
-  'select',
-  'skeleton',
-  'textInput',
-];
-
-export const MODUS_PROJECTS_DETAILS_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'skeleton',
-];
-
-export const MODUS_PROJECTS_WIZARD_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'alert',
-  'autocomplete',
-  'checkbox',
-  'date',
-  'fileDropzone',
-  'inputFeedback',
-  'inputLabel',
-  'radio',
-  'select',
-  'textInput',
-  'textarea',
-];
-
-export const MODUS_PROJECTS_EDITOR_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_PROJECTS_WIZARD_PRELOAD_COMPONENTS,
-  'accordion',
-  'collapse',
-  'menu',
-  'menuItem',
-  'skeleton',
-];
-
-export const MODUS_SETTINGS_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'accordion',
-  'collapse',
-  'menu',
-  'menuItem',
-];
-
-export const MODUS_VIEWER_3D_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'progress',
-];
-
-export const MODUS_DETACHED_BOM_PRELOAD_COMPONENTS: ReadonlyArray<ModusComponentName> = [
-  ...MODUS_BASE_PRELOAD_COMPONENTS,
-  'progress',
-];
-
 @Injectable({ providedIn: 'root' })
 export class ModusPreloadService {
   private readonly document = inject(DOCUMENT);
+  private allPreloaded: Promise<void> | null = null;
 
-  preloadDefaults(): Promise<void> {
-    return this.preload(MODUS_DEFAULT_PRELOAD_COMPONENTS);
+  /**
+   * Preloads every known modus web component, caching the result so that only
+   * the first call triggers network requests — all subsequent calls resolve
+   * instantly from the cached promise.
+   */
+  preloadAll(): Promise<void> {
+    if (!this.allPreloaded) {
+      this.allPreloaded = this.preload(Object.keys(MODUS_COMPONENT_TAGS) as ModusComponentName[]);
+    }
+    return this.allPreloaded;
   }
 
   preload(components: ReadonlyArray<ModusComponentName>): Promise<void> {
