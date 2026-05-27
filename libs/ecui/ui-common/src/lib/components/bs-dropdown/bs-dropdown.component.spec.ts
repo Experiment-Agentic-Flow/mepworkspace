@@ -5,7 +5,7 @@ import { TestHelper } from '../../test-helper';
 
 import { BsDropdownComponent } from "./bs-dropdown.component"
 import { Router } from "@angular/router";
-import { DropdownItem } from "./base-dropdown/base-dropdown";
+import { DropdownItem } from "./base-dropdown/dropdown-item";
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;

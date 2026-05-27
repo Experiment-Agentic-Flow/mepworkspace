@@ -4,7 +4,8 @@ import { FormsModule } from "@angular/forms"
 import { RouterTestingModule } from "@angular/router/testing"
 import { TranslocoTestingModule } from '@jsverse/transloco'
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale'
-import { ChipComponent, ChipItem, InputChipConfig } from "../chip/chip.component"
+import { ChipItem, InputChipConfig } from "../chip/chip-config"
+import { ChipComponent } from "../chip/chip.component"
 import { ChipPanelComponent } from "./chip-panel.component"
 import { EventEmitter, SimpleChange, provideZoneChangeDetection } from '@angular/core';import { UiCommonModule } from "../../ui-common.module"
 import { ChipPanelService } from "./chip-panel-service"

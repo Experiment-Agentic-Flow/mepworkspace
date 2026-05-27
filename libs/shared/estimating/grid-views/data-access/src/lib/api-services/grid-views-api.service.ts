@@ -76,4 +76,8 @@ export class GridViewsApiService extends GridViewsApi {
   setGridEdited(edited: boolean): void {
     this.facade.setGridEdited(edited);
   }
+
+  updateGridViewSuccessEvent$(gridId?: string): Observable<View> {
+    return this.facade.updateGridViewSuccessEvent$(gridId);
+  }
 }

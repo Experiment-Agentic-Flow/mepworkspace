@@ -6,7 +6,8 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModifyCellsComponent } from './modify-cells.component';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { HttpClientModule } from '@angular/common/http';
-import { ModifyCellsCellData, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
+import { ModifyCellsCellData } from './modify-cells-cell-data';
+import { ModifyCellsOperation, ModifyCellsState } from './modify-cells-state';
 import { KeyboardEventKey, ModalAdapter, TestHelper, TextInputLogic, TextInputLogicMode, UiCommonModule, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 

@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 
-import * as fromAssemblies from './assemblies.reducer';
 import * as AssembliesActions from './assemblies.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';

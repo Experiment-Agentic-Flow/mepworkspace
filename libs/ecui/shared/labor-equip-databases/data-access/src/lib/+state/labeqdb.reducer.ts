@@ -1,84 +1,8 @@
-import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { Action, createReducer, on } from '@ngrx/store';
-import { LabEqTradeDto } from '../models/dto/labeqtradedto';
-import { LabEqCrewDto } from '../models/dto/labeqcrewdto';
-import { LabEqBlendedRateTableDto } from '../models/dto/labeqblendedratetabledto';
-import { LabEqRateTableDto } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto } from '../models/dto/labeqratetablememberdto';
+import { LabEqDbsState } from './lab-eq-dbs-state.interface';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
-
-export interface LabEqDbsState {
-  laborDatabases: LabEqDbDto[]; // list of LabEqDbs; analogous to a sql normalized table
-  loadedLaborDatabases: boolean; // has the LabEqDbs list been loaded
-  databaseError?: any; // last known error (if any)
-  selectedDbId: string;
-  selectedRateTableId: string;
-  createdDb?: LabEqDbDto;
-  createdDbId?: string | number;
-  updatedDb?: LabEqDbDto;
-  updatedError?: { LabEqDb: LabEqDbDto, error: string };
-  duplicatedId?: string;
-  duplicated?: LabEqDbDto;
-  restoredLabEqDb?: LabEqDbDto;
-  restoredLabEqDbId?: string;
-  deletedLabEqDbId?: string;
-  trades: LabEqTradeDto[];
-  loadedTrades: boolean;
-  createdTrade: LabEqTradeDto;
-  createdTradeId?: string | number;
-  errorOnTrades?: any;
-  updatedTrade: LabEqTradeDto;
-  updatedTradeError?: { LabEqTrade: LabEqTradeDto, error: string };
-  deletedTradeId: string;
-  /** CREW */
-  crewList: LabEqCrewDto[];
-  crewLoaded: boolean;
-  errorOnCrewLoad?: any;
-  createdCrew?: LabEqCrewDto;
-  createdCrewId?: string | number;
-  updatedCrew?: LabEqCrewDto;
-  updatedCrewError?: { LabEqCrew: LabEqCrewDto, error: string };
-  deletedCrewId?: string;
-  //BlendedRateTable
-  blendedRateTable:LabEqBlendedRateTableDto[];
-  blendedRateTablesLoaded:boolean;
-  createdBlendedRateTable:LabEqBlendedRateTableDto;
-  createdBlendedRateTableId?:string;
-  errorOnBlendedRateTable?: any;
-  updatedBlendedRateTable: LabEqBlendedRateTableDto;
-  updatedBlendedRateTableError?: { LabEqBlendedRateTable: LabEqBlendedRateTableDto, error: string };
-  deletedBlendedRateTableId?: string;
-  /** RATETABLE */
-  rateTablesList: LabEqRateTableDto[];
-  rateTablesLoaded: boolean;
-  errorOnRateTableLoad?: any;
-  createdRateTable?: LabEqRateTableDto;
-  createdRateTableId?: string | number;
-  updatedRateTable?: LabEqRateTableDto;
-  updatedRateTableColumnFields?: LabEqRateTableDto;
-  updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto, error: string };
-  deletedRateTableId?: string;
-
-  /** RATETABLEMEMBERS */
-  rateTableMembersList: LabEqRateTableMemberDto[];
-  rateTableMembersLoaded: boolean;
-  errorOnRateTableMembersLoad?: any;
-  createdRateTableMember?: LabEqRateTableMemberDto;
-  createdRateTableMemberId?: string | number;
-  updatedRateTableMember?: LabEqRateTableMemberDto;
-  updatedRateTableMemberError?: { LabEqRateTableMember: LabEqRateTableMemberDto, error: string };
-  deletedRateTableMemberId?: string;
-}
-
-export interface LabEqDbsStatePartialState {
-  readonly [LABEQDBS_FEATURE_KEY]: LabEqDbsState;
-}
-
-export interface LabEqDbsPartialState {
-  readonly [LABEQDBS_FEATURE_KEY]: LabEqDbsState;
-}
 
 export const initialLabEqDbState: LabEqDbsState = {
   laborDatabases: [],

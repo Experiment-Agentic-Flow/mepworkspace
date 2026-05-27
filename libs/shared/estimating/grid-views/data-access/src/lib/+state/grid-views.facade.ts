@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import * as GridViewsActions from './grid-views.actions';
 import * as GridViewsSelectors from './grid-views.selectors';
-import { GridViewsPartialState } from './grid-views.reducer';
 import { View } from '@hcworkspace/shared/estimating/grid-views/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, firstValueFrom, map, take } from 'rxjs';
@@ -62,6 +61,22 @@ export class GridViewsFacade {
       ofType(GridViewsActions.deleteGridViewSuccess),
       filter((a) => a.gridId === gridId),
       map((a) => a.deletedView)
+    );
+  }
+
+  updateGridViewSuccessEvent$(gridId?: string): Observable<View> {
+    return this.actions$.pipe(
+      ofType(GridViewsActions.updateGridViewSuccess),
+      filter((a) => a.gridId === gridId),
+      map((a) => a.view)
+    );
+  }
+
+  gridViewSaveFailureEvent$(gridId?: string): Observable<any> {
+    return this.actions$.pipe(
+      ofType(GridViewsActions.updateGridViewFailure, GridViewsActions.saveGridViewFailure),
+      filter((a) => a.gridId === gridId),
+      map((a) => a.error)
     );
   }
 

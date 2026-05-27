@@ -3,7 +3,8 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { CostDto, CostLibrary, CostLibraryDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate, EstimateItem, WbsHierarchy, WbsItem, WbsItemFlags, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of, ReplaySubject, Observable } from 'rxjs';
-import { RepriceDetails, RepriceEstimateItem } from './RepriceEstimateItem';
+import { RepriceEstimateItem } from './reprice-estimate-item';
+import { RepriceDetails } from './reprice-details';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';

@@ -1,5 +1,9 @@
-import { Formula, FormulaDto, FormulaMetaData, FormulaResult } from './formula';
-import { Variable, VariableValue } from './variable';
+import { Formula } from './formula';
+import { FormulaDto } from './formula-dto';
+import { FormulaMetaData } from './formula-meta-data';
+import { FormulaResult } from './formula-result';
+import { Variable } from './variable';
+import { VariableValue } from './variable-value';
 import { Guid } from 'guid-typescript';
 
 describe('Formula', () => {

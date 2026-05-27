@@ -6,7 +6,10 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
+import { ItemsContainerComponent } from './items-container.component';
+import { Expanded } from './expanded';
+import { TestCollectionField } from './test-collection-field';
+import { CostTypeIconUtils } from './cost-type-icon-utils';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM

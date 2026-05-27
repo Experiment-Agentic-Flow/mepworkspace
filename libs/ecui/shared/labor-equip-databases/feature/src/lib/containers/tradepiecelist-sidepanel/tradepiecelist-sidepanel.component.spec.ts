@@ -5,7 +5,8 @@ import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 
 import { TranslocoTestingModule } from "@jsverse/transloco";
-import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
+import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox } from "./trade-piece-list-check-box";
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
