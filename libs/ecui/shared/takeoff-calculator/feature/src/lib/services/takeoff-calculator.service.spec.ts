@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator.component";
+import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator-message-key";
 import { TakeoffCalculatorService } from './takeoff-calculator.service';
 
 describe('TakeoffCalculatorService', () => {

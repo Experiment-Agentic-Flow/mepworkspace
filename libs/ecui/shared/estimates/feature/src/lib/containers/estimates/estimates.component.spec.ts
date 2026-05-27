@@ -29,8 +29,9 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { ImportEstimateComponent, ImportEstimateData } from '../../components/import-estimate/import-estimate.component';
-import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
+import { ImportEstimateData } from '../../components/import-estimate/import-estimate-data';
+import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate-data';
 import { EstDataCloner } from './estimate-data-cloner';
 import {
   UiCommonModule,
@@ -45,11 +46,11 @@ import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateItem } from '../../data/estimate-item';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;

@@ -13,7 +13,8 @@ import {
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { of } from 'rxjs';
-import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
+import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
 import { EstimateService } from './estimate.service';
 
 const estimateURI = 'https://dev-estimateDataTest';

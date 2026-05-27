@@ -4,12 +4,13 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { EditingViewSortInfo } from '../group-sort-model';
+import { EditingViewSortInfo } from '../editing-view-sort-info';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UiCommonModule } from '../../../ui-common.module';
 import { FieldListDropdownComponent } from '../../field-list-dropdown/field-list-dropdown.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
-import { GroupMode, ViewSortInfo } from '../../../view/view-info';
+import { GroupMode } from '../../../view/group-mode';
+import { ViewSortInfo } from '../../../view/view-sort-info';
 
 // Todo Later
 describe('GroupSortPanelComponent', () => {

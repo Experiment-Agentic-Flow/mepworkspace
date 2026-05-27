@@ -1,7 +1,7 @@
 import { LabEqRateTableDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
 import { LabEqRateTableStatusBar } from "./labeqratetable-statusbar";
-import { LabEqRateTable } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTable } from "./lab-eq-rate-table";
 
 describe(LabEqRateTableStatusBar.name, () => {
   let labEqStatusbar = new LabEqRateTableStatusBar(new ViewState());

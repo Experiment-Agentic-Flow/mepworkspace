@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TotalsPageEditItem } from '../manage-totalspageitem.component';
+import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { EditSpacerComponent } from './edit-spacer.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';

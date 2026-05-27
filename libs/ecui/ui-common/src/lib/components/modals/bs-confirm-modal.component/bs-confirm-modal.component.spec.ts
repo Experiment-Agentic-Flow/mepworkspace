@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../../test-helper';
 
-import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from './bs-confirm-modal.component';
+import { BsConfirmModalComponent } from './bs-confirm-modal.component';
+import { ConfirmModalData } from './confirm-modal-data';
+import { NumberConfig } from './number-config';
 
 import { ModalAdapter } from '../modal-adapter';
 import { TranslocoTestingModule } from '@jsverse/transloco';

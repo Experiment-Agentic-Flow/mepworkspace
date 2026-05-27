@@ -1,13 +1,14 @@
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
-import { EstimateDataSource } from '../../data/EstimateDataSource';
-import { Estimate } from '../../data/Estimate';
+import { EstimateDataSource } from '../../data/estimate-data-source';
+import { Estimate } from '../../data/estimate';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateChangeNotifier, EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { WbsHierarchy, WbsItem, WbsType } from '../../data/wbs-hierarchy-type-item';
-import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateItem } from '../../data/estimate-item';
 import { WbsType as SystemWbsType, WbsItem as SystemWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of } from 'rxjs';
 
