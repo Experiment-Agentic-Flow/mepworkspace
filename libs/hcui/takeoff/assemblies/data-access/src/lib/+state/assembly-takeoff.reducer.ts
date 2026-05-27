@@ -217,11 +217,12 @@ export const assemblyTakeoffReducer = createReducer(
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     item.quantity = action.count;
+    const header = findSelectedStageHeader(state);
     item.totalQuantity = calculateAssemblyItemTotalQuantity(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
     item.quantityManuallyChanged = true;
 
@@ -244,11 +245,12 @@ export const assemblyTakeoffReducer = createReducer(
     item.frequencyManuallyChanged = true;
 
     if (item.calculationBase === CalculationBaseType.Count || item.calculationBase === CalculationBaseType.Length) {
+      const header = findSelectedStageHeader(state);
       item.totalQuantity = calculateAssemblyItemTotalQuantity(
         item,
         state.assemblyCount,
         state.assemblyLength,
-        state.assemblyParallelRuns
+        header ? header.runsToFill : state.assemblyParallelRuns
       );
     }
 
@@ -275,11 +277,12 @@ export const assemblyTakeoffReducer = createReducer(
       item.frequencyManuallyChanged = false;
     }
 
+    const header = findSelectedStageHeader(state);
     item.totalQuantity = calculateAssemblyItemTotalQuantity(
       item,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
 
     var assemblyChanges = trackComponentUpdated(state.assemblyChanges, {
@@ -303,6 +306,8 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     let addedItems: AssemblyItem[] = cloneDeep(action.item);
     let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
+    const header = findSelectedStageHeader(state);
+    const runs = header ? header.runsToFill : state.assemblyParallelRuns;
     addedItems.forEach((item) => {
       item.calculationBase = getCalculationBase(item);
       alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
@@ -319,7 +324,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItem,
         state.assemblyCount,
         state.assemblyLength,
-        state.assemblyParallelRuns
+        runs
       );
 
       items.unshift(assemblyItem);
@@ -344,11 +349,12 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
+    const header = findSelectedStageHeader(state);
     assemblyItem.totalQuantity = calculateAssemblyItemTotalQuantity(
       assemblyItem,
       state.assemblyCount,
       state.assemblyLength,
-      state.assemblyParallelRuns
+      header ? header.runsToFill : state.assemblyParallelRuns
     );
     items.unshift(assemblyItem);
 

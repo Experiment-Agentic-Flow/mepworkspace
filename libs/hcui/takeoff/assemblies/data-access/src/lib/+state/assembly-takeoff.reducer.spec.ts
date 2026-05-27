@@ -780,6 +780,52 @@ describe('AssemblyTakeoffReducer ', () => {
       ]);
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
+
+    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 3,
+        assemblyLength: 0,
+        assemblyParallelRuns: 2,
+        selectedStageHeaderKey: headerKey,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        assemblyItems: [
+          <AssemblyItem>{
+            assemblyItemId: 'id1',
+            calculationBase: CalculationBaseType.Count,
+            quantity: 1,
+            itemId: '1',
+            frequency: 1,
+          },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 3,
+              length: 0,
+              runsToFill: 4,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Count,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 2 })
+      );
+
+      // count: 3, quantity: 2, frequency: 1, runsToFill: 4 => 3 * 2 * 4 = 24
+      expect(result.assemblyItems[0].totalQuantity).toBe(24);
+    });
   });
 
   [SharedAssemblyTakeoffAction.takeoffAssembly, AssemblyAction.assemblySelected].forEach((testAction) => {
@@ -987,6 +1033,51 @@ describe('AssemblyTakeoffReducer ', () => {
         },
       ]);
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+    });
+
+    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 10,
+        assemblyParallelRuns: 2,
+        selectedStageHeaderKey: headerKey,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        assemblyItems: [
+          <AssemblyItem>{
+            assemblyItemId: 'id1',
+            itemId: '1',
+            calculationBase: CalculationBaseType.Length,
+            frequency: 1,
+            quantity: 4,
+          },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 0,
+              length: 10,
+              runsToFill: 3,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Length,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 2 })
+      );
+
+      // length: 10, quantity: 4, frequency: 2, runsToFill: 3 => 10 * (4/2) * 3 = 60
+      expect(result.assemblyItems[0].totalQuantity).toBe(60);
     });
   });
 
@@ -1395,6 +1486,55 @@ describe('AssemblyTakeoffReducer ', () => {
       ]);
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
+
+    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 0,
+        assemblyCount: 4,
+        assemblyParallelRuns: 2,
+        selectedStageHeaderKey: headerKey,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        assemblyItems: [
+          <AssemblyItem>{
+            assemblyItemId: 'id1',
+            calculationBase: CalculationBaseType.Length,
+            frequency: 1,
+            itemId: '1',
+            quantity: 3,
+          },
+        ],
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 4,
+              length: 0,
+              runsToFill: 5,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Count,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemCalculationBaseChanged({
+          assemblyItemId: 'id1',
+          calculationBase: CalculationBaseType.Count,
+        })
+      );
+
+      // count: 4, quantity: 3, frequency: 1, runsToFill: 5 => 4 * 3 * 5 = 60
+      expect(result.assemblyItems[0].totalQuantity).toBe(60);
+    });
   });
 
   describe('assemblyCustomItemAdded', () => {
@@ -1777,6 +1917,51 @@ describe('AssemblyTakeoffReducer ', () => {
         expect(result.assemblyType).toEqual(test.expectedAssemblyType);
         expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
       });
+    });
+
+    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 0,
+        assemblyCount: 2,
+        assemblyParallelRuns: 3,
+        selectedStageHeaderKey: headerKey,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 2,
+              length: 0,
+              runsToFill: 4,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Count,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyCustomItemAdded({
+          item: <any>{
+            calculationBase: CalculationBaseType.Count,
+            quantity: 1,
+            itemId: 'new-item',
+          },
+        })
+      );
+
+      // count: 2, quantity: 1, frequency: 1, runsToFill: 4 => 2 * 1 * 4 = 8
+      expect(result.assemblyItems[0].totalQuantity).toBe(8);
     });
   });
 
@@ -2442,6 +2627,59 @@ describe('AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems[2].assemblyItemId).toBe('existing-1');
       expect(result.assemblyItems[3].assemblyItemId).toBe('existing-2');
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+    });
+
+    it('should use stage header runsToFill instead of assemblyParallelRuns when in stage context', () => {
+      const headerKey = 'header-key-1';
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 0,
+        assemblyCount: 3,
+        assemblyParallelRuns: 2,
+        selectedStageHeaderKey: headerKey,
+        selectedStageItem: { id: 'stage-item-1', category: AssemblyCategory.SpecializedAccessories } as any,
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        isExistingAssembly: false,
+        stageHeaders: {
+          [AssemblyCategory.SpecializedAccessories]: [
+            {
+              headerKey,
+              assemblyHeaderId: 'stage-item-1',
+              description: 'A',
+              count: 3,
+              length: 0,
+              runsToFill: 5,
+              category: AssemblyCategory.SpecializedAccessories,
+              assemblyType: AssemblyType.Count,
+              totalPrice: 0,
+              totalLabor: 0,
+              isEditing: true,
+            },
+          ],
+        },
+      };
+
+      const newItems = [
+        <any>{
+          assemblyItemId: 'new-item-1',
+          catalog: '',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          itemId: 'item-1',
+          frequency: 1,
+          laborQuantity: 1,
+          priceQuantity: 1,
+        },
+      ];
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.addedAssemblyItemDetailsLoaded({ item: newItems })
+      );
+
+      // count: 3, quantity: 1, frequency: 1, runsToFill: 5 => 3 * 1 * 5 = 15
+      expect(result.assemblyItems[0].totalQuantity).toBe(15);
     });
   });
 
