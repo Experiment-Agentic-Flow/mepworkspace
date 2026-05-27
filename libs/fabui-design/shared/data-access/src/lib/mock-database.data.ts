@@ -725,6 +725,101 @@ export const MOCK_PROJECTS: Project[] = (MOCK_PROJECTS_SEED as ProjectSeed[])
   .filter((p) => PROTOTYPE_PROJECT_IDS.includes(p.id))
   .map((p) => normalizeMockProject(p) as Project);
 
+/**
+ * Restrict prototype mock Corsa projects to those whose `trimbleConnect.projectId` is in the
+ * Trimble Connect `GET /projects` result for the current user.
+ *
+ * - **Empty TC list**: The response loaded successfully but the user has zero TC projects — only mocks
+ *   without a TC id remain (normally none → empty prototype list).
+ * - **Non-empty TC list**: A mock stays only if its TC id matches.
+ * - Mocks without `trimbleConnect.projectId` stay visible (edge case).
+ *
+ * When Trimble fails to load or times out, mock `getProjects()` falls back to
+ * `computeVisiblePrototypeCorsaProjectMocks(undefined)`: **non–parenthetical** prototype names only
+ * (no `Name (Contractor)` rows), then collapse when applicable.
+ */
+export function filterMockProjectsByAccessibleTrimbleProjects(
+  projects: Project[],
+  accessibleTcProjects: readonly { id: string }[]
+): Project[] {
+  if (accessibleTcProjects.length === 0) {
+    return projects.filter((p) => p.trimbleConnect?.projectId == null || p.trimbleConnect.projectId === '');
+  }
+  const accessibleIds = new Set(accessibleTcProjects.map((p) => p.id));
+  return projects.filter((p) => {
+    const tcId = p.trimbleConnect?.projectId;
+    if (tcId == null || tcId === '') {
+      return true;
+    }
+    return accessibleIds.has(tcId);
+  });
+}
+
+/**
+ * When `protoTcProjectMap` defines only `PROJ-001` and `PROJ-006`, every company variant mock
+ * reuses those two Trimble Connect project IDs. Trimble-access filtering alone cannot distinguish
+ * Braconier vs Dilfo, etc. — so after TC filtering, keep only canonical base Corsa mocks.
+ *
+ * When the map lists variant keys (`PROJ-001-BR`, …), skipping collapse preserves per-company rows.
+ *
+ * `protoTcKeysOverride` supports unit tests without depending on bundled `environment` file-replace.
+ */
+export function collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(
+  mocks: Project[],
+  protoTcKeysOverride?: readonly string[]
+): Project[] {
+  const keys =
+    protoTcKeysOverride ??
+    Object.keys((environment.protoTcProjectMap ?? {}) as Record<string, unknown>);
+  const onlyBasicsMapped =
+    keys.length > 0 && keys.every((k) => k === 'PROJ-001' || k === 'PROJ-006');
+  if (!onlyBasicsMapped) {
+    return mocks;
+  }
+  return mocks.filter((p) => p.id === 'PROJ-001' || p.id === 'PROJ-006');
+}
+
+/** Max wait for Trimble Connect user project list before timeout degradation in Corsa prototype mocks. */
+export const MOCK_TRIMBLE_GATE_MS = 15_000;
+
+/**
+ * Prototype company-specific rows use a trailing qualifier in parentheses, e.g.
+ * `Downtown Office Complex (Braconier)`. Base share-out rows do not (e.g. `Downtown Office Complex`).
+ * Used when Trimble is unavailable so degradation does not show every contractor duplicate.
+ */
+function isPrototypeCompanyQualifierParentheticalName(name: string): boolean {
+  return /\([^)]*\)\s*$/.test(name.trim());
+}
+
+/**
+ * Single source of truth for which prototype Corsa `MOCK_PROJECTS` rows should be visible given
+ * Trimble Connect `GET /projects` results (same pipeline as Corsa sandbox project search).
+ *
+ * - `accessibleTcProjects === undefined`: degradation path (TC unavailable) — keep only mocks whose
+ *   **name** does not end with a parenthetical qualifier (no `Name (Contractor)` rows), then collapse
+ *   when the proto map lists only base keys.
+ * - `accessibleTcProjects` as an array: normal path — apply TC id filter, then collapse when applicable.
+ */
+export function computeVisiblePrototypeCorsaProjectMocks(
+  accessibleTcProjects: readonly { id: string }[] | undefined,
+  protoTcKeysOverride?: readonly string[]
+): Project[] {
+  const gated =
+    accessibleTcProjects === undefined
+      ? MOCK_PROJECTS.filter((p) => !isPrototypeCompanyQualifierParentheticalName(p.name))
+      : filterMockProjectsByAccessibleTrimbleProjects(MOCK_PROJECTS, accessibleTcProjects);
+
+  return collapseCompanyVariantMocksWhenProtoMapContainsOnlyBasics(gated, protoTcKeysOverride);
+}
+
+/** Corsa prototype project IDs visible for mocks + optional TC override for tests */
+export function computeVisiblePrototypeCorsaIdsForMocks(
+  accessibleTcProjects: readonly { id: string }[] | undefined,
+  protoTcKeysOverride?: readonly string[]
+): ReadonlySet<string> {
+  return new Set(computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects, protoTcKeysOverride).map((p) => p.id));
+}
+
 // ==================== WORK PACKAGES ====================
 // TODO: Fix WorkPackage mock data to match model
 
