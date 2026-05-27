@@ -122,7 +122,7 @@ export class ModelsService {
    * Updates the active version for a single model.
    * Used when switching model versions in the UI.
    */
-  updateModelVersion(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
+  updateModelVersionField(updateModelVersionRequest: UpdateModelVersionFieldRequest): Observable<boolean> {
     const updateRequest = {
       fieldName: updateModelVersionRequest.fieldName,
       updatedValue: updateModelVersionRequest.updatedValue,

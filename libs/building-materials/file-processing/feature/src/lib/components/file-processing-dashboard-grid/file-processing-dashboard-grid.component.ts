@@ -1,16 +1,27 @@
-import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DxDataGridComponent, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxDataGridComponent,
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxTagBoxModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { CellPreparedEvent, RowCollapsedEvent, RowExpandedEvent } from 'devextreme/ui/data_grid';
+import { ValueChangedEvent } from 'devextreme/ui/select_box';
+import { ValueChangedEvent as TagBoxValueChangedEvent } from 'devextreme/ui/tag_box';
 import dxTooltip from 'devextreme/ui/tooltip';
 import {
   FileJobStatus,
   FileJobStepStatus,
   FILE_JOB_STATUS_ICON,
   FILE_JOB_STATUS_LABEL,
+  FileJobPriority,
+  COUNTRIES,
   FILE_JOB_PRIORITY_ICON,
   FileJob,
   FileJobStepName,
+  FileMetadata,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileJobStatusIconPipe } from '../../pipes/file-job-status-icon.pipe';
 import { FileJobStatusClassPipe } from '../../pipes/file-job-status-class.pipe';
@@ -22,6 +33,8 @@ import { FileStatusPopupContentComponent } from '../file-status-popup-content/fi
   selector: 'mep-file-processing-dashboard-grid',
   imports: [
     DxDataGridModule,
+    DxSelectBoxModule,
+    DxTagBoxModule,
     DxTooltipModule,
     FileJobStatusIconPipe,
     FileJobStatusClassPipe,
@@ -39,8 +52,19 @@ export class FileProcessingDashboardGridComponent {
   readonly FileJobStatus = FileJobStatus;
 
   readonly fileJobPriorityIcon = FILE_JOB_PRIORITY_ICON;
+  readonly priorities = Object.values(FileJobPriority);
+  readonly priorityDropDownOptions = { width: 130, maxHeight: 175 };
+
+  readonly priorityReadOnlyStatuses = new Set([
+    FileJobStatus.Completed,
+    FileJobStatus.Failed,
+    FileJobStatus.Terminated,
+  ]);
+
+  readonly countryOptions = COUNTRIES;
 
   readonly files = input<FileJob[]>([]);
+  readonly metadataChange = output<{ fileId: string; changes: Partial<FileMetadata> }>();
 
   private readonly dataGrid = viewChild<DxDataGridComponent>('dataGrid');
   private readonly router = inject(Router);
@@ -83,6 +107,28 @@ export class FileProcessingDashboardGridComponent {
 
   openStep(file: FileJob): void {
     this.router.navigate(['/file-processing', file.fileId]);
+  }
+
+  onPriorityChange(file: FileJob, e: ValueChangedEvent): void {
+    if (!e.event) {
+      return;
+    }
+    this.metadataChange.emit({ fileId: file.fileId, changes: { priority: e.value } });
+  }
+
+  getCountryLabels(vals: Array<{ country: string; shortCountry: string }>): string {
+    return vals.map((v) => v.country).join(', ');
+  }
+
+  onCountriesChange(file: FileJob, e: TagBoxValueChangedEvent): void {
+    if (!e.event) {
+      return;
+    }
+    if (!e.value?.length) {
+      e.component.option('value', e.previousValue);
+      return;
+    }
+    this.metadataChange.emit({ fileId: file.fileId, changes: { countries: e.value } });
   }
 
   clearTooltipId(fileId: string): void {

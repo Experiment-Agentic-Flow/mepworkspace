@@ -25,6 +25,12 @@ export class GridViewsFacade {
     ofType(GridViewsActions.deleteGridViewSuccess),
     map(action => action.deletedView)
   );
+  updateGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(GridViewsActions.updateGridViewSuccess)
+  );
+  gridViewSaveFailureEvent$ = this.actions$.pipe(
+    ofType(GridViewsActions.updateGridViewFailure, GridViewsActions.saveGridViewFailure)
+  );
   private readonly _isGridEdited = signal(false);
   readonly isGridEdited: Signal<boolean> = this._isGridEdited.asReadonly();
 
@@ -78,7 +84,7 @@ export class GridViewsFacade {
   setDefaultView(defaultView: View){
     this.store.dispatch(GridViewsActions.setDefaultView({ defaultView }));
   }
-  
+
   setGridEdited(isGridEdited: boolean): void {
     this._isGridEdited.set(isGridEdited);
   }

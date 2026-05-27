@@ -925,7 +925,7 @@ describe(ModelsEffects.name, () => {
         updatedValue: 'Updated Model Name',
         versionNumber: 1,
       };
-      const serviceSpy = jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(of(true));
 
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
@@ -950,7 +950,7 @@ describe(ModelsEffects.name, () => {
         updatedValue: 'v2',
         versionNumber: 1,
       };
-      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(of(false));
+      jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(of(false));
 
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
@@ -978,7 +978,7 @@ describe(ModelsEffects.name, () => {
       actions$.next(ModelsActions.updateModelVersionField({ request }));
 
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'updateModelVersion').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'updateModelVersionField').mockReturnValue(throwError('test-error'));
 
       const effects = TestBed.inject(ModelsEffects);
 
