@@ -55,6 +55,15 @@
     "panelTitle": "[Takeoff Specialized Assembly]",
     "workBreakdownTitle": "Arbeitsstrukturen"
   },
+  "stageItemDetailStage": {
+    "back": "Zurück",
+    "count": "Anzahl",
+    "length": "Länge",
+    "countPlaceholder": "Anzahl eingeben",
+    "lengthPlaceholder": "Länge eingeben",
+    "runsToFill": "Anzahl der Läufe zum Füllen",
+    "add": "Hinzufügen"
+  },
   "assemblyTotalPricingAndLabor": {
     "title": "Preisgestaltung und Arbeit",
     "totalPrice": "Gesamtpreis",

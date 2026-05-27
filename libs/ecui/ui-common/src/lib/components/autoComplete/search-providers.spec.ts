@@ -1,7 +1,13 @@
 import {
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType,
+  SuggestionSelection, SearchProvider, ISearchType } from "./search-provider";
+import { PlaceSearchType } from "./place-search-type";
+import { NameSearchType } from "./name-search-type";
+import { NameSearchProvider } from "./name-search-provider";
+import { UnitSearchType, UnitSearchProvider } from "./unit-search-provider";
+import { CodeAndNameSearchType, CodeAndNameSearchProvider } from "./code-and-name-search-provider";
+import {
   CodeNumberAndNameSearchProvider,
-  CodeNumberAndNameSearchType} from "./search-providers"
+  CodeNumberAndNameSearchType} from "./code-number-and-name-search-provider"
 
 class TestEntity {
   id: string;

@@ -1,5 +1,5 @@
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { WbsItem, WbsType } from "./wbs-hierarchy-type-item";
+import { WbsItem, WbsType } from "./wbs-hierarchy";
 
 export class BrowserListWbsItem extends WbsItem {
   static defaultTitleSeparator = " - ";

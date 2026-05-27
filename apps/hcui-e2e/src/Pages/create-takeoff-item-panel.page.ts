@@ -4,6 +4,7 @@
 
 import { type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { DX_NUMBER_BOX_INPUT_SELECTOR } from "./devextreme-selectors";
 
 /**
  * The two measure modes the "Create and Takeoff Estimate Item" side panel
@@ -169,38 +170,18 @@ export class CreateTakeoffItemPanelPage extends BasePage {
     // located on `page` rather than scoped to `this.panel`.
     this.measureTypeSelect = this.panel.locator("ng-select#measureType");
 
-    // TODO(HON-XXXXX): Replace `.dx-texteditor-input-container input`
-    // with a stable `data-test-*` attribute on the inner `<input>` via
-    // the DevExtreme `[inputAttr]` binding in
-    // `libs/hcui/takeoff/core/feature/src/lib/components/`
-    // `takeoff-measure/takeoff-measure.component.html`. Once the app
-    // template binding lands the locator collapses to
-    // `this.panel.locator('[data-test-input="count"] input[data-test-field]')`
-    // (same shape for length). Same TODO is duplicated in
-    // `assembly-takeoff-panel.page.ts` and `takeoff-panel.page.ts`
-    // so a single follow-up can sweep all three POMs together.
-    //
-    // Why we cannot drop the inner `.locator(...)` today: the outer
-    // `[data-test-input]` attribute is on the `<dx-number-box>` wrapper
-    // element, not the actual `<input>`. Playwright's typing actions
-    // (`pressSequentially`, `press`) target the real `<input>` — without
-    // the inner navigation the locator resolves to a non-fillable
-    // wrapper and the test fails with "Element is not an <input>".
-    //
-    // Until the follow-up lands the inner chain is the only stable
-    // path. The outer `[data-test-input]` anchor is under test-author
-    // control, but the inner `.dx-texteditor-input-container` is
-    // DevExtreme-internal CSS and will break silently on a DevExtreme
-    // major upgrade.
-    //
-    // Verified against DevExtreme 25.2.6 (see workspace package.json) —
-    // re-check this selector chain after any DevExtreme major bump.
+    // Outer `[data-test-input]` lives on the `<dx-number-box>` wrapper,
+    // not the inner `<input>`; chain the shared
+    // `DX_NUMBER_BOX_INPUT_SELECTOR` constant so typing actions hit the
+    // real input. See the constant's JSDoc for the upgrade path
+    // (TODO(HON-XXXXX) — add `[inputAttr]` binding to the template)
+    // and the centralised DevExtreme-version stamp.
     this.countInput = this.panel
       .locator('[data-test-input="count"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
     this.lengthInput = this.panel
       .locator('[data-test-input="length"]')
-      .locator(".dx-texteditor-input-container input");
+      .locator(DX_NUMBER_BOX_INPUT_SELECTOR);
 
     this.pricingGrid = this.panel.locator("#takeoffPricingGrid");
     this.laborGrid = this.panel.locator("#takeoffLaborGrid");

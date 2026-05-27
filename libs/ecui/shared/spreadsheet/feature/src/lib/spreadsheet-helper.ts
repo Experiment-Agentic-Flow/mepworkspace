@@ -7,6 +7,7 @@ import { CssStyleOverride } from '@hcworkspace/ecui/ui-common';
 import { GridCellType, ViewRow } from '@hcworkspace/ecui/ui-common';
 import { ViewGroupRec, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { PrintOptions } from "./print-option/print-options";
+import { IPrintExportFunctors } from './print-export-functors.interface';
 
 // Helper to print and export grid
 export class SpreadsheetHelper {
@@ -624,10 +625,4 @@ export class SpreadsheetHelper {
 
         document.body.removeChild(elem);
     }*/
-}
-
-export interface IPrintExportFunctors {
-  itemExcludedFunc: (dataItem: any) => boolean,
-  beforePrintFunc: (dataItem: any) => void,
-  afterPrintFunc: (dataItem: any) => void
 }

@@ -1,4 +1,5 @@
-import { RoundingOption, Variable, VariableValue } from './variable';
+import { RoundingOption, Variable } from './variable';
+import { VariableValue } from './variable-value';
 import { VariableChoice } from './variableChoice';
 
 describe('Variable', () => {

@@ -8,7 +8,7 @@ import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { ReplaySubject, Subject, take } from 'rxjs';
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { selectionInfo, SourceInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { RepriceDetails } from './RepriceEstimateItem';
+import { RepriceDetails } from './reprice-details';
 import { TranslocoService } from '@jsverse/transloco';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
