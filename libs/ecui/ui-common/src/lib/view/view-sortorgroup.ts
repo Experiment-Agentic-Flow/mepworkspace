@@ -1,7 +1,9 @@
 import { TranslocoService } from '@jsverse/transloco';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { GroupMode, GroupOverrideDescripOrName, ViewSortInfo } from './view-info';
+import { GroupMode } from './group-mode';
+import { GroupOverrideDescripOrName } from './group-override-descrip-or-name';
+import { ViewSortInfo } from './view-sort-info';
 
 export class ViewSortOrGroup {
   static descriptionOrNameField = "description";

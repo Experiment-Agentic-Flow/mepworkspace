@@ -21,7 +21,8 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimate.config';
-import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
+import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
 import {
   ClearCreatedEstimate,
   ClearDeletedEstimate,
@@ -33,7 +34,8 @@ import {
   SelectEstimate,
   UpdateEstimate,
 } from './estimates.actions';
-import { estimatesReducer, EstimatesState, initialEstimatesState } from './estimates.reducer';
+import { estimatesReducer } from './estimates.reducer';
+import { EstimatesState, initialEstimatesState } from './estimates-state.interface';
 import { estimatesQuery } from './estimates.selectors';
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 

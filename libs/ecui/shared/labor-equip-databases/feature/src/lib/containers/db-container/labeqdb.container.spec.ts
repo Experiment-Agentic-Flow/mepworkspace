@@ -14,7 +14,7 @@ import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 import { LabEqDatabasesContainer } from './labeqdb.container';
-import { LabEqItem } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
 import { MockComponent } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LabEqDatabaseTablesContainer } from '../db-tables-container/db-tables-container';

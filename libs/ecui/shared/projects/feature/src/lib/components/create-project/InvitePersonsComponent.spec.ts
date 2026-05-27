@@ -5,7 +5,7 @@ import { FormsModule } from "@angular/forms";
 import { BsComboBoxComponent, UserAvatarComponent } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { InvitePersonsComponent } from "./InvitePersonsComponent";
-import { InvitePersonsLogic } from "./InvitePersonsLogic";
+import { InvitePersonsLogic } from "./invite-persons-logic";
 import { setRoles } from "./InvitePersonsLogic.spec";
 
 describe('InvitePersonsComponent', () => {
