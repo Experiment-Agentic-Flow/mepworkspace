@@ -1,4 +1,4 @@
-import { TwineException } from './twineexception';
+import { TwineException } from './twine-exception';
 
 describe('TwineException', () => {
   describe('logException', () => {

@@ -15,7 +15,7 @@ import {
 } from '@mescius/wijmo.grid';
 import { ViewColumn } from "./view-column";
 import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { ViewColumnInfo } from "./view-info";
+import { ViewColumnInfo } from "./view-column-info";
 
 class FlexGridMock {
   private __handlers: { [name: string]: (s: any, e: any) => void } = {};

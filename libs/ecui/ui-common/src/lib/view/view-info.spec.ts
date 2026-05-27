@@ -1,10 +1,14 @@
-import {
-  ViewInfo, ViewSortInfo, ViewConditionInfo, ViewColumnInfo, GroupOverrideUtils, GroupOverride, GroupMode, GrandTotalRowInfo,
-  ViewOperationData
-} from "./view-info";
+import { ViewInfo, ViewOperationData } from "./view-info";
+import { ViewSortInfo } from "./view-sort-info";
+import { ViewConditionInfo } from "./view-condition-info";
+import { ViewColumnInfo } from "./view-column-info";
+import { GroupOverrideUtils } from "./group-override-utils";
+import { GroupOverride } from "./group-override";
+import { GroupMode } from "./group-mode";
+import { GrandTotalRowInfo } from "./grand-total-row-info";
 import { DataType, SortCompareMode, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { ViewSortOrGroup } from "./view-sortorgroup";
-import { ViewGroupRec, ViewRecGroupType } from './view-rec'
+import { ViewGroupRec, ViewRecGroupType } from './view-group-rec.interface'
 
 describe('ViewInfo', () => {
   // Shared fixtures
