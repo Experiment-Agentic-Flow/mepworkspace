@@ -213,7 +213,7 @@
     "npq": "3.13.4",
     "nx": "22.3.3",
     "popper.js": "1.15.0",
-    "prettier": "3.3.2",
+    "prettier": "3.8.3",
     "puppeteer": "12.0.1",
     "ts-jest": "29.4.6",
     "ts-node": "10.9.1",

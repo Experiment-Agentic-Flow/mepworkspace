@@ -795,4 +795,173 @@ describe('MatchingComparisonStepComponent', () => {
       expect(registry.currentStrategy()).toBeNull();
     });
   });
+
+  describe('stepLoadingService lifecycle', () => {
+    it('should call markLoading on ngOnInit', () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+
+      expect(stepLoadingService.isLoading()).toBe(true);
+    });
+
+    it('should call markLoaded after successful dataSource load', async () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('should call markLoaded after failed dataSource load', async () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsFailureSubject.next({ error: 'fail' });
+      await loadPromise.catch(() => {});
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('should call markLoaded on ngOnDestroy', () => {
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      stepLoadingService.markLoading();
+
+      fixture.destroy();
+
+      expect(stepLoadingService.isLoading()).toBe(false);
+    });
+  });
+
+  describe('isFirstLoadDone', () => {
+    it('should be false before any load completes', () => {
+      expect(component.isFirstLoadDone()).toBe(false);
+    });
+
+    it('should be true after the first successful load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(component.isFirstLoadDone()).toBe(true);
+    });
+
+    it('should remain false after a failed load', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsFailureSubject.next({ error: 'fail' });
+      await loadPromise.catch(() => {});
+
+      expect(component.isFirstLoadDone()).toBe(false);
+    });
+  });
+
+  describe('statusFilter / activeComparisonFilter', () => {
+    it('should send default filter (New,Updated) to backend when no explicit selection', async () => {
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+
+    it('should send only New to backend when only New is selected', async () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id', 1, 20, ComparisonProductStatus.New
+      );
+    });
+
+    it('should send all 3 statuses when Total is selected', async () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      registry.selectAllComparisonStatuses();
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      const call = (mockFacade.loadComparisonResults as jest.Mock).mock.calls[0][3] as string;
+      const statuses = call.split(',');
+      expect(statuses).toHaveLength(3);
+      expect(statuses).toContain(ComparisonProductStatus.New);
+      expect(statuses).toContain(ComparisonProductStatus.Updated);
+      expect(statuses).toContain(ComparisonProductStatus.Unchanged);
+    });
+
+    it('should fall back to default when all explicitly-selected filters are deselected', async () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      registry.toggleComparisonStatus(ComparisonProductStatus.New); // deselect → empty set
+
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      expect(mockFacade.loadComparisonResults).toHaveBeenCalledWith(
+        'test-file-id',
+        1,
+        20,
+        `${ComparisonProductStatus.Updated},${ComparisonProductStatus.New}`
+      );
+    });
+  });
+
+  describe('filter-change effect', () => {
+    let mockRefresh: jest.Mock;
+
+    beforeEach(() => {
+      mockRefresh = jest.fn();
+      Object.defineProperty(component, 'dataGrid', {
+        value: () => ({
+          instance: { repaintRows: mockRepaintRows, repaint: mockRepaint, refresh: mockRefresh },
+        }),
+        configurable: true,
+        writable: true,
+      });
+    });
+
+    it('should NOT call dataGrid.refresh when filter changes before first load', () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+
+      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(mockRefresh).not.toHaveBeenCalled();
+    });
+
+    it('should call dataGrid.refresh when filter changes after first load', async () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+
+      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+
+    it('should reset selectedRowIndex and close panel when filter changes after first load', async () => {
+      const registry = TestBed.inject(StepStrategyRegistryService);
+      const loadPromise = component.dataSource.load({ skip: 0, take: 20 });
+      getComparisonResultsSuccessSubject.next({ results: singleUpdatedResponse });
+      await loadPromise;
+      component.selectedRowIndex.set(1);
+      component.panelOpen.set(true);
+
+      registry.toggleComparisonStatus(ComparisonProductStatus.New);
+      fixture.detectChanges();
+
+      expect(component.selectedRowIndex()).toBeNull();
+      expect(component.panelOpen()).toBe(false);
+    });
+  });
 });
