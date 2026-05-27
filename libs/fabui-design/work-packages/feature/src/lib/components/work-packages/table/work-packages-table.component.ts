@@ -105,12 +105,16 @@ export class WorkPackagesTableComponent implements AfterViewInit {
   private highlightedWpId: string | null = null;
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // Floating action overlay state
+  // Floating action overlay state (fixed to visible table viewport, not grid scroll width)
   readonly hoveredRow = signal<WorkPackage | null>(null);
   readonly hoveredRowTop = signal(0);
+  readonly hoveredRowRight = signal(0);
   readonly hoveredRowHeight = signal(0);
+  private hoveredRowElement: HTMLElement | null = null;
   private floatingActionsHovered = false;
   private hideFloatingTimer: ReturnType<typeof setTimeout> | null = null;
+  private floatingScrollTargets: HTMLElement[] = [];
+  private readonly onFloatingScroll = () => this.updateFloatingOverlayPosition();
 
   // Project lookup map for fast access
   private projectsMap = computed(() => {
@@ -125,7 +129,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.ngZone.runOutsideAngular(() => {
-      setTimeout(() => this.setupHeaderHorizontalScroll(), 500);
+      setTimeout(() => {
+        this.setupHeaderHorizontalScroll();
+        this.setupFloatingOverlayScrollSync();
+      }, 500);
       this.setupLayoutResizeObserver();
     });
   }
@@ -138,6 +145,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
     this.resizeObserver = new ResizeObserver(() => {
       this.dataGrid?.instance?.updateDimensions();
+      this.updateFloatingOverlayPosition();
     });
     this.resizeObserver.observe(target);
     this.destroyRef.onDestroy(() => this.resizeObserver?.disconnect());
@@ -163,6 +171,50 @@ export class WorkPackagesTableComponent implements AfterViewInit {
 
     header.addEventListener('wheel', onWheel, { passive: false });
     this.destroyRef.onDestroy(() => header.removeEventListener('wheel', onWheel));
+  }
+
+  /** Keep overlay aligned when the grid scrolls vertically or the page layout shifts. */
+  private setupFloatingOverlayScrollSync(): void {
+    const host = this.elRef.nativeElement as HTMLElement;
+    const scrollContainer = host.closest('.table-scroll-container') as HTMLElement | null;
+    const dxScrollable = host.querySelector(
+      '.dx-datagrid-rowsview .dx-scrollable-container',
+    ) as HTMLElement | null;
+
+    this.floatingScrollTargets = [scrollContainer, dxScrollable].filter(
+      (el): el is HTMLElement => el != null,
+    );
+
+    for (const el of this.floatingScrollTargets) {
+      el.addEventListener('scroll', this.onFloatingScroll, { passive: true });
+    }
+
+    this.destroyRef.onDestroy(() => {
+      for (const el of this.floatingScrollTargets) {
+        el.removeEventListener('scroll', this.onFloatingScroll);
+      }
+      this.floatingScrollTargets = [];
+    });
+  }
+
+  private getTableScrollContainer(): HTMLElement {
+    const host = this.elRef.nativeElement as HTMLElement;
+    return (host.closest('.table-scroll-container') ?? host.parentElement ?? host) as HTMLElement;
+  }
+
+  private updateFloatingOverlayPosition(): void {
+    const rowEl = this.hoveredRowElement;
+    if (!rowEl) return;
+
+    const rowRect = rowEl.getBoundingClientRect();
+    const containerRect = this.getTableScrollContainer().getBoundingClientRect();
+
+    this.ngZone.run(() => {
+      this.hoveredRowTop.set(rowRect.top);
+      this.hoveredRowHeight.set(rowRect.height);
+      this.hoveredRowRight.set(Math.max(0, window.innerWidth - containerRect.right));
+      this.cdr.markForCheck();
+    });
   }
 
   getProject(projectId: string): Project | undefined {
@@ -233,14 +285,10 @@ export class WorkPackagesTableComponent implements AfterViewInit {
           clearTimeout(this.hideFloatingTimer);
           this.hideFloatingTimer = null;
         }
-        const host = this.elRef.nativeElement as HTMLElement;
-        const hostRect = host.getBoundingClientRect();
-        const rowRect = rowEl.getBoundingClientRect();
+        this.hoveredRowElement = rowEl;
         this.ngZone.run(() => {
           this.hoveredRow.set(wp);
-          this.hoveredRowTop.set(rowRect.top - hostRect.top);
-          this.hoveredRowHeight.set(rowRect.height);
-          this.cdr.markForCheck();
+          this.updateFloatingOverlayPosition();
         });
       });
 
@@ -269,6 +317,7 @@ export class WorkPackagesTableComponent implements AfterViewInit {
       if (!this.floatingActionsHovered) {
         this.ngZone.run(() => {
           this.hoveredRow.set(null);
+          this.hoveredRowElement = null;
           this.cdr.markForCheck();
         });
       }
