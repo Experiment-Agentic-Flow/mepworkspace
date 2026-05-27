@@ -5,6 +5,7 @@ import { UiVersionBannerComponent } from './ui-version-banner.component';
 import { BannerLocationProvider } from './banner-location-provider';
 import { Ping } from './ping.interface';
 import { By } from '@angular/platform-browser';
+import { WindowBannerLocationProvider } from './window-banner-location-provider';
 
 interface TestLocation {
   hostname: string;

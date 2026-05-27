@@ -14,6 +14,7 @@ import { KeyboardEventKey } from '../../../components/common/keyboard';
 import { ViewSortOrGroup } from '../../../view/view-sortorgroup';
 import { StateService } from '../../../application-services/state.service';
 import { ViewSortInfo } from '../../../view/view-sort-info';
+import { GroupMode } from '../../../view/group-mode';
 describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;

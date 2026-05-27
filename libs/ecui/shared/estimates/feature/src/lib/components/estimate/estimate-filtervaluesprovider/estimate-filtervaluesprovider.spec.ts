@@ -2,6 +2,7 @@ import { EstimateFilterValuesProvider } from './estimate-filter-values-provider'
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { Estimate } from '../../../data/estimate';
 import { EstimateDataSource } from '../../../data/estimate-data-source';
+import { FilterByValueValue } from './filter-by-value-value';
 
 describe('EstimateFilterValuesProvider', () => {
   describe('getValues', () => {

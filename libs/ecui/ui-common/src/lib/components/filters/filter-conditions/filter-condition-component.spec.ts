@@ -7,6 +7,7 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FilterConditionComponent } from "./filter-condition-component";
 import { NoneCondition } from './none-condition';
 import { BetweenCondition } from './between-condition';
+import { ContainCondition } from './contain-condition';
 
 describe('FilterConditionComponent', () => {
   let component: FilterConditionComponent;
