@@ -7,7 +7,9 @@ import { ElementRef, QueryList, SimpleChange, provideZoneChangeDetection } from 
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
-import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
+import { ChipItem, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip-config';
+import { ChipSelectionLogic } from '../chip/chip-selection';
+import { ChipComponent, CostCenterErrorCodes } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';

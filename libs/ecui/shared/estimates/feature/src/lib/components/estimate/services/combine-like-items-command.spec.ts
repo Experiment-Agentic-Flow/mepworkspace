@@ -4,8 +4,8 @@ import { CommandState, UserAppSettingManager, ViewState } from '@hcworkspace/ecu
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
-import { EstimateItem } from '../../../data/EstimateItem';
-import { Estimate } from '../../../data/Estimate';
+import { EstimateItem } from '../../../data/estimate-item';
+import { Estimate } from '../../../data/estimate';
 
 describe(CombineLikeItemsCommand.name, () => {
   let viewState: ViewState;

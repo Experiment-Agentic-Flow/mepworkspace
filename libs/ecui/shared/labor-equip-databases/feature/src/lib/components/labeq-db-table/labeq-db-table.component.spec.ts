@@ -8,7 +8,8 @@ import { BsConfirmModalComponent, ConfirmModalData, MoreKeys, SnackbarEntryActio
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
-import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
+import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { StateService } from '@hcworkspace/ecui/ui-common';
 import { LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqDbsFacadeStub } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing";

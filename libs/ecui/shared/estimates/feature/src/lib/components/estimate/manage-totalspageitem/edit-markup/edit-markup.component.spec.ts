@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TotalsPageEditItem } from '../manage-totalspageitem.component';
+import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { ConditionCriteria, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EditMarkupComponent } from './edit-markup.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';

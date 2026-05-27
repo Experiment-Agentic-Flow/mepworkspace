@@ -336,7 +336,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
       id: 'general',
       label: 'General',
       icon: 'settings',
-      children: [{ id: 'profile', label: 'Profile', icon: '' }],
+      children: [
+        { id: 'profile', label: 'Profile', icon: '' },
+        { id: 'preferences', label: 'Preferences', icon: '' },
+      ],
     },
     {
       id: 'shop-setup',

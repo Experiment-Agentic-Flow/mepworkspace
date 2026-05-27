@@ -13,7 +13,9 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
-import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
+import { ViewManagerComponent } from './view-manager.component';
+import { ViewItem } from './view-item';
+import { ViewSection } from './view-section';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 
 describe(ViewManagerComponent.name, () => {

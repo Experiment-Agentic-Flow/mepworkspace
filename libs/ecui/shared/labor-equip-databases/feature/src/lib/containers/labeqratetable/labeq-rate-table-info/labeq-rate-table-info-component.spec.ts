@@ -8,7 +8,7 @@ import { FocusHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { LabEqRateTable } from '../labeqratetable-viewrec-manager';
+import { LabEqRateTable } from '../lab-eq-rate-table';
 import { LabEqRateTableInfoComponent } from './labeq-rate-table-info-component';
 
 describe('LabEqRateTableInfoComponent', () => {

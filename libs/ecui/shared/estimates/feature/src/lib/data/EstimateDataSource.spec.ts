@@ -1,8 +1,10 @@
-import { EstimateDataSource, EstimateDataSourceParts } from './EstimateDataSource';
-import { Estimate } from './Estimate'
-import { CostType } from './CostType';
-import { CostItem, CostItemBase } from './CostItem';
-import { EstimateItem } from './EstimateItem';
+import { EstimateDataSource } from './estimate-data-source';
+import { EstimateDataSourceParts } from './estimate-data-source-parts';
+import { Estimate } from './estimate'
+import { CostType } from './cost-type';
+import { CostItem } from './cost-item';
+import { CostItemBase } from './cost-item-base';
+import { EstimateItem } from './estimate-item';
 import { WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 

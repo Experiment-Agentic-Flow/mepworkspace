@@ -67,7 +67,7 @@ import {
   EstimateItemParentFooter,
 } from '../../..';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
-import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totals-page-row-item';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import {
   UiCommonModule,

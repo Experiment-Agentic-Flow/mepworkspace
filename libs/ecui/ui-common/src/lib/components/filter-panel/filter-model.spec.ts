@@ -1,8 +1,23 @@
 import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterModel } from './filter-model';
-import { FilterConditionTypes, NoneCondition, EmptyCondition, ContainCondition, StartWithCondition, EndWithCondition, GreaterCondition, GreaterEqualCondition, LessCondition, LessEqualCondition, EqualCondition, NotEqualCondition, BetweenCondition, NotEmptyCondition, IsTrueCondition, IsFalseCondition } from '../filters/filter-conditions/filter-conditions';
-import { ViewConditionInfo } from '../../view/view-info';
+import { ViewConditionInfo } from '../../view/view-condition-info';
+import { BetweenCondition } from "../filters/filter-conditions/between-condition";
+import { ContainCondition } from "../filters/filter-conditions/contain-condition";
+import { EmptyCondition } from "../filters/filter-conditions/empty-condition";
+import { EndWithCondition } from "../filters/filter-conditions/end-with-condition";
+import { EqualCondition } from "../filters/filter-conditions/equal-condition";
+import { FilterConditionTypes } from "../filters/filter-conditions/filter-condition";
+import { GreaterCondition } from "../filters/filter-conditions/greater-condition";
+import { GreaterEqualCondition } from "../filters/filter-conditions/greater-equal-condition";
+import { IsFalseCondition } from "../filters/filter-conditions/is-false-condition";
+import { IsTrueCondition } from "../filters/filter-conditions/is-true-condition";
+import { LessCondition } from "../filters/filter-conditions/less-condition";
+import { LessEqualCondition } from "../filters/filter-conditions/less-equal-condition";
+import { NoneCondition } from "../filters/filter-conditions/none-condition";
+import { NotEmptyCondition } from "../filters/filter-conditions/not-empty-condition";
+import { NotEqualCondition } from "../filters/filter-conditions/not-equal-condition";
+import { StartWithCondition } from "../filters/filter-conditions/start-with-condition";
 
 describe(FilterModel.name, () => {
 

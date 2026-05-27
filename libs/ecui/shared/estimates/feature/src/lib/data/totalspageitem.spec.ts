@@ -1,7 +1,7 @@
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from './totalspageitem'
 import { TotalsPageItemDto } from './totalspageitemdto';
-import { Estimate } from "./Estimate";
-import { EstimateDataSource } from "./EstimateDataSource";
+import { Estimate } from "./estimate";
+import { EstimateDataSource } from "./estimate-data-source";
 
 describe('TotalsPageItem', () => {
   describe('loadItemsIntoEstimate', () => {

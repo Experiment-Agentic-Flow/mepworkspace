@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoData } from './estimate-info-data';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 import { EventEmitter } from '@angular/core';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { DataEntryCell } from './dataentryrowcell';
+import { DataEntryCell } from './data-entry-cell.interface';
 
 describe(EstimateInfoData.name, () => {
   let subject: EstimateInfoData;

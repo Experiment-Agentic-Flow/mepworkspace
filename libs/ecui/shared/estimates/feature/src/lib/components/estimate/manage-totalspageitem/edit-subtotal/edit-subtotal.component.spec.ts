@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NameSearchType, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TotalsPageEditItem } from '../manage-totalspageitem.component';
+import { TotalsPageEditItem } from '../totals-page-edit-item';
 import { EditSubtotalComponent } from './edit-subtotal.component';
 import { SimpleChange, provideZoneChangeDetection } from '@angular/core';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';

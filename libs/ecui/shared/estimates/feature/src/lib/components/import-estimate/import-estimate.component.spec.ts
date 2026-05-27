@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientModule } from '@angular/common/http';
-import { ImportEstimateComponent, ImportEstimateData } from './import-estimate.component';
+import { ImportEstimateComponent } from './import-estimate.component';
+import { ImportEstimateData } from './import-estimate-data';
 
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';

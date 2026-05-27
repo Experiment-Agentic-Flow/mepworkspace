@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ViewColumnInfo } from '../../view/view-info';
+import { ViewColumnInfo } from '../../view/view-column-info';
 
 import { StatusBarComponent } from './statusbar.component';
 

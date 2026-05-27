@@ -8,7 +8,9 @@ import {
   TwineSpreadsheetModule,
 } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 import { ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
-import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
+import { LabEqRateTableComponent, PtbItemNames } from "./labeqratetable.component";
+import { BaseRateColumnRow } from "./base-rate-column-row";
+import { UserRateColumnRow } from "./user-rate-column-row";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
@@ -53,14 +55,14 @@ import { TrackableChange, UtilsCommonModule } from "@hcworkspace/ecui/utils-comm
 import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
-  TradePieceListCheckBox,
   TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { TradePieceListCheckBox } from '../tradepiecelist-sidepanel/trade-piece-list-check-box';
 import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '@hcworkspace/ecui/ui-common';
-import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
+import { LabEqRateTable, LabEqRateTableMemberRow } from './lab-eq-rate-table';
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";

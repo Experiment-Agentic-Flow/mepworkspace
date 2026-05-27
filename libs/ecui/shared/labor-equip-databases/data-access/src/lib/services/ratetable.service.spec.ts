@@ -1,8 +1,12 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
-import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
-import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
+import { BaseRateColumn } from '../models/dto/base-rate-column';
+import { LabEqRateTableDto } from '../models/dto/lab-eq-rate-table-dto';
+import { UserRateColumn } from '../models/dto/user-rate-column';
+import { LabEqRateTableMemberDto } from '../models/dto/lab-eq-rate-table-member-dto';
+import { MemberBaseRate } from '../models/dto/member-base-rate';
+import { MemberUserRate } from '../models/dto/member-user-rate';
 
 import { RateTableService } from './ratetable.service';
 import { RateTableServiceStub } from './ratetable.service.stub';

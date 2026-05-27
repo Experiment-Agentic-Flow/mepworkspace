@@ -1,5 +1,5 @@
 import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { TrackableChangeUpdate } from "./trackable-change";
+import { TrackableChangeUpdate } from "./trackable-change-update";
 import { UndoRedoStack } from "./undo-redo";
 
 describe('UndoRedoStack', () => {

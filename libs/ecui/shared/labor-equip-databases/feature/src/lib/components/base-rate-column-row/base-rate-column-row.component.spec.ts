@@ -4,7 +4,7 @@ import { LabEqBaseRateColumnRowComponent } from "./base-rate-column-row.componen
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule } from "@hcworkspace/ecui/ui-common";
-import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/base-rate-column-row";
 import { BaseRateColumn, LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { provideZoneChangeDetection } from '@angular/core';
 import { of } from "rxjs";

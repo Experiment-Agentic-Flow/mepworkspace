@@ -97,35 +97,38 @@ describe('SelectManufacturerComponent', () => {
     (component as any).dataGrid = undefined;
 
     expect(() => component.resetFilters()).not.toThrow();
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
   it('should clear filters and update state in resetFilters when dataGrid is available', () => {
     const clearFilter = jest.fn();
-    const getCombinedFilter = jest.fn().mockReturnValue(null);
-    (component as any).dataGrid = { instance: { clearFilter, getCombinedFilter } };
+    const clearSorting = jest.fn();
+    (component as any).dataGrid = { instance: { clearFilter, clearSorting } };
 
     component.resetFilters();
 
     expect(clearFilter).toHaveBeenCalled();
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect(clearSorting).toHaveBeenCalled();
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
-  it('should set isFilterApplied to true when a filter is active', () => {
+  it('should set isFilterSortingApplied to true when a filter is active', () => {
     const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+    const getVisibleColumns = jest.fn().mockReturnValue([]);
+    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
 
-    (component as any).updateFilterAppliedState();
+    (component as any).updateFilterSortingAppliedState();
 
-    expect((component as any).isFilterApplied()).toBe(true);
+    expect((component as any).isFilterSortingApplied()).toBe(true);
   });
 
-  it('should set isFilterApplied to false when no filter is active', () => {
+  it('should set isFilterSortingApplied to false when no filter is active', () => {
     const getCombinedFilter = jest.fn().mockReturnValue(null);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+    const getVisibleColumns = jest.fn().mockReturnValue([]);
+    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
 
-    (component as any).updateFilterAppliedState();
+    (component as any).updateFilterSortingAppliedState();
 
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 });

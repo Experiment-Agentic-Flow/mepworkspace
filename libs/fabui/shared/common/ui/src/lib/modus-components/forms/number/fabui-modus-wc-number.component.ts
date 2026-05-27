@@ -10,6 +10,8 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { IInputFeedbackProp, ModusSize } from '@trimble-oss/moduswebcomponents';
 import { ModusWcNumberInput } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiModusWcLabel } from '../label/fabui-modus-wc-label.component';
+import { FabuiModusWcFeedback } from '../feedback/fabui-modus-wc-feedback.component';
 
 /**
  * Thin wrapper around `<modus-wc-number-input>` that implements `ControlValueAccessor`.
@@ -25,7 +27,7 @@ import { ModusWcNumberInput } from '@trimble-oss/moduswebcomponents-angular';
 @Component({
   selector: 'fabui-modus-wc-number',
   standalone: true,
-  imports: [ModusWcNumberInput],
+  imports: [ModusWcNumberInput, FabuiModusWcLabel, FabuiModusWcFeedback],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './fabui-modus-wc-number.component.scss',
   providers: [
@@ -36,6 +38,14 @@ import { ModusWcNumberInput } from '@trimble-oss/moduswebcomponents-angular';
     },
   ],
   template: `
+    @if (customLabel()) {
+      <fabui-modus-wc-label
+        [labelText]="customLabel()"
+        [forId]="inputId()"
+        [required]="required()"
+        [size]="size()"
+      />
+    }
     <modus-wc-number-input
       [autoComplete]="autoComplete()"
       [bordered]="bordered()"
@@ -59,6 +69,13 @@ import { ModusWcNumberInput } from '@trimble-oss/moduswebcomponents-angular';
       (inputChange)="onInputChange($event)"
       (inputBlur)="onInputBlur()"
     ></modus-wc-number-input>
+    @if (customFeedback()) {
+      <fabui-modus-wc-feedback
+        [level]="customFeedback()!.level"
+        [message]="customFeedback()!.message"
+        [size]="size()"
+      />
+    }
   `,
 })
 export class FabuiModusWcNumber implements ControlValueAccessor {
@@ -80,6 +97,12 @@ export class FabuiModusWcNumber implements ControlValueAccessor {
   size = input<ModusSize | undefined>(undefined);
   step = input<number | undefined>(undefined);
   type = input<'number' | 'range' | undefined>(undefined);
+
+  // ---- Angular wrapper label/feedback (uses FabuiModusWcLabel / FabuiModusWcFeedback) ----
+  /** Renders a `<fabui-modus-wc-label>` above the number input. */
+  customLabel = input<string | undefined>(undefined);
+  /** Renders a `<fabui-modus-wc-feedback>` below the number input. */
+  customFeedback = input<IInputFeedbackProp | undefined>(undefined);
 
   // ---- Output ----
   /** Emits the string value whenever it changes. */

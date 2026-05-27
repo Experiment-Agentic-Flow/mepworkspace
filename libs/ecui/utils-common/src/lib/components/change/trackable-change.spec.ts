@@ -1,5 +1,7 @@
-import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "./trackable-change";
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
+import { TrackableChangeUpdate } from "./trackable-change-update";
+import { TrackableChangeAddRecord } from "./trackable-change-add-record";
+import { TrackableChangeDeleteRecord } from "./trackable-change-delete-record";
 
 describe('TrackableChange', () => {
 

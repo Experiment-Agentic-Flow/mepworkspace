@@ -4,8 +4,8 @@ import { CommandState, ModalAdapter, SelectionCellRange, ViewColumnInfo, ViewGro
 import { RepositoryByKey, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter } from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';

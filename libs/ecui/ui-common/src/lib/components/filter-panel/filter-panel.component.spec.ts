@@ -8,9 +8,10 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FilterModel } from './filter-model';
 import { ValuesProvider } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '../../ui-common.module';
-import { ViewConditionInfo } from '../../view/view-info';
-import { FilterSource, ValueChecked } from '../filters/filter-conditions/filter-source';
-import { NoneCondition } from '../filters/filter-conditions/filter-conditions';
+import { ViewConditionInfo } from '../../view/view-condition-info';
+import { FilterSource } from '../filters/filter-conditions/filter-source';
+import { ValueChecked } from '../filters/filter-conditions/value-checked';
+import { NoneCondition } from '../filters/filter-conditions/none-condition';
 import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 describe('FilterPanelComponent', () => {

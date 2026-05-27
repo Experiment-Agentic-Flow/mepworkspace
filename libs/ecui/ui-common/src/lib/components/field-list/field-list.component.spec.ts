@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FieldListComponent } from './field-list.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { FieldChooserFieldInfo, FieldInfoHeader, FieldInfoSelectionMode } from './field-list.model';
+import { FieldChooserFieldInfo } from './field-chooser-field-info';
+import { FieldInfoHeader } from './field-info-header';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';

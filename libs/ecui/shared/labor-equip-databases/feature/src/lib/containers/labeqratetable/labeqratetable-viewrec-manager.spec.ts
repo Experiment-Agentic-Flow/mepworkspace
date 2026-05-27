@@ -2,7 +2,8 @@ import { FieldPath, TrackableChangeUpdate, UndoRedoStack } from "@hcworkspace/ec
 import { ChangeMethod, ChangeType, UndoableChangeAddRecord, UndoableChangeDeleteRecord, UndoableChangeField } from "@hcworkspace/ecui/utils-common-model";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTable, LabEqRateTableMemberRow, LabEqRateTableViewRecManager, LabEqTypeId } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTable, LabEqRateTableMemberRow, LabEqTypeId } from "./lab-eq-rate-table";
+import { LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 
 describe(LabEqRateTableViewRecManager.name, () => {

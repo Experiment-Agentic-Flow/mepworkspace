@@ -3,7 +3,8 @@ import { LabEqUserRateColumnRowComponent } from "./user-rate-column-row.componen
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule, KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
+import { BaseRateColumnRow } from "../../containers/labeqratetable/base-rate-column-row";
+import { UserRateColumnRow } from "../../containers/labeqratetable/user-rate-column-row";
 import { LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";

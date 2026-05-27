@@ -7,7 +7,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 
 import { cold, hot } from 'jasmine-marbles';
-import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
+import { CreateMEPEstimateDto } from '../models/dto/create-mep-estimate-dto';
 import { EstimateService } from '../services/estimate.service';
 import {
   CreateEstimate,

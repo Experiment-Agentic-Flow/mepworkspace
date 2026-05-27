@@ -3,7 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { SelectDialogComponent } from '././select-dialog.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { selectionInfo, SourceInfo } from './selection-model';
+import { selectionInfo } from './selection-info';
+import { SourceInfo } from './source-info';
+import { de } from 'date-fns/locale';
 
 describe('SelectDialogComponent', () => {
   let component: SelectDialogComponent;

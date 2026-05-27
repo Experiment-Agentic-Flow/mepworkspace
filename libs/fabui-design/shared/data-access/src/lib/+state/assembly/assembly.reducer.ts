@@ -46,6 +46,8 @@ export interface AssemblyState {
   workPackageLoading: boolean;
   previewLoading: boolean;
   suggestionsLoading: boolean;
+  /** True once mergeRegistryFabricationSeed has run for the current model load. */
+  fabricationDataInitialized: boolean;
 
   // Errors
   error: string | null;
@@ -80,6 +82,7 @@ export const initialAssemblyState: AssemblyState = {
   workPackageLoading: false,
   previewLoading: false,
   suggestionsLoading: false,
+  fabricationDataInitialized: false,
 
   error: null,
   workPackageError: null,
@@ -230,6 +233,7 @@ export const assemblyReducer = createReducer(
     ...state,
     loading: true,
     error: null,
+    fabricationDataInitialized: false,
   })),
 
   on(AssemblyActions.loadAssemblyDataSuccess, (state, { modelId, items }) => {
@@ -633,6 +637,7 @@ export const assemblyReducer = createReducer(
       ...state,
       assemblyMap,
       workPackageMap,
+      fabricationDataInitialized: true,
     };
   }),
 

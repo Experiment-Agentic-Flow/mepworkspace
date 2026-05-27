@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../../test-helper';
-import { BetweenCondition, ContainCondition, NoneCondition } from './filter-conditions';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FilterConditionComponent } from "./filter-condition-component";
+import { NoneCondition } from './none-condition';
+import { BetweenCondition } from './between-condition';
 
 describe('FilterConditionComponent', () => {
   let component: FilterConditionComponent;

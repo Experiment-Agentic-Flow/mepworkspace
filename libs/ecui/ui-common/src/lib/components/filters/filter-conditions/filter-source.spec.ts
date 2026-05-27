@@ -1,6 +1,6 @@
-import { FilterSource, FilterItem, ValueChecked } from './filter-source';
-import { NoneCondition } from './filter-conditions';
-import { ProvidedValue } from '@hcworkspace/ecui/utils-common';
+import { FilterSource } from './filter-source';
+import { ValueChecked } from './value-checked';
+import { NoneCondition } from './none-condition';
 
 describe('FilterSource', () => {
   let subject: FilterSource;

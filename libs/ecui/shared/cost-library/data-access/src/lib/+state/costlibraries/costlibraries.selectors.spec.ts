@@ -1,4 +1,5 @@
-import { CostLibrary, CostLibrariesPartialState, LibraryForSpreadsheet } from './costlibraries.reducer';
+import { CostLibrariesPartialState } from './costlibraries.reducer';
+import { CostLibrary, LibraryForSpreadsheet } from './cost-library.interface';
 import { costLibrariesQuery } from './costlibraries.selectors';
 
 describe('costLibrariesQuery', () => {

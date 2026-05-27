@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
+import { CostLibrary, LibraryForSpreadsheet } from './cost-library.interface';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
 

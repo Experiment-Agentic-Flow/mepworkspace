@@ -1,6 +1,10 @@
 import { ViewState } from './view-state';
 
-import { ViewInfo, ViewSortInfo, ViewConditionInfo, GroupMode, ViewColumnInfo } from './view-info';
+import { ViewInfo } from './view-info';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { GroupMode } from './group-mode';
+import { ViewColumnInfo } from './view-column-info';
 import { ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 

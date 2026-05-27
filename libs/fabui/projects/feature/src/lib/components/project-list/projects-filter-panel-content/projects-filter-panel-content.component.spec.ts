@@ -1,4 +1,4 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Project, ProjectPriority, ProjectStatus } from '@hcworkspace/fabui/projects/model';
 import { ProjectsFilterState } from '@hcworkspace/fabui/projects/model';
@@ -28,9 +28,9 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Alpha',
       number: 'P001',
       status: ProjectStatus.Active,
-      priority: ProjectPriority.High,
       projectType: 'commercial',
       assignedShop: 'Shop A',
+      generalContractor: { id: 'gc-1', name: 'Builder One' },
       company: 'Company A',
       estimatedCompletion: '2026-03-15',
     } as unknown as Project,
@@ -39,9 +39,9 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Beta',
       number: 'P002',
       status: ProjectStatus.Planning,
-      priority: ProjectPriority.Medium,
       projectType: 'residential',
       assignedShop: 'Shop B',
+      generalContractor: { id: 'gc-2', name: 'Builder Two' },
       company: 'Company B',
       estimatedCompletion: '2026-04-20',
     } as unknown as Project,
@@ -50,9 +50,9 @@ describe('ProjectsFilterPanelContentComponent', () => {
       name: 'Project Gamma',
       number: 'P003',
       status: ProjectStatus.Completed,
-      priority: ProjectPriority.Low,
       projectType: 'industrial',
       assignedShop: 'Shop A',
+      generalContractor: null,
       company: 'Company A',
       estimatedCompletion: '2026-02-10',
     } as unknown as Project,
@@ -61,22 +61,20 @@ describe('ProjectsFilterPanelContentComponent', () => {
   const mockInitialFilterState: TestFilterState = {
     searchTerm: '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
+    selectedGeneralContractor: 'all',
     selectedCompany: 'all',
     selectedTags: [],
     sortBy: 'number',
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     mockDataAccessFacade = {
-      priorityPicklist$: of([
-        { key: ProjectPriority.High, value: 'High' },
-        { key: ProjectPriority.Medium, value: 'Medium' },
-        { key: ProjectPriority.Low, value: 'Low' },
-      ]),
+      picklistsRead: signal(false),
+      getPicklists: jest.fn(),
       projectTypePicklist$: of([
         { key: 'commercial', value: 'Commercial' },
         { key: 'residential', value: 'Residential' },
@@ -91,7 +89,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
     TestBed.overrideComponent(ProjectsFilterPanelContentComponent, {
       set: {
         imports: [],
-        schemas: [NO_ERRORS_SCHEMA],
         template: '',
       },
     });
@@ -110,7 +107,10 @@ describe('ProjectsFilterPanelContentComponent', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [{ provide: DataAccessFacade, useValue: mockDataAccessFacade }, { provide: ProjectsService, useValue: mockProjectsService }],
+      providers: [
+        { provide: DataAccessFacade, useValue: mockDataAccessFacade },
+        { provide: ProjectsService, useValue: mockProjectsService },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -171,7 +171,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const filterState: TestFilterState = {
         ...mockInitialFilterState,
         selectedStatus: ProjectStatus.Active,
-        selectedPriority: ProjectPriority.High,
       };
       fixture.componentRef.setInput('currentFilterState', filterState);
       fixture.componentRef.setInput('projects', mockProjects);
@@ -232,6 +231,44 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const commercialOption = projectTypeSection?.options.find((opt) => opt.value === 'commercial');
       expect(commercialOption?.count).toBe(1);
+    });
+
+    it('should include general contractor section with placeholder option before API options are loaded', () => {
+      const config = component.filterConfig();
+      const generalContractorSection = config.sections.find((s) => s.id === 'generalContractor');
+
+      expect(generalContractorSection).toBeDefined();
+      expect(generalContractorSection?.options).toEqual([{ value: '', label: '', count: 0 }]);
+    });
+
+    it('should include general contractor options and undefined option after API options are loaded', () => {
+      // Arrange — simulate API response with two named contractors and one empty entry (no GC assigned)
+      mockProjectsService.getProjectGrouping = jest.fn(() =>
+        of({
+          data: [
+            { groupKey: [{ field: 'generalcontractor.name', value: 'Builder One' }], itemCount: 1 },
+            { groupKey: [{ field: 'generalcontractor.name', value: 'Builder Two' }], itemCount: 1 },
+            { groupKey: [{ field: 'generalcontractor.name', value: '' }], itemCount: 1 },
+          ],
+        })
+      );
+
+      // Act — expand the accordion to trigger fetchUniqueOptions
+      component.onSectionExpandedChanged({ sectionId: 'generalContractor', expanded: true });
+      fixture.detectChanges();
+
+      // Assert
+      const config = component.filterConfig();
+      const generalContractorSection = config.sections.find((s) => s.id === 'generalContractor');
+
+      expect(generalContractorSection).toBeDefined();
+      expect(generalContractorSection?.options).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'Builder One', count: 1 }),
+          expect.objectContaining({ value: 'Builder Two', count: 1 }),
+          expect.objectContaining({ value: '', count: 1 }),
+        ])
+      );
     });
 
     it('should cascade due date range to other section counts', () => {
@@ -592,6 +629,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
 
       const emittedState = emitSpy.mock.calls[0][0];
       expect(emittedState.selectedStatus).toBe('all');
+      expect(emittedState.selectedGeneralContractor).toBe('all');
     });
   });
 
@@ -755,7 +793,6 @@ describe('ProjectsFilterPanelContentComponent', () => {
       const getSectionMode = component['getSectionMode'].bind(component);
 
       expect(getSectionMode('status')).toBe('multi');
-      expect(getSectionMode('priority')).toBe('multi');
       expect(getSectionMode('assignedShop')).toBe('multi');
       expect(getSectionMode('unknown' as unknown as string)).toBe('multi');
     });
@@ -908,7 +945,7 @@ describe('ProjectsFilterPanelContentComponent', () => {
       component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
-      component.mainSearchTerm.set('priority');
+      component.mainSearchTerm.set('status');
       expect(component.filterConfig().sections.length).toBeGreaterThan(0);
 
       component.mainSearchTerm.set('');

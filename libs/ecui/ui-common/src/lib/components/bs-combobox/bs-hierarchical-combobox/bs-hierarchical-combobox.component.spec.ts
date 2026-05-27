@@ -10,7 +10,8 @@ import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
-import { BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
+import { BsBaseItem } from '../../bs-dropdown/base-dropdown/bs-base-item';
+import { HierarchicalItem } from '../../bs-dropdown/base-dropdown/hierarchical-item';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 
 describe(BsHierarchicalComboBoxComponent.name, () => {

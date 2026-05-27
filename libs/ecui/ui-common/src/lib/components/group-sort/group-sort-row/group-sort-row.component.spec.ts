@@ -5,14 +5,15 @@ import { GroupSortRowComponent } from './group-sort-row.component';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { EditingViewSortInfo, SortData } from '../group-sort-model';
+import { EditingViewSortInfo } from '../editing-view-sort-info';
+import { SortData } from '../sort-data';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UiCommonModule } from '../../../ui-common.module';
-import { FieldChooserFieldInfo } from '../../../components/field-list/field-list.model';
+import { FieldChooserFieldInfo } from '../../../components/field-list/field-chooser-field-info';
 import { KeyboardEventKey } from '../../../components/common/keyboard';
 import { ViewSortOrGroup } from '../../../view/view-sortorgroup';
 import { StateService } from '../../../application-services/state.service';
-import { GroupMode, ViewSortInfo } from '../../../view/view-info';
+import { ViewSortInfo } from '../../../view/view-sort-info';
 describe('GroupSortRowComponent', () => {
   let component: GroupSortRowComponent;
   let fixture: ComponentFixture<GroupSortRowComponent>;

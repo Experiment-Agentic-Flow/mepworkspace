@@ -13,7 +13,8 @@ import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-
 import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
-import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
+import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";

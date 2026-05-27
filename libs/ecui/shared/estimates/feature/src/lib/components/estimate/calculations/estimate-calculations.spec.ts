@@ -5,8 +5,8 @@ import { EstimateComponent } from '../estimate.component';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of } from 'rxjs';
-import { EstimateItem } from '../../../data/EstimateItem';
-import { CostItem } from '../../../data/CostItem';
+import { EstimateItem } from '../../../data/estimate-item';
+import { CostItem } from '../../../data/cost-item';
 import { AdjustmentMethod } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 

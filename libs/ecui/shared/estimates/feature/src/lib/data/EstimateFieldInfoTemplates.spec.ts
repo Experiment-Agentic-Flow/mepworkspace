@@ -1,9 +1,9 @@
 import { waitForAsync, TestBed } from "@angular/core/testing";
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { DataEntryMode } from "@hcworkspace/ecui/utils-common-model";
-import { CostItem } from './CostItem';
+import { CostItem } from './cost-item';
 import { EstimateFieldInfoTemplates } from './EstimateFieldInfoTemplates';
-import { EstimateItem } from './EstimateItem';
+import { EstimateItem } from './estimate-item';
 import { TypeId } from './TypeId';
 
 describe('EstimateFieldInfoTemplates', () => {

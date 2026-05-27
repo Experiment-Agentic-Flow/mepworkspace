@@ -1,4 +1,5 @@
-import { AttributeComponent, Breadcrumb } from "./attribute.component";
+import { AttributeComponent } from "./attribute.component";
+import { Breadcrumb } from "./breadcrumb";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { WbsAttribute } from "../models/wbs-attribute";
 import { FormsModule } from "@angular/forms";

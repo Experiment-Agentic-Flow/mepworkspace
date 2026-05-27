@@ -3,7 +3,8 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../test-helper';
 
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
-import { BsBaseItem, HierarchicalItem } from "../bs-dropdown/base-dropdown/base-dropdown";
+import { BsBaseItem } from "../bs-dropdown/base-dropdown/bs-base-item";
+import { HierarchicalItem } from "../bs-dropdown/base-dropdown/hierarchical-item";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 import { BsComboBoxComponent } from "./bs-combobox.component";

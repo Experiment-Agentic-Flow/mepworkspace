@@ -4,7 +4,8 @@ import {
   CodeAndNameSearchProvider, CodeAndNameSearchType
 } from '@hcworkspace/ecui/ui-common'
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
-import { FormulaSearchProvider, FormulaSearchType } from "./formula-search-provider";
+import { FormulaSearchProvider } from "./formula-search-provider";
+import { FormulaSearchType } from "./formula-search-type";
 
 class TestEntity {
   id: string;

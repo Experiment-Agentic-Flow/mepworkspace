@@ -1,10 +1,10 @@
 import { ConditionCriteria, ConditionInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { CostItem } from './CostItem';
-import { EstimateItem } from './EstimateItem';
+import { CostItem } from './cost-item';
+import { EstimateItem } from './estimate-item';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from "./totalspageitem";
-import { TotalsPageRowItemType } from './totalspagerowitem';
-import { CostType } from './CostType';
+import { TotalsPageRowItemType } from './totals-page-row-item';
+import { CostType } from './cost-type';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-types/model';
 
 describe('TotalsPageEngine', () => {

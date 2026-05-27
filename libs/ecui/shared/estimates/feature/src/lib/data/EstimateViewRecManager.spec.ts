@@ -1,18 +1,18 @@
-import { Estimate } from './Estimate';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from './EstimateItem';
+import { Estimate } from './estimate';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from './estimate-item';
 import { EstimateViewRecManager } from "./EstimateViewRecManager"
-import { EstimateDataSource } from './EstimateDataSource';
+import { EstimateDataSource } from './estimate-data-source';
 import { TrackableChangeUpdate, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { EstimatingEntity } from './TwineRec';
-import { TotalsPageRowItem } from './totalspagerowitem';
+import { EstimatingEntity } from './estimating-entity';
+import { TotalsPageRowItem } from './totals-page-row-item';
 import { TotalsPageItem } from './totalspageitem';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CostCategory, CostTypeFlags, ConversionUnitKey } from '@hcworkspace/ecui/shared/cost-types/model';
 import { ViewRecGroupType, ViewRow, ViewSortInfo, ViewState } from '@hcworkspace/ecui/ui-common';
 import { TypeId } from './TypeId';
-import { CostItem } from './CostItem';
-import { CostType } from './CostType';
+import { CostItem } from './cost-item';
+import { CostType } from './cost-type';
 import { WbsHierarchy, WbsItem, WbsType } from './wbs-hierarchy-type-item';
 import { WbsItemFlags } from './WbsItemFlags';
 

@@ -16,7 +16,8 @@ import { InputLabelComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
-import { DataEntryInfo, DataEntryLogic } from './data-entry-logic';
+import { DataEntryLogic } from './data-entry-logic';
+import { DataEntryInfo } from './data-entry-info';
 import { DataEntryComponent } from './data-entry.component';
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 

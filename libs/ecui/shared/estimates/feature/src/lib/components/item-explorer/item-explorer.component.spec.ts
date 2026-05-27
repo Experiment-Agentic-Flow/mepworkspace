@@ -21,13 +21,13 @@ import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowCom
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { Estimate } from '../../data/Estimate';
-import { EstimateDataSource } from '../../data/EstimateDataSource';
-import { EstimateItem } from '../../data/EstimateItem';
+import { Estimate } from '../../data/estimate';
+import { EstimateDataSource } from '../../data/estimate-data-source';
+import { EstimateItem } from '../../data/estimate-item';
 import { Item, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/model';
 import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CostItem } from '../../data/CostItem'; //estimate view model
+import { CostItem } from '../../data/cost-item'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';

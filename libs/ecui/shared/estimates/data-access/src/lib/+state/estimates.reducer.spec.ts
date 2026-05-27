@@ -15,8 +15,9 @@ import {
   ClearUpdatedEstimate,
   OpeningCanvasTab,
 } from './estimates.actions';
-import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { estimatesReducer } from './estimates.reducer';
+import { EstimatesState, initialEstimatesState } from './estimates-state.interface';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import {
