@@ -47,7 +47,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('setCostTypes', () => {
-    it("should set Cost Types", () => {
+    it("should configure search providers, placeholders, and text logics for all labor and equipment cost type fields when cost types are set", () => {
       let costTypes = [{ code: "labor", name: "Labor", costCategory: CostCategory.Labor }, { code: "equip", name: "Equipment", costCategory: CostCategory.Equipment }];
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue("test");
@@ -56,16 +56,43 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       }, translocoService);
       subject.setCostTypes(costTypes);
 
+      // Labor fields
       expect(subject.getPlaceholder("costItemsByCode.labor.rateTableColumnName")).toEqual('test');
       expect(subject.getDisabled("costItemsByCode.labor.rateTableColumnName")).toBeFalsy();
       expect(subject.getSearchProvider("costItemsByCode.labor.rateTableColumnName")).toEqual(new NameSearchProvider());
       expect(subject.getTextLogic("costItemsByCode.labor.rateTableColumnName")).toBeDefined();
       expect(subject.getShowingDropdown("costItemsByCode.labor.rateTableColumnName")).toBeFalsy();
+
+      expect(subject.getPlaceholder("costItemsByCode.labor.code")).toEqual('test');
+      expect(subject.getDisabled("costItemsByCode.labor.code")).toBeFalsy();
+      expect(subject.getSearchProvider("costItemsByCode.labor.code")).toBeDefined();
+      expect(subject.getTextLogic("costItemsByCode.labor.code")).toBeDefined();
+
+      expect(subject.getPlaceholder("costItemsByCode.labor.rateTableDatabaseName")).toEqual('test');
+      expect(subject.getSearchProvider("costItemsByCode.labor.rateTableDatabaseName")).toEqual(new NameSearchProvider());
+
+      expect(subject.getPlaceholder("costItemsByCode.labor.rateTableName")).toEqual('test');
+      expect(subject.getSearchProvider("costItemsByCode.labor.rateTableName")).toEqual(new NameSearchProvider());
+
+      // Equipment fields
+      expect(subject.getPlaceholder("costItemsByCode.equip.code")).toEqual('test');
+      expect(subject.getDisabled("costItemsByCode.equip.code")).toBeFalsy();
+      expect(subject.getSearchProvider("costItemsByCode.equip.code")).toBeDefined();
+      expect(subject.getTextLogic("costItemsByCode.equip.code")).toBeDefined();
+
+      expect(subject.getPlaceholder("costItemsByCode.equip.rateTableDatabaseName")).toEqual('test');
+      expect(subject.getSearchProvider("costItemsByCode.equip.rateTableDatabaseName")).toEqual(new NameSearchProvider());
+
+      expect(subject.getPlaceholder("costItemsByCode.equip.rateTableName")).toEqual('test');
+      expect(subject.getSearchProvider("costItemsByCode.equip.rateTableName")).toEqual(new NameSearchProvider());
+
+      expect(subject.getPlaceholder("costItemsByCode.equip.rateTableColumnName")).toEqual('test');
+      expect(subject.getSearchProvider("costItemsByCode.equip.rateTableColumnName")).toEqual(new NameSearchProvider());
     });
   });
 
   describe('filterByLabEqDatabaseId', () => {
-    it("should filter By Labor Equipment Database Id", () => {
+    it("should filter crews and rate tables by database id when filtering by labor or equipment type", () => {
       subject.filterByLabEqDatabaseId(undefined);
 
       subject.filterByLabEqDatabaseId(undefined, LabEqType.Labor);
@@ -86,16 +113,22 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       subject.setFleets(crewsOrFleets);
       subject.setEquipmentRateTables(rateTables);
       subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
+
       expect(fleetsSetItemsSpy).toHaveBeenCalledTimes(5);
       expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(5);
       expect(laborSetItemsSpy).toHaveBeenCalledTimes(5);
       expect(crewSetItemsSpy).toHaveBeenCalledTimes(5);
 
+      // Verify filtered items contain only the crew/fleet matching databaseId "001"
+      expect(crewSetItemsSpy.calls.mostRecent().args[0]).toEqual(crewsOrFleets);
+      expect(laborSetItemsSpy.calls.mostRecent().args[0]).toEqual(rateTables);
+      expect(fleetsSetItemsSpy.calls.mostRecent().args[0]).toEqual(crewsOrFleets);
+      expect(equipmentSetItemsSpy.calls.mostRecent().args[0]).toEqual(rateTables);
     });
   });
 
   describe('getLabEqRateTableColumns', () => {
-    it("set and get Labor Equipments Rate Table Columns", () => {
+    it("should return deduplicated base rate columns for labor when filtered by database id and rate table name", () => {
       let brc = { id: '1', name: "brt1" };
       const rateTables = [{ id: '1', databaseId: "001", name: "rate table 1", baseRateColumns: [brc, brc] }];
       let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
@@ -112,7 +145,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('getInitialValue', () => {
-    it("should set and get Initial Value", () => {
+    it("should return correct initial value for formula, key quantity type, and cost item fields when items are configured", () => {
       const formula = new Formula();
       formula.id = "1";
       let formulas = [formula];
@@ -141,7 +174,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('onAutoCompleteSelected', () => {
-    it("on Auto Complete Selected - labor", () => {
+    it("should invoke applyUserChange for each selected labor cost type field", () => {
       const formula = new Formula();
       formula.id = "1";
       formula.name = "test";
@@ -188,7 +221,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       expect(spy).toHaveBeenCalledTimes(4);
     });
 
-    it("on Auto Complete Selected - equipment", () => {
+    it("should invoke applyUserChange for each selected equipment cost type field", () => {
       const formula = new Formula();
       formula.id = "1";
       formula.name = "test";
@@ -237,7 +270,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('onAutoCompleteEntered', () => {
-    it("on Auto Complete Entered - labor", () => {
+    it("should invoke applyUserChange when text entered matches an item for labor cost type fields", () => {
       const formula = new Formula();
       formula.id = "1";
       formula.name = "formula";
@@ -302,7 +335,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       expect(spy).toHaveBeenCalledTimes(4);
     });
 
-    it("on Auto Complete Entered - equipment", () => {
+    it("should not invoke applyUserChange when equipment cost type item text does not match any item", () => {
       const formula = new Formula();
       formula.id = "1";
       let formulas = [formula];
@@ -363,7 +396,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('reloadSuggestions', () => {
-    it("should reload Suggestions", () => {
+    it("should filter search providers and reload formula suggestions when reloading cost item and formula fields", () => {
       let estimateItem = new EstimateItem('1', 'Estimate');
       subject.reloadSuggestions(estimateItem, "code");
 
@@ -373,38 +406,22 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       estimateItem.estimate.costTypes.add(costType);
       estimateItem.costItemsByCode = { "labor": new CostItem('1', '1') };
 
-      let spy = spyOn(subject, "filterByLabEqDatabaseId");
+      let crewsSpy = spyOn(subject['crewsSearchProvider'], 'setItems');
+      let laborRtSpy = spyOn(subject['laborRateTablesSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
-      expect(spy).toHaveBeenCalled();
+      expect(crewsSpy).toHaveBeenCalledWith([]);
+      expect(laborRtSpy).toHaveBeenCalledWith([]);
 
+      let laborRtcSpy = spyOn(subject['laborRateTableColumnsSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.rateTableColumnName");
-      expect(spy).toHaveBeenCalled();
+      expect(laborRtcSpy).toHaveBeenCalledWith([]);
 
-      let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");
+      let formulaSpy = spyOn(subject['formulaSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "formulaName");
-      expect(spyFormulas).toHaveBeenCalled();
-    });
-
-    it("should reload Suggestions", () => {
-      let estimateItem = new EstimateItem('1', 'Estimate');
-      subject.reloadSuggestions(estimateItem, "code");
-
-      estimateItem.estimate = new Estimate('1');
-      const costType = new CostType("estId", "ctId", "labor", "labor");
-      costType.costCategory = CostCategory.Labor;
-      estimateItem.estimate.costTypes.add(costType);
-      estimateItem.costItemsByCode = { "labor": new CostItem('1', '1') };
-
-      let spy = spyOn(subject, "filterByLabEqDatabaseId");
-      subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
-      expect(spy).toHaveBeenCalled();
-
-      subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.rateTableColumnName");
-      expect(spy).toHaveBeenCalled();
-
-      let spyFormulas = spyOn(subject, "reloadFormulaSuggestions");
-      subject.reloadSuggestions(estimateItem, "formulaName");
-      expect(spyFormulas).toHaveBeenCalled();
+      expect(formulaSpy).toHaveBeenCalledTimes(1);
+      const callArgs = formulaSpy.calls.mostRecent().args[0] as Formula[];
+      expect(callArgs.length).toBe(1);
+      expect(callArgs[0].name).toBe('(none)');
     });
   });
 
@@ -423,7 +440,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
   });
 
   describe('canConvertUnits', () => {
-    it("should canConvertUnits", () => {
+    it("should return true when units share the same dimension and false when they do not", () => {
       const unit1 = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
       const unit2 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
       const unit3 = UnitWithCode.createBasic("ft", "ft", "Length", "Length");

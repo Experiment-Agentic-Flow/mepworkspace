@@ -43,6 +43,7 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(FilterComboBoxComponent);
     component = fixture.componentInstance;
     component.id = "fcb";
@@ -77,52 +78,84 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   describe('filterData', () => {
-    it("can open drop down and close it", () => {
-      component.filterSource = new FilterSource("role", "Role");
-      component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
-      const item = new FilterItem()
+    it("should emit searchFilter and close dropdown when filterData is called", () => {
+      const item = new FilterItem();
       item.found = true;
       item.checked = true;
       item.value = 'value';
-      const item1 = new FilterItem()
+      const item1 = new FilterItem();
       item1.found = true;
       item1.checked = true;
       item1.value = 'values';
-      component.filterSource.dispalySource = [item,item1];
-      component.id = "fcb"
+      component.filterSource.dispalySource = [item, item1];
 
       component.openDropDown();
       fixture.detectChanges();
 
       const spy = jest.spyOn(component.searchFilter, 'emit');
       component.filterData();
-      expect(spy).toHaveBeenCalled();
-      item.checked = false;
 
-      component.filterData();
+      expect(spy).toHaveBeenCalled();
+      expect(component.isActiveState).toBe(false);
+    });
+
+    it("should only backup checked items when filterData is called with mixed checked state", () => {
+      const item = new FilterItem();
+      item.found = true;
+      item.checked = false;
+      item.value = 'value';
+      const item1 = new FilterItem();
+      item1.found = true;
+      item1.checked = true;
+      item1.value = 'values';
+      component.filterSource.dispalySource = [item, item1];
 
       component.openDropDown();
-      expect(component.filterSource).toBeDefined();
-      expect(component.isActiveState).toBe(true);
+      fixture.detectChanges();
+
+      const spy = jest.spyOn(component.searchFilter, 'emit');
+      component.filterData();
+
+      expect(spy).toHaveBeenCalled();
+      expect(component.isActiveState).toBe(false);
     });
   });
 
   describe('openDropDown', () => {
-    it("else part for open drop down and close", () => {
+    it("should set isActiveState to true and create backup when openDropDown is called for the first time", () => {
       component.filterSource = new FilterSource("role", "Role");
       component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
-      const item = new FilterItem()
+      const item = new FilterItem();
       item.found = true;
       item.checked = false;
       item.value = 'value';
-      const item1 = new FilterItem()
+      const item1 = new FilterItem();
       item1.found = true;
       item1.checked = true;
       item1.value = 'values';
-      component.filterSource.dispalySource = [item,item1];
-      component.id = "fcb"
+      component.filterSource.dispalySource = [item, item1];
 
       component.filterSource.updateFoundItems();
+      component.openDropDown();
+      fixture.detectChanges();
+      expect(component.isActiveState).toBe(true);
+    });
+
+    it("should set isActiveState to true and apply backup when openDropDown is called after filterData", () => {
+      const item = new FilterItem();
+      item.found = true;
+      item.checked = true;
+      item.value = 'value';
+      const item1 = new FilterItem();
+      item1.found = true;
+      item1.checked = true;
+      item1.value = 'values';
+      component.filterSource.dispalySource = [item, item1];
+
+      component.openDropDown();
+      fixture.detectChanges();
+      component.filterData();
+
       component.openDropDown();
       fixture.detectChanges();
       expect(component.isActiveState).toBe(true);
@@ -130,7 +163,7 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   describe('onClickEvent', () => {
-    it("can check onKeyUpFilterChecked2", () => {
+    it("should stop event propagation when click event is triggered", () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
       jest.spyOn(event, 'stopPropagation');
       component.onClickEvent(event);
@@ -139,8 +172,11 @@ describe(FilterComboBoxComponent.name, () => {
   });
 
   describe('cancelFilter', () => {
-    it('should check click1', () => {
-      component.id = ''
+    it('should set isActiveState to false when cancelFilter is called', () => {
+      component.openDropDown();
+      fixture.detectChanges();
+      expect(component.isActiveState).toBe(true);
+
       component.cancelFilter();
       fixture.detectChanges();
       expect(component.isActiveState).toBe(false);

@@ -7,90 +7,134 @@ import { ViewSortOrGroup } from "./view-sortorgroup";
 import { ViewGroupRec, ViewRecGroupType } from './view-rec'
 
 describe('ViewInfo', () => {
-  // Shared fixtures
-  const vs1 = new ViewSortInfo("@", "test", "Test", DataType.Number);
-  const vs2 = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
-  const vc1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
-  const vc2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
 
   describe('sortsMatch', () => {
-    it('sortsMatch', () => {
-      let match: boolean;
+    let vs1: ViewSortInfo;
+    let vs2: ViewSortInfo;
 
-      // same sorts
-      match = ViewInfo.sortsMatch([vs1], [vs1]);
-      expect(match).toBeTruthy();
+    beforeEach(() => {
+      vs1 = new ViewSortInfo("@", "test", "Test", DataType.Number);
+      vs2 = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
+    });
 
-      // diff length
-      match = ViewInfo.sortsMatch([], [vs1]);
-      expect(match).toBeFalsy();
+    it('should return true when both arrays contain identical sorts', () => {
+      expect(ViewInfo.sortsMatch([vs1], [vs1])).toBe(true);
+    });
 
-      // diff sorts
-      match = ViewInfo.sortsMatch([vs1], [vs2]);
-      expect(match).toBeFalsy();
+    it('should return false when arrays have different lengths', () => {
+      expect(ViewInfo.sortsMatch([], [vs1])).toBe(false);
+    });
+
+    it('should return false when sorts differ', () => {
+      expect(ViewInfo.sortsMatch([vs1], [vs2])).toBe(false);
+    });
+
+    it('should return true when both arrays are empty', () => {
+      expect(ViewInfo.sortsMatch([], [])).toBe(true);
     });
   });
 
   describe('conditionsMatch', () => {
-    it('conditionsMatch', () => {
-      let match: boolean;
+    let vc1: ViewConditionInfo;
+    let vc2: ViewConditionInfo;
 
-      // same conds
-      match = ViewInfo.conditionsMatch([vc1], [vc1]);
-      expect(match).toBeTruthy();
+    beforeEach(() => {
+      vc1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
+      vc2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+    });
 
-      // diff length
-      match = ViewInfo.conditionsMatch([], [vc1]);
-      expect(match).toBeFalsy();
+    it('should return true when conditions are identical', () => {
+      expect(ViewInfo.conditionsMatch([vc1], [vc1])).toBe(true);
+    });
 
-      // diff conds
-      match = ViewInfo.conditionsMatch([vc1], [vc2]);
-      expect(match).toBeFalsy();
+    it('should return false when arrays have different lengths', () => {
+      expect(ViewInfo.conditionsMatch([], [vc1])).toBe(false);
+    });
 
+    it('should return false when fieldName differs', () => {
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
+
+    it('should return false when fieldDisplayName differs', () => {
       vc2.fieldName = vc1.fieldName;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
+    it('should return false when dataType differs', () => {
+      vc2.fieldName = vc1.fieldName;
       vc2.fieldDisplayName = vc1.fieldDisplayName;
       vc2.dataType = DataType.String;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.dataType = DataType.String;
+    it('should return false when criteria differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.criteria = ConditionCriteria.LessThan;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.criteria = ConditionCriteria.LessThan;
+    it('should return false when value differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.value = 'a';
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.value = 'a';
+    it('should return false when value2 differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.value2 = 'b';
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.value2 = 'b';
+    it('should return false when matchCase differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.matchCase = true;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.matchCase = vc2.matchCase;
+    it('should return false when compareToOtherFieldName differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.compareToOtherFieldName = 'c';
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.compareToOtherFieldName = 'c';
+    it('should return false when booleanOr differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc2.booleanOr = false;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
+    });
 
-      vc1.booleanOr = false;
+    it('should return false when not differs', () => {
+      vc2.fieldName = vc1.fieldName;
+      vc2.fieldDisplayName = vc1.fieldDisplayName;
+      vc2.dataType = vc1.dataType;
       vc1.not = true;
-      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBeFalsy();
+      expect(ViewInfo.conditionsMatch([vc1], [vc2])).toBe(false);
     });
   });
 
   describe('deepCloneNoTransient', () => {
-    it('deepClone', () => {
+    it('should produce a deep clone that preserves all properties and restores class instances', () => {
       const col = new ViewColumnInfo('code', 'Code', DataType.String);
-      const myVS = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
-      // TODO: Uncomment when figuring out
-      //myVS.groupHeadOverrides = [];
-      const src = new ViewInfo("test", "test", "test", undefined, [col], [myVS, vs2], [vc1, vc2]);
+      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
+      const extraSort = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
+      const cond1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
+      const cond2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+      const src = new ViewInfo("test", "test", "test", undefined, [col], [groupSort, extraSort], [cond1, cond2]);
       src.grandTotalRowInfo = new GrandTotalRowInfo(true, 'any', ' ');
 
       const clone = ViewInfo.deepCloneNoTransient(src);
@@ -98,35 +142,50 @@ describe('ViewInfo', () => {
       expect(clone).toBeDefined();
       expect(clone instanceof ViewInfo).toBeTruthy();
       expect(clone.name).toBe(src.name);
+      expect(clone.viewRecTypeId).toBe(src.viewRecTypeId);
+      expect(clone.descriptionOrNameFieldName).toBe(src.descriptionOrNameFieldName);
 
       expect(clone.columns.length).toBe(src.columns.length);
       expect(clone.columns[0].fieldName).toBe(src.columns[0].fieldName);
+      expect(clone.columns[0] instanceof ViewColumnInfo).toBeTruthy();
 
       expect(clone.sorts.length).toBe(src.sorts.length);
       expect(clone.sorts[0].recTypeId).toBe(src.sorts[0].recTypeId);
       expect(clone.sorts[0].groupHeadDescripOrName.dataTypeMap).toBeDefined();
+      expect(clone.sorts[0] instanceof ViewSortInfo).toBeTruthy();
 
       expect(clone.conditions.length).toBe(src.conditions.length);
       expect(clone.conditions[0].recTypeId).toBe(src.conditions[0].recTypeId);
+      expect(clone.conditions[0] instanceof ViewConditionInfo).toBeTruthy();
+
+      expect(clone.grandTotalRowInfo instanceof GrandTotalRowInfo).toBeTruthy();
+      expect(clone.grandTotalRowInfo.showGrandTotal).toBe(src.grandTotalRowInfo.showGrandTotal);
     });
   });
 
   describe('findInfosForWbsTypes', () => {
-    it('findInfosForWbsTypes', () => {
-      let view = new ViewInfo('id', 'name');
+    it('should find column indices matching the WBS type code pattern', () => {
+      const view = new ViewInfo('id', 'name');
       const codes = ['type'];
       const fieldName = `prefix.${codes[0]}.code`;
       view.columns = [new ViewColumnInfo(fieldName, '', DataType.String), new ViewColumnInfo('', '', DataType.String)];
 
-      let infos = view.findInfosForWbsTypes(codes);
+      const infos = view.findInfosForWbsTypes(codes);
 
       expect(infos).toBeDefined();
       expect(infos.columns.length).toBe(1);
       expect(infos.columns[0]).toBe(0);
+    });
 
+    it('should find sort and condition field names matching the WBS type code pattern', () => {
+      const view = new ViewInfo('id', 'name');
+      const codes = ['type'];
+      const fieldName = `prefix.${codes[0]}.code`;
+      view.columns = [];
       view.sorts = [new ViewSortInfo("id", fieldName, '', DataType.String), new ViewSortInfo("id", '', '', DataType.String)];
       view.conditions = [new ViewConditionInfo("id", fieldName, '', DataType.String), new ViewConditionInfo("id", '', '', DataType.String)];
-      infos = view.findInfosForWbsTypes(codes);
+
+      const infos = view.findInfosForWbsTypes(codes);
 
       expect(infos.sorts.length).toBe(1);
       expect(infos.sorts[0]).toBe(fieldName);
@@ -135,114 +194,238 @@ describe('ViewInfo', () => {
     });
   });
 
-  describe('general', () => {
-    it('should manage grouped collections when mutating the view info', () => {
+  describe('collection mutation', () => {
+    let src: ViewInfo;
+
+    beforeEach(() => {
       const col = new ViewColumnInfo('code', 'Code', DataType.String);
-      const myVS = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
-      const src = new ViewInfo("test", "test", "test", undefined, [col], [myVS, vs2], [vc1, vc2]);
+      const groupSort = ViewSortOrGroup.createGroupOrSortHeadingTotals(col, undefined, true, "desc");
+      const extraSort = new ViewSortInfo("@", "test2", "Test2", DataType.Number);
+      const cond1 = new ViewConditionInfo("@", "test", "Test", DataType.Number);
+      const cond2 = new ViewConditionInfo("@", "test2", "Test2", DataType.Number);
+      src = new ViewInfo("test", "test", "test", undefined, [col], [groupSort, extraSort], [cond1, cond2]);
+    });
 
-      expect(src.hasGrouping).toBeTruthy();
-      expect(src.numberOfGroupsNoGaps).toBeTruthy();
+    it('should return true for hasGrouping and correct count for numberOfGroupsNoGaps when grouped sorts are present', () => {
+      expect(src.hasGrouping).toBe(true);
+      expect(src.numberOfGroupsNoGaps).toBe(1);
+      expect(src.numberOfGroups).toBe(1);
+    });
 
-      // ViewColumnInfo
-      src.insertColumn(new ViewColumnInfo('desc', 'Desc', DataType.String), 0);
+    it('should insert a column at the correct position and return true when index is valid', () => {
+      const newCol = new ViewColumnInfo('desc', 'Desc', DataType.String);
+      const result = src.insertColumn(newCol, 0);
+      expect(result).toBe(true);
       expect(src.columns.length).toBe(2);
+      expect(src.columns[0].fieldName).toBe('desc');
+      expect(src.columns[1].fieldName).toBe('code');
+    });
 
-      src.moveColumn(1, 0);
-      src.removeColumn(0);
+    it('should move a column to the target position and return true when indices are valid', () => {
+      src.insertColumn(new ViewColumnInfo('desc', 'Desc', DataType.String), 0);
+      const result = src.moveColumn(1, 0);
+      expect(result).toBe(true);
+      expect(src.columns[0].fieldName).toBe('code');
+      expect(src.columns[1].fieldName).toBe('desc');
+    });
+
+    it('should remove a column at the given index and return true when index is valid', () => {
+      src.insertColumn(new ViewColumnInfo('desc', 'Desc', DataType.String), 0);
+      const result = src.removeColumn(0);
+      expect(result).toBe(true);
       expect(src.columns.length).toBe(1);
+      expect(src.columns[0].fieldName).toBe('code');
+    });
 
-      // ViewSortInfo
-      src.insertSortInfo(new ViewSortInfo('@', 'desc', 'Desc', DataType.String), 0);
+    it('should return false when inserting a column at an out-of-range index', () => {
+      const result = src.insertColumn(new ViewColumnInfo('desc', 'Desc', DataType.String), 99);
+      expect(result).toBe(false);
+      expect(src.columns.length).toBe(1);
+    });
+
+    it('should return false when removing a column at an out-of-range index', () => {
+      const result = src.removeColumn(99);
+      expect(result).toBe(false);
+      expect(src.columns.length).toBe(1);
+    });
+
+    it('should insert a sort at the correct position and return true when index is valid', () => {
+      const newSort = new ViewSortInfo('@', 'desc', 'Desc', DataType.String);
+      const result = src.insertSortInfo(newSort, 0);
+      expect(result).toBe(true);
       expect(src.sorts.length).toBe(3);
+      expect(src.sorts[0].fieldName).toBe('desc');
+    });
 
-      src.moveSortInfo(1, 0);
-      src.removeSortInfo(0);
-      expect(src.sorts.length).toBe(2);
+    it('should move a sort to the target position and return true when indices are valid', () => {
+      const initialSecondFieldName = src.sorts[1].fieldName;
+      const result = src.moveSortInfo(1, 0);
+      expect(result).toBe(true);
+      expect(src.sorts[0].fieldName).toBe(initialSecondFieldName);
+    });
 
-      // ViewConditionInfo
-      src.insertConditionInfo(new ViewConditionInfo('@', 'desc', 'Desc', DataType.String), 0);
+    it('should remove a sort at the given index and return true when index is valid', () => {
+      const initialLength = src.sorts.length;
+      const secondSortFieldName = src.sorts[1].fieldName;
+      const result = src.removeSortInfo(0);
+      expect(result).toBe(true);
+      expect(src.sorts.length).toBe(initialLength - 1);
+      expect(src.sorts[0].fieldName).toBe(secondSortFieldName);
+    });
+
+    it('should insert a condition at the correct position and return true when index is valid', () => {
+      const newCond = new ViewConditionInfo('@', 'desc', 'Desc', DataType.String);
+      const result = src.insertConditionInfo(newCond, 0);
+      expect(result).toBe(true);
       expect(src.conditions.length).toBe(3);
+      expect(src.conditions[0].fieldName).toBe('desc');
+    });
 
-      src.moveConditionInfo(1, 0);
-      src.removeConditionInfo(0);
-      expect(src.conditions.length).toBe(2);
+    it('should move a condition to the target position and return true when indices are valid', () => {
+      const initialSecondFieldName = src.conditions[1].fieldName;
+      const result = src.moveConditionInfo(1, 0);
+      expect(result).toBe(true);
+      expect(src.conditions[0].fieldName).toBe(initialSecondFieldName);
+    });
 
-      new ViewOperationData('delete');
+    it('should remove a condition at the given index and return true when index is valid', () => {
+      const initialLength = src.conditions.length;
+      const secondCondFieldName = src.conditions[1].fieldName;
+      const result = src.removeConditionInfo(0);
+      expect(result).toBe(true);
+      expect(src.conditions.length).toBe(initialLength - 1);
+      expect(src.conditions[0].fieldName).toBe(secondCondFieldName);
+    });
+
+    it('should construct ViewOperationData with the given operation and undefined view and clone when only operation is provided', () => {
+      const opData = new ViewOperationData('delete');
+      expect(opData.operation).toBe('delete');
+      expect(opData.view).toBeUndefined();
+      expect(opData.clone).toBeUndefined();
     });
   });
 });
 
 describe(GroupOverrideUtils.name, () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
   describe('getOverrideFieldName', () => {
-    it('getOverrideFieldName', () => {
-      const fieldName = 'fieldName';
-      const newName = 'newName';
-      let sort = new ViewSortInfo('recTypeId', fieldName, 'displayName', DataType.String);
+    let sort: ViewSortInfo;
+    let sorts: ViewSortInfo[];
+    const fieldName = 'fieldName';
+    const newName = 'newName';
+
+    beforeEach(() => {
+      sort = new ViewSortInfo('recTypeId', fieldName, 'displayName', DataType.String);
       sort.groupHeadOverrides = [new GroupOverride(fieldName, DataType.String, newName)];
       sort.groupTailOverrides = sort.groupHeadOverrides;
+      sorts = [sort];
+    });
 
-      let sorts: ViewSortInfo[] = [sort];
-      let viewRec = { level: 0, groupType: ViewRecGroupType.HeadTotal} as ViewGroupRec;
-
-      //expect(GroupOverrideUtils.getOverrideFieldName(viewRec, 'noName', sorts)).toBe('noName');
+    it('should return the override field name when groupType is HeadTotal', () => {
+      const viewRec = { level: 0, groupType: ViewRecGroupType.HeadTotal } as ViewGroupRec;
       expect(GroupOverrideUtils.getOverrideFieldName(viewRec, fieldName, sorts)).toBe(newName);
+    });
 
-      viewRec.groupType = ViewRecGroupType.Heading;
+    it('should return the override field name when groupType is Heading', () => {
+      const viewRec = { level: 0, groupType: ViewRecGroupType.Heading } as ViewGroupRec;
       expect(GroupOverrideUtils.getOverrideFieldName(viewRec, fieldName, sorts)).toBe(newName);
+    });
 
-      viewRec.groupType = ViewRecGroupType.TailTotal;
+    it('should return the override field name when groupType is TailTotal', () => {
+      const viewRec = { level: 0, groupType: ViewRecGroupType.TailTotal } as ViewGroupRec;
       expect(GroupOverrideUtils.getOverrideFieldName(viewRec, fieldName, sorts)).toBe(newName);
     });
   });
 });
 
 describe(ViewSortInfo.name, () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
   describe('sortsMatch', () => {
-    it('sortsMatch', () => {
-      const sort1 = new ViewSortInfo('recTypeId', 'f1', 'd1', DataType.String);
+    let sort1: ViewSortInfo;
+    let sort2: ViewSortInfo;
+
+    beforeEach(() => {
+      sort1 = new ViewSortInfo('recTypeId', 'f1', 'd1', DataType.String);
       sort1.descending = true;
       sort1.separators = 1;
       sort1.grouping = GroupMode.Headings;
       sort1.compareMode = SortCompareMode.NonSmartNumber;
 
-      const sort2 = new ViewSortInfo('recTypeId', 'f2', 'd2', DataType.Number);
+      sort2 = new ViewSortInfo('recTypeId', 'f2', 'd2', DataType.Number);
       sort2.descending = false;
+    });
 
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+    it('should return false when fieldName differs', () => {
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return false when descending differs', () => {
       sort2.fieldName = sort1.fieldName;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return false when dataType differs', () => {
+      sort2.fieldName = sort1.fieldName;
       sort2.descending = sort1.descending;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return false when separators differ', () => {
+      sort2.fieldName = sort1.fieldName;
+      sort2.descending = sort1.descending;
       sort2.dataType = sort1.dataType;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return false when grouping differs', () => {
+      sort2.fieldName = sort1.fieldName;
+      sort2.descending = sort1.descending;
+      sort2.dataType = sort1.dataType;
       sort2.separators = sort1.separators;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return false when compareMode differs', () => {
+      sort2.fieldName = sort1.fieldName;
+      sort2.descending = sort1.descending;
+      sort2.dataType = sort1.dataType;
+      sort2.separators = sort1.separators;
       sort2.grouping = sort1.grouping;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeFalsy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(false);
+    });
 
+    it('should return true when all fields match', () => {
+      sort2.fieldName = sort1.fieldName;
+      sort2.descending = sort1.descending;
+      sort2.dataType = sort1.dataType;
+      sort2.separators = sort1.separators;
+      sort2.grouping = sort1.grouping;
       sort2.compareMode = sort1.compareMode;
-      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBeTruthy();
+      expect(ViewSortInfo.sortsMatch(sort1, sort2)).toBe(true);
     });
   });
 });
 
 describe('GrandTotalRowInfo', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+  });
+
   describe('getRowText', () => {
-    it('should return grand total text', () => {
+    it('should return "Grand Total" when displayAs is a non-empty string', () => {
       const subject = new GrandTotalRowInfo(true, 'any', ' ');
       expect(subject.getRowText(undefined, undefined)).toBe("Grand Total");
-      /* BUG in getRowText
-            const item = {id: '1', total: '123.45'};
-            subject.displayAs = null;
-            subject.displayInColumn = 'total';
-            subject.displayAsIsCurlyKeys = true;
-            expect(subject.getRowText(item, undefined)).toBeDefined();*/
+    });
+
+    it('should return empty string when displayAs is empty and displayAsIsCurlyKeys is false', () => {
+      const subject = new GrandTotalRowInfo(true, 'any', '', false);
+      expect(subject.getRowText(undefined, undefined)).toBe('');
     });
   });
 })

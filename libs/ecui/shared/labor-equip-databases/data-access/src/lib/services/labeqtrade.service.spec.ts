@@ -24,10 +24,13 @@ describe('LabEqTradeService', () => {
   });
   const config: LaborEquipDatabasesConfig = <any>{ laborEquipDatabasesURI: 'https://dev-labeqTradesTest' };
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientTestingModule],
-    providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
-  }));
+  beforeEach(() => {
+    jest.resetAllMocks();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [{ provide: LaborEquipDatabasesConfig, useFactory: () => config }]
+    });
+  });
 
   describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
@@ -37,7 +40,7 @@ describe('LabEqTradeService', () => {
   });
 
   describe('getDbTrades', () => {
-    it('should check getDbTrades', () => {
+    it('should return trades for a given databaseId when getDbTrades is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const databaseId = "1";
@@ -63,7 +66,7 @@ describe('LabEqTradeService', () => {
   });
 
   describe('createTrade', () => {
-    it('should check createTrade', () => {
+    it('should create and return the new trade when createTrade is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const databaseId = "1";
@@ -79,13 +82,16 @@ describe('LabEqTradeService', () => {
       expect(results).toBeDefined();
       expect(results.id).toBe('1');
       expect(results.name).toBe('Test 1');
+      expect(results.code).toBe('test1');
+      expect(results.databaseId).toBe(databaseId);
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade`);
+      expect(testRequest.request.body).toEqual(trade);
     });
   });
 
   describe('updateTrade', () => {
-    it('should check updateTrade', () => {
+    it('should update and return the trade when updateTrade is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const databaseId = "1";
@@ -101,13 +107,16 @@ describe('LabEqTradeService', () => {
       expect(results).toBeDefined();
       expect(results.id).toBe('1');
       expect(results.name).toBe('Test 1');
+      expect(results.code).toBe('test1');
+      expect(results.databaseId).toBe(databaseId);
       expect(testRequest.request.method).toEqual('PUT');
       expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade`);
+      expect(testRequest.request.body).toEqual(trade);
     });
   });
 
   describe('deleteTrade', () => {
-    it('should check deleteTrade', () => {
+    it('should send DELETE request and return result when deleteTrade is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const databaseId = "1";
@@ -118,17 +127,17 @@ describe('LabEqTradeService', () => {
       });
 
       const testRequest = httpTestingController.expectOne(`${config.laborEquipDatabasesURI}/trade/${trade.id}`);
-      testRequest.flush(trade);
+      testRequest.flush(true);
 
       expect(results).toBeDefined();
-      expect(results).toBeTrue;
+      expect(results).toBe(true);
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade/${trade.id}`);
     });
   });
 
   describe('duplicateLabEqTrade', () => {
-    it('should check duplicateLabEqTrade', () => {
+    it('should return duplicated trade when duplicateLabEqTrade is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -145,13 +154,15 @@ describe('LabEqTradeService', () => {
       expect(results.length).toBe(1);
       expect(results[0].id).toBe('1');
       expect(results[0].name).toBe('duplicate');
+      expect(results[0].code).toBe('dup');
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade/${labEqTrade.id}/duplicate`);
+      expect(testRequest.request.body).toBeNull();
     });
   });
 
   describe('getExisitingLabEqTradeData', () => {
-    it('should check getExisitingLabEqTradeData', () => {
+    it('should return trade data when getExisitingLabEqTradeData is called without id', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -177,9 +188,11 @@ describe('LabEqTradeService', () => {
 
       expect(results[0].id).toBe('1');
       expect(results[0].name).toBe('newLabEqTradeText');
+      expect(results[0].code).toBe('new');
 
       expect(results[1].id).toBe('2');
       expect(results[1].name).toBe('oldLabEqTradeText');
+      expect(results[1].code).toBe('old');
 
       expect(testRequest1.request.method).toEqual('GET');
       expect(testRequest1.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade/ValidateLabEqTradeChange/${labEqTrade1.code}`);
@@ -190,7 +203,7 @@ describe('LabEqTradeService', () => {
   });
 
   describe('hardDeleteLabEqTrade', () => {
-    it('should check hardDeleteLabEqTrade', () => {
+    it('should send hard DELETE request and return trade when hardDeleteLabEqTrade is called', () => {
       const service: LabEqTradeService = TestBed.inject(LabEqTradeService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -207,15 +220,27 @@ describe('LabEqTradeService', () => {
       expect(results.length).toBe(1);
       expect(results[0].id).toBe('1');
       expect(results[0].name).toBe('harddelete');
+      expect(results[0].code).toBe('hard');
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(`${config.laborEquipDatabasesURI}/trade/${labEqTrade.id}/hard`);
     });
   });
 
   describe('general', () => {
-    it('should MockLabEqTradeDto', () => {
+    it('should return mock trades with valid structure and data when getMockTrades is called', () => {
       const mocks = MockLabEqTradeDto.getMockTrades();
       expect(mocks.length).toBeGreaterThan(0);
+      mocks.forEach(mock => {
+        expect(mock.id).toBeTruthy();
+        expect(mock.databaseId).toBeTruthy();
+        expect(mock.code).toBeTruthy();
+        expect(mock.name).toBeTruthy();
+        expect(mock.lastModified).toBeInstanceOf(Date);
+      });
+      const firstTrade = mocks.find(m => m.code === 'SSWK');
+      expect(firstTrade).toBeDefined();
+      expect(firstTrade.name).toBe('Structural Steel Workers');
+      expect(firstTrade.databaseId).toBe('db1');
     });
 
     it('should LabEqTradeServiceStub', () => { // COVERAGE_ONLY

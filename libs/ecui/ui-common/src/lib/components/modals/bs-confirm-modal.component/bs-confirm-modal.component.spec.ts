@@ -23,7 +23,7 @@ describe('BsConfirmModalComponent', () => {
   const confirmText = 'remove';
 
   // Shared TestBed and component setup
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         BsConfirmModalComponent,
@@ -49,6 +49,7 @@ describe('BsConfirmModalComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(BsConfirmModalComponent);
     component = fixture.componentInstance;
     component.id = 'bs-simple';
@@ -62,7 +63,7 @@ describe('BsConfirmModalComponent', () => {
   });
 
   describe('show', () => {
-    it('has required UI', () => {
+    it('should render required UI elements and disable ok when confirmText has not been entered', () => {
       const data = createConfirmData(false);
       component.init(data);
       component.closeClickOutside = true;
@@ -72,7 +73,6 @@ describe('BsConfirmModalComponent', () => {
       component.show();
 
       fixture.detectChanges();
-      //expect(document.activeElement.id).toBe(`logic-${component.id}`);
       expect(component.okDisabled).toBeTruthy();
 
       const helper = new TestHelper(fixture.debugElement);
@@ -88,7 +88,7 @@ describe('BsConfirmModalComponent', () => {
   });
 
   describe('onKeyDown', () => {
-    it('should work with confirmText', () => {
+    it('should emit okClicked when Enter is pressed with valid confirmText', () => {
       const data = createConfirmData(false);
       component.init(data);
       component.show();
@@ -105,7 +105,7 @@ describe('BsConfirmModalComponent', () => {
 
       component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
 
-      component.value = confirmText.substr(0, confirmText.length - 1);
+      component.value = confirmText.substring(0, confirmText.length - 1);
       component.onKeyDown({ key: KeyboardEventKey.ArrowLeft } as KeyboardEvent);
 
       fixture.detectChanges();
@@ -117,7 +117,7 @@ describe('BsConfirmModalComponent', () => {
       expect(component.okDisabled).toBeTruthy();
     });
 
-    it('should work w/ validators', () => {
+    it('should validate input and trim value when validators are configured', () => {
       const data = createConfirmData(true);
       component.init(data);
       component.show();
@@ -149,7 +149,7 @@ describe('BsConfirmModalComponent', () => {
   });
 
   describe('okDisabled', () => {
-    it('should work with validators when isInputLabel is true', () => {
+    it('should return false when isInputLabel is true with no validator and empty value', () => {
       const data = createConfirmData(false);
       component.init(data);
       component.show();
@@ -167,7 +167,7 @@ describe('BsConfirmModalComponent', () => {
       expect(component.okDisabled).toBeTruthy();
     });
 
-    it('should handle numberConfig when inputType is number', () => {
+    it('should reflect numberConfig validity when inputType is number', () => {
       component.inputType = 'number';
       component.numberConfig = new NumberConfig();
       component.numberConfig.minimumValue = 1;
@@ -190,7 +190,7 @@ describe('BsConfirmModalComponent', () => {
   });
 
   describe('onFocusOut', () => {
-    it('can focus out', () => {
+    it('should set focused to false and run validatorBlur when focusing out', () => {
       const data = createConfirmData(true);
       component.init(data);
       component.show();
@@ -257,7 +257,7 @@ describe('BsConfirmModalComponent', () => {
   }
 
   describe('onCancel', () => {
-    it('on Cancel click, emit event', () => {
+    it('should emit cancelClicked when onCancel is called', () => {
       component.showInput = false;
       component.show();
 
@@ -273,26 +273,32 @@ describe('BsConfirmModalComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('create modalAdapter', () => {
+  describe('ModalAdapter', () => {
+    it('should delegate init and show to the component, and handle undefined modal.init gracefully', () => {
       const data = createConfirmData(true);
-      const adapter = new ModalAdapter(component.id, component,{init: () => true});
+      const initSpy = jest.spyOn(component, 'init');
+      const showSpy = jest.spyOn(component, 'show');
+
+      const adapter = new ModalAdapter(component.id, component, { init: () => true });
       adapter.init(data);
       adapter.show();
 
+      expect(initSpy).toHaveBeenCalledWith(data);
+      expect(showSpy).toHaveBeenCalled();
+
       adapter.modal.init = undefined;
+      expect(() => adapter.init(data)).not.toThrow();
+    });
+
+    it('should delegate hide to the component when adapter.hide is called with undefined contentComponent', () => {
+      const data = createConfirmData(true);
+      const hideSpy = jest.spyOn(component, 'hide');
+
+      const adapter = new ModalAdapter(component.id, component, undefined);
       adapter.init(data);
+      adapter.hide();
 
-      const adapter1 = new ModalAdapter(component.id, component,undefined)
-      adapter1.init(data);
-      adapter1.hide();
-
-      component.value = '  ';
-      component.onFocusOut();
-
-      fixture.detectChanges();
-      expect(component.focused).toBeFalsy();
-      expect(component.errorCode).toBe('fieldIsRequired');
+      expect(hideSpy).toHaveBeenCalled();
     });
   });
   afterAll(() => {

@@ -18,7 +18,7 @@ import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { before, cloneDeep } from 'lodash';
+import { cloneDeep } from 'lodash';
 
 describe('RepriceCostLibraryItem', () => {
   let subject: RepriceCostLibraryItem;
@@ -126,8 +126,7 @@ describe('RepriceCostLibraryItem', () => {
 
     });
         
-    it('repriceCostLibraryItem', () => {
-      estimateItem.costLibraryId = 'LibraryID1';
+    it('should set deletedItemColumnHeadersLogic costLibrary to deleted library message when libraryId is set but not found in costLibraries', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
   
@@ -148,9 +147,12 @@ describe('RepriceCostLibraryItem', () => {
 
       expect(subject.itemRepriced).toBeFalsy();
       expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.deletedLibraryMessage"));
+      expect(getItemByIds).toHaveBeenCalled();
+      expect(subject.deletedItemColumnHeadersLogic.rows.length).toBe(1);
+      expect(subject.deletedItemColumnHeadersLogic.rows[0].code).toBe(estimateItem.code);
     });
 
-    it('repriceCostLibraryItem', () => {
+    it('should set deletedItemColumnHeadersLogic costLibrary to no cost library message when estimateItem has no libraryId', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
       const getItemByIds = spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
   
@@ -172,10 +174,12 @@ describe('RepriceCostLibraryItem', () => {
 
       expect(subject.itemRepriced).toBeFalsy();
       expect(subject.deletedItemColumnHeadersLogic.rows[0].costLibrary).toBe(translocoService.translate<string>("estimates.estimate.repriceProblemItemsPopup.noCostLibraryMessage"));
+      expect(getItemByIds).toHaveBeenCalled();
+      expect(subject.deletedItemColumnHeadersLogic.rows.length).toBe(1);
     });    
   });
 
-  it('repriceCostLibraryItem with CL Item Cost', () => {
+  it('should reprice cost items when estimate item cost center matches and getItemsByIds returns results', () => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
@@ -433,7 +437,7 @@ describe('RepriceCostLibraryItem', () => {
     });
   });
 
-  it('repriceCostLibraryItem with different cost library', () => {
+  it('should not reprice estimate items when libraryId differs from originalCLId', () => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Labor';
     ctMat.code = 'Labor';
@@ -483,6 +487,8 @@ describe('RepriceCostLibraryItem', () => {
     subject.applyRepricing(data, getRepricedCLItemsSubject, estimate, costLibraries);
 
     expect(subject.itemRepriced).toBeFalsy();
+    expect(subject.estimateItems.length).toBe(1);
+    expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
   });
 
   it('filters out assembly headers before repricing cost library items', () => {
@@ -537,7 +543,7 @@ describe('RepriceCostLibraryItem', () => {
     expect(getItemByIds).toHaveBeenCalledWith(['CLItemId']);
   });
 
-  it("get Next EstimateItem",()=>{
+  it('should increment estimateItemIndex and emit subject when items remain, and mark costItemsRepriced when last item processed', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
 
     subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
@@ -546,10 +552,6 @@ describe('RepriceCostLibraryItem', () => {
     const estimate = new Estimate('estid', 'estname');    
     const estimateItem = new EstimateItem(estimate, '1');
     estimateItems.push(estimateItem);
-    const data = new RepriceDetails();
-    data.originalCLId = 'OriginalCLID';
-    data.libraryId = '1';
-    data.estimateItems = estimateItems;
     const spy = spyOn(subject.estimateItemIndexSubject,"next");
     subject.getNextEstimateItem();
     expect(spy).toHaveBeenCalled();
@@ -562,7 +564,7 @@ describe('RepriceCostLibraryItem', () => {
   });
 
   describe('updateEstimateItemCostCenter',()=>{
-    it('should updated cost center in estimate item',()=>{
+    it('should update cost center on returned cloned estimate item but leave original unchanged', () => {
       const ctMat = new CostTypeDto();
       ctMat.name = 'Labor';
       ctMat.code = 'Labor';
@@ -577,13 +579,14 @@ describe('RepriceCostLibraryItem', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
 
       subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
-      subject.updateEstimateItemCostCenter(estimateItem, "Labor", '1');
+      const result = subject.updateEstimateItemCostCenter(estimateItem, "Labor", '1');
       expect(estimateItem.costItemsByCode["Labor"].costCenterId).toBeUndefined();
+      expect(result.costItemsByCode["Labor"].costCenterId).toBe('1');
     });
   });
 
   describe('addCostType', () => {  
-    it("add cost type",()=>{
+    it('should add cost type patch when cost type with matching id exists', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
       subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
       const ctMat = new CostTypeDto();
@@ -601,7 +604,7 @@ describe('RepriceCostLibraryItem', () => {
   });
 
   describe('createJsonPatch', () => {  
-    it('create Json Patch',()=>{
+    it('should create json patch entries and set itemRepriced to true when field values differ', () => {
       const clItemSvc = TestBed.inject(CostLibraryItemService);
       subject = new RepriceCostLibraryItem(clItemSvc, [], translation);
       const ctMat = new CostTypeDto();
@@ -637,7 +640,7 @@ describe('RepriceCostLibraryItem', () => {
   });
 
   describe('getCLItemCostsDetail', () => {
-    it("should update even if there is no costcenter and costtype in CL Item",()=>{
+    it('should return cost detail with Labor costTypeCode when CL item has no costCenter and no costType',()=>{
       const ctMat = new CostTypeDto();
       ctMat.name = 'Labor';
       ctMat.code = 'Labor';

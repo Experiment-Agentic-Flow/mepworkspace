@@ -51,6 +51,8 @@ describe('UnitRepository', () => {
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     unitServiceMock = {
       getUnitsMetaData: jest.fn().mockReturnValue(of(mockUnitData))
     } as any;
@@ -100,24 +102,23 @@ describe('UnitRepository', () => {
   });
 
   describe('getUnits', () => {
-    it('should load units from service if repository is not initialized', (done) => {
+    it('should load units from service and populate repository when not yet initialized', (done) => {
       repository.getUnits().subscribe(units => {
-        expect(unitServiceMock.getUnitsMetaData).toHaveBeenCalled();
-        expect(units.length).toBeGreaterThan(0);
-        expect(repository.repositoryCount).toBeGreaterThan(0);
+        expect(unitServiceMock.getUnitsMetaData).toHaveBeenCalledTimes(1);
+        // ft(1) + m/meter/meters(3) + sqft(1) + in/inch/inches(3) + blank(1) = 9
+        expect(units.length).toBe(9);
+        expect(repository.repositoryCount).toBe(9);
         done();
       });
     });
 
-    it('should return cached units if repository is already initialized', (done) => {
-      // First call to initialize the repository
-      repository.getUnits().subscribe(() => {
+    it('should return cached units without calling service when repository is already initialized', (done) => {
+      repository.getUnits().subscribe(firstUnits => {
         unitServiceMock.getUnitsMetaData.mockClear();
 
-        // Second call should use cached data
-        repository.getUnits().subscribe(units => {
+        repository.getUnits().subscribe(secondUnits => {
           expect(unitServiceMock.getUnitsMetaData).not.toHaveBeenCalled();
-          expect(units.length).toBeGreaterThan(0);
+          expect(secondUnits.length).toBe(firstUnits.length);
           done();
         });
       });
@@ -125,29 +126,32 @@ describe('UnitRepository', () => {
   });
 
   describe('getByKey', () => {
-    it('should return a unit by its code', (done) => {
+    it('should return a unit with matching code and type metadata when looking up by primary code', (done) => {
       repository.getUnits().subscribe(() => {
         repository.getByKey('ft').subscribe(unit => {
           expect(unit).toBeTruthy();
           expect(unit.code).toBe('ft');
           expect(unit.unitBase.unitTypeDisplayName).toBe('Length');
+          expect(unit.unitBase.convertMultiply).toBe(1);
+          expect(unit.unitBase.convertDivide).toBe(1);
           done();
         });
       });
     });
 
-    it('should return a unit by its alias code', (done) => {
+    it('should return a unit with alias code and shared unitBase when looking up by alias', (done) => {
       repository.getUnits().subscribe(() => {
         repository.getByKey('inch').subscribe(unit => {
           expect(unit).toBeTruthy();
           expect(unit.code).toBe('inch');
           expect(unit.unitBase.unitTypeDisplayName).toBe('Length');
+          expect(unit.unitBase).toBe(repository.getRepositoryByKey().getByKey('in').unitBase);
           done();
         });
       });
     });
 
-    it('should handle blank unit code', (done) => {
+    it('should return a blank unit with Number type display name when looking up empty code', (done) => {
       repository.getUnits().subscribe(() => {
         repository.getByKey('').subscribe(unit => {
           expect(unit).toBeTruthy();
@@ -160,79 +164,87 @@ describe('UnitRepository', () => {
   });
 
   describe('doUnitConversion', () => {
-    beforeEach((done) => {
+    it('should convert from feet to meters and return correct value when units are compatible', (done) => {
       repository.getUnits().subscribe(() => {
+        const result = repository.doUnitConversion(10, 'ft', 'm');
+        expect(result).toBeCloseTo(32.808, 3);
         done();
       });
     });
 
-    it('should convert between compatible units', () => {
-      // Convert from feet to meters
-      const result = repository.doUnitConversion(10, 'ft', 'm');
-      expect(result).toBeCloseTo(32.808, 3);
+    it('should return the original value when source and target units are the same', (done) => {
+      repository.getUnits().subscribe(() => {
+        const result = repository.doUnitConversion(10, 'ft', 'ft');
+        expect(result).toBe(10);
+        done();
+      });
     });
 
-    it('should return the original value when source and target units are the same', () => {
-      const result = repository.doUnitConversion(10, 'ft', 'ft');
-      expect(result).toBe(10);
-    });
-
-    it('should return undefined when conversion between incompatible units is attempted', () => {
-      // Trying to convert length to area
-      const result = repository.doUnitConversion(10, 'ft', 'sqft');
-      expect(result).toBeUndefined();
+    it('should return undefined when conversion between incompatible unit types is attempted', (done) => {
+      repository.getUnits().subscribe(() => {
+        const result = repository.doUnitConversion(10, 'ft', 'sqft');
+        expect(result).toBeUndefined();
+        done();
+      });
     });
   });
 
   describe('createUnitRepositoryByKey', () => {
-    it('should create a repository from units and types', () => {
+    it('should create a repository including blank unit and alias entries when built from units and types', () => {
       const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes, 'Number');
       expect(repo).toBeInstanceOf(RepositoryByKey);
-      expect(repo.length).toBeGreaterThan(mockUnitDtos.length); // Should include blank unit and aliases
+      // 4 primary codes + 2 alias entries (meter,meters) + 2 alias entries (inch,inches) + 1 blank = 9
+      expect(repo.length).toBeGreaterThan(mockUnitDtos.length);
+      expect(repo.getByKey('ft')).toBeTruthy();
+      expect(repo.getByKey('')).toBeTruthy();
+      expect(repo.getByKey('').unitBase.unitTypeDisplayName).toBe('Number');
     });
 
-    it('should handle alias codes when creating the repository', () => {
+    it('should register alias entries sharing the same unitBase as the primary code when alias codes are present', () => {
       const repo = UnitRepository.createUnitRepositoryByKey(mockUnitDtos, mockUnitTypes);
       expect(repo.getByKey('inch')).toBeTruthy();
       expect(repo.getByKey('inches')).toBeTruthy();
       expect(repo.getByKey('inch').unitBase).toBe(repo.getByKey('in').unitBase);
+      expect(repo.getByKey('meter').unitBase).toBe(repo.getByKey('m').unitBase);
     });
   });
 
   describe('doUnitConversion (static)', () => {
-    it('should convert between compatible units', () => {
+    it('should convert from feet to meters and return correct value when units are compatible', (done) => {
       repository.getUnits().subscribe(() => {
         const unitFoot = repository.getRepositoryByKey().getByKey("ft");
         const unitMeter = repository.getRepositoryByKey().getByKey("m");
-        // Convert from feet to meters
         const result = UnitRepository.doUnitConversion(10, unitFoot, unitMeter);
         expect(result).toBeCloseTo(32.808, 3);
+        done();
       });
     });
 
-    it('should return the original value when source and target units are the same', () => {
+    it('should return the original value when source and target unit references are the same', (done) => {
       repository.getUnits().subscribe(() => {
         const unitFoot = repository.getRepositoryByKey().getByKey("ft");
         const result = UnitRepository.doUnitConversion(10, unitFoot, unitFoot);
         expect(result).toBe(10);
+        done();
       });
     });
 
-    it('should return undefined when conversion between incompatible units is attempted', () => {
+    it('should return undefined when conversion between incompatible unit types is attempted', (done) => {
       repository.getUnits().subscribe(() => {
         const unitFoot = repository.getRepositoryByKey().getByKey("ft");
         const unitSqFt = repository.getRepositoryByKey().getByKey("sqft");
-        // Trying to convert length to area
         const result = UnitRepository.doUnitConversion(10, unitFoot, unitSqFt);
         expect(result).toBeUndefined();
+        done();
       });
     });
   });
 
   describe('reset', () => {
-    it('should reset the repository', (done) => {
+    it('should clear the repository and return true when repository was initialized', (done) => {
       repository.getUnits().subscribe(() => {
-        expect(repository.repositoryCount).toBeGreaterThan(0);
+        const countBefore = repository.repositoryCount;
+        expect(countBefore).toBeGreaterThan(0);
 
         const resetResult = repository.reset();
         expect(resetResult).toBe(true);
@@ -241,9 +253,10 @@ describe('UnitRepository', () => {
       });
     });
 
-    it('should return false if repository was not initialized', () => {
+    it('should return false and leave count at zero when repository was not yet initialized', () => {
       const resetResult = repository.reset();
       expect(resetResult).toBe(false);
+      expect(repository.repositoryCount).toBe(0);
     });
   });
 });

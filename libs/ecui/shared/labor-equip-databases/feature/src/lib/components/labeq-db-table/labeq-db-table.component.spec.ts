@@ -24,11 +24,6 @@ ResizeObserver = jest.fn().mockImplementation(() => ({
   disconnect: jest.fn(),
 }));
 
-// Mock HTMLCanvasElement.getContext for tests
-HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({
-  measureText: jest.fn().mockReturnValue({ width: 10 }),
-}) as any;
-
 describe('LabEqDbTableComponent', () => {
   let component: LabEqDbTableComponent;
   let fixture: ComponentFixture<LabEqDbTableComponent>;
@@ -82,6 +77,15 @@ describe('LabEqDbTableComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    ResizeObserver = jest.fn().mockImplementation(() => ({
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+    HTMLCanvasElement.prototype.getContext = jest.fn().mockReturnValue({
+      measureText: jest.fn().mockReturnValue({ width: 10 }),
+    }) as any;
     fixture = TestBed.createComponent(LabEqDbTableComponent);
     component = fixture.componentInstance;
 
@@ -141,7 +145,7 @@ describe('LabEqDbTableComponent', () => {
       expect(component.disableCreateButton).toBe(false);
     });
 
-    it('should emit updateItem', () => {
+    it('should emit updateItem when an existing item value changes', () => {
       const spy = jest.spyOn(component.updateItem, 'emit');
       const eventOrg = <any>{
         row: <LabEqItemRow>{
@@ -149,7 +153,7 @@ describe('LabEqDbTableComponent', () => {
           isNewItem: false,
           code: 'cl',
           codeLogic: <any>{ errorCode: '', hasError: false },
-          nameLogic: <any>{ errorCode: '', hasError: false },
+          nameLogic: <any>{ errorCode: '', hasError: false, hasValue: true, value: 'test-item-updated' },
           name: 'test-item'
         },
         fieldName: 'name',
@@ -158,6 +162,8 @@ describe('LabEqDbTableComponent', () => {
       component.table.items = [eventOrg.row];
       component.onTextEditChanged(eventOrg);
       expect(spy).toHaveBeenCalledWith(eventOrg.row.labEqItem);
+      expect(eventOrg.row.labEqItem.name).toBe('test-item-updated');
+      expect(eventOrg.row.labEqItem.lastModified).toBeInstanceOf(Date);
       expect(component.disableCreateButton).toBe(false);
     });
 
@@ -227,24 +233,25 @@ describe('LabEqDbTableComponent', () => {
       expect(spy).not.toHaveBeenCalled();
     });
 
-    it('should emit deleteItem', () => {
+    it('should emit deleteItem when deleting an existing row', () => {
       const spy = jest.spyOn(component.deleteItem, 'emit');
       const eventOrg = <any>{
         row: <LabEqItemRow>{ labEqItem: <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' }, isNewItem: false },
         menuItem: MoreKeys.Delete
       };
       component.invokeCommandOnRow(eventOrg);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('item1');
     });
 
-    it('should emit selectedId', () => {
+    it('should emit editItem when edit menu item is selected', () => {
       const spy = jest.spyOn(component.editItem, 'emit');
+      const labEqItem = <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' };
       const eventOrg = <any>{
-        row: <LabEqItemRow>{ labEqItem: <LabEqItem>{ id: 'item1', name: 'test-item', code: 'c1' }, isNewItem: false },
+        row: <LabEqItemRow>{ labEqItem, isNewItem: false },
         menuItem: MoreKeys.Edit
       };
       component.invokeCommandOnRow(eventOrg);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(labEqItem);
     });
 
     it('should change selectedId of table when Up', () => {
@@ -341,11 +348,13 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('languageChanged', () => {
-    it('should call initializeTitles', () => {
+    it('should update translated labels and call table languageChanged when language changes', () => {
       const spy = jest.spyOn(component.table, 'initializeTitles');
       component.languageChanged();
       expect(spy).toHaveBeenCalled();
       expect(component.untitled).toEqual('labeq.rateTables.untitled');
+      expect(component.crewLabel).toEqual('labeq.crews.crewCode');
+      expect(component.laborDbLabel).toEqual('labeqdbs.laborDatabase');
     });
   });
 
@@ -374,7 +383,7 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('onRowClick', () => {
-    it('should set selectedRow on RowClick', () => {
+    it('should set selectedRow and emit selectedTable on row click', () => {
       const item = component.table.items[1];
       const eventArg = <any>{ row: item, textInputFieldName: 'name' };
       component.selectedTable = new EventEmitter();
@@ -382,37 +391,35 @@ describe('LabEqDbTableComponent', () => {
 
       component.onRowClick(eventArg);
       expect(component.table.selectedRow).toBe(item);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.table);
     });
 
-    it('should check create button status', () => {
+    it('should refresh more menu items when a row is clicked', () => {
       const item = component.table.items[1];
       const eventArg = <any>{ row: item, textInputFieldName: 'name' };
       component.selectedTable = new EventEmitter();
-      const spy = jest.spyOn(component.selectedTable, 'emit');
+      const selectedTableSpy = jest.spyOn(component.selectedTable, 'emit');
+      const refreshSpy = jest.spyOn(component.table, 'refreshMoreMenuItems');
+
       component.onRowClick(eventArg);
       expect(component.table.selectedRow).toBe(item);
-      expect(spy).toHaveBeenCalled();
-
-      component.table.selectedRow.codeLogic = new TextInputLogic();
-      component.table.selectedRow.codeLogic.value = '';
-      component.table.selectedRow.codeLogic.errorCode = 'error';
-
-      component.table.selectedRow.nameLogic = new TextInputLogic();
-      component.table.selectedRow.codeLogic.value = 'name';
+      expect(selectedTableSpy).toHaveBeenCalledWith(component.table);
+      expect(refreshSpy).toHaveBeenCalled();
     });
   });
 
   describe('onRowDoubleClick', () => {
-    it('should set selectedRow on onRowDoubleClick', () => {
+    it('should set selectedRow and emit editItem on row double click', () => {
       const item = component.table.items[2];
       const eventArg = <any>{ row: item };
       component.selectedTable = new EventEmitter();
-      const spy = jest.spyOn(component.selectedTable, 'emit');
+      const selectedTableSpy = jest.spyOn(component.selectedTable, 'emit');
+      const editItemSpy = jest.spyOn(component.editItem, 'emit');
 
       component.onRowDoubleClick(eventArg);
       expect(component.table.selectedRow).toBe(item);
-      expect(spy).toHaveBeenCalled();
+      expect(selectedTableSpy).toHaveBeenCalledWith(component.table);
+      expect(editItemSpy).toHaveBeenCalledWith(item.labEqItem);
     });
   });
 
@@ -431,7 +438,7 @@ describe('LabEqDbTableComponent', () => {
       component.deleteLabEqItemRow(item);
     });
 
-    it('should assign previous item as selectedId', () => {
+    it('should select the previous item when the last item is deleted', () => {
       const item = component.table.items[2];
       component.deleteLabEqItemRow(item);
       expect(component.table.selectedId).toBe('item2');
@@ -460,9 +467,15 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('confirmOk', () => {
-    it('should confirm Ok on delete DB', () => {
-      component.deleteConfirmModalData = component.table.items[2];
+    it('should emit deleteItem with the row id and clear confirmModalData when Ok is confirmed', () => {
+      const deleteItemSpy = jest.spyOn(component.deleteItem, 'emit');
+      const targetRow = component.table.items[2];
+      component.deleteConfirmModalData = targetRow;
+      const expectedId = targetRow.id;
+
       component.confirmOk();
+
+      expect(deleteItemSpy).toHaveBeenCalledWith(expectedId);
       expect(component.deleteConfirmModalData).toBe(null);
     });
   });
@@ -475,7 +488,7 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('duplicateLabEqItemRow', () => {
-    it('should duplicateLabEqItemRow', () => {
+    it('should add a new item with copied data when duplicating an existing row', () => {
       const table = component.table;
       table.items = rateTables.map(elem => new LabEqItemRow(TableType.databases, elem, true));
       const numberOfRows = table.items.length;
@@ -594,20 +607,21 @@ describe('LabEqDbTableComponent', () => {
   });
 
   describe('showSnackbar', () => {
-    it('should call show of snackbar', () => {
+    it('should call snackbar show without action data when no data is provided', () => {
       const snackbarStub = TestBed.inject(SnackbarService);
       const snowSpy = jest.spyOn(snackbarStub, 'show');
 
       component.showSnackbar('message', SnackbarEntryMessageType.Success);
-      expect(snowSpy).toHaveBeenCalled();
+      expect(snowSpy).toHaveBeenCalledWith('labeqdbs', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.None);
     });
 
-    it('should call show with data of snackbar', () => {
+    it('should call snackbar show with action callback when data is provided', () => {
       const snackbarStub = TestBed.inject(SnackbarService);
       const snowSpy = jest.spyOn(snackbarStub, 'show');
+      const action = jest.fn();
 
-      component.showSnackbar('message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, 'test data', () => { });
-      expect(snowSpy).toHaveBeenCalled();
+      component.showSnackbar('message', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, 'test data', action);
+      expect(snowSpy).toHaveBeenCalledWith('labeqdbs', SnackbarEntryMessageType.Success, 'message', SnackbarEntryActionType.Retry, expect.any(Function), 'test data');
     });
   });
 

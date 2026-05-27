@@ -45,6 +45,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(AutoCompleteComponent);
     component = fixture.componentInstance;
     component.id = "ac";
@@ -89,7 +90,7 @@ describe(AutoCompleteComponent.name, () => {
       expect(component).toBeDefined();
     });
 
-    it('should have required elements', () => {
+    it('should have required elements when component is initialized', () => {
       expect(component.textInput).toBeDefined();
       expect(component.searchProvider).toBeDefined();
       expect((component.searchProvider as UnitSearchProvider).hasItems).toBeTruthy();
@@ -103,189 +104,222 @@ describe(AutoCompleteComponent.name, () => {
     });
   });
 
-  describe('onKeyUp', () => {
-    it('on textinput KeyUp', () => {
+  describe('keyboard input handling', () => {
+    it('should reload suggestions and clear error when non-action key is pressed with empty value and shouldGetSuggestions is false', () => {
       component.textInput.value = "";
       component.shouldGetSuggestions = false;
-      const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any);
+      const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
       component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
-      expect(gotSuggestionsSpy).toHaveBeenCalled();
-      component.id = "ac";
+      expect(reloadSpy).toHaveBeenCalled();
+      expect(component.textInput.errorCode).toBe("");
+    });
+
+    it('should not set error code when Space is pressed', () => {
+      component.textInput.value = "";
       component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
       expect(component.textInput.errorCode).toBe("");
+    });
+
+    it('should set tabPressed to false when Tab key is released', () => {
+      component.tabPressed = true;
       component.onKeyUp({key: KeyboardEventKey.Tab} as KeyboardEvent);
-      expect(document.getElementById(`${component.id}Input`).click).toBeTruthy();
       expect(component.tabPressed).toBeFalsy();
+    });
+
+    it('should reflect value has changed when Space is pressed with non-empty value', () => {
       component.textInput.value = "abc";
-      component.id = "ac";
       component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasValue).toBeTruthy();
+    });
 
-      component.onKeyUp({key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
-      fixture.detectChanges();
-
-      document.getElementById(component.id + "Suggestion" + "0").id = 'new Id';
-      component.onKeyUp({key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
-      fixture.detectChanges();
-
+    it('should not set error when Space is pressed with turnOffError and value at maxLength', () => {
       component.shouldGetSuggestions = true;
       component.turnOffError = true;
       component.maxLength = 9;
       component.textInput.value = "maxlength";
       component.textInput.userTypedSinceLastCommit = true;
-
       component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
       expect(component.textInput.errorCode).toBe('');
+    });
 
+    it('should set special character error when restricted characters are entered', () => {
       component.shouldGetSuggestions = true;
       component.turnOffError = true;
       component.textInput.setValueDirect("test<><>");
+      component.textInput.userTypedSinceLastCommit = true;
       component.specialCharacterValidation = true;
       component.restrictedSpecialCharacter = /[/^|"<>{}\\]/;
       component.fieldName = 'Test';
       component.specialCharacterErrorCode = 'fieldMustBeSpecial3';
       component.specialCharacterErrorArgs = '/^{}\"<>|';
-
-      component.onKeyUp({key: KeyboardEventKey.ArrowUp} as KeyboardEvent);
-      component.onKeyUp({key: KeyboardEventKey.Escape} as KeyboardEvent);
       component.onKeyDown({key: ">"} as KeyboardEvent);
       component.onKeyUp({key: ">"} as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
-    })
+    });
 
-    it('should show error when no matches found', () => {
+    it('should show noMatchesFound error when typed value has no matching suggestions', () => {
       component.textInput.setValueDirect("a");
       component.textInput.userTypedSinceLastCommit = true;
       component.onKeyDown({ code: 'a' } as KeyboardEvent);
       component.onKeyUp({ code: 'a' } as KeyboardEvent);
       fixture.detectChanges();
-      expect(component.textInput.errorCode).toBe('noMatchesFound')
+      expect(component.textInput.errorCode).toBe('noMatchesFound');
+    });
 
+    it('should clear error and set clickOnEnter to true when Enter is pressed with no error', () => {
       component.textInput.errorCode = "";
       component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasError).toBeFalsy();
       expect(component.clickOnEnter).toBe(true);
+    });
 
+    it('should preserve error when Enter is pressed while error is present', () => {
       component.textInput.errorCode = "error";
       component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasError).toBeTruthy();
-    })
+    });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('ngAfterViewInit', () => {
-
-      component.textInput.value = "abc"
+  describe('subscribing to search provider suggestions', () => {
+    it('should call gotSuggestions handler when suggested event matches component id and tabPressed is false', () => {
+      component.textInput.value = "";
       component.id = "ac";
       component.tabPressed = false;
+      const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
       component.searchProvider.suggested.emit("ac");
-      component.ngAfterViewInit();
+      expect(reloadSpy).toHaveBeenCalled();
       expect(component.tabPressed).toBeFalsy();
+    });
 
+    it('should not call gotSuggestions when suggested event id does not match component id', () => {
       component.id = "ace";
       component.tabPressed = true;
-      component.searchProvider.suggested.emit("abc")
-      component.ngAfterViewInit();
+      const reloadSpy = jest.spyOn(component.searchProvider, 'reloadSuggestions');
+      component.searchProvider.suggested.emit("abc");
+      expect(reloadSpy).not.toHaveBeenCalled();
       expect(component.searchProvider.suggested).toBeDefined();
+    });
 
+    it('should not subscribe when searchProvider is undefined', () => {
       component.searchProvider = undefined;
       component.ngAfterViewInit();
       expect(component.searchProvider).toBeUndefined();
-
-    })
+    });
   });
 
   describe('onKeyDown', () => {
-    it('on text input KeyDown', () => {
+    it('should enter first suggestion and preserve keyIndex when Enter is pressed with tabPressed', () => {
       component.keyIndex = -1;
       component.tabPressed = true;
-      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
+      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent);
       expect(component.keyIndex).toBe(-1);
       expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
       component.keyIndex = 1;
-      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
+      component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent);
       expect(component.keyIndex).toBe(1);
+    });
 
-      component.tabPressed = false;
-      const enterSuggestionSpy = jest.spyOn(component, 'enterSuggestion' as any);
-      component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
-      expect(enterSuggestionSpy).toHaveBeenCalled();
-      expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
+    it('should set clickOnEnter to true, reset tabPressed, and emit suggestionEntered when Tab is pressed', () => {
+      component.tabPressed = true;
+      const suggestionEnteredSpy = jest.spyOn(component.suggestionEntered, 'emit');
+      component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
+      expect(component.clickOnEnter).toBe(true);
+      expect(component.tabPressed).toBe(false);
+      expect(suggestionEnteredSpy).toHaveBeenCalledWith(component.id);
+    });
+
+    it('should preserve error and set clickOnEnter when Tab is pressed with existing error', () => {
       component.textInput.errorCode = "error";
       component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent);
       fixture.detectChanges();
       expect(component.textInput.hasError).toBeTruthy();
       expect(component.clickOnEnter).toBe(true);
+    });
 
+    it('should return undefined when Space is pressed with undefined value', () => {
       component.textInput.value = undefined;
       expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
+    });
 
+    it('should return falsy when Space is pressed with existing value', () => {
       component.textInput.value = 'test';
       expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeFalsy();
+    });
 
+    it('should return undefined when Space is pressed with undefined nativeElement', () => {
       component.textInput.value = 'test';
       component.searchTextInput.input.nativeElement = undefined;
       expect(component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent)).toBeUndefined();
     });
   });
 
-  describe('onFocus', () => {
-    it('should get focus', () => {
+  describe('focus and blur behavior', () => {
+    it('should set focused to true when component receives focus without focusEventAutoComplete', () => {
       component.focusEventAutoComplete = undefined;
       component.textInput.value = 'a';
       component.searchProvider.suggestions.push('a');
-      component.onFocus()
+      component.onFocus();
       expect(component.textInput.focused).toBe(true);
+    });
 
+    it('should emit focusEventAutoComplete and set focused to true when component receives focus and emitter is defined', () => {
       component.focusEventAutoComplete = new EventEmitter();
-      const spy = jest.spyOn(component.focusEventAutoComplete, 'emit')
-      // const suggestionEnteredSpy = jest.spyOn(component.suggestionEntered, 'emit')
-      component.onFocus()
+      const spy = jest.spyOn(component.focusEventAutoComplete, 'emit');
+      component.onFocus();
       expect(spy).toHaveBeenCalled();
-      // expect(suggestionEnteredSpy).toHaveBeenCalled();
+      expect(component.textInput.focused).toBe(true);
+    });
 
+    it('should set noMatchesFound error when focused out with value that does not match any suggestion', () => {
+      component.textInput.value = 'a';
       component.textInput.value = 'ab';
       component.searchProvider.suggestions.push('abc');
-
       component.onFocusOut({} as FocusEvent);
       expect(component.textInput.focused).toBeFalsy();
-      // expect(suggestionEnteredSpy).toHaveBeenCalled();
       expect(component.textInput.errorCode).toBe("noMatchesFound");
+    });
 
+    it('should clear noMatchesFound error when component receives focus again', () => {
+      component.textInput.value = 'a';
+      component.textInput.value = 'ab';
+      component.searchProvider.suggestions.push('abc');
+      component.onFocusOut({} as FocusEvent);
       component.onFocus();
       expect(component.textInput.errorCode).toBe("");
+    });
 
+    it('should clear error when focused out with turnOffError enabled', () => {
       component.usedByFlexGrid = false;
       component.turnOffError = true;
-
       component.onFocusOut({} as FocusEvent);
       expect(component.textInput.focused).toBeFalsy();
       expect(component.textInput.errorCode).toBe("");
+    });
 
+    it('should set dropdownFocused to true and clear error when dropdown receives focus', () => {
       component.textInput.focused = false;
       component.dropdownFocused = false;
-      component.checkForClosed();
+      component.textInput.errorCode = 'someError';
       component.onFocusDropdown();
       expect(component.textInput.errorCode).toBe("");
       expect(component.dropdownFocused).toBe(true);
+    });
 
-      const checkForClosedSpy = jest.spyOn(component, 'checkForClosed');
+    it('should clear dropdownFocused and error code when dropdown is blurred with no input value', () => {
+      component.dropdownFocused = true;
       component.onBlurDropdown();
       expect(component.dropdownFocused).toBeFalsy();
-      //expect(component.textInput.errorCode).toBe('noMatchesFound');
-      expect(checkForClosedSpy).toHaveBeenCalled();
+      expect(component.textInput.errorCode).toBe('');
+    });
 
-      component.dropdownFocused = true;
-      component.usedByFlexGrid = true;
-      component.onBlurDropdown();
-      component.onFocusOut({} as FocusEvent);
-
+    it('should set noMatchesFound and clear isSelected when blurring dropdown with selected item that has no matching suggestion', () => {
+      component.textInput.value = 'test';
       component.textInput.focused = true;
       component.dropdownFocused = true;
       component.usedByFlexGrid = false;
@@ -293,53 +327,64 @@ describe(AutoCompleteComponent.name, () => {
       component.onBlurDropdown();
       expect(component.textInput.errorCode).toBe("noMatchesFound");
       expect(component.isSelected).toBe(false);
+      expect(component.dropdownFocused).toBe(false);
+    });
 
+    it('should set noMatchesFound when blurring dropdown with a value that has no match', () => {
       component.textInput.value = 'test';
       component.onBlurDropdown();
       expect(component.textInput.errorCode).toBe("noMatchesFound");
-    })
+    });
+
+    it('should not emit suggestionEntered when usedByFlexGrid causes dropdown focus', () => {
+      component.dropdownFocused = true;
+      component.usedByFlexGrid = true;
+      component.onBlurDropdown();
+      component.onFocusOut({} as FocusEvent);
+      expect(component.dropdownFocused).toBeFalsy();
+    });
   });
 
   describe('onMouseDownList', () => {
-    it('should not close when dropdown is focused', () => {
-      const spy = jest.spyOn(component.suggestionEntered,'emit')
+    it('should not emit suggestionEntered when dropdown list is clicked while usedByFlexGrid', () => {
+      const spy = jest.spyOn(component.suggestionEntered, 'emit');
       component.usedByFlexGrid = true;
       component.onKeyDown({ key: KeyboardEventKey.ArrowDown, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent);
-      //component.dropdownFocused = false; // overriding this with false causes suggestionEntered to be called in onMouseDownList
       component.onMouseDownList({} as MouseEvent);
       expect(spy).not.toHaveBeenCalled();
-    })
+    });
   });
 
-  describe('backgroundColor', () => {
-    it('should get correct background color', () => {
-      let backgroundColor = component.backgroundColor;
+  describe('backgroundColor and inputDivHeight', () => {
+    it('should return white when component is not disabled', () => {
       expect(component.backgroundColor).toBe('white');
+    });
 
+    it('should return disabled background color when component is disabled', () => {
       component.disabled = true;
-      const color = component.color;
-      backgroundColor = component.backgroundColor;
-      expect(backgroundColor).toBe('#F9F9FB');
+      expect(component.backgroundColor).toBe('#F9F9FB');
+      expect(component.color).toBe('#9D9DA6');
+    });
 
+    it('should return inherit when inheritBackground is true', () => {
       component.inheritBackground = true;
-      backgroundColor = component.backgroundColor;
-      expect(backgroundColor).toBe('inherit');
+      expect(component.backgroundColor).toBe('inherit');
+    });
 
+    it('should return custom inputDivHeight when it is explicitly set', () => {
       component.inputDivHeight = "30";
-      let inputDivHeight = component.inputDivHeight;
-      expect(inputDivHeight).toBe("30");
+      expect(component.inputDivHeight).toBe("30");
+    });
 
+    it('should return 48px for inputDivHeight when overrideCss is false and no custom height is set', () => {
       component.inputDivHeight = undefined;
       component.overrideCss = false;
-      inputDivHeight = component.inputDivHeight;
-      expect(inputDivHeight).toBe("48px");
-    })
+      expect(component.inputDivHeight).toBe("48px");
+    });
   });
 
   describe('onKeyDownItem', () => {
-    it('should select suggestion and hide dropdown with onKeyDownItem', () => {
-      let e: WheelEvent;
-      let item: ISearchType;
+    it('should select suggestion, set clickOnEnter to false, and support key navigation on dropdown item', () => {
       const provider = new UnitSearchProvider();
       const unit1 = new UnitDto();
       unit1.id = '1';
@@ -351,191 +396,206 @@ describe(AutoCompleteComponent.name, () => {
       unit.name = 'meter';
       unit.code = 'meter';
 
-      provider.setItems([unit1, unit])
+      provider.setItems([unit1, unit]);
       component.searchProvider = provider;
-      item = { toString:()=>'meter', getValue:()=> unit, getValueText:()=> unit.code};
+      const item: ISearchType = { toString: ()=>'meter', getValue: ()=> unit, getValueText: ()=> unit.code };
       component.onRowEnter(item);
       component.onRowLeave(item);
-      component.onWheel(e);
+      component.onWheel(undefined as WheelEvent);
       component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
-      let spy = jest.spyOn(component, 'selectSuggestion')
+
+      const selectSpy = jest.spyOn(component, 'selectSuggestion');
       component.onKeyDownItem(({ key: KeyboardEventKey.Enter }) as KeyboardEvent, item);
       fixture.detectChanges();
-
-      expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
       expect(component.clickOnEnter).toBe(false);
+      expect(selectSpy).toHaveBeenCalledWith(item);
 
       component.onKeyDownItem(({ key: KeyboardEventKey.Space }) as KeyboardEvent, item);
       fixture.detectChanges();
-
-      expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
       expect(component.clickOnEnter).toBe(false);
 
       component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
       component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
 
       component.escapeKeyReverts = true;
-      let event = { key: KeyboardEventKey.Escape } as KeyboardEvent;
-      const spy1 = jest.spyOn(component.textInput,'revertToOriginal');
-      component.onKeyUpItem(event);
-      expect(spy1).toHaveBeenCalled();
-      component.onKeyDownItem(event, item);
-      expect(spy1).toHaveBeenCalled();
+      const escapeEvent = { key: KeyboardEventKey.Escape } as KeyboardEvent;
+      const revertSpy = jest.spyOn(component.textInput, 'revertToOriginal');
+      component.onKeyUpItem(escapeEvent);
+      expect(revertSpy).toHaveBeenCalledTimes(1);
+      component.onKeyDownItem(escapeEvent, item);
+      expect(revertSpy).toHaveBeenCalledTimes(2);
 
-      component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
-
-      expect(spy).toHaveBeenCalled();
-    })
+      component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey: true } as KeyboardEvent, item);
+      expect(selectSpy).toHaveBeenCalled();
+    });
   });
 
   describe('onRightIconClick', () => {
-    it('on Right Icon Click', () => {
+    it('should show dropdown when right icon is clicked and dropdown is hidden', () => {
       component.visible = false;
       component.onRightIconClick();
       fixture.detectChanges();
       expect(component.visible).toBeTruthy();
+    });
 
+    it('should show dropdown when right icon is clicked and component id is undefined', () => {
       component.visible = false;
       component.id = undefined;
       component.onRightIconClick();
       fixture.detectChanges();
       expect(component.visible).toBeTruthy();
+    });
 
+    it('should keep dropdown visible when right icon is clicked and dropdown is already showing', () => {
       component.visible = true;
       component.onRightIconClick();
       expect(component.visible).toBeTruthy();
-    })
-  });
-
-  describe('onBsDropdown', () => {
-    it('on BsDropdown',()=>{
-      const spy = jest.spyOn(component.dropdownChanged,'emit');
-      component.onBsDropdown(true);
-      expect(spy).toHaveBeenCalled();
-    })
-  });
-
-  describe('initializer', () => {
-    it('initializer',()=>{
-      component.autoFocus = true;
-      component.initializer();
-      expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
-
-      document.getElementById(`${component.id}Input`).id = 'id';
-      component.initializer();
-      expect(document.getElementById(`${component.id}Input`)).toBeNull();
-
-    })
-  });
-
-  describe('editingCompleted', () => {
-    it('on editing Complete',()=>{
-      const spy = jest.spyOn(component.editingComplete,'emit')
-      component.editingCompleted();
-      expect(spy).toHaveBeenCalled();
-    })
-  });
-
-  describe('suggestions', () => {
-    it('should disable suggestion and hide dropdown when all are disabled',()=>{
-      let suggestion = component.suggestions;
-      expect(component.suggestions).toBeTruthy();
-
-      component.disabled = true;
-      suggestion = component.suggestions;
-      expect(component.suggestions).toBeUndefined();
-    })
-  });
-
-  describe('onBlurTextInput', () => {
-    it('on blur, TextInput should not be focused',()=>{
-      component.onBlurTextInput();
-      expect(component.textInput.focused).toBeFalsy();
-    })
-  });
-
-  describe('isTextSelected', () => {
-    it('Text Selection',()=>{
-      const elem = document.createElement('div') as HTMLInputElement;
-      elem.selectionStart = undefined;
-      component.isTextSelected(elem)
-
-      elem.selectionStart = 1;
-      expect(component.isTextSelected(elem)).toBeFalsy();
-    })
-  });
-
-  describe('onKeyUpItem', () => {
-    it('on Key Up Item, prevent event propagation',()=>{
-      component.escapeKeyReverts = true;
-      let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
-      const spy1 = jest.spyOn(component.textInput,'revertToOriginal');
-      let spy = jest.spyOn(component.editingComplete,'emit')
-      component.onKeyUpItem(event);
-      expect(spy1).toHaveBeenCalled();
-      expect(spy).toHaveBeenCalled();
-
-      event = { key: KeyboardEventKey.ArrowDown } as KeyboardEvent;
-      component.onKeyUpItem(event);
-
-      event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
-      spy = jest.spyOn(event,'preventDefault');
-      const stopPropagationSpy = jest.spyOn(event,'stopPropagation');
-      component.onKeyUpItem(event);
-
-      expect(spy).toHaveBeenCalled();
-      expect(stopPropagationSpy).toHaveBeenCalled();
-
     });
   });
 
-  describe('selectSuggestion', () => {
-    it('select Suggestion',()=>{
-      let item: ISearchType;
+  describe('dropdown state change', () => {
+    it('should emit dropdownChanged with the show state when dropdown state changes', () => {
+      const spy = jest.spyOn(component.dropdownChanged, 'emit');
+      component.onBsDropdown(true);
+      expect(spy).toHaveBeenCalledWith(true);
+      component.onBsDropdown(false);
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('auto-focus initialization', () => {
+    it('should focus input when autoFocus is true', () => {
+      component.autoFocus = true;
+      component.initializer();
+      expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+    });
+
+    it('should handle missing input element gracefully when element id has changed', () => {
+      document.getElementById(`${component.id}Input`).id = 'id';
+      component.initializer();
+      expect(document.getElementById(`${component.id}Input`)).toBeNull();
+    });
+  });
+
+  describe('editing completion', () => {
+    it('should emit editingComplete with component id when editingCompleted is called', () => {
+      const spy = jest.spyOn(component.editingComplete, 'emit');
+      component.editingCompleted();
+      expect(spy).toHaveBeenCalledWith(component.id);
+    });
+  });
+
+  describe('suggestions', () => {
+    it('should return suggestions when component is not disabled', () => {
+      expect(component.suggestions).toBeTruthy();
+    });
+
+    it('should return undefined and hide dropdown when component is disabled', () => {
+      component.disabled = true;
+      expect(component.suggestions).toBeUndefined();
+    });
+  });
+
+  describe('onBlurTextInput', () => {
+    it('should clear focused state when text input loses focus', () => {
+      component.onBlurTextInput();
+      expect(component.textInput.focused).toBeFalsy();
+    });
+  });
+
+  describe('isTextSelected', () => {
+    it('should return undefined when selectionStart is not a number', () => {
+      const elem = document.createElement('div') as HTMLInputElement;
+      elem.selectionStart = undefined;
+      expect(component.isTextSelected(elem)).toBeUndefined();
+    });
+
+    it('should return falsy when cursor is not selecting all text', () => {
+      const elem = document.createElement('div') as HTMLInputElement;
+      elem.selectionStart = 1;
+      expect(component.isTextSelected(elem)).toBeFalsy();
+    });
+  });
+
+  describe('onKeyUpItem', () => {
+    it('should revert text input and emit editingComplete when Escape is pressed and escapeKeyReverts is true', () => {
+      component.escapeKeyReverts = true;
+      const event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+      const revertSpy = jest.spyOn(component.textInput, 'revertToOriginal');
+      const editingCompleteSpy = jest.spyOn(component.editingComplete, 'emit');
+      component.onKeyUpItem(event);
+      expect(revertSpy).toHaveBeenCalled();
+      expect(editingCompleteSpy).toHaveBeenCalled();
+    });
+
+    it('should call preventDefault and stopPropagation when ArrowUp is pressed on dropdown item', () => {
+      const event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
+      const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+      const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
+      component.onKeyUpItem(event);
+      expect(preventDefaultSpy).toHaveBeenCalled();
+      expect(stopPropagationSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('selecting a suggestion', () => {
+    it('should mark as selected, emit suggestionSelected, clear error, and set text input value when suggestion is selected with stopPropagation', () => {
       const unit = new UnitDto();
       unit.id = '2';
       unit.name = 'meter';
       unit.code = 'meter';
-
-      item = { toString:()=>'sqft', getValue:()=> unit, getValueText:()=> unit.code};
-      component.selectSuggestion(item, {} as MouseEvent);
-
+      const item: ISearchType = { toString: ()=>'sqft', getValue: ()=> unit, getValueText: ()=> unit.code };
+      const suggestionSelectedSpy = jest.spyOn(component.suggestionSelected, 'emit');
       component.selectSuggestion(item, {stopPropagation: ()=>{} } as MouseEvent);
       expect(component.isSelected).toBeTruthy();
       expect(component.textInput.errorCode).toEqual('');
+      expect(component.textInput.value).toBe(unit.code);
+      expect(suggestionSelectedSpy).toHaveBeenCalled();
+    });
 
-    })
+    it('should mark as selected when suggestion is selected without stopPropagation', () => {
+      const unit = new UnitDto();
+      unit.id = '2';
+      unit.name = 'meter';
+      unit.code = 'meter';
+      const item: ISearchType = { toString: ()=>'sqft', getValue: ()=> unit, getValueText: ()=> unit.code };
+      component.selectSuggestion(item, {} as MouseEvent);
+      expect(component.isSelected).toBeTruthy();
+    });
   });
 
-  describe('OnDestroy', () => {
-    it('On Destroy, remove errorcode',()=>{
+  describe('cleanup on destroy', () => {
+    it('should clear error code when component is destroyed', () => {
       component.OnDestroy();
       expect(component.textInput.errorCode).toEqual('');
-    })
+    });
   });
 
-  describe('checkForClosed', () => {
-    it('checkForClosed',()=>{
+  describe('closing dropdown', () => {
+    it('should hide dropdown when neither text input nor dropdown is focused', () => {
       component.textInput.focused = false;
       component.dropdownFocused = false;
       component.checkForClosed();
-      expect(component.textInput.errorCode).toEqual('')
+      expect(component.textInput.errorCode).toEqual('');
     });
   });
 
-  describe('onFocusOut', () => {
-    it('onFocusOut',()=>{
+  describe('focus out behavior', () => {
+    it('should clear error code when not used by flex grid and dropdown is not focused', () => {
       component.usedByFlexGrid = false;
       component.dropdownFocused = false;
       component.onFocusOut({} as FocusEvent);
-      expect(component.textInput.errorCode).toEqual('')
+      expect(component.textInput.errorCode).toEqual('');
     });
   });
 
-  describe('textInputClick', () => {
-    it('textInputClick',()=>{
+  describe('text input click behavior', () => {
+    it('should clear tabPressed and set clickOnEnter when text input is clicked', () => {
+      component.tabPressed = true;
+      component.clickOnEnter = false;
       component.textInputClick();
       expect(component.tabPressed).toBeFalsy();
+      expect(component.clickOnEnter).toBe(true);
     });
   });
 

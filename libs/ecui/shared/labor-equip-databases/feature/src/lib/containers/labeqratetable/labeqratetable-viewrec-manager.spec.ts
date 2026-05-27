@@ -8,11 +8,14 @@ import { ViewState } from "@hcworkspace/ecui/ui-common";
 describe(LabEqRateTableViewRecManager.name, () => {
   let labEqRateTableViewRecManager: LabEqRateTableViewRecManager;
   let labEqRateTable: LabEqRateTable;
-  let viewState = new ViewState();
-  let undoRedoStack = new UndoRedoStack()
+  let viewState: ViewState;
+  let undoRedoStack: UndoRedoStack;
   let translation;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+    viewState = new ViewState();
+    undoRedoStack = new UndoRedoStack();
     const trade1: LabEqTradeDto = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
     const trade2: LabEqTradeDto = { id: "t456", code: "ELEC", name: "Electrician"} as LabEqTradeDto;
     const trade3: LabEqTradeDto = { id: "t789", code: "PLUM", name: "Plumber"} as LabEqTradeDto;
@@ -67,41 +70,41 @@ describe(LabEqRateTableViewRecManager.name, () => {
   });
 
   describe('createBlankItem', () => {
-    it('should createBlankItem', () => {
-      let blank = labEqRateTableViewRecManager.createBlankItem(LabEqTypeId.RateTableMemberRowTypeId);
-      expect(blank).toBeTruthy();
+    it('should return a new LabEqRateTableMemberRow when typeId matches RateTableMemberRowTypeId', () => {
+      const blank = labEqRateTableViewRecManager.createBlankItem(LabEqTypeId.RateTableMemberRowTypeId);
+      expect(blank).toBeInstanceOf(LabEqRateTableMemberRow);
+      expect((blank as LabEqRateTableMemberRow).isNewItem).toBe(true);
+    });
 
-      blank = labEqRateTableViewRecManager.createBlankItem("junk");
-      expect(blank).toBeFalsy();
+    it('should return undefined when typeId does not match RateTableMemberRowTypeId', () => {
+      const blank = labEqRateTableViewRecManager.createBlankItem("junk");
+      expect(blank).toBeUndefined();
     });
   });
 
   describe('resolveToRecsAndField', () => {
-    it('should resolveToRecsAndField', () => {
+    it('should return the entity in viewRecs when recTypeIdTo matches entity typeId', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const item = recs[0];
 
-      let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
-      expect(resolved.viewRecs.length).toBeGreaterThan(0);
-
-      resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
-      expect(resolved.viewRecs.length).toBe(0);
+      const resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
+      expect(resolved.viewRecs.length).toBe(1);
+      expect(resolved.viewRecs[0]).toBe(item);
+      expect(resolved.fieldName).toBe("anything");
     });
 
-    it('should resolveToRecsAndField', () => {
+    it('should return empty viewRecs when recTypeIdTo does not match entity typeId', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const item = recs[0];
 
-      let resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", LabEqTypeId.RateTableMemberRowTypeId);
-      expect(resolved.viewRecs.length).toBeGreaterThan(0);
-
-      resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
+      const resolved = labEqRateTableViewRecManager.resolveToRecsAndField(item, "anything", "some-other-typeId");
       expect(resolved.viewRecs.length).toBe(0);
+      expect(resolved.fieldName).toBe("anything");
     });
   });
 
   describe('recalcOnFieldChange', () => {
-    it('should recalcOnFieldChange for a member row', () => {
+    it('should return a TrackableChangeUpdate and recalculate totalRates when memberUserRates amount field changes', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const item = recs[0];
       item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
@@ -118,12 +121,14 @@ describe(LabEqRateTableViewRecManager.name, () => {
       item.labEqRateTable.memberRows = members;
       let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", 10, 20);
       expect(resolved).toBeTruthy();
+      expect(resolved.idOfRow).toEqual(item.id);
+      expect(resolved.typeIdOfRecord).toEqual(LabEqTypeId.RateTableMemberRowTypeId);
       expect(item.memberBaseRates[0].totalRate).toEqual(0);
       expect(item.memberBaseRates[1].totalRate).toEqual(44);
       expect(item.memberUserRates[0].amount).toEqual(3);
     });
 
-    it('should recalcOnFieldChange for a member row by applying baserate value', () => {
+    it('should return a TrackableChangeUpdate and recalculate totalRates when memberBaseRates baseRate field changes', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       const item = recs[0];
       item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
@@ -141,12 +146,14 @@ describe(LabEqRateTableViewRecManager.name, () => {
 
       let resolved1 = item.recalcOnFieldChange( "memberBaseRates[0].baseRate", item.memberBaseRates[0].baseRate, 100);
       expect(resolved1).toBeTruthy();
+      expect(resolved1.idOfRow).toEqual(item.id);
+      expect(resolved1.typeIdOfRecord).toEqual(LabEqTypeId.RateTableMemberRowTypeId);
       expect(item.memberBaseRates[0].totalRate).toEqual(20);
       expect(item.memberBaseRates[1].totalRate).toEqual(44);
       expect(item.memberUserRates[0].amount).toEqual(3);
     });
 
-    it('should recalcOnFieldChange for all member rows based on amount', () => {
+    it('should return a TrackableChangeUpdate and recalculate all member totalRates when isSettingsChanged is true and field is amount', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       let item = recs[0];
       item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
@@ -167,13 +174,15 @@ describe(LabEqRateTableViewRecManager.name, () => {
       item = members[0];
       let resolved = item.recalcOnFieldChange( "memberUserRates[0].amount", item.memberUserRates[0].amount, 20, true);
       expect(resolved).toBeTruthy();
+      expect(resolved.idOfRow).toEqual(item.id);
+      expect(resolved.typeIdOfRecord).toEqual(LabEqTypeId.RateTableMemberRowTypeId);
       expect(item.memberBaseRates[0].totalRate).toEqual(0);
       expect(item.memberBaseRates[1].totalRate).toEqual(44);
       expect(item.memberUserRates[0].amount).toEqual(3);
       expect(item.memberUserRates[1].amount).toEqual(undefined);
     });
 
-    it('should recalcOnFieldChange for all member rows based on %rate', () => {
+    it('should return a TrackableChangeUpdate and preserve original rate values when isSettingsChanged is true and field is percent rate', () => {
       const recs = labEqRateTableViewRecManager.getViewRecs() as LabEqRateTableMemberRow[];
       let item = recs[0];
       item.labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);
@@ -193,6 +202,8 @@ describe(LabEqRateTableViewRecManager.name, () => {
       item = members[0];
       let resolved1 = item.recalcOnFieldChange( "memberUserRates[1].value", item.memberUserRates[1].value, 20, true);
       expect(resolved1).toBeTruthy();
+      expect(resolved1.idOfRow).toEqual(item.id);
+      expect(resolved1.typeIdOfRecord).toEqual(LabEqTypeId.RateTableMemberRowTypeId);
       expect(item.memberUserRates[0].value).toEqual(10);
       expect(item.memberUserRates[1].value).toEqual(undefined);
     });
@@ -311,7 +322,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
   });
 
   describe('doCalculationForRateTableMembers', () => {
-    it('should doCalculationForRateTableMembers', () => {
+    it('should update memberUserRates amounts and reset Amount-type rates when calculating for rate table members', () => {
       const trade1: LabEqTradeDto = { id: "t123", code: "CARP", name: "Carpenter"} as LabEqTradeDto;
       let memberRow = new LabEqRateTableMemberRow(labEqRateTable.memberRows[0].memberDto, trade1);
       memberRow.labEqRateTable = labEqRateTable;

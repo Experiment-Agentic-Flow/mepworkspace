@@ -37,6 +37,7 @@ describe(ChipComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ChipComponent);
     comp = fixture.componentInstance;
     comp.item = new InputChipConfig(false).createChipItem('chip1', 'Chip');
@@ -49,30 +50,45 @@ describe(ChipComponent.name, () => {
   };
 
   describe('bgColor', () => {
-    beforeEach(() => {
+    it('should return background color and text color when filter chip is not selected', () => {
       setFilterItem();
-    });
-
-    it('should have right icon and colors', () => {
       const helper = new TestHelper(fixture.debugElement);
 
       expect(comp.bgColor).toBe(chipColors.background);
       expect(comp.textColor).toBe(chipColors.text);
       expect(helper.cantHaveIds([`${comp.id}-chip-left-icon`])).toEqual([]);
+    });
+
+    it('should return selected color, white text and show left icon when filter chip is selected', () => {
+      setFilterItem();
+      const helper = new TestHelper(fixture.debugElement);
 
       comp.item.select();
       fixture.detectChanges();
+
       expect(comp.bgColor).toBe(chipColors.selected);
       expect(comp.textColor).toBe('white');
       expect(helper.mustHaveIds([`${comp.id}-chip-left-icon`])).toEqual([]);
+    });
 
+    it('should return focused color when filter chip has keyboard focus while selected', () => {
+      setFilterItem();
+
+      comp.item.select();
       comp.onFocus();
       fixture.detectChanges();
-      expect(comp.bgColor).toBe(chipColors.focused);
 
+      expect(comp.bgColor).toBe(chipColors.focused);
+    });
+
+    it('should return focused color when filter chip is selected and mouse enters', () => {
+      setFilterItem();
+
+      comp.item.select();
       comp.onFocusOut();
       comp.onMouseEnter();
       fixture.detectChanges();
+
       expect(comp.bgColor).toBe(chipColors.focused);
     });
   });
@@ -104,7 +120,7 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onEditorFocusOut', () => {
-    it('should cancel edit by focusout when no error', () => {
+    it('should exit edit mode and clear editInputFocus when no error on focus out', () => {
       comp.edit();
       fixture.detectChanges();
 
@@ -112,9 +128,10 @@ describe(ChipComponent.name, () => {
       comp.onEditorFocusOut();
       fixture.detectChanges();
       expect(comp.isEditing).toBeFalsy();
+      expect(comp.editInputFocus).toBeFalsy();
     });
 
-    it('should not save change longer than max', () => {
+    it('should set chipNameMaxLength error and stay in edit mode when text exceeds max length on focus out', () => {
       comp.edit();
       fixture.detectChanges();
 
@@ -136,9 +153,12 @@ describe(ChipComponent.name, () => {
   });
 
   describe('applyChanges', () => {
-    it('should save change shorter than max', () => {
+    it('should save change and emit onSave when text is valid and does not exist', () => {
       comp.edit();
       fixture.detectChanges();
+
+      const savedItems: ChipItem[] = [];
+      comp.onSave.subscribe(item => savedItems.push(item));
 
       const t1 = comp.item as InputChipItem;
       t1.itemExists = () => false;
@@ -148,11 +168,16 @@ describe(ChipComponent.name, () => {
 
       fixture.detectChanges();
       expect(comp.isEditing).toBeFalsy();
+      expect(savedItems.length).toBe(1);
+      expect(savedItems[0].text).toBe('change');
     });
 
-    it('should cancel edit by clearing text', () => {
+    it('should exit edit mode and emit onRemoveWhileEditing when text is cleared', () => {
       comp.edit();
       fixture.detectChanges();
+
+      const removedIds: string[] = [];
+      comp.onRemoveWhileEditing.subscribe(id => removedIds.push(id));
 
       const t1 = comp.item as InputChipItem;
       t1.textInput.value = '';
@@ -160,9 +185,10 @@ describe(ChipComponent.name, () => {
 
       fixture.detectChanges();
       expect(comp.isEditing).toBeFalsy();
+      expect(removedIds).toContain(comp.item.id);
     });
 
-    it('should not save duplicate cost center', () => {
+    it('should set costCenterAlreadyExists error and stay in edit mode when text already exists', () => {
       comp.edit();
       fixture.detectChanges();
 
@@ -174,24 +200,28 @@ describe(ChipComponent.name, () => {
 
       fixture.detectChanges();
       expect(t1.textInput.errorCode).toBe(CostCenterErrorCodes.costCenterAlreadyExists);
+      expect(comp.isEditing).toBeTruthy();
+      expect(comp.isTextContainsError).toBeTruthy();
     });
   });
 
   describe('onKeyDown', () => {
-    it('should prevent default for Space', () => {
+    it('should prevent default and fire chipClicked when Space is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
+      const clickSpy = jest.spyOn(comp, 'chipClicked');
       comp.onKeyDown(event);
       expect(event.preventDefault).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalledWith(event);
     });
 
-    it('should prevent default for Enter', () => {
+    it('should prevent default and fire chipClicked when Enter is pressed', () => {
       const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
+      const clickSpy = jest.spyOn(comp, 'chipClicked');
       comp.onKeyDown(event);
       expect(event.preventDefault).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalledWith(event);
     });
 
     it('onKeyDown other keys (coverage only)', () => { // COVERAGE_ONLY
@@ -203,49 +233,43 @@ describe(ChipComponent.name, () => {
   });
 
   describe('onMenuKeyUp', () => {
-    it('should trigger menuItemClicked for Space', () => {
+    it('should call menuItemClicked with correct tuple when Space is pressed', () => {
       const mi: [string, string] = ['0', '1'];
 
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       const spy = jest.spyOn(comp, 'menuItemClicked');
-      jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
       comp.onMenuKeyUp(event, mi);
       expect(spy).toHaveBeenCalledWith(mi);
     });
 
-    it('should trigger menuItemClicked for Enter', () => {
+    it('should call menuItemClicked with correct tuple when Enter is pressed', () => {
       const mi: [string, string] = ['0', '1'];
       const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       const spy = jest.spyOn(comp, 'menuItemClicked');
-      jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
       comp.onMenuKeyUp(event, mi);
       expect(spy).toHaveBeenCalledWith(mi);
     });
 
-    it('should not call menuItemClicked for other keys', () => {
+    it('should not call menuItemClicked when a non-activating key is pressed', () => {
       const mi: [string, string] = ['0', '1'];
       const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
       const spy = jest.spyOn(comp, 'menuItemClicked');
-      jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
       comp.onMenuKeyUp(event, mi);
-      expect(spy).not.toHaveBeenCalledWith(mi);
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('onRightBtnKeyDown', () => {
-    it('onRightBtnKeyDown Enter triggers onRightBtnClick (coverage only)', () => { // COVERAGE_ONLY
+    it('should call onRightBtnClick when Enter is pressed', () => { // COVERAGE_ONLY
       const spy = jest.spyOn(comp, 'onRightBtnClick');
       comp.onRightBtnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
-      expect(spy).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
     });
 
-    it('onRightBtnKeyDown Space triggers onRightBtnClick (coverage only)', () => { // COVERAGE_ONLY
+    it('should call onRightBtnClick when Space is pressed', () => { // COVERAGE_ONLY
       const spy = jest.spyOn(comp, 'onRightBtnClick');
       comp.onRightBtnKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
-      expect(spy).toBeTruthy();
+      expect(spy).toHaveBeenCalled();
     });
 
     it('should not call onRightBtnClick for other keys', () => {
@@ -326,7 +350,7 @@ describe(ChipComponent.name, () => {
   });
 
   describe('validateNameKey', () => {
-    it('InputChipItem - validateKey',()=>{
+    it('should clear chipItemError when InputChipItem text is within max length', () => {
       const config = new InputChipConfig(true, true);
 
       const inputChip = new InputChipItem('id','chip',config);
@@ -338,34 +362,35 @@ describe(ChipComponent.name, () => {
   });
 
   describe('general', () => {
-    it('ActionChipConfig creation',()=>{
+    it('should have canFilter, isReadOnly and useBsDropdown set to true when ActionChipConfig is created', () => {
       const actionChip = new ActionChipConfig(true);
       expect(actionChip.canFilter).toBeTruthy();
       expect(actionChip.isReadOnly).toBeTruthy();
       expect(actionChip.useBsDropdown).toBeTruthy();
     });
 
-    it('create ChipItems and select and deselect ',()=>{
-      let config = new InputChipConfig(true, true);
-      //config.chipType = ChipTypes.Action;
-
-      let chip = new ChipItem('chip1','text',config);
+    it('should set isSelected to true when select is called on ChipItem with canFilter config', () => {
+      const config = new InputChipConfig(true, true);
+      const chip = new ChipItem('chip1', 'text', config);
       chip.select();
       expect(chip.isSelected).toBeTruthy();
+      expect(chip.showLeftIcon).toBeTruthy();
+    });
 
-      config = new InputChipConfig(true);
-      chip = new ChipItem('chip','text',config);
+    it('should set isSelected to false when deselect is called on ChipItem', () => {
+      const config = new InputChipConfig(true);
+      const chip = new ChipItem('chip', 'text', config);
+      chip.select();
       chip.deselect();
       expect(chip.isSelected).toBeFalsy();
+    });
 
+    it('should not call remove when onRightBtnClick is called with an Action chip', () => {
       const config1 = new ActionChipConfig(true);
       comp.item = config1.createChipItem('chip1', 'Chip');
       const spy = jest.spyOn(comp, 'remove');
-      chip = new ChipItem('chip','text',config1);
-      comp.onRightBtnClick()
-      comp.onAllowEditingWhileAdding = undefined;
-      comp.edit()
-      expect(spy).not.toHaveBeenCalled()
+      comp.onRightBtnClick();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
