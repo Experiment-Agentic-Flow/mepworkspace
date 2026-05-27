@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, ViewChild, ElementRef, Input, AfterViewChecked } from '@angular/core';
 
 import { ClickOnEnterOrSpaceDirective, DisplayCategory, FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { InsertColumnManager } from './insert-column-manager';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, PrimaryButtonComponent, TextInputComponent, FieldListComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -84,10 +85,4 @@ export class InsertColumnComponent implements AfterViewChecked {
     // Set error if applicable
     this.searchTextLogic.errorCode = this.searchTextLogic.hasValue && value === 0 ? 'noMatchesFound' : '';
   }
-}
-
-export class InsertColumnManager {
-  displayCategories: DisplayCategory[] = [];
-  disabledMembers: string[] = [];
-  insertedCallback: (selected: any[]) => void;
 }

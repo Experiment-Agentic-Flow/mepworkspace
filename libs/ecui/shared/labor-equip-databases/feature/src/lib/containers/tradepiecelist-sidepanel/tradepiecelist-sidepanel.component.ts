@@ -3,33 +3,8 @@ import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/tr
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { CustomCheckBoxComponent, EmptyStateComponent, KeyboardEventKey, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-
-
-export class TradePieceListCheckBox {
-  id: string;
-  code: string;
-  name: string;
-  isChecked: boolean;
-
-  constructor(trade: {id: string, code: string, name: string}, isChecked = false) {
-    this.id = trade.id;
-    this.code = trade.code;
-    this.name = trade.name;
-    this.isChecked = isChecked;
-  }
-}
-
-export class TradePieceListCheckBoxChange {
-  static allCheckBoxId = ""; // static for access outside this component
-
-  id: string;
-  isChecked: boolean;
-
-  constructor(id: string, isChecked: boolean) {
-    this.id = id;
-    this.isChecked = isChecked;
-  }
-}
+import { TradePieceListCheckBox } from './trade-piece-list-check-box';
+import { TradePieceListCheckBoxChange } from './trade-piece-list-check-box-change';
 
 @Component({
   selector: "tradepiecelist-sidepanel",

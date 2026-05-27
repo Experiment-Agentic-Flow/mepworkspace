@@ -3,7 +3,8 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { Injectable } from '@angular/core';
-import { CrudService, CrudServiceStub } from './CrudService';
+import { CrudService } from './crud.service';
+import { CrudServiceStub } from './crud-service-stub';
 import { MockCrudService } from './mock.crud.service';
 import { JsonPatch } from './json-patch';
 

@@ -5,10 +5,10 @@ import {
   ChangeModel, RepositoryById
 } from '@hcworkspace/ecui/utils-common';
 import { ConditionCriteria, ChangeType, ChangeMethod, DataType, FieldInfo, ChangeHistoryRow } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate, EstimateInfo } from '../../../data/Estimate';
-import { EstimateItem } from '../../../data/EstimateItem';
+import { Estimate, EstimateInfo } from '../../../data/estimate';
+import { EstimateItem } from '../../../data/estimate-item';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
-import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
+import { TotalsPageRowItem } from '../../../data/totals-page-row-item';
 import { EstimateFieldsLoader } from '../../../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../../../data/EstimateFieldInfoTemplates';
 import { EstimateChangeHelper } from './EstimateChangeHelper';
@@ -17,7 +17,7 @@ import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common'
 import { TypeId } from '../../../data/TypeId';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { WbsItem } from "../../../data/WbsItem";
-import { CostType } from '../../../data/CostType';
+import { CostType } from '../../../data/cost-type';
 
 describe(EstimateChangeHelper.name, () => {
   let subject: EstimateChangeHelper;

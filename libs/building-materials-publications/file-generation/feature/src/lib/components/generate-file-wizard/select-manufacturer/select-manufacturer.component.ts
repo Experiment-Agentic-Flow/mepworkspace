@@ -53,13 +53,8 @@ export class SelectManufacturerComponent {
   }
 
   resetFilters(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) {
-      return;
-    }
-
-    grid.clearFilter();
-    grid.clearSorting();
+    DevextremeDatagridUtils.clearAllFilters(this.dataGrid);
+    DevextremeDatagridUtils.clearAllSorting(this.dataGrid);
     this.isFilterSortingApplied.set(false);
   }
 

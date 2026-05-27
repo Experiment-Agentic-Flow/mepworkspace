@@ -1,7 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from '../../test-helper';
-import { BreadcrumbComponent, BreadcrumbItem } from './breadcrumb.component';
+import { BreadcrumbComponent } from './breadcrumb.component';
+import { BreadcrumbItem } from './breadcrumb-item';
 import { Router } from '@angular/router';
 import { EventEmitter, provideZoneChangeDetection } from '@angular/core';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';

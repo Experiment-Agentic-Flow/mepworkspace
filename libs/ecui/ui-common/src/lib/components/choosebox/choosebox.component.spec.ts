@@ -6,7 +6,11 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { ChoiceSelected, ChooseBoxAccept, ChooseBoxComponent, ChooseBoxData, ChooseBoxSelection } from './choosebox.component';
+import { ChooseBoxComponent } from './choosebox.component';
+import { ChoiceSelected } from './choice-selected';
+import { ChooseBoxData } from './choose-box-data';
+import { ChooseBoxAccept } from './choose-box-accept.interface';
+import { ChooseBoxSelection } from './choose-box-selection.interface';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { UiCommonModule } from '../../ui-common.module';
 

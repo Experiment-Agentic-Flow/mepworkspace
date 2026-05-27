@@ -4,7 +4,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 import { TemplateFieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
-import { EstimateItem } from "../data/EstimateItem";
+import { EstimateItem } from "../data/estimate-item";
 import { EstimateFieldsLoader } from './EstimateFieldsLoader';
 
 describe('EstimateFieldsLoader', () => {

@@ -6,10 +6,10 @@ import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecu
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
 import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
-import { EstimatingEntity } from "../../../data/TwineRec";
-import { TotalsPageRowItem, TotalsPageRowItemType } from "../../../data/totalspagerowitem";
+import { EstimatingEntity } from '../../../data/estimating-entity';
+import { TotalsPageRowItem, TotalsPageRowItemType } from "../../../data/totals-page-row-item";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
-import { Estimate } from "../../../data/Estimate";
+import { Estimate } from "../../../data/estimate";
 import { TranslocoService } from "@jsverse/transloco";
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from "@hcworkspace/ecui/ui-common";

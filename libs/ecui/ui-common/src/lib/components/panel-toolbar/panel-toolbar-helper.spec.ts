@@ -1,4 +1,4 @@
-import { PanelToolbarItem } from '../panel-toolbar/panel-toolbar.component';
+import { PanelToolbarItem } from '../panel-toolbar/panel-toolbar-item';
 import { PanelToolbarHelper } from './panel-toolbar-helper';
 
 describe('PanelToolbarHelper', () => {

@@ -1,14 +1,13 @@
 import { ViewTable } from './view-table';
-import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
-import {
-  ViewSortInfo,
-  ViewConditionInfo,
-  ViewColumnInfo,
-  GroupOverrideDescripOrName,
-  GroupMode,
-  GrandTotalRowInfo,
-  CombineLikeItemsInfo
-} from './view-info';
+import { ViewRec } from './view-rec.interface';
+import { ViewGroupRec, ViewRecGroupType } from './view-group-rec.interface';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { ViewColumnInfo } from './view-column-info';
+import { GroupOverrideDescripOrName } from './group-override-descrip-or-name';
+import { GroupMode } from './group-mode';
+import { GrandTotalRowInfo } from './grand-total-row-info';
+import { CombineLikeItemsInfo } from './combine-like-items-info';
 import { DataType, SortCompare, ConditionCriteria, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ConditionUtils, } from '@hcworkspace/ecui/utils-common';

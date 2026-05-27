@@ -82,4 +82,49 @@ describe('DevextremeDatagridUtils', () => {
       expect(result).toBe(undefined);
     });
   });
+
+  describe('clearAllFilters', () => {
+    it('should clear all column filters and grid filter when datagrid exists', () => {
+      const columns = [{ dataField: 'status' }] as DxDataGridTypes.Column[];
+      const columnOption = jest.fn();
+      const clearFilter = jest.fn();
+      const dataGrid = {
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue(columns),
+          columnOption,
+          clearFilter,
+        },
+      } as unknown as DxDataGridComponent;
+
+      devextremeDatagridUtils.clearAllFilters(dataGrid);
+
+      expect(columnOption).toHaveBeenNthCalledWith(1, 'status', 'filterValues', null);
+      expect(columnOption).toHaveBeenNthCalledWith(2, 'status', 'selectedFilterOperation', null);
+      expect(columnOption).toHaveBeenNthCalledWith(3, 'status', 'filterType', null);
+      expect(clearFilter).toHaveBeenCalledTimes(1);
+    });
+
+    it('should do nothing when datagrid is missing', () => {
+      expect(() => devextremeDatagridUtils.clearAllFilters(undefined)).not.toThrow();
+    });
+  });
+
+  describe('clearAllSorting', () => {
+    it('should clear sorting when datagrid exists', () => {
+      const clearSorting = jest.fn();
+      const dataGrid = {
+        instance: {
+          clearSorting,
+        },
+      } as unknown as DxDataGridComponent;
+
+      devextremeDatagridUtils.clearAllSorting(dataGrid);
+
+      expect(clearSorting).toHaveBeenCalledTimes(1);
+    });
+
+    it('should do nothing when datagrid is missing', () => {
+      expect(() => devextremeDatagridUtils.clearAllSorting(undefined)).not.toThrow();
+    });
+  });
 });

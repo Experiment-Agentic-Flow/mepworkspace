@@ -1,10 +1,11 @@
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './EstimateItem';
-import { Estimate } from "./Estimate"
-import { CostItem, CostItemBase } from "./CostItem";
-import { CostType } from "./CostType";
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './estimate-item';
+import { Estimate } from "./estimate"
+import { CostItem } from './cost-item';
+import { CostItemBase } from './cost-item-base';
+import { CostType } from "./cost-type";
 import { WbsItem } from "./WbsItem";
-import { EstimateDataSource } from './EstimateDataSource';
-import { EstimatingEntity } from './TwineRec';
+import { EstimateDataSource } from './estimate-data-source';
+import { EstimatingEntity } from './estimating-entity';
 import { FieldPath, RepositoryById, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from "@jsverse/transloco";

@@ -1,0 +1,15 @@
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+
+export interface StageHeader {
+  headerKey: string;
+  assemblyHeaderId: string;
+  description: string;
+  count: number;
+  length: number;
+  runsToFill: number;
+  category: AssemblyCategory;
+  assemblyType: AssemblyType;
+  totalPrice: number;
+  totalLabor: number;
+  isEditing: boolean;
+}

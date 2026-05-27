@@ -1,13 +1,13 @@
 import { WbsType } from "./WbsType";
-import { CostType } from "./CostType";
+import { CostType } from "./cost-type";
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
-import { EstimateItem } from "./EstimateItem";
-import { CostItem } from "./CostItem";
-import { Estimate } from "./Estimate";
+import { EstimateItem } from "./estimate-item";
+import { CostItem } from './cost-item';
+import { Estimate } from "./estimate";
 import { ItemFormCostRowColumns } from "@hcworkspace/ecui/shared/components";
 
 export class CategorizeFields {
