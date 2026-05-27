@@ -7,9 +7,6 @@
 .wizard-step-form__fieldset {
   margin: 0;
   padding: 1rem;
-  border-radius: var(--rounded-box);
-  background-color: var(--fab-color-surface-primary);
-  border: 0px solid var(--fab-color-surface-secondary);
   @media (max-width: 768px) {
     padding: 0.5rem;
   }
@@ -19,153 +16,95 @@
   display: flex;
   flex-direction: row;
   gap: 1rem;
+
+  & .wizard-step-form__field {
+    &.wizard-step-form__option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 50%;
+      overflow: hidden;
+      padding: 3px;
+    }
+
+    &.wizard-step-form__form-group {
+      flex-grow: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      & .fg-item {
+        width: 100%;
+        overflow: hidden;
+        padding: 6px;
+      }
+    }
+  }
+
   @media (max-width: 768px) {
     flex-direction: column;
+    & .wizard-step-form__field {
+      &.wizard-step-form__option-group {
+        max-width: 100%;
+      }
+    }
   }
 }
 
-.wizard-step-form__field {
-  display: flex;
-  flex-direction: row;
-  gap: 0.5rem;
-
-  &.wizard-step-form__option-group {
-    flex-grow: 0;
+.integrations--tc-edit-confirmation {
+  & .integrations--tc-edit-confirmation--toggle-form {
     display: flex;
-    flex-direction: column;
-    white-space: nowrap;
-    overflow: hidden;
-    min-width: 40%;
+    flex-direction: row;
+    justify-content: flex-end;
     gap: 0.5rem;
+  }
+
+  & .integrations--tc-edit-confirmation--form {
+    & .integrations--tc-edit-confirmation--title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0.25rem 0;
+    }
+    & .integrations--tc-edit-confirmation--message {
+      margin-bottom: 1rem;
+    }
+    & .integrations--tc-edit-confirmation--actions {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+  }
+}
+:host { // align alert icon with title
+  modus-wc-alert ::ng-deep .modus-wc-alert {
+    align-items: flex-start;
+  }
+}
+
+
+.integrations--tc-connected-project-display {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin-bottom: 1rem;
+  & .tc-project-section {
     padding: 1rem;
-    // background-color: var(--fab-color-surface-secondary);
     border-radius: var(--rounded-box);
-  }
-
-  &.wizard-step-form__form-group {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    padding: 0;
     background-color: var(--fab-color-surface-primary);
-    border-radius: var(--rounded-box);
+    border: 1px solid var(--fab-color-surface-tertiary);
+    & .tc-project-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      & .tc-project-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--fab-color-text-primary);
+      }
+      & .tc-project-id {
+        font-size: 0.75rem;
+        color: var(--fab-color-text-secondary);
+      }
+    }
   }
 }
-
-.connect-description {
-  margin-top: 0.125rem;
-  font-size: 0.875rem;
-  color: var(--fab-color-text-secondary);
-}
-
-.connect-title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--fab-color-text-primary);
-}
-
-#autoSyncAccess {
-  margin-top: 18px;
-}
-
-// Modus dropdown overrides (can be removed once FabUI has its own dropdown component)
-:host ::ng-deep .modus-wc-input-label-size-md {
-  margin-bottom: 5px;
-}
-// Modus radio button overrides (can be removed once FabUI has its own radio button component)
-:host ::ng-deep modus-wc-radio {
-  margin-top: 4px;
-  margin-bottom: 4px;
-}
-
-.connected-project-display {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.connected-project-section {
-  padding: 1rem;
-  border-radius: var(--rounded-box);
-  background-color: var(--fab-color-surface-primary);
-  border: 1px solid var(--fab-color-surface-tertiary);
-}
-
-.connected-project-title {
-  margin: 0 0 0.75rem 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--fab-color-text-secondary);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.connected-project-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.project-name {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--fab-color-text-primary);
-}
-
-.project-id {
-  font-size: 0.875rem;
-  color: var(--fab-color-text-secondary);
-}
-
-.auto-sync-section {
-  padding: 0.5rem 0;
-}
-
-.change-project-action {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--fab-color-surface-tertiary);
-}
-
-.change-project-action button {
-  min-width: 170px;
-  font-size: 0.875rem;
-  line-height: 1.25;
-}
-
-.chooser-cancel-action {
-  margin-top: 0.25rem;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.change-project-btn {
-  // Modus outlined button styles require high-specificity overrides for border/background only.
-  border: 1px solid var(--fab-color-status-warning) !important;
-  color: var(--fab-color-status-warning);
-  background-color: transparent !important;
-  font-weight: 500;
-
-  &:hover {
-    background-color: var(--fab-color-status-warning-bg);
-    border-color: var(--fab-color-status-warning);
-  }
-
-  &:active,
-  &:focus {
-    background-color: var(--fab-color-status-warning-bg);
-    border-color: var(--fab-color-status-warning);
-  }
-}
-
-.chooser-cancel-action button {
-  min-width: 0;
-  width: auto;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.875rem;
-  line-height: 1.25;
-}
-

@@ -1749,6 +1749,7 @@ describe('MEPGridComponent', () => {
       component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
       component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad = false;
 
+      fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
       fixture.detectChanges();
 
       // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
@@ -1782,6 +1783,7 @@ describe('MEPGridComponent', () => {
 
       it('should NOT show when the datasource has data', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
+        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
@@ -1978,6 +1980,7 @@ describe('MEPGridComponent', () => {
     describe('Reload', () => {
       it('should show when the datasource is replaced with an empty datasource', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
+        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         component.gridOptions.dataSource = [];
@@ -1998,6 +2001,7 @@ describe('MEPGridComponent', () => {
       it('should NOT show when the datasource is replaced with an empty datasource and has been configured to show on initial load ONLY', () => {
         component.gridOptions.dataSource = [{ itemDescription: 'item description 1' }];
         component.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad = true;
+        fixture.detectChanges(false); // skip checkNoChanges: ngAfterViewInit.attach() emits synchronously, settling after the template renders
         fixture.detectChanges();
 
         // Mock grid datasource change event since changing datasource in test env does not trigger onOptionChanged event
