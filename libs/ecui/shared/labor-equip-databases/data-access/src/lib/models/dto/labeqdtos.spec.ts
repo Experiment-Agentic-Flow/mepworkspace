@@ -1,8 +1,11 @@
+import { LabEqType } from './lab-eq-db-dto';
+import { LabEqCrewDto } from './labeqcrewdto';
 import { MockLabEqCrewDto } from './mock-lab-eq-crew-dto';
 import { MockLabEqDbDto } from './mock-lab-eq-db-dto';
 import { MockLabEqRateTableDto } from './mock-lab-eq-rate-table-dto';
 import { MockLabEqRateTableMemberDto } from './mock-lab-eq-rate-table-member-dto';
 import { MockLabEqTradeDto } from './mock-lab-eq-trade-dto';
+import { LabEqUserRateColumnType } from './user-rate-column';
 
 describe("LabEqDtos", () => {
 
