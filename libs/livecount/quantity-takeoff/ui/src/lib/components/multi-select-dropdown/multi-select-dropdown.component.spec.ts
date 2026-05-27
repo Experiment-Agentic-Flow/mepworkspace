@@ -1,23 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { MultiSelectDropdownComponent } from './multi-select-dropdown.component';
-import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FilterCategoryType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('MultiSelectDropdownComponent', () => {
   let component: MultiSelectDropdownComponent;
   let fixture: ComponentFixture<MultiSelectDropdownComponent>;
-  let translocoServiceMock: { translate: jest.Mock };
+  let translocoService: TranslocoService;
 
   beforeEach(async () => {
-    translocoServiceMock = { translate: jest.fn() };
     await TestBed.configureTestingModule({
-      declarations: [MultiSelectDropdownComponent],
-      providers: [
-        { provide: TranslocoService, useValue: translocoServiceMock },
-        provideZoneChangeDetection()
+      imports: [
+        MultiSelectDropdownComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
+      providers: [provideZoneChangeDetection()],
     }).compileComponents();
+
+    translocoService = TestBed.inject(TranslocoService);
+
     fixture = TestBed.createComponent(MultiSelectDropdownComponent);
     component = fixture.componentInstance;
     component.dataSource = [
@@ -76,40 +84,40 @@ describe('MultiSelectDropdownComponent', () => {
   });
 
   describe('onApplyFields', () => {
-      it('should emit correct event structure with filterCategory and fields on onApplyFields', () => {
-    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.filterCategory = FilterCategoryType.Models;
-    component.dataSource[0].selected = false;
-    component.dataSource[1].selected = true;
-    component.dropdownOpen = true;
+    it('should emit correct event structure with filterCategory and fields on onApplyFields', () => {
+      const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+      component.filterCategory = FilterCategoryType.Models;
+      component.dataSource[0].selected = false;
+      component.dataSource[1].selected = true;
+      component.dropdownOpen = true;
 
-    component.onApplyFields();
+      component.onApplyFields();
 
-    expect(emitSpy).toHaveBeenCalledWith({
-      type: 'models',
-      items: [component.dataSource[1]],
+      expect(emitSpy).toHaveBeenCalledWith({
+        type: 'models',
+        items: [component.dataSource[1]],
+      });
+      expect(component.dropdownOpen).toBe(false);
     });
-    expect(component.dropdownOpen).toBe(false);
-  });
 
-  it('should emit propertySet type when filterCategory is propertySets', () => {
-    const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
-    component.filterCategory = FilterCategoryType.PropertySets;
-    component.dataSource[0].selected = true;
-    component.dataSource[1].selected = false;
+    it('should emit propertySet type when filterCategory is propertySets', () => {
+      const emitSpy = jest.spyOn(component.filterSelectionApplied, 'emit');
+      component.filterCategory = FilterCategoryType.PropertySets;
+      component.dataSource[0].selected = true;
+      component.dataSource[1].selected = false;
 
-    component.onApplyFields();
+      component.onApplyFields();
 
-    expect(emitSpy).toHaveBeenCalledWith({
-      type: 'propertySets',
-      items: [component.dataSource[0]],
+      expect(emitSpy).toHaveBeenCalledWith({
+        type: 'propertySets',
+        items: [component.dataSource[0]],
+      });
     });
   });
-  }) 
 
   describe('selectedItemsCount', () => {
     it('should return all if all the models are selected', () => {
-      translocoServiceMock.translate.mockReturnValue('All');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('All');
       component.dataSource.forEach((f) => (f.selected = true));
       expect(component.selectedItemsCount).toBe('All');
     });

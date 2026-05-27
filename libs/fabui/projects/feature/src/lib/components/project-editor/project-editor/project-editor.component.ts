@@ -6,7 +6,6 @@ import { ProjectsFacade } from '@hcworkspace/fabui/projects/data-access';
 import { Project, UpdateProjectRequest } from '@hcworkspace/fabui/projects/model';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
-import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
 import { ProjectEditorBasicsComponent } from '../project-editor-basics/project-editor-basics.component';
 import { ProjectEditorIntegrationsComponent } from '../project-editor-integrations/project-editor-integrations.component';
 import { ProjectEditorMenuComponent, ProjectEditorTab, ProjectEditorTabId } from '../project-editor-menu/project-editor-menu.component';
@@ -14,8 +13,8 @@ import { ProjectEditorSiteAddressComponent } from '../project-editor-site-addres
 import { ProjectEditorTagsComponent } from '../project-editor-tags/project-editor-tags.component';
 import { buildReturnUrlLink, getReturnUrlParam } from '../../../return-url.helper';
 
-import { ModusWcButton, ModusWcIcon } from '@trimble-oss/moduswebcomponents-angular';
-import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
+import { ModusWcButton, ModusWcIcon, ModusWcSkeleton } from '@trimble-oss/moduswebcomponents-angular';
+import { FabuiLayoutComponent, FabuiModusWcModal } from '@hcworkspace/fabui/shared/common/ui';
 
 @Component({
   selector: 'fabui-project-editor',
@@ -31,7 +30,9 @@ import { FabuiModalComponent } from '@hcworkspace/fabui/shared/common/ui';
     ProjectEditorTagsComponent,
     ModusWcButton,
     ModusWcIcon,
-    FabuiModalComponent,
+    ModusWcSkeleton,
+    FabuiLayoutComponent,
+    FabuiModusWcModal,
   ],
   providers: [
     {
@@ -59,12 +60,11 @@ export class ProjectEditorComponent {
 
   readonly projectId = signal<string | null>(null);
   readonly project = signal<Project | null>(null);
-  readonly draft = signal<Partial<ProjectWizardDraft>>({});
+  readonly draft = signal<Partial<Project>>({});
   readonly activeTab = signal<ProjectEditorTabId>('basics');
   readonly syncingFromUrl = signal(false);
   readonly returnUrl = signal<string | null>(null);
   readonly loading = signal(false);
-  readonly saving = signal(false);
   readonly error = signal<unknown | null>(null);
   readonly deleteConfirmOpen = signal(false);
   //--- in edit mode - all forms should be valid by default, update validity of each tab as values are being edited.
@@ -80,11 +80,11 @@ export class ProjectEditorComponent {
 
   readonly canSave = computed(() => {
     const validity = this.tabValidity();
-    return !!this.projectId() && !this.loading() && !this.saving() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
+    return !!this.projectId() && !this.loading() && validity.basics && validity.siteAddress && validity.integrations && validity.tags;
   });
 
   readonly canDelete = computed(() => {
-    return !!this.projectId() && !this.loading() && !this.saving();
+    return !!this.projectId() && !this.loading();
   });
 
   readonly hasChanges = computed(() => {
@@ -142,7 +142,7 @@ export class ProjectEditorComponent {
 
     this.projectsFacade.loading$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((saving) => this.saving.set(saving));
+      .subscribe((loading) => this.loading.set(loading));
 
     this.projectsFacade.error$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -184,7 +184,7 @@ export class ProjectEditorComponent {
     this.activeTab.set(tabId);
   }
 
-  onDraftChange(partial: Partial<ProjectWizardDraft>): void {
+  onDraftChange(partial: Partial<Project>): void {
     if (!partial) {
       return;
     }
@@ -240,7 +240,17 @@ export class ProjectEditorComponent {
     return buildReturnUrlLink(this.router, this.returnUrl());
   }
 
-  private buildUpdateRequest(base: Project | null, draft: Partial<ProjectWizardDraft>): UpdateProjectRequest {
+  navigateBack(): void {
+    const link = this.backLink();
+    if (link instanceof UrlTree) {
+      this.router.navigateByUrl(link);
+      return;
+    }
+    this.router.navigate(link);
+  }
+
+  private buildUpdateRequest(_base: Project | null, draft: Partial<Project>): UpdateProjectRequest {
+
     const payload = {
       description: draft.description ?? null,
       name: draft.name ?? null,
@@ -265,37 +275,6 @@ export class ProjectEditorComponent {
     };
 
     return payload;
-
-    /*
-    const pick = (value: string | null | undefined, fallback: string | null | undefined): string =>
-    (value ?? fallback ?? '').toString();
-
-    return {
-      description: pick(draft.description ?? null, base?.description ?? null),
-      materialType: pick(draft.materialType ?? null, base?.materialType ?? null),
-      name: pick(draft.name ?? null, base?.name ?? null),
-      priority: pick(draft.priority ?? null, base?.priority ?? null),
-      startDate: pick(draft.startDate ?? null, base?.startDate ?? null),
-      status: pick(draft.status ?? null, base?.status ?? null),
-      assignedShop: draft.assignedShop ?? base?.assignedShop ?? null,
-      color: draft.color ?? base?.color ?? null,
-      company: draft.company ?? base?.company ?? null,
-      jobsiteAddress: draft.jobsiteAddress ?? base?.jobsiteAddress,
-      notes: draft.notes ?? base?.notes ?? null,
-      number: draft.number ?? base?.number ?? null,
-      prefix: draft.prefix ?? base?.prefix ?? null,
-      primaryMaterial: draft.primaryMaterial ?? base?.primaryMaterial ?? null,
-      projectPhoto: draft.projectPhoto ?? base?.projectPhoto ?? null,
-      projectType: draft.projectType ?? base?.projectType ?? null,
-      sequence: draft.sequence ?? base?.sequence ?? null,
-      estimatedCompletion: draft.estimatedCompletion ?? base?.estimatedCompletion ?? null,
-      actualCompletion: draft.actualCompletion ?? base?.actualCompletion ?? null,
-      suffix: draft.suffix ?? base?.suffix ?? null,
-      tags: draft.tags ?? base?.tags ?? null,
-      trimbleConnect: draft.trimbleConnect ?? base?.trimbleConnect,
-      projectManagement: draft.projectManagement ?? base?.projectManagement,
-    };
-    */
   }
 
   private isTabId(value: string | null): value is ProjectEditorTabId {

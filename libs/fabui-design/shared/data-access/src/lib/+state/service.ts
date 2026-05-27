@@ -12,7 +12,7 @@ import {
   toUpdateRequest,
 } from '../mappers/project.mapper';
 import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import { Project, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
@@ -168,9 +168,7 @@ export class DataAccessService {
         id: `PROJ-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
         name: projectData.name || '',
         description: projectData.description || 'No description',
-        materialType: projectData.materialType || 'mixed',
         status: (projectData.status as string) || ProjectStatus.Planning,
-        priority: (projectData.priority as string) || ProjectPriority.Medium,
         startDate,
         location: projectData.location ?? '',
         locationRegion: projectData.locationRegion,

@@ -84,6 +84,14 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         });
         this.toastService.success(message);
       });
+
+    this.gridViewsFacade.gridViewSaveFailureEvent$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(
+          this.translocoService.translate('gridViewsFeature.views.saveChangesFailureToast')
+        );
+      });
   }
 
   ngOnDestroy(): void {

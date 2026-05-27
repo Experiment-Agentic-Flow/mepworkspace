@@ -8,6 +8,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LowerCasePipe } from '@angular/common';
@@ -63,7 +64,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
   readonly statusLabels = COMPARISON_PRODUCT_STATUS_LABEL;
   protected readonly ComparisonProductStatus = ComparisonProductStatus;
   readonly pageSize = 20;
-  private readonly statusFilter = [ComparisonProductStatus.Updated, ComparisonProductStatus.New].join(',');
+  private readonly statusFilter = computed(() => [...this.registry.activeComparisonFilter()].join(','));
 
   private readonly fileId = toSignal(this.route.parent!.paramMap.pipe(map((params) => params.get('fileId') ?? '')), {
     initialValue: '',
@@ -145,7 +146,7 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
       const take = loadOptions.take ?? this.pageSize;
       const page = Math.floor(offset / take) + 1;
 
-      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter);
+      this.fileProcessingFacade.loadComparisonResults(this.fileId(), page, take, this.statusFilter());
 
       return firstValueFrom(
         race(
@@ -198,6 +199,15 @@ export class MatchingComparisonStepComponent implements FileProcessingStepStrate
     effect(() => {
       this.showChangedOnly();
       this.dataGrid()?.instance?.repaint();
+    });
+
+    effect(() => {
+      this.registry.comparisonStatusFilter();
+      if (untracked(this.isFirstLoadDone)) {
+        this.selectedRowIndex.set(null);
+        this.panelOpen.set(false);
+        this.dataGrid()?.instance?.refresh();
+      }
     });
   }
 
