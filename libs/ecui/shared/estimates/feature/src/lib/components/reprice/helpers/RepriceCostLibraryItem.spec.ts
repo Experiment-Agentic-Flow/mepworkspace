@@ -16,7 +16,7 @@ import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { RepriceCostLibraryItem } from './RepriceCostLibraryItem';
-import { RepriceDetails } from './RepriceEstimateItem';
+import { RepriceDetails } from './reprice-details';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 

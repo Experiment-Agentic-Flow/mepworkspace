@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { MEPEstimateDto, MEPEstimateCustomPayload } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { WbsTypeDto, WbsTypeClients, WbsItemDto, WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
-import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/EstimateItem';
+import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/estimate-item';
 import { TotalsPageItem } from "../../data/totalspageitem";
 
 describe('EstDataCloner', () => {

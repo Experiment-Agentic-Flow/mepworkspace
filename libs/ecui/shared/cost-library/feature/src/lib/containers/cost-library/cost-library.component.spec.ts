@@ -8,7 +8,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
-import { ItemsContainerComponent, Expanded } from '../../components/items/ItemsContainer/ItemsContainerComponent';
+import { ItemsContainerComponent } from '../../components/items/ItemsContainer/items-container.component';
+import { Expanded } from '../../components/items/ItemsContainer/expanded';
 import { ItemRowContainerComponent } from '../../components/items/ItemRowContainer/ItemRowContainerComponent';
 import { CostLibrarySettingsComponent } from '../../components/cost-libraries/cost-library-settings/cost-library-settings.component';
 import {

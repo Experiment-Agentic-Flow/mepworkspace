@@ -1,7 +1,9 @@
 import { EMPTY } from 'rxjs';
 import { TestBed } from "@angular/core/testing";
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { ChangeHelper, ChangeModel, HistoryFieldChange } from "./change-history";
+import { ChangeHelper } from "./change-helper";
+import { ChangeModel } from "./change-model";
+import { HistoryFieldChange } from "./history-field-change";
 import { ChangeType, ChangeHistoryGroup, ChangeHistoryRow, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 
 export class MyChangeHelper extends ChangeHelper {

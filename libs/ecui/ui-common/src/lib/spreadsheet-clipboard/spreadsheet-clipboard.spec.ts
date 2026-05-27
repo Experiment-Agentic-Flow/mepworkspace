@@ -1,4 +1,5 @@
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from './spreadsheet-clipboard';
+import { SpreadsheetClipboard } from './spreadsheet-clipboard';
+import { SpreadsheetClipboardCell } from './spreadsheet-clipboard-cell';
 import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 
 describe(SpreadsheetClipboard.name, () => {

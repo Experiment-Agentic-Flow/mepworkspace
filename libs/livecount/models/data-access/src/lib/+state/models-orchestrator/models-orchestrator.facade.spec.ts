@@ -4,8 +4,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Subject } from 'rxjs';
 import * as ModelsOrchestratorActions from './models-orchestrator.actions';
-import * as ModelsOrchestratorSelector from './models-orchestrator.selectors';
-import { HubConnectionState } from '@microsoft/signalr';
 
 describe('ModelsOrchestratorFacade', () => {
   let actions$ = new Subject<any>();
@@ -21,38 +19,25 @@ describe('ModelsOrchestratorFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('isHubConnected$', () => {
-    it('should fetch the hub connection status from state', () => {
-      const expectedHubConnectionstatus = true;
+  describe('createHubConnection', () => {
+    it('should dispatch a createHubConnection action', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(ModelsOrchestratorSelector.ModelsOrchestratorQuery.getHubConnectionStatus, expectedHubConnectionstatus);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsOrchestratorFacade);
-      let hubConnectionStatus;
-      subject.isHubConnected$.subscribe((status) => (hubConnectionStatus = status));
-
-      expect(hubConnectionStatus).toEqual(expectedHubConnectionstatus);
+      subject.createHubConnection();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsOrchestratorActions.createHubConnection());
     });
   });
 
-  describe('disconnectHub', () => {
+  describe('disconnectHubConnection', () => {
     it('should dispatch a disconnectHubConnection action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsOrchestratorFacade);
-      subject.disconnectHub();
+      subject.disconnectHubConnection();
       const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsOrchestratorActions.disconnectHubConnection());
-    });
-  });
-
-  describe('resetHubConnection', () => {
-    it('should dispatch a resetHubConnection action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsOrchestratorFacade);
-      subject.resetHubConnection();
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsOrchestratorActions.resetHubConnection());
     });
   });
 });

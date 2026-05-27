@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "@hcworkspace/ecui/ui-common";
 import { throwError, of } from "rxjs";
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from "./labeqratetable-member-spreadsheetrowcell-commandexecuter";
-import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
+import { LabEqRateTable, LabEqRateTableMemberRow } from "./lab-eq-rate-table";
 import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 // TODO: this needs much more work

@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component';
+import { TableComponent } from './table.component';
+import { ButtonTypes } from './button-types';
+import { TableGetRowInfo } from './table-get-row-info';
+import { TableValidateInputField } from './table-validate-input-field';
 import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
@@ -10,8 +13,7 @@ import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { FindState } from '../find/find-state';
-import { TableValidateInputField } from './table.component';
-import { ViewColumnInfo } from '../../view/view-info';
+import { ViewColumnInfo } from '../../view/view-column-info';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 

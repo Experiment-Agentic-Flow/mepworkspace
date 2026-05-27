@@ -2,8 +2,9 @@ import { ViewState } from './view-state';
 import { ViewStateCellEdit } from './view-state-cell-edit';
 import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 
-import { ViewRec } from './view-rec';
-import { ViewInfo, ViewColumnInfo } from './view-info';
+import { ViewRec } from './view-rec.interface';
+import { ViewInfo } from './view-info';
+import { ViewColumnInfo } from './view-column-info';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TestBed } from '@angular/core/testing';
 

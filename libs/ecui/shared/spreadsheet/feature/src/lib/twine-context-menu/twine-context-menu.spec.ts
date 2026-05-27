@@ -1,6 +1,6 @@
 import { GridCellType } from '@hcworkspace/ecui/ui-common';
 import { CommandRouter, CommandExecuter, CommandState } from '@hcworkspace/ecui/ui-common';
-import { ContextMenuCommand } from './twine-context-menu';
+import { ContextMenuCommand } from './context-menu-command';
 
 class TestCommandNames {
   static get HideColumn(): string {

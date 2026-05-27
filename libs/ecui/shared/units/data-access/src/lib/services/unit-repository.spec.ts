@@ -7,7 +7,7 @@ import { UnitDto } from '../models/dto/unit-dto';
 import { UnitTypeDto } from '../models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { UnitWithCode } from '../models/unitwithcode';
+import { UnitWithCode } from '../models/unit-with-code';
 
 describe('UnitRepository', () => {
   let repository: UnitRepository;

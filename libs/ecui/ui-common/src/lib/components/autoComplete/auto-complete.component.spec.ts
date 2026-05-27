@@ -10,7 +10,8 @@ import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
-import { ISearchType, UnitSearchProvider } from "./search-providers";
+import { ISearchType } from "./search-provider";
+import { UnitSearchProvider } from "./unit-search-provider";
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {

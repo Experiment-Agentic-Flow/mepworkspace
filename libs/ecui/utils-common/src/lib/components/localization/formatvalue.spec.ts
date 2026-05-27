@@ -3,7 +3,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from './formatvalue';
-import { TranslationLanguageChanged } from './translation-utils';
+import { TranslationLanguageChanged } from './translation-language-changed';
 
 describe('FormatValue', () => {
   beforeEach(() => {

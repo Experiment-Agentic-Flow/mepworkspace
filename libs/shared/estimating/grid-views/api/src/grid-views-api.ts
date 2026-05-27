@@ -9,6 +9,7 @@ export abstract class GridViewsApi {
   abstract readonly isGridViewUpdated: Signal<boolean>;
   abstract readonly selectedView$: Observable<View | undefined>;
   abstract readonly selectedView: Signal<View | undefined>;
+  abstract readonly updateGridViewSuccessEvent$: Observable<any>;
   abstract getAllGridViews(): void;
   abstract saveGridView(view: View): void;
   abstract updateGridView(id: string, propertyPath: string, value: any): void;

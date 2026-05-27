@@ -1,5 +1,5 @@
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 import { EstimateItemHelper } from './EstimateItemHelper';
 
 describe('EstimateItemHelper', () => {

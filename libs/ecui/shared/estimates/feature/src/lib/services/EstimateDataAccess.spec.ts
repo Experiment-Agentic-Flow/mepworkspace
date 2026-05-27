@@ -1,17 +1,18 @@
 import { of, throwError } from 'rxjs';
-import { EstimateChangeNotifier, EstimateDataAccess } from './EstimateDataAccess';
+import { EstimateDataAccess } from './estimate-data-access';
+import { EstimateChangeNotifier } from './estimate-change-notifier.service';
 import { TypeId } from '../data/TypeId';
-import { EstimateItem } from '../data/EstimateItem';
-import { Estimate } from '../data/Estimate';
+import { EstimateItem } from '../data/estimate-item';
+import { Estimate } from '../data/estimate';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TotalsPageItem } from '../data/totalspageitem';
 import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
-import { TotalsPageRowItem } from '../data/totalspagerowitem';
+import { TotalsPageRowItem } from '../data/totals-page-row-item';
 import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { WbsItem } from '../data/wbs-hierarchy-type-item';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CostType } from '../data/CostType';
+import { CostType } from '../data/cost-type';
 
 describe('EstimateDataAccess', () => {
   const esSvc = <any> {

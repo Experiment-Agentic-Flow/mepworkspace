@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UiVersionBannerComponent, BannerLocationProvider, Ping, WindowBannerLocationProvider } from './ui-version-banner.component';
+import { UiVersionBannerComponent } from './ui-version-banner.component';
+import { BannerLocationProvider } from './banner-location-provider';
+import { Ping } from './ping.interface';
 import { By } from '@angular/platform-browser';
 
 interface TestLocation {

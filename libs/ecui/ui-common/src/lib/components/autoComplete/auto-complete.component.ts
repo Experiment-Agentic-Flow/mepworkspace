@@ -1,6 +1,7 @@
 import { Component, Input, Output, AfterViewInit, EventEmitter, ViewChild } from "@angular/core"
 import { BaseComboComponent } from "../combobox/base-combo.component";
-import { CodeNumberAndNameSearchType, ISearchType, SearchProvider, SuggestionSelection } from "./search-providers";
+import { ISearchType, SearchProvider, SuggestionSelection } from "./search-provider";
+import { CodeNumberAndNameSearchType } from "./code-number-and-name-search-provider";
 import { TextInputLogic, TextInputLogicMode } from "../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputComponent } from "../textinput/textinput.component";

@@ -1,7 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { WbsCreateComponent, WbsClientInfo } from './wbs-create.component';
+import { WbsCreateComponent } from './wbs-create.component';
+import { WbsClientInfo } from './wbs-client-info';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
@@ -9,8 +10,8 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
-import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsCreateHierarchyLevel } from '../../wbs-model';
+import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsCreateHierarchyLevel } from '../../wbs-create-hierarchy-level';
 import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';

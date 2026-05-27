@@ -4,6 +4,7 @@ import {
   Export,
   ExportFileActions,
   ExportFileStatus,
+  ExportFileStatusLabel,
 } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
 import { NotificationsManagerService } from '../../services';
@@ -122,50 +123,58 @@ describe('FilesGridComponent', () => {
       expect(() => component.resetFilters()).not.toThrow();
     });
 
-    it('should clear filters and update isFilterApplied to false when no filter is active', () => {
+    it('should clear filters and update isFilterSortingApplied to false when no filter is active', () => {
       const mockInstance = {
         clearFilter: jest.fn(),
-        getCombinedFilter: jest.fn().mockReturnValue(null),
+        clearSorting: jest.fn(),
       };
       (component as any).dataGrid = { instance: mockInstance };
 
       component.resetFilters();
 
       expect(mockInstance.clearFilter).toHaveBeenCalled();
-      expect(component.isFilterApplied()).toBe(false);
+      expect(mockInstance.clearSorting).toHaveBeenCalled();
+      expect(component.isFilterSortingApplied()).toBe(false);
     });
 
-    it('should set isFilterApplied to true when a filter is active after reset', () => {
+    it('should clear sorting and set isFilterSortingApplied to false when reset is called', () => {
       const mockInstance = {
         clearFilter: jest.fn(),
-        getCombinedFilter: jest.fn().mockReturnValue(['someFilter']),
+        clearSorting: jest.fn(),
       };
       (component as any).dataGrid = { instance: mockInstance };
 
       component.resetFilters();
 
       expect(mockInstance.clearFilter).toHaveBeenCalled();
-      expect(component.isFilterApplied()).toBe(true);
+      expect(mockInstance.clearSorting).toHaveBeenCalled();
+      expect(component.isFilterSortingApplied()).toBe(false);
     });
   });
 
-  describe('updateFilterAppliedState', () => {
-    it('should set isFilterApplied to false when no combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(null) };
+  describe('updateFilterSortingAppliedState', () => {
+    it('should set isFilterSortingApplied to false when no combined filter exists', () => {
+      const mockInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(null),
+        getVisibleColumns: jest.fn().mockReturnValue([]),
+      };
       (component as any).dataGrid = { instance: mockInstance };
 
-      (component as any).updateFilterAppliedState();
+      (component as any).updateFilterSortingAppliedState();
 
-      expect(component.isFilterApplied()).toBe(false);
+      expect(component.isFilterSortingApplied()).toBe(false);
     });
 
-    it('should set isFilterApplied to true when a combined filter exists', () => {
-      const mockInstance = { getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']) };
+    it('should set isFilterSortingApplied to true when a combined filter exists', () => {
+      const mockInstance = {
+        getCombinedFilter: jest.fn().mockReturnValue(['status', '=', 'Ready']),
+        getVisibleColumns: jest.fn().mockReturnValue([]),
+      };
       (component as any).dataGrid = { instance: mockInstance };
 
-      (component as any).updateFilterAppliedState();
+      (component as any).updateFilterSortingAppliedState();
 
-      expect(component.isFilterApplied()).toBe(true);
+      expect(component.isFilterSortingApplied()).toBe(true);
     });
   });
 
@@ -185,6 +194,19 @@ describe('FilesGridComponent', () => {
       fixture.detectChanges();
 
       expect(notificationsManagerMock.showSuccess).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('gridFiltersConfig.status', () => {
+    it('should set postProcess on dataSource that maps items with ExportFileStatusLabel text', () => {
+      const mockResults = [{ key: ExportFileStatus.Ready }, { key: ExportFileStatus.Failed }];
+      const mockOptions = { dataSource: { postProcess: null as any } };
+
+      (component as any).gridFiltersConfig.status(mockOptions);
+      const processed = mockOptions.dataSource.postProcess(mockResults);
+
+      expect(processed[0].text).toBe(ExportFileStatusLabel[ExportFileStatus.Ready]);
+      expect(processed[1].text).toBe(ExportFileStatusLabel[ExportFileStatus.Failed]);
     });
   });
 });

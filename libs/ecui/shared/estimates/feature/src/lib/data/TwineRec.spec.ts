@@ -1,7 +1,8 @@
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { Estimate } from './Estimate';
-import { EstimateDataSource } from './EstimateDataSource';
-import { EstimatingEntity, EstimatingGroupEntity } from './TwineRec';
+import { Estimate } from './estimate';
+import { EstimateDataSource } from './estimate-data-source';
+import { EstimatingEntity } from './estimating-entity';
+import { EstimatingGroupEntity } from './estimating-group-entity';
 
 describe('TwineRec', () => {
   describe('component creation', () => {

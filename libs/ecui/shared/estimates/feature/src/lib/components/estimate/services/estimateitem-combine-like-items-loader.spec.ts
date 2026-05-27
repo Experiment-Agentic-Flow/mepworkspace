@@ -1,8 +1,8 @@
-import { CostType } from '../../../data/CostType';
-import { Estimate } from '../../../data/Estimate';
+import { CostType } from '../../../data/cost-type';
+import { Estimate } from '../../../data/estimate';
 import { EstimateItemCombineLikeItemsLoader } from './estimateitem-combine-like-items-loader';
 import { CombineLikeItemsInfo } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '../../../data/EstimateItem';
+import { EstimateItem } from '../../../data/estimate-item';
 import { WbsHierarchy, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 

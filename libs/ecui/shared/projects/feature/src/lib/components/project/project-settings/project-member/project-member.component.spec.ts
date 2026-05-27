@@ -8,7 +8,8 @@ import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { KeyboardEventKey, TextInputComponent, PrimaryButtonComponent, MoreMenuComponent, BsConfirmModalComponent } from '@hcworkspace/ecui/ui-common';
 import { ProjectService } from '@hcworkspace/ecui/shared/projects/data-access';
-import { ProjectMemberComponent, ConnectRoles } from './project-member.component';
+import { ProjectMemberComponent } from './project-member.component';
+import { ConnectRoles } from './connect-roles';
 
 const TWO_MEMBERS = [
   {id: '1', email: 'someone@example.com', firstName: 'Jane', lastName: 'Doe', role: ConnectRoles.Admin},

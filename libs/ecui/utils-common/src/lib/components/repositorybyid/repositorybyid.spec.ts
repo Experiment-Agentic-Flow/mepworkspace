@@ -1,5 +1,6 @@
 import { TextInputRules, TextInputRulesCharacterTest } from '../textinputrules/textinputrules';
-import { RepositoryByCode, RepositoryById } from './repositorybyid';
+import { RepositoryById } from './repository-by-id';
+import { RepositoryByCode } from './repository-by-code';
 
 describe('RepositoryById', () => {
   let recs: { id: string; name: string; quantity: number }[];

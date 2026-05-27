@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZoneChangeDetection } from '@angular/core';
-import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
+import { PanelToolbarComponent } from './panel-toolbar.component';
+import { PanelToolbarItem } from './panel-toolbar-item';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 

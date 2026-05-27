@@ -33,7 +33,8 @@ import {
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { Expanded, ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
+import { Expanded } from '../../components/items/ItemsContainer/expanded';
+import { ItemsContainerComponent } from '../../components/items/ItemsContainer/items-container.component';
 import { forkJoin, Subject, throwError } from 'rxjs';
 import { catchError, take, takeUntil } from 'rxjs/operators';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -83,7 +84,8 @@ import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-a
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { ItemRow, WbsItem } from '../../item-row';
+import { ItemRow } from '../../item-row';
+import { WbsItem } from '../../wbs-type.interface';
 
 
 export enum ItemsOrAssembliesRadio {

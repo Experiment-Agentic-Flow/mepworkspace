@@ -8,8 +8,10 @@ import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { BreadcrumbItem, ISearchType, MoreKeys, NameSearchProvider, NameSearchType, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, SuggestionSelection, UiCommonModule, ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { BaseRateColumn, CrewMember, LabEqCrewDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MemberBaseRate, MockLabEqCrewDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqCrewFleetComponent, LabEqCrewMemberRow } from "./labeq-crewfleet.component";
-import { TradePieceListCheckBox, TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/tradepiecelist-sidepanel.component";
+import { LabEqCrewFleetComponent } from "./labeq-crewfleet.component";
+import { LabEqCrewMemberRow } from "./labeq-crew-member-row";
+import { TradePieceListCheckBox } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box";
+import { TradePieceListCheckBoxChange } from "../../containers/tradepiecelist-sidepanel/trade-piece-list-check-box-change";
 
 
 describe(LabEqCrewFleetComponent.name, () => {

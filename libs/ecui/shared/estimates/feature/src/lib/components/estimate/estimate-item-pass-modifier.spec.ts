@@ -1,10 +1,10 @@
 import { EstimateItemPassModifier } from './estimate-item-pass-modifier';
-import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateItem } from '../../data/estimate-item';
 import { Pass, PassType, PassValue } from '../../data/pass';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
-import { Estimate } from '../../data/Estimate';
+import { Estimate } from '../../data/estimate';
 
 const createUnitRepository = (converter?: (value: number, fromUnit?: string, toUnit?: string) => any) => {
   return {

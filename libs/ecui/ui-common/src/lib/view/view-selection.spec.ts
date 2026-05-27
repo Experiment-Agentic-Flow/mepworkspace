@@ -1,4 +1,5 @@
-import { ViewSelection, SelectionCellRange } from './view-selection';
+import { ViewSelection } from './view-selection';
+import { SelectionCellRange } from './selection-cell-range';
 
 describe('ViewSelection', () => {
   describe('general', () => {

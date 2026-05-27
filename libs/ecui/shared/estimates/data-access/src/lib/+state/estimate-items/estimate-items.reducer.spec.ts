@@ -1,4 +1,5 @@
-import { estimateItemsReducer, initialEstimateItemsState, EstimateItemsState } from "./estimate-items.reducer";
+import { estimateItemsReducer, initialEstimateItemsState } from "./estimate-items.reducer";
+import { EstimateItemsState } from "./estimate-items-state.interface";
 import { EstimateItemsSelected, SelectEstimateItemsError, ClearEstimateItemsState, SelectEstimateItem } from "./estimate-items.actions";
 import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
 

@@ -1,13 +1,11 @@
 import { ViewState } from './view-state';
-import { ViewRec } from './view-rec';
+import { ViewRec } from './view-rec.interface';
 import { GridCellType, ViewGroupRow, ViewRow } from "./view-row"
-import {
-  ViewInfo,
-  ViewSortInfo,
-  ViewConditionInfo,
-  GroupMode,
-  ViewColumnInfo
-} from './view-info';
+import { ViewInfo } from './view-info';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { GroupMode } from './group-mode';
+import { ViewColumnInfo } from './view-column-info';
 import { TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";

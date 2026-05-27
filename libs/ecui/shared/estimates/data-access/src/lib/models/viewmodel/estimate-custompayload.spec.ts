@@ -1,4 +1,4 @@
-import { MEPEstimateCustomPayload } from './estimate-custompayload'
+import { MEPEstimateCustomPayload } from './mep-estimate-custom-payload'
 
 describe('MEPEstimateCustomPayload', () => {
   const wbsPayload = '{ "jobEstimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';

@@ -1,7 +1,7 @@
-import { EstimateItem } from './EstimateItem';
-import { Estimate } from "./Estimate"
+import { EstimateItem } from './estimate-item';
+import { Estimate } from "./estimate"
 import { WbsType } from "./WbsType";
-import { EstimateDataSource } from './EstimateDataSource';
+import { EstimateDataSource } from './estimate-data-source';
 import { TypeId } from './TypeId';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 

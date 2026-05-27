@@ -1,7 +1,8 @@
-import { TotalsPageRowItem, TotalsPageRowItemType, TotalsPageRowItemGroupRow } from './totalspagerowitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from './totals-page-row-item';
+import { TotalsPageRowItemGroupRow } from './totals-page-row-item-group-row';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from "./totalspageitem";
-import { Estimate } from "./Estimate";
-import { EstimateDataSource } from "./EstimateDataSource";
+import { Estimate } from "./estimate";
+import { EstimateDataSource } from "./estimate-data-source";
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 describe('TotalsPageRowItem', () => {

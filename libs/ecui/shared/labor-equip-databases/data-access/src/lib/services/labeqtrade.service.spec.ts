@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { LabEqTradeService } from './labeqtrade.service';
 import { LabEqTradeServiceStub } from './labeqtrade.service.stub';
-import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
+import { LabEqTradeDto } from '../models/dto/lab-eq-trade-dto';
+import { MockLabEqTradeDto } from '../models/dto/mock-lab-eq-trade-dto';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 describe('LabEqTradeService', () => {

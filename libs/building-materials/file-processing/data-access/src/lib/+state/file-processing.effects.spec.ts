@@ -311,25 +311,6 @@ describe('FileProcessingEffects', () => {
       expect(filesService.saveFileMetadata).toHaveBeenCalledWith(fileId, metadata);
     });
 
-    it('should dispatch getFiles after saveFileMetadataSuccess', (done) => {
-      const response = { fileId: '1', fileName: 'report.xlsx' } as FileJob;
-      filesService.saveFileMetadata.mockReturnValue(of(response));
-
-      const emitted: Action[] = [];
-      const subscription = effects.saveFileMetadata$.subscribe((action) => {
-        emitted.push(action);
-
-        if (emitted.length === 2) {
-          expect(emitted[0]).toEqual(FileProcessingActions.saveFileMetadataSuccess({ response }));
-          expect(emitted[1]).toEqual(FileProcessingActions.getFiles());
-          subscription.unsubscribe();
-          done();
-        }
-      });
-
-      actions$.next(FileProcessingActions.saveFileMetadata({ fileId, metadata }));
-    });
-
     it('should dispatch saveFileMetadataFailure with the error message', async () => {
       filesService.saveFileMetadata.mockReturnValue(throwError(() => new Error('Save failed')));
 

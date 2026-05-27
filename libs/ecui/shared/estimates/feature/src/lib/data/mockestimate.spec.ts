@@ -1,5 +1,5 @@
-import { Estimate } from "./Estimate"
-import { EstimateDataSource } from './EstimateDataSource';
+import { Estimate } from "./estimate"
+import { EstimateDataSource } from './estimate-data-source';
 
 describe('MockEstimate', () => {
   let estimate: Estimate;

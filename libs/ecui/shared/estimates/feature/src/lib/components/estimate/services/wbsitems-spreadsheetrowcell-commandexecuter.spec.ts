@@ -9,7 +9,7 @@ import { SpreadsheetClipboard, SpreadsheetClipboardRow } from '@hcworkspace/ecui
 import { of } from 'rxjs';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from './wbsitems-spreadsheetrowcell-commandexecuter';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 
 describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   let subject: WbsItemsSpreadsheetRowCellCommandExecuter;

@@ -1,6 +1,7 @@
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { Formula, FormulaMetaData } from './formula';
+import { Formula } from './formula';
+import { FormulaMetaData } from './formula-meta-data';
 import { FormulaTools } from './formula-tools';
 import { Variable } from './variable';
 

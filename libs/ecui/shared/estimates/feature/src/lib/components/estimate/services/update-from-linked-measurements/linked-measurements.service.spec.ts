@@ -7,11 +7,13 @@ import { UnitOfMeasureAndMetadata, UnitRepository, UnitService } from '@hcworksp
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EvaluatedFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { Pass, PassType, PassValue } from '../../../../data/pass';
-import { EstimateItem } from '../../../../data/EstimateItem';
+import { EstimateItem } from '../../../../data/estimate-item';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { PassValueWithOutOfSyncMeasurement } from './pass-value-with-out-of-sync-measurement.interface';
+import { PassWithOutOfSyncMeasurements } from './pass-with-out-of-sync-measurements.interface';
 import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 

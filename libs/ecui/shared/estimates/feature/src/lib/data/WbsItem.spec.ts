@@ -1,9 +1,8 @@
-import { Estimate } from './Estimate';
+import { Estimate } from './estimate';
 import { WbsItem } from './WbsItem';
-import { EstimateDataSource } from './EstimateDataSource';
-//import { WbsItemAndFieldName } from "./EstimateItem";
+import { EstimateDataSource } from './estimate-data-source';
 import { TestBed } from '@angular/core/testing';
-import { EstimatingEntity } from './TwineRec';
+import { EstimatingEntity } from './estimating-entity';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 

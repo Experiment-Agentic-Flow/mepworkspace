@@ -1,5 +1,5 @@
 //import { UserSystems } from "common/utilities/UserSystems"
-import { InvitePersonsLogic } from "./InvitePersonsLogic"
+import { InvitePersonsLogic } from "./invite-persons-logic"
 //common/dto/XXX
 import { RoleDto } from "./Role"
 
