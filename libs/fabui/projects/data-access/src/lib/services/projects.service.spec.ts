@@ -21,12 +21,11 @@ describe('ProjectsService', () => {
     name: 'Test Project',
     description: 'Test Description',
     status: 'pending',
-    priority: 'high',
-    materialType: 'steel',
     startDate: '2024-01-01T00:00:00Z',
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     const config: ProjectsDataAccessConfig = {
       corsaApiUrl: 'http://api.service',
     };
@@ -169,8 +168,6 @@ describe('ProjectsService', () => {
         name: 'New Project',
         description: 'New Description',
         status: 'pending',
-        priority: 'medium',
-        materialType: 'aluminum',
         projectType: 'HVAC',
         startDate: '2024-01-02T00:00:00Z',
       };
@@ -192,8 +189,6 @@ describe('ProjectsService', () => {
         name: 'Updated Project',
         description: 'Updated Description',
         status: 'in-progress',
-        priority: 'high',
-        materialType: 'steel',
         startDate: '2024-01-03T00:00:00Z',
       };
 
@@ -246,8 +241,6 @@ describe('ProjectsService', () => {
         name: 'Test Project',
         description: 'Test Description',
         status: 'pending',
-        priority: 'medium',
-        materialType: 'steel',
         projectType: 'HVAC',
         startDate: '2024-01-02T00:00:00Z',
       };

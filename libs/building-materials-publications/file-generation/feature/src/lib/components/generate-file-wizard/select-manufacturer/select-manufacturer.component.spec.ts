@@ -114,7 +114,8 @@ describe('SelectManufacturerComponent', () => {
 
   it('should set isFilterSortingApplied to true when a filter is active', () => {
     const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+    const getVisibleColumns = jest.fn().mockReturnValue([]);
+    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
 
     (component as any).updateFilterSortingAppliedState();
 
@@ -123,9 +124,10 @@ describe('SelectManufacturerComponent', () => {
 
   it('should set isFilterSortingApplied to false when no filter is active', () => {
     const getCombinedFilter = jest.fn().mockReturnValue(null);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+    const getVisibleColumns = jest.fn().mockReturnValue([]);
+    (component as any).dataGrid = { instance: { getCombinedFilter, getVisibleColumns } };
 
-    (component as any).updateFilterSortingAppliedState({ fullName: '' });
+    (component as any).updateFilterSortingAppliedState();
 
     expect((component as any).isFilterSortingApplied()).toBe(false);
   });

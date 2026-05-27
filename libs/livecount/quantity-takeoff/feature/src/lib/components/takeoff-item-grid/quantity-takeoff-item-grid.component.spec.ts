@@ -206,6 +206,7 @@ describe(TakeoffItemGridComponent.name, () => {
       loadSelectedViewGridConfig: jest.fn(),
       isGridEdited: isGridEditedSignal,
       setGridEdited: jest.fn((isEdited: boolean) => isGridEditedSignal.set(isEdited)),
+      updateGridViewSuccessEvent$: new Subject<any>(),
     };
     estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
 
@@ -1118,6 +1119,31 @@ describe(TakeoffItemGridComponent.name, () => {
             gridConfig: { columns: [] },
             inactiveColumnsInfo: ['origin'],
           });
+        });
+
+        it('should NOT call setGridEdited synchronously when saveCurrentGridState is called', () => {
+          // Arrange
+          jest.clearAllMocks();
+          component.currentGridStateInfo = { columns: [] };
+          component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
+          component.inactiveColumnsList = [];
+
+          // Act
+          component.saveCurrentGridState();
+
+          // Assert
+          expect(mepGridViewsApiService.setGridEdited).not.toHaveBeenCalled();
+        });
+
+        it('should call setGridEdited(false) when updateGridViewSuccessEvent$ emits', () => {
+          // Arrange
+          component.ngOnInit();
+          jest.clearAllMocks();
+
+          // Act
+          (mepGridViewsApiService.updateGridViewSuccessEvent$ as Subject<any>).next({});
+
+          // Assert
           expect(mepGridViewsApiService.setGridEdited).toHaveBeenCalledWith(false);
         });
 

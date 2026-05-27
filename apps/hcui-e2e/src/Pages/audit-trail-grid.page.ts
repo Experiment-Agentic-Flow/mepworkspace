@@ -2,8 +2,87 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import {
+  BACKEND_TO_GRID_FIELD,
+  NUMERIC_GRID_FIELDS,
+  SETUP_INVARIANT_EXPECTATIONS,
+} from "./audit-trail-fields";
+import type { IEstimateLineItem } from "../Core/Configuration/types";
+
+/**
+ * Traverse a dotted path on an object and return the value, or `undefined`
+ * when any intermediate segment is `null` / `undefined` / non-object.
+ *
+ * Used by {@link AuditTrailGridPage.verifyRowFromBackend} to read nested
+ * backend fields (e.g. `componentProperties.material`) without throwing on
+ * partially-populated responses.
+ */
+function getDottedField(obj: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((acc, key) => {
+    if (acc === null || acc === undefined || typeof acc !== "object") {
+      return undefined;
+    }
+    return (acc as Record<string, unknown>)[key];
+  }, obj);
+}
+
+/**
+ * Normalise a raw audit-trail cell string to a number suitable for
+ * comparison against a backend value.
+ *
+ * @remarks
+ * Strips currency prefixes (`$`, `€`, etc.), thousands separators, and
+ * leading/trailing whitespace, then converts via `Number(...)`.
+ *
+ * Behaviour:
+ *
+ *   - `""` → `0`. Empty cells are treated as numeric zero so the
+ *     read-only `length` cell on count-based items (which renders empty)
+ *     normalises consistently with the backend's `assemblyLength: 0`.
+ *     This mirrors the contract HON-38253 / HON-38322 specs used before
+ *     the refactor; preserving it keeps cross-spec behaviour identical.
+ *   - Parenthetical accounting negatives (`"($1,234.56)"`,
+ *     `"(1,234.56)"`) → recognised BEFORE the generic strip and
+ *     converted to a leading-minus form (`"-1234.56"`). Without this
+ *     pre-conversion the strip below would discard the parentheses
+ *     alongside the currency symbol and silently flip the sign — a
+ *     classic `parseGridNumber` silent-pass: a backend `priceTotal`
+ *     of `-127.50` rendered as `"($127.50)"` would compare equal to
+ *     a backend value of `+127.50` and pass without surfacing the
+ *     sign mismatch. Today no audit-trail column we verify
+ *     legitimately renders a negative value (every numeric column in
+ *     `NUMERIC_GRID_FIELDS` is a non-negative pricing/labor/quantity
+ *     metric), so this guard is defence against future columns or
+ *     locale-format flips rather than a fix for a live failure.
+ *   - `null` (NOT `""`, but a string that parses to nothing) → the
+ *     function returns `null`. The caller compares this against the
+ *     numeric Expected (e.g. `5`), which never equals `null`, so the
+ *     `toEqual` diff surfaces a hard failure rather than a silent
+ *     `Number("") === 0` pass when the cell is genuinely malformed.
+ *
+ * @param raw — Raw `innerText()` of a grid cell.
+ * @returns Normalised number, or `null` when `raw` is non-empty but does
+ *   not represent a finite number.
+ */
+function parseGridNumber(raw: string): number | null {
+  if (raw === "") return 0;
+  // Detect parenthetical-accounting negatives BEFORE the digit-only
+  // strip so the sign survives. We use the trimmed string as the
+  // bracket-match anchor (locale formatting can leave leading/
+  // trailing whitespace) but operate the parentheses-strip on the
+  // original so any leading currency symbol still gets removed by
+  // the generic strip below.
+  const trimmed = raw.trim();
+  const isAccountingNegative =
+    trimmed.startsWith("(") && trimmed.endsWith(")");
+  const signed = isAccountingNegative ? "-" + raw.replace(/[()]/g, "") : raw;
+  const stripped = signed.replace(/[^\d.\-]/g, "");
+  if (stripped === "" || stripped === "-" || stripped === ".") return null;
+  const n = Number(stripped);
+  return Number.isFinite(n) ? n : null;
+}
 
 /**
  * Page Object Model for the **Audit Trail** grid on the Estimate detail
@@ -150,5 +229,462 @@ export class AuditTrailGridPage extends BasePage {
    */
   rowByDescription(description: string): Locator {
     return this.itemDescriptionCells.filter({ hasText: description });
+  }
+
+  /**
+   * Assert that every WBS column that IS rendered in the audit-trail grid
+   * displays an empty cell for the row matching
+   * `lineItem.itemDescription`.
+   *
+   * @remarks
+   * Temporary stop-gap for specs that take off a line item without
+   * assigning a WBS tag through the takeoff panel. Per the user
+   * contract:
+   *
+   *   - WBS is a value chosen explicitly through the takeoff panel.
+   *   - If the test never selects a WBS tag, the audit-trail row's
+   *     WBS cells must render empty (whether or not the column
+   *     itself exists in the grid).
+   *
+   * Two correctness facts we rely on:
+   *
+   *   1. **All six possible WBS columns use positional
+   *      `data-test-field` values: `workBreakdown1` …
+   *      `workBreakdown6`.** The user-visible column headers (e.g.
+   *      "Phase", "Area", "System") are Transloco translations of
+   *      tree names — they NEVER appear as `data-test-field`
+   *      attributes. Confirmed by the corrected May 2026
+   *      investigation in `audit-trail-fields.ts`.
+   *   2. **WBS columns are dynamically created** from the
+   *      estimate's `workBreakdownTreeList`. The set of columns
+   *      that render in the grid depends on the seed estimate's
+   *      tree subscription, which this test does not control
+   *      explicitly. An earlier run of HON-38344 found
+   *      `workBreakdown2` rendering even though the seed estimate
+   *      was believed to have an empty tree list — i.e. the
+   *      "empty list → zero columns" expectation was empirically
+   *      wrong. We therefore cannot pre-commit to a fixed set of
+   *      present WBS columns and instead inspect which ones the
+   *      grid actually rendered.
+   *
+   * Algorithm:
+   *
+   *   1. For each `workBreakdownN` (N = 1..6), count cells with
+   *      that `data-test-field` attribute inside the grid.
+   *      Zero cells means the column is absent from the grid →
+   *      nothing to verify, skip.
+   *   2. For every present column, snapshot the cell text for the
+   *      target row and assert it equals `""` (the user-specified
+   *      hard-coded expectation).
+   *
+   * If a future regression causes a present WBS column to
+   * populate with a stale value (cache leak, default-tag insertion,
+   * unintended saga that auto-tags), this assertion fires with a
+   * column-by-column diff — surfacing the kind of bug
+   * `verifyRowFromBackend` cannot catch (because `workBreakdownN`
+   * is intentionally NOT in `BACKEND_TO_GRID_FIELD`; see the "Why
+   * WBS columns are not in this map" block in
+   * `audit-trail-fields.ts`).
+   *
+   * Delete this method (and its call sites) once full WBS coverage
+   * is added — see the "What full WBS coverage would take" block
+   * in `audit-trail-fields.ts`.
+   *
+   * ## API shape
+   *
+   * Accepts the full `IEstimateLineItem` (matching
+   * {@link verifyRowFromBackend}) rather than a bare `description: string`
+   * for two reasons:
+   *
+   *   1. **Type-system safety.** `IEstimateLineItem.itemDescription` is
+   *      `string | undefined`. Accepting the full line-item lets the
+   *      narrowing happen inside the method — callers do not have to
+   *      assert the cast at the call site. Without this, every spec
+   *      that called the method would need `created.itemDescription
+   *      as string` or a manual guard, and a future refactor of the
+   *      preceding `toBeTruthy()` check would silently propagate
+   *      `undefined` (which `getCellValuesForRow` would conflate with
+   *      a hydrating row → poll timeout, not a clear contract error).
+   *   2. **Idiom consistency** with the sibling
+   *      `verifyRowFromBackend(lineItem, opts)` shape — both validators
+   *      that consume a create-POST response take the same parameter
+   *      shape, so a future spec that adds a third WBS-aware check
+   *      reuses the pattern.
+   *
+   * ## Default timeout rationale
+   *
+   * Callers SHOULD pass an explicit short timeout (5-10s is typical)
+   * when this method runs immediately after `verifyRowFromBackend` —
+   * by that point the grid has already polled to full row-equality,
+   * so any structurally-correct WBS cell read should complete in
+   * under a second. The 30s default is a conservative fallback for
+   * callers that invoke this method in isolation (no prior gate);
+   * in the typical post-`verifyRowFromBackend` call site it is
+   * pessimistic and burns budget the parent test setTimeout could
+   * use on earlier-step retries.
+   *
+   * @param lineItem - The `IEstimateLineItem` returned by the
+   *   create-POST. `lineItem.itemDescription` is used to locate the
+   *   target row; an internal guard throws when it is not a non-empty
+   *   string.
+   * @param opts - Optional overrides.
+   * @param opts.timeout - Total poll timeout in ms (default 30 000)
+   *   for the empty-cell assertion. The column-presence probe runs
+   *   once without polling — the grid has already hydrated by the
+   *   time this method runs in the typical post-verify call sequence.
+   * @throws When `lineItem.itemDescription` is not a non-empty
+   *   string, when any present WBS column's cell for the target row
+   *   contains a non-empty value, or when row hydration times out.
+   */
+  async expectWbsCellsEmpty(
+    lineItem: IEstimateLineItem,
+    opts?: { timeout?: number }
+  ): Promise<void> {
+    const description = lineItem.itemDescription;
+    if (!description || typeof description !== "string") {
+      throw new Error(
+        `expectWbsCellsEmpty: lineItem.itemDescription must be a non-empty ` +
+          `string for row matching. Received: ${JSON.stringify(description)}. ` +
+          `Full lineItem: ${JSON.stringify(lineItem)}`
+      );
+    }
+    const timeout = opts?.timeout ?? 30_000;
+    // Six positional dataField values cover every possible WBS column
+    // the factory can produce — per finding (1) of the corrected
+    // investigation, there are no semantic dataField names
+    // (e.g. `phase`, `area`); those are header captions only.
+    const wbsDataTestFields = [
+      "workBreakdown1",
+      "workBreakdown2",
+      "workBreakdown3",
+      "workBreakdown4",
+      "workBreakdown5",
+      "workBreakdown6",
+    ];
+
+    // Determine which WBS columns the grid actually rendered. We
+    // intentionally do this WITHOUT polling: by the time this method
+    // runs, `verifyRowFromBackend` has already gated on row existence
+    // and asserted full cell equality, which means the grid's column
+    // schema is stable. Polling here would mask a legitimate
+    // structural-regression scenario (a previously-absent column
+    // suddenly appearing) by treating it as transient.
+    const presentFields: string[] = [];
+    for (const field of wbsDataTestFields) {
+      const count = await this.grid
+        .locator(`[data-test-field="${field}"]`)
+        .count();
+      if (count > 0) presentFields.push(field);
+    }
+
+    if (presentFields.length === 0) {
+      // No WBS columns in the grid at all — nothing to verify.
+      // This is the expected state for an estimate with no tree
+      // subscriptions; the assertion succeeds vacuously.
+      return;
+    }
+
+    // Hard-coded Expected per user contract: every present WBS
+    // cell must be empty for the row matching `description` when
+    // no WBS tag was selected during takeoff.
+    const expected: Record<string, string> = {};
+    for (const field of presentFields) expected[field] = "";
+
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await this.getCellValuesForRow(
+            description,
+            presentFields
+          );
+          // null = row not hydrated yet OR a previously-present
+          // column disappeared between presence probe and read.
+          // The former is transient and resolves on retry; the
+          // latter is a structural regression that surfaces as
+          // `Received: null` once the timeout elapses.
+          return snapshot;
+        },
+        { timeout }
+      )
+      .toEqual(expected);
+  }
+
+  /**
+   * Assert that exactly one row in the audit-trail grid has the supplied
+   * description.
+   *
+   * @remarks
+   * Cardinality guard for {@link verifyRowFromBackend}. Without this
+   * check, `findRowIndex` would silently return the first match — a
+   * regression that takes off the same item twice would pass against
+   * the first row even if the second row was wrong.
+   *
+   * Called **after** the existence gate (which polls until the row
+   * appears), so duplicate-row failures surface as a clear "expected
+   * exactly 1 row, found N" message rather than being swallowed by a
+   * poll retry loop.
+   *
+   * @param description - Exact trimmed text the target row's
+   *   `itemDescription` cell should match.
+   * @throws When zero rows match (caller did not gate first) or when
+   *   more than one row matches.
+   */
+  async expectExactlyOneRow(description: string): Promise<void> {
+    const texts = await this.itemDescriptionCells.allInnerTexts();
+    const matches = texts.filter((t) => t.trim() === description).length;
+    if (matches !== 1) {
+      throw new Error(
+        `Expected exactly 1 audit-trail row with description ` +
+          `"${description}", but found ${matches}. ` +
+          `A non-1 cardinality usually means either the test ran ` +
+          `without a clean fixture (a previous run's row persisted) ` +
+          `or the takeoff committed twice. Investigate before retrying.`
+      );
+    }
+  }
+
+  /**
+   * Verify the audit-trail row matching `lineItem.itemDescription` against
+   * the create-POST response body, sourcing every Expected value
+   * dynamically from `lineItem` itself.
+   *
+   * ## Rules
+   *
+   *   1. **Backend-driven Expected (text).** For every text-typed key in
+   *      `BACKEND_TO_GRID_FIELD`, the Expected value is read from
+   *      `lineItem` via {@link getDottedField}. When the resolved value
+   *      is `undefined` or `null`, Expected becomes the empty string
+   *      `""` — the grid renders null backend values as empty cells, so
+   *      asserting empty actively verifies that contract instead of
+   *      silently skipping the column. (Compare: the pre-refactor
+   *      behaviour was to silently skip null values, which left a
+   *      coverage hole for the `null → "empty cell"` rendering rule.)
+   *   2. **Backend-driven Expected (numeric).** For every numeric-typed
+   *      key in `BACKEND_TO_GRID_FIELD`, the Expected value is read the
+   *      same way, but when the resolved value is `undefined` or `null`
+   *      the column is **silently skipped**. We don't have empirical
+   *      evidence yet that the grid renders `null` numeric backend
+   *      values as `0` (vs `""`, `"0.00"`, currency-formatted zero,
+   *      etc.). Until a probe-run confirms the rendering for a real
+   *      `null`-numeric response, treat numeric null as "unverified"
+   *      rather than risk a silent pass against an inferred zero.
+   *   3. **Setup invariants.** Every entry in
+   *      `SETUP_INVARIANT_EXPECTATIONS` is added to Expected as a
+   *      literal. These cover columns the backend cannot supply because
+   *      the UI applies a render-time transformation (e.g. `null`
+   *      drawingId → `"No drawing"`) — i.e. the inverse of rule 1.
+   *   4. **Per-call extra invariants.** `opts.extraInvariants` lets a
+   *      caller assert columns whose Expected value is determined by
+   *      the test setup but not present in the backend response. Use
+   *      this for UI-translated columns whose value depends on a
+   *      pre-search dropdown selection (e.g. `catalog: "Trade Service"`
+   *      for HON-38344 — the backend field carries the internal
+   *      identifier `"TopazComponent"` while the grid renders the
+   *      user-facing provider label set in the catalog-source
+   *      dropdown). Per-call invariants OVERRIDE both the response
+   *      value and the module-level invariants, because the caller is
+   *      explicitly declaring "this is what should be in the cell".
+   *   5. **Numeric normalisation.** Columns in `NUMERIC_GRID_FIELDS`
+   *      are compared via `parseGridNumber` on the Actual side and
+   *      `Number(...)` on the Expected side. Strings (including
+   *      currency-prefixed values) become numbers; locale formatting
+   *      is stripped automatically.
+   *   6. **Cardinality.** After the cell-value poll succeeds, the
+   *      validator asserts EXACTLY ONE row matches the description.
+   *      Running cardinality on the settled grid closes the TOCTOU
+   *      window that an "after-existence-gate, before-snapshot"
+   *      cardinality check would leave open — `findRowIndex` would
+   *      otherwise silently absorb a duplicate that landed during the
+   *      polling window by returning the FIRST match index. Duplicate
+   *      rows now surface as a hard error, never as a silent
+   *      first-match pass.
+   *   7. **Hydration.** Cell reads happen inside `expect.poll(...)`
+   *      with a 30 s default timeout. The poll function returns `null`
+   *      while the row is still hydrating (so the poll retries) and a
+   *      `{ field: value }` snapshot once the row is present (so
+   *      `toEqual` produces a column-by-column diff on mismatch).
+   *
+   * ## Diagnostic contract
+   *
+   * The failure path is strictly louder than the pre-refactor inline
+   * `expect.poll(...).toEqual(...)`. The pre-refactor inline block
+   * surfaced a `toEqual` diff against the hard-coded Expected. The
+   * refactored validator does the same plus:
+   *
+   *   - Hard-throws on duplicate rows BEFORE the diff (the cardinality
+   *     guard).
+   *   - Skips numeric columns the backend doesn't supply, so the diff
+   *     never contains a misleading `expected: undefined` entry that
+   *     obscures a real mismatch elsewhere.
+   *   - Actively verifies that null text-typed fields render empty,
+   *     instead of silently dropping them.
+   *
+   * @param lineItem - The `IEstimateLineItem` returned by the
+   *   create-POST. Source of every backend-derived Expected value.
+   * @param opts - Optional overrides.
+   * @param opts.timeout - Total poll timeout in ms (default 30 000).
+   * @param opts.extraInvariants - Per-call grid-field → Expected-value
+   *   overrides for columns the backend response cannot supply
+   *   directly (UI-translated values, dropdown-derived values, etc.).
+   *   The Expected is typed `string | number`; numeric fields must use
+   *   numeric values to be normalised consistently with the backend
+   *   path. Keys are grid `data-test-field` names (NOT backend field
+   *   names). Entries here OVERRIDE both the response value (if any)
+   *   and any matching `SETUP_INVARIANT_EXPECTATIONS` entry.
+   * @throws When `lineItem.itemDescription` is empty (the row cannot
+   *   be located), when more than one row matches, or when the cell
+   *   snapshot does not match Expected within the timeout.
+   */
+  async verifyRowFromBackend(
+    lineItem: IEstimateLineItem,
+    opts?: {
+      timeout?: number;
+      extraInvariants?: Readonly<Record<string, string | number>>;
+    }
+  ): Promise<void> {
+    const description = lineItem.itemDescription;
+    if (!description || typeof description !== "string") {
+      throw new Error(
+        `verifyRowFromBackend: lineItem.itemDescription must be a non-empty ` +
+          `string for row matching. Received: ${JSON.stringify(description)}. ` +
+          `Full lineItem: ${JSON.stringify(lineItem)}`
+      );
+    }
+
+    // Build Expected dynamically. Numeric expectations are stored as
+    // numbers; text expectations as strings. Separate maps make the
+    // normalisation step in the poll body easier to read.
+    const expectedTextCells: Record<string, string> = {
+      ...SETUP_INVARIANT_EXPECTATIONS,
+    };
+    const expectedNumericCells: Record<string, number> = {};
+
+    for (const [backendField, gridField] of Object.entries(
+      BACKEND_TO_GRID_FIELD
+    )) {
+      const raw = getDottedField(lineItem, backendField);
+      const isNumeric = NUMERIC_GRID_FIELDS.has(gridField);
+      if (raw === undefined || raw === null) {
+        if (isNumeric) {
+          // Backend null + numeric column: skip. We don't have a
+          // probe-verified contract for how the grid renders null
+          // numerics yet. See rule 2 in the JSDoc.
+          continue;
+        }
+        // Backend null + text column: assert empty. The grid renders
+        // null text-typed backend fields as empty cells; asserting ""
+        // makes that contract a hard assertion rather than a silent
+        // coverage hole. See rule 1.
+        expectedTextCells[gridField] = "";
+        continue;
+      }
+      if (isNumeric) {
+        const n = Number(raw);
+        if (!Number.isFinite(n)) {
+          throw new Error(
+            `verifyRowFromBackend: backend field "${backendField}" is in ` +
+              `NUMERIC_GRID_FIELDS but its value ${JSON.stringify(raw)} ` +
+              `is not a finite number. Either the field is mis-classified ` +
+              `or the backend response shape has changed.`
+          );
+        }
+        expectedNumericCells[gridField] = n;
+      } else {
+        expectedTextCells[gridField] = String(raw);
+      }
+    }
+
+    // Per-call extra invariants — applied LAST so they win over both
+    // the response-derived values and the module-level invariants. A
+    // numeric-typed `extraInvariants` entry routes to
+    // `expectedNumericCells`; everything else routes to text. We also
+    // remove the field from the OPPOSITE map (in case it was added
+    // from the response) so the same column does not appear in both
+    // Expected sub-maps with conflicting types.
+    if (opts?.extraInvariants) {
+      for (const [gridField, value] of Object.entries(opts.extraInvariants)) {
+        if (typeof value === "number") {
+          if (!Number.isFinite(value)) {
+            throw new Error(
+              `verifyRowFromBackend: extraInvariants["${gridField}"] is ` +
+                `${JSON.stringify(value)} which is not a finite number.`
+            );
+          }
+          expectedNumericCells[gridField] = value;
+          delete expectedTextCells[gridField];
+        } else {
+          expectedTextCells[gridField] = value;
+          delete expectedNumericCells[gridField];
+        }
+      }
+    }
+
+    const timeout = opts?.timeout ?? 30_000;
+
+    // Stage 1 — existence gate. Use the substring-matching helper
+    // (`rowByDescription`) so the gate is robust to DevExtreme cells
+    // that inject hidden control text into `textContent`. The
+    // cardinality guard runs in Stage 3 below — see the rationale on
+    // ordering there.
+    await expect
+      .poll(async () => this.rowByDescription(description).count(), {
+        timeout,
+      })
+      .toBeGreaterThan(0);
+
+    // Stage 2 — snapshot + diff. Combined Expected (text + numeric)
+    // is produced once outside the poll to keep the diff stable across
+    // retries.
+    const textFields = Object.keys(expectedTextCells);
+    const numericFields = Object.keys(expectedNumericCells);
+    const allFields = [...textFields, ...numericFields];
+    const expected: Record<string, string | number> = {
+      ...expectedTextCells,
+      ...expectedNumericCells,
+    };
+
+    await expect
+      .poll(
+        async () => {
+          const snapshot = await this.getCellValuesForRow(
+            description,
+            allFields
+          );
+          if (snapshot === null) return null;
+          const normalised: Record<string, string | number | null> = {};
+          for (const field of textFields) {
+            normalised[field] = snapshot[field];
+          }
+          for (const field of numericFields) {
+            normalised[field] = parseGridNumber(snapshot[field]);
+          }
+          return normalised;
+        },
+        { timeout }
+      )
+      .toEqual(expected);
+
+    // Stage 3 — cardinality. Hard-throw on !== 1 so duplicate rows
+    // never silently pass against the first match.
+    //
+    // Why this runs AFTER the value-match poll (was Stage 2 prior to
+    // the May 2026 TOCTOU fix)
+    //   The earlier ordering ran cardinality immediately after the
+    //   existence gate. Between that synchronous snapshot and the
+    //   value-match poll's own `allInnerTexts()` reads, a duplicate
+    //   row appearing in-flight would slip past cardinality (it
+    //   passed when the snapshot saw 1 row) and then be silently
+    //   tolerated by `findRowIndex`, which always returns the FIRST
+    //   match index. Running cardinality after the value-match poll
+    //   guarantees the check runs on the grid's settled state: any
+    //   duplicate that landed during the polling window is caught
+    //   here, not silently absorbed by first-match selection.
+    //
+    //   We deliberately do NOT move the check INSIDE the poll body
+    //   because `expect.poll` catches thrown errors and treats them
+    //   as "keep retrying" — a duplicate detected mid-poll would
+    //   then time out with a generic "did not satisfy" message
+    //   instead of the cardinality helper's descriptive throw.
+    await this.expectExactlyOneRow(description);
   }
 }

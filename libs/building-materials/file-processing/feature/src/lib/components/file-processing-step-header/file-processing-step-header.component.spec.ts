@@ -11,6 +11,7 @@ import {
   WORKFLOW_STEPS_METADATA,
   FileJobStepStatus,
   FileProcessingStepStrategy,
+  ComparisonProductStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
@@ -749,8 +750,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('refreshFile() null guard', () => {
-    it('should not call getFile when fileId is absent from route params', async () => {
+  describe('refreshFile() null guard', () => {    it('should not call getFile when fileId is absent from route params', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [FileProcessingStepHeaderComponent],
@@ -799,33 +799,141 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('currentStepStatusClass', () => {
-    it('should return empty string when file is null', () => {
-      initComponent();
+  describe('comparison status filter', () => {
+    describe('initial state', () => {
+      it('isNewFilterActive should be false with no explicit selection', () => {
+        initComponent();
 
-      expect(component.currentStepStatusClass()).toBe('');
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('isUpdatedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUpdatedFilterActive()).toBe(false);
+      });
+
+      it('isUnchangedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUnchangedFilterActive()).toBe(false);
+      });
+
+      it('isTotalFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
     });
 
-    it('should return lowercase status string when current step has a matching status', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
-      } as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
-      initComponent();
+    describe('onStatusFilterClick()', () => {
+      it('should activate New filter when clicked once', () => {
+        initComponent();
 
-      expect(component.currentStepStatusClass()).toBe(FileJobStepStatus.InProgress.toLowerCase());
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+      });
+
+      it('should deactivate New filter when clicked twice (toggle off)', () => {
+        initComponent();
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should activate Updated filter independently', () => {
+        initComponent();
+
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should activate Unchanged filter independently', () => {
+        initComponent();
+
+        component.onStatusFilterClick(ComparisonProductStatus.Unchanged);
+
+        expect(component.isUnchangedFilterActive()).toBe(true);
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should allow multiple filters active at the same time', () => {
+        initComponent();
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+
+      it('should set isTotalFilterActive when all 3 filters are individually activated', () => {
+        initComponent();
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+        component.onStatusFilterClick(ComparisonProductStatus.Unchanged);
+
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
     });
 
-    it('should return empty string when no matching step found in file', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [],
-      } as unknown as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
-      initComponent();
+    describe('onTotalFilterClick()', () => {
+      it('should activate all 3 filters when none are selected', () => {
+        initComponent();
 
-      expect(component.currentStepStatusClass()).toBe('');
+        component.onTotalFilterClick();
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isUnchangedFilterActive()).toBe(true);
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
+
+      it('should activate all 3 filters when only some are selected', () => {
+        initComponent();
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        component.onTotalFilterClick();
+
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
+
+      it('should deselect all when all 3 are already active (toggle off)', () => {
+        initComponent();
+        component.onTotalFilterClick();
+
+        component.onTotalFilterClick();
+
+        expect(component.isNewFilterActive()).toBe(false);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+    });
+
+    describe('registry.clear() resets filters', () => {
+      it('should reset all filter states to false after registry.clear()', () => {
+        initComponent();
+        component.onTotalFilterClick();
+
+        registry.clear();
+
+        expect(component.isNewFilterActive()).toBe(false);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
     });
   });
+
 });
