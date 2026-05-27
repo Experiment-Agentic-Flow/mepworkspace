@@ -106,10 +106,44 @@ export class AuditTrailGridPage extends BasePage {
   /** All item-description cells in the grid. */
   readonly itemDescriptionCells: Locator;
 
+  /**
+   * The **assembly** master-detail grid that renders when a user
+   * expands a parent assembly row in the audit trail. Container id:
+   * `takeoff-audit-trail-assembly-detail-grid-container` (see
+   * `libs/hcui/takeoff/estimate/feature/src/lib/components/`
+   * `takeoff-audit-trail-assembly-detail-grid/`
+   * `takeoff-audit-trail-assembly-detail-grid.component.html:1`).
+   *
+   * This grid is HIDDEN until at least one parent row is expanded —
+   * the master-detail factory only instantiates the detail
+   * template on demand. Callers must therefore expand a parent row
+   * (via {@link expandRowByDescription}) before reading any of the
+   * `assemblyDetailRows` / `assemblyDetail*Cells` locators.
+   *
+   * NOTE: There is a SIBLING `takeoff-audit-trail-typical-detail-grid`
+   * for typical / non-assembly takeoff events; we deliberately scope
+   * to the assembly container id so a future Typical row expansion
+   * on the same page can never satisfy these locators.
+   */
+  readonly assemblyDetailGrid: Locator;
+
+  /** All data rows in the expanded assembly detail grid. */
+  readonly assemblyDetailRows: Locator;
+
+  /** All item-description cells in the expanded assembly detail grid. */
+  readonly assemblyDetailItemDescriptionCells: Locator;
+
   constructor(page: Page) {
     super(page);
     this.grid = page.locator("#auditTrailGrid");
     this.itemDescriptionCells = this.grid.locator(
+      '[data-test-field="itemDescription"]'
+    );
+    this.assemblyDetailGrid = page.locator(
+      "#takeoff-audit-trail-assembly-detail-grid-container"
+    );
+    this.assemblyDetailRows = this.assemblyDetailGrid.locator(".dx-data-row");
+    this.assemblyDetailItemDescriptionCells = this.assemblyDetailGrid.locator(
       '[data-test-field="itemDescription"]'
     );
   }
@@ -686,5 +720,198 @@ export class AuditTrailGridPage extends BasePage {
     //   then time out with a generic "did not satisfy" message
     //   instead of the cardinality helper's descriptive throw.
     await this.expectExactlyOneRow(description);
+  }
+
+  /**
+   * Expand the audit-trail parent row whose `itemDescription` cell
+   * exactly matches `description`. This clicks the DevExtreme
+   * master-detail expand chevron (`.dx-command-expand`) on that row
+   * and waits for the assembly detail grid container to mount.
+   *
+   * Flow under the hood (see HON-38420's spec doc for the full
+   * write-up — the short version is):
+   *   1. DevExtreme renders the chevron as the FIRST `<td>` of each
+   *      data row with class `.dx-command-expand`. Clicking toggles
+   *      the row's expanded state.
+   *   2. The grid's `expandedRowTemplate` mounts a
+   *      `<mep-takeoff-audit-trail-master-detail-factory>` which
+   *      dispatches to `<mep-takeoff-audit-trail-assembly-detail-grid>`
+   *      for assembly rows.
+   *   3. The detail-grid component subscribes to
+   *      `auditTrailExpandedRowDetails$`. If the parent has not yet
+   *      been expanded in this session, the component dispatches
+   *      `getAssemblyLineItemDetails` which fires a
+   *      `GET .../v2/assemblylineitem/records/get-assembly-contents`
+   *      against the platform.
+   *   4. The GET response populates the detail grid's dataSource.
+   *
+   * Callers that want to verify against the API response should
+   * register a `page.waitForResponse(...)` for the
+   * `get-assembly-contents` GET BEFORE calling this method (the
+   * HON-38228 race-prevention pattern) — see the spec test for the
+   * canonical predicate shape.
+   *
+   * Row resolution
+   *   We resolve the parent row by climbing from the matching
+   *   `data-test-field="itemDescription"` cell up to its enclosing
+   *   `.dx-data-row`. Using `findRowIndex` + `nth(rowIndex)` would be
+   *   equivalent but couples to DOM order; the
+   *   `locator(...).locator('xpath=ancestor::tr[...]')` pattern
+   *   resolves the row even if DevExtreme reorders rows between the
+   *   index read and the click.
+   */
+  async expandRowByDescription(description: string): Promise<void> {
+    const descriptionCell = this.itemDescriptionCells.filter({
+      hasText: description,
+    });
+    await expect(descriptionCell.first(), {
+      message:
+        `[AuditTrailGridPage.expandRowByDescription] No audit-trail row ` +
+        `matched description="${description}". Confirm the row exists ` +
+        `before calling expand (use \`rowByDescription(...).count() > 0\` ` +
+        `as the gate).`,
+    }).toBeVisible({ timeout: 15_000 });
+
+    // Climb to the enclosing data row. DevExtreme renders each data
+    // row as a `<tr class="dx-row dx-data-row ...">` so `ancestor::tr`
+    // resolves to it. `.first()` keeps the locator strict-mode safe
+    // when multiple description cells match (shouldn't happen for
+    // unique descriptions, but a defensive choice).
+    const parentRow = descriptionCell
+      .first()
+      .locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
+    const expandCell = parentRow.locator(".dx-command-expand");
+    await expect(expandCell, {
+      message:
+        `[AuditTrailGridPage.expandRowByDescription] Could not find the ` +
+        `master-detail expand chevron (.dx-command-expand) on the row ` +
+        `for description="${description}". Either the row is not ` +
+        `expandable (check the grid's masterDetail.enabled config) or ` +
+        `DevExtreme renamed the command-cell class.`,
+    }).toBeVisible({ timeout: 5_000 });
+
+    await expandCell.click();
+
+    // Wait for the detail container to mount. The container's id is
+    // stamped synchronously when the `expandedRowTemplate` instantiates
+    // the assembly detail grid component — visibility ≈ "template
+    // mounted". The grid's actual data may still be loading at this
+    // point (the lazy `getAssemblyContents` round-trip); per-row reads
+    // should be wrapped in `expect.poll` to absorb that latency.
+    await expect(this.assemblyDetailGrid, {
+      message:
+        `[AuditTrailGridPage.expandRowByDescription] Expanding the row ` +
+        `for description="${description}" did not mount the assembly ` +
+        `detail grid (#takeoff-audit-trail-assembly-detail-grid-container). ` +
+        `The expanded item may not be an assembly — the master-detail ` +
+        `factory dispatches to a TYPICAL detail grid for non-assembly ` +
+        `rows, which has a different container id.`,
+    }).toBeVisible({ timeout: 15_000 });
+  }
+
+  /**
+   * Snapshot of every requested column's cell text for a row in the
+   * EXPANDED assembly detail grid, matched by `description`.
+   *
+   * Same semantics as {@link getCellValuesForRow} (the parent-grid
+   * helper), but scoped to `#takeoff-audit-trail-assembly-detail-grid-`
+   * `container`. Returns `null` under the same two transient
+   * conditions: row not yet matched, OR a requested column has fewer
+   * cells than the matched row index. See the parent-grid helper's
+   * JSDoc for the rationale on why returning `null` (rather than
+   * empty string) is the safer choice for the caller's polling
+   * loop.
+   *
+   * Why a sibling method instead of refactoring `getCellValuesForRow`
+   * to accept a grid scope: the develop-branch
+   * `AuditTrailGridPage` is consumed by HON-38253 / HON-38322 /
+   * HON-38340 with the parent-grid signature pinned. Adding a new
+   * method keeps existing callers untouched while exposing the
+   * detail-grid snapshot path for HON-38420.
+   */
+  async getDetailRowCellValuesForRow(
+    description: string,
+    fields: readonly string[]
+  ): Promise<Record<string, string> | null> {
+    // Whitespace-normalised comparison. The platform's catalog text
+    // sometimes carries a double-space (e.g. "NEMA  1") or an NBSP
+    // (`\u00a0`) that the DOM either collapses (HTML rendering rules)
+    // or normalises away in the grid template — so a strict
+    // `.trim() ===` lookup misses rows that visually match the API
+    // value. Collapsing runs of whitespace to a single space on
+    // BOTH sides keeps the comparison "what a human reading the
+    // cell would call equal" without masking real text differences.
+    const normalize = AuditTrailGridPage.normalizeCellText;
+    const normalizedExpected = normalize(description);
+    const texts = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+    const rowIndex = texts.findIndex(
+      (t) => normalize(t) === normalizedExpected
+    );
+    if (rowIndex < 0) return null;
+    const snapshot: Record<string, string> = {};
+    for (const field of fields) {
+      const cellTexts = await this.assemblyDetailGrid
+        .locator(`[data-test-field="${field}"]`)
+        .allInnerTexts();
+      if (cellTexts.length === 0 || rowIndex >= cellTexts.length) {
+        return null;
+      }
+      snapshot[field] = normalize(cellTexts[rowIndex]);
+    }
+    return snapshot;
+  }
+
+  /**
+   * Collapse-runs-of-whitespace + trim normaliser used by the detail-
+   * grid snapshot helpers. Exposed `static` so callers (the spec)
+   * can apply the SAME normalisation to the expected values they
+   * derive from the API response — otherwise an API value with a
+   * double-space would never match a DOM value with a single-space,
+   * even though the helper itself normalises the actual side.
+   * Replaces NBSP (`\u00a0`) and any other whitespace with a single
+   * regular space, then trims.
+   */
+  static normalizeCellText(value: string): string {
+    return value.replace(/\s+/g, " ").trim();
+  }
+
+  /**
+   * Auto-discover the set of `data-test-field` attribute values
+   * currently rendered in the given grid scope (`"parent"` =
+   * `#auditTrailGrid`, `"detail"` =
+   * `#takeoff-audit-trail-assembly-detail-grid-container`). Each
+   * unique attribute value corresponds to one VISIBLE column in the
+   * grid.
+   *
+   * Used by HON-38420's dynamic row verifier: instead of curating a
+   * field list per spec, the verifier discovers the live column set
+   * and asserts every cell against the API record. This trades a
+   * tiny POM utility for a much larger coverage area on every
+   * audit-trail-row test.
+   *
+   * Implementation notes
+   *   - The discovery is a single `evaluate()` round-trip; cheap.
+   *   - DevExtreme renders cells for all visible columns on every
+   *     row (no per-row column variance), so a Set across the grid
+   *     gives us the canonical field list.
+   *   - Columns marked `visible: false` in the grid config are NOT
+   *     materialised into cells (DevExtreme skips them entirely), so
+   *     they naturally drop out — no extra filtering needed.
+   *   - DevExtreme renders header rows AND data rows with the same
+   *     `[data-test-field]` attribute. That's fine — we only want
+   *     the set of unique values.
+   */
+  async getAllVisibleFieldsForGrid(
+    scope: "parent" | "detail"
+  ): Promise<string[]> {
+    const root = scope === "parent" ? this.grid : this.assemblyDetailGrid;
+    return root.evaluate((rootEl: Element) => {
+      const fields = new Set<string>();
+      rootEl.querySelectorAll("[data-test-field]").forEach((el) => {
+        const f = el.getAttribute("data-test-field");
+        if (f) fields.add(f);
+      });
+      return Array.from(fields);
+    });
   }
 }

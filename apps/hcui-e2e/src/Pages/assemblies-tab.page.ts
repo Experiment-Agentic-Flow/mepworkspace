@@ -59,6 +59,33 @@ import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
  *                                `components/takeoff-search/`
  *                                `takeoff-search.component.ts`)
  *
+ *  - Drilldown / category-tree (HON-38420):
+ *    - Filter-panel host:        `#filter-panel-view`
+ *    - DevExtreme TreeList host: `#categoryTreeList`
+ *    - Rows:                     `.dx-treelist-rowsview .dx-row`
+ *    - Container/leaf signal:    the row carries `.dx-treelist-collapsed`
+ *                                OR `.dx-treelist-expanded` for
+ *                                containers; ABSENCE of both for leaves
+ *                                (leaves only render
+ *                                `.dx-treelist-empty-space` indent
+ *                                spacers). Verified against
+ *                                `libs/shared/content/unified-search/ui/`
+ *                                `src/lib/default-components/`
+ *                                `search-filter-tree/`
+ *                                `search-filter-tree.component.scss:72-82`
+ *                                (the CSS hooks DevExtreme attaches to
+ *                                the expand icon).
+ *    - Click semantics: container click toggles expand/collapse only
+ *                       (no search fires); leaf click fires the
+ *                       `filterSearch` action which lands in the same
+ *                       `pagedSearch$` effect that free-text search
+ *                       uses (see `search-filter-tree.component.ts:74-91`
+ *                       and `search.effects.ts:52-58`). The right-side
+ *                       results panel (`#results-panel-view`) is
+ *                       SHARED between the search and drilldown paths,
+ *                       so {@link selectFirstResult} / {@link clickTakeoff}
+ *                       work identically for both entry points.
+ *
  * Why every locator is scoped to the search container
  *   The takeoff page renders several `<mep-content-search>` instances in
  *   parallel — e.g. the Library tab, the Audit Trail tab's filters. They
@@ -126,6 +153,43 @@ export class AssembliesTabPage extends BasePage {
   readonly resultRows: Locator;
 
   /**
+   * Takeoff Type cell of the FIRST row in the search-results grid
+   * (DevExtreme zero-indexed via `data-test-row="0"`).
+   *
+   * Why this exists
+   *   The Trimble Assemblies provider's results grid renders two
+   *   columns: `name` (Assembly Description) and `assemblyType`
+   *   (Takeoff Type). The takeoff type drives the **enabled state of
+   *   the length / count inputs** on the assembly takeoff side panel:
+   *
+   *     | Cell value (en-US) | length input | count input |
+   *     |--------------------|--------------|-------------|
+   *     | "Count"            | disabled     | enabled     |
+   *     | "Length"           | enabled      | disabled    |
+   *     | "Count & Length"   | enabled      | enabled     |
+   *
+   *   Verified against the column factory at
+   *   `libs/shared/estimating/content-provider/topaz-assemblies/`
+   *   `feature/src/lib/search-config/columns/column.factory.ts:20-42`
+   *   and the disable bindings at
+   *   `libs/hcui/takeoff/assemblies/feature/src/lib/components/`
+   *   `assembly-takeoff-detail/assembly-takeoff-detail.component.ts:44-50`.
+   *
+   *   Note the en-US "Count & Length" string — NOT "Length and Count"
+   *   (a unit-test mock uses the wrong spelling; the shipped i18n
+   *   file uses the ampersand form). See `assets/i18n/en-US.json:2-9`
+   *   under the same library.
+   *
+   * Why first-row only
+   *   The walker / search path always selects the first row (per
+   *   HON-38340 contract), so the test only ever needs to read this
+   *   ONE row's takeoff type. A generic "any row" reader would be
+   *   trivial to add later (parameterise `data-test-row`) but is
+   *   YAGNI for the current scenarios.
+   */
+  readonly firstResultTakeoffTypeCell: Locator;
+
+  /**
    * Primary action button in the action panel (`#buttonAddItem`). The
    * visible label is "Takeoff" on this surface; we locate by id rather
    * than name so the test does not break on locale change.
@@ -134,6 +198,35 @@ export class AssembliesTabPage extends BasePage {
    * `enableAddSearchItemButton$` in the action-panel template).
    */
   readonly takeoffButton: Locator;
+
+  /**
+   * Filter-panel host on the left of `<mep-content-search>`. Rendered
+   * whenever the active provider's adapter sets
+   * `filterCategoriesSupported = true` (Trimble Assemblies does). Hosts
+   * the {@link drilldownTree} child.
+   *
+   * Used by HON-38420 (drilldown navigation) — HON-38340's search path
+   * does not interact with this surface.
+   */
+  readonly filterPanel: Locator;
+
+  /**
+   * DevExtreme `<dx-tree-list>` host for the category drilldown
+   * (HON-38420). NOT a Material accordion or mat-tree — verified
+   * against `libs/shared/content/unified-search/ui/src/lib/`
+   * `default-components/search-filter-tree/`
+   * `search-filter-tree.component.html:7-24`.
+   */
+  readonly drilldownTree: Locator;
+
+  /**
+   * All rows currently rendered by the drilldown TreeList. Children
+   * lazy-load on container expansion via an NgRx effect
+   * (`SearchFilterEffects.beginLoadChildrenForCategory$`) and are
+   * inserted directly after the parent in DOM order — the walker
+   * therefore advances by index in this locator's collection.
+   */
+  readonly drilldownRows: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -151,6 +244,43 @@ export class AssembliesTabPage extends BasePage {
     this.resultsPanel = this.searchComponent.locator("#results-panel-view");
     this.resultRows = this.resultsPanel.locator(".dx-data-row");
     this.takeoffButton = this.searchComponent.locator("#buttonAddItem");
+    // `mep-grid-cell` stamps BOTH `data-test-row` and `data-test-field`
+    // on the SAME `<div>` (see
+    // `libs/shared/user-interface/mep-grid/src/lib/components/`
+    // `mep-grid/templates/mep-grid-cell.component.ts:13-15` — both
+    // attributes are on the same template element, not nested). We
+    // therefore combine them into a single attribute-selector chain
+    // rather than two stacked `.locator(...)` calls (which are
+    // descendant-of and would never resolve siblings on the same
+    // element). The first probe run (HON-38420 run 7) failed exactly
+    // here — that fix is in place now.
+    //
+    // We anchor on the results-panel-scoped `#resultsGrid` (the DX
+    // grid host inside `#results-panel-view`) so the locator is
+    // unambiguous against any sibling grids the page renders.
+    this.firstResultTakeoffTypeCell = this.resultsPanel
+      .locator("#resultsGrid")
+      .locator('[data-test-row="0"][data-test-field="assemblyType"]');
+
+    this.filterPanel = this.searchComponent.locator("#filter-panel-view");
+    this.drilldownTree = this.searchComponent.locator("#categoryTreeList");
+    // Scope to `.dx-treelist-rowsview` so we never pick up DevExtreme's
+    // header rows — the rowsview is the visible data area. We further
+    // pin to `.dx-data-row` because the rowsview ALSO renders
+    // `.dx-freespace-row` filler entries at the bottom to flush the
+    // viewport when the data set is shorter than the scrolling
+    // container. Including freespace rows in the count makes the
+    // walker's "row count grew" check unreliable: when a container
+    // expands, the new data rows displace some of the freespace
+    // padding, so the total `.dx-row` count can drop even though
+    // more REAL rows appeared. `.dx-data-row` (without
+    // `.dx-freespace-row`) is the canonical "actual data" filter.
+    // Verified empirically on the assemblies catalog (probe run on
+    // HON-38420 showed 9 data rows × 1 freespace row × 2 = 18 total
+    // `.dx-row` matches before any expansion).
+    this.drilldownRows = this.drilldownTree.locator(
+      ".dx-treelist-rowsview .dx-data-row"
+    );
   }
 
   /**
@@ -443,5 +573,275 @@ export class AssembliesTabPage extends BasePage {
     const panel = new AssemblyTakeoffPanelPage(this.page);
     await panel.expectVisible();
     return panel;
+  }
+
+  /**
+   * Read the rendered Takeoff Type label of the first row in the
+   * search-results grid. Returns the en-US visible string ("Count",
+   * "Length", or "Count & Length") — NOT the raw enum code (`'C'` /
+   * `'L'` / `'LnC'`); the column's `customizeText` runs the value
+   * through the Transloco i18n pipeline before render (see the
+   * column factory in `topaz-assemblies/feature/src/lib/`
+   * `search-config/columns/column.factory.ts:28-40`).
+   *
+   * Why callers want this BEFORE clicking Takeoff
+   *   The takeoff type drives the enabled state of the length / count
+   *   inputs on the takeoff side panel — see the table on
+   *   {@link firstResultTakeoffTypeCell}. A caller can branch its
+   *   fill logic on this value to avoid attempting to type into a
+   *   disabled input (which would otherwise time out with a
+   *   "element is not enabled" actionability failure).
+   *
+   *   Callers can ALSO read the disabled state directly from the
+   *   panel inputs once the panel opens (preferred for FILL gating —
+   *   that signal is the canonical source of truth); the grid-cell
+   *   read is most useful for LOGGING which takeoff type was
+   *   discovered and for documenting test intent up-front.
+   */
+  async getFirstResultTakeoffType(): Promise<string> {
+    await expect(this.firstResultTakeoffTypeCell, {
+      message:
+        "Could not read the first row's Takeoff Type cell. The " +
+        "results grid may not have populated yet, the provider may " +
+        "have changed its column set, or `data-test-field=\"assemblyType\"` " +
+        "may no longer be stamped on the cell (see " +
+        "`mep-grid-cell.component.ts` for the attribute binding).",
+    }).toBeVisible({ timeout: 15_000 });
+    return (await this.firstResultTakeoffTypeCell.innerText()).trim();
+  }
+
+  /**
+   * Wait for the drilldown tree to render its root rows.
+   *
+   * The tree's root data source loads asynchronously through the
+   * provider's filter adapter (`loadFilterCategories`) — for the Topaz
+   * assemblies adapter that is a single network round-trip; for the
+   * migrated assembly-library adapter it is a folder API call. Either
+   * way we wait for AT LEAST one row to materialise inside
+   * `#categoryTreeList` before the walker reads its first cursor
+   * position. A 20 s budget covers cold network paths without masking
+   * a genuine "provider returned zero categories" regression.
+   */
+  async expectDrilldownReady(): Promise<void> {
+    await expect(this.drilldownRows.first(), {
+      message:
+        "Drilldown tree did not render any rows. The active provider's " +
+        "filter adapter (`loadFilterCategories`) may have returned zero " +
+        "categories, or the provider is not configured to expose filter " +
+        "categories (`filterCategoriesSupported`). Confirm the seeded " +
+        "estimate's region/industry pairing exposes the Trimble " +
+        "Assemblies provider with category filtering enabled.",
+    }).toBeVisible({ timeout: 20_000 });
+  }
+
+  /**
+   * Walk the drilldown tree along the "always first child" path and
+   * click the first leaf encountered. After the leaf click, the right-
+   * side `#results-panel-view` populates via the same `pagedSearch$`
+   * effect that free-text search uses, so callers can immediately
+   * chain {@link selectFirstResult} → {@link clickTakeoff}.
+   *
+   * Algorithm
+   *   The DevExtreme TreeList renders rows in tree order (root, root's
+   *   first child, first child's first child, ...). The walker advances
+   *   a cursor through {@link drilldownRows} and inspects each row's
+   *   expand-icon child:
+   *
+   *     - `.dx-treelist-collapsed`  → container, collapsed. Click to
+   *       expand. DevExtreme inserts the lazy-loaded children directly
+   *       after the current row, so we wait for the visible row count
+   *       to grow, then advance the cursor by 1 (to the first child).
+   *     - `.dx-treelist-expanded`   → container, already expanded.
+   *       Don't click (would collapse). Advance the cursor by 1.
+   *     - neither icon present     → LEAF. Click to fire the
+   *       `filterSearch` action; wait for `#results-panel-view` rows.
+   *
+   * Why this shape — instead of accepting a `string[]` path
+   *   The catalog topology (node names, hierarchy depth, leaf level) is
+   *   region/industry-dependent and toggles further on the
+   *   `TruEst_DEV_MigrateAssemblies` feature flag (legacy 2-level
+   *   group/subgroup tree vs migrated folder hierarchy). Hardcoding
+   *   "Distribution" → "Services" would couple the test to a specific
+   *   catalog organisation and break when Trimble reorganises the
+   *   tree, the seed estimate's region changes, or the flag flips.
+   *   The "always first child to first leaf" contract is the smallest
+   *   deterministic walk that doesn't depend on names.
+   *
+   * Safety cap
+   *   Bounded to 20 cursor advances. A real catalog tree has 2–4
+   *   levels; 20 covers any plausible hierarchy with headroom and
+   *   surfaces a clear error rather than hanging the test if the
+   *   walker ever loops (e.g. a regression where clicking a collapsed
+   *   row toggles to expanded synchronously but the children never
+   *   arrive, leaving the cursor parked on a stale row).
+   */
+  async drillToFirstLeaf(): Promise<void> {
+    await this.expectDrilldownReady();
+
+    // `MAX_ADVANCES` is a step count, not a tree-depth count: each
+    // iteration either expands a container OR steps into a child,
+    // and every container we encounter costs an expand-step. 20 is
+    // generous for any real catalog and tight enough to surface a
+    // regression quickly.
+    const MAX_ADVANCES = 20;
+    let cursor = 0;
+
+    for (let step = 0; step < MAX_ADVANCES; step++) {
+      const rowCount = await this.drilldownRows.count();
+      if (cursor >= rowCount) {
+        throw new Error(
+          `[AssembliesTabPage.drillToFirstLeaf] Walker advanced past the ` +
+            `last visible row (cursor=${cursor}, rows=${rowCount}) without ` +
+            `reaching a leaf. Likely cause: a container expansion produced ` +
+            `no children (empty category), or the lazy-load effect ` +
+            `(SearchFilterEffects.beginLoadChildrenForCategory$) failed ` +
+            `silently. Inspect the network tab for the filter adapter's ` +
+            `child-categories request.`
+        );
+      }
+
+      const currentRow = this.drilldownRows.nth(cursor);
+
+      // State detection — uses `aria-expanded` (WAI-ARIA TreeGrid
+      // pattern that DevExtreme TreeList implements) rather than the
+      // `.dx-treelist-collapsed` / `.dx-treelist-expanded` icon
+      // CSS classes. The icon classes proved unreliable on this
+      // catalog: empirical probing on HON-38420 showed the icon
+      // classes do not always reflect the row's actual state (the
+      // explanation is that DevExtreme renders BOTH icon elements
+      // and toggles visibility rather than class, so an icon-class
+      // descendant-count check can match even an expanded row). The
+      // `aria-expanded` attribute is the authoritative state signal:
+      //   - "false"    → container, currently collapsed
+      //   - "true"     → container, currently expanded
+      //   - null       → leaf (not expandable)
+      const ariaExpanded = await currentRow.getAttribute("aria-expanded");
+
+      if (ariaExpanded === null) {
+        // LEAF. Click to fire `filterSearch` → `pagedSearch$`.
+        await currentRow.scrollIntoViewIfNeeded();
+        await currentRow.click();
+        // Same readiness gate `search()` uses after free-text search:
+        // wait for the spinner overlay to retract (if it appeared) and
+        // for the results grid to surface at least one data row. The
+        // overlay-visible probe is best-effort because cached results
+        // can resolve synchronously and never flash the spinner.
+        await this.searchSpinner
+          .waitFor({ state: "visible", timeout: 2_000 })
+          .catch(() => undefined);
+        await this.searchSpinner.waitFor({
+          state: "hidden",
+          timeout: 30_000,
+        });
+        await expect(this.resultRows.first(), {
+          message:
+            "Drilldown leaf click did not populate the results grid. " +
+            "The leaf may have zero assemblies for the seeded estimate's " +
+            "region/license combination, or the `filterSearch` action " +
+            "failed upstream. Inspect the network tab for the paged " +
+            "search request that fires from `SearchEffects.pagedSearch$`.",
+        }).toBeVisible({ timeout: 30_000 });
+        return;
+      }
+
+      if (ariaExpanded === "false") {
+        // CONTAINER, COLLAPSED — click to expand.
+        //
+        // We do NOT poll for total row count growth here. DevExtreme
+        // TreeList runs in VIRTUALIZED scrolling mode in this app
+        // (verified empirically — see the HON-38420 probe run):
+        // when a container expands and the new children push siblings
+        // below the viewport, those siblings are unmounted from the
+        // DOM by the virtualizer. The total `.dx-data-row` count can
+        // therefore DECREASE on a successful expansion (probe
+        // measured 16 → 7 when "Distribution" expanded the Lighting-
+        // sibling rows out of view). The authoritative success
+        // signal is the parent's own `aria-expanded` flipping
+        // false → true.
+        const parentLevel = await currentRow.getAttribute("aria-level");
+        await currentRow.scrollIntoViewIfNeeded();
+        await currentRow.click();
+        await expect
+          .poll(
+            async () => currentRow.getAttribute("aria-expanded"),
+            {
+              timeout: 15_000,
+              message:
+                "Container click did not flip `aria-expanded` from " +
+                "false → true. The lazy-load effect " +
+                "(SearchFilterEffects.beginLoadChildrenForCategory$) " +
+                "may have failed silently, or the category genuinely " +
+                "has no children. The walker treats either as fatal " +
+                "because there is no first-child to advance into.",
+            }
+          )
+          .toBe("true");
+        // Wait for the parent's first child to materialise at
+        // aria-level = parentLevel + 1.
+        //
+        // Why this is a separate poll from the aria-expanded flip
+        //   `aria-expanded` flips to "true" the instant DevExtreme
+        //   accepts the expand click — synchronously, before the
+        //   NgRx `SearchFilterEffects.beginLoadChildrenForCategory$`
+        //   effect has even fired. The children themselves are
+        //   lazy-loaded via that effect (a round-trip to the
+        //   provider's child-categories endpoint), so there is a
+        //   gap between aria-expanded flipping and the first child
+        //   appearing in the DOM. Checking aria-level on `cursor+1`
+        //   immediately would read a stale sibling (still at the
+        //   parent's level) and incorrectly conclude the walker
+        //   should advance into the wrong subtree.
+        //
+        // Why we read the aria-level off `nth(cursor+1)` rather
+        // than counting rows globally
+        //   Virtualization (DevExtreme TreeList in this app
+        //   renders in virtual scrolling mode — verified
+        //   empirically on the HON-38420 probe run) makes
+        //   "total row count" an unreliable signal: expanding a
+        //   container can ADD or REMOVE rows from the DOM
+        //   depending on viewport size and scroll position.
+        //   `nth(cursor+1).getAttribute("aria-level")` is
+        //   position-stable: regardless of how many siblings the
+        //   virtualizer unmounts, the row directly after the
+        //   parent in DOM order is the parent's first child
+        //   once the lazy-load completes.
+        const expectedChildLevel =
+          parentLevel !== null ? String(Number(parentLevel) + 1) : null;
+        if (expectedChildLevel !== null) {
+          await expect
+            .poll(
+              async () =>
+                this.drilldownRows.nth(cursor + 1).getAttribute("aria-level"),
+              {
+                timeout: 10_000,
+                message:
+                  `Container at cursor=${cursor} (aria-level=${parentLevel}) ` +
+                  `expanded but its first child never appeared at ` +
+                  `aria-level=${expectedChildLevel}. The lazy-load effect ` +
+                  `(SearchFilterEffects.beginLoadChildrenForCategory$) ` +
+                  `may have failed or the category genuinely has no ` +
+                  `children. Inspect the network tab for the filter ` +
+                  `adapter's child-categories request.`,
+              }
+            )
+            .toBe(expectedChildLevel);
+        }
+      }
+      // ariaExpanded === "true" — already expanded. Don't click
+      // (would collapse). Fall through to advance the cursor.
+      //
+      // Whether we just expanded the container or it was already
+      // expanded, the first child is the next visible row in the
+      // collection.
+      cursor++;
+    }
+
+    throw new Error(
+      `[AssembliesTabPage.drillToFirstLeaf] Exceeded MAX_ADVANCES=` +
+        `${MAX_ADVANCES} without reaching a leaf. The tree is deeper than ` +
+        `any realistic catalog (2–4 levels typical) — likely a walker ` +
+        `regression where a container click does not flip the row from ` +
+        `collapsed → expanded, leaving the cursor parked.`
+    );
   }
 }
