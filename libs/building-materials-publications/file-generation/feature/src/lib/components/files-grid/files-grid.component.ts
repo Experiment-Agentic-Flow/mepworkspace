@@ -81,13 +81,8 @@ export class FilesGridComponent {
   }
 
   resetFilters(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) {
-      return;
-    }
-
-    grid.clearFilter();
-    grid.clearSorting();
+    DevextremeDatagridUtils.clearAllFilters(this.dataGrid);
+    DevextremeDatagridUtils.clearAllSorting(this.dataGrid);
     this.isFilterSortingApplied.set(false);
   }
 
@@ -95,5 +90,13 @@ export class FilesGridComponent {
     const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
     const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
     this.isFilterSortingApplied.set(hasFilter || hasSorting);
+  }
+
+  protected calculateChangesSort(rowData: Export): number {
+    if (!rowData.changes) {
+      return 0;
+    }
+
+    return Object.values(rowData.changesDetails).reduce((acc, curr) => acc + curr, 0);
   }
 }
