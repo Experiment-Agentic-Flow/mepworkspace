@@ -12,7 +12,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { ElementRef, provideZoneChangeDetection } from '@angular/core';
-import { EditingWbsRow } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
 import { WbsItem, WbsType, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TextInputComponent, MoreKeys, KeyboardEventKey, TextInputLogic, MoreMenuComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, SuggestionSelection, UnitSearchType, NameSearchType } from '@hcworkspace/ecui/ui-common';

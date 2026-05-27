@@ -1,20 +1,21 @@
-import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
-import { Estimate } from './Estimate';
+import { EstimateItem, EstimateItemGroupRow } from './estimate-item';
+import { Estimate } from './estimate';
 import { WbsType } from './WbsType';
-import { EstimateDataSource, EstimateDataSourceParts } from './EstimateDataSource';
-import { CostType } from './CostType';
+import { EstimateDataSource } from './estimate-data-source';
+import { EstimateDataSourceParts } from './estimate-data-source-parts';
+import { CostType } from './cost-type';
 import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CostCenter } from './CostCenter';
+import { CostCenter } from './cost-center';
 import { TypeId } from './TypeId';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { CostItemBase } from './CostItem';
+import { CostItemBase } from './cost-item-base';
 import { MockEstimate } from './mockestimate';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageItem, TotalsPageItemType } from './totalspageitem';
 import { WbsItem } from './WbsItem';
-import { WbsLink } from './WbsLink';
+import { WbsLink } from './wbs-link';
 
 describe('Estimate', () => {
   let estimate: Estimate;

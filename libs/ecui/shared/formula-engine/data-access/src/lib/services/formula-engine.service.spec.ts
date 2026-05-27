@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormulaEngineConfig } from '../config/formula-engine.config';
 import { FormulaEngineService } from "./formula-engine.service"
-import {
-  CompiledFormulaResult, EvaluatableFormula, EvaluatedFormulaResult, FormulaEngineVariable, FormulaEngineVariableValue, FormulaEngineFormula
-} from '../models/formula-engine';
+import { CompiledFormulaResult } from '../models/compiled-formula-result';
+import { EvaluatableFormula } from '../models/evaluatable-formula';
+import { EvaluatedFormulaResult } from '../models/evaluated-formula-result';
+import { FormulaEngineFormula } from '../models/formula-engine-formula';
+import { FormulaEngineVariable } from '../models/formula-engine-variable';
+import { FormulaEngineVariableValue } from '../models/formula-engine-variable-value';
 
 const config: FormulaEngineConfig = <any>{ formulaEngineURI: 'https://dev-formulaEngineTest' };
 

@@ -13,12 +13,12 @@ import {
 import * as wjcCore from '@mescius/wijmo';
 
 import { ViewState } from './view-state';
-import { ViewRec } from './view-rec';
+import { ViewRec } from './view-rec.interface';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ViewColumn } from './view-column';
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewSelection } from './view-selection';
-import { CssStyleOverride } from './view-rec-manager';
+import { CssStyleOverride } from './css-style-override';
 
 export class FlexGridUpdatableWrapper {
   private itemStyleInitialValues = CssStyleOverride.initialValues();

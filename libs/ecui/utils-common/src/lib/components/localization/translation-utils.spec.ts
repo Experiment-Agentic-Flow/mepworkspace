@@ -1,5 +1,5 @@
 import { TranslocoEvents, TranslocoService } from "@jsverse/transloco";
-import { TranslationLanguageChanged } from "./translation-utils";
+import { TranslationLanguageChanged } from "./translation-language-changed";
 
 describe('TranslationLanguageChanged', () => {
   let translation = { translate: (key) => {

@@ -1,8 +1,8 @@
-import { MockLabEqCrewDto } from './labeqcrewdto';
-import { MockLabEqDbDto } from './labeqdbdto';
-import { MockLabEqRateTableDto } from './labeqratetabledto';
-import { MockLabEqRateTableMemberDto } from './labeqratetablememberdto';
-import { MockLabEqTradeDto } from './labeqtradedto';
+import { MockLabEqCrewDto } from './mock-lab-eq-crew-dto';
+import { MockLabEqDbDto } from './mock-lab-eq-db-dto';
+import { MockLabEqRateTableDto } from './mock-lab-eq-rate-table-dto';
+import { MockLabEqRateTableMemberDto } from './mock-lab-eq-rate-table-member-dto';
+import { MockLabEqTradeDto } from './mock-lab-eq-trade-dto';
 
 describe("LabEqDtos", () => {
 

@@ -3,7 +3,7 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
-import { FieldChooserFieldInfo } from '../field-list/field-list.model';
+import { FieldChooserFieldInfo } from '../field-list/field-chooser-field-info';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputComponent } from '../textinput/textinput.component';
 import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';

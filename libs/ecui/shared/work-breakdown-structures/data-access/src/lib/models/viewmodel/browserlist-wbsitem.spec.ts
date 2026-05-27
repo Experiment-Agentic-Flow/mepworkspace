@@ -1,6 +1,6 @@
 import { WbsItemDto } from "../dto/wbsitem";
 import { BrowserListWbsItem } from "./browserlist-wbsitem";
-import { WbsItem } from "./wbs-hierarchy-type-item";
+import { WbsItem } from "./wbs-hierarchy";
 
 describe('BrowserListWbsItem', () => {
   let subject: BrowserListWbsItem;

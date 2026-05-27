@@ -1,6 +1,8 @@
 import { CommandRouter } from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { ToolbarHelper, ToolbarItem, UndoRedoToolbarHelper } from './toolbar-helper';
+import { ToolbarItem } from './toolbar-item';
+import { ToolbarHelper } from './toolbar-helper';
+import { UndoRedoToolbarHelper } from './undo-redo-toolbar-helper';
 
 describe('ToolbarItem', () => {
   describe('constructor', () => {

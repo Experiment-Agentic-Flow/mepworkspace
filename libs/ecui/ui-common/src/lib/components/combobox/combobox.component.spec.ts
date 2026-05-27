@@ -6,7 +6,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { ComboBoxComponent } from "./combobox.component";
 import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
-import { ComboHelper } from "./base-combo.component";
+import { ComboHelper } from "./combo-helper";
 import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 
 describe(ComboBoxComponent.name, () => {

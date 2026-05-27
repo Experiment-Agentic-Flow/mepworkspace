@@ -8,7 +8,7 @@ import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router'
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
-import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
+import { ItemsContainerComponent } from '../../items/ItemsContainer/items-container.component';
 import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowContainerComponent';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
