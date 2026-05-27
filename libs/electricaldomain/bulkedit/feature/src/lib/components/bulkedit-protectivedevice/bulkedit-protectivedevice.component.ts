@@ -125,6 +125,33 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         sortIndex: 1,
       },
       {
+        dataField: 'earthFaultSelectivity',
+        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.earthFaultSelectivity', this.defaultColumnCaptions.earthFaultSelectivity),
+        headerCellTemplate: (container) => {
+          const fullHeader = getTranslatedColumnCaption(
+            this.translocoService,
+            'protectiveDevice.columns.earthFaultSelectivity',
+            this.defaultColumnCaptions.earthFaultSelectivity,
+          );
+          container.textContent = fullHeader;
+          container.title = fullHeader;
+        },
+        cssClass: 'narrow-column-header',
+        allowEditing: true,
+        allowFiltering: true,
+        // TODO Will be implement in ELCAP-573
+        //disable: this.shouldShowEarthFaultSelectivityColumn(),
+        width: 100,
+        minWidth: 80,
+        lookup: {
+          dataSource: this.yesNoLookup,
+          valueExpr: 'value',
+          displayExpr: 'text',
+        },
+        calculateCellValue: (rowData) => this.getEarthFaultSelectivityValue(rowData),
+        setCellValue: (newData, value, currentRowData) => this.setEarthFaultSelectivityValue(newData, currentRowData, value),
+      },
+      {
         dataField: 'ocpd',
         caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.ocpd', this.defaultColumnCaptions.ocpd),
         allowEditing: false,
@@ -153,33 +180,6 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
         minWidth: 300,
         visible: this.deviceQpProvider.showAfdd(),
         calculateDisplayValue: (rowData) => getDeviceName(rowData?.afdd, this.translocoService.translate("common.device.auto") , null),
-      },
-      {
-        dataField: 'earthFaultSelectivity',
-        caption: getTranslatedColumnCaption(this.translocoService, 'protectiveDevice.columns.earthFaultSelectivity', this.defaultColumnCaptions.earthFaultSelectivity),
-        headerCellTemplate: (container) => {
-          const fullHeader = getTranslatedColumnCaption(
-            this.translocoService,
-            'protectiveDevice.columns.earthFaultSelectivity',
-            this.defaultColumnCaptions.earthFaultSelectivity,
-          );
-          container.textContent = fullHeader;
-          container.title = fullHeader;
-        },
-        cssClass: 'narrow-column-header',
-        allowEditing: true,
-        allowFiltering: true,
-        // TODO Will be implement in ELCAP-573
-        //disable: this.shouldShowEarthFaultSelectivityColumn(),
-        width: 100,
-        minWidth: 80,
-        lookup: {
-          dataSource: this.yesNoLookup,
-          valueExpr: 'value',
-          displayExpr: 'text',
-        },
-        calculateCellValue: (rowData) => this.getEarthFaultSelectivityValue(rowData),
-        setCellValue: (newData, value, currentRowData) => this.setEarthFaultSelectivityValue(newData, currentRowData, value),
       },
     ],
     paging: {
