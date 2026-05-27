@@ -264,7 +264,7 @@ export class LibraryTabPage extends BasePage {
    *   specs do not need locale switching today.
    */
   async ensureProvider(providerName: string): Promise<void> {
-    if (!providerName || providerName.length === 0) {
+    if (!providerName) {
       throw new Error(
         "[LibraryTabPage] ensureProvider requires a non-empty providerName."
       );
@@ -356,6 +356,8 @@ export class LibraryTabPage extends BasePage {
    *
    * Why we also wait for the spinner overlay to retract
    *   The button click fires the search but the results grid does not
+   *
+   * @param term — The search string to type into `#contentSearchInput`.
    *   start populating until the provider's search adapter returns.
    *   Waiting for the spinner overlay (`#searchSpinner
    *   [data-test="mep-spinner-background"]` — see the class JSDoc for
@@ -403,6 +405,107 @@ export class LibraryTabPage extends BasePage {
       .waitFor({ state: "visible", timeout: 2_000 })
       .catch(() => undefined);
     await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+  }
+
+  /**
+   * Navigate the Trade Service category tree until the results panel
+   * (`#results-panel-view`) populates with catalog items.
+   *
+   * Category browser DOM structure (verified against the live application)
+   *   The Trade Service provider renders a DevExtreme Tree List
+   *   (`role="treegrid"`) below the text-search input. The tree is at
+   *   least 3 levels deep:
+   *     Level 1 — top-level groups, e.g. "Item Categories", "Manufacturer"
+   *     Level 2 — sub-groups, e.g. "Boxes & Cabinets"
+   *     Level 3 — leaf-level categories, e.g. "Box Accessories"
+   *   Each click on a row either expands that node (child rows at the next
+   *   `aria-level` appear in the treegrid) or — for leaf nodes — triggers
+   *   the catalog search that populates `#results-panel-view`. Results are
+   *   checked after each click; the loop terminates as soon as they appear.
+   *
+   * Unlike {@link selectFirstResult}, this method does NOT wait for
+   * `#buttonAddItem` to become enabled — category rows are navigation
+   * nodes, not takeoff-able items. Call {@link selectFirstResult} after
+   * this method to select the actual item and gate on the Takeoff button
+   * becoming enabled.
+   *
+   * Readiness signal
+   *   The search spinner overlay (`#searchSpinner
+   *   [data-test="mep-spinner-background"]`) retracts after each
+   *   category navigation. Falls back gracefully via `.catch(() =>
+   *   undefined)` if the spinner never appears for a cached response.
+   */
+  async selectFirstDrilldownItem(): Promise<void> {
+    // The Trade Service category browser renders as a DevExtreme Tree List
+    // (ARIA role="treegrid") in the left panel of the search component —
+    // separate from `#results-panel-view` (the right results panel).
+    const categoryBrowser = this.searchComponent.getByRole("treegrid");
+    await expect(categoryBrowser, {
+      message:
+        "Trade Service category treegrid (role='treegrid') was not visible " +
+        "after opening the Library tab. The category browser may require " +
+        "a different interaction to appear, or the Trade Service provider " +
+        "config does not expose a category tree for this estimate's region " +
+        "/ industry pairing. Confirm against the live application.",
+    }).toBeVisible({ timeout: 15_000 });
+
+    // Walk down the tree level by level (up to MAX_DEPTH), clicking the
+    // first row at each level. Each click either expands the node (child
+    // rows at the next aria-level appear) or triggers a catalog search
+    // that populates the results panel. We stop as soon as the results
+    // panel has rows.
+    const MAX_DEPTH = 6; // defensive ceiling — real tree depth is ~3
+    for (let level = 1; level <= MAX_DEPTH; level++) {
+      // Locate the first row at the current aria-level. Level 1 is the
+      // initial top-level node (e.g. "Item Categories"); deeper levels are
+      // children of the previously-expanded row.
+      const currentRow = categoryBrowser
+        .locator(`[role="row"][aria-level="${level}"]`)
+        .first();
+
+      await expect(currentRow, {
+        message:
+          `No treegrid row found at aria-level="${level}" in the Trade ` +
+          `Service category browser after ${level - 1} drilldown click(s). ` +
+          `The category tree may be shallower than expected, or the previous ` +
+          `row click navigated directly instead of expanding. Inspect the ` +
+          `treegrid DOM against the live application and adjust MAX_DEPTH.`,
+      }).toBeVisible({ timeout: 10_000 });
+
+      await currentRow.click();
+
+      // Wait for spinner — same belt-and-braces pattern as `search()`.
+      await this.searchSpinner
+        .waitFor({ state: "visible", timeout: 2_000 })
+        .catch(() => undefined);
+      await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
+
+      // Results panel populated → navigation succeeded.
+      const hasResults = (await this.resultRows.count()) > 0;
+      if (hasResults) return;
+
+      // Check whether the next level of rows appeared. If none did and
+      // results are still empty, we've hit an unexpected state.
+      const nextLevelCount = await categoryBrowser
+        .locator(`[role="row"][aria-level="${level + 1}"]`)
+        .count();
+      if (nextLevelCount === 0) {
+        throw new Error(
+          `[LibraryTabPage.selectFirstDrilldownItem] Clicked aria-level="${level}" ` +
+            `row in the Trade Service category treegrid but neither results ` +
+            `appeared in #results-panel-view nor child rows at aria-level="${level + 1}" ` +
+            `were found. The category tree structure may have changed — inspect ` +
+            `the live application DOM and update this method accordingly.`
+        );
+      }
+      // Child rows present — loop continues to click the first child.
+    }
+
+    throw new Error(
+      `[LibraryTabPage.selectFirstDrilldownItem] Exhausted ${MAX_DEPTH} ` +
+        `drilldown levels without results appearing in #results-panel-view. ` +
+        `Increase MAX_DEPTH or investigate the Trade Service category tree depth.`
+    );
   }
 
   /**
