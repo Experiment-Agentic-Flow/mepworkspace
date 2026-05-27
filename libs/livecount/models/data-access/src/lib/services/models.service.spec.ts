@@ -259,7 +259,7 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('updateModelVersion', () => {
+  describe('updateModelVersionField', () => {
     it('should call the update active version PATCH API with correct request body and URL', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       const updateRequest = {
@@ -269,7 +269,7 @@ describe('ModelsService', () => {
         versionNumber: 1,
       };
 
-      subject.updateModelVersion(updateRequest).subscribe();
+      subject.updateModelVersionField(updateRequest).subscribe();
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
@@ -294,7 +294,7 @@ describe('ModelsService', () => {
         versionNumber: 1,
       };
 
-      subject.updateModelVersion(updateRequest).subscribe({
+      subject.updateModelVersionField(updateRequest).subscribe({
         next: () => fail('Should have failed with 400 error'),
         error: (error) => {
           expect(error.status).toBe(400);

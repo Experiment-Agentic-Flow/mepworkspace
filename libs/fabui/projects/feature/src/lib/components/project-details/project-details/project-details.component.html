@@ -1,68 +1,62 @@
-<div class="project-details">
-  <div class="project-details__header">
-    <div class="project-details__header-left">
-      <a class="project-details__header-back" [routerLink]="backLink()">
+<fabui-layout [direction]="'row'" [fill]="'content'" *transloco="let t; prefix: 'projects.details'">
+  <fabui-layout fabuiContent [direction]="'column'" [fill]="'content'">
+    <fabui-layout fabuiHeader [direction]="'row'" [fill]="'content'" class="project-details__header">
+      <div fabuiLeft class="project-details__header--left">
+        <!--
+        <a class="project-details__header-back" [routerLink]="backLink()">Back</a>
+        -->
         <modus-wc-button
+          [type]="'button'"
           [size]="'md'"
+          [shape]="'square'"
           [variant]="'borderless'"
-          [color]="'primary'">
-            <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
-            <span>BACK</span>
+          [color]="'tertiary'"
+          (buttonClick)="navigateBack()"
+        >
+          <modus-wc-icon name="arrow_back" size="md"></modus-wc-icon>
         </modus-wc-button>
-      </a>
-      <h1>{{ project()?.name || ('projects.details.title' | transloco) }}</h1>
-    </div>
-    <div class="project-details__header-right">
-      <a
-        class="project-details__header-link"
-        [routerLink]="['/projects', projectId(), 'work-packages']"
-        [queryParamsHandling]="'merge'"
-        [routerLinkActive]="['is-active']"
-      >
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <span>{{ 'projects.details.workPackages' | transloco }}</span>
-        </modus-wc-button>
-      </a>
-      <a
-        class="project-details__header-edit"
-        [routerLink]="['/projects', projectId(), 'editor']"
-        [queryParams]="{ tab: 'basics' }"
-        [queryParamsHandling]="'merge'"
-      >
-        <modus-wc-button
-          [size]="'md'"
-          [variant]="'borderless'"
-          [color]="'primary'">
-            <span>{{ 'projects.details.edit' | transloco }}</span>
-        </modus-wc-button>
-		  </a>
-    </div>
-  </div>
-
-  @if (loading()) {}
-
-  <!-- handled by interceptor -->
-  @if (error()) {}
-
-  <div class="project-details__body">
-    <!--
-    <div class="project-details__body--menu">
-      <div class="project-details__body--menu-top">
-
-
-
       </div>
-      <div class="project-details__body--menu-bottom">
-
-
+      <div fabuiContent class="project-details__header--content">
+        @if (project()) {
+          <h1>{{ project()?.name }}</h1>
+          <h2>{{ project()?.description }}</h2>
+        } @else {
+          <modus-wc-skeleton [shape]="'rectangle'" [width]="'75%'" [height]="'2rem'"></modus-wc-skeleton>
+          <div [style.height]="'0.25rem'"></div>
+          <modus-wc-skeleton [shape]="'rectangle'" [width]="'50%'" [height]="'1.5rem'"></modus-wc-skeleton>
+        }
       </div>
-    </div>
-    -->
-    <div class="project-details__body--content">
+      <div fabuiRight class="project-details__header--right">
+        <!--
+        <a
+          [routerLink]="['/projects', projectId(), 'editor']"
+          [queryParams]="{ tab: 'basics' }"
+          [queryParamsHandling]="'merge'"
+        >
+          Edit
+        </a>
+        -->
+        <modus-wc-button
+          [type]="'button'"
+          [size]="'md'"
+          [shape]="'square'"
+          [variant]="'borderless'"
+          [color]="'tertiary'"
+          (buttonClick)="navigateEdit()"
+        >
+          <modus-wc-icon name="pencil" size="md"></modus-wc-icon>
+        </modus-wc-button>
+      </div>
+    </fabui-layout>
 
+    <div fabuiContent class="project-details__body">
+      <!-- project details content here -->
     </div>
-  </div>
-</div>
+  </fabui-layout>
+
+  <fabui-layout fabuiRight [direction]="'row'" [fill]="'content'">
+    <div fabuiContent>
+      <!-- right panel here -->
+    </div>
+  </fabui-layout>
+</fabui-layout>
