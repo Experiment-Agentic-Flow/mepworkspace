@@ -1,16 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedStylesFeatureStateService } from './shared-styles-feature-state.service';
 
 describe('SharedStylesFeatureStateService', () => {
 
-  const estimatesFacadeStub = MockService(EstimatesFacade, {
-    selectedEstimate$: EMPTY,
-  });
+  let estimatesFacadeStub: Partial<EstimatesFacade>;
 
   beforeEach(() => {
+    estimatesFacadeStub = { selectedEstimate$: EMPTY };
     TestBed.configureTestingModule({
       providers: [
         SharedStylesFeatureStateService,
@@ -27,16 +25,26 @@ describe('SharedStylesFeatureStateService', () => {
   });
 
   describe('selectedEstimate$', () => {
-    it('should provide the selected estimate', () => {
+    it('should delegate to the facade selectedEstimate$ when the facade emits an estimate', () => {
       const estimate: MEPEstimateDto = { id: 'MOCK_ESTIMATE_ID' } as MEPEstimateDto;
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
       estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
-      let result;
+      let result: MEPEstimateDto | undefined;
       const subject = TestBed.inject(SharedStylesFeatureStateService);
-      subject.selectedEstimate$.subscribe((estimate) => (result = estimate));
+      subject.selectedEstimate$.subscribe((emitted) => (result = emitted));
 
       expect(result).toEqual(estimate);
+      expect(result?.id).toBe('MOCK_ESTIMATE_ID');
+    });
+
+    it('should emit nothing when the facade selectedEstimate$ is empty', () => {
+      estimatesFacadeStub.selectedEstimate$ = EMPTY;
+
+      let emitted = false;
+      const subject = TestBed.inject(SharedStylesFeatureStateService);
+      subject.selectedEstimate$.subscribe(() => (emitted = true));
+
+      expect(emitted).toBeFalse();
     });
   });
 

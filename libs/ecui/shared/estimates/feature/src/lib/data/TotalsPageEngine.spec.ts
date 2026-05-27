@@ -13,6 +13,7 @@ describe('TotalsPageEngine', () => {
 
   beforeEach(() => {
     engine = new TotalsPageEngine();
+    expect(engine.isCalculating).toBeFalse();
 
     const markup0 = new TotalsPageItem(eid, '0');
     markup0.type = TotalsPageItemType.NetCosts;
@@ -74,52 +75,40 @@ describe('TotalsPageEngine', () => {
   });
 
   describe('start', () => {
-    it('calculate with one of each markup', (done: DoneFn) => {
-
-      expect(engine).toBeDefined();
-
+    it('should calculate gross totals and rows when markup types include percent, margin, per hour, and lump sum', (done: DoneFn) => {
       engine.start();
+      expect(engine.isCalculating).toBeTrue();
 
-      let fin = false;
       engine.done$.subscribe(() => {
-        fin = true;
-        // });
+        expect(engine.isCalculating).toBeFalse();
+        expect(engine.gross.length).toBe(6); // one entry per totals page item
+        expect(engine.gross[5].length).toBe(1); // one item
+        expect(engine.gross[5][0].length).toBe(1); // one cost type
+        expect(engine.gross[5][0][0].length).toBe(1); // grand total slot
 
-        // engine.start();
-
-        // expect(fin).toBe(false);
-
-        // setTimeout(() => {
-        expect(fin).toBe(true);
-        expect(engine.gross.length).toBe(6); //totals page items
-        expect(engine.gross[5].length).toBe(1); //items
-        expect(engine.gross[5][0].length).toBe(1); //costs of first item
-        expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
-
-        const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
-        let gross = Math.floor(engine.gross[5][0][0][0]); //check this
-        expect(gross).toBe(grossTotal); //grand total number
-
-        let item = engine.items[0];
-        expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+        // net cost:200  + 10%:20 + 10% margin:22.22 + $10/hr:100 + $10 lump sum:10 = 352
+        const grossTotal = Math.floor(200 + 20 + 22.22 + 100 + 10);
+        const grossFromGrid = Math.floor(engine.gross[5][0][0][0]);
+        expect(grossFromGrid).toBe(grossTotal);
+        expect(Math.floor(engine.items[0].grossTotal)).toBe(grossTotal);
 
         expect(engine.rows.length).toBe(6);
         expect(engine.rows[5].length).toBe(2);
+        expect(Math.floor(engine.rows[5][1])).toBe(grossTotal);
 
-        gross = Math.floor(engine.rows[5][1]); //and this
-        expect(gross).toBe(grossTotal);
+        // net costs row should reflect the item total
+        expect(engine.rows[0].length).toBe(2);
+        expect(Math.floor(engine.rows[0][1])).toBe(200);
 
         done();
-      });//, 400);
+      });
     })
 
-    it('calculate with one of each markup, but switch out Labor to be Material', (done: DoneFn) => {
-
-      let costType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
-
-      let item = engine.items[0];
-      let cost = item.costItemsByCode['Labor'];
-      cost.costType = costType;
+    it('should exclude per-hour markup when cost type has no hours and calculate correct gross total', (done: DoneFn) => {
+      const materialCostType = new CostType(eid, '4', 'Material', 'Material', CostCategory.Material);
+      const item = engine.items[0];
+      const cost = item.costItemsByCode['Labor'];
+      cost.costType = materialCostType;
       item.costItemsByCode = {};
       item.costItemsByCode['Material'] = cost;
       engine.costTypeCodes = ['Material'];
@@ -127,23 +116,20 @@ describe('TotalsPageEngine', () => {
       engine.start();
 
       engine.done$.subscribe(() => {
-        expect(engine.gross.length).toBe(6); //totals page items
-        expect(engine.gross[5].length).toBe(1); //items
-        expect(engine.gross[5][0].length).toBe(1); //costs of first item
-        expect(engine.gross[5][0][0].length).toBe(1); //grand total slots
+        expect(engine.gross.length).toBe(6); // one entry per totals page item
+        expect(engine.gross[5].length).toBe(1); // one item
+        expect(engine.gross[5][0].length).toBe(1); // one cost type
+        expect(engine.gross[5][0][0].length).toBe(1); // grand total slot
 
-        const grossTotal = Math.floor(200 + 20 + 22.22 + 0 + 10); //should be this: net cost + 10% + 10% margin + $10 per hour + $10 lump sum
-        let gross = Math.floor(engine.gross[5][0][0][0]); //check this
-        expect(gross).toBe(grossTotal); //grand total number
-
-        let item = engine.items[0];
-        expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+        // net cost:200  + 10%:20 + 10% margin:22.22 + $0/hr (no hours for Material) + $10 lump sum:10 = 252
+        const grossTotal = Math.floor(200 + 20 + 22.22 + 0 + 10);
+        const grossFromGrid = Math.floor(engine.gross[5][0][0][0]);
+        expect(grossFromGrid).toBe(grossTotal);
+        expect(Math.floor(item.grossTotal)).toBe(grossTotal);
 
         expect(engine.rows.length).toBe(6);
         expect(engine.rows[5].length).toBe(2);
-
-        gross = Math.floor(engine.rows[5][1]); //and this
-        expect(gross).toBe(grossTotal);
+        expect(Math.floor(engine.rows[5][1])).toBe(grossTotal);
 
         done();
       });
@@ -307,9 +293,7 @@ describe('TotalsPageEngine', () => {
       }, 200);
     })
 
-    it('calculate with bottom line markup', (done: DoneFn) => {
-
-      expect(engine).toBeDefined();
+    it('should apply bottom-line markup to grand total when applyToMarkupsAndTotals targets the grand total item', (done: DoneFn) => {
 
       //change 1st markup to bottom line (applied to grand total)
       engine.markups[1].applyToMarkupsAndTotals = ["5"];
@@ -327,24 +311,21 @@ describe('TotalsPageEngine', () => {
       engine.markups.splice(3, 0, markup);
 
       engine.done$.subscribe(() => {
-        expect(engine.gross.length).toBe(7); //totals page items
-        expect(engine.gross[6].length).toBe(1); //items
-        expect(engine.gross[6][0].length).toBe(1); //costs of first item
-        expect(engine.gross[6][0][0].length).toBe(1); //grand total slots
+        expect(engine.gross.length).toBe(7); // one entry per totals page item
+        expect(engine.gross[6].length).toBe(1); // one item
+        expect(engine.gross[6][0].length).toBe(1); // one cost type
+        expect(engine.gross[6][0][0].length).toBe(1); // grand total slot
 
-        const grossTotal = 285; //should be this (calculated in excel)
+        const grossTotal = 285; // expected: calculated with bottom-line 10% markup applied to grand total
+        const grossFromGrid = Math.floor(engine.gross[6][0][0][0]);
+        expect(grossFromGrid).toBe(grossTotal);
 
-        let gross = Math.floor(engine.gross[6][0][0][0]); //check this
-        expect(gross).toBe(grossTotal); //grand total number
-
-        let item = engine.items[0];
-        expect(Math.floor(item.grossTotal)).toBe(grossTotal); //and check this
+        const item = engine.items[0];
+        expect(Math.floor(item.grossTotal)).toBe(grossTotal);
 
         expect(engine.rows.length).toBe(7);
         expect(engine.rows[6].length).toBe(2);
-
-        gross = Math.floor(engine.rows[6][1]); //and this
-        expect(gross).toBe(grossTotal);
+        expect(Math.floor(engine.rows[6][1])).toBe(grossTotal);
 
         done();
       });

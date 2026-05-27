@@ -6,7 +6,7 @@ import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from './wbsitems-spreadsheetrowcell-commandexecuter';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';
 import { Estimate } from '../../../data/Estimate';
@@ -73,11 +73,12 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeFilldown', () => {
-    it('should query and execute Filldown', () => {
+    it('should return false when no valid selection exists', () => {
       expect(subject.executeFilldown()).toBeFalsy();
 
       const state = new CommandState(true);
       expect(subject.queryFilldown(state, 2)).toBeFalsy();
+      expect(state.isDisabled).toBeTrue();
     });
   });
 
@@ -139,7 +140,7 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCut', () => {
-    it('should query and execute ClipboardCut', () => {
+    it('should return false when selection is row selection and no single cell is selected', () => {
       const row = new ViewRow();
       row.dataItem = new WbsItem(new Estimate('1', 'est'), '2');
       spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -147,8 +148,8 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
 
       const state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
+      expect(state.isDisabled).toBeTrue();
 
-      spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
       expect(subject.executeClipboardCut()).toBeFalsy();
 
       viewStateSpy.and.returnValue({ isSingleCell: true, isRowSelection: false } as any);
@@ -160,21 +161,22 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCopy', () => {
-    it('should query and execute ClipboardCopy', () => {
-      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
+    it('should return false when no cell or row selection exists', () => {
+      const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false, isCellOrCellsSelection: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       const state = new CommandState(true);
       viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
       subject.queryClipboardCopy(state, 2);
+      expect(state.isDisabled).toBeTrue();
 
-      viewStateSpy.and.returnValue(throwError('error') as any);
+      viewStateSpy.and.returnValue({ isRowSelection: false, isCellOrCellsSelection: false, isSingleCell: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
     });
   });
 
   describe('doClipboardCopyRows', () => {
-    it('Clipboard Copy Rows and Clipboard Copy cells', () => {
+    it('should return false when rows are empty and return true when copying cells with valid row data', () => {
       const viewState = new ViewState();
 
       expect(subject.doClipboardCopyRows(new SpreadsheetClipboard(), [], true)).toBeFalsy();
@@ -453,7 +455,7 @@ describe('WbsItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('general', () => {
-    it('should query and execute queryPrintView and executeExportView', () => {
+    it('should enable print and export view commands when queried and return false when executed', () => {
       const state = new CommandState(true);
       expect(subject.queryPrintView(state)).toBeTruthy();
       expect(subject.executePrintView()).toBeFalsy();

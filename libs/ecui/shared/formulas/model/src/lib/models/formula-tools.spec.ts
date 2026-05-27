@@ -1,4 +1,4 @@
-import { UnitBase, UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Formula, FormulaMetaData } from './formula';
 import { FormulaTools } from './formula-tools';
@@ -6,20 +6,27 @@ import { Variable } from './variable';
 
 // TODO: Fix commented out cases and restore thresholds
 describe('FormulaTools', () => {
-  const formula = new Formula();
-  const variable1 = new Variable();
-  const variable2 = new Variable();
+  let formula: Formula;
+  let variable1: Variable;
+  let variable2: Variable;
+
   const unitTypeDisplayName = 'Length';
   const unitTypeDefinition = 'Length';
   const unitName = 'Feet';
   const unitCode = 'ft';
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
+    variable1 = new Variable();
     variable1.name = 'Length';
     variable1.unit = 'ft';
+
+    variable2 = new Variable();
     variable2.name = 'Width';
     variable2.unit = 'ft';
 
+    formula = new Formula();
     formula.id = '1';
     formula.name = 'test';
     formula.variables = [variable1, variable2];
@@ -28,137 +35,197 @@ describe('FormulaTools', () => {
   });
 
   describe('replaceStrings', () => {
-    it('should replaceStrings', () => {
-      let result = FormulaTools.replaceStrings('no string here');
-      expect(result.replaced.length).toBe(0);
+    it('should return empty replaced array when input contains no string literals', () => {
+      const result = FormulaTools.replaceStrings('no string here');
 
+      expect(result.replaced.length).toBe(0);
+      expect(result.result).toBe('no string here');
+    });
+
+    it('should replace string literals with placeholders and restore them in a round trip', () => {
       const input = '123"hello"';
-      result = FormulaTools.replaceStrings(input);
+
+      const result = FormulaTools.replaceStrings(input);
+
       expect(result.replaced[0]).toBe('"hello"');
+      expect(result.result).not.toContain('"hello"');
+
       const output = FormulaTools.restoreStrings(result.result, result.replaced);
       expect(output).toBe(input);
     });
   });
 
   describe('createAutoFormulaFromFormulaId', () => {
-    it('should createAutoFormulaFromFormulaId', () => {
+    it('should create auto formula with correct unit and name when unit code is found in repository', () => {
       const unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('sqft', 'Square Feet', 'Area', ''), 'sqft');
       unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
+      const formulaId = Formula.autoformulaIdPrefix + 'sqft';
 
-      let formulaId = Formula.autoformulaIdPrefix + 'sqft';
-      let formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
-      expect(formula.unit).toEqual('sqft');
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
 
-      formulaId = Formula.autoformulaIdPrefix + 'Number';
-      formula = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
-      expect(formula.unit).toEqual('Number');
+      expect(result.unit).toEqual('sqft');
+      expect(result.id).toEqual(Formula.composeAutoFormulaId('sqft'));
+      expect(result.name).toBe('Area - Square Feet');
+      expect(result.variables).toHaveLength(1);
+      expect(result.variables[0].unit).toBe('sqft');
+      expect(result.formulaDefinition).toBe(result.variables[0].name);
+    });
+
+    it('should create auto formula with number unit when unit code is not a known unit', () => {
+      const unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+      unitByCodeRepository.addByKey(UnitWithCode.createBasic('sqft', 'Square Feet', 'Area', ''), 'sqft');
+      unitByCodeRepository.addByKey(UnitWithCode.createBasic('', 'Number', 'Number', ''), '');
+      const formulaId = Formula.autoformulaIdPrefix + 'Number';
+
+      const result = FormulaTools.createAutoFormulaFromFormulaId(formulaId, (code: string) => unitByCodeRepository.getByKey(code));
+
+      expect(result.unit).toEqual('Number');
+      expect(result.id).toEqual(Formula.composeAutoFormulaId('Number'));
     });
   });
 
   describe('createAutoFormula', () => {
-    it('should createAutoFormula', () => {
-      let unitWithCode = { code: unitCode, name: unitName, unitTypeDisplayName: unitTypeDisplayName, unitTypeDefinition: unitTypeDefinition };
-      let formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, '');
-      expect(formulaDto.name).toBe(unitTypeDisplayName + ' - ' + unitName);
+    it('should name formula as "unitTypeDisplayName - unitName" when both are present', () => {
+      const unitWithCode = { code: unitCode, name: unitName, unitTypeDisplayName, unitTypeDefinition };
 
-      unitWithCode = { code: unitCode, name: '', unitTypeDisplayName: unitTypeDisplayName, unitTypeDefinition: unitTypeDefinition };
-      formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, '');
-      expect(formulaDto.name).toBe(unitTypeDisplayName + ' - ' + unitCode);
+      const result = FormulaTools.createAutoFormula(unitWithCode.code, () => unitWithCode, '');
 
-      unitWithCode = { code: '', name: unitName, unitTypeDisplayName: unitTypeDisplayName, unitTypeDefinition: unitTypeDefinition };
-      formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, '');
-      expect(formulaDto.name).toBe(unitTypeDisplayName + ' - ' + unitName);
+      expect(result.name).toBe(`${unitTypeDisplayName} - ${unitName}`);
+      expect(result.unit).toBe(unitCode);
+      expect(result.id).toBe(Formula.composeAutoFormulaId(unitCode));
+      expect(result.variables).toHaveLength(1);
+      expect(result.formulaDefinition).toBe(result.variables[0].name);
+      expect(result.formulaMetaData.variablesUsed).toEqual([result.variables[0].name]);
+    });
 
-      unitWithCode = { code: unitCode, name: unitName, unitTypeDisplayName: '', unitTypeDefinition: unitTypeDefinition };
-      formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, '');
-      expect(formulaDto.name).toBe(unitName);
+    it('should name formula as "unitTypeDisplayName - unitCode" when unit name is empty', () => {
+      const unitWithCode = { code: unitCode, name: '', unitTypeDisplayName, unitTypeDefinition };
 
-      unitWithCode = { code: unitCode, name: '', unitTypeDisplayName: '', unitTypeDefinition: unitTypeDefinition };
-      formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => unitWithCode, '');
-      expect(formulaDto.name).toBe(unitCode);
+      const result = FormulaTools.createAutoFormula(unitWithCode.code, () => unitWithCode, '');
 
-      formulaDto = FormulaTools.createAutoFormula(unitWithCode.code, (code: string) => undefined, '');
-      expect(formulaDto.name).toBe(unitCode);
+      expect(result.name).toBe(`${unitTypeDisplayName} - ${unitCode}`);
+      expect(result.unit).toBe(unitCode);
+    });
+
+    it('should name formula as "unitTypeDisplayName - unitName" when unit code is empty but name is present', () => {
+      const unitWithCode = { code: '', name: unitName, unitTypeDisplayName, unitTypeDefinition };
+
+      const result = FormulaTools.createAutoFormula(unitWithCode.code, () => unitWithCode, '');
+
+      expect(result.name).toBe(`${unitTypeDisplayName} - ${unitName}`);
+    });
+
+    it('should name formula as unitName when unitTypeDisplayName is empty and name is present', () => {
+      const unitWithCode = { code: unitCode, name: unitName, unitTypeDisplayName: '', unitTypeDefinition };
+
+      const result = FormulaTools.createAutoFormula(unitWithCode.code, () => unitWithCode, '');
+
+      expect(result.name).toBe(unitName);
+      expect(result.unit).toBe(unitCode);
+    });
+
+    it('should name formula as unitCode when both unitTypeDisplayName and unitName are empty', () => {
+      const unitWithCode = { code: unitCode, name: '', unitTypeDisplayName: '', unitTypeDefinition };
+
+      const result = FormulaTools.createAutoFormula(unitWithCode.code, () => unitWithCode, '');
+
+      expect(result.name).toBe(unitCode);
+    });
+
+    it('should name formula as unitCode when unit lookup returns undefined', () => {
+      const result = FormulaTools.createAutoFormula(unitCode, () => undefined, '');
+
+      expect(result.name).toBe(unitCode);
+      expect(result.unit).toBe(unitCode);
     });
   });
 
   describe('unitTypesMatch', () => {
-    it('should unitTypesMatch', () => {
-      const units: { code: string; name: string; unitTypeDefinition: string }[] = [
-        { code: 'ft', name: 'Foot', unitTypeDefinition: 'Length' },
-        { code: 'sqft', name: '2Foot', unitTypeDefinition: 'Area' },
-      ];
+    const units: { code: string; name: string; unitTypeDefinition: string }[] = [
+      { code: 'ft', name: 'Foot', unitTypeDefinition: 'Length' },
+      { code: 'sqft', name: 'Square Foot', unitTypeDefinition: 'Area' },
+    ];
 
-      let diff = !FormulaTools.unitTypesMatch('ft', 'sqft', units);
-      expect(diff).toBe(true);
+    it('should return false when unit codes have different unit type definitions', () => {
+      expect(FormulaTools.unitTypesMatch('ft', 'sqft', units)).toBe(false);
+    });
 
-      diff = !FormulaTools.unitTypesMatch('ft', '', units);
-      expect(diff).toBe(true);
+    it('should return false when new unit code is not found in units list', () => {
+      expect(FormulaTools.unitTypesMatch('ft', '', units)).toBe(false);
+    });
 
-      diff = !FormulaTools.unitTypesMatch('', 'ft', units);
-      expect(diff).toBe(true);
+    it('should return false when old unit code is not found in units list', () => {
+      expect(FormulaTools.unitTypesMatch('', 'ft', units)).toBe(false);
+    });
 
-      diff = !FormulaTools.unitTypesMatch('ft', 'ft', units);
-      expect(diff).toBe(false);
+    it('should return true when both unit codes have the same unit type definition', () => {
+      expect(FormulaTools.unitTypesMatch('ft', 'ft', units)).toBe(true);
+    });
+
+    it('should return true when both unit codes are empty', () => {
+      expect(FormulaTools.unitTypesMatch('', '', units)).toBe(true);
     });
   });
 
   describe('removeComments', () => {
-    it('should remove comments', () => {
+    it('should remove both block and line comments when they are present in input', () => {
       const text = 'length + width /* comment 1 */ + height // end comment';
+
       const result = FormulaTools.removeComments(text);
+
       expect(result).toBe('length + width  + height ');
     });
   });
 
   describe('toIdentifier', () => {
-    it('should check toIdentifier', () => {
-      let text = 'length of bar';
-      let result = FormulaTools.toIdentifier(text);
-      expect(result).toBe('length_of_bar');
+    it('should replace spaces with underscores when input contains spaces', () => {
+      const result = FormulaTools.toIdentifier('length of bar');
 
-      text = '1 more time';
-      result = FormulaTools.toIdentifier(text);
+      expect(result).toBe('length_of_bar');
+    });
+
+    it('should prefix with underscore when input starts with a digit', () => {
+      const result = FormulaTools.toIdentifier('1 more time');
+
       expect(result).toBe('_1_more_time');
     });
   });
 
-  describe('general', () => {
-    it('should replace restore rename', () => {
-      let definition: string;
+  describe('replaceComments', () => {
+    it('should replace block and line comments with placeholders and restore them in a round trip', () => {
       const commentDefinition = '/*comment*/ //comment2';
-      const stringDefinition = 'test "hello" goodbye';
+
+      const comments = FormulaTools.replaceComments(commentDefinition);
+
+      expect(comments.result).toBe('/*[[@@@0@@@]]*/ //[[@@@1@@@]]');
+      expect(comments.replaced).toHaveLength(2);
+
+      const restored = FormulaTools.restoreComments(comments.result, comments.replaced);
+      expect(restored).toBe(commentDefinition);
+    });
+  });
+
+  describe('replaceVariableNamesWithShortNames', () => {
+    it('should replace variable names with indexed short names and restore them in a round trip', () => {
       const variablesDefinition = 'test test 1 test 12';
 
-      definition = commentDefinition;
-      const comments = FormulaTools.replaceComments(definition);
-      expect(comments.result).toBe('/*[[@@@0@@@]]*/ //[[@@@1@@@]]');
+      const replaced = FormulaTools.replaceVariableNamesWithShortNames(variablesDefinition, ['test 1', 'test 12']);
 
-      // round trip
-      definition = FormulaTools.restoreComments(comments.result, comments.replaced);
-      expect(definition).toBe(commentDefinition);
+      expect(replaced).toBe('test $1 $2');
 
-      definition = stringDefinition;
-      const strings = FormulaTools.replaceStrings(definition);
-      expect(strings.result).toBe('test "[[@@0@@]]" goodbye');
+      const restored = FormulaTools.replaceVariableShortNamesWithNames(replaced, ['test 1', 'test 12']);
+      expect(restored).toBe(variablesDefinition);
+    });
+  });
 
-      // round trip
-      definition = FormulaTools.restoreStrings(strings.result, strings.replaced);
-      expect(definition).toBe(stringDefinition);
+  describe('renameVariableInDefinition', () => {
+    it('should rename a variable in the formula definition when a valid old name is provided', () => {
+      const variablesDefinition = 'test test 1 test 12';
 
-      definition = variablesDefinition;
-      definition = FormulaTools.replaceVariableNamesWithShortNames(definition, ['test 1', 'test 12']);
-      expect(definition).toBe('test $1 $2');
+      const result = FormulaTools.renameVariableInDefinition(['test 1', 'test 12'], [], variablesDefinition, 'test 12', 'test 11');
 
-      // round trip
-      definition = FormulaTools.replaceVariableShortNamesWithNames(definition, ['test 1', 'test 12']);
-      expect(definition).toBe(variablesDefinition);
-
-      const formulaNames = [];
-      definition = variablesDefinition;
-      definition = FormulaTools.renameVariableInDefinition(['test 1', 'test 12'], formulaNames, definition, 'test 12', 'test 11');
-      expect(definition).toBe('test test 1 test 11');
+      expect(result).toBe('test test 1 test 11');
     });
   });
 });

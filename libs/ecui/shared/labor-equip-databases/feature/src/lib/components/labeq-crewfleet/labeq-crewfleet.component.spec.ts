@@ -17,8 +17,8 @@ describe(LabEqCrewFleetComponent.name, () => {
   let fixture: ComponentFixture<LabEqCrewFleetComponent>;
   let trades: LabEqTradeDto[];
   let crews: LabEqCrewDto[];
-  let member1 = new CrewMember();
-  let member2 = new CrewMember();
+  let member1: CrewMember;
+  let member2: CrewMember;
 
   const snackBarServiceStub = <any>{
     show() { },
@@ -51,6 +51,8 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     fixture = TestBed.createComponent(LabEqCrewFleetComponent);
     component = fixture.componentInstance;
 
@@ -58,17 +60,16 @@ describe(LabEqCrewFleetComponent.name, () => {
     crews = MockLabEqCrewDto.getMockCrews();
     trades = MockLabEqTradeDto.getMockTrades();
 
-    component.tradesOrPieces = trades;
-
+    member1 = new CrewMember();
     member1.tradeId = trades[0].id;
     member1.quantity = 10;
 
+    member2 = new CrewMember();
     member2.tradeId = trades[1].id;
     member2.quantity = 20;
-    component.crewOrFleet = crews[0];
 
-    const snackbarServiceStub = TestBed.inject(SnackbarService);
-    const translocoServiceStub = TestBed.inject(TranslocoService);
+    component.tradesOrPieces = trades;
+    component.crewOrFleet = crews[0];
 
     fixture.detectChanges();
   });
@@ -80,15 +81,42 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   describe("onTextEditChanged", () => {
-    it("should emit updateCrewFleet", () => {
+    it("should emit updateCrewFleet with updated quantity when value changes", () => {
       const spy = jest.spyOn(component.updateCrewFleet, "emit");
+      const row = new LabEqCrewMemberRow(member1, trades);
       const eventArg = <any>{
-        row: new LabEqCrewMemberRow(member1, trades),
+        row,
         fieldName: "quantity",
         newValue: "9999"
       };
       component.onTextEditChanged(eventArg);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(component.crewOrFleet);
+      expect(row.quantity).toBe(9999);
+    });
+
+    it("should not emit updateCrewFleet when the new value is the same as current quantity", () => {
+      const spy = jest.spyOn(component.updateCrewFleet, "emit");
+      const row = new LabEqCrewMemberRow(member1, trades);
+      const originalQuantity = row.quantity;
+      const eventArg = <any>{
+        row,
+        fieldName: "quantity",
+        newValue: String(originalQuantity)
+      };
+      component.onTextEditChanged(eventArg);
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("should not emit updateCrewFleet when new value is non-numeric", () => {
+      const spy = jest.spyOn(component.updateCrewFleet, "emit");
+      const row = new LabEqCrewMemberRow(member1, trades);
+      const eventArg = <any>{
+        row,
+        fieldName: "quantity",
+        newValue: "abc"
+      };
+      component.onTextEditChanged(eventArg);
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
@@ -126,25 +154,39 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   describe("onTableKey", () => {
-    it("should call stopPropagation", () => {
+    it("should call stopPropagation and preventDefault when Ctrl+F is pressed", () => {
       const eventArg = <any>{
         ctrlKey: true,
         key: "f",
-        stopPropagation() { },
-        preventDefault() { }
+        stopPropagation: jest.fn(),
+        preventDefault: jest.fn()
       };
-      const spy = jest.spyOn(eventArg, "stopPropagation");
       component.onTableKeyUp(eventArg);
+      expect(eventArg.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(eventArg.preventDefault).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not call stopPropagation when non-Ctrl+F key is pressed", () => {
+      const eventArg = <any>{
+        ctrlKey: false,
+        key: "f",
+        stopPropagation: jest.fn(),
+        preventDefault: jest.fn()
+      };
       component.onTableKeyDown(eventArg);
-      expect(spy).toHaveBeenCalled();
+      expect(eventArg.stopPropagation).not.toHaveBeenCalled();
+      expect(eventArg.preventDefault).not.toHaveBeenCalled();
     });
   });
 
   describe("languageChanged", () => {
-    it("should call loadLabels", () => {
-      const spy = jest.spyOn(component, "loadLabels");
+    it("should reload labels and empty state when language changes", () => {
+      component.ngOnInit();
       component.languageChanged();
-      expect(spy).toHaveBeenCalled();
+      expect(component.membersLabel).toBeDefined();
+      expect(component.title).toBeDefined();
+      expect(component.emptyStateData).toBeDefined();
+      expect(component.columnInfos.length).toBeGreaterThan(0);
     });
   });
 
@@ -184,20 +226,21 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   describe("showSnackbar", () => {
-    it("should call show of snackbar", () => {
+    it("should call show of snackbar with correct arguments when no action data is provided", () => {
       const snackbarStub = TestBed.inject(SnackbarService);
-      const snowSpy = jest.spyOn(snackbarStub, "show");
+      const showSpy = jest.spyOn(snackbarStub, "show");
 
       component.showSnackbar("message", SnackbarEntryMessageType.Success);
-      expect(snowSpy).toHaveBeenCalled();
+      expect(showSpy).toHaveBeenCalledWith("labeqdbs", SnackbarEntryMessageType.Success, "message", SnackbarEntryActionType.None);
     });
 
-    it("should call show with data of snackbar", () => {
+    it("should call show with action data and callback when retry action is provided", () => {
       const snackbarStub = TestBed.inject(SnackbarService);
-      const snowSpy = jest.spyOn(snackbarStub, "show");
+      const showSpy = jest.spyOn(snackbarStub, "show");
+      const callback = jest.fn();
 
-      component.showSnackbar("message", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, "test data", () => { });
-      expect(snowSpy).toHaveBeenCalled();
+      component.showSnackbar("message", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry, "test data", callback);
+      expect(showSpy).toHaveBeenCalledWith("labeqdbs", SnackbarEntryMessageType.Success, "message", SnackbarEntryActionType.Retry, expect.any(Function), "test data");
     });
   });
 
@@ -222,6 +265,14 @@ describe(LabEqCrewFleetComponent.name, () => {
       component.onCrewCodeChanged();
       expect(spy).toHaveBeenCalledWith('test');
     });
+
+    it("should not emit when crew code has an error", () => {
+      component.crewCodeLogic.value = 'test';
+      component.crewCodeLogic.errorCode = 'fieldMustBeFewerChars';
+      const spy = jest.spyOn(component.codeUpdated,'emit');
+      component.onCrewCodeChanged();
+      expect(spy).not.toHaveBeenCalled();
+    });
   });
 
   describe("onCrewNameChanged", () => {
@@ -230,6 +281,14 @@ describe(LabEqCrewFleetComponent.name, () => {
       const spy = jest.spyOn(component.nameUpdated,'emit');
       component.onCrewNameChanged();
       expect(spy).toHaveBeenCalledWith('test');
+    });
+
+    it("should not emit when crew name has an error", () => {
+      component.crewNameLogic.value = 'test';
+      component.crewNameLogic.errorCode = 'fieldMustBeFewerChars';
+      const spy = jest.spyOn(component.nameUpdated,'emit');
+      component.onCrewNameChanged();
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 
@@ -255,20 +314,18 @@ describe(LabEqCrewFleetComponent.name, () => {
   });
 
   describe("onRateTableSelected", () => {
-    it("should emit the selected rate table and clear the base rate", ()=> {
-      const rateTables = [{ id: "1", name: "new" }];
-
+    it("should emit the selected rate table id and clear the base rate", ()=> {
       const rt = new LabEqRateTableDto();
       rt.name = "new";
       rt.baseRateColumns = [new BaseRateColumn()];
 
       let suggest = new SuggestionSelection();
       suggest.suggestion = new NameSearchType(rt);
-      component.rateTableSearchProvider.setItems(rateTables, false);
+      component.rateTableSearchProvider.setItems([rt], false);
 
       const spy = jest.spyOn(component.selectedRateTable,'emit');
       component.onRateTableSelected(suggest);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(rt.id);
       expect(component.selectedBaseRate).toBe('');
     });
   });
@@ -354,7 +411,7 @@ describe(LabEqCrewFleetComponent.name, () => {
     });
   });
 
-  describe("ngOnInit", () => {
+  describe("initialization", () => {
     it("should initialize crew data when trades and crew are available", ()=> {
       component.crewOrFleet = crews[0];
       component.tradesOrPieces = trades;
