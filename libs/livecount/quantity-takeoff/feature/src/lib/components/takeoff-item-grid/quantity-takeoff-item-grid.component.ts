@@ -733,7 +733,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     this.initializeOnTakeoffManagerLoaded();
 
-    this.gridViewsApi.isApplicationSettingsGroupExists$
+    this.gridViewsApi.isApplicationSettingsGroupExists$()
       .pipe(
         filter((exists) => exists !== undefined),
         take(1)
@@ -746,7 +746,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.gridViewsApi.isGridViewUpdated$
+    this.gridViewsApi.isGridViewUpdated$()
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((updated) => updated && !this.selectedView.isDefaultView)
@@ -787,9 +787,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.gridViewsApi.selectedView$
+    this.gridViewsApi.selectedView$()
       .pipe(
-        filter((selectedView) => !!selectedView),
+        filter((selectedView): selectedView is View => !!selectedView),
         distinctUntilChanged((prev, curr) => prev.id === curr.id),
         takeUntil(this.unsubscribe$)
       )
