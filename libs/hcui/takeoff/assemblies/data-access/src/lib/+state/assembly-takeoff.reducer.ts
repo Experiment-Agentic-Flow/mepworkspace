@@ -307,7 +307,6 @@ export const assemblyTakeoffReducer = createReducer(
     let addedItems: AssemblyItem[] = cloneDeep(action.item);
     let assemblyChanges: AssemblyChangeTracking = state.assemblyChanges;
     const header = findSelectedStageHeader(state);
-    const runs = header ? header.runsToFill : state.assemblyParallelRuns;
     addedItems.forEach((item) => {
       item.calculationBase = getCalculationBase(item);
       alignCalculationBase(item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly);
@@ -324,7 +323,7 @@ export const assemblyTakeoffReducer = createReducer(
         assemblyItem,
         state.assemblyCount,
         state.assemblyLength,
-        runs
+        header ? header.runsToFill : state.assemblyParallelRuns
       );
 
       items.unshift(assemblyItem);
@@ -396,10 +395,9 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyAction.specializedStageItemDetailsLoaded, (state, action) => {
     if (!state.selectedStageItem) return state;
-    const runs = state.assemblyParallelRuns;
     const items = action.items.map((item) => ({
       ...item,
-      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, runs),
+      totalQuantity: calculateAssemblyItemTotalQuantity(item, 0, 0, state.assemblyParallelRuns),
       priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
       laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
     }));
