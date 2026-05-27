@@ -94,7 +94,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: '',
           autoRenameSuffix: '',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
     });
@@ -120,7 +120,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
             autoRenameDrawings: expected,
             autoRenamePrefix: undefined,
             autoRenameSuffix: undefined,
-            isTextSearchEnabled: false
+            storeFileTextData: false
           }
         );
       });
@@ -140,7 +140,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
     });
@@ -178,7 +178,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
           autoRenameDrawings: true,
           autoRenamePrefix: 'PREFIX_',
           autoRenameSuffix: '_SUFFIX',
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
 
@@ -199,12 +199,12 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: false
+          storeFileTextData: false
         }
       );
     });
 
-    it('should pass isTextSearchEnabled as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
+    it('should pass storeFileTextData as true when drawingsFacade.isTextSearchEnabled emits true', async () => {
       jest.spyOn(drawingsFacade, 'isTextSearchEnabled').mockImplementation(signal(true));
 
       createComponent();
@@ -217,7 +217,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
         {
           estimateId: 'selected_estimate_Id',
           autoRenameDrawings: false,
-          isTextSearchEnabled: true
+          storeFileTextData: true
         }
       );
     });

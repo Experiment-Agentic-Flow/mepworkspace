@@ -51,7 +51,7 @@ export class AddDrawingsWithoutConnectComponent {
           autoRenameDrawings: isAutoRenameEnabled,
           autoRenamePrefix: isAutoRenameEnabled ? this.autoRenamePrefix() : undefined,
           autoRenameSuffix: isAutoRenameEnabled ? this.autoRenameSuffix() : undefined,
-          isTextSearchEnabled: this.drawingsFacade.isTextSearchEnabled()
+          storeFileTextData: this.drawingsFacade.isTextSearchEnabled()
         }
       );
 

@@ -489,7 +489,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -523,7 +523,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -557,7 +557,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -590,7 +590,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'REV-A ',
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -623,7 +623,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: undefined,
         autoRenameSuffix: ' -DRAFT',
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
@@ -657,11 +657,11 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: true,
         autoRenamePrefix: 'PROJECT_',
         autoRenameSuffix: '_V2',
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
 
-    it('should pass isTextSearchEnabled when provided in options', async () => {
+    it('should pass storeFileTextData when provided in options', async () => {
       jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
 
       estimatesApi.selectedEstimate$ = of({
@@ -678,7 +678,7 @@ describe('DrawingsFacade', () => {
       await subject.uploadDrawings([], {
         estimateId: 'estimate-id',
         autoRenameDrawings: false,
-        isTextSearchEnabled: true
+        storeFileTextData: true
       });
 
       expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
@@ -690,7 +690,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: true,
+        storeFileTextData: true,
       });
     });
 
@@ -724,7 +724,7 @@ describe('DrawingsFacade', () => {
         runTitleBlockExtraction: false,
         autoRenamePrefix: undefined,
         autoRenameSuffix: undefined,
-        isTextSearchEnabled: undefined,
+        storeFileTextData: undefined,
       });
     });
   });

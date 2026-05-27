@@ -198,7 +198,7 @@ export class DrawingsFacade {
       autoRenameDrawings: boolean,
       autoRenamePrefix?: string,
       autoRenameSuffix?: string,
-      isTextSearchEnabled?: boolean
+      storeFileTextData?: boolean
     }
   ) {
     this.store.dispatch(resetDrawingsConverted());
@@ -234,7 +234,7 @@ export class DrawingsFacade {
         runTitleBlockExtraction: options.autoRenameDrawings,
         autoRenamePrefix: options.autoRenameDrawings ? options.autoRenamePrefix : undefined,
         autoRenameSuffix: options.autoRenameDrawings ? options.autoRenameSuffix : undefined,
-        isTextSearchEnabled: options.isTextSearchEnabled,
+        storeFileTextData: options.storeFileTextData,
       });
     });
   }
