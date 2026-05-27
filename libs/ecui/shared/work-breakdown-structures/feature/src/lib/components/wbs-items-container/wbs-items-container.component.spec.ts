@@ -12,7 +12,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EditingWbsRow } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';

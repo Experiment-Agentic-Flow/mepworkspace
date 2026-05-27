@@ -1,4 +1,6 @@
-import { BsBaseItem, DropdownItem, HierarchicalItem } from "./base-dropdown"
+import { BsBaseItem } from "./bs-base-item";
+import { DropdownItem } from "./dropdown-item";
+import { HierarchicalItem } from "./hierarchical-item";
 
 describe(BsBaseItem.name, () => {
 

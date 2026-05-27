@@ -7,7 +7,8 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemsFacade } from './estimate-items.facade';
-import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
+import { estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
+import { EstimateItemsState } from './estimate-items-state.interface';
 import { HttpClientModule } from '@angular/common/http';
 import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
 import { EstimatesConfig } from '../../config/estimate.config';

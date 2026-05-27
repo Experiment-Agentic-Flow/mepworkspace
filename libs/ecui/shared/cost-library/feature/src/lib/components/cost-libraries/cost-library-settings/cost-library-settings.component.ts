@@ -19,7 +19,7 @@ import { CostLibraryService, CostCenterDto } from '@hcworkspace/ecui/shared/cost
 import {
   CostLibraryCreationComponentConsts,
   CostLibraryNameValidator,
-} from '../createcostlibrary/createcostlibrary.component';
+} from '../createcostlibrary/cost-library-name-validator';
 import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {

@@ -59,6 +59,15 @@
     "panelTitle": "Takeoff Specialized Assembly",
     "workBreakdownTitle": "Subdivisions"
   },
+  "stageItemDetailStage": {
+    "back": "Retour",
+    "count": "Nombre",
+    "length": "Longueur",
+    "countPlaceholder": "Entrer un nombre",
+    "lengthPlaceholder": "Entrer une longueur",
+    "runsToFill": "Nombre de runs à remplir",
+    "add": "Ajouter"
+  },
   "assemblyTotalPricingAndLabor": {
     "title": "Prix et Main-d'œuvre",
     "totalPrice": "Prix total",

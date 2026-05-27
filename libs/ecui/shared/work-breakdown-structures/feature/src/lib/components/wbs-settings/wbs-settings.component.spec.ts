@@ -27,8 +27,10 @@ import {
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   HierarchyLevel,
+} from '../../hierarchy-level';
+import {
   WbsHierarchySettings,
-} from '../../wbs-model';
+} from '../../wbs-hierarchy-settings';
 import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
