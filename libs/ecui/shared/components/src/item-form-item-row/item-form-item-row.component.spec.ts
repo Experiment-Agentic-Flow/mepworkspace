@@ -189,7 +189,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('changeSetOfCostsForItem', () => {
-    it('simulate creating data for checked Cost Type checkboxes', () => {
+    it('should add and remove cost items when cost type selection changes', () => {
       const helper = new TestHelper(fixture.debugElement);
       const nameof = <T>(name: keyof T) => name;
       const numberOfSelectedCostCenters = 1; // no cost centers
@@ -241,7 +241,7 @@ describe('ItemFormItemRowComponent', () => {
       expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
     });
 
-    it('simulate creating data for selected Cost Centers', () => {
+    it('should create correct number of cost items when cost centers are configured', () => {
       const helper = new TestHelper(fixture.debugElement);
       const nameof = <T>(name: keyof T) => name;
       let numberOfSelectedCostCenters;
@@ -286,7 +286,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('initFromInputs', () => {
-    it('should retrieve same value from representative UI element that was loaded earlier', () => {
+    it('should retrieve same value from representative UI element when loaded from inputs', () => {
       const helper = new TestHelper(fixture.debugElement);
 
       component.dataEntryLogics.forEach(logic => {
@@ -333,7 +333,7 @@ describe('ItemFormItemRowComponent', () => {
       });
     });
 
-    it('initialize from inputs', () => {
+    it('should initialize data entry logics from inputs when item and columns are set', () => {
       component.itemRow.item = undefined;
       component.initFromInputs();
 
@@ -442,7 +442,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('initFromUpdated', () => {
-    it('Should initialize Updated', () => {
+    it('should initialize updated subscription and handle item updates when updated$ emits', () => {
       component.updated$ = undefined;
       component.initFromUpdated();
       expect(component.updated$).toBeUndefined();
@@ -483,17 +483,20 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('onFocus', () => {
-    it('On Focus and Focus out', () => {
+    it('should emit true when focused and false when focus is lost', () => {
       const spy = spyOn(component.focusChanged, 'emit');
       component.onFocus();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(true);
+      expect(spy).toHaveBeenCalledTimes(1);
 
       component.onFocusOut();
+      expect(spy).toHaveBeenCalledWith(false);
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('validateItemCodeOnKey', () => {
-    it('should validate Item code on key', () => {
+    it('should return true when item code is valid and false when it exceeds max length or contains control characters', () => {
       expect(component.validateItemCodeOnKey()).toBeTruthy();
 
       component.logicItemCode.textInputLogic = new TextInputLogic();
@@ -513,7 +516,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('validateItemCodeOnBlur', () => {
-    it('should validate code on Blur', () => {
+    it('should return false when code is empty or exceeds limits, and true when valid, when validating on blur', () => {
       component.logicItemCode.textInputLogic = new TextInputLogic();
       component.logicItemCode.textInputLogic.setValueDirect('');
       expect(component.validateItemCodeOnBlur()).toBe(false);
@@ -539,7 +542,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('defaultValueFromDataType', () => {
-    it('Should get default value for datatype', () => {
+    it('should return correct default value for each data type when called', () => {
       expect(component.defaultValueFromDataType(DataType.Number)).toBe(0);
       expect(component.defaultValueFromDataType(DataType.Boolean)).toBe(false);
       expect(component.defaultValueFromDataType(DataType.Object)).toBe(undefined);
@@ -548,10 +551,18 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('costTypeSelectedIds', () => {
-    it('costType Selected Ids', () => {
+    it('should return empty array when cost types are undefined or empty, and return selected ids when item has costs', () => {
       expect(component.costTypeSelectedIds(undefined).length).toBe(0);
-      // component.itemRow.item.costs=undefined;
       expect(component.costTypeSelectedIds([]).length).toBe(0);
+
+      const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+      const costItem = new CostItem();
+      costItem.costType = mockCostTypes[0];
+      component.itemRow.item.costItemsByCode = { [mockCostTypes[0].code]: costItem };
+
+      const result = component.costTypeSelectedIds(mockCostTypes);
+      expect(result).toContain(mockCostTypes[0].id);
+      expect(result.length).toBe(1);
     });
   });
 
@@ -636,7 +647,7 @@ describe('ItemFormItemRowComponent', () => {
       });
     });
 
-    it('valueChanged callback', () => { // COVERAGE_ONLY
+    it('should invoke valueChanged callback and handle field changes for cost types, wbs, formulas and estimate items', () => { // COVERAGE_ONLY
       component['valueChanged']('1', ItemFieldNames.costTypes, DataType.Array, ['Labor', 'Material']);
       component['valueChanged']('1', ItemFieldNames.wbsTypes, DataType.Array, ['Minor', 'JobCostPhase']);
       component['valueChanged']('1', FieldPath.nameof<Item>("takeoffUnit"), DataType.String, 'sqft');
@@ -689,20 +700,21 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('showSnackbar', () => {
-    it("show snakcbar",()=>{
+    it('should call snackbar service show with correct message and type when called', () => {
       component.itemRow = undefined;
       expect(component.item).toBeUndefined();
 
       const snackBar = TestBed.inject(SnackbarService);
       const spy = spyOn(snackBar, 'show');
 
-      component.showSnackbar("test",SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
-      expect(spy).toHaveBeenCalled();
+      component.showSnackbar('test', SnackbarEntryMessageType.Error, SnackbarEntryActionType.None);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith('Assemblies', SnackbarEntryMessageType.Error, 'test', SnackbarEntryActionType.None);
     });
   });
 
   describe('costItemAdd', () => {
-    it("on cost Item add",()=>{
+    it('should add cost items for estimate item and register in data entry logics when cost type is added', () => {
       const costType = new CostType();
       costType.id = '1';
       costType.name = 'labor';
@@ -735,7 +747,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('wbsTypeSelectedIds', () => {
-    it("should get wbsType Selected Ids",()=>{
+    it('should return selected wbs type ids based on item wbs items when wbs types are configured', () => {
       const item = new Item();
       const wbs = new WbsItem();
       wbs.id = "1";
@@ -758,7 +770,7 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('costItemRemove', () => {
-    it('should show snack bar on costItem Remove failure',()=>{
+    it('should not show snackbar when cost item remove succeeds and show nothing when item is an estimate item', () => {
       const snackbarService = TestBed.inject(SnackbarService);
 
       const snackBarSpy = spyOn(snackbarService,'show');
@@ -778,11 +790,16 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('parseItemIdFromElementId', () => {
-    it('should parseItemIdFromElementId and parseFieldNameFromElementId',()=> {
+    it('should parse item id and field name from generated element id when id is well-formed', () => {
       let id = ItemFormItemRowComponent.generateElementId({id: "hello"}, "name");
 
       expect(ItemFormItemRowComponent.parseItemIdFromElementId(id)).toBe("hello");
       expect(ItemFormItemRowComponent.parseFieldNameFromElementId(id)).toBe("name");
+    });
+
+    it('should return empty strings when element id does not match expected format', () => {
+      expect(ItemFormItemRowComponent.parseItemIdFromElementId("not-an-item-id")).toBe("");
+      expect(ItemFormItemRowComponent.parseFieldNameFromElementId("not-an-item-id")).toBe("");
     });
   });
 
@@ -796,14 +813,15 @@ describe('ItemFormItemRowComponent', () => {
   });
 
   describe('canConvertUnits', () => {
-    it("should canConvertUnits", () => {
+    it('should return true when units are in same dimension and false when incompatible units are compared', () => {
       expect(component.canConvertUnits("ft", "metre")).toBe(true);
       expect(component.canConvertUnits("sqft", "metre")).toBe(false);
+      expect(component.canConvertUnits("ft", "ft")).toBe(true);
     });
   });
 
   describe('getFormulasForSelect', () => {
-    it("should getFormulasForSelect", () => {
+    it('should filter formulas by compatible units and prepend a none option when called with takeoff unit set', () => {
       const formula1 = { id: "f1", name: "f1", unit: "ft"} as Formula;
       const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
       const formula3 = { id: "f3", name: "f3", unit: "sqft"} as Formula;
@@ -812,16 +830,19 @@ describe('ItemFormItemRowComponent', () => {
 
       let result = component.getFormulasForSelect([formula1, formula2, formula3]);
       expect(result.length).toBe(3); //2 + none
+      expect(result[0].name).toBe(component.noneItemText); // none formula at index 0
 
       component.itemRow.item.takeoffUnit = "sqft";
 
       result = component.getFormulasForSelect([formula1, formula2, formula3]);
       expect(result.length).toBe(2); // 1 + none
+      expect(result[0].name).toBe(component.noneItemText); // none formula at index 0
+      expect(result[1].id).toBe("f3");
     });
   });
 
   describe('formulaWasSelected', () => {
-    it("should formulaWasSelected", () => {
+    it('should return empty string when none formula is selected and formula id when valid formula is selected', () => {
       const formula1 = { id: "", name: "(none)", unit: ""} as Formula;
       const formula2 = { id: "f2", name: "f2", unit: "metre"} as Formula;
       const logic = component.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === "formulaId");

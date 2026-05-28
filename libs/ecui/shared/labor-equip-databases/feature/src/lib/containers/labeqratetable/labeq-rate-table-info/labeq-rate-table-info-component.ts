@@ -3,7 +3,7 @@ import { TranslocoService, TranslocoDirective } from "@jsverse/transloco";
 import { AutoCompleteComponent, NameSearchProvider, TextInputComponent, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { LabEqRateTableDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LabEqRateTable } from "../labeqratetable-viewrec-manager";
+import { LabEqRateTable } from "../lab-eq-rate-table";
 import { FormsModule } from "@angular/forms";
 
 @Component({

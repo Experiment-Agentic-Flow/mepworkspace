@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { COSTTYPES_FEATURE_KEY, CosttypesState } from './costtypes.reducer';
+import { COSTTYPES_FEATURE_KEY, CosttypesState } from './costtypes-state.interface';
 
 // Lookup the 'Costtypes' feature state managed by NgRx
 const getCosttypesState = createFeatureSelector<CosttypesState>(COSTTYPES_FEATURE_KEY);

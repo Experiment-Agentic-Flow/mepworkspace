@@ -10,7 +10,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
-import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -310,8 +310,8 @@ describe('WbsRowComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should call ngOninit', () => {
+  describe('initialization', () => {
+    it('should set unassignText and show snackbar error when assembly update error occurs', () => {
       comp.collapseChildWbsLists = new Subject();
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
       comp.ngOnInit();
@@ -319,15 +319,18 @@ describe('WbsRowComponent', () => {
 
       expect(comp.unassignText).toBeDefined();
 
+      const snackbarService = TestBed.inject(SnackbarService);
+      const snackbarSpy = spyOn(snackbarService, 'show');
       const spy = spyOnProperty(TestBed.inject(AssembliesFacade), 'updateAssemblyError$').and.returnValue(of(new Error('Error')));
       comp.ngOnInit();
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled();
+      expect(snackbarSpy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, jasmine.any(String), jasmine.anything(), jasmine.any(Function), undefined);
     });
   });
 
   describe('wbsItems', () => {
-    it('should have default UI items', () => {
+    it('should have default UI items when component is initialized', () => {
       const helper = new TestHelper(fixture.debugElement);
       fixture.detectChanges();
       // Must have these
@@ -336,51 +339,55 @@ describe('WbsRowComponent', () => {
   });
 
   describe('initDropDown', () => {
-    it('should display choices in a dropdown', () => {
+    it('should display choices in a dropdown and emit select event when opened', () => {
       const helper = new TestHelper(fixture.debugElement);
       expect(helper.cantHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
       const selectEmitterspy = spyOn(comp.select, 'emit');
       comp.initDropDown(null, '5');
       expect(selectEmitterspy).toHaveBeenCalled();
-      expect(comp.focusIsInList).toEqual(true);
+      expect(comp.focusIsInList).toBeTrue();
 
       comp.focusIsInList = false;
+      const collapseEmitSpy = spyOn(comp.collapseLists, 'emit');
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
       fixture.detectChanges();
       expect(helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`])).toEqual([]);
-      expect(comp.focusIsInList).toEqual(true);
+      expect(comp.focusIsInList).toBeTrue();
+      expect(collapseEmitSpy).toHaveBeenCalledWith(1);
 
       comp.focusIsInList = false;
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
       fixture.detectChanges();
       expect(helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`])).toEqual([]);
-      expect(comp.focusIsInList).toEqual(true);
+      expect(comp.focusIsInList).toBeTrue();
 
       comp.focusIsInList = false;
       comp.isItemExplorer = true;
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
       fixture.detectChanges();
       expect(helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`])).toEqual([]);
-      expect(comp.focusIsInList).toEqual(true);
+      expect(comp.focusIsInList).toBeTrue();
     });
   });
 
   describe('selectWbs', () => {
-    it('should select a choice from the dropdown', () => {
+    it('should update item wbs assignment and emit selectedWbs when a valid wbs is selected', () => {
       const elem = document.getElementById('wbs' + comp.wbsItems[1].wbsType.id) as HTMLInputElement;
       elem.id = 'tab2content';
-      //spyOn(document,'getElementById').and.returnValue(elem).calls.reset();
 
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
       fixture.detectChanges();
       expect(elem.select).toBeTruthy();
-      expect(comp.escKeyPressed).toBeFalsy();
+      expect(comp.escKeyPressed).toBeFalse();
       comp.unassignText = '(Unassigned)';
       comp.isItemExplorer = true;
       comp.selectWbs('3', '(Unassigned)');
       comp.isItemExplorer = false;
       comp.selectWbs('3', '(Unassigned)');
+
+      const selectedWbsSpy = spyOn(comp.selectedWbs, 'emit');
       comp.selectWbs('2', '2 Div 2');
+      expect(selectedWbsSpy).toHaveBeenCalled();
 
       comp.collapseLists = undefined;
 
@@ -394,7 +401,7 @@ describe('WbsRowComponent', () => {
       fixture.detectChanges();
       comp.selectWbs('4', '222 Min 222');
       let wbs = comp.item.getWbsItemByWbsTypeCode('min');
-      expect(wbs && wbs.code === '222').toBeFalsy();
+      expect(wbs && wbs.code === '222').toBeFalse();
 
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
       comp.updateToService = false;
@@ -402,7 +409,7 @@ describe('WbsRowComponent', () => {
 
       //check that it got assigned to the item
       wbs = comp.item.getWbsItemByWbsTypeCode('min');
-      expect(wbs && wbs.code === '222').toBeTruthy();
+      expect(wbs && wbs.code === '222').toBeTrue();
     });
 
     it('else of should select a choice from the dropdown', () => { // COVERAGE_ONLY
@@ -417,7 +424,7 @@ describe('WbsRowComponent', () => {
       fixture.detectChanges();
     });
 
-    it('else of updateToAssemblyService', () => {
+    it('should call updatedAssembly$ when updateToAssemblyService is true', () => {
       const assemblyFacade = TestBed.inject(AssembliesFacade);
       comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
       comp.updateToService = false;
@@ -476,7 +483,7 @@ describe('WbsRowComponent', () => {
   });
 
   describe('onkeydown', () => {
-    it('Should move along the list on key up and down', () => {
+    it('should move selection along the list when arrow keys are pressed', () => {
       const helper = new TestHelper(fixture.debugElement);
       comp.filterWbs('2');
 
@@ -597,47 +604,49 @@ describe('WbsRowComponent', () => {
   });
 
   describe('clickWbsCell', () => {
-    it('wbs cell click', () => {
+    it('should stop event propagation when mouse event is provided', () => {
       comp.clickWbsCell(null);
 
-      const event = { cancelBubble: false, stopPropagation: () => {} } as MouseEvent;
+      const stopPropSpy = jasmine.createSpy('stopPropagation');
+      const event = { cancelBubble: false, stopPropagation: stopPropSpy } as unknown as MouseEvent;
       comp.clickWbsCell(event);
-      expect(event.cancelBubble).toBeTruthy();
+      expect(event.cancelBubble).toBeTrue();
+      expect(stopPropSpy).toHaveBeenCalled();
     });
   });
 
   describe('showSnackbar', () => {
-    it('should show snackbar', () => {
+    it('should show snackbar with correct message and source when called', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       const spy = spyOn(snackbarService, 'show');
       comp.showSnackbar('Hi', null, null);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('wbs-row', null, 'Hi', null, jasmine.any(Function), undefined);
 
       comp.showSnackbar('Hi', null, null, 'data');
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('wbs-row', null, 'Hi', null, jasmine.any(Function), 'data');
     });
   });
 
   describe('showSnackbarError', () => {
-    it('should show snackbar error', () => {
+    it('should show snackbar error with correct message and source when called', () => {
       const snackbarService = TestBed.inject(SnackbarService);
       const spy = spyOn(snackbarService, 'show');
       comp.showSnackbarError('Hi', null);
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, 'Hi', null, jasmine.any(Function), undefined);
 
       const action = () => {
         return true;
       };
       comp.showSnackbarError('Hi', null, action, 'data');
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('wbs-row', SnackbarEntryMessageType.Error, 'Hi', null, jasmine.any(Function), 'data');
     });
   });
 
   describe('loseFocus', () => {
-    it('should lose focus', () => {
+    it('should revert input text and emit collapseLists when focus is lost', () => {
       comp.collapseLists = undefined;
       comp.loseFocus({} as FocusEvent, '2');
-      expect(comp.escKeyPressed).toBeFalsy();
+      expect(comp.escKeyPressed).toBeFalse();
 
       comp.collapseLists = new EventEmitter();
       fixture.detectChanges();
@@ -649,12 +658,12 @@ describe('WbsRowComponent', () => {
       comp.onkeydown({ key: 'down', target: wbsinput, preventDefault: () => {} } as KeyboardEvent);
 
       comp.loseFocus({} as FocusEvent, '2');
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(1);
     });
   });
 
   describe('wbsHasCompletePath', () => {
-    it('should check whether the wbs Has Complete Path', () => {
+    it('should return false when wbs item does not have a complete path to root', () => {
       const wt0 = new WbsType();
       wt0.id = '1';
       wt0.code = 'csi';
@@ -687,7 +696,7 @@ describe('WbsRowComponent', () => {
   });
 
   describe('expandOrCollapse', () => {
-    it('Expand and collapse the list on mouse event', () => {
+    it('should collapse dropdown when already expanded and expand when collapsed', () => {
       comp.expandOrCollapse(undefined, '1');
 
       comp.expandOrCollapse({ stopPropagation: () => {} } as MouseEvent, '1');

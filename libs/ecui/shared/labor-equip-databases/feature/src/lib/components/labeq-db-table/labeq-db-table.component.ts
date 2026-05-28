@@ -15,7 +15,8 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LabEqDbTableDefinition, TableType } from '../../models/tables'
-import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
+import { LabEqItem } from '../../models/lab-eq-item.interface';
+import { LabEqItemRow } from '../../models/lab-eq-item-row';
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';

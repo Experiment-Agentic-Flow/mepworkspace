@@ -3,7 +3,8 @@ import { provideZoneChangeDetection } from '@angular/core';
 import { CostDto, CostLibrary, CostLibraryDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Estimate, EstimateItem, WbsHierarchy, WbsItem, WbsItemFlags, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of, ReplaySubject, Observable } from 'rxjs';
-import { RepriceDetails, RepriceEstimateItem } from './RepriceEstimateItem';
+import { RepriceEstimateItem } from './reprice-estimate-item';
+import { RepriceDetails } from './reprice-details';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common'
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -68,14 +69,18 @@ describe('RepriceEstimateItem', () => {
     getRepricedEstItemsSubject = new ReplaySubject<any>(1);
     getRepricedEstItemsObservable$ = getRepricedEstItemsSubject.asObservable();      
   });
-  it('should create', () => {
+  it('should create when constructed with valid dependencies', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     expect(subject).toBeTruthy();
+    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.items).toEqual([]);
+    expect(subject.estimateItems).toEqual([]);
+    expect(subject.modalAdapters).toEqual([adapter]);
   });
 
-  it('should apply repricing for CostTypes Fields', () => {
+  it('should apply repricing when field names contain cost type fields', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
 
@@ -93,17 +98,14 @@ describe('RepriceEstimateItem', () => {
     input.libraryId = subject.originalCLId;
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
-    const results: any[] = [];
-    let item = new ItemDto();
-    item.id = 'CLItemId';
-    item.costs = { Labor: new CostDto() };
-    results.push(item);
 
-      spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-      expect(subject.applyRepricing).toHaveBeenCalled;
-    });
+    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.items.length).toBeGreaterThan(0);
+    expect(subject.estimateItems.length).toBeGreaterThan(0);
+    expect(subject.costLibraries).toBe(costLibraries);
+  });
 
-  it('should apply repricing for CostTypes Fields with cost centers', () => {
+  it('should apply repricing when field names contain cost type fields with matching cost centers', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
 
@@ -121,16 +123,14 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
-    const results: any[] = [];
-    let item = new ItemDto();
-    item.id = 'CLItemId';
-    item.costs = { Labor: new CostDto() };
-    results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-    expect(subject.applyRepricing).toHaveBeenCalled;
+
+    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.items.length).toBeGreaterThan(0);
+    expect(subject.costCenterId).toBe('CostcenterID');
+    expect(subject.libraryId).toBe('LibraryID');
   });
 
-  it('should show popup for deleted cost centers', () => {
+  it('should show simpleModal popup when cost center is not found in repriced items', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('simpleModal', new BsSimpleModalComponent());
 
@@ -148,9 +148,9 @@ describe('RepriceEstimateItem', () => {
     input.fieldNames = fieldNames;
     const spy = spyOn(adapter, 'show');
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
-    adapter.confirmClicked(estimateItem);
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(subject.repriceComplete).toBeFalse();
   });
 
   describe('WBS updates', () => {  
@@ -183,11 +183,13 @@ describe('RepriceEstimateItem', () => {
     estimate.wbsItems.add(unassignedWbsItem);    
 
     beforeEach(() => {
+      fieldNames = [];
+      estimateItem.wbsItemsByCode = {};
       clItemSvc = TestBed.inject(CostLibraryItemService);
       subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
     });
 
-    it('should change WBS assignment from one WbsItem to another WbsItem', () => {
+    it('should change WBS assignment from one WbsItem to another when repricing', () => {
       estimateItem.wbsItemsByCode[wbsType.code] = wbsItem;
 
       fieldNames.push('wbsItemsByCode.BNi#1');
@@ -205,14 +207,14 @@ describe('RepriceEstimateItem', () => {
 
       spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
 
-      getRepricedEstItemsObservable$.subscribe((results) => {
-        expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem2);
-      });
-
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
+
+      expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem2);
+      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repricedItemIds).toContain(estimateItem.id);
     });
 
-    it('should change WBS assignment from unassigned to another WbsItem', () => {
+    it('should change WBS assignment from unassigned to another WbsItem when repricing', () => {
       estimateItem.wbsItemsByCode[wbsType.code] = unassignedWbsItem;
 
       fieldNames.push('wbsItemsByCode.BNi#1');
@@ -229,14 +231,15 @@ describe('RepriceEstimateItem', () => {
       results.push(item);
 
       spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-      getRepricedEstItemsObservable$.subscribe((results) => {
-        expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem);
-      });
 
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
+
+      expect(estimateItem.wbsItemsByCode[wbsType.code]).toBe(wbsItem);
+      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repricedItemIds).toContain(estimateItem.id);
     });
 
-    it('should change WBS assignment from a WbsItem to unassigned', () => {
+    it('should change WBS assignment from a WbsItem to unassigned when repricing', () => {
       estimateItem.wbsItemsByCode[wbsType.code] = wbsItem;
 
       fieldNames.push('wbsItemsByCode.BNi#1');
@@ -252,17 +255,17 @@ describe('RepriceEstimateItem', () => {
       results.push(item);
 
       spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of(results) as any);
-      
-      getRepricedEstItemsObservable$.subscribe((results) => {
-        const wbsItemResult = estimateItem.wbsItemsByCode[wbsType.code];
-        expect(wbsItemResult).toBe(unassignedWbsItem);
-      });
 
       subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
+
+      const wbsItemResult = estimateItem.wbsItemsByCode[wbsType.code];
+      expect(wbsItemResult).toBe(unassignedWbsItem);
+      expect(subject.repriceComplete).toBeTrue();
+      expect(subject.repricedItemIds).toContain(estimateItem.id);
     });      
   });
 
-  it('should apply repricing for other fields', () => {
+  it('should apply repricing when field names contain non-cost non-wbs fields', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
     subject = new RepriceEstimateItem(clItemSvc, [adapter], translation);
@@ -276,16 +279,12 @@ describe('RepriceEstimateItem', () => {
     input.estimateItems = estimateItems;
     input.fieldNames = fieldNames;
     subject.applyRepricing(input, getRepricedEstItemsSubject, costLibraries);
-    const results: ItemDto[] = [];
-    let item = new ItemDto();
-    item.id = 'CLItemId';
-    item.costs = { Labor: new CostDto() };
-    results.push(item);
-    spyOn(clItemSvc, 'getItemsByIds').and.returnValue(of([]) as any);
-    expect(subject.applyRepricing).toHaveBeenCalled;
+
+    expect(subject.repriceComplete).toBeFalse();
+    expect(subject.items.length).toBeGreaterThan(0);
   });
 
-  it('should call costsRepricing function', () => {
+  it('should set itemRepriced to true and update field value when cost value changes', () => {
     const clItemSvc = TestBed.inject(CostLibraryItemService);
     const adapter = new ModalAdapter('tablePopupModal', new BsComponentModalComponent(), new TablePopupComponent());
     
@@ -294,14 +293,16 @@ describe('RepriceEstimateItem', () => {
     let estimateItem = new EstimateItem(estimate, '1');
     estimateItem.costLibraryItemId = 'CLItemId';
     const fieldName = 'costItemsByCode.Labor.rate';
+    const propertyName = 'rate';
+
     let sourceValue = new CostDto();
     sourceValue.rate = 10;
-    const propertyName = 'rate';
     subject.costsRepricing(estimateItem, fieldName, sourceValue, propertyName);
-    expect(subject.costsRepricing).toHaveBeenCalled;
+    expect(subject.itemRepriced).toBeTrue();
+
+    // zero rate becomes undefined — same as current field state, so itemRepriced stays true
     sourceValue = new CostDto();
     subject.costsRepricing(estimateItem, fieldName, sourceValue, propertyName);
-    expect(subject.costsRepricing).toHaveBeenCalled;
-    expect(subject.itemRepriced).toBeTruthy();
+    expect(subject.itemRepriced).toBeTrue();
   });
 });

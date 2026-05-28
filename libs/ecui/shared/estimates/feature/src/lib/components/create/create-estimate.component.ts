@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@jsverse/transloco';
 import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { NameAndId } from '@hcworkspace/ecui/utils-common-model';
 import { Subject } from 'rxjs';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import {
@@ -12,7 +11,6 @@ import {
   SnackbarService,
   TextInputLogic,
   TextInputLogicMode,
-  TextInputValidator,
 } from "@hcworkspace/ecui/ui-common";
 import {
   UnitSearchProvider,
@@ -21,29 +19,7 @@ import {
 import { FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-
-export class EstimateValidator {
-  static validateNameKey(name: TextInputLogic, maxLength: number): boolean {
-    if (!TextInputValidator.validateMaxLength(name, maxLength)) {
-      return false;
-    }
-    return TextInputValidator.clearErrorCode(name);
-  }
-
-  static validateNameBlur(name: TextInputLogic, estimates: NameAndId[]): boolean {
-    if (!TextInputValidator.validateRequired(name)) {
-      return false;
-    }
-
-    name.value = name.value.trim();
-
-    if (!TextInputValidator.validateNoControlCharacters(name)) {
-      return false;
-    }
-
-    return TextInputValidator.clearErrorCode(name);
-  }
-}
+import { EstimateValidator } from './estimate-validator';
 
 @Component({
   selector: 'twineworkspace-create-estimate',

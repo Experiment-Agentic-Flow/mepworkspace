@@ -105,6 +105,8 @@ describe('ItemFormGrandRowComponent', () => {
 
       expect(component).toBeTruthy();
       expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+      expect(component.label).toBeDefined();
+      expect(component.width).toBeGreaterThan(0);
     });
   });
 
@@ -119,20 +121,39 @@ describe('ItemFormGrandRowComponent', () => {
       });
     });
 
-    it('should handle grand cost item inputs when labels are present', () => {
+    it('should create two data entry logics with correct fields when item is an EstimateItem', () => {
       const grandCostItem = new GrandCostItem();
       component.grandCostItem = grandCostItem;
-      grandCostItem.displayNameTotal = 'Total';
       const item = new EstimateItem('2', '1');
       component.itemRow = new ItemRow(item, null, []);
       component.initFromInputs();
+
+      expect(component.dataEntryLogics.length).toBe(2);
+      expect(component.dataEntryLogics[0].dataEntryInfo.fieldName).toBe('totalUnitCost');
+      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBeFalse();
+      expect(component.dataEntryLogics[1].dataEntryInfo.fieldName).toBe('total');
+      expect(component.dataEntryLogics[1].dataEntryInfo.isReadOnly).toBeFalse();
 
       const grandCostItem1 = new GrandCostItem();
       component.grandCostItem = grandCostItem1;
       component.initFromInputs();
 
-      expect(component.itemRow).toBeDefined();
-      expect(component.dataEntryLogics.length).toBeGreaterThan(0);
+      expect(component.dataEntryLogics.length).toBe(2);
+      expect(component.dataEntryLogics[0].dataEntryInfo.fieldName).toBe('totalUnitCost');
+      expect(component.dataEntryLogics[1].dataEntryInfo.fieldName).toBe('total');
+    });
+
+    it('should create one read-only data entry logic for totalUnitCost when item is not an EstimateItem', () => {
+      const grandCostItem = new GrandCostItem();
+      component.grandCostItem = grandCostItem;
+      const item = new Item();
+      item.id = 'non-estimate';
+      component.itemRow = new ItemRow(item, null, []);
+      component.initFromInputs();
+
+      expect(component.dataEntryLogics.length).toBe(1);
+      expect(component.dataEntryLogics[0].dataEntryInfo.fieldName).toBe('totalUnitCost');
+      expect(component.dataEntryLogics[0].dataEntryInfo.isReadOnly).toBeTrue();
     });
 
     it('should return no entries when translation is missing', () => {
@@ -208,20 +229,28 @@ describe('ItemFormGrandRowComponent', () => {
   });
 
   describe('valueChanged', () => {
-    it('On value changes', () => {
-      const fieldName = nameof<GrandCostItem>('total');
-      component.fieldChanged.subscribe((fg: { itemRow: ItemRow; item: Item; values: Object }) => {
-        if (fieldName) {
-          expect(fg.values !== undefined ? fg.values['fieldName'] : fieldName).toEqual(fieldName);
-        }
+    it('should emit fieldChanged event when a data entry value is changed', () => {
+      const grandCostItem = new GrandCostItem();
+      component.grandCostItem = grandCostItem;
+      grandCostItem.total = 12;
+
+      const item = new EstimateItem(new Estimate('2'), '1');
+      component.itemRow = new ItemRow(item, null, []);
+      component.initFromInputs();
+
+      let emittedEvent: TrackableChangeUpdate | undefined;
+      component.fieldChanged.subscribe((change: TrackableChangeUpdate) => {
+        emittedEvent = change;
       });
 
-      component.dataEntryLogics.forEach(logic => {
-        if (logic.dataEntryInfo.fieldName === fieldName) {
-          const newValue = logic.textInputLogic.value + '1'; // change the existing value
-          logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
-        }
-      });
+      const fieldName = nameof<GrandCostItem>('total');
+      const totalLogic = component.dataEntryLogics.find(logic => logic.dataEntryInfo.fieldName === fieldName);
+      expect(totalLogic).toBeDefined();
+
+      if (totalLogic) {
+        totalLogic.dataChanged(totalLogic.id, fieldName, totalLogic.dataEntryInfo.dataType, 999);
+        expect(emittedEvent).toBeDefined();
+      }
     });
 
     it('valueChanged callback', () => { // COVERAGE_ONLY
