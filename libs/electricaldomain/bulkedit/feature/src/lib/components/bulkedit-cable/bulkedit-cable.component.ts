@@ -321,7 +321,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         width: 140,
         minWidth: 100,
         sortOrder: 'asc', // Initial sort by name ascending
-        sortIndex: 0 // Make it the primary sort column
+        sortIndex: 0, // Make it the primary sort column
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'description',
@@ -329,7 +331,9 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         cssClass: 'column-header',
         allowEditing: true,
         width: 150,
-        minWidth: 120
+        minWidth: 120,
+        fixed: true,
+        fixedPosition: 'left'
       },
       {
         dataField: 'cableTypeId',
@@ -845,9 +849,11 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
       mode: 'multiple',
     },
     scrolling: {
-      showScrollbar: 'never', 
+      showScrollbar: 'onHover', 
     },
-    height: '100%', 
+    columnFixing: {
+      enabled: true,
+    },
     onRowClick: (event) => this.onRowClick(event),
     onRowUpdating: (event) => this.onRowUpdating(event),
     onEditingStart: (event) => this.onEditingStart(event),
@@ -859,8 +865,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-    this.gridOptions.width = this.gridOptions.columns
-      .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
+    //this.gridOptions.width = this.gridOptions.columns
+      //.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
 
     const projectId = this.projectId;
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 

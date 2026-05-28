@@ -1,4 +1,4 @@
-<div class="bulkedit-grid" *transloco="let t">
+<div class="bulkedit-grid" style="min-width: 0; overflow: hidden;" *transloco="let t">
   <dx-data-grid
   bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
@@ -14,7 +14,7 @@
 
   [columnAutoWidth]="gridOptions().columnAutoWidth ?? true"
   [wordWrapEnabled]="gridOptions().wordWrapEnabled ?? false"
-  [height]="gridOptions().height ?? 'auto'"
+  [height]="gridOptions().height ?? '100%'"
   [width]="gridOptions().width ?? '100%'"
   (onEditingStart)="handleEditingStart($event)"
   (onEditorPreparing)="handleEditorPreparing($event)"
@@ -87,6 +87,10 @@
     [enabled]="false"
     [text]="t('bulkedit.window.loadingState')"
   ></dxo-data-grid-load-panel>
+
+  <dxo-data-grid-column-fixing
+    [enabled]="gridOptions().columnFixing?.enabled ?? false">
+  </dxo-data-grid-column-fixing>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
     <custom-euro-class-editor

@@ -354,9 +354,17 @@ export class BulkEditGridComponent implements OnDestroy {
   handleContentReady(event: ContentReadyEvent): void {
     const gridElement = this.dataGrid?.instance?.element?.() as HTMLElement | undefined;
     if (gridElement) this.filterBtnDir?.sync(gridElement, this.dataGrid?.instance);
+
+    const instance = this.dataGrid?.instance;
+    if (instance && instance.option('scrolling.useNative') !== true) {
+      instance.option('scrolling.useNative', true);
+      setTimeout(() => instance.updateDimensions(), 0);
+    }
+
     this.gridOptions()?.onContentReady?.(event);
     this.onContentReady.emit(event);
   }
+
 
   handleOptionChanged(event: OptionChangedEvent): void {
     if (event.fullName?.startsWith('columns') || event.fullName?.includes('filter')) {
