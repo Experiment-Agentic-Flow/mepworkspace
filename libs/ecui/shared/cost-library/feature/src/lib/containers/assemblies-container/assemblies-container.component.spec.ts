@@ -55,7 +55,7 @@ describe('AssembliesContainerComponent', () => {
   };
 
   const routerStub = <any>{
-    navigate: jasmine.createSpy('navigate'),
+    navigate: jest.fn(),
     queryParams: { id: "isNotFound" }
   };
 
@@ -107,7 +107,7 @@ describe('AssembliesContainerComponent', () => {
       assembly.libraryId = '12';
       const assemblies = [assembly];
 
-      spyOnProperty(assembliesFacadeStub, 'assembliesByLibraryId$').and.returnValue(of(assemblies) as any);
+      jest.spyOn(assembliesFacadeStub, 'assembliesByLibraryId$', 'get').mockReturnValue(of(assemblies) as any);
       component.ngOnInit();
       expect(component.assemblies.length).toBeGreaterThan(0);
       expect(component.columnHeadersLogic.rows.length).toBeGreaterThan(0);
@@ -121,8 +121,8 @@ describe('AssembliesContainerComponent', () => {
 
     it('should stop propagation when Space key is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'stopPropagation');
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
       component.onKeyPress(event);
       expect(event.stopPropagation).toHaveBeenCalled();
       expect(event.preventDefault).toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('AssembliesContainerComponent', () => {
 
     it('should not stop propagation when non-Space key is pressed', () => {
       const event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyPress(event);
       expect(event.stopPropagation).not.toHaveBeenCalled();
     });
@@ -142,7 +142,7 @@ describe('AssembliesContainerComponent', () => {
       assembly.code = '2';
       assembly.note = 'test';
 
-      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(assembly));
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(assembly));
       const fixture = TestBed.createComponent(AssembliesContainerComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -153,13 +153,13 @@ describe('AssembliesContainerComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call clearDeletedAssembly when destroyed', () => {
-      spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(undefined) as any);
-      spyOnProperty(assembliesFacadeStub, 'createAssemblyError$', 'get').and.returnValue(of(undefined) as any);
-      const deletedAssemblyId = spyOnProperty(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
-      deletedAssemblyId.and.returnValue(of('102') as any);
+      jest.spyOn(assembliesFacadeStub, 'createdAssembly$', 'get').mockReturnValue(of(undefined) as any);
+      jest.spyOn(assembliesFacadeStub, 'createAssemblyError$', 'get').mockReturnValue(of(undefined) as any);
+      const deletedAssemblyId = jest.spyOn(assembliesFacadeStub, 'deletedAssemblyId$', 'get');
+      deletedAssemblyId.mockReturnValue(of('102') as any);
       component.ngOnInit();
 
-      spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
+      jest.spyOn(assembliesFacadeStub, 'clearDeletedAssembly');
       component.ngOnDestroy();
       expect(assembliesFacadeStub.clearDeletedAssembly).toHaveBeenCalled();
     });
@@ -176,7 +176,7 @@ describe('AssembliesContainerComponent', () => {
       component.assemblies = [];
 
       component.assemblies.push(assembly.toDto());
-      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      jest.spyOn(assembliesFacadeStub, 'deleteAssembly');
       component.moreClicked(MoreKeys.Delete, assembly.id);
       expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalledWith(assembly.id);
       expect(component.deleteAssemblyhasDetails).toBe(false);
@@ -224,12 +224,12 @@ describe('AssembliesContainerComponent', () => {
       assembly.note = 'test';
       assemblies.push(assembly);
       component.assemblies = assemblies;
-      spyOn(assembliesFacadeStub, 'addAssembly');
+      jest.spyOn(assembliesFacadeStub, 'addAssembly');
 
       component.moreClicked(MoreKeys.Duplicate, assembly.id);
       expect(component.assemblies.length).toBeGreaterThan(0);
       expect(assembliesFacadeStub.addAssembly).toHaveBeenCalled();
-      const addedAssembly = (assembliesFacadeStub.addAssembly as jasmine.Spy).calls.mostRecent().args[0] as AssemblyDto;
+      const addedAssembly = (assembliesFacadeStub.addAssembly as jest.Mock).mock.calls.at(-1)[0] as AssemblyDto;
       expect(addedAssembly.originalId).toBe('1');
       expect(addedAssembly.id).toBeUndefined();
 
@@ -255,7 +255,7 @@ describe('AssembliesContainerComponent', () => {
       component.assemblies = [];
 
       component.assemblies.push(assembly.toDto());
-      spyOn(assembliesFacadeStub, 'deleteAssembly');
+      jest.spyOn(assembliesFacadeStub, 'deleteAssembly');
       component.assemblyDeleteConfirmOk();
       expect(assembliesFacadeStub.deleteAssembly).toHaveBeenCalledWith('1');
     });
@@ -423,7 +423,7 @@ describe('AssembliesContainerComponent', () => {
 
   describe('onBrowseByWbsChanged', () => {
     it('should emit browseByWbsHierarchyChanged and delegate to browseByWbsChanged when wbs hierarchy changes', () => {
-      const spy = spyOn(component, 'browseByWbsChanged');
+      const spy = jest.spyOn(component, 'browseByWbsChanged');
       let emittedValue: string;
       component.browseByWbsHierarchyChanged.subscribe(v => emittedValue = v);
       component.onBrowseByWbsChanged("1");
@@ -436,7 +436,7 @@ describe('AssembliesContainerComponent', () => {
     it('should delegate to setSelectedWbsItem, update selectedWbsItemId, and emit browserWbsItemClicked when wbs item is clicked', () => {
       const selectedWbsItem = new BrowserListWbsItem();
       selectedWbsItem.id = 'wbs1';
-      const spy = spyOn(component, 'setSelectedWbsItem');
+      const spy = jest.spyOn(component, 'setSelectedWbsItem');
       let emittedId: string;
       component.browserWbsItemClicked.subscribe(v => emittedId = v);
       component.onBrowserWbsItemClicked(selectedWbsItem);
@@ -516,7 +516,7 @@ describe('AssembliesContainerComponent', () => {
   describe('set_wbsHierarchies', () => {
     it('should not call browseByWbsChanged when browseByWbsHierarchyId is undefined, and call it when defined', () => {
       const assembly = new AssemblyDto();
-      const spy = spyOn(component, 'browseByWbsChanged');
+      const spy = jest.spyOn(component, 'browseByWbsChanged');
 
       assembly.members = [];
       assembly.variables = [];

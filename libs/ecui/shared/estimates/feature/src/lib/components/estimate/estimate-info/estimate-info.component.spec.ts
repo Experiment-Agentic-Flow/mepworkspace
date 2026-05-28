@@ -87,7 +87,7 @@ describe(EstimateInfoComponent.name, () => {
 
   describe('changeName', () => {
     it('should emit the updated estimate with the old value when the name changes', () => {
-      const spy = spyOn(component.estimateUpdated, 'emit');
+      const spy = jest.spyOn(component.estimateUpdated, 'emit');
       component.nameLogic.setValueDirect('ABC');
       component.changeName();
 
@@ -97,7 +97,7 @@ describe(EstimateInfoComponent.name, () => {
     });
 
     it('should not emit when there are no changes to the name', () => {
-      const spy = spyOn(component.estimateUpdated, 'emit');
+      const spy = jest.spyOn(component.estimateUpdated, 'emit');
       component.changeName();
       expect(spy).not.toHaveBeenCalled();
     });
@@ -134,8 +134,8 @@ describe(EstimateInfoComponent.name, () => {
       estimate.createdDate = new Date();
       estimateList.push(estimate);
 
-      spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
-      const loadAllSpy = spyOn(estimatesFacade, 'loadAll');
+      jest.spyOn(estimatesFacade, 'allEstimates$', 'get').mockReturnValue(of([estimateList]) as any);
+      const loadAllSpy = jest.spyOn(estimatesFacade, 'loadAll');
       component.initialize();
 
       expect(component.estimates.length).toBe(1);
@@ -146,7 +146,7 @@ describe(EstimateInfoComponent.name, () => {
     it('should subscribe to error$ and not throw when a load error occurs during initialization', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const loadError = new EstimateError('load', 'error');
-      const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
+      const loadErrorSpy = jest.spyOn(estimatesFacade, 'error$', 'get').mockReturnValue(of(loadError) as any);
 
       expect(() => component.initialize()).not.toThrow();
       expect(loadErrorSpy).toHaveBeenCalled();
@@ -201,9 +201,9 @@ describe(EstimateInfoComponent.name, () => {
       let estimate = new Estimate('2');
       estimate.name = 'project';
       component.initializeFromEstimate(estimate);
-      const languageChangedSpy = spyOn(component.estimateInfoData, 'languageChanged');
-      const buildTabsSpy = spyOn(component.estimateInfoData, 'buildTabs');
-      const setupUnitsSpy = spyOn(component.estimateInfoData, 'setupUnits');
+      const languageChangedSpy = jest.spyOn(component.estimateInfoData, 'languageChanged');
+      const buildTabsSpy = jest.spyOn(component.estimateInfoData, 'buildTabs');
+      const setupUnitsSpy = jest.spyOn(component.estimateInfoData, 'setupUnits');
       component.languageChanged();
       expect(languageChangedSpy).toHaveBeenCalled();
       expect(buildTabsSpy).toHaveBeenCalled();
@@ -229,7 +229,7 @@ describe(EstimateInfoComponent.name, () => {
 
   describe('setFocusToFieldByFieldName', () => {
     it('should request focus for the matching field id', () => {
-      const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
+      const spy = jest.spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
 
       component.setFocusToFieldByFieldName('test1');
       expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
@@ -241,7 +241,7 @@ describe(EstimateInfoComponent.name, () => {
       const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent;
       const event2 = { key: KeyboardEventKey.Escape } as KeyboardEvent;
 
-      const spy = spyOn(component.nameLogic, 'revertToOriginal');
+      const spy = jest.spyOn(component.nameLogic, 'revertToOriginal');
       component.onKeyUpName(event1);
       expect(spy).toHaveBeenCalledTimes(0);
       component.onKeyUpName(event2);

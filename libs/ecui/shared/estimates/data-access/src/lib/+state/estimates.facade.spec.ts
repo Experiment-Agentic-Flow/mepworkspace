@@ -50,7 +50,7 @@ const config: EstimatesConfig = <any>{ takeoffURI: estimateURI };
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: Store<TestSchema>;
-  let dispatchSpy: jasmine.Spy;
+  let dispatchSpy: jest.SpyInstance;
 
   const createEstimate = (
     id: string,
@@ -133,7 +133,7 @@ describe('EstimatesFacade', () => {
 
     store = TestBed.inject(Store);
     facade = TestBed.inject(EstimatesFacade);
-    dispatchSpy = spyOn(store, 'dispatch');
+    dispatchSpy = jest.spyOn(store, 'dispatch');
   });
 
   describe('loadAll', () => {
@@ -143,7 +143,7 @@ describe('EstimatesFacade', () => {
       const error = await firstValueFrom(facade.error$);
 
       expect(list.length).toBe(0);
-      expect(isLoaded).toBeFalse();
+      expect(isLoaded).toBe(false);
       expect(error).toBeNull();
 
       facade.loadAll();
@@ -154,7 +154,7 @@ describe('EstimatesFacade', () => {
 
   describe('selectedEstimateId$', () => {
     it('should emit the selected estimate id from the store selector when subscribed', () => {
-      const selectSpy = spyOn(store, 'select').and.callFake((selector) => {
+      const selectSpy = jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === estimatesQuery.getSelectedId) {
           return of('selected-id');
         }

@@ -184,7 +184,7 @@ describe(EstimateChangeHelper.name, () => {
       //subject.handleApplyMarkups(tcu);
 
       tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'order');
-      expect(tcu.toValues.hasOwnProperty('order')).toBeFalse();
+      expect(tcu.toValues.hasOwnProperty('order')).toBe(false);
 
       // Delete
       const cd = new TrackableChangeDeleteRecord(tpi);
@@ -371,18 +371,18 @@ describe(EstimateChangeHelper.name, () => {
     tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
     tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
     EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-    expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBeFalse();
+    expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.fromValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
-    expect(tcu.toValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBeFalse();
+    expect(tcu.toValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.toValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
 
     // Convert costItemsByCode.$costType.flags to .conversionUnit when flags is falsy
     tcu.fromValues = { costItemsByCode: {Labor: {flags: 1}}};
     tcu.toValues = { costItemsByCode: {Labor: {flags: 0}}};
     EstimateChangeHelper.beforeUpdateItem(tcu, ei);
-    expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBeFalse();
+    expect(tcu.fromValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.fromValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
-    expect(tcu.toValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBeFalse();
+    expect(tcu.toValues.costItemsByCode.Labor.hasOwnProperty('flags')).toBe(false);
     expect(tcu.toValues.costItemsByCode.Labor.conversionUnit).toBeDefined();
   });
 

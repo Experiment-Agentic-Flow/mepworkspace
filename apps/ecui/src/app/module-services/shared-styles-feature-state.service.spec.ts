@@ -44,7 +44,7 @@ describe('SharedStylesFeatureStateService', () => {
       const subject = TestBed.inject(SharedStylesFeatureStateService);
       subject.selectedEstimate$.subscribe(() => (emitted = true));
 
-      expect(emitted).toBeFalse();
+      expect(emitted).toBe(false);
     });
   });
 
