@@ -6,7 +6,6 @@ import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TypicalDefinition } from '@hcworkspace/hcui/takeoff/typicals/model';
 import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
@@ -78,7 +77,6 @@ export class TypicalsService {
 
     dataSource = new DataSource({
       store: store,
-      filter: this.buildFilter(),
       reshapeOnPush: true,
       postProcess: (data) => {
         return data.sort((a, b) => a.itemDescription.localeCompare(b.itemDescription, undefined, { numeric: true }));
@@ -86,12 +84,5 @@ export class TypicalsService {
     });
 
     return dataSource;
-  }
-
-  private buildFilter() {
-    const filter = [['estimateId', '=', this.selectedEstimateId]];
-    filter.push(['catalog', '=', Catalog.Typical]);
-
-    return filter;
   }
 }
