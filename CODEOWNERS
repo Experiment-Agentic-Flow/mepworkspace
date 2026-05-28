@@ -20,9 +20,11 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Fireflies              marius_golea@trimble.com stefania_bariz@trimble.com alexandra_runceanu@trimble.com viorel_moldovan@trimble.com dana_scanteie@trimble.com mihnea_petre@trimble.com stefan_cristea@trimble.com
 @@@SoftServe              anastasiia_derkach@trimble.com vitalii_politylo@trimble.com rostyslav_kurylo@trimble.com
 @@@CoreDependenciesGroup  marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
+@@@CoreOwnersGroup        marian_stefan@trimble.com alexandru_basangeac@trimble.com sergiu_solomon@trimble.com george_folea@trimble.com viorel_samoila@trimble.com stuart_darby@trimble.com satbir_bains@trimble.com
 @@@ConArtist              vlad_dancu@trimble.com bianca_brinzoi@trimble.com horiaandrei_senduc@trimble.com ILia_ILiev@Tradeservice.com iordan_iordanov@trimble.com steve_harding@trimble.com
 @@@Corsa                  adrian.matlack@trimble.com mike_warden@trimble.com andrew_kowalski@trimble.com  mihai.tesu@trimble.com olga_cherpec@trimble.com heath_hodgert@trimble.com
 
+CODEOWNERS                                          @@CoreOwnersGroup
 *                                                   @@IncompleteCodeowners
 
 Check(@@CoreDependenciesGroup >= 1)
