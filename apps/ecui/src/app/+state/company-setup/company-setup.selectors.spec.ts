@@ -20,14 +20,25 @@ describe('CompanySetupSelectors', () => {
     };
   });
 
+  describe('selectCompanySetupState', () => {
+    it('should return the full company setup state slice when accessed from root state', () => {
+      const result = CompanySetupSelectors.selectCompanySetupState(state);
+
+      expect(result.costLibraryImportStatus).toBe(ImportStatus.COMPLETED);
+      expect(result.unitsImportStatus).toBe(ImportStatus.COMPLETED);
+      expect(result.importCompleted).toBeTrue();
+      expect(result.showSpinner).toBeFalse();
+    });
+  });
 
   describe('selectShowSpinner', () => {
-    it('should return showSpinner value', () => {
+    it('should return false when showSpinner is false in state', () => {
       const result = CompanySetupSelectors.selectShowSpinner(state);
-      expect(result).toBe(false);
+
+      expect(result).toBeFalse();
     });
 
-    it('should return updated showSpinner value when state changes', () => {
+    it('should return true when showSpinner is true in state', () => {
       state = {
         [COMPANY_SETUP_FEATURE_KEY]: {
           ...state[COMPANY_SETUP_FEATURE_KEY],
@@ -36,7 +47,29 @@ describe('CompanySetupSelectors', () => {
       };
 
       const result = CompanySetupSelectors.selectShowSpinner(state);
-      expect(result).toBe(true);
+
+      expect(result).toBeTrue();
+    });
+  });
+
+  describe('selectImportCompleted', () => {
+    it('should return true when importCompleted is true in state', () => {
+      const result = CompanySetupSelectors.selectImportCompleted(state);
+
+      expect(result).toBeTrue();
+    });
+
+    it('should return false when importCompleted is false in state', () => {
+      state = {
+        [COMPANY_SETUP_FEATURE_KEY]: {
+          ...state[COMPANY_SETUP_FEATURE_KEY],
+          importCompleted: false
+        }
+      };
+
+      const result = CompanySetupSelectors.selectImportCompleted(state);
+
+      expect(result).toBeFalse();
     });
   });
 

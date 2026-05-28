@@ -21,15 +21,15 @@ describe('TwineRec', () => {
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-      subject.isUnassignedField('name');
-      subject.fieldChangeRequiresRecalc('name');
-      subject.fieldChangeRequiresRetotal('name');
+      expect(subject.isUnassignedField('name')).toBeFalse();
+      expect(subject.fieldChangeRequiresRecalc('name')).toBeTrue();
+      expect(subject.fieldChangeRequiresRetotal('name')).toBeTrue();
 
       expect(subject.orderFieldName).toBeUndefined();
-      expect(subject.hasChildItems).toBeFalsy();
+      expect(subject.hasChildItems).toBeFalse();
       const entity = new EstimatingGroupEntity(estimate, 'type-id', 'id');
 
-      subject.copyFieldValue(undefined, 'code');
+      expect(subject.copyFieldValue(undefined, 'code')).toBeUndefined();
       expect(subject.copyFieldValue(entity, 'estimateId').estimateId).toEqual('@test');
     });
   });
@@ -40,13 +40,14 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const subject = new EstimatingGroupEntity(estimate, 'type-id', 'id');
-      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalsy();
+      expect(subject.userChangedField('name', subject.getFieldValue('name'))).toBeFalse();
 
       subject.userChangedField('name', false);
 
-      expect(subject.userChangedField('estimateId', '1')).toBeTruthy();
+      expect(subject.userChangedField('estimateId', '1')).toBeTrue();
+      expect(subject.getFieldValue('estimateId')).toEqual('1');
 
-      expect(subject.userChangedField('estimateId', undefined)).toBeFalsy();
+      expect(subject.userChangedField('estimateId', undefined)).toBeFalse();
     });
   });
 
@@ -56,7 +57,15 @@ describe('TwineRec', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
       const entity = new EstimatingEntity(estimate, 'type-id', 'id');
-      expect(entity.isPending).toBeFalsy();
+      expect(entity.isPending).toBeFalse();
+    });
+
+    it('should return true when the id starts with @', () => {
+      const estimate = new Estimate('@test', 'test estimate');
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      const entity = new EstimatingEntity(estimate, 'type-id', '@pending-id');
+      expect(entity.isPending).toBeTrue();
     });
   });
 });

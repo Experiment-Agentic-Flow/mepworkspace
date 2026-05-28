@@ -47,65 +47,75 @@ describe('Estimate', () => {
   });
 
   describe('ensureDefaultCostType', () => {
-    it('ensure costType', () => {
-      let ct: CostType;
-      //EstimateDataSource.buildMockEstimate(estimate);
-
-      // set all
+    it('should return false and fix to one default when multiple cost types are marked as default', () => {
       estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
 
-      estimate.ensureDefaultCostType();
+      const result = estimate.ensureDefaultCostType();
 
-      ct = estimate.getDefaultCostType();
+      expect(result).toBeFalse();
+      const ct = estimate.getDefaultCostType();
       expect(ct).toBeTruthy();
+    });
 
-      // first run corrects, second run just gets
-      estimate.ensureDefaultCostType();
-      ct = estimate.getDefaultCostType();
+    it('should return true when exactly one cost type is already default', () => {
+      estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = true));
+      estimate.ensureDefaultCostType(); // fix to one default first
 
-      expect(ct).toBeTruthy();
+      const result = estimate.ensureDefaultCostType();
 
-      //clear all
+      expect(result).toBeTrue();
+      expect(estimate.getDefaultCostType()).toBeTruthy();
+    });
+
+    it('should return false and assign a default when no cost type is marked as default', () => {
       estimate.costTypes.getAll().forEach(ct => (ct.isDefaultType = false));
 
-      estimate.ensureDefaultCostType();
-      ct = estimate.getDefaultCostType();
+      const result = estimate.ensureDefaultCostType();
 
-      expect(ct).toBeTruthy();
+      expect(result).toBeFalse();
+      expect(estimate.getDefaultCostType()).toBeTruthy();
     });
   });
 
   describe('ensureKeyWbsType', () => {
-    it('ensure wbsType', () => {
-      let wt: WbsType;
+    it('should return false and fix to one key wbs type when multiple are marked as key type', () => {
       EstimateDataSource.buildMockEstimate(estimate);
 
-      // set all
-      estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = true));
+      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = true));
 
-      estimate.ensureKeyWbsType();
+      const result = estimate.ensureKeyWbsType();
 
-      wt = estimate.getKeyWbsType();
+      expect(result).toBeFalse();
+      const wt = estimate.getKeyWbsType();
       expect(wt).toBeTruthy();
+    });
 
-      //again
-      estimate.ensureKeyWbsType();
-      wt = estimate.getKeyWbsType();
+    it('should return true when exactly one wbs type is already the key type', () => {
+      EstimateDataSource.buildMockEstimate(estimate);
 
-      expect(wt).toBeTruthy();
+      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = true));
+      estimate.ensureKeyWbsType(); // fix to one key type first
 
-      //clear all
-      estimate.costTypes.getAll().forEach(wt => (wt.isDefaultType = false));
+      const result = estimate.ensureKeyWbsType();
 
-      estimate.ensureKeyWbsType();
-      wt = estimate.getKeyWbsType();
+      expect(result).toBeTrue();
+      expect(estimate.getKeyWbsType()).toBeTruthy();
+    });
 
-      expect(wt).toBeTruthy();
+    it('should return false and assign a key type when no wbs type is marked as key type', () => {
+      EstimateDataSource.buildMockEstimate(estimate);
+
+      estimate.wbsTypes.getAll().forEach(wt => (wt.isKeyType = false));
+
+      const result = estimate.ensureKeyWbsType();
+
+      expect(result).toBeFalse();
+      expect(estimate.getKeyWbsType()).toBeTruthy();
     });
   });
 
   describe('setMepEstimateDto', () => {
-    it('should setMepEstimateDto', () => {
+    it('should populate estimateInfo sections from dto custom payload when valid dto is provided', () => {
       const estDTO = new MEPEstimateDto();
       const payload = new MEPEstimateCustomPayload();
       payload.jobEstimate.jobCode = 'projectCode';
@@ -121,7 +131,7 @@ describe('Estimate', () => {
   });
 
   describe('connectCostItemToCostCenter', () => {
-    it('connect CostItem To CostCenter', () => {
+    it('should set costCenter on costItem when costCenter and costItem have valid costType code', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -130,11 +140,12 @@ describe('Estimate', () => {
       estimate.connectCostItemToCostCenter(costItems[0], costCenter);
 
       expect(costItems[0].costCenter).toBe(costCenter);
+      expect(costItems[0].costCenter.name).toBe('costCenter');
     });
   });
 
   describe('connectEstimateItemToParents', () => {
-    it('connect Estimate Item To Parents', () => {
+    it('should add item to parent childItems and set parentItems when parentItemId is valid', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -144,9 +155,14 @@ describe('Estimate', () => {
       estimate.connectEstimateItemToParents(item);
 
       expect(item.parentItems.length).toBe(1);
-      estimate.connectEstimateItemToParents(item);
+      expect(item.parentItems[0]).toBe(recs[1]);
+      expect(recs[1].childItems).toContain(item);
 
-      // else path
+      // calling again should not add duplicate to childItems
+      estimate.connectEstimateItemToParents(item);
+      expect(recs[1].childItems.length).toBe(1);
+
+      // else path: childItems is reset to undefined
       recs[1].childItems = undefined;
       estimate.connectEstimateItemToParents(item);
       item.parentItemId = 'none';
@@ -155,7 +171,7 @@ describe('Estimate', () => {
   });
 
   describe('deleteEstimateItem', () => {
-    it('delete EstimateItem', () => {
+    it('should mark estimate item as deleted when deleteEstimateItem is called', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -166,7 +182,7 @@ describe('Estimate', () => {
   });
 
   describe('deleteWbsItem', () => {
-    it('delete WbsItem', () => {
+    it('should mark wbs item as deleted and remove it from wbsType when deleteWbsItem is called', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
@@ -175,7 +191,8 @@ describe('Estimate', () => {
       estimate.estimateItems.getAll()[0].updateWbsItemByCode(wbsItem);
 
       estimate.deleteWbsItem(wbsItem);
-      expect(wbsItem.wbsType.wbsItems.getAll().findIndex(x=> x.id === wbsItem.id)).toEqual(-1);
+      expect(wbsItem.isDeleted).toBeTruthy();
+      expect(wbsItem.wbsType.wbsItems.getAll().findIndex(x => x.id === wbsItem.id)).toEqual(-1);
       // else path
       wbsItem.wbsType.code = undefined;
       estimate.deleteWbsItem(wbsItem);
@@ -185,21 +202,25 @@ describe('Estimate', () => {
   });
 
   describe('setupEstimateItemTakeoffIndexes', () => {
-    let estimateItem1 = new EstimateItem(estimate, '1');
-    let estimateItem2 = new EstimateItem(estimate, '2');
-    let estimateItem3 = new EstimateItem(estimate, '3');
-
-    estimateItem1.isNormalItem = true;
-    estimateItem2.isNormalItem = false;
-    estimateItem3.isNormalItem = true;
+    let estimateItem1: EstimateItem;
+    let estimateItem2: EstimateItem;
+    let estimateItem3: EstimateItem;
 
     beforeEach(() => {
+      estimateItem1 = new EstimateItem(estimate, '1');
+      estimateItem2 = new EstimateItem(estimate, '2');
+      estimateItem3 = new EstimateItem(estimate, '3');
+
+      estimateItem1.isNormalItem = true;
+      estimateItem2.isNormalItem = false;
+      estimateItem3.isNormalItem = true;
+
       estimateItem1.takeoffIndex = 0;
       estimateItem2.takeoffIndex = 0;
       estimateItem3.takeoffIndex = 0;
     });
 
-    it('update takeoffIndex when items added to estimate', () => {
+    it('should assign sequential takeoff indexes only to normal items when items added via addEstimateItemsToEstimate', () => {
       estimate.estimateItems.clear();
       EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem1, estimateItem2, estimateItem3]);
       estimate.setupEstimateItemTakeoffIndexes();
@@ -208,7 +229,7 @@ describe('Estimate', () => {
       expect(estimateItem3.takeoffIndex).toBe(2);
     });
 
-    it('update takeoffIndex when items added to estimate', () => {
+    it('should assign sequential takeoff indexes only to normal items when items connected via connectEstimatePartsMongo', () => {
       const parts = new EstimateDataSourceParts();
       parts.estimateItems = [estimateItem1, estimateItem2, estimateItem3];
 
@@ -221,14 +242,17 @@ describe('Estimate', () => {
   });
 
   describe('isPseudoId', () => {
-    it('get isPseudoId', () => {
+    it('should return false when id is empty string', () => {
       expect(Estimate.isPseudoId('')).toBeFalsy();
+    });
+
+    it('should return true when id starts with @ symbol', () => {
       expect(Estimate.isPseudoId('@1')).toBeTruthy();
     });
   });
 
   describe('removeEstRecByTypeAndId', () => {
-    it('get/Remove Estimate Record By Type And Id', () => {
+    it('should return false for unknown type id and return true when removing existing estimate item by type and id', () => {
       estimate.getEstRecByTypeAndId('1', '1');
       estimate.getEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1');
 
@@ -238,16 +262,17 @@ describe('Estimate', () => {
       expect(estimate.removeEstRecByTypeAndId('1', item.id)).toBeFalsy();
 
       expect(estimate.removeEstRecByTypeAndId(EstimateItem.typeId, item.id)).toBeTruthy();
+      expect(estimate.estimateItems.getById(item.id)).toBeUndefined();
       expect(estimate.removeEstRecByTypeAndId(TypeId.TotalsPageRowItem, '1')).toBeFalsy();
     });
   });
 
   describe('retotalWbsItemsFromDelta', () => {
-    it('should retotal Wbs items from delta', () => {
+    it('should add totalDelta to wbs items and not modify unitCost when costTypeDeltas is null', () => {
       const recs = estimate.estimateItems.getAll();
       const item = recs[0];
 
-      estimate.gridGroupRowFactory({ typeId: TypeId.EstimateItem });
+      estimate.gridGroupRowFactory({ typeId: EstimateItem.typeId });
       estimate.gridGroupRowFactory({ typeId: '1' });
 
       estimate.retotalWbsItemsFromDelta(item, 5, null);
@@ -259,7 +284,7 @@ describe('Estimate', () => {
   });
 
   describe('copyFieldValue', () => {
-    it('get/set/copy Field Value', () => {
+    it('should copy field value between estimates when setFieldValue and getFieldValue are called', () => {
       estimate.setFieldValue('projectId', '101');
       estimate.setFieldValue('Test.projectId', '101');
 

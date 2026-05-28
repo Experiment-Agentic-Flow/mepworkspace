@@ -119,6 +119,8 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     fixture = TestBed.createComponent(SpreadsheetComponent);
     component = fixture.componentInstance;
     component.viewState = new ViewState();
@@ -226,19 +228,26 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('editColumnFormat', () => {
-    it('should edit column', () => {
+    it('should initialize column popup and close modal when editing column format and label', () => {
       setupViewColumns();
       setupRows(3);
 
+      const columnModalShowSpy = jest.spyOn(component.columnModal, 'show');
+      const columnModalHideSpy = jest.spyOn(component.columnModal, 'hide');
+
       component.editColumnFormat(1);
       expect(component.columnPopup.columnInfo).toBeDefined();
+      expect(component.columnPopup.columnInfo).toBe(view.columns[1]);
+      expect(columnModalShowSpy).toHaveBeenCalled();
 
       const data = new ColumnOperationData(ColumnInfoOperations.EditColumnFormat, view.columns[1], 1);
       component.closeColumnModal(data);
+      expect(columnModalHideSpy).toHaveBeenCalled();
 
       component.editColumnLabel(1);
       data.operation = ColumnInfoOperations.EditColumnLabel;
       component.closeColumnModal(data);
+      expect(columnModalHideSpy).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -260,9 +269,8 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('onMouseEnterColumnHeader', () => {
-    it('onMouseEnterColumnHeader', () => {
+    it('should track hovering column index when mouse enters and leaves column header', () => {
       setupViewColumns();
-      const column2 = viewColumns[1];
       component.onMouseEnterColumnHeader(1);
       expect(component.hoveringColumnIndex).toEqual(1);
 
@@ -272,20 +280,21 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('isHoveringOverColumnHeader', () => {
-    it('is hovering', () => {
+    it('should return true when hovering over the current column header', () => {
       setupViewColumns();
-      const column2 = viewColumns[1];
       component.onMouseEnterColumnHeader(1);
       expect(component.hoveringColumnIndex).toEqual(1);
       expect(component.isHoveringOverColumnHeader(1)).toBeTruthy();
+      expect(component.isHoveringOverColumnHeader(0)).toBeFalsy();
     });
   });
 
   describe('menuItemClicked', () => {
-    it('should click menu item', () => {
+    it('should emit menuItemSelected and initialize menu when menu item is clicked', () => {
       const sender = component.ctxMenu;
       component.moreMenuVisible = false;
       const refreshGridSpy = jest.spyOn(component.refreshGrid, 'emit');
+      const menuItemSelectedSpy = jest.spyOn(component.menuItemSelected, 'emit');
       component.initializeGrid();
       component.menuInit(sender);
       expect(component.menu.items).toBeTruthy();
@@ -296,12 +305,13 @@ describe(SpreadsheetComponent.name, () => {
 
       jest.spyOn(sender, 'selectedItem', 'get').mockReturnValue(component.menu.items[0] as any);
       component.menuItemClicked(sender);
+      expect(menuItemSelectedSpy).toHaveBeenCalledWith(sender);
       component.hideContextMenu();
     });
   });
 
   describe('updateMenuForSelection', () => {
-    it('updateMenuForSelection', () => {
+    it('should update menu labels based on selection type and clipboard contents', () => {
       expect(component.updateMenuForSelection(undefined)).toBeUndefined();
 
       let subject = new SpreadsheetClipboard();
@@ -343,7 +353,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('onKeyUpGrid', () => {
-    it('onKeyUpGrid', () => {
+    it('should stop propagation for Space on custom editor cells and ArrowUp/Down when editor is active', () => {
       setupViewColumns();
       setupRows(3);
 
@@ -367,7 +377,7 @@ describe(SpreadsheetComponent.name, () => {
       component.getColumnCount = () => 1;
     });
 
-    it('trivial', () => {
+    it('should handle keyboard shortcuts when grid has no rows or has empty data', () => {
       setupViewColumns();
       setupRows(3);
 
@@ -392,7 +402,7 @@ describe(SpreadsheetComponent.name, () => {
       component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
     })
 
-    it("ArrowDown/Up", () => {
+    it("should prevent default navigation and end editing when ArrowDown/Up is pressed in custom editor", () => {
       setupViewColumns();
       setupRows(3);
 
@@ -405,7 +415,7 @@ describe(SpreadsheetComponent.name, () => {
       })
     })
 
-    it("ArrowRight/Left", () => {
+    it("should emit action key pressed when ArrowRight/Left is pressed", () => {
       setupViewColumns();
       setupRows(3);
 
@@ -418,7 +428,7 @@ describe(SpreadsheetComponent.name, () => {
       })
     })
 
-    it('Escape/Delete/Tab/Enter', () => {
+    it('should end editor or move selection when Escape/Delete/Tab/Enter is pressed', () => {
       setupViewColumns();
       setupRows(3);
 
@@ -442,7 +452,7 @@ describe(SpreadsheetComponent.name, () => {
       });
     })
 
-    it('F2/others', () => {
+    it('should start editing when F2 or a character key is pressed on the focused cell', () => {
       setupViewColumns();
       setupRows(3);
 
@@ -480,7 +490,7 @@ describe(SpreadsheetComponent.name, () => {
   })
 
   describe('rowHeaderWasClicked', () => {
-    it('rowHeaderClicked', () => {
+    it('should toggle group row collapsed state when row header is clicked', () => {
       setupViewColumns();
 
       // Simulate view w/ group row
@@ -504,10 +514,14 @@ describe(SpreadsheetComponent.name, () => {
 
       expect(component.flexGrid.rows.length > 0).toBeTruthy();
 
+      // Clicking undefined row does not throw
       component.rowHeaderWasClicked(undefined, undefined);
+
+      // First click on group row: collapses it
       component.rowHeaderWasClicked(undefined, rows[0]);
       expect(groupRow.isCollapsed).toBeTruthy();
 
+      // Second click: expands it again
       component.rowHeaderWasClicked(undefined, rows[0]);
       expect(groupRow.isCollapsed).toBeFalsy();
 
@@ -628,7 +642,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('clickCell', () => {
-    it('clickCell', () => {
+    it('should prevent default and stop propagation when the same single cell is clicked again', () => {
       setupViewColumns();
       const numRows = 3;
       setupRows(numRows);
@@ -637,19 +651,26 @@ describe(SpreadsheetComponent.name, () => {
       expect(component.flexGrid.selection.isSingleCell).toBeTruthy();
 
       const event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
-      const spy = jest.spyOn(event, 'preventDefault');
+      const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
+      const stopPropagationSpy = jest.spyOn(event, 'stopPropagation');
+      const cellClickedSpy = jest.spyOn(component.cellClicked, 'emit');
 
       component.clickCell(event, { row: { index: 0 } as ViewRow, col: { index: 3 } as ViewColumn });
-      expect(spy).toHaveBeenCalled();
+      expect(preventDefaultSpy).toHaveBeenCalled();
+      expect(stopPropagationSpy).toHaveBeenCalled();
+      expect(cellClickedSpy).toHaveBeenCalledWith({ event, rowIndex: 0, columnIndex: 3 });
 
-      // else path
+      // Multi-cell selection: preventDefault/stopPropagation should not be called again
+      jest.clearAllMocks();
       component.flexGrid.select(new CellRange(0, 0, 0, 3));
       component.clickCell(event, { row: { index: 0 } as ViewRow, col: { index: 3 } as ViewColumn });
+      expect(preventDefaultSpy).not.toHaveBeenCalled();
+      expect(cellClickedSpy).toHaveBeenCalledWith({ event, rowIndex: 0, columnIndex: 3 });
     });
   });
 
   describe('showInsertColumnModal', () => {
-    it('showInsertColumnModal', () => {
+    it('should show insert column modal when invoked', () => {
       const spy1 = jest.spyOn(component.insertColumnModal, 'show');
       component.showInsertColumnModal();
       expect(spy1).toHaveBeenCalled();
@@ -728,14 +749,14 @@ describe(SpreadsheetComponent.name, () => {
   }
 
   describe('unhideColumnLeft', () => {
-    it('unhideColumnLeft', () => {
+    it('should return -1 when no column is hidden to the left', () => {
       component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
       expect(component.unhideColumnLeft(1)).toEqual(-1);
     });
   });
 
   describe('unhideColumnRight', () => {
-    it('unhideColumnRight', () => {
+    it('should return -1 when no column is hidden to the right', () => {
       expect(component.unhideColumnRight(1)).toEqual(-1);
       // Cover for contextMenu
       jest.spyOn(component.flexGrid, 'hitTest').mockReturnValue(<any>{panel: {}} as any);
@@ -744,7 +765,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('getFormattedGridFooterText', () => {
-    it('getFormattedGridFooterText', () => {
+    it('should return falsy when no footer text is available and handle undefined viewState', () => {
       const column1 = new ViewColumnInfo('code', 'Code', DataType.String);
       expect(component.getFormattedGridFooterText(component.flexGrid.rows[0], column1)).toBeFalsy();
 
@@ -760,7 +781,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('autoCompleteSearchProvider', () => {
-    it('should work w/ autocomplete', () => {
+    it('should return providers based on custom autocomplete editor and selected cell column', () => {
       const mockCustomEditor = {
         getTextLogic: (fieldName: string) => {
           return {}
@@ -769,7 +790,7 @@ describe(SpreadsheetComponent.name, () => {
           return {}
         },
         getPlaceholder: (fieldName: string) => {
-          return {}
+          return 'placeholder'
         },
         getDisabled: (fieldName: string) => false,
         getShowingDropdown: (fieldName: string) => false,
@@ -783,6 +804,7 @@ describe(SpreadsheetComponent.name, () => {
         reloadSuggestions(dataItem: object, fieldName: string) {},
       } as AutoCompleteCustomEditor;
 
+      // Without customAutoCompleteEditor, all accessors return falsy
       let provider = component.autoCompleteSearchProvider;
       expect(provider).toBeUndefined();
 
@@ -795,12 +817,12 @@ describe(SpreadsheetComponent.name, () => {
       let disabled = component.autoCompleteDisabled;
       expect(disabled).toBeFalsy();
 
-      const estimateAutoCompleteCustomEditor = mockCustomEditor;
-      component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
-      const save = component.getSelectedSingleCellColumnInfo;
-      component.getSelectedSingleCellColumnInfo = () => {
-        return {fieldName: "formulaId"} as ColumnInfo
-      };
+      // Set up columns and rows so real selection-based logic can work
+      setupViewColumns();
+      setupRows(3);
+      // Select the formulaId column (index 4)
+      component.viewState.setSelectionToCell(0, 4);
+      component.customAutoCompleteEditor = mockCustomEditor;
 
       provider = component.autoCompleteSearchProvider;
       expect(provider).toBeTruthy();
@@ -814,9 +836,8 @@ describe(SpreadsheetComponent.name, () => {
       disabled = component.autoCompleteDisabled;
       expect(disabled).toBeFalsy();
 
-      component.getSelectedSingleCellColumnInfo = () => {
-        return undefined as ColumnInfo
-      };
+      // Non-single-cell selection causes getSelectedSingleCellColumnInfo to return undefined
+      component.viewState.setSelectionToRows(0, 1);
 
       provider = component.autoCompleteSearchProvider;
       expect(provider).toBeFalsy();
@@ -829,9 +850,6 @@ describe(SpreadsheetComponent.name, () => {
 
       disabled = component.autoCompleteDisabled;
       expect(disabled).toBeFalsy();
-
-      component.getSelectedSingleCellColumnInfo = save;
-
     });
   });
 
@@ -972,7 +990,7 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('dblClickCell', () => {
-    it('Change cells', () => {
+    it('should handle double-click editing for text, dropdown, and boolean column types', () => {
       setupViewColumns();
       setupRows(3);
 
@@ -1049,28 +1067,34 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   describe('setGridOptions', () => {
-    it('should setGridOptions', ()=> {
+    it('should update row height and notify viewState when setGridOptions is called with different heights', ()=> {
       const serviceSpyOn = jest.spyOn(component.viewState, 'setRowHeight');
       let gridOptions = new GridOptions();
 
       gridOptions.rowHeight = RowHeight.thin;
       component.setGridOptions(gridOptions);
       expect(ViewRow.rowHeight).toBe(23);
+      expect(component.rowHeight).toBe(23);
+      expect(serviceSpyOn).toHaveBeenLastCalledWith(23);
 
       gridOptions.rowHeight = RowHeight.medium;
       component.setGridOptions(gridOptions);
       expect(ViewRow.rowHeight).toBe(30);
+      expect(component.rowHeight).toBe(30);
+      expect(serviceSpyOn).toHaveBeenLastCalledWith(30);
 
       gridOptions.rowHeight = RowHeight.tall;
       component.setGridOptions(gridOptions);
       expect(ViewRow.rowHeight).toBe(38);
+      expect(component.rowHeight).toBe(38);
+      expect(serviceSpyOn).toHaveBeenLastCalledWith(38);
 
       expect(serviceSpyOn).toHaveBeenCalledTimes(3);
     });
   });
 
   describe('getSelectedSingleCellIndexes', () => {
-    it('should getSelectedSingleCellIndexes', ()=> {
+    it('should return correct row and column indexes when single cell is selected and -1 when not', ()=> {
 
       const selection = new ViewSelection(1, 3);
       const range1 = SelectionCellRange.createCellSelection(1,2,1,2);
@@ -1145,7 +1169,7 @@ describe(SpreadsheetComponent.name, () => {
 
   describe('handleClipboard', () => {
 
-    it('should work w/ banner', () => {
+    it('should show clipboard modal and clean up subscription on destroy', () => {
       expect(component).toBeDefined();
       component.handleClipboard();
       component.showClipboardModal();
@@ -1153,7 +1177,7 @@ describe(SpreadsheetComponent.name, () => {
       component.ngOnDestroy();
     });
 
-    it('should work w/ banner', () => {
+    it('should show banner message when dontAskClipboardFireFox is false', () => {
       let dontAskClipboardFireFox = false
       const userAppSettingManager = TestBed.inject(UserAppSettingManager);
       const service = TestBed.inject(BannerService);

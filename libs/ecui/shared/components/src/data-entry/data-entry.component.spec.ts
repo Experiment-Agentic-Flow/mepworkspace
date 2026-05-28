@@ -77,48 +77,68 @@ describe(DataEntryComponent.name, () => {
   });
 
   describe('checkValidLogic', () => {
-    it('should work with checkValidLogic if dataEntryInfo is undefined', () => {
+    it('should return false and log when dataEntryInfo is undefined', () => {
       fixture.detectChanges();
       const dataMode: DataEntryMode = undefined;
       const dataType: DataType = undefined;
       const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
       component.logic = new DataEntryLogic('1', 'name', dataInfo, component.logic.dataChanged);
       component.logic.dataEntryInfo = undefined;
-      component.checkValidLogic();
+      const result = component.checkValidLogic();
+      expect(result).toBeFalse();
       expect(component.logic.dataEntryInfo).toBeUndefined();
+    });
+
+    it('should return false when logic is undefined', () => {
+      component.logic = undefined;
+      expect(component.checkValidLogic()).toBeFalse();
+    });
+
+    it('should return true when logic and dataEntryInfo are valid', () => {
+      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
+      expect(component.checkValidLogic()).toBeTrue();
     });
   });
 
   describe('disabled', () => {
-    it('should verify checkValidLogic, disabled & isReadOnly', () => {
-      const dataMode: DataEntryMode = undefined;
-      const dataType: DataType = undefined;
-      const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
-      component.logic.dataChanged = () => {};
-      component.logic = new DataEntryLogic('1', 'name', dataInfo, component.logic.dataChanged);
-      component.logic.dataEntryInfo.fieldDisplayName = '2';
-      // component.logic.item = new ItemVM();
-      const isNewItem = component.logic.isNewItem;
+    it('should return false when logic.disabled is false and field is not locked', () => {
+      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.required = false;
-      component.checkValidLogic();
-      const isReadOnly = component.isReadOnly;
-      let disabled = component.disabled;
-      expect(disabled).toBeFalsy();
+      component.logic.disabled = false;
 
+      expect(component.disabled).toBeFalse();
+    });
+
+    it('should return true when logic.disabled is true', () => {
+      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
       component.logic.disabled = true;
-      expect(component.disabled).toBeTruthy();
+
+      expect(component.disabled).toBeTrue();
+    });
+
+    it('should return false when logic.disabled is set back to false', () => {
+      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
+      component.logic.disabled = true;
+      expect(component.disabled).toBeTrue();
 
       component.logic.disabled = false;
-      // component.logic.item = new ItemVM();
-      // component.logic.item.code = undefined;
       component.logic.required = false;
-      disabled = component.disabled;
-      expect(component.disabled).toBeFalsy();
+      expect(component.disabled).toBeFalse();
+    });
+
+    it('should return the isReadOnly state correctly', () => {
+      const dataInfo = new DataEntryInfo(DataEntryMode.TextInput, 'fieldName', DataType.String, 'fieldDisplayName', 60, 'left', 'format');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
+      expect(component.isReadOnly).toBeFalsy();
     });
   });
 
   describe('isAutoComplete', () => {
-    it('should be isAutoComplete', () => {
+    it('should return true when mode is AutoComplete or UnitAutoComplete', () => {
       component.logic = new DataEntryLogic(
         '1',
         new Date(),
@@ -136,7 +156,9 @@ describe(DataEntryComponent.name, () => {
       );
 
       expect(component.isAutoComplete).toBe(true);
+    });
 
+    it('should return false when mode is not AutoComplete or UnitAutoComplete', () => {
       component.logic = new DataEntryLogic(
         '1',
         new Date(),
@@ -145,22 +167,35 @@ describe(DataEntryComponent.name, () => {
       );
 
       expect(component.isAutoComplete).toBe(false);
+    });
 
+    it('should return false when logic is undefined', () => {
+      component.logic = undefined;
+      expect(component.isAutoComplete).toBeFalse();
     });
   });
 
   describe('isButton', () => {
-    it("should check for button",()=>{
+    it("should return false when logic is undefined", () => {
       component.logic = undefined;
-      expect(component.isButton).toBeFalsy();
+      expect(component.isButton).toBeFalse();
+    });
 
-      const dataMode: DataEntryMode = undefined;
-      const dataType: DataType = undefined;
-      const dataInfo = new DataEntryInfo(dataMode, 'fieldName', dataType, 'fieldDisplayName', 60, 'left', 'format');
-      component.logic = new DataEntryLogic('1', 'name', dataInfo, ()=>{});
+    it("should return false when dataEntryMode is not Button", () => {
+      const dataInfo = new DataEntryInfo(undefined, 'fieldName', undefined, 'fieldDisplayName', 60, 'left', 'format');
+      component.logic = new DataEntryLogic('1', 'name', dataInfo, () => {});
+      expect(component.isButton).toBeFalse();
+    });
 
-      expect(component.isButton).toBeFalsy();
-    })
+    it("should return true when dataEntryMode is Button and fieldName is non-empty", () => {
+      component.logic = new DataEntryLogic(
+        '1',
+        'name',
+        new DataEntryInfo(DataEntryMode.Button, 'fieldName', DataType.String, 'fieldDisplayName'),
+        () => {}
+      );
+      expect(component.isButton).toBeTrue();
+    });
   });
 
   describe('general', () => {
@@ -184,17 +219,18 @@ describe(DataEntryComponent.name, () => {
     it('should work when logic is undefined', () => {
       component.logic = undefined;
       const label = component.label;
+      expect(label).toBe('???');
       const isTextInput = component.isTextInput;
       expect(isTextInput).toBeFalsy();
       const isAutoComplete = component.isAutoComplete;
       expect(isAutoComplete).toBeFalsy();
       const isComboBox = component.isComboBox;
-      expect(isAutoComplete).toBeFalsy();
+      expect(isComboBox).toBeFalsy();
       const isCheckBoxComboBox = component.isCheckBoxComboBox;
-      expect(component.isCheckBoxComboBox).toBeFalsy();
+      expect(isCheckBoxComboBox).toBeFalsy();
       const isSpacer = component.isSpacer;
-      expect(component.isSpacer).toBeFalsy();
-      const checkValidLogic = component.checkValidLogic;
+      expect(isSpacer).toBeFalsy();
+      expect(component.checkValidLogic()).toBeFalse();
       expect(component.logic).toBeUndefined();
     });
 
@@ -517,7 +553,8 @@ describe(DataEntryComponent.name, () => {
       const spyChanged = spyOn(logic, 'dataChanged').and.callThrough();
       const dateToChangeTo = new Date();
       logic.onDateValueChanged(dateToChangeTo);
-      expect(spyChanged).toHaveBeenCalled();
+      expect(spyChanged).toHaveBeenCalledTimes(1);
+      expect(spyChanged).toHaveBeenCalledWith(jasmine.any(String), 'date', DataType.Date, dateToChangeTo.toISOString());
       expect(changedValue).toBe(dateToChangeTo.toISOString());
     });
   });

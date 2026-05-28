@@ -26,14 +26,15 @@ describe('EstimateItemHistoryService', () => {
   });
 
   describe('getItemsHistory', () => {
-    it('should get items history', () => {
+    it('should get items history when server returns empty results', () => {
       const service = TestBed.inject(EstimateItemHistoryService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const itemIds = ['1', '2', '3'];
-      const results = [];
+      const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
+      const emittedValues: any[] = [];
       service.getItemsHistory(itemIds).subscribe(result => {
-        results.push(result);
+        emittedValues.push(result);
       });
 
       const testRequest = httpTestingController.expectOne(req =>
@@ -43,36 +44,92 @@ describe('EstimateItemHistoryService', () => {
                 req.params.getAll('itemIds').includes('2') &&
                 req.params.getAll('itemIds').includes('3')
       );
-      testRequest.flush([[]]);
+      testRequest.flush(emptyPageResponse);
 
-      expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(`${config.estimateItemURI}/history`);
       expect(testRequest.request.params.getAll('itemIds')).toEqual(itemIds);
+      expect(testRequest.request.params.get('pageNumber')).toEqual('1');
+      expect(testRequest.request.params.get('pageSize')).toEqual('50');
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toEqual([]);
+    });
+
+    it('should return items when server returns a single page of results', () => {
+      const service = TestBed.inject(EstimateItemHistoryService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const itemIds = ['1', '2'];
+      const mockItems = [{ id: 'a', field: 'value1' }, { id: 'b', field: 'value2' }] as any[];
+      const singlePageResponse = { totalElements: 2, items: mockItems, itemCount: 2, totalPages: 1 };
+      const emittedValues: any[] = [];
+      service.getItemsHistory(itemIds).subscribe(result => {
+        emittedValues.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(req =>
+        req.url === `${config.estimateItemURI}/history` &&
+                req.params.getAll('itemIds').length === 2
+      );
+      testRequest.flush(singlePageResponse);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.params.getAll('itemIds')).toEqual(itemIds);
+      expect(testRequest.request.params.get('pageNumber')).toEqual('1');
+      expect(testRequest.request.params.get('pageSize')).toEqual('50');
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toEqual(mockItems);
     });
 
     it('should use custom languageId from localStorage in Accept-Language header', () => {
       const service = TestBed.inject(EstimateItemHistoryService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      // Set languageId in localStorage
       const customLanguageId = 'es-ES';
       spyOn(localStorage, 'getItem').and.returnValue(customLanguageId);
 
       const itemIds = ['1', '2'];
-      service.getItemsHistory(itemIds).subscribe();
+      const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
+      const emittedValues: any[] = [];
+      service.getItemsHistory(itemIds).subscribe(result => {
+        emittedValues.push(result);
+      });
 
       const testRequest = httpTestingController.expectOne(req =>
         req.url === `${config.estimateItemURI}/history` &&
                 req.params.getAll('itemIds').length === 2
       );
 
-      // Verify the Accept-Language header matches the custom languageId
       expect(testRequest.request.headers.get('Accept-Language')).toEqual(customLanguageId);
       expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
       expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+      expect(testRequest.request.method).toEqual('GET');
 
-      testRequest.flush([[]]);
+      testRequest.flush(emptyPageResponse);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toEqual([]);
+    });
+
+    it('should use default en-US Accept-Language header when no languageId in localStorage', () => {
+      const service = TestBed.inject(EstimateItemHistoryService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      spyOn(localStorage, 'getItem').and.returnValue(null);
+
+      const itemIds = ['1'];
+      const emptyPageResponse = { totalElements: 0, items: [], itemCount: 0, totalPages: 0 };
+      service.getItemsHistory(itemIds).subscribe();
+
+      const testRequest = httpTestingController.expectOne(req =>
+        req.url === `${config.estimateItemURI}/history`
+      );
+
+      expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
+      expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
+      expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
+
+      testRequest.flush(emptyPageResponse);
     });
   });
 });
