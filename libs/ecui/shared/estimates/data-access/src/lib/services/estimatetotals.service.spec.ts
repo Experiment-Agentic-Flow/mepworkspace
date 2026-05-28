@@ -154,13 +154,28 @@ export class EstimateTotalsServiceStub extends CrudServiceStub {
   getEstimateTotalsByEstimateId(estimateId: string) {
     return of([])
   }
+
   createEstimateTotals() {
     return of(undefined)
   }
+  
   deleteEstimateTotalsById(id: string) {
     return of(true)
   }
+
   updateEstimateTotalsById(item: any) {
     return of(true)
   }
+
+  batchUpdateTotalsPageItems(items: TotalsPageItemDto[]) {
+    return of (items?.length ?? 0);
+  }
+
+  batchAddTotalsPageItems(items: TotalsPageItemDto[]) {
+    return of (items?.length ?? 0);
+  }
+
+  batchDeleteTotalsPageItemsByIds(ids: string[]) {
+    return of (ids?.length ?? 0);
+  }  
 }

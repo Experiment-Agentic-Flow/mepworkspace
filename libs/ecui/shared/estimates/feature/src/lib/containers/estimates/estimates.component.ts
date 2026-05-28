@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, forkJoin, Observable, of, Subject, take } from 'rxjs';
-import { map, first, filter, withLatestFrom, combineLatestWith, catchError } from 'rxjs/operators';
+import { filter, withLatestFrom, combineLatestWith, catchError } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { ErrorMessageUtils, FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -38,7 +38,6 @@ import {
   DuplicateEstimateData,
 } from '../../components/duplicate-estimate/duplicate-estimate.component';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
-import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import {
   SnackbarService,
   DropdownItem,
@@ -60,14 +59,13 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 import { TypeId } from '../../data/TypeId';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 
 class DuplicatingEstimate {
   errorCode: string;
-
+  newEstimateId: string;
   constructor(public sourceEstimate: MEPEstimateDto, public name: string) {
   }
 }
@@ -127,7 +125,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Estimate duplication
   private userName: string;
-  duplicatingHasServiceFailure = false;
+  duplicatingHasFailed = false;
   duplicatingEstimate: DuplicatingEstimate;
   deletingEstimate = false;
   navigatingToEstimate = false;
@@ -180,7 +178,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     private readonly estimateService: EstimateService,
     private readonly estimateItemService: EstimateItemService,
     private readonly estimateTotalsService: EstimateTotalsService,
-    private readonly ecNotifier: EstimateChangeNotifier,
     private costLibraryFacade: CostLibrariesFacade,
     private userAppSettingManager: UserAppSettingManager
   ) {
@@ -202,42 +199,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
       }
     });
-
-    this.wbsLoadSave.wbsHierarchiesLoadFailed$.subscribe((error) => {
-      if (error) {
-        if (this.duplicateEstimate) {
-          this.showClonerError(error, TypeId.WbsHierarchy, true);
-          this.wbsLoadSave.clearLoadHierarchiesFailed();
-        }
-      }
-    });
-
-    this.wbsLoadSave.wbsItemIntersectsLoadFailed$.subscribe((error) => {
-      if (error) {
-        if (this.duplicateEstimate) {
-          this.showClonerError(error, TypeId.WbsEstimateIntersect, true);
-          this.wbsLoadSave.clearLoadIntersectsFailed();
-        }
-      }
-    });
-
-    this.wbsLoadSave.wbsHierarchiesCreateFailed$.subscribe((error) => {
-      if (error?.error) {
-        if (this.duplicateEstimate) {
-          this.showClonerError(error.error, TypeId.WbsHierarchy, true);
-          this.wbsLoadSave.clearCreateWbsHierarchiesFailed();
-        }
-      }
-    });
-
-    this.wbsLoadSave.wbsItemIntersectsUpdateFailed$.subscribe((error) => {
-      if (error.error) {
-        if (this.duplicateEstimate) {
-          this.showClonerError(error.error, TypeId.WbsEstimateIntersect, true);
-          this.wbsLoadSave.clearDeletedWbsItemIntersectsFailed();          
-        }
-      }
-    });    
   }
 
   // Improve readability
@@ -365,6 +326,26 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.projectsRequiredOperation$.next({commandKey: EstimatesComponent.updateUIKey, estimateId: ""});
     });
 
+    this.wbsLoadSave.wbsHierarchiesLoadFailed$.subscribe((error) => {
+      if (error) {
+        if (this.duplicatingEstimate) {
+          this.showClonerError(error, TypeId.WbsHierarchy, true);
+          this.processDuplicationFailure();          
+          this.wbsLoadSave.clearLoadHierarchiesFailed();
+        }
+      }
+    });
+
+    this.wbsLoadSave.wbsItemIntersectsLoadFailed$.subscribe((error) => {
+      if (error) {
+        if (this.duplicatingEstimate) {
+          this.showClonerError(error, TypeId.WbsEstimateIntersect, true);
+          this.processDuplicationFailure();          
+          this.wbsLoadSave.clearLoadIntersectsFailed();
+        }
+      }
+    });
+
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
       if (estimates) {
         const estimateRows: EstimateRow[] = [];
@@ -414,6 +395,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
         if (this.duplicatingEstimate) {
+          this.duplicatingEstimate.newEstimateId = estimateId;
           this.duplicateEstimateFromData(estimateId);
         }
       }
@@ -663,7 +645,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
-        this.duplicatingHasServiceFailure = false;
+        this.duplicatingHasFailed = false;
         this.showDuplicateModal();
         break;
 
@@ -812,14 +794,14 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   private errorLoadingEstimateItems(error: HttpErrorResponse): Observable<EstimateItemDto[]> {
-    this.duplicatingHasServiceFailure = true;
     this.showClonerError(error, TypeId.EstimateItem, true);
+    this.processDuplicationFailure();          
     return of([]);
   }
 
   private errorLoadingTotalsPageItems(error: HttpErrorResponse): Observable<TotalsPageItemDto[]> {
-    this.duplicatingHasServiceFailure = true;
     this.showClonerError(error, TypeId.TotalsPageItem, true);
+    this.processDuplicationFailure();          
     return of([]);
   }
 
@@ -855,18 +837,17 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (project) {
       newEst.projectName = project.name;
     }
-    this.estimates = [ newEst, ...this.estimates];
-    this.columnHeadersLogic.rows = [...this.estimates];
 
     const sourceId = this.duplicatingEstimate.sourceEstimate.id;
     forkJoin({
       wbsHierarchies: this.wbsLoadSave.getWbsHierarchies(), 
-      wbsIntersectDtos: this.wbsService.getAllWbsEstimateIntersects(sourceId),
+      wbsIntersectDtos: this.wbsLoadSave.getAllWbsEstimateIntersects(sourceId),
       estimateItemDtos: (includeItems ? this.estimateItemService.getByEstimateId(sourceId) : of([] as EstimateItemDto[])).pipe(catchError(e => this.errorLoadingEstimateItems(e))),
       totalsPageItemDtos: (includeTotalsPageItems ? this.estimateTotalsService.getEstimateTotalsByEstimateId(sourceId) : of([] as TotalsPageItemDto[])).pipe(catchError(e => this.errorLoadingTotalsPageItems(e))),
     }).subscribe(
       ({wbsHierarchies, wbsIntersectDtos, estimateItemDtos, totalsPageItemDtos}) => {
-        if (this.duplicatingHasServiceFailure) {
+        if (this.duplicatingHasFailed) {
+          // if we failed already, don't even start the cloner, just clean up the UI
           this.duplicatingEstimate = undefined;          
         } else {
           const cloner = new EstDataCloner(
@@ -880,20 +861,26 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             this.estimateItemService,
             this.estimateTotalsService,
             this.wbsLoadSave,
-            this.ecNotifier,
             (error: HttpErrorResponse, typeId: TypeId) => {
               this.showClonerError(error, typeId);
+              this.processDuplicationFailure();
             },
-            (dirty) => {
-              if (dirty) {
+            (success: boolean, updateMepEst: boolean) => {
+              if (updateMepEst) {
                 this.estimatesFacade.updateEstimate(cloneDeep(newEst));
               }
+
               // Reset to stop spinner
               this.duplicatingEstimate = undefined;
-              
-              // Sort rows to show new one
-              this.columnHeadersLogic.sortRows();
-              this.displayedEstimates = [...this.columnHeadersLogic.rows];
+
+              if (success) {
+                this.estimates = [ newEst, ...this.estimates];
+                this.columnHeadersLogic.rows = [...this.estimates];
+                              
+                // Sort rows to show new one
+                this.columnHeadersLogic.sortRows();
+                this.displayedEstimates = [...this.columnHeadersLogic.rows];
+              }
             }
           );
 
@@ -923,15 +910,22 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       message += "  (" + statusMsg + ")";        
     }
 
-    this.showSnackbar(message, SnackbarEntryMessageType.Error);
     if (this.duplicateFailedPopupData) {
       this.duplicateFailedPopupData.paragraphs = [...this.duplicateFailedPopupData.paragraphs, message];
     } else {
       this.showDuplicateFailedPopup(message);
     }
-    this.duplicatingHasServiceFailure = true;
   }
 
+  processDuplicationFailure() {
+    // might get call multiple times if multiple service calls fail, but only need to do this once
+    if ( ! this.duplicatingHasFailed) {
+      this.duplicatingHasFailed = true;
+      // delete the partially created estimate
+      if (this.duplicatingEstimate.newEstimateId)
+        this.estimatesFacade.deleteEstimate(this.duplicatingEstimate.newEstimateId);
+    }
+  }
 
   private showDuplicateFailedPopup(typeMessage: string) {
     if (!this.duplicateFailedPopupData) {
