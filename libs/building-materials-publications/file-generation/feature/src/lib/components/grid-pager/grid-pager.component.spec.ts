@@ -64,17 +64,33 @@ describe('GridPagerComponent', () => {
       expect((component as any).currentPage()).toBe(1);
     });
 
-    it('should reset to 1 when items input changes', () => {
+    it('should stay on page 1 when items update while on page 1', () => {
       createComponent();
-      fixture.componentRef.setInput(
-        'items',
-        Array.from({ length: 11 }, (_, i) => i)
-      );
-      (component as any).currentPage.set(2);
+      fixture.componentRef.setInput('items', Array.from({ length: 11 }, (_, i) => i));
 
       fixture.componentRef.setInput('items', [1, 2, 3]);
 
       expect((component as any).currentPage()).toBe(1);
+    });
+
+    it('should preserve current page when items update and page is still valid', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      (component as any).currentPage.set(2);
+
+      fixture.componentRef.setInput('items', Array.from({ length: 35 }, (_, i) => i));
+
+      expect((component as any).currentPage()).toBe(2);
+    });
+
+    it('should clamp to last page when items shrink below current page', () => {
+      createComponent();
+      fixture.componentRef.setInput('items', Array.from({ length: 30 }, (_, i) => i));
+      (component as any).currentPage.set(3);
+
+      fixture.componentRef.setInput('items', Array.from({ length: 15 }, (_, i) => i));
+
+      expect((component as any).currentPage()).toBe(2);
     });
   });
 
