@@ -5,7 +5,6 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -54,7 +53,7 @@ import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-gr
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
+export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string }> = new EventEmitter<{
     id: string;
     name: string;
@@ -64,22 +63,18 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   @Input() selectedCategory?: { id: string; name: string };
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly typicalWbsGridConfig = inject(TypicalWbsGridConfig);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly translocoService = inject(TranslocoService);
 
-  gridOptions: MEPGridOptions;
+  gridOptions!: MEPGridOptions;
   tagsList: any[] = [];
-  wbsCategories: { id: string; name: string }[];
-  selectedCategoryId: string;
-  estimateWbsTreeList: WorkBreakdownTree[];
+  wbsCategories!: { id: string; name: string }[];
+  selectedCategoryId!: string;
+  estimateWbsTreeList!: WorkBreakdownTree[];
   selectedValue: { id: string; name: string } = <any>{};
-  alive = true;
   isCreateWbsPopupVisible = signal(false);
-
-  constructor(
-    private typicalWbsGridConfig: TypicalWbsGridConfig,
-    private hcuiWbsApi: HcuiWbsApi,
-    private hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService
-  ) {}
 
   ngOnInit() {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateWbsTreeList) => {
@@ -104,7 +99,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
 
   ngOnChanges(changes: SimpleChanges) {
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
-    if (changes.selectedCategory.currentValue && changes.wbsTagsList.currentValue) {
+    if (changes['selectedCategory']?.currentValue && changes['wbsTagsList']?.currentValue) {
       this.selectedCategoryId = this.selectedCategory.id;
       this.updateDataSource();
     }
@@ -190,10 +185,6 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
         })
       )
     );
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 
   openCreateTagPopup(): void {
