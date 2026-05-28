@@ -14,7 +14,8 @@ import {
   ClearCostType,
   CostTypeEditError
 } from './costtypes.actions';
-import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CosttypesState } from './costtypes-state.interface';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/model';

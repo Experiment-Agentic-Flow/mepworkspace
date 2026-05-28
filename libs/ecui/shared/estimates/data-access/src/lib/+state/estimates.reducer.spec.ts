@@ -15,8 +15,9 @@ import {
   ClearUpdatedEstimate,
   OpeningCanvasTab,
 } from './estimates.actions';
-import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
-import { MEPEstimateDto } from '../models/dto/estimate';
+import { estimatesReducer } from './estimates.reducer';
+import { EstimatesState, initialEstimatesState } from './estimates-state.interface';
+import { MEPEstimateDto } from '../models/dto/mep-estimate-dto';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -88,6 +89,8 @@ describe('EstimatesReducer', () => {
     subJobs,
   });
 
+  const makeEstimate = (id: string, name: string = '', isDeleted = false): MEPEstimateDto =>
+    createEstimate(id, name, '', new Date(), new Date(), '', isDeleted, id, id, new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 'projectName', '', 1, []);
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -97,214 +100,207 @@ describe('EstimatesReducer', () => {
     });
   });
 
-  describe('general', () => {
-    it('should check load, add, update, delete, clear and all error', () => {
-      //load
-      const estimates = [
-        createEstimate(
-          '1',
-          'test',
-          'ABC',
-          new Date(),
-          new Date(),
-          'something',
-          false,
-          '1',
-          '1',
-          new Date(),
-          null,
-          null,
-          [],
-          false,
-          new Date(),
-          [],
-          null,
-          false,
-          null,
-          null,
-          null,
-          '',
-          false,
-          'projectName',
-          '',
-          1,
-          []
-        ),
-        createEstimate(
-          '2',
-          'test 1',
-          'XYZ',
-          new Date(),
-          new Date(),
-          'something',
-          false,
-          '2',
-          '1',
-          new Date(),
-          null,
-          null,
-          [],
-          false,
-          new Date(),
-          [],
-          null,
-          false,
-          null,
-          null,
-          null,
-          '',
-          false,
-          'projectName',
-          '',
-          1,
-          []
-        ),
-      ];
-      const loadAction = new EstimatesLoaded(estimates);
-      const loadResult: EstimatesState = estimatesReducer(initialEstimatesState, loadAction);
+  describe('EstimatesLoaded', () => {
+    it('should set estimateList, mark loaded as true, and clear updated when estimates are loaded', () => {
+      const estimates = [makeEstimate('1', 'test'), makeEstimate('2', 'test 1')];
+      const stateWithUpdated: EstimatesState = { ...initialEstimatesState, updated: makeEstimate('99') };
+      const action = new EstimatesLoaded(estimates);
 
-      expect(loadResult.estimateList).toBeDefined();
-      expect(loadResult.loaded).toBe(true);
-      expect(loadResult.estimateList.length).toBe(2);
+      const result = estimatesReducer(stateWithUpdated, action);
 
-      //load error
-      const loadErrorAction = new EstimatesLoadError({ error: 'error' });
-      const loadErrorResult: EstimatesState = estimatesReducer(loadResult, loadErrorAction);
+      expect(result.loaded).toBeTrue();
+      expect(result.estimateList).toEqual(estimates);
+      expect(result.estimateList.length).toBe(2);
+      expect(result.updated).toBeNull();
+    });
+  });
 
-      expect(loadErrorResult.error).toBeDefined();
-      expect(loadErrorResult.error.type).toBe('load');
-      expect(loadErrorResult.error.message).toBe('error');
+  describe('EstimatesLoadError', () => {
+    it('should set error with type load and the error message when load fails', () => {
+      const action = new EstimatesLoadError({ error: 'load failed' });
 
-      //create
-      const createAction = new EstimateCreated(
-        createEstimate(
-          '3',
-          'test 2',
-          'DEF',
-          new Date(),
-          new Date(),
-          'something',
-          false,
-          '3',
-          '1',
-          new Date(),
-          null,
-          null,
-          [],
-          false,
-          new Date(),
-          [],
-          null,
-          false,
-          null,
-          null,
-          null,
-          '',
-          false,
-          'projectName',
-          '',
-          1,
-          []
-        )
-      );
-      const createResult: EstimatesState = estimatesReducer(loadErrorResult, createAction);
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      expect(createResult.createdEstimateId).toBe('3');
-      expect(createResult.estimateList.length).toBe(3);
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('load');
+      expect(result.error.message).toBe('load failed');
+    });
+  });
 
-      //create error 1
-      const createErrorAction1 = new EstimateCreated(undefined);
-      const createErrorResult1: EstimatesState = estimatesReducer(createResult, createErrorAction1);
+  describe('EstimateCreated', () => {
+    it('should add estimate to list, set createdEstimateId, selectedId, and selectedEstimate when estimate is created with a payload', () => {
+      const existing = [makeEstimate('1'), makeEstimate('2')];
+      const stateWithEstimates: EstimatesState = { ...initialEstimatesState, estimateList: existing, loaded: true };
+      const newEstimate = makeEstimate('3', 'new estimate');
+      const action = new EstimateCreated(newEstimate);
 
-      expect(createErrorResult1.error).toBeDefined();
-      expect(createErrorResult1.error.type).toBe('create');
-      expect(createErrorResult1.error.message).toBe('estimateAlreadyExists');
+      const result = estimatesReducer(stateWithEstimates, action);
 
-      //create error 2
-      const createErrorAction2 = new CreateEstimateError({ error: 'error' });
-      const createErrorResult2: EstimatesState = estimatesReducer(createErrorResult1, createErrorAction2);
+      expect(result.estimateList.length).toBe(3);
+      expect(result.createdEstimateId).toBe('3');
+      expect(result.selectedId).toBe('3');
+      expect(result.selectedEstimate).toEqual(newEstimate);
+      expect(result.estimateList[2]).toEqual(newEstimate);
+    });
 
-      expect(createErrorResult2.error).toBeDefined();
-      expect(createErrorResult2.error.type).toBe('create');
-      expect(createErrorResult2.error.message).toBe('error');
+    it('should set error with estimateAlreadyExists message and clear createdEstimateId when created estimate payload is undefined', () => {
+      const action = new EstimateCreated(undefined);
 
-      //select
-      const selectAction = new EstimateSelected(estimates[0]);
-      const selectResult: EstimatesState = estimatesReducer(createErrorResult2, selectAction);
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      expect(selectResult.selectedEstimate).toBeDefined();
-      expect(selectResult.selectedEstimate.id).toBe('1');
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('create');
+      expect(result.error.message).toBe('estimateAlreadyExists');
+      expect(result.createdEstimateId).toBeUndefined();
+      expect(result.selectedId).toBeNull();
+    });
+  });
 
-      //select error
-      const selectErrorAction = new SelectEstimateError({ error: 'error' });
-      const selectErrorResult: EstimatesState = estimatesReducer(selectResult, selectErrorAction);
+  describe('CreateEstimateError', () => {
+    it('should set error with type create and the error message when create fails', () => {
+      const action = new CreateEstimateError({ error: 'create error' });
 
-      expect(selectErrorResult.error).toBeDefined();
-      expect(selectErrorResult.error.type).toBe('select');
-      expect(selectErrorResult.error.message).toBe('error');
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      //clear create
-      const clearCreateAction = new ClearCreatedEstimate();
-      const clearCreateResult: EstimatesState = estimatesReducer(createErrorResult1, clearCreateAction);
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('create');
+      expect(result.error.message).toBe('create error');
+    });
+  });
 
-      expect(clearCreateResult.createdEstimateId).toBeUndefined();
-      expect(clearCreateResult.error).toBeUndefined();
+  describe('EstimateSelected', () => {
+    it('should set selectedEstimate and selectedId when an estimate is selected', () => {
+      const estimate = makeEstimate('1', 'selected');
+      const action = new EstimateSelected(estimate);
 
-      //update
-      const updateEstimate = estimates[0];
-      updateEstimate.name = 'code';
-      const updateAction = new EstimateUpdated(updateEstimate);
-      const updateResult: EstimatesState = estimatesReducer(selectErrorResult, updateAction);
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      expect(updateResult.estimateList[0].name).toBe('code');
-      expect(updateResult.selectedEstimate.name).toBe(updateEstimate.name);
+      expect(result.selectedEstimate).toEqual(estimate);
+      expect(result.selectedId).toBe('1');
+    });
+  });
 
-      //update error
-      const updateErrorAction = new UpdateEstimateError({ error: 'error' });
-      const updateErrorResult: EstimatesState = estimatesReducer(updateResult, updateErrorAction);
+  describe('SelectEstimateError', () => {
+    it('should set error with type select and the error message when select fails', () => {
+      const action = new SelectEstimateError({ error: 'select error' });
 
-      expect(updateErrorResult.error).toBeDefined();
-      expect(updateErrorResult.error.type).toBe('update');
-      expect(updateErrorResult.error.message).toBe('error');
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      //clear delete
-      const clearUpdatedAction = new ClearUpdatedEstimate();
-      const clearUpdatedResult: EstimatesState = estimatesReducer(updateErrorResult, clearUpdatedAction);
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('select');
+      expect(result.error.message).toBe('select error');
+    });
+  });
 
-      expect(clearUpdatedResult.updated).toBeUndefined();
-      expect(clearUpdatedResult.error).toBeUndefined();
+  describe('EstimateUpdated', () => {
+    it('should update estimate in list, set updated, and set selectedEstimate when estimate is updated', () => {
+      const estimate = makeEstimate('1', 'original');
+      const stateWithEstimates: EstimatesState = { ...initialEstimatesState, estimateList: [estimate], selectedEstimate: estimate };
+      const updatedEstimate = { ...estimate, name: 'updated name' };
+      const action = new EstimateUpdated(updatedEstimate);
 
-      //delete
-      const deleteAction = new EstimateDeleted('2');
-      const deleteResult: EstimatesState = estimatesReducer(updateErrorResult, deleteAction);
+      const result = estimatesReducer(stateWithEstimates, action);
 
-      expect(deleteResult.deletedEstimateId).toBeDefined();
-      expect(deleteResult.deletedEstimateId).toBe('2');
-      expect(deleteResult.estimateList[1].isDeleted).toBe(true);
+      expect(result.estimateList.length).toBe(1);
+      expect(result.estimateList[0].name).toBe('updated name');
+      expect(result.updated).toEqual(updatedEstimate);
+      expect(result.selectedEstimate).toEqual(updatedEstimate);
+    });
+  });
 
-      //delete error
-      const deleteErrorAction = new DeleteEstimateError({ error: 'error' });
-      const deleteErrorResult: EstimatesState = estimatesReducer(deleteResult, deleteErrorAction);
+  describe('UpdateEstimateError', () => {
+    it('should set error with type update and the error message when update fails', () => {
+      const action = new UpdateEstimateError({ error: 'update error' });
 
-      expect(deleteErrorResult.error).toBeDefined();
-      expect(deleteErrorResult.error.type).toBe('delete');
-      expect(deleteErrorResult.error.message).toBe('error');
+      const result = estimatesReducer(initialEstimatesState, action);
 
-      //clear delete
-      const clearDeleteAction = new ClearDeletedEstimate();
-      const clearDeleteResult: EstimatesState = estimatesReducer(deleteErrorResult, clearDeleteAction);
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('update');
+      expect(result.error.message).toBe('update error');
+    });
+  });
 
-      expect(clearDeleteResult.deletedEstimateId).toBeUndefined();
+  describe('EstimateDeleted', () => {
+    it('should mark estimate as deleted and set deletedEstimateId when estimate is deleted', () => {
+      const estimates = [makeEstimate('1'), makeEstimate('2')];
+      const stateWithEstimates: EstimatesState = { ...initialEstimatesState, estimateList: estimates };
+      const action = new EstimateDeleted('2');
 
-      //clear state
-      const clearStateAction = new ClearEstimatesState();
-      const clearStateResult: EstimatesState = estimatesReducer(clearDeleteResult, clearStateAction);
+      const result = estimatesReducer(stateWithEstimates, action);
 
-      expect(clearStateResult.createdEstimateId).toBe(null);
-      expect(clearStateResult.error).toBe(null);
-      expect(clearStateResult.selectedEstimate).toBe(null);
-      expect(clearStateResult.loaded).toBe(false);
-      expect(clearStateResult.estimateList.length).toBe(0);
+      expect(result.deletedEstimateId).toBe('2');
+      expect(result.estimateList.length).toBe(2);
+      expect(result.estimateList[1].isDeleted).toBeTrue();
+      expect(result.estimateList[0].isDeleted).toBeFalse();
+    });
+  });
+
+  describe('DeleteEstimateError', () => {
+    it('should set error with type delete and the error message when delete fails', () => {
+      const action = new DeleteEstimateError({ error: 'delete error' });
+
+      const result = estimatesReducer(initialEstimatesState, action);
+
+      expect(result.error).toBeDefined();
+      expect(result.error.type).toBe('delete');
+      expect(result.error.message).toBe('delete error');
+    });
+  });
+
+  describe('ClearCreatedEstimate', () => {
+    it('should clear createdEstimateId and error when created estimate is cleared', () => {
+      const stateWithCreated: EstimatesState = { ...initialEstimatesState, createdEstimateId: '3' };
+      const action = new ClearCreatedEstimate();
+
+      const result = estimatesReducer(stateWithCreated, action);
+
+      expect(result.createdEstimateId).toBeUndefined();
+      expect(result.error).toBeUndefined();
+    });
+  });
+
+  describe('ClearUpdatedEstimate', () => {
+    it('should clear updated and error when updated estimate is cleared', () => {
+      const estimate = makeEstimate('1');
+      const stateWithUpdated: EstimatesState = { ...initialEstimatesState, updated: estimate };
+      const action = new ClearUpdatedEstimate();
+
+      const result = estimatesReducer(stateWithUpdated, action);
+
+      expect(result.updated).toBeUndefined();
+      expect(result.error).toBeUndefined();
+    });
+  });
+
+  describe('ClearDeletedEstimate', () => {
+    it('should clear deletedEstimateId when deleted estimate is cleared', () => {
+      const stateWithDeleted: EstimatesState = { ...initialEstimatesState, deletedEstimateId: '2' };
+      const action = new ClearDeletedEstimate();
+
+      const result = estimatesReducer(stateWithDeleted, action);
+
+      expect(result.deletedEstimateId).toBeUndefined();
+    });
+  });
+
+  describe('ClearEstimatesState', () => {
+    it('should reset state to initial values when state is cleared', () => {
+      const populated: EstimatesState = {
+        ...initialEstimatesState,
+        estimateList: [makeEstimate('1')],
+        loaded: true,
+        selectedEstimate: makeEstimate('1'),
+        createdEstimateId: '1',
+      };
+      const action = new ClearEstimatesState();
+
+      const result = estimatesReducer(populated, action);
+
+      expect(result.createdEstimateId).toBe(null);
+      expect(result.error).toBe(null);
+      expect(result.selectedEstimate).toBe(null);
+      expect(result.loaded).toBeFalse();
+      expect(result.estimateList.length).toBe(0);
     });
   });
 

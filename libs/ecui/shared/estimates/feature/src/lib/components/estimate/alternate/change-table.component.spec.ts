@@ -38,16 +38,53 @@ describe(ChangeTableComponent.name, () => {
     fixture.detectChanges();
   });
 
-  describe('general', () => {
-    it('should handle selection changes, cancel, and ok emissions', () => {
-      expect(component.okDisabled).toBeTruthy();
+  describe('okDisabled', () => {
+    it('should return true when selectedId equals currentId', () => {
+      expect(component.okDisabled).toBeTrue();
+    });
+
+    it('should return false when selectedId differs from currentId', () => {
+      component.itemChanged('hierId2');
+      expect(component.okDisabled).toBeFalse();
+    });
+  });
+
+  describe('itemChanged', () => {
+    it('should update selectedId when called with a new id', () => {
+      component.itemChanged('hierId2');
+      expect(component.selectedId).toBe('hierId2');
+    });
+  });
+
+  describe('onCancel', () => {
+    it('should reset selectedId to currentId and emit undefined when called after a selection change', () => {
+      const spy = spyOn(component.close, 'emit');
+      component.itemChanged('hierId2');
+      expect(component.selectedId).toBe('hierId2');
 
       component.onCancel();
-      component.itemChanged('hierId2');
 
+      expect(component.selectedId).toBe('hierId1');
+      expect(component.okDisabled).toBeTrue();
+      expect(spy).toHaveBeenCalledWith(undefined);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOk', () => {
+    it('should emit currentId when called without any selection change', () => {
       const spy = spyOn(component.close, 'emit');
       component.onOk();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith('hierId1');
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit the new selectedId when called after itemChanged', () => {
+      const spy = spyOn(component.close, 'emit');
+      component.itemChanged('hierId2');
+      component.onOk();
+      expect(spy).toHaveBeenCalledWith('hierId2');
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 });

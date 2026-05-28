@@ -130,6 +130,7 @@ describe('ProjectsComponent', () => {
       const config = spyOn(projectServiceStub, 'getConfigAndProjects');
       config.and.returnValue(throwError('error') as any);
       component.ngOnInit();
+      expect(component.busy).toBeTrue();
 
       let project = new ProjectDto();
       project = new ProjectDto();
@@ -145,7 +146,12 @@ describe('ProjectsComponent', () => {
 
       component.ngOnInit();
       expect(component.projects.length).toBe(1);
+      expect(component.projects[0].id).toBe('1');
+      expect(component.projects[0].name).toBe('new project');
       expect(component.projects[0].thumbnailUrl).toBeDefined();
+      expect(component.busy).toBeFalse();
+      expect(component.isNotFound).toBeTrue();
+      expect(component.isAccessDenied).toBeTrue();
     });
   });
 
@@ -216,7 +222,7 @@ describe('ProjectsComponent', () => {
       const routerSpy = spyOn(routerStub, 'navigate');
 
       component.navigateToProject('1');
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['/projects/1']);
     });
   });
 
@@ -228,10 +234,12 @@ describe('ProjectsComponent', () => {
       expect(routerSpy).not.toHaveBeenCalled();
 
       component.onKeyUpProject({ key: KeyboardEventKey.Enter } as KeyboardEvent, '1');
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['/projects/1']);
+      expect(routerSpy).toHaveBeenCalledTimes(1);
 
       component.onKeyUpProject({ key: KeyboardEventKey.Space } as KeyboardEvent, '1');
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['/projects/1']);
+      expect(routerSpy).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -351,6 +359,8 @@ describe('ProjectsComponent', () => {
 
       // Confirm
       component.confirmOk();
+      expect(component.busy).toBeTrue();
+      expect(project.isDeleted).toBeTrue();
       tick(SnackbarService.intervalMs);
       expect(component.projects.length).toBe(1);
 
@@ -363,6 +373,7 @@ describe('ProjectsComponent', () => {
       component.onSnackbarUndo({ item: project });
       expect(component.projects.length).toBe(1);
       expect(component.projectIndex).toBe(component.projects.indexOf(project));
+      expect(project.isDeleted).toBeFalse();
 
       //else part
       component.projectIndex = undefined;

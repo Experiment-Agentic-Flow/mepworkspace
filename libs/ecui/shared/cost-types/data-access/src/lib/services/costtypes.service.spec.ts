@@ -75,126 +75,116 @@ describe(CosttypeService.name, () => {
 
   });
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientTestingModule],
-    providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
-  }));
+  let service: CosttypeService;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [{ provide: CostLibraryConfig, useFactory: () => config }]
+    });
+    service = TestBed.inject(CosttypeService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpTestingController.verify());
 
   describe('component creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      const service: CosttypeService = TestBed.inject(CosttypeService);
       expect(service).toBeTruthy();
     });
   });
 
   describe('getAllCostTypes', () => {
-    it('should check getAllCostTypes', () => {
-      const service: CosttypeService = TestBed.inject(CosttypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const results = [];
+    it('should return all cost types when request succeeds', () => {
       const costLibrary = [costtypes('1'), costtypes('2', 'code')];
-      service.getAllCostTypes().subscribe(result => {
-        results.push(result);
-      })
+      let result: CostTypeDto[];
+
+      service.getAllCostTypes().subscribe(r => (result = r));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/`);
-      testRequest.flush(costLibrary);
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-      expect(results[0].length).toBe(2);
-      expect(results[0][0].id).toBe('1');
-      expect(results[0][0].name).toBe('name-1');
-      expect(results[0][1].id).toBe('2');
-      expect(results[0][1].name).toBe('code');
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/`);
+      testRequest.flush(costLibrary);
+
+      expect(result).toBeDefined();
+      expect(result.length).toBe(2);
+      expect(result[0].id).toBe('1');
+      expect(result[0].name).toBe('name-1');
+      expect(result[1].id).toBe('2');
+      expect(result[1].name).toBe('code');
     });
   });
 
   describe('duplicateCostType', () => {
-    it('should check duplicateCostType', () => {
-      const service: CosttypeService = TestBed.inject(CosttypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const results = [];
+    it('should POST to duplicate endpoint and return the duplicated cost type when given a valid id', () => {
       const costType = costtypes('1', 'duplicate');
-      service.duplicateCostType(costType.id).subscribe(result => {
-        results.push(result);
-      })
+      let result: CostTypeDto;
+
+      service.duplicateCostType(costType.id).subscribe(r => (result = r));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/${costType.id}/duplicate`);
-      testRequest.flush(costType);
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-      expect(results[0].id).toBe('1');
-      expect(results[0].name).toBe('duplicate');
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/${costType.id}/duplicate`);
+      expect(testRequest.request.body).toBeNull();
+      testRequest.flush(costType);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe('1');
+      expect(result.name).toBe('duplicate');
     });
   });
 
   describe('getExisitingCostTypeData', () => {
-    it('should check getExisitingCostTypeData', () => {
-      const service: CosttypeService = TestBed.inject(CosttypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    it('should GET validate endpoint without id when currentTypeId is not provided', () => {
+      const costType = costtypes('1', 'newCostTypeText');
+      let result: CostTypeDto;
 
-      const results = [];
-      const costType1 = costtypes('1', 'newCostTypeText');
-      const costType2 = costtypes('2', 'oldCostTypeText')
-      service.getExisitingCostTypeData(costType1.name).subscribe(result => {
-        results.push(result);
-      })
+      service.getExisitingCostTypeData(costType.name).subscribe(r => (result = r));
 
-      const testRequest1 = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType1.name}`);
-      testRequest1.flush(costType1);
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType.name}`);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType.name}`);
+      testRequest.flush(costType);
 
-      service.getExisitingCostTypeData(costType2.name, costType2.id).subscribe(result => {
-        results.push(result);
-      })
+      expect(result).toBeDefined();
+      expect(result.id).toBe('1');
+      expect(result.name).toBe('newCostTypeText');
+    });
 
-      const testRequest2 = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType2.name}/${costType2.id}`);
-      testRequest2.flush(costType2);
+    it('should GET validate endpoint with id when currentTypeId is provided', () => {
+      const costType = costtypes('2', 'oldCostTypeText');
+      let result: CostTypeDto;
 
-      expect(results).toBeDefined();
-      expect(results.length).toBe(2);
+      service.getExisitingCostTypeData(costType.name, costType.id).subscribe(r => (result = r));
 
-      expect(results[0].id).toBe('1');
-      expect(results[0].name).toBe('newCostTypeText');
+      const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType.name}/${costType.id}`);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType.name}/${costType.id}`);
+      testRequest.flush(costType);
 
-      expect(results[1].id).toBe('2');
-      expect(results[1].name).toBe('oldCostTypeText');
-
-      expect(testRequest1.request.method).toEqual('GET');
-      expect(testRequest1.request.url).toEqual(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType1.name}`);
-
-      expect(testRequest2.request.method).toEqual('GET');
-      expect(testRequest2.request.url).toEqual(`${config.costLibraryURI}/costtypes/ValidateCostTypeChange/${costType2.name}/${costType2.id}`);
+      expect(result).toBeDefined();
+      expect(result.id).toBe('2');
+      expect(result.name).toBe('oldCostTypeText');
     });
   });
 
   describe('hardDeleteCostType', () => {
-    it('should check hardDeleteCostType', () => {
-      const service: CosttypeService = TestBed.inject(CosttypeService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const results = [];
+    it('should DELETE hard endpoint and return the deleted cost type when given a valid id', () => {
       const costType = costtypes('1', 'harddelete');
-      service.hardDeleteCostType(costType.id).subscribe(result => {
-        results.push(result);
-      })
+      let result: CostTypeDto;
+
+      service.hardDeleteCostType(costType.id).subscribe(r => (result = r));
 
       const testRequest = httpTestingController.expectOne(`${config.costLibraryURI}/costtypes/${costType.id}/hard`);
-      testRequest.flush(costType);
-
-      expect(results).toBeDefined();
-      expect(results.length).toBe(1);
-      expect(results[0].id).toBe('1');
-      expect(results[0].name).toBe('harddelete');
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/costtypes/${costType.id}/hard`);
+      testRequest.flush(costType);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe('1');
+      expect(result.name).toBe('harddelete');
     });
   });
 });

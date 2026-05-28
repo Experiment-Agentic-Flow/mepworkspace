@@ -1,30 +1,14 @@
 import { TranslocoService } from '@jsverse/transloco';
-import { FilterCondition, FilterConditionTypes, FilterConditionTypeUtils } from "./filter-conditions"
-import { FieldPath, ProvidedValue, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FilterCondition, FilterConditionTypes } from "./filter-condition";
+import { FilterConditionTypeUtils } from "./filter-condition-type-utils";
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-
-export class FilterItem {
-  value: string;
-  text: string;
-  checked = false;
-  // Item matches input given in filter-combobox?
-  found = true;
-}
+import { FilterItem } from './filter-item';
+import { IFilterComponent } from './filter-component.interface';
+import { ValueChecked } from './value-checked';
 
 // condition may be undefined
 export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[], condition: FilterCondition) => boolean;
-
-export interface IFilterComponent {
-  originalRecordSrc: any[];
-}
-
-export class ValueChecked {
-  constructor(public checked: boolean, public filterValue?: ProvidedValue) {
-    if (this.filterValue === undefined) {
-      this.filterValue = new ProvidedValue();
-    }
-  }
-}
 
 export class FilterSource {
   static blanks = "(Blanks)";

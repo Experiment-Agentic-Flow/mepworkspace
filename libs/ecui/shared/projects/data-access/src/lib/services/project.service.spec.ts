@@ -3,234 +3,257 @@ import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { ProjectService } from './project.service';
-import { ProjectItemTypes } from '../models/dto/project-item-types';
 import { ProjectConfig } from '../config/project.config';
 
 const config: ProjectConfig = <any>{ projectURI: 'https://dev-projectTest' };
 
 describe(ProjectService.name, () => {
-  let service: ProjectService;
+  let subject: ProjectService;
+  let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientModule, HttpClientTestingModule],
       providers: [{ provide: ProjectConfig, useValue: config }]
     });
-    service = TestBed.inject(ProjectService);
+    subject = TestBed.inject(ProjectService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpTestingController.verify();
   });
 
   describe('service creation', () => {
     it('should be created', () => { // COVERAGE_ONLY
-      expect(service).toBeTruthy();
+      expect(subject).toBeTruthy();
     });
   });
 
   describe('getAllProjects', () => {
-    it('getAllProjects', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return all projects when called', () => {
+      const mockProjects = [{ id: '1', name: 'Project A' }, { id: '2', name: 'Project B' }];
       let results: any;
-      service.getAllProjects().subscribe(result => {
-        results = result;
-      });
+
+      subject.getAllProjects().subscribe(result => { results = result; });
+
+      const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/`);
+      testRequest.flush(mockProjects);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/`);
+      expect(results).toEqual(mockProjects);
+      expect(results.length).toBe(2);
+    });
+
+    it('should return empty array when no projects exist', () => {
+      let results: any;
+
+      subject.getAllProjects().subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/`);
       testRequest.flush([]);
 
-      expect(results).toBeDefined();
-      expect(results.length).toBe(0);
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/`);
+      expect(results).toEqual([]);
+      expect(results.length).toBe(0);
     });
   });
 
   describe('getConnectConfig', () => {
-    it('getConnectConfig', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return connect config when called', () => {
+      const mockConfig = { serverUrl: 'https://connect.example.com', version: '2.0' };
       let results: any;
-      service.getConnectConfig().subscribe(result => {
-        results = result;
-      });
+
+      subject.getConnectConfig().subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectconfig`);
-      testRequest.flush({});
+      testRequest.flush(mockConfig);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/connectconfig`);
+      expect(results).toEqual(mockConfig);
     });
   });
 
   describe('getConfigAndProjects', () => {
-    it('getConfigAndProjects', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return combined config and projects when called', () => {
+      const mockData = { config: { key: 'value' }, projects: [{ id: '1' }] };
       let results: any;
-      service.getConfigAndProjects().subscribe(result => {
-        results = result;
-      });
+
+      subject.getConfigAndProjects().subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/configprojects`);
-      testRequest.flush({});
+      testRequest.flush(mockData);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/configprojects`);
+      expect(results).toEqual(mockData);
     });
   });
 
   describe('getConnectLicenses', () => {
-    it('getConnectLicenses', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should return connect licenses when called', () => {
+      const mockLicenses = [{ id: 'lic-1', type: 'standard' }, { id: 'lic-2', type: 'premium' }];
       let results: any;
-      service.getConnectLicenses().subscribe(result => {
-        results = result;
-      });
+
+      subject.getConnectLicenses().subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/connectlicenses`);
-      testRequest.flush({});
+      testRequest.flush(mockLicenses);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/connectlicenses`);
+      expect(results).toEqual(mockLicenses);
+      expect(results.length).toBe(2);
     });
   });
 
   describe('create', () => {
-    it('create', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
+    it('should create a project when called with form data', () => {
+      const mockProject = { id: 'new-project-id', name: 'New Project' };
+      const formData = new FormData();
+      formData.append('name', 'New Project');
       let results: any;
-      service.create(new FormData()).subscribe(result => {
-        results = result;
-      });
+
+      subject.create(formData).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/create`);
-      testRequest.flush({});
+      testRequest.flush(mockProject);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/create`);
+      expect(results).toEqual(mockProject);
     });
   });
 
   describe('getThumbnail', () => {
-    it('getThumbnail', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
+    it('should return thumbnail blob when called with project id', () => {
+      const id = 'project-123';
+      const mockBlob = new Blob(['image data'], { type: 'image/png' });
       let results: any;
-      service.getThumbnail(id).subscribe(result => {
-        results = result;
-      });
+
+      subject.getThumbnail(id).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/thumbnail`);
-      testRequest.flush(new Blob());
+      testRequest.flush(mockBlob);
 
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/thumbnail`);
       expect(results).toBeDefined();
     });
   });
 
   describe('setThumbnail', () => {
-    it('setThumbnail', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
+    it('should upload thumbnail when called with project id and form data', () => {
+      const id = 'project-123';
       const formData = new FormData();
+      formData.append('thumbnail', new Blob(['image'], { type: 'image/png' }), 'thumb.png');
+      const mockResponse = { success: true };
       let results: any;
-      service.setThumbnail(id, formData).subscribe(result => {
-        results = result;
-      });
+
+      subject.setThumbnail(id, formData).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/setthumbnail`);
-      testRequest.flush({});
+      testRequest.flush(mockResponse);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/setthumbnail`);
+      expect(results).toEqual(mockResponse);
     });
   });
 
   describe('getDetails', () => {
-    it('getDetails', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
+    it('should return project details when called with project id', () => {
+      const id = 'project-123';
+      const mockDetails = { id, name: 'My Project', description: 'A test project', createdAt: '2024-01-01' };
       let results: any;
-      service.getDetails(id).subscribe(result => {
-        results = result;
-      });
+
+      subject.getDetails(id).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/details`);
-      testRequest.flush({});
+      testRequest.flush(mockDetails);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/details`);
+      expect(results).toEqual(mockDetails);
     });
   });
 
   describe('getMembers', () => {
-    it('getMembers', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
+    it('should return project members when called with project id', () => {
+      const id = 'project-123';
+      const mockMembers = [{ userId: 'u1', email: 'alice@example.com', role: 'ADMIN' }, { userId: 'u2', email: 'bob@example.com', role: 'MEMBER' }];
       let results: any;
-      service.getMembers(id).subscribe(result => {
-        results = result;
-      });
+
+      subject.getMembers(id).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/members`);
-      testRequest.flush({});
+      testRequest.flush(mockMembers);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/members`);
+      expect(results).toEqual(mockMembers);
+      expect(results.length).toBe(2);
     });
   });
 
   describe('inviteMember', () => {
-    it('inviteMember', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
-      const email = 'someone@example.com';
+    it('should send invite when called with project id and email', () => {
+      const id = 'project-123';
+      const email = 'newmember@example.com';
+      const mockResponse = { invited: true };
       let results: any;
-      service.inviteMember(id, email).subscribe(result => {
-        results = result;
-      });
+
+      subject.inviteMember(id, email).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/invitemember?email=${email}`);
-      testRequest.flush({});
+      testRequest.flush(mockResponse);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/invitemember?email=${email}`);
+      expect(results).toEqual(mockResponse);
     });
   });
 
   describe('removeMember', () => {
-    it('removeMember', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
-      const userId = '2';
+    it('should remove member when called with project id and user id', () => {
+      const id = 'project-123';
+      const userId = 'user-456';
+      const mockResponse = { removed: true };
       let results: any;
-      service.removeMember(id, userId).subscribe(result => {
-        results = result;
-      });
+
+      subject.removeMember(id, userId).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(`${config.projectURI}/projects/${id}/removemember?userId=${userId}`);
-      testRequest.flush({});
+      testRequest.flush(mockResponse);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/removemember?userId=${userId}`);
+      expect(results).toEqual(mockResponse);
     });
   });
 
   describe('changeRole', () => {
-    it('changeRole', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      const id = '1';
-      const userId = '2';
+    it('should change member role when called with project id, user id, and role', () => {
+      const id = 'project-123';
+      const userId = 'user-456';
       const role = 'ADMIN';
+      const mockResponse = { updated: true, role };
       let results: any;
-      service.changeRole(id, userId, role).subscribe(result => {
-        results = result;
-      });
+
+      subject.changeRole(id, userId, role).subscribe(result => { results = result; });
 
       const testRequest = httpTestingController.expectOne(
         `${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`
       );
-      testRequest.flush({});
+      testRequest.flush(mockResponse);
 
-      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${config.projectURI}/projects/${id}/changerole?userId=${userId}&role=${role}`);
+      expect(results).toEqual(mockResponse);
+      expect(results.role).toEqual(role);
     });
   });
 });

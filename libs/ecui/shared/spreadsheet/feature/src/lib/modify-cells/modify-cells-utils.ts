@@ -1,4 +1,4 @@
-import { ModifyCellsOperation } from "./modify-cells-model";
+import { ModifyCellsOperation } from "./modify-cells-state";
 
 export class ModifyCellsUtils {
   static getModifiedNumberValue(operation: ModifyCellsOperation, operationValue: number, oldValue: number): number | undefined {

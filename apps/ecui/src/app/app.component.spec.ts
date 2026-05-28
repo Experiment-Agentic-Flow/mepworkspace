@@ -269,6 +269,14 @@ describe('AppComponent', () => {
   });
 
   beforeEach(() => {
+    multiWindowManagerStub.scheduleRegisterAsChild.calls.reset();
+    multiWindowManagerStub.sendMessageToChild.calls.reset();
+    multiWindowManagerStub.sendMessageToParent.calls.reset();
+    multiWindowManagerStub.isAnyChildRegistered.calls.reset();
+    multiWindowManagerStub.promoteToParent.calls.reset();
+    multiWindowManagerStub.registerAsListener.calls.reset();
+    multiWindowManagerStub.unregister.calls.reset();
+
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
@@ -296,23 +304,29 @@ describe('AppComponent', () => {
   });
 
   describe('clickMenuExpandCollapse', () => {
-    it('should expand menu', () => {
+    it('should call setIsSidebarExpanded with toggled value when clickMenuExpandCollapse is called', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const spy = spyOn(navigationFacade, 'setIsSidebarExpanded');
+
       component.isMenuExpanded.set(true);
       component.clickMenuExpandCollapse();
+      expect(spy).toHaveBeenCalledWith(false);
 
-      expect(component.isMenuExpanded()).toBe(true);
+      component.isMenuExpanded.set(false);
+      component.clickMenuExpandCollapse();
+      expect(spy).toHaveBeenCalledWith(true);
     });
   });
 
   describe('navMenuWidth', () => {
-    it('navigation menu expand width', () => {
+    it('should set menuWidth to expanded width when isMenuExpanded is true', () => {
       component.isMenuExpanded.set(true);
       component.navMenuWidth();
 
       expect(component.menuWidth).toBe('256px');
     });
 
-    it('navigation menu collapsed width', () => {
+    it('should set menuWidth to collapsed width when isMenuExpanded is false', () => {
       component.isMenuExpanded.set(false);
       component.navMenuWidth();
 
@@ -321,15 +335,13 @@ describe('AppComponent', () => {
   });
 
   describe('onKeyMenu', () => {
-    it('menu onKey press using enter key', () => {
-      let menuId = 'left-nav-menu-item-estimate';
-      let menuLink = 'estimates';
-      fixture.detectChanges();
+    it('should navigate to menu link when enter key is pressed on menu item', () => {
+      const menuId = 'left-nav-menu-item-estimate';
+      const menuLink = 'estimates';
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
       component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuId, menuLink);
-      component.clickMenu(menuId, menuLink);
 
       expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
     });
@@ -344,15 +356,21 @@ describe('AppComponent', () => {
       expect(routerSpy).not.toHaveBeenCalled();
     });
 
-    it('should click menu items', () => {
-      const spy = spyOn(component, 'navigateTo');
-      let menuId = 'left-nav-menu-item-estimate';
-      let link = 'estimates';
+    it('should navigate to menu link and select menu item when menu item is clicked', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const menuId = 'left-nav-menu-item-estimate';
+      const link = 'estimates';
+      const localMenuItems = featureMenuItems.map(item => ({ ...item }));
       component.showRightNavMenu = true;
-      component.featureMenuItems = featureMenuItems;
+      component.featureMenuItems = localMenuItems;
+
       component.clickMenu(menuId, link);
       fixture.detectChanges();
-      expect(spy).toHaveBeenCalled();
+
+      expect(routerSpy).toHaveBeenCalledWith([link], {});
+      const selectedItem = localMenuItems.find(mi => mi.id === menuId);
+      expect(selectedItem?.selected).toBeTrue();
     });
   });
 
@@ -373,14 +391,15 @@ describe('AppComponent', () => {
   });
 
   describe('setLanguage', () => {
-    it('set active language', () => {
+    it('should call setActiveLang with the given language when setLanguage is called', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'setActiveLang');
 
-      let lang = 'en-US';
+      const lang = 'en-US';
       component.setLanguage(lang);
 
       expect(translationSpy).toHaveBeenCalledTimes(1);
+      expect(translationSpy).toHaveBeenCalledWith(lang);
     });
   });
 
@@ -407,25 +426,57 @@ describe('AppComponent', () => {
   });
 
   describe('titleBarItemChanged', () => {
-    it('should titleBarItemChanged', () => {
-      let titleBarItem = new Estimate('abc');
+    it('should set titleBarItem to undefined when called with undefined', () => {
+      component.titleBarItem.set(new Estimate('abc'));
       component.titleBarItemChanged(undefined);
-      component.setTitleBarMode(TitleBarMode.Estimate);
-      component.titleBarItemChanged(titleBarItem);
-      component.titleBarItemNameChange(undefined);
-      component.titleBarItemNameChange(titleBarItem);
+      expect(component.titleBarItem()).toBeUndefined();
+    });
 
+    it('should set titleBarItem to undefined when called with an item whose id is not in the current URL', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/estimates');
+      const titleBarItem = new Estimate('abc');
+
+      component.titleBarItemChanged(titleBarItem);
+
+      expect(component.titleBarItem()).toBeUndefined();
+      expect(component.allTitleBarItems).toBeUndefined();
+    });
+
+    it('should set titleBarItem to the item when its id is found in the current URL', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/abc');
+      const titleBarItem = new Estimate('abc');
+
+      component.titleBarItemChanged(titleBarItem);
+
+      expect(component.titleBarItem()).toBe(titleBarItem);
+    });
+
+    it('should update the name of a matching item when titleBarItemNameChange is called with a known id', () => {
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/estimates/abc');
+      const titleBarItem = new Estimate('abc');
+      titleBarItem.name = 'Old Name';
       component.allTitleBarItems = [titleBarItem];
-      component.titleBarItemNameChange(titleBarItem);
-      component.setTitleBarMode(TitleBarMode.LabEqDatabase);
-      component.titleBarItemChanged(titleBarItem);
-      component.setTitleBarMode(TitleBarMode.LabEqRateTable);
-      component.titleBarItemChanged(titleBarItem);
-      expect(component.titleBarItem()).toBe(undefined);
+
+      const result = component.titleBarItemNameChange({ id: 'abc', name: 'New Name' });
+
+      expect(titleBarItem.name).toBe('New Name');
+      expect(result).toBe(titleBarItem);
+    });
+
+    it('should return the nameAndId as-is when allTitleBarItems is not set', () => {
+      component.allTitleBarItems = undefined;
+      const nameAndId = { id: 'xyz', name: 'Some Name' };
+
+      const result = component.titleBarItemNameChange(nameAndId);
+
+      expect(result).toBe(nameAndId);
     });
   });
   describe('constructor', () => {
-    it('should check constructor calls', async () => {
+    it('should hide right nav menu and schedule register as child when navigating to drawings', async () => {
       const mockEstimate = { id: '1', name: 'Estimate 1' };
       const mockUrl = '/drawings?estimateId=1';
       const router = TestBed.inject(Router);
@@ -476,7 +527,7 @@ describe('AppComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should check constructor calls for graphical-takeoff', async () => {
+    it('should hide right nav menu when navigating to graphical-takeoff', async () => {
       const mockEstimate = { id: '1', name: 'Estimate 1' };
       const mockUrl = '/graphical-takeoff';
       const router = TestBed.inject(Router);
@@ -510,7 +561,6 @@ describe('AppComponent', () => {
 
   describe('ngOnInit', () => {
     beforeEach(() => {
-      component.featureMenuItems = featureMenuItems;
       component.loadMenuItems();
     });
 
@@ -669,7 +719,7 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('multiWindow communication', () => {
     it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
@@ -981,7 +1031,7 @@ describe('AppComponent', () => {
   });
 
   describe('general', () => {
-    it('should not click menu with invalid key()', () => {
+    it('should not call clickMenu or clickMenuExpandCollapse when a non-enter non-space key is pressed', () => {
       let menuId = 'left-nav-menu-item-estimate';
       let menuLink = 'estimates';
       const clickMenuNavSpy = spyOn(component, 'clickMenu');
@@ -993,10 +1043,6 @@ describe('AppComponent', () => {
 
       expect(clickMenuNavSpy).not.toHaveBeenCalled();
       expect(clickMenuExpandCollapseSpy).not.toHaveBeenCalled();
-    });
-
-    it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY
-      expect(environment.drawingCompareSettings).toBeDefined();
     });
 
     it('should return the drawingCompareSettings', () => { // COVERAGE_ONLY

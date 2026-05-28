@@ -1,13 +1,13 @@
 import { FieldPath, Undefined } from "@hcworkspace/ecui/utils-common";;
-import { CostType } from './CostType';
-import { Estimate } from "./Estimate"
-import { EstimateItem, EstimateItemGroupRow } from './EstimateItem';
+import { CostType } from './cost-type';
+import { Estimate } from "./estimate"
+import { EstimateItem, EstimateItemGroupRow } from './estimate-item';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { CostTypeTemplates, AdjustmentMethod, CostItemFlags, ConversionUnitKey, CostCategory, CostTypeFlags } from "@hcworkspace/ecui/shared/cost-types/model";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { CostItem } from "./CostItem";
+import { CostItem } from './cost-item';
 
 describe('CostItem', () => {
   let subject: CostItem;
@@ -36,12 +36,17 @@ describe('CostItem', () => {
   const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes([ftDto, ydDto], [unitTypeDto], 'Number');
 
 
-  describe('component creation', () => {
-    it('should create', () => {
+  describe('constructor', () => {
+    it('should create with estimateId and generate default object keys when constructed', () => {
       subject = new CostItem('est-id', undefined);
       expect(subject).toBeDefined();
+      expect(subject.estimateId).toBe('est-id');
       CostItem.resetDefaults();
-      expect(subject.defaultObjectKeys().length).toBeTruthy();
+      const keys = subject.defaultObjectKeys();
+      expect(keys.length).toBeGreaterThan(0);
+      expect(keys).toContain(CostItem.nameof('conversion'));
+      expect(keys).toContain(CostItem.nameof('rate'));
+      expect(keys).toContain(CostItem.nameof('total'));
     });
   });
 
@@ -65,20 +70,24 @@ describe('CostItem', () => {
       expect(grossUnitCost).toBeUndefined();
     });
 
-    it('to dto', () => {
+    it('should serialize field values and exclude grossTotal and grossUnitCost when toDto is called', () => {
         subject = new CostItem('est-id', 'item-id');
         subject.conversion = 88;
-        let dto = subject.toDto(true);
+        const sparseDto = subject.toDto(true);
+        expect(sparseDto[CostItem.nameof('conversion')]).toEqual(88);
+        expect(sparseDto[CostItem.nameof('grossTotal')]).toBeUndefined();
+        expect(sparseDto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
 
-        dto = subject.toDto();
-
-        const dtoExpected: number = dto[CostItem.nameof("conversion")];
-        expect(subject.conversion).toEqual(dtoExpected);
+        const dto = subject.toDto();
+        expect(dto[CostItem.nameof('conversion')]).toEqual(88);
+        expect(dto[CostItem.nameof('grossTotal')]).toBeUndefined();
+        expect(dto[CostItem.nameof('grossUnitCost')]).toBeUndefined();
+        expect(dto[CostItem.nameof('rate')]).toBeDefined();
     });
   });
 
   describe ('fromDto', () => {  
-    it('from dto replace', () => {
+    it('should update field values from dto when sparse is false', () => {
       subject = new CostItem('est-id', 'item-id');
       expect(subject.getDefaultDescriptionOrName()).toBeUndefined();
       expect(subject.uniqueCollisionOnFieldChange('','')).toBeFalsy();
@@ -92,7 +101,7 @@ describe('CostItem', () => {
         expect(subject.conversion).toEqual(22);
       });
 
-    it('from dto undefined', () => {
+    it('should reset field to default when dto value is undefined and sparse is false', () => {
       subject = new CostItem('est-id', 'item-id');
 
       const dto = subject.toDto();
@@ -105,7 +114,7 @@ describe('CostItem', () => {
       expect(subject.conversion).toEqual(0);
     });
 
-    it('from dto undefined sparse', () => {
+    it('should preserve field value when dto value is undefined and sparse is true', () => {
       subject = new CostItem('est-id', 'item-id');
 
       const dto = subject.toDto();
@@ -118,19 +127,34 @@ describe('CostItem', () => {
   });
 
   describe('clearCalculationValues', () => {
-    it('clearCalculationValues', () => {
+    it('should reset all calculation fields to zero when called', () => {
       subject = new CostItem('est-id', 'item-id');
+      subject.conversion = 5;
+      subject.conversionAdjusted = 5;
+      subject.rate = 10;
+      subject.rateAdjusted = 10;
+      subject.quantity = 3;
+      subject.quantityAdjusted = 3;
+      subject.unitCostAdjusted = 15;
+      subject.totalAdjusted = 45;
+      subject.grossTotal = 45;
+      subject.grossUnitCost = 15;
       subject.clearCalculationValues();
       expect(subject.conversion).toBe(0);
+      expect(subject.conversionAdjusted).toBe(0);
+      expect(subject.rate).toBe(0);
+      expect(subject.rateAdjusted).toBe(0);
+      expect(subject.quantity).toBe(0);
+      expect(subject.quantityAdjusted).toBe(0);
+      expect(subject.unitCostAdjusted).toBe(0);
+      expect(subject.totalAdjusted).toBe(0);
+      expect(subject.grossTotal).toBe(0);
+      expect(subject.grossUnitCost).toBe(0);
     });
   });
 
   describe('recalcFromTakeoffQuantity', () => {
-    it('should calculate', () => {
-      subject = new CostItem('est-id', 'item-id');
-      subject.unitCost = 2;
-      subject.costType = costType;
-
+    it('should recalculate total and unitCost from takeoff quantity when various field values are set', () => {
       subject = new CostItem('est-id', 'item-id');
       subject.unitCost = 2;
       subject.costType = costType;
@@ -179,7 +203,7 @@ describe('CostItem', () => {
   });
 
   describe('calculateAdjustedFromBase', () => {
-    it('calculateAdjustedFromBase', () => {
+    it('should return correct adjusted value for each adjustment method when calculateAdjustedFromBase is called', () => {
       subject = CostItem.defaultRecord();
       subject.costType = costType;
 
@@ -237,7 +261,6 @@ describe('CostItem', () => {
     let ei: EstimateItem;
 
     beforeEach(() => {
-      subject = new CostItem('est-id', 'costitem-id');
       ei = new EstimateItem('est-id', 'item-id');
       subject = new CostItem('est-id', 'item-id');
       subject.rate = 0;
@@ -246,7 +269,7 @@ describe('CostItem', () => {
       subject.costAdjustment = 0;
     });
 
-    it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+    it ('should update rateAdjusted on costAdjustment change when costType is Labor', () => {
       subject.costType = costTypeLabor;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 4;
@@ -254,7 +277,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(4);
     });
 
-    it ('should update rateAdjusted on costAdjustment change when costItem has rate or price', () => {
+    it ('should update rateAdjusted on costAdjustment change when costType is Material', () => {
       subject.costType = costTypeMaterial;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 4;
@@ -270,7 +293,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(0);
     });
 
-    it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+    it ('should update rateAdjusted on costAdjustmentMethod change when costType is Labor', () => {
       subject.costType = costTypeLabor;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 2;
@@ -279,7 +302,7 @@ describe('CostItem', () => {
       expect(subject.rateAdjusted).toBe(-2);
     });
 
-    it ('should update rateAdjusted on costAdjustmentMethod change when costItem has rate or price', () => {
+    it ('should update rateAdjusted on costAdjustmentMethod change when costType is Material', () => {
       subject.costType = costTypeMaterial;
       ei.costItemsByCode[subject.costType.code] = subject;
       subject.costAdjustment = 2;
@@ -493,7 +516,7 @@ describe('CostItem', () => {
       }
     }
 
-    it('recalcCostItemValueChange Material', () => {
+    it('should correctly recalculate all material cost item fields when field values change', () => {
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costTypeMaterial;
 
@@ -731,7 +754,7 @@ describe('CostItem', () => {
   });
 
   describe('calculationIsInconsistentOn', () => {
-    it('calculationIsInconsistentOn', () => {
+    it('should return field name of first inconsistent field when cost item values do not match expected calculations', () => {
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costType;
 
@@ -790,7 +813,7 @@ describe('CostItem', () => {
   });
 
   describe('calculationIsConsistent', () => {
-    it('calculation Is Consistent',()=>{
+    it('should return truthy when cost item has a non-zero calculation value',()=>{
       subject = new CostItem('est-id', 'item-id');
       let isCostItemEmpty = subject.isCostItemEmpty;
       subject.costType = costType;
@@ -890,7 +913,7 @@ describe('CostItem', () => {
       subject = new CostItem('est-id', 'costitem-id');
     });
 
-    it('should check normal item, Labor', () => {
+    it('should allow or deny field changes correctly when costType is Labor', () => {
       subject.costType = costTypeLabor;
       subject.costCategory = costTypeLabor.costCategory;
 
@@ -935,7 +958,7 @@ describe('CostItem', () => {
       expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
     });
 
-    it('should check normal item, Material', () => {
+    it('should allow or deny field changes correctly when costType is Material', () => {
       subject.costType = costTypeMaterial;
       subject.costCategory = costTypeMaterial.costCategory;
 
@@ -975,7 +998,7 @@ describe('CostItem', () => {
       expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
     });
 
-    it('should check normal item, Subcontractor', () => {
+    it('should allow or deny field changes correctly when costType is Subcontractor', () => {
       subject.costType = costTypeSubcontractor;
       subject.costCategory = costTypeSubcontractor.costCategory;
 
@@ -1020,7 +1043,7 @@ describe('CostItem', () => {
       expect(subject.fieldChangeAllowed("quantityAdjustment", ChangeMethod.CellEdit)).toBeFalsy();
     });
 
-    it('should check normal item, other', () => {
+    it('should allow or deny field changes correctly when costType is Other', () => {
       subject.costType = costTypeOther;
       subject.costCategory = costTypeOther.costCategory;
 
@@ -1116,18 +1139,24 @@ describe('CostItem', () => {
   });
 
   describe('initializeCalculationValues', () => {
-    it('initialize Calculation Values',()=>{
+    it('should compute totalAdjusted from rate and takeoff quantity when initializeCalculationValues is called', ()=>{
       const costItem = new CostItem('est-id','id');
       costItem.rate = 15;
       costItem.costCategory = "material";
 
       CostItem.initializeCalculationValues(costItem, CostTypeFlags.ConversionZeroIsOne, 5);
       expect(costItem.totalAdjusted).toEqual(75);
+      expect(costItem.rateAdjusted).toEqual(15);
+      expect(costItem.unitCost).toEqual(15);
+      expect(costItem.unitCostAdjusted).toEqual(15);
+      expect(costItem.quantityAdjusted).toEqual(5);
+      expect(costItem.grossTotal).toEqual(75);
+      expect(costItem.grossUnitCost).toEqual(15);
     });
   });
 
   describe('calculateBaseQuantityFromAdjusted', () => {
-    it('calculateBaseQuantityFromAdjusted',()=>{
+    it('should return the same quantity value when no adjustment method is applied',()=>{
       //const templateFieldInfo = new TemplateFieldInfo(new FieldInfo('','',DataType.Boolean),'1','',true);
       subject = new CostItem('est-id', 'item-id');
       subject.costType = costType;

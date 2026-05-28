@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoData } from './estimate-info-data';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate } from '../../../data/estimate';
 import { EventEmitter } from '@angular/core';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { DataEntryCell } from './dataentryrowcell';
+import { DataEntryCell } from './data-entry-cell.interface';
 
 describe(EstimateInfoData.name, () => {
   let subject: EstimateInfoData;
@@ -47,54 +47,76 @@ describe(EstimateInfoData.name, () => {
   });
 
   describe('constructor', () => {
-    it('should have maps', () => {
+    it('should initialize dropdown maps with empty first entry and correct total length when constructed', () => {
       expect(subject.estimateTypeValueToTextMap?.length).toBe(7 + 1);
       expect(subject.estimateStatusValueToTextMap?.length).toBe(6 + 1);
       expect(subject.bidStatusValueToTextMap?.length).toBe(4 + 1);
+
+      expect(subject.estimateTypeValueToTextMap[0].value).toBe('');
+      expect(subject.estimateStatusValueToTextMap[0].value).toBe('');
+      expect(subject.bidStatusValueToTextMap[0].value).toBe('');
     });
 
-    it('should have estimateDataEntryRows', () => {
+    it('should create estimate data entry rows with correct row and cell structure when constructed', () => {
       expect(subject.estimateDataEntryRows?.length).toBe(7);
       expect(subject.estimateDataEntryRows[0].dataEntryCells?.length).toBe(2);
       expect(subject.estimateDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.jobEstimate.jobSize");
+      expect(subject.estimateDataEntryRows[0].dataEntryCells[1].fieldName).toBe("sections.jobEstimate.jobUnit");
+      expect(subject.estimateDataEntryRows[1].dataEntryCells?.length).toBe(2);
+      expect(subject.estimateDataEntryRows[1].dataEntryCells[0].fieldName).toBe("sections.jobEstimate.jobCode");
     });
 
-    it('should have clientDataEntryRows', () => {
+    it('should create client data entry rows with correct row and cell structure when constructed', () => {
       expect(subject.clientDataEntryRows?.length).toBe(11);
       expect(subject.clientDataEntryRows[0].dataEntryCells?.length).toBe(1);
       expect(subject.clientDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.client.name");
+      expect(subject.clientDataEntryRows[5].dataEntryCells?.length).toBe(2);
+      expect(subject.clientDataEntryRows[5].dataEntryCells[0].fieldName).toBe("sections.client.stateOrProvince");
     });
 
-    it('should have clientDataEntryWideRows', () => {
+    it('should create client data entry wide rows with correct row and cell structure when constructed', () => {
       expect(subject.clientDataEntryWideRows?.length).toBe(8);
       expect(subject.clientDataEntryWideRows[0].dataEntryCells?.length).toBe(1);
       expect(subject.clientDataEntryWideRows[0].dataEntryCells[0].fieldName).toBe("sections.client.name");
+      expect(subject.clientDataEntryWideRows[4].dataEntryCells?.length).toBe(2);
+      expect(subject.clientDataEntryWideRows[4].dataEntryCells[0].fieldName).toBe("sections.client.city");
     });
   });
 
   describe('buildTabs', () => {
-    it('should buildTabs', () => {
+    it('should populate allDataEntryLogics and logic row matrices when buildTabs is called', () => {
       subject.buildTabs();
       expect(subject.allDataEntryLogics?.length).toBe(11 + 12);
+      expect(subject.estimateDataEntryLogicRows?.length).toBe(7);
+      expect(subject.estimateDataEntryLogicRows[0]?.length).toBe(2);
+      expect(subject.clientDataEntryLogicRows?.length).toBe(11);
+      expect(subject.clientDataEntryLogicRows[0]?.length).toBe(1);
     });
   });
 
   describe('setupUnits', () => {
-    it('should setupUnits', () => {
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.UnitAutoComplete} as DataEntryCell;
-      let logic = subject.dataEntryCellToLogic(cell);
-      subject.allDataEntryLogics = [logic];
+    it('should call setUpUnitAutoComplete only on UnitAutoComplete logics when setupUnits is called', () => {
+      let unitCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.UnitAutoComplete} as DataEntryCell;
+      let unitLogic = subject.dataEntryCellToLogic(unitCell);
 
-      let spy = spyOn(logic,'setUpUnitAutoComplete');
+      let textCell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell;
+      let textLogic = subject.dataEntryCellToLogic(textCell);
+
+      subject.allDataEntryLogics = [unitLogic, textLogic];
+
+      let unitSpy = spyOn(unitLogic, 'setUpUnitAutoComplete');
+      let textSpy = spyOn(textLogic, 'setUpUnitAutoComplete');
 
       let unit = { code: "ft"} as UnitWithCode;
       subject.setupUnits([unit]);
-      expect(spy).toHaveBeenCalled();
+
+      expect(unitSpy).toHaveBeenCalledWith([unit]);
+      expect(textSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('dataEntryCellToLogic', () => {
-    it('should boolean combo', () => {
+    it('should set comboBoxSelectedId to string boolean value when cell has Boolean type and ComboBox mode', () => {
       let cell = { dataType: DataType.Boolean, dataEntryMode: DataEntryMode.ComboBox, fieldName: "testBoolean"} as DataEntryCell;
 
       subject.estimateInfo["testBoolean"] = true;
@@ -107,16 +129,15 @@ describe(EstimateInfoData.name, () => {
       expect(logic.comboBoxSelectedId ).toBe("false");
     });
 
-    it('should isReadOnly', () => {
+    it('should set disabled to true when cell isReadOnly', () => {
       let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, isReadOnly: true} as DataEntryCell;
       let logic = subject.dataEntryCellToLogic(cell);
-      logic = subject.dataEntryCellToLogic(cell);
       expect(logic.disabled).toBe(true);
     });
   });
 
   describe('languageChanged', () => {
-    it('should call localeChanged on data entries when languageChanged', () => {
+    it('should call localeChanged on textInputLogic entries when languageChanged is called', () => {
       let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell;
       let logic = subject.dataEntryCellToLogic(cell);
       subject.allDataEntryLogics = [logic];
@@ -128,7 +149,7 @@ describe(EstimateInfoData.name, () => {
   });
 
   describe('cellValueChanged', () => {
-    it('should call "updated" if the data changes and not call "updated" if the data does not change', () => {
+    it('should emit updated event with fieldName and oldValue when value changes, and not emit when value is unchanged', () => {
       subject.estimateInfo.sections.jobEstimate.jobCode = "testCode";
       let fieldName = "sections.jobEstimate.jobCode";
       let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, fieldName: fieldName} as DataEntryCell;
@@ -138,10 +159,12 @@ describe(EstimateInfoData.name, () => {
       let spy = spyOn(subject.updated, 'emit');
       subject.cellValueChanged ("id", fieldName, DataType.String, "testCode");
       expect(spy).toHaveBeenCalledTimes(0);
+
       subject.cellValueChanged ("id", fieldName, DataType.String, "newCode");
       expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: fieldName, oldValue: "testCode" }));
 
-      // check defaultValueFromDataType
+      // check defaultValueFromDataType: undefined field treated as default empty string
       subject.estimateInfo.sections.jobEstimate.jobCode = undefined;
       subject.cellValueChanged ("id", fieldName, DataType.String, "");
       expect(spy).toHaveBeenCalledTimes(1);

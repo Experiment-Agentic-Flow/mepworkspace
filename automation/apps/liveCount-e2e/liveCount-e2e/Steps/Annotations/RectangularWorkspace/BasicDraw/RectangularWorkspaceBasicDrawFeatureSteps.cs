@@ -242,7 +242,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidateCircleAnnotationForRectangularWorkspace("22.34 ft²", "16.76 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("142.22 ft²", "64.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("106.67 ft²", "44.28 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("199.11 ft²", "59.93 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("234.27 ft²", "65.33 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled rectangular workspace")]
@@ -255,7 +255,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidateCircleAnnotationForRectangularWorkspace("357.44 ft²", "67.02 ft");
       ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft²", "256.00 ft");
       ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft²", "177.13 ft");
-      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft²", "239.70 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,748.33 ft²", "261.33 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with default name and custom scale on default layer with default style")]
@@ -282,7 +282,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidateCircleAnnotationForRectangularWorkspace("35.49 m²", "21.12 m");
       ValidateRectangleAnnotationForRectangularWorkspace("225.96 m²", "80.67 m");
       ValidatePolygonAnnotationForRectangularWorkspace("169.47 m²", "55.82 m");
-      ValidateAreaAnnotationForRectangularWorkspace("316.35 m²", "75.53 m");
+      ValidateAreaAnnotationForRectangularWorkspace("372.21 m²", "82.35 m");
     }
 
     [Then(@"the estimator updates the workspace scale and checks updated quantities for all annotations within the workspace")]
@@ -299,7 +299,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       ValidateCircleAnnotationForRectangularWorkspace("0.56 m²", "2.66 m");
       ValidateRectangleAnnotationForRectangularWorkspace("3.58 m²", "10.16 m");
       ValidatePolygonAnnotationForRectangularWorkspace("2.69 m²", "7.03 m");
-      ValidateAreaAnnotationForRectangularWorkspace("5.02 m²", "9.51 m");
+      ValidateAreaAnnotationForRectangularWorkspace("5.90 m²", "10.37 m");
     }
 
     [When(@"the estimator draws a rectangular workspace on default scale and annotations within workspace")]

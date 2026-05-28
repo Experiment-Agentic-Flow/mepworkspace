@@ -38,21 +38,21 @@
         @if (showStatusButtons()) {
           <div class="status-buttons">
             <modus-wc-tooltip content="Mapped Source Fields" position="bottom">
-              <button class="status-btn status-success">
+              <button class="status-btn status-success" [class.active]="isMappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Mapped)">
                 <modus-wc-icon name="check_circle" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.mapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Unmapped Source Fields" position="bottom">
-              <button class="status-btn status-danger">
+              <button class="status-btn status-danger" [class.active]="isUnmappedFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Unmapped)">
                 <modus-wc-icon name="cancel_circle_outline" size="xs"></modus-wc-icon>
                 <span>{{ mappingStatusCounts()?.unmapped }}</span>
               </button>
             </modus-wc-tooltip>
 
             <modus-wc-tooltip content="Ignored Source Fields" position="bottom">
-              <button class="status-btn status-ignored">
+              <button class="status-btn status-ignored" [class.active]="isIgnoredFilterActive()" (click)="onMappingFilterClick(MappingStepStatus.Ignored)">
                 <img
                   src="/assets/images/icons/circle-ignore-outline-icon.svg"
                   alt="Ignored"
@@ -96,16 +96,16 @@
         @if (isComparisonStep()) {
           <div class="status-buttons">
             <button class="summary-tag total-tag" [class.active]="isTotalFilterActive()" (click)="onTotalFilterClick()">
-              Total: {{ comparisonSummary()?.summary?.totalProducts }}
+              Total: {{ comparisonSummary()?.summary?.totalProducts | number:'1.0-0' }}
             </button>
             <button class="summary-tag new-tag" [class.active]="isNewFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.New)">
-              New: {{ comparisonSummary()?.summary?.newProducts }}
+              New: {{ comparisonSummary()?.summary?.newProducts | number:'1.0-0' }}
             </button>
             <button class="summary-tag updated-tag" [class.active]="isUpdatedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Updated)">
-              Updated: {{ comparisonSummary()?.summary?.updatedProducts }}
+              Updated: {{ comparisonSummary()?.summary?.updatedProducts | number:'1.0-0' }}
             </button>
             <button class="summary-tag unchanged-tag" [class.active]="isUnchangedFilterActive()" (click)="onStatusFilterClick(ComparisonProductStatus.Unchanged)">
-              Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts }}
+              Unchanged: {{ comparisonSummary()?.summary?.unchangedProducts | number:'1.0-0' }}
             </button>
           </div>
         }
