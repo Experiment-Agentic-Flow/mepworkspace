@@ -58,8 +58,25 @@
             border-right: 1px solid $dev_extreme_gray;
 
             &.dx-group-row {
+              .dx-command-expand,
+              .dx-datagrid-first-header {
+                background-color: $col_neutral_white;
+                padding-top: 0;
+
+                .dx-datagrid-group-row-container {
+                  background-color: inherit;
+                  padding-top: 0;
+                }
+              }
+
               .dx-command-edit {
                 border-left: 1px solid $dev_extreme_gray;
+                background-color: $col_neutral_white;
+                padding-top: 0;
+              }
+
+              td {
+                padding-top: 0;
               }
             }
 
@@ -78,7 +95,7 @@
 
                   &.dx-command-expand,
                   &.dx-command-edit {
-                    background-color: transparent !important;
+                    // background-color: transparent !important;
 
                     div.dx-template-wrapper {
                       background-color: transparent !important;
