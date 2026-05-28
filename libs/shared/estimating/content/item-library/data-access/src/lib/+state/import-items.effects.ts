@@ -299,10 +299,10 @@ export class ImportItemsEffects {
           },
           abortSignal: signal,
           metadata: {
-            ...(file.name.endsWith('.csv')
+            ...(file.name.toLowerCase().endsWith('.csv')
               ? {
                   source: 'Csv',
-                  database: file.name.replace('.csv', ''),
+                  database: file.name.slice(0, file.name.lastIndexOf('.'))
                 }
               : {}),
           },
