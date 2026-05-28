@@ -491,7 +491,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('initialization', () => {
     describe('multiWindowMessage$', () => {
       it('should handle AddNewEstimateItem event', () => {
         // Setup
@@ -772,6 +772,7 @@ describe('EstimateComponent', () => {
       expect(clearGridRowsSpy).toHaveBeenCalled();
       expect(resetSpy).toHaveBeenCalled();
       expect((component as any).deleted).toBeFalse();
+      expect(component.estimatesUrl).toBe('/projects/1/estimates');
     });
 
     it('should not request estimate data on init when estimate is deleted', () => {
@@ -786,7 +787,7 @@ describe('EstimateComponent', () => {
       expect((component as any).deleted).toBeTrue();
     });
 
-    it('should wbsItemsCreateFailed$', () => {
+    it('should not call clearCreateWbsItemsFailed when no estimate is loaded', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsItemsFailed');
       const failure: {wbsItems: WbsItemForService[], error: HttpErrorResponse } = { wbsItems: [], error: { error: { status: 404}} as HttpErrorResponse }
@@ -795,7 +796,7 @@ describe('EstimateComponent', () => {
       expect(spy).toHaveBeenCalledTimes(0); // no estimate
     });
 
-    it('should wbsHierarchiesCreateFailed$', () => {
+    it('should not call clearCreateWbsHierarchiesFailed when no estimate is loaded', () => {
       const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
       const spy = spyOn(wbsLoadSaveStub, 'clearCreateWbsHierarchiesFailed');
       const failure: {wbsHierarchies: WbsHierarchyForService[], error: HttpErrorResponse} = { wbsHierarchies: [], error: { error: { status: 404}} as HttpErrorResponse };
@@ -807,7 +808,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('showServiceFailureSnackBar', () => {
-    it('should showServiceFailureSnackBar', () => {
+    it('should display formatted error message in snackbar when service failure occurs', () => {
       const spy = spyOn(component, 'showSnackbar');
       const translation = { translate: (key: string, params?: any) => key } as TranslocoService;
       const httpErrorResponse = { status: 404 } as HttpErrorResponse;
@@ -837,7 +838,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('loadEstimateData', () => {
-    it('loadEstimateFromId', fakeAsync(() => {
+    it('should load all estimate data including cost types wbs hierarchies and items when called', fakeAsync(() => {
       const ctMat = new CostTypeDto();
       ctMat.name = 'Material';
       ctMat.code = 'Material';
@@ -907,7 +908,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('doProcessAddedEstimateItems', () => {
-    it('doProcessAddedEstimateItems', () => {
+    it('should process added estimate items and handle image duplication for non-assembly items', () => {
       component.doProcessAddedEstimateItems([]);
 
       const meDto = new MEPEstimateDto();
@@ -970,14 +971,15 @@ describe('EstimateComponent', () => {
   });
 
   describe('setupEstimateDataAccess', () => {
-    it('should setupEstimateDataAccess', () => {
+    it('should initialize estimateDataAccess when called', () => {
       component.setupEstimateDataAccess();
       expect(component.estimateDataAccess).toBeDefined();
+      expect(component.estimateDataAccess.isBusyAdding()).toBeFalse();
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should showTrackableChangeAddErrorMessage', () => {
+  describe('showTrackableChangeAddErrorMessage', () => {
+    it('should display add error snackbar when estimate item add operation fails', () => {
       const estimateItem = new EstimateItem(component.estimate, "estitem1");
       const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const error = {} as HttpErrorResponse;
@@ -989,8 +991,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should showTrackableChangeUpdateErrorMessage by the same Method', () => {
+  describe('showTrackableChangeUpdateErrorMessage', () => {
+    it('should display update-by-method error snackbar when all changes use the same change method', () => {
       const estimateItem = new EstimateItem(component.estimate, "123");
       const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
       const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
@@ -1005,8 +1007,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should showTrackableChangeUpdateErrorMessage by different Method', () => {
+  describe('showTrackableChangeUpdateErrorMessage', () => {
+    it('should display generic update error snackbar when changes use different change methods', () => {
       const estimateItem = new EstimateItem(component.estimate, "123");
       const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
       const trackableChangeUpdate2 = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
@@ -1021,8 +1023,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should showTrackableChangeUpdateErrorMessage for EstInfo', () => {
+  describe('showTrackableChangeUpdateErrorMessage', () => {
+    it('should display estimate info update error snackbar when estimate info update fails', () => {
       const trackableChangeUpdateEstInfo = new TrackableChangeUpdate (component.estimate.id, component.estimate.id, component.estimate.typeId, "id");
       const error = {} as HttpErrorResponse;
       const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdateEstInfo], error: error};
@@ -1033,8 +1035,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should showTrackableChangeDeleteErrorMessage', () => {
+  describe('showTrackableChangeDeleteErrorMessage', () => {
+    it('should display delete error snackbar when estimate item delete operation fails', () => {
       const estimateItem = new EstimateItem(component.estimate, "estitem1");
       const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
       const error = {} as HttpErrorResponse;
@@ -1057,7 +1059,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('general', () => {
+  describe('gridCellInteraction', () => {
     it('should show delete option when user click on a single cell', () => { // COVERAGE_ONLY
       setupGrid(component);
 
@@ -1222,7 +1224,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  xit('clear deleted WbsType', () => {
+  xit('should clear wbs type from estimate when wbs hierarchy is deleted', () => {
     let estimate = new Estimate('21', 'test 1');
     const wbsType = new WbsType('1', '1', 'test', 'code');
     const wbsHierarchy = new WbsHierarchy('1', '1', 'test', 'code');
@@ -1240,7 +1242,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('calculateHeight', () => {
-    it('calculate Height', () => {
+    it('should set grid height when chip items exist and calculate height is called', () => {
       const sorts = [
         new ViewSortInfo(EstimateItem.typeId, 'code', 'Code', DataType.String),
         new ViewSortInfo(EstimateItem.typeId, 'description', 'Description', DataType.String),
@@ -1373,8 +1375,8 @@ describe('EstimateComponent', () => {
   });
 
 
-  describe('general', () => {
-    it('should Find items', () => {
+  describe('findItems', () => {
+    it('should find items and navigate with find next and find previous when items match', () => {
       setupGrid(component);
       setupRows(20, component);
       const descColIndex = component.spreadsheet.viewState.columns.findIndex((col) => col.fieldName === 'description');
@@ -1447,14 +1449,14 @@ describe('EstimateComponent', () => {
   });
 
   describe('setManageTotalsPagePanelVisibilty', () => {
-    it('manageTotalsPage', () => {
+    it('should show manage totals page panel and handle confirm and cancel when visibility is true', () => {
       component.setManageTotalsPagePanelVisibilty(true);
       expect(component.showManageTotalsPage).toBeTruthy();
       component.totalsPageConfirmOk();
       component.totalsPageConfirmCancel();
     });
 
-    it('on navigating back to estimate grid', () => {
+    it('should hide manage totals page panel when visibility is set to false', () => {
       //const value = {showTotalsPageItems: false }
       component.setManageTotalsPagePanelVisibilty(false);
       expect(component.showManageTotalsPage).toBeFalsy();
@@ -1462,17 +1464,18 @@ describe('EstimateComponent', () => {
   });
 
   describe('restoreTotalsPageItem', () => {
-    it('restoreTotalsPageItem', () => {
+    it('should add totals page item to estimate when restored', () => {
+      const initialLength = component.estimate.totalsPageItems.length;
       const totalsPageItem = new TotalsPageItem('', '1', 'item1', TotalsPageItemType.Markup, MarkupCalcType.Percent);
       // Don't spy or it'll be stubbed
       //const spy = spyOn(component, 'totalsPageItemFieldChanged');
       component.restoreTotalsPageItem(totalsPageItem);
-      expect(component.estimate.totalsPageItems.length).toBeTruthy();
+      expect(component.estimate.totalsPageItems.length).toBe(initialLength + 1);
     });
   });
 
   describe('totalsPageItemAdded', () => {
-    it('add/remove item', () => {
+    it('should set estimateId on added totals page item and support undo redo', () => {
       component.changeView(ViewInfoKeys.TotalsPage);
       expect(component.panelToolbarItemTakeoffCalc.disabled).toBeTruthy();
 
@@ -1680,8 +1683,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('get project estimates', () => {
+  describe('project estimates and cost library subscriptions', () => {
+    it('should subscribe to project estimates and cost libraries on init', () => {
       const estimate = new MEPEstimateDto();
       estimate.projectId = '2';
 
@@ -1735,7 +1738,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('spreadSheetSelectedItemChanged', () => {
-    it('spreadSheetSelectedItemChanged', () => {
+    it('should update takeoff calculator estimate item and notify multi window manager when selection changes', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
 
       expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
@@ -1818,7 +1821,7 @@ describe('EstimateComponent', () => {
   describe('setTakeoffCalculatorEstimateItem', () => {
     const eid = 'eid';
 
-    it('most cases', () => {
+    it('should set takeoff calculator estimate item for various item types including assembly header and member', () => {
       // Footer case
       component.setTakeoffCalculatorEstimateItem(new EstimateItemParentFooter(eid, '0'));
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1853,7 +1856,7 @@ describe('EstimateComponent', () => {
       component.setTakeoffCalculatorEstimateItem(child);
     });
 
-    it('formula not found for assembly header', () => {
+    it('should still set takeoff calculator item when formula is not found for assembly header', () => {
       const header = new EstimateItem(eid, '1');
       header.assemblyHeaderId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
@@ -1863,7 +1866,7 @@ describe('EstimateComponent', () => {
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     });
 
-    it('formula not found for est item', () => {
+    it('should still set takeoff calculator item when formula is not found for estimate item', () => {
       const estItem = new EstimateItem(eid, '0');
       estItem.formulaId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
@@ -1871,7 +1874,7 @@ describe('EstimateComponent', () => {
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     });
 
-    it('getFormulaFromEstItem error', () => {
+    it('should still set takeoff calculator item when formula retrieval throws an error', () => {
       const estItem = new EstimateItem(eid, '0');
       estItem.formulaId = '1';
       estItem.assemblyHeaderId = undefined;
@@ -1958,7 +1961,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('simplePopupOk', () => {
-    it('should show simplePopupOk', () => {
+    it('should hide simple modal when simplePopupOk is called', () => {
       const spy = spyOn(component.simpleModal, 'hide');
       component.simplePopupOk();
 
@@ -1967,7 +1970,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('updateFromLinkedMeasurementsConfirmOk', () => {
-    it('updateFromLinkedMeasurementsConfirmOk', () => {
+    it('should hide modal and emit confirm clicked when ok is pressed', () => {
       const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
       const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
       const spyConfirmClicked = spyOn(modalAdapter, 'confirmClicked');
@@ -1979,7 +1982,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('updateFromLinkedMeasurementsConfirmCancel', () => {
-    it('updateFromLinkedMeasurementsConfirmCancel', () => {
+    it('should hide modal and emit cancel clicked when cancel is pressed', () => {
       const spyHide = spyOn(component.updateFromLinkedMeasurementsConfirmModal, 'hide');
       const modalAdapter = component.modalAdapters.find((mw) => mw.id == ModalAdapterIds.UpdateFromLinkedMeasurementsConfirmModal);
       const spyCancelClicked = spyOn(modalAdapter, 'cancelClicked');
@@ -2035,7 +2038,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
+  describe('takeoffCalculatorService changes', () => {
     function createComponent() {
       fixture = TestBed.createComponent(EstimateComponent);
       component = fixture.componentInstance;
@@ -2070,7 +2073,7 @@ describe('EstimateComponent', () => {
       expect(onAddOrSubtractSpy).toHaveBeenCalledWith(result, ChangeMethod.SubtractQuantity);
     });
 
-    it('should not call applyTakeoffCalculatorResult function if change value is null after change detection', () => {
+    it('should not call applyTakeoffCalculatorResult when change value is null', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
       createComponent();
       const onAddOrSubtractSpy = spyOn(component.takeoffQuantityChange, 'applyTakeoffCalculatorResult');
@@ -2148,7 +2151,7 @@ describe('EstimateComponent', () => {
   // });
 
   // This file was TOO long (2400+ lines), and below is just one way to break it apart
-  describe('general', () => {
+  describe('estimateWbsAlternates', () => {
     it('estWbsAlterTests', () => { // COVERAGE_ONLY
       estWbsAlterTests(component);
     });
@@ -2157,7 +2160,7 @@ describe('EstimateComponent', () => {
   // I managed to bring Branches to > 80% on 6/16/2022!
 
   describe('panelToolbarChangeView', () => {
-    it('PanelToolbarHelper should work', () => {
+    it('should update item texts and change views when panelToolbarChangeView is called', () => {
       expect(component.panelToolbarHelper).toBeDefined();
 
       component.panelToolbarHelper.updateItemTexts('prefix.', <any>{ translate: (key: string) => key });
@@ -2451,7 +2454,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('isTakeoffView', () => {
-    it('should isTakeoffView', () => {
+    it('should return true when view key is Takeoff and false otherwise', () => {
       expect(component.isTakeoffView(undefined)).toBe(false);
 
       const viewInfo = new ViewInfo();
@@ -2463,7 +2466,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('isTotalsPageView', () => {
-    it('should isTotalsPageView', () => {
+    it('should return true when view key is TotalsPage and false otherwise', () => {
       expect(component.isTotalsPageView(undefined)).toBe(false);
 
       const viewInfo = new ViewInfo();
@@ -2476,7 +2479,7 @@ describe('EstimateComponent', () => {
 
 
   describe('isSortingViewDisabled', () => {
-    it('should isSortingViewDisabled', () => {
+    it('should be disabled when view is Takeoff or TotalsPage and enabled otherwise', () => {
       const viewState = TestBed.inject(ViewState);
       const viewInfo = new ViewInfo();
       const spy = spyOn(viewState, 'getViewInfo');
@@ -2494,7 +2497,7 @@ describe('EstimateComponent', () => {
 
 
   describe('isFilteringViewDisabled', () => {
-    it('should isFilteringViewDisabled', () => {
+    it('should be disabled when view is Takeoff or TotalsPage and enabled otherwise', () => {
       const viewState = TestBed.inject(ViewState);
       const viewInfo = new ViewInfo();
       const spy = spyOn(viewState, 'getViewInfo');
@@ -2511,7 +2514,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('filteringViewDisabledEmptyStateData', () => {
-    it('should filteringViewDisabledEmptyStateData', () => {
+    it('should return empty state data for Takeoff and TotalsPage views and undefined for other views', () => {
       const viewState = TestBed.inject(ViewState);
       const viewInfo = new ViewInfo();
       const spy = spyOn(viewState, 'getViewInfo');
@@ -2539,7 +2542,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('sortingViewDisabledEmptyStateData', () => {
-    it('should sortingViewDisabledEmptyStateData', () => {
+    it('should return empty state data for Takeoff and TotalsPage views and undefined for other views', () => {
       const viewState = TestBed.inject(ViewState);
       const viewInfo = new ViewInfo();
       const spy = spyOn(viewState, 'getViewInfo');
@@ -2622,8 +2625,8 @@ describe('EstimateComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should update canvas tab opening status based on the estimates store', () => {
+  describe('canvas tab opening spinner', () => {
+    it('should show spinner when canvas tab is opening according to the estimates store', () => {
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimatesFacade, 'isCanvasTabOpening$', 'get').and.returnValue(of(true));
 
@@ -2636,7 +2639,7 @@ describe('EstimateComponent', () => {
   });
 
   describe('hideItemExplorer', () => {
-    it('should hideItemExplorer', () => {
+    it('should send message to child and close dialog when hideItemExplorer is called with an estimate item', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
       const estimateItem = new EstimateItem("estid", "estItemId");
 

@@ -243,7 +243,9 @@
           line-height: 16px;
           cursor: pointer;
           border: 1.5px solid transparent;
-          transition: border-color 0.15s ease, box-shadow 0.15s ease;
+          transition:
+            border-color 0.15s ease,
+            box-shadow 0.15s ease;
 
           &:hover {
             border-color: currentColor;
@@ -347,6 +349,10 @@
           .options-dropdown modus-wc-button .modus-wc-btn {
             max-width: 40px;
           }
+
+          .continue-btn .menu-wrapper {
+            z-index: 1001 !important;
+          }
         }
       }
 
@@ -423,10 +429,10 @@
     ::ng-deep modus-wc-dropdown-menu:has(.approve-confirmation) .modus-wc-menu {
       border-radius: 16px;
       border: none;
-      box-shadow: 
-        0px -4px 6px -4px #0000001A,
-        0px 4px 6px -4px #0000001A, 
-        0px 10px 15px -3px #0000001A;
+      box-shadow:
+        0px -4px 6px -4px #0000001a,
+        0px 4px 6px -4px #0000001a,
+        0px 10px 15px -3px #0000001a;
     }
   }
 

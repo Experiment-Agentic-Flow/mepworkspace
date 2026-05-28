@@ -258,28 +258,28 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should onNextItemClicked', () => {
+  it('should emit moveToNextPrevItem with previous false and moveToZero false when onNextItemClicked is called without shift key', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onNextItemClicked(new MouseEvent('click'));
-    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: false});
+    expect(emit).toHaveBeenCalledOnceWith({previous: false, moveToZero: false});
   });
 
-  it('should onPreviousItemClicked', () => {
+  it('should emit moveToNextPrevItem with previous true and moveToZero false when onPreviousItemClicked is called without shift key', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click'));
-    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: false});
+    expect(emit).toHaveBeenCalledOnceWith({previous: true, moveToZero: false});
   });
 
-  it('should onNextItemClicked with shift key', () => {
+  it('should emit moveToNextPrevItem with moveToZero true when onNextItemClicked is called with shift key', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onNextItemClicked(new MouseEvent('click', {shiftKey: true}));
-    expect(emit).toHaveBeenCalledWith({previous: false, moveToZero: true});
+    expect(emit).toHaveBeenCalledOnceWith({previous: false, moveToZero: true});
   });
 
-  it('should onPreviousItemClicked with shift key', () => {
+  it('should emit moveToNextPrevItem with previous true and moveToZero true when onPreviousItemClicked is called with shift key', () => {
     const emit = spyOn(component.moveToNextPrevItem, 'emit');
     component.onPreviousItemClicked(new MouseEvent('click', {shiftKey: true}));
-    expect(emit).toHaveBeenCalledWith({previous: true, moveToZero: true});
+    expect(emit).toHaveBeenCalledOnceWith({previous: true, moveToZero: true});
   });
 
   it('should clear the new pass when is called onAddOrSubtractOrUpdateClicked', () => {
@@ -302,20 +302,34 @@ describe('TakeoffCalculatorComponent', () => {
     expect(onUpdateSpy).toHaveBeenCalled();
   });
 
-  it('should emit onAddResult and onSubtractResult', () => {
+  it('should emit addToQuantity with result value when onAddClicked is called with non-zero result', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
     component.onAddClicked();
-    expect(onAddSpy).toHaveBeenCalled();
+    expect(onAddSpy).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+      formulaResults: jasmine.arrayContaining([jasmine.objectContaining({ value: 12 })]),
+      passRemark: '',
+    }));
+  });
 
+  it('should emit subtractFromQuantity with result value when onSubtractClicked is called with non-zero result', () => {
     component.calculationResultLogic.setValueDirect(12);
     const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
-    expect(onSubSpy).toHaveBeenCalled();
+    expect(onSubSpy).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+      formulaResults: jasmine.arrayContaining([jasmine.objectContaining({ value: 12 })]),
+      passRemark: '',
+    }));
+  });
 
+  it('should emit updateQuantity when onUpdateClicked is called', () => {
     const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
     component.onUpdateClicked();
-    expect(onUpdateSpy).toHaveBeenCalled();
+    expect(onUpdateSpy).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+      passRemark: '',
+      values: jasmine.any(Array),
+      formulaResults: jasmine.any(Array),
+    }));
   });
 
   it('should not emit onAddResult and onSubtractResult if the result is 0' , () => {
@@ -963,11 +977,15 @@ describe('TakeoffCalculatorComponent', () => {
     expect(values.length).toBe(2);
     expect(values[1].value).toBe(10);
 
-    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
+    // Test onValueChange using the real updateCalculatorValueChange with proper state
+    component.takeoffCalculatorState.variablesList = [new Variable('id2', 'Wall height', 'ft')];
+    component.takeoffCalculatorValues = [];
 
-    component.onValueChange('Wall height', 10, '', '', '', false);
+    component.onValueChange('Wall height', 99, '', '', '', false);
 
     expect(component.isTakeoffCalcValueChanged).toBeTruthy();
+    expect(component.takeoffCalculatorValues.some(v => v.name === 'Wall height' && v.value === 99)).toBeTrue();
+    expect(component.calculationResultLogic.floatingPointValue).toBe(0);
   });
 
   it('calculateQuantityResult', () => {
@@ -1101,7 +1119,7 @@ describe('TakeoffCalculatorComponent', () => {
 
   });
 
-  it('ngOnChanges- On Error message change', () => {
+  it('should update state error message when ngOnChanges receives errorMessage change', () => {
     component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculatorState.setErrorMessage('');
     component.ngOnChanges({ errorMessage: new SimpleChange('', 'error', true) });
@@ -1112,10 +1130,10 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
   });
 
-  it('on 2D Takeoff Click', () => {
+  it('should emit takeoff2DButtonClicked when onTakeoff2DClicked is called', () => {
     const spy = spyOn(component.takeoff2DButtonClicked, 'emit');
     component.onTakeoff2DClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   xit('should link with selected annotation length value when variable unit type is Length using variable unit code', () => {
@@ -1367,7 +1385,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
   });
 
-  it('should not link when variable text input has error', () => {
+  it('should not link when variable text input has error when onLinkButtonClick is called', () => {
     const variable = new Variable();
     variable.id = '1';
     variable.unit = 'floor';
@@ -1378,7 +1396,6 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.setInitialValue(2);
     takeoffVariable.textInputLogic.errorCode = 'error';
     takeoffVariable.variable = variable;
-    //takeoffVariable.linked = false;
     component.canLinkVariables = true;
     const annotationLength = 10.34;
     component.selectedAnnotationGroup = {
@@ -1388,16 +1405,10 @@ describe('TakeoffCalculatorComponent', () => {
     } as LengthTakeoffAnnotationGroup;
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
-    //component.annotationLength = undefined;
-    //component.annotationCount = undefined;
-
-    //let emitSpy = spyOn(component.onLinkingVariable, 'emit');
-    //let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
     component.onLinkButtonClick(takeoffVariable);
 
-    //expect(doUnitConversionSpy).toHaveBeenCalledWith(annotationLength, 'ft', variable.unit);
-    //expect(emitSpy).not.toHaveBeenCalled();
-    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalledWith('group-id', 'next-takeoffId');
+    expect(stateService.linkAnnotationGroup).not.toHaveBeenCalled();
+    expect(takeoffVariable.textInputLogic.errorCode).toBe('error');
   });
 
   xit('should unlink and set quantity result as 0 and check for unlinked variables in the list', () => {
@@ -1734,10 +1745,10 @@ describe('TakeoffCalculatorComponent', () => {
     formula1.variables = [ new Variable("v1", "variableName", "ft")];
     component.initializeFromFormula(formula1);
     expect(component.formulaId).toBe(formula1.id);
+    expect(component.formulaName).toBe(formula1.name);
     expect(component.formulaSelectLogic.value).toBe(formula1.name);
     expect(component.takeoffCalculatorValues.length).toBe(formula1.variables.length);
     expect(component.takeoffCalculatorState.autoFormulaLoaded).toBe(false);
-
   });
 
 
@@ -1758,57 +1769,92 @@ describe('TakeoffCalculatorComponent', () => {
     expect(tv1.textInputLogic.floatingPointValue).toBe(10);
   });
 
-  it('should LinkUnlink', () => {
+  it('should unlink variable and emit annotationGroupSelected when onUnlinkButtonClick and onShowLinkButtonClick are called', () => {
     const v = new Variable('1', 'Wall Length', 'ft');
+    const tv = new TakeoffVariable(v);
+    tv.annotationId = 'annotation-abc';
+    const annotationGroupSelectedSpy = spyOn(component.annotationGroupSelected, 'emit');
     component.canLinkVariables = true;
-    component.onUnlinkButtonClick(new TakeoffVariable(v));
-    component.onShowLinkButtonClick(new TakeoffVariable(v));
+
+    component.onUnlinkButtonClick(tv);
+    expect(tv.annotationId).toBeUndefined();
+    expect(tv.drawingId).toBeUndefined();
+
+    tv.annotationId = 'annotation-xyz';
+    component.onShowLinkButtonClick(tv);
+    expect(annotationGroupSelectedSpy).toHaveBeenCalledWith('annotation-xyz');
   });
 
-  it('should set selected annotation group', () => {
+  it('should set selected annotation group and update dimension flags when setSelectedAnnotationGroup is called', () => {
     const annotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
     component.setSelectedAnnotationGroup(annotationGroup);
     expect(component.selectedAnnotationGroup).toBe(annotationGroup);
+    expect(component.selectedAnnotationGroupHasLength).toBeTrue();
+    expect(component.selectedAnnotationGroupHasArea).toBeTrue();
+    expect(component.selectedAnnotationGroupHasCount).toBeTrue();
+
+    component.setSelectedAnnotationGroup(undefined);
+    expect(component.selectedAnnotationGroup).toBeUndefined();
+    expect(component.selectedAnnotationGroupHasLength).toBeFalse();
+    expect(component.selectedAnnotationGroupHasArea).toBeFalse();
+    expect(component.selectedAnnotationGroupHasCount).toBeFalse();
   });
 
-  it('should set passes', () => {
+  it('should set passes and append a New pass when setPasses is called with a pass object', () => {
     const passKey = Pass.passNumberFieldNamePrefix + '1';
     const passes = {};
     passes[passKey] = new Pass(PassType.Add, 1);
 
     component.setPasses(passes);
     expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2
+    expect(component.passTable.passes[0].type).toBe(PassType.Add);
+    expect(component.passTable.passes.last().type).toBe(PassType.New);
   });
 
-  it('should onRemovePassClicked', () => {
-    const spy = spyOn(component, 'showSnackBar');
+  it('should emit removePass and show snackbar when onRemovePassClicked is called and calculation is complete', () => {
+    const showSnackBarSpy = spyOn(component, 'showSnackBar');
+    const removePassSpy = spyOn(component.removePass, 'emit');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onRemovePassClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(removePassSpy).toHaveBeenCalledOnceWith(jasmine.objectContaining({ formulaResults: [] }));
+    expect(showSnackBarSpy).toHaveBeenCalled();
+  });
 
+  it('should show busy snackbar and not emit removePass when onRemovePassClicked is called while calculating', () => {
+    const removePassSpy = spyOn(component.removePass, 'emit');
     const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
     component.onRemovePassClicked();
     expect(spyBusy).toHaveBeenCalled();
+    expect(removePassSpy).not.toHaveBeenCalled();
   });
 
-  it('should onReplacePassClicked', () => {
-    const spy = spyOn(component, 'showSnackBar');
+  it('should emit replacePass and show snackbar when onReplacePassClicked is called and calculation is complete', () => {
+    const showSnackBarSpy = spyOn(component, 'showSnackBar');
+    const replacePassSpy = spyOn(component.replacePass, 'emit');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
     component.onReplacePassClicked();
-    expect(spy).toHaveBeenCalled();
+    expect(replacePassSpy).toHaveBeenCalledOnceWith(jasmine.objectContaining({
+      passNumber: jasmine.any(Number),
+      formulaResults: jasmine.any(Array),
+    }));
+    expect(showSnackBarSpy).toHaveBeenCalled();
+  });
 
+  it('should show busy snackbar and not emit replacePass when onReplacePassClicked is called while calculating', () => {
+    const replacePassSpy = spyOn(component.replacePass, 'emit');
     const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
     component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
     component.onReplacePassClicked();
     expect(spyBusy).toHaveBeenCalled();
+    expect(replacePassSpy).not.toHaveBeenCalled();
   });
 
-  it('should showBusyCalculatingSnackBar', () => {
+  it('should show a warning snackbar when showBusyCalculatingSnackBar is called', () => {
     const spy = spyOn(component.snackbarService, 'show');
 
     component.showBusyCalculatingSnackBar();
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledOnceWith('takeoffCalc', SnackbarEntryMessageType.Warning, jasmine.any(String), jasmine.anything());
   });
 
   it('should set takeoffQuantityLogic when passesLoaded is called', () => {

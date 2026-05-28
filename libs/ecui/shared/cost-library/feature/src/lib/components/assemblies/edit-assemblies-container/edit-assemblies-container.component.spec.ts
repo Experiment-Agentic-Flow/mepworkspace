@@ -210,6 +210,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       const spy = spyOn(component.collapseChildWbsLists, 'next');
       component.collapseWbsLists();
       expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(1);
     });
   });
 
@@ -234,8 +235,11 @@ describe(EditAssembliesContainerComponent.name, () => {
       assemblyMember.memberType = AssemblyMemberType.Item;
       //assemblyMember.memberTypeName = 'Item';
       component.assemblyMembers.push(assemblyMember);
+      const showModalSpy = spyOn(component, 'showAssemblyMemberDeleteConfirmModal');
       component.deleteAssemblyMember(assemblyMember);
       expect(component.deleteDefinedMember).toBeDefined();
+      expect(component.deleteDefinedMember).toEqual(assemblyMember);
+      expect(showModalSpy).toHaveBeenCalled();
       expect(component.assemblyMembers.length).toBe(1);
     });
 
@@ -470,6 +474,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
       component.moreMenuItemSelectedOnMember({ row: member1, menuItem: MoreKeys.Delete });
       expect(component.deleteDefinedMember).toBeDefined();
+      expect(component.deleteDefinedMember).toEqual(member1);
     });
   });
 
@@ -496,7 +501,8 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Duplicate });
 
       component.moreMenuItemSelectedOnVariable({ row: variable1, menuItem: MoreKeys.Delete });
-      expect(component.deleteDefinedMember).toBe(undefined);
+      expect(component.deleteDefinedVariable).toEqual(variable1);
+      expect(component.deleteDefinedMember).toBeUndefined();
     });
   });
 
@@ -620,6 +626,9 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assemblyVariables = [variable, variable1];
       component.handleVariableDelete(component.assemblyVariables[1]);
       expect(component.selectedVariableRow).toBeDefined();
+      expect(component.selectedVariableRow).toEqual(variable);
+      expect(component.assemblyVariable).toEqual(variable);
+      expect(component.assemblyVariables.length).toBe(1);
     });
   });
 
@@ -637,8 +646,10 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
       component.removeWbsHierarchyIds = ['remove'];
 
+      const updateAssemblySpy = spyOn(assembliesFacadeStub, 'updateAssembly').and.returnValue(of([]) as any);
       component.removeWbsHierarchyIds = ['removewbs'];
       expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
+      expect(updateAssemblySpy).toHaveBeenCalled();
     });
   });
 
@@ -674,15 +685,18 @@ describe(EditAssembliesContainerComponent.name, () => {
       component.deleteDefinedMember = member;
       expect(component.assemblyMembers.length).toEqual(3);
 
+      const deleteByIdSpy = spyOn(assemblyFormulaRepositoryStub, 'deleteAssemblyMemberById');
       component.assemblyMemberDeleteConfirmOk();
       expect(component.assemblyMembers.length).toEqual(2);
+      expect(deleteByIdSpy).toHaveBeenCalledWith('1');
 
       component.assemblyMember = member1;
       component.assembly.members = [member1, member2];
       component.assemblyMembers = [member1, member2];
       component.deleteDefinedMember = member1;
       component.assemblyMemberDeleteConfirmOk();
-      expect(component.assemblyMembers.length).toEqual(1)
+      expect(component.assemblyMembers.length).toEqual(1);
+      expect(deleteByIdSpy).toHaveBeenCalledTimes(1);
     })
   });
 
@@ -734,15 +748,21 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyMembers.last().memberType).toBe(AssemblyMemberType.Item);
       expect(component.memberTypeTextMap.length).toBe(0);
       expect(createTypeTextMapsSpy).toHaveBeenCalled();
+      expect(component.selectedMemberRow).toBeDefined();
+      expect(component.selectedMemberIsNew).toBeTrue();
+      expect(component.showEditMemberPanel).toBeTrue();
 
       let variable = new Variable();
       variable.id = '1';
       component.assemblyVariables = [variable];
       component.addNewVariable();
       expect(component.assemblyVariables.length).toBeGreaterThan(0);
+      expect(component.selectedVariableRow).toBeDefined();
+      expect(component.selectedVariableIsNew).toBeTrue();
+      expect(component.showEditVariablePanel).toBeTrue();
     });
 
-    it('On Row click', () => {
+    it('On Row click should update panel visibility when row is clicked', () => {
       component.onMemberRowClick({ row: new AssemblyMember()});
       expect(component.showEditMemberPanel).toBeTruthy();
       expect(component.noAssemblyMembersSelected).toBeFalsy();
@@ -761,7 +781,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyVariables.length).toBe(1);
     });
 
-    it('On suggestion selected', () => {
+    it('should update member unit and variable unit when suggestion is selected', () => {
       component.assembly.wbsItemsByCode = {};
       component.assemblyMember = new AssemblyMember();
       component.assemblyMember.id = '1';
@@ -780,7 +800,7 @@ describe(EditAssembliesContainerComponent.name, () => {
       expect(component.assemblyVariable.unit).toEqual('bag');
     });
 
-    it('On variable name and note change', () => {
+    it('should update variable fields when variable properties change', () => {
       component.assembly.wbsItemsByCode = {};
       component.assembly.formulaMetaData = new FormulaMetaData();
       component.assemblyMember = new AssemblyMember();

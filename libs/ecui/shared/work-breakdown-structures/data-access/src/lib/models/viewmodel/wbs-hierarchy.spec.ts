@@ -4,30 +4,34 @@ import { WbsTypeClients, WbsTypeDto } from "../dto/wbstype";
 import { WbsHierarchy, WbsItem, WbsType } from "./wbs-hierarchy";
 
 describe('WbsItem', () => {
-  let subject: WbsItem;
-
   beforeEach(() => {
-    subject = new WbsItem();
+    jest.resetAllMocks();
   });
 
   describe('constructor', () => {
-    it('should create', () => {
-      let wbsItemDto = new WbsItemDto();
+    it('should initialize with undefined fields when no dto is provided', () => {
+      const wbsItem = new WbsItem();
+      expect(wbsItem.id).toBeUndefined();
+      expect(wbsItem.code).toBeUndefined();
+      expect(wbsItem.name).toBe('');
+    });
+
+    it('should initialize all fields from dto when dto is provided', () => {
+      const wbsItemDto = new WbsItemDto();
       wbsItemDto.id = '1';
       wbsItemDto.code = 'code1';
       wbsItemDto.name = 'name1';
 
-      let wbsItem = new WbsItem();
-      expect(wbsItem.id).toBeUndefined();
-
-      wbsItem = new WbsItem(wbsItemDto);
+      const wbsItem = new WbsItem(wbsItemDto);
       expect(wbsItem.id).toBe('1');
+      expect(wbsItem.code).toBe('code1');
+      expect(wbsItem.name).toBe('name1');
     });
   });
 
   describe('getTitle', () => {
-    it('should getTitle', () => {
-      let wbsItemDto = new WbsItemDto();
+    it('should return formatted title for all code and name combinations', () => {
+      const wbsItemDto = new WbsItemDto();
       wbsItemDto.id = '1';
 
       wbsItemDto.code = 'code1';
@@ -45,9 +49,8 @@ describe('WbsItem', () => {
       wbsItem = new WbsItem(wbsItemDto);
       expect(wbsItem.title).toBe('name1');
 
-      wbsItemDto = new WbsItemDto();
-
-      wbsItem = new WbsItem(wbsItemDto);
+      const emptyDto = new WbsItemDto();
+      wbsItem = new WbsItem(emptyDto);
       wbsItem.unassignedName = '(none)';
       expect(wbsItem.title).toBe('(none)');
 
@@ -60,10 +63,34 @@ describe('WbsItem', () => {
   });
 
   describe('general', () => {
-    it('should get/set', () => {
-      let wbsItemDto = new WbsItemDto();
+    it('should sync parentWbsItemId to dto when parentWbsItem is set', () => {
+      const wbsItem = new WbsItem(new WbsItemDto());
+      const parentItem = new WbsItem();
+      parentItem.id = 'parent1';
 
-      let wbsItem = new WbsItem(wbsItemDto);
+      wbsItem.parentWbsItem = parentItem;
+
+      expect(wbsItem.parentWbsItem).toBe(parentItem);
+      expect(wbsItem.parentWbsItemId).toBe('parent1');
+      expect(wbsItem.wbsItemDto.parentWorkBreakDownId).toBe('parent1');
+    });
+
+    it('should sync wbsTypeId and rootWorkBreakDownTypeId to dto when wbsType is set', () => {
+      const wbsItem = new WbsItem(new WbsItemDto());
+      const wbsType = new WbsType();
+      wbsType.id = 'type1';
+      wbsType.rootWorkBreakDownTypeId = 'root1';
+
+      wbsItem.wbsType = wbsType;
+
+      expect(wbsItem.wbsType).toBe(wbsType);
+      expect(wbsItem.wbsTypeId).toBe('type1');
+      expect(wbsItem.wbsItemDto.workBreakDownTypeId).toBe('type1');
+      expect(wbsItem.wbsItemDto.rootWorkBreakDownTypeId).toBe('root1');
+    });
+
+    it('should get/set scalar properties correctly', () => {
+      const wbsItem = new WbsItem(new WbsItemDto());
 
       wbsItem.id = 'id1';
       expect(wbsItem.id).toBe('id1');
@@ -79,86 +106,100 @@ describe('WbsItem', () => {
       expect(wbsItem.unit).toBe('u1');
       wbsItem.lastModifiedBy = 'lmb1';
       expect(wbsItem.lastModifiedBy).toBe('lmb1');
-      let date = new Date();
+      const date = new Date();
       wbsItem.lastModified = date;
       expect(wbsItem.lastModified.toUTCString()).toBe(date.toUTCString());
       wbsItem.rootWorkBreakDownTypeId = 'rwi1';
       expect(wbsItem.rootWorkBreakDownTypeId).toBe('rwi1');
-      wbsItem.wbsItemDto.parentWorkBreakDownId = 'p1';
-      expect(wbsItem.parentWbsItemId).toBe('p1');
-      wbsItem.wbsItemDto.workBreakDownTypeId = 't1';
-      expect(wbsItem.wbsTypeId).toBe('t1');
-      wbsItem.parentWbsItem = new WbsItem();
-      wbsItem.parentWbsItem.name = 'hello';
-      expect(wbsItem.parentWbsItem.name).toBe('hello');
     });
   });
 
   describe('buildHierarchy', () => {
-    it('should buildHierarchy', () => {
-      let wbsType = new WbsType();
+    it('should link wbsItems to their matching wbsType and populate wbsType.wbsItems when buildHierarchy is called', () => {
+      const wbsType = new WbsType();
       wbsType.id = 'wt1';
 
-      let wbsItem = new WbsItem();
+      const wbsItem = new WbsItem();
       wbsItem.id = 'wi1';
+      wbsItem.wbsItemDto.workBreakDownTypeId = 'wt1';
 
-      let wbsItem2 = new WbsItem();
+      const wbsItem2 = new WbsItem();
       wbsItem2.id = 'wi2';
+      wbsItem2.wbsItemDto.workBreakDownTypeId = 'wt1';
       wbsItem2.wbsItemDto.parentWorkBreakDownId = 'wi1';
 
-      wbsItem.wbsItemDto.workBreakDownTypeId = 'wt1';
-      wbsItem2.wbsItemDto.workBreakDownTypeId = 'wt1';
-      wbsItem2.wbsItemDto.parentWorkBreakDownId = '1';
+      WbsItem.buildHierarchy([wbsType], [wbsItem, wbsItem2]);
 
-      let wbsTypes = [wbsType];
-      let wbsItems = [wbsItem, wbsItem2];
-      WbsItem.buildHierarchy(wbsTypes, wbsItems);
       expect(wbsItem.wbsType).toBe(wbsType);
+      expect(wbsItem2.wbsType).toBe(wbsType);
+      expect(wbsType.wbsItems.length).toBe(2);
+      expect(wbsType.wbsItems).toContain(wbsItem);
+      expect(wbsType.wbsItems).toContain(wbsItem2);
+      expect(wbsItem2.parentWbsItem).toBe(wbsItem);
     });
   });
 });
 
 describe('WbsType', () => {
-  let subject: WbsType;
-
   beforeEach(() => {
-    subject = new WbsType();
+    jest.resetAllMocks();
   });
 
   describe('constructor', () => {
-    it('should create', () => {
-      let wbsTypeDto = new WbsTypeDto();
+    it('should initialize with undefined fields when no dto is provided', () => {
+      const wbsType = new WbsType();
+      expect(wbsType.id).toBeUndefined();
+      expect(wbsType.name).toBeUndefined();
+    });
+
+    it('should initialize all fields from dto when dto is provided', () => {
+      const wbsTypeDto = new WbsTypeDto();
       wbsTypeDto.id = '1';
       wbsTypeDto.name = 'name1';
 
-      let wbsType = new WbsType();
-      expect(wbsType.id).toBeUndefined();
-
-      wbsType = new WbsType(wbsTypeDto);
+      const wbsType = new WbsType(wbsTypeDto);
       expect(wbsType.id).toBe('1');
+      expect(wbsType.name).toBe('name1');
     });
   });
 
   describe('general', () => {
-    it('should isHierarchyWbsType', () => {
-      let wbsTypeDto = new WbsTypeDto();
+    it('should return true for isHierarchyWbsType when type is a root hierarchy type', () => {
+      const wbsTypeDto = new WbsTypeDto();
       wbsTypeDto.id = '1';
       wbsTypeDto.parentWorkBreakDownTypeId = '1';
       wbsTypeDto.rootWorkBreakDownTypeId = wbsTypeDto.id;
 
-      let result = WbsTypeDto.isHierarchyWbsType(wbsTypeDto);
-      expect(result).toBe(true);
+      expect(WbsTypeDto.isHierarchyWbsType(wbsTypeDto)).toBe(true);
 
       wbsTypeDto.parentWorkBreakDownTypeId = undefined;
       wbsTypeDto.rootWorkBreakDownTypeId = wbsTypeDto.id;
-      result = WbsTypeDto.isHierarchyWbsType(wbsTypeDto);
-      expect(result).toBe(true);
+      expect(WbsTypeDto.isHierarchyWbsType(wbsTypeDto)).toBe(true);
     });
 
-    it('should get/set', () => {
-      let wbsTypeDto = new WbsTypeDto();
+    it('should return false for isHierarchyWbsType when type is not a root hierarchy type', () => {
+      const wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = '1';
+      wbsTypeDto.rootWorkBreakDownTypeId = 'other-id';
+      wbsTypeDto.parentWorkBreakDownTypeId = 'some-parent';
 
-      let wbsType = new WbsType(wbsTypeDto);
+      expect(WbsTypeDto.isHierarchyWbsType(wbsTypeDto)).toBe(false);
+    });
+
+    it('should sync rootWorkBreakDownTypeId to dto when wbsHierarchy is set', () => {
+      const wbsType = new WbsType(new WbsTypeDto());
+      const hierarchy = new WbsHierarchy();
+      hierarchy.id = 'h1';
+
+      wbsType.wbsHierarchy = hierarchy;
+
+      expect(wbsType.wbsHierarchy).toBe(hierarchy);
+      expect(wbsType.wbsTypeDto.rootWorkBreakDownTypeId).toBe('h1');
+    });
+
+    it('should get/set scalar properties correctly', () => {
+      const wbsTypeDto = new WbsTypeDto();
+      const wbsType = new WbsType(wbsTypeDto);
 
       wbsType.id = 'id1';
       expect(wbsType.id).toBe('id1');
@@ -176,7 +217,7 @@ describe('WbsType', () => {
       expect(wbsType.lastModifiedBy).toBe('lmb1');
       wbsType.lastModifiedById = 'lmbid1';
       expect(wbsType.lastModifiedById).toBe('lmbid1');
-      let date = new Date();
+      const date = new Date();
       wbsType.lastModified = date;
       expect(wbsType.lastModified.toUTCString()).toBe(date.toUTCString());
       wbsType.created = date;
@@ -203,31 +244,84 @@ describe('WbsType', () => {
 });
 
 describe('WbsHierarchy', () => {
-  let subject: WbsHierarchy;
-
   beforeEach(() => {
-    subject = new WbsHierarchy();
+    jest.resetAllMocks();
   });
 
   describe('constructor', () => {
-    it('should create', () => {
-      let wbsHierarchyDto = new WbsTypeDto();
+    it('should initialize with undefined fields and empty wbsTypes when no dto is provided', () => {
+      const wbsHierarchy = new WbsHierarchy();
+      expect(wbsHierarchy.id).toBeUndefined();
+      expect(wbsHierarchy.wbsTypes).toEqual([]);
+      expect(wbsHierarchy.isJobCostCategory).toBe(false);
+    });
+
+    it('should initialize all fields from dto when dto is provided', () => {
+      const wbsHierarchyDto = new WbsTypeDto();
       wbsHierarchyDto.id = '1';
       wbsHierarchyDto.name = 'name1';
 
-      let wbsHierarchy = new WbsHierarchy();
-      expect(wbsHierarchy.id).toBeUndefined();
-
-      wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
+      const wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
       expect(wbsHierarchy.id).toBe('1');
+      expect(wbsHierarchy.name).toBe('name1');
     });
   });
 
   describe('general', () => {
-    it('should get/set', () => {
-      let wbsHierarchyDto = new WbsTypeDto();
+    it('should propagate isOnline to all wbsTypes when isOnline is set', () => {
+      const wbsHierarchy = new WbsHierarchy(new WbsTypeDto());
+      const wbsType1 = new WbsType();
+      const wbsType2 = new WbsType();
+      wbsHierarchy.wbsTypes = [wbsType1, wbsType2];
 
-      let wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
+      wbsHierarchy.isOnline = true;
+
+      expect(wbsHierarchy.isOnline).toBe(true);
+      expect(wbsType1.isOnline).toBe(true);
+      expect(wbsType2.isOnline).toBe(true);
+    });
+
+    it('should propagate isJobCostCategory to all wbsTypes when isJobCostCategory is set', () => {
+      const wbsHierarchy = new WbsHierarchy(new WbsTypeDto());
+      const wbsType1 = new WbsType();
+      const wbsType2 = new WbsType();
+      wbsHierarchy.wbsTypes = [wbsType1, wbsType2];
+
+      wbsHierarchy.isJobCostCategory = true;
+
+      expect(wbsHierarchy.isJobCostCategory).toBe(true);
+      expect(wbsType1.isJobCostCategory).toBe(true);
+      expect(wbsType2.isJobCostCategory).toBe(true);
+    });
+
+    it('should propagate isDefault to all wbsTypes when isDefault is set', () => {
+      const wbsHierarchy = new WbsHierarchy(new WbsTypeDto());
+      const wbsType1 = new WbsType();
+      wbsHierarchy.wbsTypes = [wbsType1];
+
+      wbsHierarchy.isDefault = true;
+
+      expect(wbsHierarchy.isDefault).toBe(true);
+      expect(wbsType1.isDefault).toBe(true);
+    });
+
+    it('should propagate wbsTypeClient and clientId to all wbsTypes when set', () => {
+      const wbsHierarchy = new WbsHierarchy(new WbsTypeDto());
+      const wbsType1 = new WbsType();
+      wbsHierarchy.wbsTypes = [wbsType1];
+
+      wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
+      wbsHierarchy.clientId = 'client1';
+
+      expect(wbsHierarchy.wbsTypeClient).toBe(WbsTypeClients.estimate);
+      expect(wbsType1.wbsTypeClient).toBe(WbsTypeClients.estimate);
+      expect(wbsHierarchy.clientId).toBe('client1');
+      expect(wbsType1.clientId).toBe('client1');
+    });
+
+    it('should get/set scalar properties correctly', () => {
+      const wbsHierarchyDto = new WbsTypeDto();
+      const wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
       wbsHierarchy.wbsTypes = [new WbsType()];
 
       wbsHierarchy.id = 'id1';
@@ -246,7 +340,7 @@ describe('WbsHierarchy', () => {
       expect(wbsHierarchy.lastModifiedBy).toBe('lmb1');
       wbsHierarchy.lastModifiedById = 'lmbid1';
       expect(wbsHierarchy.lastModifiedById).toBe('lmbid1');
-      let date = new Date();
+      const date = new Date();
       wbsHierarchy.lastModified = date;
       expect(wbsHierarchy.lastModified.toUTCString()).toBe(date.toUTCString());
       wbsHierarchy.created = date;
@@ -255,21 +349,11 @@ describe('WbsHierarchy', () => {
       expect(wbsHierarchy.rootWorkBreakDownTypeId).toBe('rwi1');
       wbsHierarchy.parentWbsTypeId = 'p1';
       expect(wbsHierarchy.parentWbsTypeId).toBe('p1');
-      wbsHierarchy.isJobCostCategory = true;
-      expect(wbsHierarchy.isJobCostCategory).toBe(true);
-      wbsHierarchy.isOnline = true;
-      expect(wbsHierarchy.isOnline).toBe(true);
-      wbsHierarchy.isDefault = true;
-      expect(wbsHierarchy.isDefault).toBe(true);
-      wbsHierarchy.wbsTypeClient = WbsTypeClients.estimate;
-      expect(wbsHierarchy.wbsTypeClient).toBe(WbsTypeClients.estimate);
-      wbsHierarchy.clientId = 'c1';
-      expect(wbsHierarchy.clientId).toBe('c1');
     });
   });
 
   describe('fromDto', () => {
-    it('should fromDto', () => {
+    it('should map all fields from WbsHierarchyDto including nested wbsTypes when fromDto is called', () => {
       const wbsHierarchyDto = new WbsHierarchyDto();
 
       wbsHierarchyDto.id = 'wbsHierarchy.id';
@@ -296,14 +380,16 @@ describe('WbsHierarchy', () => {
       expect(wbsHierarchy.isJobCostCategory).toBe(wbsHierarchyDto.isJobCostCategory);
       expect(wbsHierarchy.createdBy).toBe(wbsHierarchyDto.createdBy);
       expect(wbsHierarchy.lastModified).toBe(wbsHierarchyDto.lastModified);
+      expect(wbsHierarchy.wbsTypes.length).toBe(1);
       expect(wbsHierarchy.wbsTypes[0].id).toBe(wbsHierarchyDto.wbsTypes[0].id);
       expect(wbsHierarchy.wbsTypes[0].name).toBe(wbsHierarchyDto.wbsTypes[0].name);
       expect(wbsHierarchy.wbsTypes[0].code).toBe(wbsHierarchyDto.wbsTypes[0].code);
+      expect(wbsHierarchy.wbsTypes[0].wbsHierarchy).toBe(wbsHierarchy);
     });
   });
 
   describe('toDto', () => {
-    it('should toDto', () => {
+    it('should map all fields to WbsHierarchyDto including nested wbsTypes when toDto is called', () => {
       const wbsHierarchy = new WbsHierarchy();
 
       wbsHierarchy.id = 'wbsHierarchy.id';
@@ -333,6 +419,7 @@ describe('WbsHierarchy', () => {
       expect(wbsHierarchyDto.isJobCostCategory).toBe(wbsHierarchy.isJobCostCategory);
       expect(wbsHierarchyDto.createdBy).toBe(wbsHierarchy.createdBy);
       expect(wbsHierarchyDto.lastModified).toBe(wbsHierarchy.lastModified);
+      expect(wbsHierarchyDto.wbsTypes.length).toBe(1);
       expect(wbsHierarchyDto.wbsTypes[0].id).toBe(wbsHierarchy.wbsTypes[0].id);
       expect(wbsHierarchyDto.wbsTypes[0].name).toBe(wbsHierarchy.wbsTypes[0].name);
       expect(wbsHierarchyDto.wbsTypes[0].code).toBe(wbsHierarchy.wbsTypes[0].code);
@@ -340,11 +427,11 @@ describe('WbsHierarchy', () => {
   });
 
   describe('matchesAnyId', () => {
-    it('should matchesAnyId', () => {
-      let wbsHierarchyDto = new WbsTypeDto();
+    it('should return true when id matches the hierarchy id or any wbsType id and false otherwise', () => {
+      const wbsHierarchyDto = new WbsTypeDto();
       wbsHierarchyDto.id = 'wh1';
 
-      let wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
+      const wbsHierarchy = new WbsHierarchy(wbsHierarchyDto);
       wbsHierarchy.wbsTypes = [new WbsType()];
       wbsHierarchy.wbsTypes[0].id = 'wt1';
 
@@ -355,25 +442,27 @@ describe('WbsHierarchy', () => {
   });
 
   describe('getHierarchiesFromWbsTypeDtos', () => {
-    it('should getHierarchiesFromWbsTypeDtos', () => {
-      let wbsTypeDto = new WbsTypeDto();
+    it('should build hierarchies with correct wbsTypes when given a set of WbsTypeDtos', () => {
+      const wbsTypeDto = new WbsTypeDto();
       wbsTypeDto.id = 'wt_hier';
       wbsTypeDto.code = 'code1_hier';
       wbsTypeDto.rootWorkBreakDownTypeId = 'wt_hier';
 
-      let wbsTypeDto1 = new WbsTypeDto();
+      const wbsTypeDto1 = new WbsTypeDto();
       wbsTypeDto1.id = 'wt1';
       wbsTypeDto1.code = 'code1';
       wbsTypeDto1.parentWorkBreakDownTypeId = 'wt_hier';
       wbsTypeDto1.rootWorkBreakDownTypeId = 'wt_hier';
 
-      let wbsTypeDto2 = new WbsTypeDto();
+      const wbsTypeDto2 = new WbsTypeDto();
       wbsTypeDto2.id = 'wt2';
       wbsTypeDto2.code = 'code2';
       wbsTypeDto2.rootWorkBreakDownTypeId = 'wt_hier';
       wbsTypeDto2.parentWorkBreakDownTypeId = 'wt1';
 
       let result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2]);
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('wt_hier');
       expect(result[0].wbsTypes.length).toBe(2);
 
       // this gets changed by getHierarchiesFromWbsTypeDtos, restore
@@ -387,31 +476,58 @@ describe('WbsHierarchy', () => {
 
       result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2], ['wt_hier_no']);
       expect(result.length).toBe(0);
+    });
 
+    it('should force isOnline to true when wbsTypeClient is estimate and isOnline is false', () => {
+      const wbsTypeDto = new WbsTypeDto();
+      wbsTypeDto.id = 'wt_hier';
+      wbsTypeDto.code = 'code1_hier';
+      wbsTypeDto.rootWorkBreakDownTypeId = 'wt_hier';
       wbsTypeDto.wbsTypeClient = WbsTypeClients.estimate;
       wbsTypeDto.clientId = 'client1';
       wbsTypeDto.isOnline = false;
-      result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2]);
+
+      const wbsTypeDto1 = new WbsTypeDto();
+      wbsTypeDto1.id = 'wt1';
+      wbsTypeDto1.code = 'code1';
+      wbsTypeDto1.parentWorkBreakDownTypeId = 'wt_hier';
+      wbsTypeDto1.rootWorkBreakDownTypeId = 'wt_hier';
+
+      const result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1]);
       expect(result[0].isOnline).toBe(true);
+      expect(result[0].wbsTypeClient).toBe(WbsTypeClients.estimate);
+      expect(result[0].clientId).toBe('client1');
     });
   });
 
   describe('createSimpleHierarchy', () => {
-    it('should createSimpleHierarchy', () => {
-      let result = WbsHierarchy.createSimpleHierarchy('hello');
+    it('should create a hierarchy with correct name, code, id, and wbsTypes when createSimpleHierarchy is called', () => {
+      const result = WbsHierarchy.createSimpleHierarchy('hello');
       expect(result.wbsTypes.length).toBe(1);
       expect(result.name).toBe('hello');
+      expect(result.id).toBe('hello');
+      expect(result.code).toBe('hello');
+      expect(result.isOnline).toBe(true);
+      expect(result.isJobCostCategory).toBe(false);
       expect(result.wbsTypes[0].name).toBe('hello Level 1');
+      expect(result.wbsTypes[0].code).toBe('hello#1');
+      expect(result.wbsTypes[0].rootWorkBreakDownTypeId).toBe('hello');
+    });
 
-      result = WbsHierarchy.createSimpleHierarchy('hello', 2, 'clientid');
+    it('should set wbsTypeClient to estimate and assign clientId when estimateTypeClientId is provided', () => {
+      const result = WbsHierarchy.createSimpleHierarchy('hello', 2, 'clientid');
       expect(result.wbsTypeClient).toBe(WbsTypeClients.estimate);
+      expect(result.clientId).toBe('clientid');
+      expect(result.wbsTypes.length).toBe(2);
+      expect(result.wbsTypes[0].wbsTypeClient).toBe(WbsTypeClients.estimate);
+      expect(result.wbsTypes[1].parentWbsTypeId).toBe(result.wbsTypes[0].id);
     });
   });
 
   describe('ensureWbsTypeOrder', () => {
-    it('should ensureWbsTypeOrder', () => {
-      let result = WbsHierarchy.createSimpleHierarchy('simple', 3);
-      let wbsTypes: WbsTypeDto[] = [];
+    it('should reorder wbsTypes so the hierarchy root is first and each child follows its parent', () => {
+      const result = WbsHierarchy.createSimpleHierarchy('simple', 3);
+      const wbsTypes: WbsTypeDto[] = [];
 
       // set up like it would come in from service
       result.wbsTypes[0].wbsTypeDto.parentWorkBreakDownTypeId = result.wbsHierarchyTypeDto.id;
@@ -422,7 +538,7 @@ describe('WbsHierarchy', () => {
       wbsTypes.push(result.wbsHierarchyTypeDto);
       wbsTypes.push(result.wbsTypes[1].wbsTypeDto);
 
-      let reordered = WbsHierarchy.ensureWbsTypeOrder(wbsTypes);
+      const reordered = WbsHierarchy.ensureWbsTypeOrder(wbsTypes);
       expect(WbsTypeDto.isHierarchyWbsType(reordered[0])).toBe(true);
       expect(reordered[1].parentWorkBreakDownTypeId).toBe(reordered[0].id);
       expect(reordered[2].parentWorkBreakDownTypeId).toBe(reordered[1].id);

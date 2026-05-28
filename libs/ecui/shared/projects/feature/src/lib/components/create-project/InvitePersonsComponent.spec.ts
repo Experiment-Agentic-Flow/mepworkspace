@@ -38,15 +38,97 @@ describe('InvitePersonsComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('can add/remove person', () => {
+  describe('roles', () => {
+    it('should return roles from invitePersonsLogic when roles getter is accessed', () => {
+      const roles = comp.roles;
+      expect(roles).toBe(comp.invitePersonsLogic.roles);
+      expect(roles.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('onPersonSelected', () => {
+    it('should add person to listedPersons when a new email is selected', () => {
       comp.onPersonSelected("user1@example.com");
+
       expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
+      expect(comp.invitePersonsLogic.listedPersons[1].email).toBe("user1@example.com");
+      expect(comp.invitePersonsLogic.listedPersons[1].isOwner).toBeFalse();
+    });
 
-      comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[1]);
+    it('should not add duplicate person when same email is selected twice', () => {
+      comp.onPersonSelected("user1@example.com");
+      comp.onPersonSelected("user1@example.com");
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
+    });
+  });
+
+  describe('remove', () => {
+    it('should remove person and emit personRemoved when person is not owner', () => {
+      comp.onPersonSelected("user1@example.com");
+      const personToRemove = comp.invitePersonsLogic.listedPersons[1];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.remove(personToRemove);
+
       expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      expect(comp.personRemoved.emit).toHaveBeenCalledWith(personToRemove);
+      expect(comp.personRemoved.emit).toHaveBeenCalledTimes(1);
+    });
 
-      comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, comp.invitePersonsLogic.listedPersons[0]);
+    it('should not remove owner and should not emit personRemoved when person is owner', () => {
+      const owner = comp.invitePersonsLogic.listedPersons[0];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.remove(owner);
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      expect(comp.personRemoved.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onRemoveKeyDown', () => {
+    it('should remove person when Enter key is pressed on a non-owner', () => {
+      comp.onPersonSelected("user1@example.com");
+      const personToRemove = comp.invitePersonsLogic.listedPersons[1];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, personToRemove);
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      expect(comp.personRemoved.emit).toHaveBeenCalledWith(personToRemove);
+    });
+
+    it('should remove person when Space key is pressed on a non-owner', () => {
+      comp.onPersonSelected("user1@example.com");
+      const personToRemove = comp.invitePersonsLogic.listedPersons[1];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.onRemoveKeyDown({ key: "Space" } as KeyboardEvent, personToRemove);
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      expect(comp.personRemoved.emit).toHaveBeenCalledWith(personToRemove);
+    });
+
+    it('should not remove person when an unrelated key is pressed', () => {
+      comp.onPersonSelected("user1@example.com");
+      const personToRemove = comp.invitePersonsLogic.listedPersons[1];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.onRemoveKeyDown({ key: "Tab" } as KeyboardEvent, personToRemove);
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(2);
+      expect(comp.personRemoved.emit).not.toHaveBeenCalled();
+    });
+
+    it('should not remove owner when Enter key is pressed', () => {
+      const owner = comp.invitePersonsLogic.listedPersons[0];
+      spyOn(comp.personRemoved, 'emit');
+
+      comp.onRemoveKeyDown({ key: "Enter" } as KeyboardEvent, owner);
+
+      expect(comp.invitePersonsLogic.listedPersons.length).toBe(1);
+      expect(comp.personRemoved.emit).not.toHaveBeenCalled();
     });
   });
 });

@@ -288,7 +288,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
     });
 
-    it('should call startDeleteTakeoff on stateService when linkedAnnotationGroupsDeletionRequiresHandling$ is emitted', () => {
+    it('should delete annotation group and set unlinkDetails when linkedAnnotationGroupsDeletionRequiresHandling$ emits', () => {
       const annotationGroupToDelete = {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -306,6 +306,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroupToDelete);
 
       expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(annotationGroupToDelete.id);
+      expect(component.unlinkDetails.annotationGroupId).toEqual(annotationGroupToDelete.id);
+      expect(component.unlinkDetails.itemId).toContain(annotationGroupToDelete.id);
     });
 
     it('should persist the annotation groups', () => {
@@ -332,7 +334,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the selected item on a selectedItem event, takeoffEstimateItem type', () => {
+    it('should set selectedEstimateItem when selectedItem event with takeoffEstimateItem type is received', () => {
       component.selectedEstimateItem = undefined;
       const estimateItem = new EstimateItem('1', '');
 
@@ -341,12 +343,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         data: { estimateId: '1', type: 'takeoffEstimateItem', item: estimateItem },
       } as MultiWindowMessage);
 
-      component.ngOnInit();
-
+      expect(component.selectedEstimateItem).toBe(estimateItem);
       expect(component.selectedEstimateItem.estimateId).toEqual('1');
     });
 
-    it('should unset the selected item on a selectedItem event, estimateItem type', () => {
+    it('should clear selectedEstimateItem when selectedItem event with estimateItem type is received', () => {
       component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
 
       const estimateItem = new EstimateItem('2', '');
@@ -356,12 +357,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         data: { estimateId: '1', type: 'estimateItem', item: estimateItem },
       } as MultiWindowMessage);
 
-      component.ngOnInit();
-
       expect(component.selectedEstimateItem).toBeUndefined();
     });
 
-    it('should unset the selected item on a selectedItem event with no item', () => {
+    it('should clear selectedEstimateItem when selectedItem event has no item', () => {
       component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
 
       messageSubject.next({
@@ -369,12 +368,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         data: { estimateId: '1', type: 'takeoffEstimateItem', item: undefined },
       } as MultiWindowMessage);
 
-      component.ngOnInit();
-
       expect(component.selectedEstimateItem).toBeUndefined();
     });
 
-    it('should unset the selected item on a selectedItem event with an unknown type', () => {
+    it('should clear selectedEstimateItem when selectedItem event has an unknown type', () => {
       component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
 
       const estimateItem = new EstimateItem('2', '');
@@ -384,12 +381,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         data: { estimateId: '1', type: 'unknownType', item: estimateItem },
       } as MultiWindowMessage);
 
-      component.ngOnInit();
-
       expect(component.selectedEstimateItem).toBeUndefined();
     });
 
-    it('should showNoAddedItemVisibleModal', () => {
+    it('should init and show modal when estimateItemAddedNotVisible event is received', () => {
       component.selectedEstimateItem = { id: '1' } as EstimateItemModel;
 
       const mockModal = {
@@ -398,15 +393,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       };
       component.noAddedItemVisible = mockModal as unknown as BsSimpleModalComponent;
 
-      component.ngOnInit();
-
       messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as MultiWindowMessage);
 
       expect(mockModal.init).toHaveBeenCalled();
       expect(mockModal.show).toHaveBeenCalled();
     });
 
-    it('should call annotationQuantitiesChanged when currentAnnotation$ called with an annotation group that matches on of the one loaded here at the start', () => {
+    it('should call linkedAnnotationQuantitiesChanged when currentAnnotation$ emits a linked annotation group with autoUpdateEnabled and a matching group', () => {
       const mockAnnotationGroup = {
         id: 'ag-123',
         estimateLineItemId: 'itemid',
@@ -420,23 +413,26 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
+
       component.autoUpdateEnabled = false;
       component.annotationGroups = [];
       currentAnnotation$.next(mockAnnotationGroup);
-      expect(spy).toHaveBeenCalledTimes(0);
+      expect(multiWindowManager.sendMessageToParent).not.toHaveBeenCalled();
 
       component.annotationGroups = [mockAnnotationGroup];
       currentAnnotation$.next(mockAnnotationGroup);
-      expect(spy).toHaveBeenCalledTimes(0);
+      expect(multiWindowManager.sendMessageToParent).not.toHaveBeenCalled();
 
       component.autoUpdateEnabled = true;
       component.annotationGroups = [mockAnnotationGroup];
       currentAnnotation$.next(mockAnnotationGroup);
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', jasmine.objectContaining({ id: 'ag-123' }));
     });
 
-    it('should call annotationQuantitiesChanged when annotationsSaved$ called with an annotation group that matches on of the ones loaded here at the start', () => {
+    it('should call linkedAnnotationQuantitiesChanged when annotationsSaved$ emits with a matching linked annotation group and autoUpdateEnabled is true', () => {
       const mockAnnotationGroup = {
         id: 'ag-123',
         estimateLineItemId: 'itemid',
@@ -456,19 +452,22 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const spy = spyOn(component, 'linkedAnnotationQuantitiesChanged');
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
+
       component.annotationGroups = [];
       annotationsSaved$.next(mockAnnotationSaved);
-      expect(spy).toHaveBeenCalledTimes(0);
+      expect(multiWindowManager.sendMessageToParent).not.toHaveBeenCalled();
 
       component.autoUpdateEnabled = false;
       component.annotationGroups = [mockAnnotationGroup];
       annotationsSaved$.next(mockAnnotationSaved);
-      expect(spy).toHaveBeenCalledTimes(0);
+      expect(multiWindowManager.sendMessageToParent).not.toHaveBeenCalled();
 
       component.autoUpdateEnabled = true;
       annotationsSaved$.next(mockAnnotationSaved);
-      expect(spy).toHaveBeenCalledTimes(1);
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledTimes(1);
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffAnnotationChanged', jasmine.objectContaining({ id: 'ag-123' }));
     });
 
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
@@ -491,7 +490,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should send a multiWindow graphicalTakeoffInitialized message', () => {
+    it('should send a multiWindow graphicalTakeoffInitialized message when ngOnInit is called', () => {
       const multiWindowManager = TestBed.inject(MultiWindowManager);
 
       component.ngOnInit();
@@ -500,7 +499,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
   describe('linkedAnnotationQuantitiesChanged', () => {
-    it('should call getAnnotationGroupQuantities and multiWindowManager.sendMessageToParent when annotationQuantitiesChanged is called', () => {
+    it('should send annotation quantities to parent window when linkedAnnotationQuantitiesChanged is called', () => {
       const mockAnnotationGroup = {
         id: 'ag-123',
         annotations: [{ id: 'an-123' }],
@@ -508,48 +507,90 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       const stateService = TestBed.inject(StateService);
       const multiWindowManager = TestBed.inject(MultiWindowManager);
 
-      const spy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
-
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      const getQtySpy = spyOn(stateService, 'getAnnotationGroupQuantities').and.callThrough();
+      (multiWindowManager.sendMessageToParent as jasmine.Spy).calls.reset();
 
       component.linkedAnnotationQuantitiesChanged(mockAnnotationGroup);
 
-      expect(spy).toHaveBeenCalled();
-      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalled();
+      expect(getQtySpy).toHaveBeenCalledWith(mockAnnotationGroup);
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
+        'graphicalTakeoffAnnotationChanged',
+        jasmine.objectContaining({
+          id: 'ag-123',
+          count: jasmine.objectContaining({ value: 1, unit: 'each' }),
+          length: jasmine.objectContaining({ value: 1, unit: 'ft' }),
+          area: jasmine.objectContaining({ value: 1, unit: 'sqft' }),
+        })
+      );
     });
   });
 
   describe('isInvalidLink', () => {
-    it('should show modal if link is invalid and modal defined', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
+    it('should show modal when value is undefined', () => {
       const mockModal = new BsSimpleModalComponent();
       component.annotationCantLinkModal = mockModal;
-      const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal').and.callThrough();
+      const initSpy = spyOn(mockModal, 'init');
+      const showSpy = spyOn(mockModal, 'show');
+
       component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
       component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: UnitTypeTypeName.Length });
       component.isInvalidLink({ value: undefined, unit: 'ft', annotationUnitTypeName: '' });
       component.isInvalidLink({ value: undefined, unit: '', annotationUnitTypeName: '' });
 
-      expect(showOkModalSpy).toHaveBeenCalledTimes(4);
+      expect(initSpy).toHaveBeenCalledTimes(4);
+      expect(showSpy).toHaveBeenCalledTimes(4);
+    });
+
+    it('should not show modal when value is defined', () => {
+      const mockModal = new BsSimpleModalComponent();
+      component.annotationCantLinkModal = mockModal;
+      const initSpy = spyOn(mockModal, 'init');
+      const showSpy = spyOn(mockModal, 'show');
+
+      component.isInvalidLink({ value: 5, unit: 'ft', annotationUnitTypeName: UnitTypeTypeName.Length });
+
+      expect(initSpy).not.toHaveBeenCalled();
+      expect(showSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('showAnnotationCantLinkModal', () => {
-    it('should init and show annotation modal', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
+    it('should init and show annotation modal with unit mismatch description when unit and annotationUnitTypeName provided', () => {
       const mockModal = new BsSimpleModalComponent();
       const initSpy = spyOn(mockModal, 'init');
       const showSpy = spyOn(mockModal, 'show');
+
+      component.showAnnotationCantLinkModal(mockModal, 'ft', 'Length');
+
+      expect(initSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          modalClass: 'modal-lg',
+          width: '560px',
+          title: 'canvasSidePanel.cantLinkAnnotationTitle',
+        })
+      );
+      expect(showSpy).toHaveBeenCalled();
+    });
+
+    it('should init and show annotation modal with generic description when unit or annotationUnitTypeName is missing', () => {
+      const mockModal = new BsSimpleModalComponent();
+      const initSpy = spyOn(mockModal, 'init');
+      const showSpy = spyOn(mockModal, 'show');
+
       component.showAnnotationCantLinkModal(mockModal, '', '');
 
-      expect(initSpy).toHaveBeenCalled();
+      expect(initSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          modalClass: 'modal-lg',
+          width: '560px',
+          title: 'canvasSidePanel.cantLinkAnnotationTitle',
+        })
+      );
       expect(showSpy).toHaveBeenCalled();
+    });
+
+    it('should not init or show modal when modal is falsy', () => {
+      expect(() => component.showAnnotationCantLinkModal(null, 'ft', 'Length')).not.toThrow();
     });
   });
 
@@ -567,26 +608,46 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   });
 
   describe('onAutoLinkEnabledChanged', () => {
-    it('should send message to parent when onAutoLinkEnabledChanged', () => {
+    it('should update autoLinkEnabled and call setSettingByKeys when value changes', () => {
       component.autoLinkEnabled = false;
 
       const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoLinkEnabledChanged(true);
       expect(component.autoLinkEnabled).toBe(true);
-      expect(emitSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(true, 'graphicalTakeoff', 'autoLinkEnabled');
+    });
+
+    it('should not call setSettingByKeys when value is unchanged', () => {
+      component.autoLinkEnabled = true;
+
+      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+      component.onAutoLinkEnabledChanged(true);
+      expect(component.autoLinkEnabled).toBe(true);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
   describe('onAutoUpdateEnabledChanged', () => {
-    it('should send message to parent when onAutoUpdateEnabledChanged', () => {
+    it('should update autoUpdateEnabled and call setSettingByKeys when value changes', () => {
       component.autoUpdateEnabled = false;
 
       const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
 
       component.onAutoUpdateEnabledChanged(true);
       expect(component.autoUpdateEnabled).toBe(true);
-      expect(emitSpy).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(true, 'graphicalTakeoff', 'autoUpdateEnabled');
+    });
+
+    it('should not call setSettingByKeys when value is unchanged', () => {
+      component.autoUpdateEnabled = true;
+
+      const emitSpy = spyOn(component.userAppSettingManager, 'setSettingByKeys');
+
+      component.onAutoUpdateEnabledChanged(true);
+      expect(component.autoUpdateEnabled).toBe(true);
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 });
