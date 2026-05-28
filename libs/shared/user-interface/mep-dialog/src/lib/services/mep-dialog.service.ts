@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultCancelWarningConfirmationDialog,
@@ -11,6 +11,7 @@ import {
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
+  MEPDialogResult,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 
@@ -33,39 +34,59 @@ export class MepDialogService {
         }),
       };
     }
+    const { afterClosed$ } = this.showDialog(options);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
+  }
+
+   customDialogWithMultipleResults(options: MEPDialogOptions) {
+    const dontShowAgain = localStorage.getItem(options.doNotShowAgainOptions?.key) === 'true';
+    if (dontShowAgain) {
+      return {
+        afterClosed$: new Observable<MEPDialogResult>((subscriber) => {
+          subscriber.next(MEPDialogResult.Primary);
+          subscriber.complete();
+        }),
+      };
+    }
     return this.showDialog(options);
   }
 
   deleteConfirmation(options?: MEPDialogOptions) {
     if (options) {
-      return this.showDialog(options);
+      const { afterClosed$ } = this.showDialog(options);
+      return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
     }
     const mepDialogOptions = this.translateDialogOptions(defaultDeleteConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
+    const { afterClosed$ } = this.showDialog(mepDialogOptions);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
   quitEditingConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultQuitEditingConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
+    const { afterClosed$ } = this.showDialog(mepDialogOptions);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
   quitCreatingConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultQuitCreatingConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
+    const { afterClosed$ } = this.showDialog(mepDialogOptions);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
   cancelWarningConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultCancelWarningConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
+    const { afterClosed$ } = this.showDialog(mepDialogOptions);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
   discardChangesConfirmation() {
     const mepDialogOptions = this.translateDialogOptions(defaultDiscardChangesConfirmationDialog);
-    return this.showDialog(mepDialogOptions);
+    const { afterClosed$ } = this.showDialog(mepDialogOptions);
+    return { afterClosed$: afterClosed$.pipe(map((r) => r === MEPDialogResult.Primary)) };
   }
 
   private showDialog(dialogOptions: MEPDialogOptions): {
-    afterClosed$: Observable<boolean>;
+    afterClosed$: Observable<MEPDialogResult>;
   } {
     const dialogRef = this.dialog.open(CustomDialogComponent, {
       closeButton: false,
@@ -77,6 +98,7 @@ export class MepDialogService {
         title: dialogOptions.title,
         message: dialogOptions.message,
         icon: dialogOptions.icon,
+        outlineButtonText: dialogOptions.outlineButtonText,
         primaryButtonText: dialogOptions.primaryButtonText,
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
