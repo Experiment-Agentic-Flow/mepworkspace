@@ -207,9 +207,7 @@ describe(TakeoffItemGridComponent.name, () => {
       setSelectedView: jest.fn(),
       updateGridView: jest.fn(),
       getAllGridViews: jest.fn(),
-      isApplicationSettingsGroupExists$: jest
-        .fn()
-        .mockReturnValue(isApplicationSettingsGroupExists$Subject.asObservable()),
+      isApplicationSettingsGroupExists$: jest.fn().mockReturnValue(isApplicationSettingsGroupExists$Subject.asObservable()),
       selectedView$: jest.fn().mockReturnValue(selectedView$Subject.asObservable()),
       isGridViewUpdated$: jest.fn().mockReturnValue(isGridViewUpdated$Subject.asObservable()),
       setIsGridUpdated: jest.fn(),
@@ -4497,10 +4495,7 @@ describe(TakeoffItemGridComponent.name, () => {
       afterClosedSubject.next(true);
       await flush();
 
-      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith(
-        [selectedElement],
-        [updatedParent]
-      );
+      expect(quantityTakeoffManagerFacade.deleteTakeoffEntries).toHaveBeenCalledWith([selectedElement], [updatedParent]);
     });
 
     it('should show success toast, reload data source, and clear selection when delete succeeds', async () => {
