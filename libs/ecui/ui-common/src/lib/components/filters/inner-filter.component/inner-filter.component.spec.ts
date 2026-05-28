@@ -46,6 +46,7 @@ describe(InnerFilterComponent.name, () => {
 
   // Shared setup for most tests
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(InnerFilterComponent);
     component = fixture.componentInstance;
     component.id = "fcb";
@@ -58,12 +59,19 @@ describe(InnerFilterComponent.name, () => {
   });
 
   describe('component creation', () => {
-    it('should create the component and toggle isActiveState', () => {
+    it('should create the component and initialize displaySource and foundItems when filterSource is set', () => {
       expect(component).toBeDefined();
       expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
       expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
+    });
+
+    it('should set isActive to true when isActiveState is set to true', () => {
       component.isActiveState = true;
       expect(component.isActive).toBeTruthy();
+    });
+
+    it('should set isActive to false when isActiveState is set to false', () => {
+      component.isActiveState = true;
       component.isActiveState = false;
       expect(component.isActive).toBeFalsy();
     });
@@ -92,41 +100,68 @@ describe(InnerFilterComponent.name, () => {
   });
 
   describe('selectAll / filterChecked / clearFilterOption', () => {
-    it('should select all, allow deselecting and clear options', () => {
-      expect(component.filterSource.foundItems.length).toBeGreaterThan(0);
+    it('should select all items and emit SelectAll when notifyFilterChanged is true', () => {
+      component.notifyFilterChanged = true;
+      const spy = jest.spyOn(component.filterChanged, 'emit');
       component.filterSource.foundItems[0].checked = false;
 
       component.selectAll();
       fixture.detectChanges();
-      expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
 
+      expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
+      expect(component.filterSource.foundItems.every(item => item.checked)).toBe(true);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'role' }));
+    });
+
+    it('should uncheck a single item when filterChecked is called with a checked item', () => {
       component.selectedOptionsToFilter = undefined;
-      component.filterChecked(component.filterSource.dispalySource[0]);
+      const item = component.filterSource.dispalySource[0];
+
+      component.filterChecked(item);
       fixture.detectChanges();
+
+      expect(item.checked).toBe(false);
       expect(component.filterSource.filterCount).toBe(component.filterSource.source.length - 1);
+    });
+
+    it('should clear all checked items and emit ClearAll when clearFilterOption is called', () => {
+      component.notifyFilterChanged = true;
+      const spy = jest.spyOn(component.filterChanged, 'emit');
 
       component.clearFilterOption();
       fixture.detectChanges();
+
       expect(component.filterSource.filterCount).toBe(0);
+      expect(component.filterSource.foundItems.every(item => !item.checked)).toBe(true);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'role' }));
     });
   });
 
   describe('input', () => {
-    it('should filter foundItems based on input and clear search', () => {
+    it('should filter foundItems to matching items when input contains partial match', () => {
       component.input = "A";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(2);
+    });
 
+    it('should restore all foundItems when input is cleared after a search', () => {
+      component.input = "A";
       component.input = "";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(3);
+    });
 
+    it('should return empty foundItems when input matches no items', () => {
       component.input = "X";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(0);
+    });
 
+    it('should not throw when clearSearch is called and filterSource is undefined', () => {
       component.filterSource = undefined;
-      component.clearSearch();
+      expect(() => component.clearSearch()).not.toThrow();
     });
   });
 
@@ -153,23 +188,33 @@ describe(InnerFilterComponent.name, () => {
       expect(document.activeElement.id).toBe(id);
     });
 
-    it('should not toggle condition on unrelated key', () => {
-      const spy = jest.spyOn(component, 'toggleCondition');
+    it('should not call filterChecked when an unrelated key is pressed', () => {
+      const spy = jest.spyOn(component, 'filterChecked');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.F1 } as KeyboardEvent, filter as unknown as FilterItem);
       expect(spy).not.toHaveBeenCalled();
     });
   });
 
   describe('onClick', () => {
-    it('should prevent default and stop propagation when ccbClicked', () => {
-      const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
-      jest.spyOn(event, 'preventDefault');
-      jest.spyOn(event, 'stopPropagation');
+    it('should stop propagation and prevent default when ccbClicked is true', () => {
+      const event = { preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as MouseEvent;
+      // filterChecked sets ccbClicked = true
+      component.filterChecked(component.filterSource.dispalySource[0]);
       component.onClick(event);
-      expect(event.preventDefault).toHaveBeenCalled();
-      component.onClick(event);
+      expect(event.stopPropagation).toHaveBeenCalledTimes(1);
+      expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    });
 
-      expect(event.stopPropagation).toHaveBeenCalled();
+    it('should not stop propagation or prevent default when ccbClicked is false', () => {
+      const event = { preventDefault: jest.fn(), stopPropagation: jest.fn() } as unknown as MouseEvent;
+      // Reset ccbClicked by triggering onClick once (uses the ccbClicked=true from ngOnInit checkAll)
+      component.onClick(event);
+      event.preventDefault.mockClear();
+      event.stopPropagation.mockClear();
+      // Now ccbClicked is false — second onClick should have no effect
+      component.onClick(event);
+      expect(event.stopPropagation).not.toHaveBeenCalled();
+      expect(event.preventDefault).not.toHaveBeenCalled();
     });
   });
 
@@ -189,44 +234,82 @@ describe(InnerFilterComponent.name, () => {
   });
 
   describe('hideFilterByValue', () => {
-    it('should hide filter by value for booleans and when condition is none', () => {
+    it('should return true when dataType is Boolean', () => {
       component.filterSource = new FilterSource("role", "Role");
       component.filterSource.dataType = DataType.Boolean;
       expect(component.hideFilterByValue).toBeTruthy();
+    });
 
+    it('should return true when conditionId is not None', () => {
       component.filterSource.dataType = DataType.Number;
       component.filterSource.conditionId = 'none';
       expect(component.hideFilterByValue).toBeTruthy();
+    });
+
+    it('should return false when useValue is true, dataType is not Boolean, and conditionId is None', () => {
+      component.filterSource.dataType = DataType.Number;
+      component.filterSource.useValue = true;
+      component.filterSource.conditionId = 'None';
+      expect(component.hideFilterByValue).toBeFalsy();
     });
   });
 
   // Tests that require condition-specific setup are placed under their own describe
   describe('onCondChanged', () => {
-    beforeEach(() => {
-      // enable condition-related state for these tests
+    it('should work with filter by condition and emit changes when notifyFilterChanged is true', () => {
       component.filterSource.useCondition = true;
       component.filterSource.condition = new BetweenCondition();
       component.filterSource.conditionId = 'Between';
       component.filterSource.conditionValue = "ABC";
       component.filterSource.conditionValue2 = "DEF";
-
       component.filterSource.initDisplaySource();
       fixture.detectChanges();
-    });
 
-    it('should work with filter by condition and emit changes', () => {
       expect(component.showFilterCondition).toBeTruthy();
 
       const spy = jest.spyOn(component.filterChanged, 'emit');
       component.notifyFilterChanged = true;
       component.onCondChanged({id: 'Contain', name: 'Contain'});
-      expect(spy).toHaveBeenCalled();
 
+      expect(component.filterSource.conditionId).toBe('Contain');
+      expect(component.filterSource.condition).toBeDefined();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'role' }));
+    });
+
+    it('should toggle showFilterCondition when toggleCondition is called', () => {
+      component.filterSource.useCondition = true;
+      component.filterSource.condition = new BetweenCondition();
+      component.filterSource.conditionId = 'Between';
+      component.filterSource.initDisplaySource();
+      fixture.detectChanges();
+
+      expect(component.showFilterCondition).toBeTruthy();
       component.toggleCondition();
       expect(component.showFilterCondition).toBeFalsy();
+      component.toggleCondition();
+      expect(component.showFilterCondition).toBeTruthy();
+    });
+
+    it('should update conditionValue and conditionValue2 when onCondInputChanged is called', () => {
+      component.filterSource.useCondition = true;
+      component.filterSource.condition = new BetweenCondition();
+      component.filterSource.conditionId = 'Between';
+      component.filterSource.conditionValue = "OLD1";
+      component.filterSource.conditionValue2 = "OLD2";
+      component.filterSource.condition.input1 = "NEW1";
+      component.filterSource.condition.input2 = "NEW2";
+      component.filterSource.initDisplaySource();
+      fixture.detectChanges();
+
+      const spy = jest.spyOn(component.filterChanged, 'emit');
 
       component.onCondInputChanged(1);
+      expect(component.filterSource.conditionValue).toBe("NEW1");
+      expect(spy).not.toHaveBeenCalled(); // notifyFilterChanged is false by default
+
       component.onCondInputChanged(2);
+      expect(component.filterSource.conditionValue2).toBe("NEW2");
     });
 
     afterAll(() => {

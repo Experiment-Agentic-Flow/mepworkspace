@@ -76,78 +76,95 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeFilldown', () => {
-    it('should return false when filldown is not allowed', () => {
+    it('should return false and disable state when no valid selection exists', () => {
       expect(subject.executeFilldown()).toBeFalsy();
 
       const state = new CommandState(true);
       expect(subject.queryFilldown(state, 2)).toBeFalsy();
+      expect(state.isDisabled).toBeTrue();
     });
   });
 
   describe('executeExpandAllRows', () => {
-    it('should return false when expand all rows is not allowed', () => {
+    it('should hide state and execute successfully when not in takeoff or group view', () => {
       const state = new CommandState(true);
       expect(subject.queryExpandAllRows(state)).toBeFalsy();
+      expect(state.isHidden).toBeTrue();
       expect(subject.executeExpandAllRows()).toBeTruthy();
     });
   });
 
   describe('executeCollapseAllRows', () => {
-    it('should return false when collapse all rows is not allowed', () => {
+    it('should hide state and execute successfully when not in takeoff or group view', () => {
       const state = new CommandState(true);
       expect(subject.queryCollapseAllRows(state)).toBeFalsy();
+      expect(state.isHidden).toBeTrue();
       expect(subject.executeCollapseAllRows()).toBeTruthy();
     });
   });
 
   describe('executeExpandRow', () => {
-    it('should return false when expand row is not allowed', () => {
+    it('should disable and hide state and execute successfully when active row is not a group row', () => {
       const state = new CommandState(true);
       expect(subject.queryExpandRow(state)).toBeFalsy();
+      expect(state.isDisabled).toBeTrue();
+      expect(state.isHidden).toBeTrue();
       expect(subject.executeExpandRow()).toBeTruthy();
     });
   });
 
   describe('executeCollapseRow', () => {
-    it('should return false when collapse row is not allowed', () => {
+    it('should disable and hide state and execute successfully when active row is not a group row', () => {
       const state = new CommandState(true);
       expect(subject.queryCollapseRow(state)).toBeFalsy();
+      expect(state.isDisabled).toBeTrue();
+      expect(state.isHidden).toBeTrue();
       expect(subject.executeCollapseRow()).toBeTruthy();
     });
   });
 
   describe('general', () => {
-    it('should return false when repricing estimate and cost library items is unavailable', () => {
-      const state = new CommandState(true);
-      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
+    it('should disable and hide state and return false when repricing estimate and cost library items', () => {
+      const repriceEstimateState = new CommandState(true);
+      expect(subject.queryRepriceEstimateItem(repriceEstimateState, 2)).toBeFalsy();
+      expect(repriceEstimateState.isDisabled).toBeTrue();
+      expect(repriceEstimateState.isHidden).toBeTrue();
       expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
+
+      const repriceCostLibraryState = new CommandState(true);
+      expect(subject.queryRepriceCostLibraryItem(repriceCostLibraryState, 2)).toBeFalsy();
+      expect(repriceCostLibraryState.isDisabled).toBeTrue();
+      expect(repriceCostLibraryState.isHidden).toBeTrue();
       expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
     });
 
-    it('should report print and export view availability', () => {
-      const state = new CommandState(true);
-      expect(subject.queryPrintView(state)).toBeTruthy();
+    it('should enable print and export view in query but return false on execution', () => {
+      const printState = new CommandState(true);
+      expect(subject.queryPrintView(printState)).toBeTruthy();
       expect(subject.executePrintView()).toBeFalsy();
-      expect(subject.queryExportView(state)).toBeTruthy();
+
+      const exportState = new CommandState(true);
+      expect(subject.queryExportView(exportState)).toBeTruthy();
       expect(subject.executeExportView()).toBeFalsy();
     });
   });
 
   describe('executeDelete', () => {
-    it('should return true when delete is allowed', () => {
+    it('should return true when executed and disable state when no deletable rows are selected', () => {
       const state = new CommandState(true);
 
       spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-      subject.queryDelete(state, 1);
+      spyOn(subject.viewState, 'getSelectedRows').and.returnValue([]);
 
-      spyOn(subject, 'queryDelete').and.returnValue(false);
+      subject.queryDelete(state, 1);
+      expect(state.isDisabled).toBeTrue();
+
       expect(subject.executeDelete(2)).toBeTruthy();
     });
   });
 
   describe('executeClipboardCut', () => {
-    it('should return false when clipboard cut is not available', () => {
+    it('should return false when clipboard cut rows copy fails or selection is not row-based', () => {
       const row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -155,6 +172,7 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
 
       const state = new CommandState(true);
       subject.queryClipboardCut(state, 2);
+      expect(state.isDisabled).toBeFalse();
 
       spyOn(subject, 'doClipboardCopyRows').and.returnValue(false);
       expect(subject.executeClipboardCut()).toBeFalsy();
@@ -168,13 +186,15 @@ describe('TotalsPageItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCopy', () => {
-    it('should return false when clipboard copy is not available', () => {
+    it('should return false and disable state when no copyable selection exists', () => {
       const viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleCell: false, isRowSelection: false } as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();
 
       const state = new CommandState(true);
       viewStateSpy.and.returnValue({ isSingleCell: false, isRowSelection: true } as any);
+      spyOn(subject.viewState, 'getSelectedRows').and.returnValue([]);
       subject.queryClipboardCopy(state, 2);
+      expect(state.isDisabled).toBeTrue();
 
       viewStateSpy.and.returnValue(throwError('error') as any);
       expect(subject.executeClipboardCopy()).toBeFalsy();

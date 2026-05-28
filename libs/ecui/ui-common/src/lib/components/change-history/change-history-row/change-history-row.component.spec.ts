@@ -35,36 +35,53 @@ describe(ChangeHistoryRowComponent.name, () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(ChangeHistoryRowComponent);
     component = fixture.componentInstance;
   });
 
   describe('changeHistoryRow', () => {
-    it('should update padding and max length when changeHistoryRow is set', () => {
-      expect(component).toBeTruthy();
-
-      let row = new ChangeHistoryRow();
+    it('should set expandPaddingTop to 12px and keep default changePartMaxLength when baseEntry is set but rowTitle is absent', () => {
+      const row = new ChangeHistoryRow();
       row.changeType = ChangeType.Update;
       row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF');
-      component.changeHistoryRow = row;
-      fixture.detectChanges();
-      expect(component['expandPaddingTop']).toBe('12px');
 
-      row = new ChangeHistoryRow();
-      row.rowTitle = 'Item';
-      row.changeType = ChangeType.Add;
-      row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF');
       component.changeHistoryRow = row;
       fixture.detectChanges();
+
+      expect(component['change']).toBe(row);
+      expect(component['expandPaddingTop']).toBe('12px');
+      expect(component['changePartMaxLength']).toBe('110px');
+      expect(component['isExpanded']).toBe(false);
+    });
+
+    it('should set expandPaddingTop to 12px and keep default changePartMaxLength when rowTitle is set but baseEntry is absent', () => {
+      const row = new ChangeHistoryRow();
+      row.changeType = ChangeType.Update;
+      row.rowTitle = 'Item';
+
+      component.changeHistoryRow = row;
+      fixture.detectChanges();
+
+      expect(component['change']).toBe(row);
+      expect(component['expandPaddingTop']).toBe('12px');
+      expect(component['changePartMaxLength']).toBe('110px');
+      expect(component['isExpanded']).toBe(false);
+    });
+
+    it('should set expandPaddingTop to 22px and changePartMaxLength to 220px when changeType is Add and both baseEntry and rowTitle are present', () => {
+      const row = new ChangeHistoryRow();
+      row.changeType = ChangeType.Add;
+      row.rowTitle = 'Item';
+      row.baseEntry = new ChangeHistoryRowEntry('Code', 'ABC', 'DEF');
+
+      component.changeHistoryRow = row;
+      fixture.detectChanges();
+
+      expect(component['change']).toBe(row);
       expect(component['expandPaddingTop']).toBe('22px');
       expect(component['changePartMaxLength']).toBe('220px');
-
-      row = new ChangeHistoryRow();
-      row.changeType = ChangeType.Update;
-      row.rowTitle = 'Item';
-      component.changeHistoryRow = row;
-      fixture.detectChanges();
-      expect(component['expandPaddingTop']).toBe('12px');
+      expect(component['isExpanded']).toBe(false);
     });
   });
 });
