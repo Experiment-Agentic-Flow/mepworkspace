@@ -442,6 +442,37 @@ export class AssembliesTabPage extends BasePage {
         "the user's customer region matches.",
     }).toBeVisible({ timeout: 10_000 });
     await option.click();
+
+    // Post-click stabilization
+    //   The option click dispatches the provider-change action, which
+    //   in turn re-hydrates the drilldown / filter-categories tree
+    //   AND the right-side results grid (both are provider-bound).
+    //   Without a gate here, the caller's NEXT step (typically
+    //   `drillToFirstLeaf` or `search`) can read the tree before the
+    //   ng-select model + the downstream search config have caught
+    //   up to the new provider, yielding a stale-provider tree (or
+    //   an empty tree in the transition state). We gate on the
+    //   active value flipping to the requested provider name — this
+    //   is the same `.ng-value` element we already read above, so
+    //   no new locator infrastructure is needed.
+    //
+    //   `.first()` keeps the chain strict-mode safe in case the
+    //   transition briefly mounts two `.ng-value` elements (an
+    //   animation artefact we've observed once on slow CI agents);
+    //   the chip with the trimble name is always the live one.
+    //
+    //   We deliberately do NOT also wait for the filter tree's
+    //   rehydration here: the walker's own first-row poll already
+    //   acts as that gate, and adding a second gate here would
+    //   duplicate the wait without a strictly stronger guarantee.
+    await expect(activeValueText.first(), {
+      message:
+        `[ensureTrimbleAssembliesProvider] Clicked the "${trimbleProviderName}" ` +
+        `option but the dropdown's active value never flipped to ` +
+        `"${trimbleProviderName}" within 10s — the provider-change ` +
+        `dispatch did not settle. Subsequent reads of the drilldown ` +
+        `tree or results grid would race on stale-provider state.`,
+    }).toHaveText(trimbleProviderName, { timeout: 10_000 });
   }
 
   /**

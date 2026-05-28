@@ -478,6 +478,66 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
+   * Assert that exactly one row in the EXPANDED assembly detail grid
+   * matches `description` after whitespace normalisation.
+   *
+   * @remarks
+   * Sibling of {@link expectExactlyOneRow}, scoped to the detail grid.
+   * Closes the silent-pass hole identified in HON-38420's review:
+   * {@link getDetailRowCellValuesForRow} returns the FIRST normalised
+   * description match — without this cardinality guard, an assembly
+   * whose API response contains repeated child descriptions (legitimate
+   * for assemblies with multiple identical components) would cause the
+   * per-child verifier loop to read the SAME first row repeatedly
+   * while later duplicate rows remained unverified.
+   *
+   * Today we treat duplicates as a hard error rather than supporting
+   * per-occurrence verification. Supporting legitimate duplicates is
+   * tracked as a follow-up (it requires either an `nthOccurrence`
+   * parameter or a per-row index map that the verifier loop consumes
+   * exactly once per child). The hard-fail diagnostic includes a
+   * follow-up pointer so a maintainer who hits it knows what to
+   * upgrade.
+   *
+   * Whitespace normalisation matches {@link getDetailRowCellValuesForRow}
+   * — see that method's JSDoc for the rationale on NBSP / double-space
+   * collapse.
+   *
+   * @param description - Description text the child detail row's
+   *   `itemDescription` cell should match exactly (after normalisation).
+   * @throws When zero rows match (the caller did not gate first) or
+   *   when more than one row matches (the assembly has legitimate
+   *   duplicate component descriptions — see the follow-up note).
+   */
+  async expectExactlyOneDetailRow(description: string): Promise<void> {
+    const normalize = AuditTrailGridPage.normalizeCellText;
+    const normalizedExpected = normalize(description);
+    const texts = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+    const matches = texts.filter(
+      (t) => normalize(t) === normalizedExpected
+    ).length;
+    if (matches !== 1) {
+      throw new Error(
+        `Expected exactly 1 assembly-detail row with description ` +
+          `"${description}", but found ${matches}. ` +
+          (matches === 0
+            ? `The row never appeared — either the expansion GET ` +
+              `(/v2/assemblylineitem/records/get-assembly-contents) ` +
+              `did not return this child, or the description renders ` +
+              `differently in the detail grid than the API value ` +
+              `(typographic quotes, NBSP, etc.).`
+            : `The assembly has multiple components with the same ` +
+              `description, and the current detail-grid helper is a ` +
+              `first-match reader — silently reading the same row ` +
+              `twice would inflate coverage. Follow-up: extend ` +
+              `\`getDetailRowCellValuesForRow\` with an ` +
+              `\`nthOccurrence\` parameter and have the verifier loop ` +
+              `track per-description occurrence counts.`)
+      );
+    }
+  }
+
+  /**
    * Verify the audit-trail row matching `lineItem.itemDescription` against
    * the create-POST response body, sourcing every Expected value
    * dynamically from `lineItem` itself.
@@ -751,35 +811,65 @@ export class AuditTrailGridPage extends BasePage {
    * HON-38228 race-prevention pattern) — see the spec test for the
    * canonical predicate shape.
    *
-   * Row resolution
-   *   We resolve the parent row by climbing from the matching
-   *   `data-test-field="itemDescription"` cell up to its enclosing
-   *   `.dx-data-row`. Using `findRowIndex` + `nth(rowIndex)` would be
-   *   equivalent but couples to DOM order; the
-   *   `locator(...).locator('xpath=ancestor::tr[...]')` pattern
-   *   resolves the row even if DevExtreme reorders rows between the
-   *   index read and the click.
+   * Row resolution + uniqueness contract
+   *   The previous implementation matched the description cell via
+   *   `filter({ hasText })` (substring) and clicked `.first()`. That
+   *   silently expanded the wrong row when a prefix collided (e.g. a
+   *   stale "Foo" row from a failed prior run alongside the new
+   *   "Foo bar" row, OR a duplicate left over because Commit fired
+   *   twice). Reviewers flagged this as a behavioural risk because
+   *   downstream child-grid assertions read the WRONG parent's
+   *   children silently. We now:
+   *     1. Hard-fail on `!== 1` rows via {@link expectExactlyOneRow}
+   *        — exact-text cardinality, surfaces with a descriptive
+   *        diagnostic instead of being absorbed by `.first()`.
+   *     2. Resolve the cell via `findRowIndex` + `.nth(idx)` so the
+   *        click targets the exact-match row, NOT the first
+   *        substring-match row. (`itemDescriptionCells` and the
+   *        grid's `.dx-data-row` traversal are in the same DOM
+   *        order — DevExtreme renders one description cell per data
+   *        row — so the index translates directly.)
+   *   This is strictly stricter than before; any test that passed
+   *   under the old behaviour with truly-unique descriptions still
+   *   passes, while ambiguous cases now surface as hard errors.
    */
   async expandRowByDescription(description: string): Promise<void> {
-    const descriptionCell = this.itemDescriptionCells.filter({
-      hasText: description,
-    });
-    await expect(descriptionCell.first(), {
-      message:
-        `[AuditTrailGridPage.expandRowByDescription] No audit-trail row ` +
-        `matched description="${description}". Confirm the row exists ` +
-        `before calling expand (use \`rowByDescription(...).count() > 0\` ` +
-        `as the gate).`,
-    }).toBeVisible({ timeout: 15_000 });
+    // Stage 1 — cardinality. Surfaces duplicate-row situations as a
+    // clear diagnostic BEFORE we click anything, instead of silently
+    // expanding the wrong row.
+    await this.expectExactlyOneRow(description);
+
+    // Stage 2 — resolve the cell by exact-match index. `findRowIndex`
+    // returns the index into `itemDescriptionCells`, which is in the
+    // same DOM order as `.dx-data-row`; we can therefore use the
+    // index directly with `.nth(...)` on either locator. Using the
+    // description cell (rather than `.dx-data-row.nth(idx)`) keeps
+    // the xpath climb pattern that has been validated against
+    // DevExtreme's fixed/main column tables.
+    const rowIndex = await this.findRowIndex(description);
+    if (rowIndex < 0) {
+      // Defensive: expectExactlyOneRow above already proved exactly
+      // one exact match exists. If we land here the grid changed
+      // shape between the cardinality check and this read — surface
+      // it loudly rather than swallowing.
+      throw new Error(
+        `[AuditTrailGridPage.expandRowByDescription] Internal consistency ` +
+          `error: expectExactlyOneRow("${description}") passed but ` +
+          `findRowIndex returned -1 on the immediate next read. The ` +
+          `audit-trail grid is mutating between calls — investigate ` +
+          `concurrent re-renders.`
+      );
+    }
+    const targetCell = this.itemDescriptionCells.nth(rowIndex);
 
     // Climb to the enclosing data row. DevExtreme renders each data
     // row as a `<tr class="dx-row dx-data-row ...">` so `ancestor::tr`
-    // resolves to it. `.first()` keeps the locator strict-mode safe
-    // when multiple description cells match (shouldn't happen for
-    // unique descriptions, but a defensive choice).
-    const parentRow = descriptionCell
-      .first()
-      .locator("xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]");
+    // resolves to it. The cardinality check above guarantees a
+    // single match, so there is no `.first()` ambiguity at this
+    // stage — the locator chain points at exactly one row.
+    const parentRow = targetCell.locator(
+      "xpath=ancestor::tr[contains(@class, 'dx-data-row')][1]"
+    );
     const expandCell = parentRow.locator(".dx-command-expand");
     await expect(expandCell, {
       message:
@@ -821,6 +911,25 @@ export class AuditTrailGridPage extends BasePage {
    * JSDoc for the rationale on why returning `null` (rather than
    * empty string) is the safer choice for the caller's polling
    * loop.
+   *
+   * ## First-match contract (IMPORTANT)
+   *
+   * When more than one detail row has the same normalised
+   * `itemDescription`, this method silently returns the FIRST match
+   * and ignores any duplicates. That is safe for assemblies whose
+   * components all have distinct descriptions, but it is a
+   * silent-pass risk for assemblies with legitimately repeated
+   * component names — a verifier loop iterating over N children
+   * with the same description would read the same first row N times
+   * and never validate the later rows.
+   *
+   * **Callers must pair this method with
+   * {@link expectExactlyOneDetailRow} BEFORE the snapshot read** so
+   * a duplicate-row situation surfaces as a hard error instead of a
+   * silent first-match pass. The duplicate case is documented as a
+   * known limitation: supporting per-occurrence verification would
+   * require an `nthOccurrence` parameter and is tracked as a
+   * follow-up on HON-38420's spec doc.
    *
    * Why a sibling method instead of refactoring `getCellValuesForRow`
    * to accept a grid scope: the develop-branch
