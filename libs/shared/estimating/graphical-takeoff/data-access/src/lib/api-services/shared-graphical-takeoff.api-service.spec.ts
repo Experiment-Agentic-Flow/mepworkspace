@@ -832,4 +832,17 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(sharedGraphicalTakeoffFacade.clearOcrSearchHighlights).toHaveBeenCalled();
     });
   });
+
+  describe('closeSearchText()', () => {
+    it('should delegate closeSearchText to facade', () => {
+      // Arrange
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      // Act
+      api.closeSearchText();
+
+      // Assert
+      expect(sharedGraphicalTakeoffFacade.closeSearchText).toHaveBeenCalled();
+    });
+  });
 });

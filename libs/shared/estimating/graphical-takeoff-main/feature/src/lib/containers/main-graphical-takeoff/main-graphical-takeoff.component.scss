@@ -36,6 +36,10 @@ mep-calibrate-scale {
     z-index: 1;
   }
 
+  :host-context(.has-annotation-flyout) mep-search-text-popup {
+    right: 230px;
+  }
+
 mep-found-scale-ai-notification {
   position: absolute;
   transform: translate(12px, 12px);

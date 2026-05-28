@@ -190,6 +190,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       get rightCanvasPanelData() {
         return signal(undefined);
       },
+      takeoffInProgress: signal(undefined),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -1528,6 +1529,76 @@ describe('MainGraphicalTakeoffComponent', () => {
       const result = component.getScaleMultiplier(metricScale);
       const expectedMultiplier = (100 / 1 / 96) * 2.54;
       expect(result).toBeCloseTo(expectedMultiplier);
+    });
+  });
+
+  describe('hasAnnotationFlyout', () => {
+    it('should apply has-annotation-flyout class when current annotation has a flyout type', () => {
+      // Arrange
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
+      } as AnnotationGroup;
+      (annotationsFacade as any).currentAnnotation$ = of(annotationGroup);
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.classList.contains('has-annotation-flyout')).toBe(true);
+    });
+
+    it('should not apply has-annotation-flyout class when no current annotation', () => {
+      // Arrange
+      (annotationsFacade as any).currentAnnotation$ = of(undefined);
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.classList.contains('has-annotation-flyout')).toBe(false);
+    });
+
+    it('should not apply has-annotation-flyout class when annotation type is not a flyout type', () => {
+      // Arrange
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationGroupType.arrow }],
+      } as AnnotationGroup;
+      (annotationsFacade as any).currentAnnotation$ = of(annotationGroup);
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.classList.contains('has-annotation-flyout')).toBe(false);
+    });
+  });
+
+  describe('hasTakeoffInProgress', () => {
+    it('should apply has-takeoff-in-progress class when takeoff is active', () => {
+      // Arrange
+      (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal({ takeoffId: 'test' });
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.classList.contains('has-takeoff-in-progress')).toBe(true);
+    });
+
+    it('should not apply has-takeoff-in-progress class when no takeoff', () => {
+      // Arrange
+      (sharedGraphicalTakeoffApi as any).takeoffInProgress = signal(undefined);
+      createComponent();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(fixture.nativeElement.classList.contains('has-takeoff-in-progress')).toBe(false);
     });
   });
 });
