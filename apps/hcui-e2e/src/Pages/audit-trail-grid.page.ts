@@ -4,6 +4,7 @@
 
 import { expect, type Locator, type Page } from "@playwright/test";
 import { BasePage } from "./base.page";
+import { AssemblyTakeoffPanelPage } from "./assembly-takeoff-panel.page";
 import {
   BACKEND_TO_GRID_FIELD,
   NUMERIC_GRID_FIELDS,
@@ -1327,5 +1328,113 @@ export class AuditTrailGridPage extends BasePage {
       });
       return Array.from(fields);
     });
+  }
+
+  /**
+   * Tick the row-selector checkbox on the audit-trail row whose
+   * `itemDescription` cell matches `description`.
+   *
+   * Why this targets the leftmost selector cell, not the row body
+   *   The audit-trail grid's selection is configured with
+   *   `mode: 'multiple'`, `showRowSelector: true`,
+   *   `showCheckBoxesMode: 'onClick'` (verified against
+   *   `takeoff-audit-trail-grid.component.spec.ts:667-670`). Clicking a
+   *   data cell only enters cell-edit mode for editable columns
+   *   (`editing.mode = 'cell'` per
+   *   `takeoff-audit-trail-grid.component.ts:233`); selection happens
+   *   exclusively through the leftmost `.dx-command-select` checkbox
+   *   cell. Targeting the command cell makes the call deterministic
+   *   regardless of which column the row's description sits under.
+   *
+   * Substring match
+   *   We use {@link rowByDescription}'s substring semantics so the
+   *   helper composes naturally with the description-substring poll
+   *   {@link verifyRowFromBackend} performs. The caller is expected to
+   *   pass a description unique to a single row at the call site —
+   *   typical usage pairs this with a fresh fixture-suffixed
+   *   description from `sharedTakeoffEstimate`.
+   *
+   * @param description - Substring (or exact text) of the target row's
+   *   `itemDescription` cell.
+   */
+  async selectRowByDescription(description: string): Promise<void> {
+    // Locator strategy
+    //   `.dx-data-row` + `hasText: description` resolves the row via its
+    //   own `textContent` rather than chaining `filter({ has: <cell> })`.
+    //   The chained variant proved brittle in practice — DevExtreme
+    //   sometimes splits the description cell across the main and fixed
+    //   column tables, so the row that owns the leftmost
+    //   `.dx-command-select` cell is not always the structural ancestor
+    //   of the `data-test-field="itemDescription"` cell that
+    //   `rowByDescription` resolves. Walking by `hasText` finds the
+    //   correct row in both DevExtreme layouts.
+    const row = this.grid
+      .locator(".dx-data-row")
+      .filter({ hasText: description });
+    await expect(row, {
+      message:
+        `Could not find an audit-trail row whose textContent includes ` +
+        `"${description}". The row must exist before it can be selected ` +
+        `— verify the takeoff actually committed (poll on row count ` +
+        `delta first).`,
+    }).toBeVisible({ timeout: 15_000 });
+
+    // `.first()` keeps the chain strict-mode safe in the rare case the
+    // user pairs a deliberately-non-unique description with this helper.
+    await row.first().locator(".dx-command-select").first().click();
+  }
+
+  /**
+   * Click the audit-trail grid's left-toolbar **Edit** button — opens
+   * the Edit Takeoff Assembly modal for the currently-selected row.
+   *
+   * Button identification
+   *   The toolbar item is registered with
+   *   `getLeftEditToolbarItem({ id: 'editAssemblyDesignationOrTypical', … })`
+   *   in `takeoff-audit-trail-grid.component.ts:346`. The shared
+   *   toolbar template renders the action as
+   *   `<button id="{{ action.id }}" class="…ticons-edit action-icon">`
+   *   inside `<div id="editContainer">` — verified against
+   *   `libs/shared/user-interface/mep-toolbar/src/lib/components/`
+   *   `mep-toolbar/templates/toolbar-templates.component.html:29-46`.
+   *   The id is therefore exactly the value the audit-trail grid
+   *   passed (`editAssemblyDesignationOrTypical`), and we anchor on
+   *   it rather than the `ticons-edit` class — the icon font class
+   *   ships across multiple edit buttons elsewhere on the page.
+   *
+   * The button is gated by `disableItem$` on the toolbar item, which
+   * the audit-trail grid feeds from
+   * `toolbarHelper.isEditButtonDisabled(rows)` — i.e. a row must be
+   * selected (via {@link selectRowByDescription}) AND the row must
+   * be eligible for in-place edit (not a typical, not a designation
+   * that requires the unable-to-edit popup, etc.). We assert it is
+   * enabled BEFORE clicking so a failure surfaces the gate rather
+   * than a generic "click timed out".
+   *
+   * Returns the {@link AssemblyTakeoffPanelPage} POM whose
+   * readiness probe has already resolved — the modal opens as the
+   * same `<mep-assembly-takeoff-panel id="assemblyTakeoffPanel">`
+   * the takeoff flow uses, just with `[isEditMode]="true"` (see
+   * `libs/hcui/takeoff/assemblies/feature/src/lib/components/`
+   * `edit-assembly-panel/edit-assembly-panel.component.html:1-12`).
+   * Callers can therefore drive `fillCount` / `clickCommit` on
+   * the returned POM exactly as they would for a create flow.
+   */
+  async clickEditAssembly(): Promise<AssemblyTakeoffPanelPage> {
+    const editButton = this.page.locator("#editAssemblyDesignationOrTypical");
+    await expect(editButton, {
+      message:
+        "Audit-trail Edit toolbar button never enabled. The toolbar gates " +
+        "the button on `isEditButtonDisabled(selectedRows)` — a row must " +
+        "be selected (via the leftmost row-selector cell) AND it must be " +
+        "an editable assembly row (not a typical / not a designation that " +
+        "requires the unable-to-edit popup). Select a row via " +
+        "selectRowByDescription() before calling clickEditAssembly().",
+    }).toBeEnabled({ timeout: 10_000 });
+    await editButton.click();
+
+    const panel = new AssemblyTakeoffPanelPage(this.page);
+    await panel.expectVisible();
+    return panel;
   }
 }
