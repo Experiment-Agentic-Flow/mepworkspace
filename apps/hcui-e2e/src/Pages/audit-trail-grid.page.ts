@@ -491,6 +491,17 @@ export class AuditTrailGridPage extends BasePage {
    * per-child verifier loop to read the SAME first row repeatedly
    * while later duplicate rows remained unverified.
    *
+   * Virtual-scroll handling
+   *   The assembly detail grid runs DevExtreme's virtual scrolling
+   *   (`scrolling.mode = 'virtual'` +
+   *   `scrolling.rowRenderingMode = 'virtual'`; verified against
+   *   `takeoff-audit-trail-assembly-detail-grid.component.ts:72-73`),
+   *   so rows below the viewport are not in the DOM. We delegate to
+   *   {@link scrollAssemblyDetailRowIntoView} first to materialise
+   *   the target row before counting matches via `allInnerTexts()`.
+   *   Without that step a row below the fold would yield a
+   *   misleading "found 0" failure even when it is in the dataset.
+   *
    * Today we treat duplicates as a hard error rather than supporting
    * per-occurrence verification. Supporting legitimate duplicates is
    * tracked as a follow-up (it requires either an `nthOccurrence`
@@ -510,6 +521,8 @@ export class AuditTrailGridPage extends BasePage {
    *   duplicate component descriptions — see the follow-up note).
    */
   async expectExactlyOneDetailRow(description: string): Promise<void> {
+    await this.scrollAssemblyDetailRowIntoView(description);
+
     const normalize = AuditTrailGridPage.normalizeCellText;
     const normalizedExpected = normalize(description);
     const texts = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
@@ -517,23 +530,180 @@ export class AuditTrailGridPage extends BasePage {
       (t) => normalize(t) === normalizedExpected
     ).length;
     if (matches !== 1) {
+      // Dump the currently-rendered descriptions so a maintainer can
+      // see what was actually in the DOM at the failure moment. If
+      // the expected value is "close but not equal" to a rendered
+      // entry (typographic quote, encoded entity, case difference,
+      // truncation), this diff makes that visible immediately
+      // instead of forcing a screenshot-vs-source comparison.
+      //
+      // We log both `expected` and `rendered` in their RAW form
+      // (pre-normalisation) so character-level differences survive
+      // the comparison — `normalizeCellText` only collapses
+      // whitespace, so two strings that look identical in the
+      // normalised diff might still differ on a non-whitespace
+      // character. The JSON.stringify pass ensures non-printables
+      // are visible as escape sequences in the log.
+      const renderedList = texts.map((t) => JSON.stringify(t));
       throw new Error(
         `Expected exactly 1 assembly-detail row with description ` +
           `"${description}", but found ${matches}. ` +
           (matches === 0
-            ? `The row never appeared — either the expansion GET ` +
+            ? `The row never appeared after a full virtual-scroll ` +
+              `sweep — either the expansion GET ` +
               `(/v2/assemblylineitem/records/get-assembly-contents) ` +
               `did not return this child, or the description renders ` +
               `differently in the detail grid than the API value ` +
-              `(typographic quotes, NBSP, etc.).`
+              `(typographic quotes, NBSP, etc.). Off-viewport ` +
+              `rendering is ruled out by ` +
+              `scrollAssemblyDetailRowIntoView running first.`
             : `The assembly has multiple components with the same ` +
-              `description, and the current detail-grid helper is a ` +
-              `first-match reader — silently reading the same row ` +
-              `twice would inflate coverage. Follow-up: extend ` +
-              `\`getDetailRowCellValuesForRow\` with an ` +
+              `description (both copies are in the currently-rendered ` +
+              `virtual-scroll window), and the current detail-grid ` +
+              `helper is a first-match reader — silently reading the ` +
+              `same row twice would inflate coverage. Follow-up: ` +
+              `extend \`getDetailRowCellValuesForRow\` with an ` +
               `\`nthOccurrence\` parameter and have the verifier loop ` +
-              `track per-description occurrence counts.`)
+              `track per-description occurrence counts.`) +
+          `\nExpected (raw):   ${JSON.stringify(description)}` +
+          `\nExpected (norm.): ${JSON.stringify(normalizedExpected)}` +
+          `\nRendered cells (${texts.length}): ${renderedList.join(", ")}`
       );
+    }
+  }
+
+  /**
+   * Materialise the assembly-detail row whose `itemDescription`
+   * matches `description` by scrolling the grid until it enters the
+   * rendered DOM. No-op if the row is already rendered.
+   *
+   * @remarks
+   * Why this is needed
+   *   The assembly detail grid runs DevExtreme's virtual scrolling
+   *   (`scrolling.mode = 'virtual'` +
+   *   `scrolling.rowRenderingMode = 'virtual'`; verified against
+   *   `takeoff-audit-trail-assembly-detail-grid.component.ts:72-73`).
+   *   Only rows currently in the viewport are present in the DOM;
+   *   rows below the fold are not rendered until scrolled into
+   *   view. Helpers that read text via `allInnerTexts()` would
+   *   therefore see only the rendered subset and silently miss
+   *   off-screen children — exactly the failure mode hit during
+   *   HON-38420 headed validation, where the third child of a
+   *   Meter-Socket assembly was below the fold and the cardinality
+   *   guard reported "found 0" for a row that was actually in the
+   *   dataset.
+   *
+   * Algorithm
+   *   - Reset the grid's scrollable container to `scrollTop = 0`
+   *     for a deterministic starting state (a previously-scrolled
+   *     position from an earlier read would otherwise skew the
+   *     search window).
+   *   - Step down by ~200 px per iteration, re-checking the
+   *     rendered description cells after each step.
+   *   - Stop when the row appears in the rendered set OR when
+   *     `scrollTop` stops advancing (we have hit the bottom of the
+   *     scrollable content — the row genuinely is not in the
+   *     dataset, and the caller's cardinality check will surface
+   *     that as a clear "found 0" diagnostic).
+   *
+   *   The 50-iteration / ~10000 px cap is a defensive upper bound;
+   *   for typical assemblies the row is found within the first
+   *   couple of iterations or never (datasets are ≤100 rows and a
+   *   single render pass covers ~15-20 rows).
+   *
+   * Trade-off — full-dataset duplicate detection
+   *   This helper stops at the FIRST match. The cardinality check
+   *   in {@link expectExactlyOneDetailRow} therefore detects
+   *   duplicates only when both copies are co-located in the same
+   *   render window (which is the common case — assemblies usually
+   *   group identical components together). Full-dataset duplicate
+   *   detection across virtualised pages would require reading
+   *   from DevExtreme's data source via `evaluate()` and is
+   *   tracked as a follow-up.
+   *
+   * @param description - Description text the target detail row's
+   *   `itemDescription` cell must match (after whitespace
+   *   normalisation; same rules as the snapshot helpers).
+   */
+  private async scrollAssemblyDetailRowIntoView(
+    description: string
+  ): Promise<void> {
+    // Wait for the detail grid to have AT LEAST ONE rendered row
+    // before anything else. `expandRowByDescription` only waits for
+    // the detail container to MOUNT — it explicitly does not wait
+    // for the lazy `/v2/assemblylineitem/records/get-assembly-contents`
+    // round-trip to populate the grid (see `expandRowByDescription`
+    // JSDoc on the lazy-fetch contract). Without this gate, the
+    // first child verification can race the API: the cardinality
+    // helper reads `allInnerTexts()` from an empty DOM and reports
+    // "found 0" against a row that is genuinely in the dataset.
+    //
+    // Fast-path: when rows are already present the poll's first
+    // evaluation satisfies immediately and we move on without
+    // sleeping. The 20s budget covers the worst-case dev-stack
+    // latency observed during HON-38420 / HON-38421 development.
+    await expect
+      .poll(
+        async () => this.assemblyDetailItemDescriptionCells.count(),
+        {
+          message:
+            `[scrollAssemblyDetailRowIntoView] The assembly detail ` +
+            `grid has no rendered description cells after waiting 20s. ` +
+            `Either the expansion GET ` +
+            `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
+            `still in flight beyond the budget, or the expanded line ` +
+            `item is not an assembly (the master-detail factory ` +
+            `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
+            `which has a different container id and would not match ` +
+            `our scoped locator).`,
+          timeout: 20_000,
+        }
+      )
+      .toBeGreaterThan(0);
+
+    const normalize = AuditTrailGridPage.normalizeCellText;
+    const normalizedExpected = normalize(description);
+
+    const initial =
+      await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+    if (initial.some((t) => normalize(t) === normalizedExpected)) return;
+
+    const scrollable = this.assemblyDetailGrid
+      .locator(".dx-scrollable-container")
+      .first();
+
+    // Reset to top — a prior caller may have left the scrollable
+    // at any offset; starting from a known position guarantees
+    // every iteration sees a strictly-larger window of rows than
+    // the previous one.
+    await scrollable.evaluate((el: HTMLElement) => {
+      el.scrollTop = 0;
+    });
+    // Let the initial repaint settle before the first read.
+    await this.page.waitForTimeout(100);
+
+    let lastScrollTop = -1;
+    for (let i = 0; i < 50; i++) {
+      const rendered =
+        await this.assemblyDetailItemDescriptionCells.allInnerTexts();
+      if (rendered.some((t) => normalize(t) === normalizedExpected)) return;
+
+      const currentScrollTop = await scrollable.evaluate((el: HTMLElement) => {
+        el.scrollTop += 200;
+        return el.scrollTop;
+      });
+
+      // Scroll did not advance — we are at the bottom of the
+      // scrollable content. The row is genuinely not in the
+      // dataset (or its description does not match after
+      // normalisation); let the caller's diagnostic surface that.
+      if (currentScrollTop === lastScrollTop) return;
+      lastScrollTop = currentScrollTop;
+
+      // DevExtreme virtual scrolling repaints synchronously on
+      // scroll events, but a short settle keeps the read stable
+      // on slower machines / under tracing overhead.
+      await this.page.waitForTimeout(100);
     }
   }
 
@@ -912,6 +1082,17 @@ export class AuditTrailGridPage extends BasePage {
    * empty string) is the safer choice for the caller's polling
    * loop.
    *
+   * ## Virtual-scroll handling
+   *
+   * The detail grid is virtualised, so a row below the viewport is
+   * not in the DOM. This method calls
+   * {@link scrollAssemblyDetailRowIntoView} before reading so that
+   * off-screen children are materialised first; without that step,
+   * the helper would return `null` for any row that the API
+   * expansion contained but the grid had not yet rendered. The
+   * helper is idempotent — a no-op when the row is already
+   * rendered.
+   *
    * ## First-match contract (IMPORTANT)
    *
    * When more than one detail row has the same normalised
@@ -942,6 +1123,19 @@ export class AuditTrailGridPage extends BasePage {
     description: string,
     fields: readonly string[]
   ): Promise<Record<string, string> | null> {
+    // Materialise the row first. The detail grid is virtualised
+    // (`scrolling.mode = 'virtual'` +
+    // `scrolling.rowRenderingMode = 'virtual'`; see
+    // `takeoff-audit-trail-assembly-detail-grid.component.ts:72-73`),
+    // so a row below the viewport is not in the DOM and would not
+    // be visible to `allInnerTexts()`. Without this call, the helper
+    // returns `null` for any off-screen child even when the API
+    // expansion clearly contained it.
+    //
+    // The helper is a no-op when the row is already rendered, so
+    // the additional cost is bounded for top-of-list lookups.
+    await this.scrollAssemblyDetailRowIntoView(description);
+
     // Whitespace-normalised comparison. The platform's catalog text
     // sometimes carries a double-space (e.g. "NEMA  1") or an NBSP
     // (`\u00a0`) that the DOM either collapses (HTML rendering rules)
