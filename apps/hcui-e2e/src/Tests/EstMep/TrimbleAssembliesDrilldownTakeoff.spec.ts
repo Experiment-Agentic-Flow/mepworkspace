@@ -183,6 +183,37 @@ interface DynamicVerifyOpts {
     (api: Record<string, unknown>) => unknown
   >;
   /**
+   * Pre-snapshotted cell map for this row. When provided, the verifier
+   * skips the in-helper description-based lookup
+   * ({@link AuditTrailGridPage.getDetailRowCellValuesForRow} /
+   * {@link AuditTrailGridPage.getCellValuesForRow}) and uses these
+   * cells directly.
+   *
+   * Why this exists — disambiguation by position, not by description
+   *   The description-based lookups silently collapse legitimate
+   *   duplicate-description rows onto a single first-match index.
+   *   For assemblies whose component list may contain duplicates
+   *   (a real shape, not a product bug), the right pairing rule is
+   *   "row at API index `i` ↔ row at detail-grid `aria-rowindex i+1`",
+   *   not "row whose description matches". The caller takes a full
+   *   ordered snapshot via
+   *   {@link AuditTrailGridPage.snapshotAllAssemblyDetailRows},
+   *   asserts positional cardinality once, and then passes each
+   *   row's `cells` map into this verifier — that path is safe for
+   *   duplicate descriptions because the lookup is positional.
+   *
+   * Keys are `data-test-field` values (same shape the lookup helper
+   * would have returned). Values are already whitespace-normalised
+   * (the snapshot helper applies {@link AuditTrailGridPage.normalizeCellText}
+   * to every cell on its way out), so they compare cleanly against
+   * `AuditTrailGridPage.normalizeCellText(apiValue)`.
+   *
+   * When this is `undefined` the verifier falls back to the
+   * description-based lookup (current behaviour for the parent grid
+   * and any caller that does not care about duplicates).
+   */
+  readonly preSnapshotCells?: Readonly<Record<string, string>>;
+  /**
    * Per-call poll budget for the value-snapshot loop. Default 60 000 ms.
    *
    * Budget composition note (Lens 4 — failure-mode enumeration)
@@ -218,6 +249,7 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
     derivedFields = {},
     timeout = 60_000,
     contextLabel,
+    preSnapshotCells,
   } = opts;
 
   // Gate: wait until the grid has rendered AT LEAST ONE column. This
@@ -295,8 +327,22 @@ async function verifyRowAgainstApi(opts: DynamicVerifyOpts): Promise<void> {
         const comparedThisIteration: string[] = [];
         const skippedThisIteration: string[] = [];
 
+        // Pre-snapshotted cells short-circuit the description-based
+        // lookup. The caller already harvested them positionally via
+        // `snapshotAllAssemblyDetailRows` and so does not need the
+        // poll-and-retry path that the lookup helpers use to absorb
+        // grid-mount latency.
+        //
+        // Cells from the snapshot helper are already whitespace-
+        // normalised, but the per-field comparison loop below
+        // re-normalises via `normalizeCellText` on both the cell
+        // text and the API string. Re-normalising a normalised
+        // string is a no-op, so this stays correct without a
+        // special-case branch.
         const snapshot =
-          scope === "parent"
+          preSnapshotCells !== undefined
+            ? (preSnapshotCells as Record<string, string>)
+            : scope === "parent"
             ? await auditTrail.getCellValuesForRow(
                 rowIdentifierValue,
                 fieldsToVerify
@@ -1128,44 +1174,78 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
       },
     };
 
-    for (const child of expansionChildren) {
+    // Per-child verification — disambiguation by POSITION, not by
+    // description.
+    //
+    // Why positional matching
+    //   The expansion GET returns assembly components as a JSON
+    //   array in the order the detail grid renders them (both are
+    //   sorted by `priceOrigin`; the cross-check above against the
+    //   create-POST `children[]` already validates the SET of ids
+    //   matches, so position-`i` rows refer to the same line item
+    //   on both sides). Looking children up by description fails
+    //   when the assembly legitimately contains duplicate-description
+    //   components (a real shape — e.g. two of the same connector
+    //   in one assembly), because the first-match reader would
+    //   silently bind every duplicate to the first occurrence and
+    //   inflate coverage. Hard-failing on "found N>1" rejected the
+    //   valid-data case as harness noise; positional pairing handles
+    //   it correctly without an `nthOccurrence` plumbing detour.
+    const detailSkipFields = new Set(["catalog", "priceOrigin", "drawingId"]);
+    // The snapshot helper auto-discovers every rendered
+    // `data-test-field` per row (after its own data-arrival gate
+    // has fired), so we no longer pre-supply the field list — see
+    // its JSDoc for the "field discovery is self-contained"
+    // rationale. The verifier still respects `skipFields` so the
+    // documented skip set is enforced.
+    const detailSnapshot = await auditTrail.snapshotAllAssemblyDetailRows();
+
+    // Positional cardinality. If the DOM rendered a different number
+    // of rows from what the API expansion returned, the rest of the
+    // loop would silently misalign rows. Surface that as a clear
+    // diagnostic before the per-row checks start.
+    expect(
+      detailSnapshot.length,
+      `[TrimbleAssembliesDrilldownTakeoff] Positional cardinality mismatch — the assembly-contents expansion GET returned ${expansionChildren.length} children, but the detail grid rendered ${detailSnapshot.length} rows. If the API is the source of truth, either the grid filtered/grouped some rows (a product bug, e.g. a missing render for a specific item type) or our snapshot helper missed rows below the bottom of the virtualised viewport (a harness bug — check snapshotAllAssemblyDetailRows's scroll-sweep loop).`
+    ).toBe(expansionChildren.length);
+
+    for (let i = 0; i < expansionChildren.length; i++) {
+      const child = expansionChildren[i];
+      const domRow = detailSnapshot[i];
+
       const childDescription =
         typeof child.itemDescription === "string" ? child.itemDescription : "";
       expect(
         childDescription,
-        `[TrimbleAssembliesDrilldownTakeoff] Expansion GET item is missing an itemDescription — required as the detail-grid row-lookup key. Child id=${JSON.stringify(
+        `[TrimbleAssembliesDrilldownTakeoff] Expansion GET item at position ${i} is missing an itemDescription — required for the positional sanity-check below. Child id=${JSON.stringify(
           child.id
         )} body=${JSON.stringify(child).slice(0, 800)}`
       ).toBeTruthy();
 
-      // Cardinality guard — hard-fail if the detail grid has 0 or
-      // >1 rows for this description.
-      //
-      // Why
-      //   `getDetailRowCellValuesForRow` (called by
-      //   `verifyRowAgainstApi` below for `scope: "detail"`) is a
-      //   first-match reader. For an assembly whose API response
-      //   contains repeated component descriptions (legitimate for
-      //   assemblies with multiple identical components), the
-      //   verifier loop would otherwise read the SAME first row
-      //   `N` times — inflating apparent coverage while leaving
-      //   later duplicate rows unverified. This guard surfaces the
-      //   condition as a clear "expected 1, found N" diagnostic
-      //   along with a follow-up note. Supporting legitimate
-      //   per-occurrence verification is tracked as a future
-      //   enhancement (would require an `nthOccurrence` parameter
-      //   on the detail-grid helper and a per-description count
-      //   map in this loop).
-      await auditTrail.expectExactlyOneDetailRow(childDescription);
+      // Positional sanity check — the DOM row at position `i` MUST
+      // describe the same item as the API child at position `i`.
+      // This catches API/grid sort-order drift (e.g. a future change
+      // that sorts the detail grid by `itemDescription` instead of
+      // `priceOrigin` would break the positional pairing, and we
+      // want a one-line diagnostic instead of N confusing per-field
+      // diffs). Compare AFTER whitespace normalisation, same rule
+      // both sides.
+      const expectedDescription =
+        AuditTrailGridPage.normalizeCellText(childDescription);
+      expect(
+        domRow.itemDescription,
+        `[TrimbleAssembliesDrilldownTakeoff:child[index=${i}]] Positional description mismatch — the detail grid row at index ${i} renders "${domRow.itemDescription}" but the expansion GET child at the same index has itemDescription "${expectedDescription}". The detail grid's render order has drifted from the API expansion order; verifyRowAgainstApi below would otherwise compare every cell of API child ${i} against the wrong DOM row.`
+      ).toBe(expectedDescription);
 
       await verifyRowAgainstApi({
         auditTrail,
         apiRecord: child as unknown as Record<string, unknown>,
         scope: "detail",
         rowIdentifierValue: childDescription,
-        skipFields: new Set(["catalog", "priceOrigin", "drawingId"]),
+        preSnapshotCells: domRow.cells,
+        skipFields: detailSkipFields,
         derivedFields: lengthCountDerivations,
-        contextLabel: `TrimbleAssembliesDrilldownTakeoff:child[id=${
+        contextLabel: `TrimbleAssembliesDrilldownTakeoff:child[index=${i},id=${
           typeof child.id === "string" ? child.id : "?"
         }]`,
       });
