@@ -294,13 +294,8 @@ export class LibraryTabPage extends BasePage {
         ? (await activeValueText.first().innerText()).trim()
         : "";
     };
-    const activeValueCount = await activeValueText.count();
-    const currentText =
-      activeValueCount > 0
-        ? (await activeValueText.first().innerText()).trim()
-        : "";
 
-    if (currentText === providerName) {
+    if ((await getActiveProviderText()) === providerName) {
       return;
     }
 
@@ -606,7 +601,9 @@ export class LibraryTabPage extends BasePage {
           `treegrid DOM against the live application and adjust MAX_DEPTH.`,
       }).toBeVisible({ timeout: 10_000 });
 
-      const rowLevel = Number((await currentRow.getAttribute("aria-level")) ?? "0");
+      const rowLevel = Number(
+        (await currentRow.getAttribute("aria-level")) ?? "0"
+      );
       if (rowLevel !== level) {
         throw new Error(
           `[LibraryTabPage.selectFirstDrilldownItem] Expected current row at level ${level}, ` +
@@ -655,6 +652,11 @@ export class LibraryTabPage extends BasePage {
         // trigger the provider search that populates the results panel.
         await currentRow.click();
         performedMutatingClick = true;
+      } else {
+        // Row already expanded (hasExpandToggle && preExpanded === "true").
+        // No click is needed. Keep the baseline and continue with result
+        // checks so pre-loaded results can terminate the loop immediately.
+        performedMutatingClick = false;
       }
 
       // Wait for spinner — same belt-and-braces pattern as `search()`.
@@ -663,11 +665,9 @@ export class LibraryTabPage extends BasePage {
         .catch(() => undefined);
       await this.searchSpinner.waitFor({ state: "hidden", timeout: 30_000 });
 
-      // DOM-level readiness gate — the click is not considered settled
-      // until EITHER the results panel has rows OR the treegrid has
-      // materialised child rows at the next aria-level. This closes the
-      // cache-hit path where the spinner never appears (or is not wired to
-      // the child-fetch) but the tree/results DOM is still updating.
+      // DOM-level readiness gate — a mutating click is not considered
+      // settled until EITHER the results panel changes OR the direct-child
+      // cursor changes.
       if (performedMutatingClick) {
         await expect
           .poll(
@@ -694,13 +694,15 @@ export class LibraryTabPage extends BasePage {
           .toBe(true);
       }
 
-      // Results panel populated from THIS interaction → navigation
-      // succeeded. We require a changed results fingerprint so stale
-      // pre-existing rows do not turn the walker into a no-op.
+      // Results check intentionally sits OUTSIDE the mutating-click gate so
+      // already-expanded rows can terminate the traversal without a spurious
+      // click.
       const postResultsFingerprint = await getResultsFingerprint();
       const hasResults = (await this.resultRows.count()) > 0;
       const resultsChanged = postResultsFingerprint !== preResultsFingerprint;
-      if (performedMutatingClick && hasResults && resultsChanged) return;
+      if (hasResults && (performedMutatingClick ? resultsChanged : true)) {
+        return;
+      }
 
       // Resolve the next cursor as the DIRECT child of the row we just
       // acted on. This prevents cross-branch drift when sibling nodes at
@@ -794,3 +796,4 @@ export class LibraryTabPage extends BasePage {
     return panel;
   }
 }
+
