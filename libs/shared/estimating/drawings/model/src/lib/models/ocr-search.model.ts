@@ -2,37 +2,37 @@
  * Response item from GET /text-lines/bboxes.
  * Represents a single OCR text match bounding box returned by the search endpoint.
  *
- * @property fileKey  The file key used to query (corresponds to Drawing.pngPath).
- * @property bbox     [x1, y1, x2, y2] bounding box of the matched text in drawing coordinates.
+ * @property fileKey       The file key used to query (corresponds to Drawing.pngPath).
+ * @property boundingBox   [x1, y1, x2, y2] bounding box of the matched text in drawing coordinates.
  */
-export interface OcrTextSearchResult {
+export interface FileTextSearchResult {
   fileKey: string;
-  bbox: [number, number, number, number];
+  boundingBox: [number, number, number, number];
 }
 
 /**
  * Client-side OCR search match, enriched with the drawing id for state correlation.
  *
- * @property drawingId  The drawing the match belongs to (client-side correlation key).
- * @property fileKey    The file key (Drawing.pngPath) used to query the OCR service.
- * @property bbox       [x1, y1, x2, y2] bounding box of the matched text.
+ * @property drawingId     The drawing the match belongs to (client-side correlation key).
+ * @property fileKey       The file key (Drawing.pngPath) used to query the OCR service.
+ * @property boundingBox   [x1, y1, x2, y2] bounding box of the matched text.
  */
-export interface OcrSearchMatch {
+export interface FileSearchMatch {
   drawingId: string;
   fileKey: string;
-  bbox: [number, number, number, number];
+  boundingBox: [number, number, number, number];
 }
 
 /**
  * Response item from GET /text-lines/bboxes?estimateId=...&query=...
  * Represents a single OCR text match across all drawings in an estimate.
  *
- * @property drawingId  The drawing the bounding box belongs to.
- * @property bbox       [x1, y1, x2, y2] bounding box of the matched text in drawing coordinates.
+ * @property drawingId     The drawing the bounding box belongs to.
+ * @property boundingBox   [x1, y1, x2, y2] bounding box of the matched text in drawing coordinates.
  */
-export interface OcrDrawingBboxResult {
+export interface FileBoundingBoxResult {
   drawingId: string;
-  bbox: [number, number, number, number];
+  boundingBox: [number, number, number, number];
 }
 
 /**
@@ -42,7 +42,7 @@ export interface OcrDrawingBboxResult {
  * @property drawingId  The drawing with matches.
  * @property count      Number of text matches found in that drawing.
  */
-export interface OcrDrawingCountResult {
+export interface FileCountResult {
   drawingId: string;
   count: number;
 }

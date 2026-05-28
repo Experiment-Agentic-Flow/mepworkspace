@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { OcrSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
+import { FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
@@ -12,12 +12,12 @@ export class DrawingsOcrSearchEffects {
     this.actions$.pipe(
       ofType(OcrSearchActions.searchDrawingOcr),
       switchMap(({ drawingId, fileKey, query }) =>
-        this.drawingOcrSearchApiService.searchDrawingOcr(fileKey, query).pipe(
+        this.drawingOcrSearchApiService.searchDrawing(fileKey, query).pipe(
           map((results) => {
-            const matches: OcrSearchMatch[] = results.map((r) => ({
+            const matches: FileSearchMatch[] = results.map((r) => ({
               drawingId,
               fileKey: r.fileKey,
-              bbox: r.bbox,
+              boundingBox: r.boundingBox,
             }));
             return OcrSearchActions.searchDrawingOcrSuccess({ drawingId, matches });
           }),

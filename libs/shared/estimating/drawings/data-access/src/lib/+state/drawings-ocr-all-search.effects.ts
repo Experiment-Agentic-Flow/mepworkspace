@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Drawing, OcrDrawingBboxResult, OcrDrawingCountResult } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, FileBoundingBoxResult, FileCountResult } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -18,8 +18,8 @@ export class DrawingsOcrAllSearchEffects {
         const mockDrawingIds = allDrawings
           .filter((d: Drawing) => d.estimateId === estimateId && !d.isNoDrawing)
           .map((d: Drawing) => d.id);
-        return this.drawingOcrSearchApiService.countAllDrawingsOcr(estimateId, query, mockDrawingIds).pipe(
-          map((counts: OcrDrawingCountResult[]) =>
+        return this.drawingOcrSearchApiService.countAllDrawings(estimateId, query, mockDrawingIds).pipe(
+          map((counts: FileCountResult[]) =>
             OcrAllDrawingsSearchActions.countAllDrawingsOcrSuccess({ counts })
           ),
           catchError((error: unknown) =>
@@ -38,8 +38,8 @@ export class DrawingsOcrAllSearchEffects {
         const mockDrawingIds = allDrawings
           .filter((d: Drawing) => d.estimateId === estimateId && !d.isNoDrawing)
           .map((d: Drawing) => d.id);
-        return this.drawingOcrSearchApiService.searchAllDrawingsOcr(estimateId, query, mockDrawingIds).pipe(
-          map((results: OcrDrawingBboxResult[]) =>
+        return this.drawingOcrSearchApiService.searchAllDrawings(estimateId, query, mockDrawingIds).pipe(
+          map((results: FileBoundingBoxResult[]) =>
             OcrAllDrawingsSearchActions.searchAllDrawingsOcrSuccess({ results })
           ),
           catchError((error: unknown) =>

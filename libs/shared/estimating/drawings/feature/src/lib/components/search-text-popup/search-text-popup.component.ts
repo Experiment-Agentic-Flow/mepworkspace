@@ -13,7 +13,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, OcrDrawingCountResult, OcrSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, FileCountResult, FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { OcrSearchHighlight, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -35,19 +35,19 @@ export class SearchTextPopupComponent {
   readonly allDrawingsList = viewChild<ElementRef<HTMLElement>>('allDrawingsList');
 
   readonly searchText = signal('');
-  readonly searchResultsTotal = signal<number | null>(null);
-  readonly currentResultIndex = signal(1);
-  readonly searchResultMatches = signal<OcrSearchMatch[]>([]);
+  readonly allFilesSearchResult = signal<number | null>(null);
+  readonly currentFileSearchResultIndex = signal(1);
+  readonly searchResultMatches = signal<FileSearchMatch[]>([]);
 
-  readonly isSearching = signal(false);
+  readonly isTextSearchInProgress = signal(false);
   readonly isSearchingAllDrawings = signal(false);
   readonly isAllDrawingsDropdownOpen = signal(false);
   readonly allDrawingsTotalCount = signal<number | null>(null);
   readonly allDrawingsFilter = signal('');
   readonly allDrawingsResults = signal<DrawingSearchResult[]>([]);
 
-  readonly hasSearchBeenPerformed = computed(() => this.searchResultsTotal() !== null);
-  readonly hasSearchResults = computed(() => (this.searchResultsTotal() ?? 0) > 0);
+  readonly hasSearchBeenPerformed = computed(() => this.allFilesSearchResult() !== null);
+  readonly hasSearchResults = computed(() => (this.allFilesSearchResult() ?? 0) > 0);
   readonly hasAllDrawingsSearchBeenPerformed = computed(() => this.allDrawingsTotalCount() !== null);
 
   readonly currentDrawingIdValue = computed(() => this.currentDrawingId());
@@ -92,10 +92,10 @@ export class SearchTextPopupComponent {
     const matches = this.currentDrawingMatches();
     if (matches.length === 0) return -1;
 
-    const activeGlobal = this.searchResultMatches()[this.currentResultIndex() - 1];
+    const activeGlobal = this.searchResultMatches()[this.currentFileSearchResultIndex() - 1];
     if (!activeGlobal || activeGlobal.drawingId !== this.currentDrawingId()) return -1;
 
-    return matches.findIndex((m) => m.bbox === activeGlobal.bbox);
+    return matches.findIndex((m) => m.boundingBox === activeGlobal.boundingBox);
   });
 
   constructor(private readonly sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi) {
@@ -125,10 +125,10 @@ export class SearchTextPopupComponent {
       if (this.isSearchTextVisible()) {
         afterNextRender(() => this.focusInput(), { injector: this.injector });
       } else {
-        this.isSearching.set(false);
+        this.isTextSearchInProgress.set(false);
         this.searchText.set('');
-        this.searchResultsTotal.set(null);
-        this.currentResultIndex.set(1);
+        this.allFilesSearchResult.set(null);
+        this.currentFileSearchResultIndex.set(1);
         this.searchResultMatches.set([]);
         this.resetAllDrawingsSearch();
         this.drawingsFacade.clearOcrSearch();
@@ -139,11 +139,11 @@ export class SearchTextPopupComponent {
     this.searchTrigger$
       .pipe(
         switchMap(({ drawingId, fileKey, query }) =>
-          this.drawingsFacade.searchDrawingOcr(drawingId, fileKey, query).pipe(
+          this.drawingsFacade.searchDrawing(drawingId, fileKey, query).pipe(
             catchError(() => {
-              this.isSearching.set(false);
-              this.searchResultsTotal.set(0);
-              this.currentResultIndex.set(0);
+              this.isTextSearchInProgress.set(false);
+              this.allFilesSearchResult.set(0);
+              this.currentFileSearchResultIndex.set(0);
               return EMPTY;
             })
           )
@@ -153,16 +153,16 @@ export class SearchTextPopupComponent {
       .subscribe((matches) => {
         if (!this.searchAborted) {
           this.searchResultMatches.set(matches);
-          this.searchResultsTotal.set(matches.length);
-          this.currentResultIndex.set(matches.length > 0 ? 1 : 0);
+          this.allFilesSearchResult.set(matches.length);
+          this.currentFileSearchResultIndex.set(matches.length > 0 ? 1 : 0);
         }
-        this.isSearching.set(false);
+        this.isTextSearchInProgress.set(false);
       });
 
     this.allDrawingsSearchTrigger$
       .pipe(
         switchMap((query) =>
-          this.drawingsFacade.countAllDrawingsOcr(query).pipe(
+          this.drawingsFacade.countAllDrawings(query).pipe(
             catchError(() => {
               this.isSearchingAllDrawings.set(false);
               return EMPTY;
@@ -171,13 +171,13 @@ export class SearchTextPopupComponent {
         ),
         takeUntilDestroyed()
       )
-      .subscribe((counts: OcrDrawingCountResult[]) => {
+      .subscribe((counts: FileCountResult[]) => {
         if (this.searchAborted) {
           this.isSearchingAllDrawings.set(false);
           return;
         }
         const countsMap = new Map(counts.map((c) => [c.drawingId, c.count]));
-        const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing && d.order !== 1000000);
+        const realDrawings = this.allActiveDrawings().filter((d) => !d.isNoDrawing);
         const drawingResults: DrawingSearchResult[] = realDrawings
           .filter((d) => (countsMap.get(d.id) ?? 0) > 0)
           .map((d) => ({ drawing: d, count: countsMap.get(d.id)! }));
@@ -194,8 +194,11 @@ export class SearchTextPopupComponent {
       }
 
       const highlights: OcrSearchHighlight[] = this.currentDrawingMatches().map((m) => ({
-        boundingBox: m.bbox,
-        // TODO [HON-38327]: The OCR search API does not return page numbers. Defaulting to 1 (single-page drawings).
+        boundingBox: m.boundingBox,
+        // OcrSearchHighlight.pageNumber is reserved for drawings with multiple layers/pages — the highlight
+        // service uses it to render bounding boxes on the correct page. All current drawings are single-page
+        // and the OCR API does not return page numbers yet, so 1 is always correct for now.
+        // TODO [HON-38327]: Wire in the real page number once the API returns it.
         pageNumber: 1,
       }));
 
@@ -212,10 +215,10 @@ export class SearchTextPopupComponent {
 
   clearSearch(): void {
     this.searchAborted = true;
-    this.isSearching.set(false);
+    this.isTextSearchInProgress.set(false);
     this.searchText.set('');
-    this.searchResultsTotal.set(null);
-    this.currentResultIndex.set(1);
+    this.allFilesSearchResult.set(null);
+    this.currentFileSearchResultIndex.set(1);
     this.searchResultMatches.set([]);
     this.resetAllDrawingsSearch();
     this.drawingsFacade.clearOcrSearch();
@@ -236,7 +239,7 @@ export class SearchTextPopupComponent {
     }
 
     this.searchAborted = false;
-    this.isSearching.set(true);
+    this.isTextSearchInProgress.set(true);
     this.resetAllDrawingsSearch();
     this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
   }
@@ -302,15 +305,15 @@ export class SearchTextPopupComponent {
   }
 
   navigatePrevious(): void {
-    const total = this.searchResultsTotal() ?? 0;
+    const total = this.allFilesSearchResult() ?? 0;
     if (total === 0) return;
-    this.currentResultIndex.update((i) => (i > 1 ? i - 1 : total));
+    this.currentFileSearchResultIndex.update((i) => (i > 1 ? i - 1 : total));
   }
 
   navigateNext(): void {
-    const total = this.searchResultsTotal() ?? 0;
+    const total = this.allFilesSearchResult() ?? 0;
     if (total === 0) return;
-    this.currentResultIndex.update((i) => (i < total ? i + 1 : 1));
+    this.currentFileSearchResultIndex.update((i) => (i < total ? i + 1 : 1));
   }
 
   private focusInput(): void {
@@ -332,7 +335,7 @@ export class SearchTextPopupComponent {
     if (!fileKey) {
       return;
     }
-    this.isSearching.set(true);
+    this.isTextSearchInProgress.set(true);
     this.searchTrigger$.next({ drawingId, fileKey, query: this.searchText() });
   }
 
