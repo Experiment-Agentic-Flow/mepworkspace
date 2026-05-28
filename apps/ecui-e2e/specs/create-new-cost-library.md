@@ -1,0 +1,37 @@
+# Ecui - Create New Cost Library Test Plan
+
+## Application overview
+
+ECUI's Libraries page (`/libraries`) lists all cost libraries available to the
+authenticated account. Users can:
+
+- Create a new cost library via the **Add Cost Library** button.
+- Open a cost library's settings to view and edit its details.
+- Navigate back to the libraries list and verify the library appears as a card.
+
+## Test scenarios
+
+### 1. Create New Cost Library and verify it appears in the list
+
+**Pre-conditions**
+
+- The user is authenticated and has permissions to create cost libraries.
+- No cost library with the name `Automation Cl <timestamp>` exists.
+
+**Steps**
+
+1. Navigate to `/libraries` and wait for the page to fully render.
+2. Click the **Add Cost Library** button.
+3. In the name field, enter `Automation Cl <timestamp>` (where `<timestamp>` is generated via `Date.now()` to ensure uniqueness per run).
+4. Submit/confirm the creation of the new cost library.
+5. Click the **Settings** button for the newly created cost library.
+6. **Assert:** The name displayed in the settings matches `Automation Cl <timestamp>` (the exact name entered in step 3).
+7. **Assert:** The page breadcrumb displays the name `Automation Cl <timestamp>`.
+8. Navigate back to `/libraries`.
+9. **Assert:** A card with the name `Automation Cl <timestamp>` is visible in the libraries list.
+
+**Expected outcomes**
+
+- After creation, the settings page shows the correct cost library name.
+- The breadcrumb reflects the newly created cost library name.
+- The libraries list (`/libraries`) contains a card with the matching name.
