@@ -7,6 +7,7 @@ import { AccessForbiddenComponent } from './access-forbidden.component';
 describe('AccessForbiddenComponent', () => {
   let component: AccessForbiddenComponent;
   let fixture: ComponentFixture<AccessForbiddenComponent>;
+  let utilityService: UtilityService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -24,28 +25,34 @@ describe('AccessForbiddenComponent', () => {
         provideZoneChangeDetection()
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
+    utilityService = TestBed.inject(UtilityService);
+    spyOn(utilityService, 'setSignOut');
+
     fixture = TestBed.createComponent(AccessForbiddenComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   describe('component creation', () => {
     it('should create', () => { // COVERAGE_ONLY
+      fixture.detectChanges();
       expect(component).toBeTruthy();
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should call setSignOut after 3 seconds when initialized', fakeAsync(() => {
-      const utilityService: UtilityService = TestBed.inject(UtilityService);
+  describe('automatic sign-out', () => {
+    it('should call setSignOut with true after 3 seconds when initialized', fakeAsync(() => {
       fixture.detectChanges();
-      const spy = spyOn(utilityService, 'setSignOut');
-      component.ngOnInit();
       tick(3000);
-      expect(spy).toHaveBeenCalled();
+      expect(utilityService.setSignOut).toHaveBeenCalledWith(true);
+      expect(utilityService.setSignOut).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should not call setSignOut before 3 seconds have elapsed when initialized', fakeAsync(() => {
+      fixture.detectChanges();
+      tick(2999);
+      expect(utilityService.setSignOut).not.toHaveBeenCalled();
+      tick(1);
     }));
   });
 });

@@ -113,7 +113,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to estimates page', () => {
+    it('should navigate to estimates page when sameCustomerSelection action is dispatched', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -121,9 +121,8 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
-      // Subscribe to ensure side-effect executes
       subject.sameCustomerSelection$.subscribe(() => {});
-      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES]);
     });
   });
 
@@ -208,10 +207,13 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('loadLicense$', () => {
-    it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true', () => {
+    it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true and clear estimates state', () => {
       const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed } as any;
       const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
       spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      spyOn(estimatesFacade, 'clearEstimatesState');
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -220,11 +222,12 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.loadLicense$).toBeObservable(
         hot('a', { a: LicenseActions.loadLicense({ customerId: '1234', licenseType: LicenseType.EmsNamed }) })
       );
+      expect(estimatesFacade.clearEstimatesState).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('sendGainSightInfo$', () => {
-    it('should setup the gain sight with customer details and set the first name and last name with values from the token', () => {
+    it('should call aptrinsicIdentify with first name and last name from decoded JWT token claims', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -235,39 +238,36 @@ describe('LoginOrchestrationEffects', () => {
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const tokenValue = {
-        given_name: 'test',
-        family_name: 'test2',
-      };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue({ given_name: 'test', family_name: 'test2' });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'test',
-            lastName: 'test2',
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            estimationconstructSku: 'productSku',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
+      subject.sendGainSightInfo$.subscribe();
+      getTestScheduler().flush();
+
+      expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          firstName: 'test',
+          lastName: 'test2',
+          id: 'uuid',
+          email: 'email',
+          subscriptionId: 'productSku',
+          estimationconstructSku: 'productSku',
+          BrowserLanguage: getBrowserCultureLang(),
+        }),
+        jasmine.objectContaining({
+          id: 'accountId',
+          name: 'accountName',
+          Program: 'sku',
+        })
+      );
+      expect(tokenParserService.decodeJwtClaims).toHaveBeenCalledWith('jwt');
     });
 
-    it(`should setup the gain sight with customer details and set the first name and last name with null since the
-      token claims family_name and given_name are null`, () => {
+    it('should call aptrinsicIdentify with null first name and last name when token claims are null', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -278,37 +278,34 @@ describe('LoginOrchestrationEffects', () => {
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-      const tokenValue = {
-        family_name: null,
-        given_name: null,
-      };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue({ family_name: null, given_name: null });
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: null,
-            lastName: null,
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
+      subject.sendGainSightInfo$.subscribe();
+      getTestScheduler().flush();
+
+      expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          firstName: null,
+          lastName: null,
+          id: 'uuid',
+          email: 'email',
+          subscriptionId: 'productSku',
+          BrowserLanguage: getBrowserCultureLang(),
+        }),
+        jasmine.objectContaining({
+          id: 'accountId',
+          name: 'accountName',
+          Program: 'sku',
+        })
+      );
     });
 
-    it('should setup the gain sight with customer details and set the first name and last name to unknown', () => {
+    it('should call aptrinsicIdentify with "unknown" first name and last name when JWT decoding throws an error', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name', jwt: 'jwt' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -319,30 +316,31 @@ describe('LoginOrchestrationEffects', () => {
       );
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenParserService = TestBed.inject(TokenParserService);
       spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
 
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
-      subject.sendGainSightInfo$.subscribe(() => {
-        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            firstName: 'unknown',
-            lastName: 'unknown',
-            id: 'uuid',
-            email: 'email',
-            subscriptionId: 'productSku',
-            BrowserLanguage: getBrowserCultureLang(),
-          }),
-          jasmine.objectContaining({
-            id: 'accountId',
-            name: 'accountName',
-            Program: 'sku',
-          })
-        );
-        getTestScheduler().flush();
-      });
+      subject.sendGainSightInfo$.subscribe();
+      getTestScheduler().flush();
+
+      expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          firstName: 'unknown',
+          lastName: 'unknown',
+          id: 'uuid',
+          email: 'email',
+          subscriptionId: 'productSku',
+          BrowserLanguage: getBrowserCultureLang(),
+        }),
+        jasmine.objectContaining({
+          id: 'accountId',
+          name: 'accountName',
+          Program: 'sku',
+        })
+      );
     });
   });
 });

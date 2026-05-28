@@ -9,7 +9,7 @@ import {
   OnInit,
   viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -35,7 +35,7 @@ import { FileProcessingStepLoadingService } from '../../services/file-processing
 
 @Component({
   selector: 'mep-file-processing-step-header',
-  imports: [DatePipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
+  imports: [DatePipe, DecimalPipe, RouterOutlet, SharedUserInterfaceMepSpinnerModule, FileStatusPopupContentComponent],
   templateUrl: './file-processing-step-header.component.html',
   styleUrls: ['./file-processing-step-header.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

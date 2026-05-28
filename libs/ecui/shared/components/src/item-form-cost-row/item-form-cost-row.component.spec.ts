@@ -209,12 +209,13 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('initFromInputs', () => {
 
 
-    it('should handle no costcenter in label', () => {
+    it('should exclude cost center from label when costCenter is undefined', () => {
       component.costItem.costCenter = undefined;
       component.costItem.unit = undefined;
       component.initFromInputs();
       const foundCC = component.label.indexOf(costCenterName) >= 0;
       expect(foundCC).toBeFalsy();
+      expect(component.label).toContain(component.costType.name);
 
       component.costItem = undefined;
       component.initFromInputs();
@@ -356,7 +357,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
 
 
-    it('should handle no costType and set up prod units', () => {
+    it('should handle null conversionFlags when calling initFromInputs', () => {
       component.costItem.costType.conversionFlags = null;
       fixture.detectChanges();
       component.initFromInputs();
@@ -409,7 +410,7 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('ngOnChanges', () => {
 
 
-    it('Should init from updated', () => {
+    it('should update dataEntryLogics when updated$ emits a matching costItem', () => {
       const costItem = new CostItem();
       costItem.code = '1';
       component.costItem = costItem;
@@ -423,6 +424,7 @@ describe(ItemFormCostRowComponent.name, () => {
       component.updated$ = of(updatedItem);
       component.itemRow.costItemUpdated$ = of(updatedItem);
       component.ngOnChanges({ updated$: new SimpleChange(undefined, undefined, true) });
+      expect(component.dataEntryLogics.length).toBeGreaterThan(0);
 
       updatedItem.fieldName = 'conversion';
       component.updated$ = of(updatedItem);
@@ -487,20 +489,23 @@ describe(ItemFormCostRowComponent.name, () => {
   describe('getProdUnitId', () => {
 
 
-    it("should return inverted prod unit id when conversionByUnitIsInverted is true",()=>{
+    it("should return inverted prod unit id when conversionByUnitIsInverted is true and regular id when false",()=>{
       component.itemRow.errorIds = [];
       component.dataEntryLogics[0].textInputLogic = new TextInputLogic();
-      component.dataEntryLogics[0].textInputLogic.errorCode === 'fieldMustBeNumeric';
+      component.dataEntryLogics[0].textInputLogic.errorCode = 'fieldMustBeNumeric';
 
       component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
+      expect(component.dataEntryLogics[0].textInputLogic.errorCode).toBeFalsy();
 
       component.fieldChanged = undefined;
-      component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
+      component.itemServiceUpdateSuccess('', 1, new TrackableChangeUpdate('', '', '', ''), null);
 
       const costItem = new CostItem();
       costItem.conversionByUnitIsInverted = true;
       expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[1].id);
 
+      costItem.conversionByUnitIsInverted = false;
+      expect(component.getProdUnitId(costItem)).toEqual(component.prodUnits[0].id);
     });
   });
 
@@ -511,14 +516,18 @@ describe(ItemFormCostRowComponent.name, () => {
       component.setUpProdUnits(undefined);
       component.setupJobCostCategory(undefined);
       expect(component.prodUnits.length).toBe(2);
+      expect(component.prodUnits[0].id).toBeTruthy();
+      expect(component.prodUnits[1].id).toBeTruthy();
 
       const data = new DataEntryLogic('1','new',new DataEntryInfo(DataEntryMode.ComboBox,'',DataType.String, ''),undefined);
       component.setupJobCostCategory(data);
       expect(data.comboBoxSelectedId).toBeUndefined();
+      expect(data.comboBoxSource).toBe(component.jobCostCategoryWbsItems);
 
       component.costItem.jobCostCategory = undefined;
       component.setupJobCostCategory(data);
       expect(data.comboBoxSelectedId).toEqual('');
+      expect(data.comboBoxSource).toBe(component.jobCostCategoryWbsItems);
     });
   });
 
@@ -878,7 +887,17 @@ describe(ItemFormCostRowComponent.name, () => {
 
     it('should not refresh LabEq autocompletes when feature flag is disabled', () => {
       component.featureEnableRateTables = false;
+      const estimate = new Estimate('', '');
+      EstimateDataSource.buildMockEstimate(estimate);
+      const estimateItem = estimate.estimateItems.getAll()[0];
+      const estimateCostItem = estimateItem.costItemsByCode[Object.keys(estimateItem.costItemsByCode)[0]];
+
+      component.item = estimateItem as any;
+      component.costItem = estimateCostItem as any;
+      component.itemRow = { item: estimateItem, costItems: [estimateCostItem], errorIds: [] } as unknown as ItemRow;
+
       const setupSpy = spyOn(component, 'setUpLabEqRateTableAutoCompletes');
+      const emitSpy = spyOn(component.fieldChanged, 'emit');
       spyOn(FieldUtils, 'getFieldValue').and.returnValue('current');
       spyOn(FieldUtils, 'setFieldValue').and.stub();
       spyOn(EstimateItem, 'recalcOnFieldChange').and.returnValue({ toValues: {} } as TrackableChangeUpdate);
@@ -887,6 +906,7 @@ describe(ItemFormCostRowComponent.name, () => {
       (component as any).valueChanged('test-id', fieldName, DataType.String, 'updated');
 
       expect(setupSpy).not.toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 

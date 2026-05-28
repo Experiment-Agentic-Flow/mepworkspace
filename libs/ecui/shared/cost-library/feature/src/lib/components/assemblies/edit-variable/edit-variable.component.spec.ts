@@ -93,18 +93,21 @@ describe('EditVariableComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => {
+    it('should create component and bind VariableChoiceRow properties to underlying VariableChoice when initialized', () => {
       expect(component).toBeTruthy();
 
       const vc = vc1;
       const row = new VariableChoiceRow(vc);
       expect(row.code).toBe(vc1.code);
       expect(row.name).toBe(vc.name);
+      expect(row.order).toBe(vc.order);
 
       row.code = 2;
       row.name = 'test2';
+      row.order = 5;
       expect(row.code).toBe(vc.code);
       expect(row.name).toBe(vc.name);
+      expect(row.order).toBe(vc.order);
     });
   });
 
@@ -158,7 +161,12 @@ describe('EditVariableComponent', () => {
   });
 
   describe('setFieldValues', () => {
-    it('should set field values', () => {
+    it('should initialize all logic values from variable and map choices to rows when setFieldValues is called', () => {
+      const vc = new VariableChoice();
+      vc.code = 10;
+      vc.name = 'choice A';
+      vc.order = 1;
+
       const variable = new Variable();
       variable.name = 'var 1';
       variable.note = 'var 1';
@@ -166,11 +174,8 @@ describe('EditVariableComponent', () => {
       variable.minimum = 1;
       variable.maximum = 3;
       variable.initialValue = 3;
+      variable.choices = [vc];
 
-      component.autoSelectNameOnLoad = true;
-      component.setFieldValues(variable);
-
-      // For else part
       component.autoSelectNameOnLoad = false;
       component.setFieldValues(variable);
 
@@ -180,15 +185,17 @@ describe('EditVariableComponent', () => {
       expect(component.minimumLogic.integerValue).toBe(variable.minimum);
       expect(component.maximumLogic.integerValue).toBe(variable.maximum);
       expect(component.initialValueLogic.integerValue).toBe(variable.initialValue);
+      expect(component.variableChoiceRows.length).toBe(1);
+      expect(component.variableChoiceRows[0].code).toBe(vc.code);
 
-      variable.note = undefined
+      variable.note = undefined;
       component.setFieldValues(variable);
       expect(component.note).toBe('');
     });
   });
 
   describe('validateVariableNameBlur', () => {
-    it('validate variable on blur', () => {
+    it('should set errorCode to fieldIsRequired when name is empty, fieldMustBeFewerChars when too long, and variableNameAlreadyExists when duplicate', () => {
       component.variableToEdit = new Variable();
       component.variableToEdit.name = "name";
       fixture.detectChanges();
@@ -225,7 +232,7 @@ describe('EditVariableComponent', () => {
   });
 
   describe('validateVariableNameKey', () => {
-    it('validate variable on key', () => {
+    it('should clear errorCode for valid name and set fieldMustBeFewerChars when name exceeds maximum length', () => {
       component.variableNameLogic.value = '';
       component.validateVariableNameKey();
 
@@ -241,7 +248,7 @@ describe('EditVariableComponent', () => {
   });
 
   describe('onUnitSelected', () => {
-    it('on Suggestion Selected', () => {
+    it('should set variableUnitLogic value and clear error when unit suggestion is selected', () => {
       const u1 = new UnitDto();
       u1.name = 'sqft';
       u1.code = 'sqft';
@@ -260,11 +267,12 @@ describe('EditVariableComponent', () => {
 
       component.onUnitSelected(selection);
       expect(component.variableUnitLogic.hasError).toBeFalsy();
+      expect(component.variableUnitLogic.value).toBe('sqft');
     });
   });
 
   describe('onUnitEntered', () => {
-    it('onUnitEntered', () => {
+    it('should set hasError when entered unit does not match any known unit and clear error for a valid match', () => {
       const u1 = new UnitDto();
       u1.code = 'sqft';
       const u2 = new UnitDto();
@@ -283,14 +291,16 @@ describe('EditVariableComponent', () => {
   });
 
   describe('createChoiceColumnInfos', () => {
-    it('should createChoiceColumnInfos', () => {
+    it('should populate choicesColumnInfos with exactly two columns for code and name when called', () => {
       component.createChoiceColumnInfos();
-      expect(component.choicesColumnInfos.length).toBeGreaterThan(0);
+      expect(component.choicesColumnInfos.length).toBe(2);
+      expect(component.choicesColumnInfos[0].fieldName).toBe('code');
+      expect(component.choicesColumnInfos[1].fieldName).toBe('name');
     });
   });
 
   describe('onChoiceTextEditChanged', () => {
-    it('should onTextEditChanged', () => {
+    it('should update choice code and name and emit choiceChanged when text is changed, and reject duplicate code', () => {
       const variable = new Variable("111", "name", "ft");
       component.variableToEdit = variable;
       component.allVariables = [variable];
@@ -301,24 +311,28 @@ describe('EditVariableComponent', () => {
       vcRow2.code = 3;
 
       vcRow1.code = 1;
+      const choiceChangedSpy = spyOn(component.choiceChanged, 'emit');
+
       vcRow1.codeLogic.setValueDirect(2);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
       expect(vcRow1.code).toBe(2);
+      expect(choiceChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'code', oldValue: 1, newValue: 2 }));
 
       vcRow1.codeLogic.setValueDirect(3);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
       expect(vcRow1.code).toBe(2);
       expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
+      expect(choiceChangedSpy).toHaveBeenCalledTimes(1);
 
       vcRow1.nameLogic.setValueDirect("name 4 ");
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
       expect(vcRow1.name).toBe("name 4");
-
+      expect(choiceChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' }));
     });
   });
 
   describe('createVariableChoice', () => {
-    it('should createVariableChoice', () => {
+    it('should add new choice row, emit choiceAdded, and update row selection when createVariableChoice is called', () => {
       const variable = new Variable("111", "name", "ft");
       component.variableToEdit = variable;
       component.allVariables = [variable];
@@ -326,27 +340,33 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
+      const choiceAddedSpy = spyOn(component.choiceAdded, 'emit');
       component.createVariableChoice(new VariableChoice());
       expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+      expect(component.variableChoiceRows.length).toBe(3);
+      expect(choiceAddedSpy).toHaveBeenCalled();
 
       component.onChoiceRowClick({ row: vcRow1, textInputFieldName: 'name' });
       expect(component.selectedVariableChoiceRow === vcRow1).toBeTruthy();
 
       component.onNonChoiceRowClick();
-      expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+      expect(component.selectedVariableChoiceRow).toBeUndefined();
     });
   });
 
   describe('deleteChoice', () => {
-    it('should deleteChoice', () => {
+    it('should remove choice row, emit choiceDeleted, and select the adjacent row when deleteChoice is called', () => {
       const variable = new Variable("111", "name", "ft");
       component.variableToEdit = variable;
       component.allVariables = [variable];
+
+      const choiceDeletedSpy = spyOn(component.choiceDeleted, 'emit');
 
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
       component.deleteChoice(vcRow1);
       expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+      expect(choiceDeletedSpy).toHaveBeenCalledWith(vcRow1.code);
 
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
@@ -357,6 +377,7 @@ describe('EditVariableComponent', () => {
       component.selectedVariableChoiceRow = vcRow1;
       component.deleteChoice(vcRow2);
       expect(component.selectedVariableChoiceRow).toBe(vcRow1);
+      expect(choiceDeletedSpy).toHaveBeenCalledTimes(3);
 
       // coverage
       component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
@@ -364,15 +385,18 @@ describe('EditVariableComponent', () => {
   });
 
   describe('duplicateChoice', () => {
-    it('should duplicateChoice', () => {
+    it('should create a duplicate choice with the next available order and add it to the rows when duplicateChoice is called', () => {
       const variable = new Variable("111", "name", "ft", [vc1, vc2]);
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
+      const choiceAddedSpy = spyOn(component.choiceAdded, 'emit');
       component.duplicateChoice(vcRow1);
       expect(component.selectedVariableChoiceRow.order).toBe(3);
+      expect(component.variableChoiceRows.length).toBe(3);
+      expect(choiceAddedSpy).toHaveBeenCalled();
 
       // coverage
       component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
@@ -380,7 +404,7 @@ describe('EditVariableComponent', () => {
   });
 
   describe('validateChoiceFieldChange', () => {
-    it('should validateChoiceFieldChange', () => {
+    it('should return codeAlreadyExists2 for duplicate code and fieldIsRequired for empty non-new code when validating', () => {
       const variable = new Variable("111", "name", "ft");
       const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
 
@@ -402,7 +426,7 @@ describe('EditVariableComponent', () => {
   });
 
   describe('validateInitialValue', () => {
-    it('should validateInitialValue', () => {
+    it('should reset initialValue to 0 when it does not match any choice code', () => {
       const variable = new Variable("111", "name", "ft");
       const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
 
@@ -420,7 +444,7 @@ describe('EditVariableComponent', () => {
   });
 
   describe('choiceOrderChanged', () => {
-    it('should choiceOrderChange', () => {
+    it('should reorder variableChoiceRows, emit choicesReordered, and update selected row when order changes', () => {
       const variable = new Variable("111", "name", "ft");
 
       variable.choices = [vc1, vc2];
@@ -430,15 +454,17 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
+      const choicesReorderedSpy = spyOn(component.choicesReordered, 'emit');
       component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
       expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
       expect(component.variableToEdit.choices[0].code).toBe(2);
+      expect(choicesReorderedSpy).toHaveBeenCalledWith(component.variableToEdit.choices);
     });
   });
 
   describe('general', () => {
-    it('On variable name and note change', () => {
+    it('should emit fieldChanged with correct payload when name, note, and numeric fields change', () => {
       component.variableToEdit = new Variable();
       fixture.detectChanges();
       component.variableNameLogic = new TextInputLogic();
@@ -448,32 +474,36 @@ describe('EditVariableComponent', () => {
       component.variable.note = 'old note';
       const spy = spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
 
       component.note = 'note';
       component.variableToEdit.note = 'note';
       component.onNoteFocusOut();
-      expect(spy).toHaveBeenCalled();
+      // same value — no additional emit
+      expect(spy).toHaveBeenCalledTimes(1);
 
       component.note = 'note1';
       component.onNoteFocusOut();
+      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'note', newValue: 'note1' }));
 
       component.note = undefined;
       component.variableToEdit.note = undefined;
       component.onNoteFocusOut();
-      expect(spy).toHaveBeenCalled();
+      // both undefined — treated as equal, no new emit
+      expect(spy).toHaveBeenCalledTimes(2);
 
       component.minimumLogic.value = 'minimum';
       component.onMinimumChange();
+      // non-numeric minimum triggers multiple field emissions due to zero floatingPointValue
       expect(spy).toHaveBeenCalled();
 
       component.maximumLogic.value = '5';
       component.onMaximumChange();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'maximum' }));
 
       component.initialValueLogic.value = '1';
       component.onInitialValueChange();
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'initialValue' }));
 
       component.minimumLogic.value = '10';
       component.onMinimumChange();
@@ -483,7 +513,7 @@ describe('EditVariableComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('Else part for Changes on name, max, initial', () => {
+    it('should emit fieldChanged with old and new values when name changes and not emit when numeric values are unchanged', () => {
       const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
 
       component.variable = new Variable();
@@ -517,7 +547,7 @@ describe('EditVariableComponent', () => {
       expect(fieldChangedSpy).not.toHaveBeenCalled();
     });
 
-    it('get tooltip', () => {
+    it('should return the field value as tooltip and empty string when field has no value', () => {
       component.variableNameLogic.value = 'variableName';
       component.maximumLogic.value = '';
       component.minimumLogic.value = '';

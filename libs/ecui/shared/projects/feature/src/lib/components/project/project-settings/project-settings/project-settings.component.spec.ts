@@ -33,8 +33,7 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 // 2. Don't return [] when stubbing add/update of service/facade
 // architectspy.and.returnValue(of([architect]));
 
-//Skiping tests for now to avoid sporadic timeout error.
-xdescribe('ProjectSettingsComponent', () => {
+describe('ProjectSettingsComponent', () => {
   let component: ProjectSettingsComponent;
   let fixture: ComponentFixture<ProjectSettingsComponent>;
 
@@ -83,14 +82,13 @@ xdescribe('ProjectSettingsComponent', () => {
 
     const projectServiceStub = <any>{
       getThumbnail(id: string) {
-        return of({size: 0, type: 'image/png'});
+        return of(null);
       },
       setThumbnail(id: string, formData: FormData) {
         return of(undefined);
       }
     };
 
-    console.log("Compiling project-settings")
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -124,9 +122,7 @@ xdescribe('ProjectSettingsComponent', () => {
         provideZoneChangeDetection()
       ]
     })
-    // For strange reason, it may hang, disconnect and then reconnect
-      .compileComponents()
-      .then(() => console.log("Compiled project-settings"));
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -147,17 +143,10 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('ngOninit', () => {
-      // const units = new UnitOfMeasureAndMetadata();
-      // const unit = new UnitDto();
-      // unit.code =  'sqft';
-      // const allUnitOfMeasureAndMetadata = [new UnitDto(), unit];
-      // units.uom = allUnitOfMeasureAndMetadata;
-      // const unitsFacadeStub = TestBed.inject(UnitsFacade);
-      // spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
+    it('should initialize unit logic and subscribe to projects when ngOnInit is called', () => {
       component.ngOnInit();
-      //component.onSuggestionEntered('units');
       expect(component.unitLogic.errorCode).toBe('');
+      expect(component.projects).toEqual([]);
     });
   });
 
@@ -249,7 +238,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('saveSettings', () => {
-    it('should check save settings', () => {
+    it('should call updateProject with patch and emit projectSettingsSaved when settings have changed values', () => {
       const data = new ProjectDto();
 
       data.name = 'Test project';
@@ -270,8 +259,10 @@ xdescribe('ProjectSettingsComponent', () => {
       data.unit = 'sqft';
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      const spy = spyOn(projectsFacadeStub, 'updateProject');
+      const updateSpy = spyOn(projectsFacadeStub, 'updateProject');
+      const emitSpy = spyOn(component.projectSettingsSaved, 'emit');
       component.oldValue = data;
+      component.projectId = '1';
 
       component.projectName.setValueDirect('Test project 2');
       component.locationLogic.setValueDirect('Test location 2');
@@ -286,17 +277,9 @@ xdescribe('ProjectSettingsComponent', () => {
       component.unitLogic.setValueDirect('acre');
       component.saveSettings();
 
-      const patch = new JsonPatch();
-      patch.replace('name', component.projectName.value);
-      patch.replace('location', component.locationLogic.value);
-      patch.replace('projectArchitectId', component.selectedArchitectId);
-      patch.replace('startDate', component.startDate);
-      patch.replace('duration', component.durationLogic.value);
-      patch.replace('projectClientId', component.selectedClientName);
-      patch.replace('size', component.sizeLogic.value);
-      patch.replace('unit', component.unitLogic.value);
-
-      expect(spy).toHaveBeenCalled();
+      expect(updateSpy).toHaveBeenCalledTimes(1);
+      expect(updateSpy).toHaveBeenCalledWith('1', jasmine.anything());
+      expect(emitSpy).toHaveBeenCalledWith(true);
     });
 
     it('should check save settings - else part', () => { // COVERAGE_ONLY
@@ -309,7 +292,7 @@ xdescribe('ProjectSettingsComponent', () => {
       expect(component).toBeDefined();
     });
 
-    it('should validate project duration on minus click', () => {
+    it('should clear duration error code and not call updateProject when no changes', () => { // COVERAGE_ONLY
       component.durationLogic.errorCode = "fieldMustBeNumericInRange";
       component.saveSettings();
       expect(component.durationLogic.errorCode).toBe('');
@@ -318,41 +301,44 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('onSuggestionEntered', () => {
-    it('onSuggestionEntered', () => {
+    it('should clear architect error and validate value when architect suggestion is entered with a value', () => {
       component.architectLogic.value = 'Architect 1';
-      //const addUpdateArchitectSpy = spyOn(component, 'addUpdateArchitect');
-
       component.onSuggestionEntered('architect');
       expect(component.architectLogic.errorCode).toBe('');
-      //expect(addUpdateArchitectSpy).toHaveBeenCalled();
+    });
 
+    it('should not set architect error when architect value is empty', () => {
       component.architectLogic.value = '';
       component.onSuggestionEntered('architect');
       expect(component.architectLogic.hasValue).toBeFalsy();
+    });
 
+    it('should clear client name error when client name suggestion is entered with a value', () => {
       component.clientNameLogic.value = 'Client 1';
-      //const addUpdateClientSpy = spyOn(component, 'addUpdateClient');
-
       component.onSuggestionEntered('clientName');
       expect(component.clientNameLogic.errorCode).toBe('');
-      //expect(addUpdateClientSpy).toHaveBeenCalled();
+    });
 
+    it('should not set client name error when client name value is empty', () => {
       component.clientNameLogic.value = '';
       component.onSuggestionEntered('clientName');
       expect(component.clientNameLogic.value).toBeFalsy();
+    });
 
+    it('should clear client address error when client address suggestion is entered with a valid client', () => {
       component.clientAddressLogic.value = 'Address 1';
       component.selectedClientName = 'Client 1';
-      //const updateClientAddressSpy = spyOn(component, 'updateClientAddress');
-
       component.onSuggestionEntered('clientAddress');
       expect(component.clientAddressLogic.errorCode).toBe('');
-      //expect(updateClientAddressSpy).toHaveBeenCalled();
+    });
 
+    it('should not update client address when address value is empty', () => {
       component.clientAddressLogic.value = '';
       component.onSuggestionEntered('clientAddress');
       expect(component.clientAddressLogic.value).toBeFalsy();
+    });
 
+    it('should set unit error when entered unit value does not match any known unit', () => {
       const u1 = new UnitDto();
       u1.code = 'sqft';
       const u2 = new UnitDto();
@@ -366,11 +352,12 @@ xdescribe('ProjectSettingsComponent', () => {
       component.unitLogic.value = 'aaa';
       component.onSuggestionEntered('units');
       expect(component.unitLogic.hasError).toBeTruthy();
+      expect(component.unitLogic.errorCode).toBe('noMatchesFound');
     });
   });
 
   describe('onSuggestionSelected', () => {
-    it('on unit selected', () => {
+    it('should set unit value when unit suggestion is selected and show error when invalid unit is entered', () => {
       component.oldValue = new ProjectDto();
 
       component.unitLogic.value = null;
@@ -379,10 +366,8 @@ xdescribe('ProjectSettingsComponent', () => {
       v.code = 'sqft';
       selected.suggestion = new UnitSearchType(v, v.code);
 
-      //const spy = spyOn(component, 'saveSettings');
       component.onSuggestionSelected(selected);
 
-      //expect(spy).toHaveBeenCalled();
       fixture.detectChanges();
       expect(component.unitLogic.value).toBe('sqft');
 
@@ -396,7 +381,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('onArchitectSelected', () => {
-    it('on architect selected', () => {
+    it('should set architect logic value and selectedArchitectId when architect suggestion is selected', () => {
       component.oldValue = new ProjectDto();
 
       component.architectLogic.value = null;
@@ -407,17 +392,16 @@ xdescribe('ProjectSettingsComponent', () => {
 
       selected.suggestion = new NameSearchType(arch);
 
-      //const spy = spyOn(component, 'saveSettings');
       component.onArchitectSelected(selected);
 
-      //expect(spy).toHaveBeenCalled();
       fixture.detectChanges();
       expect(component.architectLogic.value).toBe('Architect 1');
+      expect(component.selectedArchitectId).toBe('1');
     });
   });
 
   describe('onClientNameSelected', () => {
-    it('on client name selected', () => {
+    it('should set client name, address and selectedClientName when client name suggestion is selected', () => {
       component.oldValue = new ProjectDto();
 
       component.clientNameLogic.value = null;
@@ -442,7 +426,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('onClientAddress', () => {
-    it('on address selected', () => {
+    it('should update clientAddressLogic value when client address suggestion is selected with a valid client', () => {
       component.oldValue = new ProjectDto();
 
       const selection = new SuggestionSelection();
@@ -453,16 +437,14 @@ xdescribe('ProjectSettingsComponent', () => {
 
       component.client = new ProjectClientDto();
       component.client.id = '1';
-      //const saveSettingsSpy = spyOn(component, 'saveSettings');
       component.onClientAddress(selection);
       expect(component.clientAddressLogic.value).toBe('addr1');
-
-      //expect(saveSettingsSpy).toHaveBeenCalled();
+      expect(component.selectedClientAddress).toBe('addr1');
     });
   });
 
   describe('tooltipClientCombo', () => {
-    it('tooltipClientCombo', () => {
+    it('should return noItems message when no clients exist, empty string when clients exist without value, and client name when clients and value exist', () => {
       expect(component.tooltipClientCombo('noItems')).toBe('noItems');
 
       component.clientSearchProvider.addItem(new ProjectClientDto());
@@ -475,7 +457,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('tooltipArchitectCombo', () => {
-    it('tooltipArchitectCombo', () => {
+    it('should return noItems message when no architects exist, empty string when architects exist without value, and architect name when architects and value exist', () => {
       expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
 
       component.architectSearchProvider.addItem(new ProjectArchitectDto());
@@ -580,7 +562,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('validateClient', () => {
-    it('Should Validate Client Name Blur', () => {
+    it('should validate client name blur and return false when value is too short or too long', () => {
       component.clientNameLogic.value = 'Te';
       expect(component.clientNameLogic.validateBlur()).toBeFalsy();
 
@@ -595,7 +577,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('validateArchitect', () => {
-    it('Should Validate Architect Name Blur', () => {
+    it('should validate architect name blur and return false when value is too short or too long', () => {
       component.architectLogic.value = 'Te';
       expect(component.architectLogic.validateBlur()).toBeFalsy();
 
@@ -610,7 +592,7 @@ xdescribe('ProjectSettingsComponent', () => {
   });
 
   describe('onTabPencilIcon', () => {
-    it('should focus on project name field', () => {
+    it('should not call preventDefault when Tab key is pressed and should call preventDefault when Space key is pressed on pencil icon', () => {
       //const spy = spyOn(component, 'onFocusProjectNameInput');
       component.onTabPencilIcon({ key: KeyboardEventKey.Space } as KeyboardEvent);
       component.onTabPencilIcon({ key: KeyboardEventKey.Enter } as KeyboardEvent);

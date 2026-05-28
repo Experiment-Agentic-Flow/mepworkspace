@@ -20,6 +20,7 @@ describe('TablePopupComponent', () => {
   });
 
   beforeEach(() => {
+    jest.resetAllMocks();
     fixture = TestBed.createComponent(TablePopupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -32,35 +33,60 @@ describe('TablePopupComponent', () => {
   });
 
   describe('onCancel', () => {
-    it('should emit onCancel', () => {
+    it('should emit undefined when onCancel is called', () => {
       const closeEmit = jest.spyOn(component.close, 'emit');
       component.onCancel();
-      expect(closeEmit).toHaveBeenCalled();
+      expect(closeEmit).toHaveBeenCalledTimes(1);
+      expect(closeEmit).toHaveBeenCalledWith(undefined);
     });
   });
 
   describe('onConfirm', () => {
-    it('should emit onConfirm', () => {
+    it('should emit true when onConfirm is called', () => {
       const closeEmit = jest.spyOn(component.close, 'emit');
       component.onConfirm();
-      expect(closeEmit).toHaveBeenCalled();
+      expect(closeEmit).toHaveBeenCalledTimes(1);
+      expect(closeEmit).toHaveBeenCalledWith(true);
     });
   });
 
   describe('init', () => {
-    it('should initialise data', () => {
-      let columnInfo: ColumnInfo = new ViewColumnInfo('abc', 'A B C', DataType.String, 20);
-      let columnInfos:ColumnInfo[] = [];
-      let deletedMessage = 'Item Is Deleted';
-      columnInfos.push(columnInfo);
-      let data = {
-        columnInfos: columnInfos,
-        columnHeadersLogic: new SortingColumnHeadersLogic<Object>(),
-        headingText: deletedMessage
+    it('should set all properties when init is called with full data', () => {
+      const columnInfo: ColumnInfo = new ViewColumnInfo('abc', 'A B C', DataType.String, 20);
+      const columnInfos: ColumnInfo[] = [columnInfo];
+      const columnHeadersLogic = new SortingColumnHeadersLogic<object>();
+      const data = {
+        columnInfos,
+        columnHeadersLogic,
+        headingText: 'Item Is Deleted',
+        titleText: 'Confirm Delete',
+        confirmButton: 'Yes',
+        cancelButton: 'No'
       };
 
       component.init(data);
-      expect(component.messageText).toEqual(deletedMessage);
+
+      expect(component.messageText).toEqual('Item Is Deleted');
+      expect(component.titleText).toEqual('Confirm Delete');
+      expect(component.confirmText).toEqual('Yes');
+      expect(component.cancelText).toEqual('No');
+      expect(component.columnInfos).toBe(columnInfos);
+      expect(component.columnHeadersLogic).toBe(columnHeadersLogic);
+    });
+
+    it('should leave optional fields undefined when init is called without optional data', () => {
+      const columnInfos: ColumnInfo[] = [];
+      const columnHeadersLogic = new SortingColumnHeadersLogic<object>();
+      const data = { columnInfos, columnHeadersLogic };
+
+      component.init(data);
+
+      expect(component.columnInfos).toBe(columnInfos);
+      expect(component.columnHeadersLogic).toBe(columnHeadersLogic);
+      expect(component.messageText).toBeUndefined();
+      expect(component.titleText).toBeUndefined();
+      expect(component.confirmText).toBeUndefined();
+      expect(component.cancelText).toBeUndefined();
     });
   });
 });

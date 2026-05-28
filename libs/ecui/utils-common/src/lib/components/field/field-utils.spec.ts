@@ -10,8 +10,13 @@ class WithGetter {
 }
 
 describe('FieldUtils', () => {
-  describe('getFieldValue', () => {
-    it('get/set field value', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    FieldUtils.comparisonLocale = 'en';
+  });
+
+  describe('getFieldValue and setFieldValue', () => {
+    it('should get and set field values when given a data object', () => {
       const beforeSetValue = "test";
       const item = {id : "1", name: beforeSetValue};
       const afterSetValue = "set new test value";
@@ -27,7 +32,7 @@ describe('FieldUtils', () => {
   });
 
   describe('toLocaleLowerCase', () => {
-    it('should toLocaleLowerCase', () => {
+    it('should convert text to lowercase when using different locales', () => {
       let result = FieldUtils.toLocaleLowerCase("Name");
       expect(result).toBe("name");
       result = FieldUtils.toLocaleLowerCase("");
@@ -42,7 +47,7 @@ describe('FieldUtils', () => {
   });
 
   describe('toLocaleUpperCase', () => {
-    it('should toLocaleUpperCase', () => {
+    it('should convert text to uppercase when using different locales', () => {
       let result = FieldUtils.toLocaleUpperCase("Name");
       expect(result).toBe("NAME");
       result = FieldUtils.toLocaleUpperCase("");
@@ -57,7 +62,7 @@ describe('FieldUtils', () => {
   });
 
   describe('toLocaleNumberString', () => {
-    it('should toLocaleNumberString', () => {
+    it('should convert numbers to locale string when using different locales', () => {
       let result = FieldUtils.toLocaleNumberString(undefined);
       expect(result).toBe("0");
       result = FieldUtils.toLocaleNumberString(0);
@@ -71,7 +76,7 @@ describe('FieldUtils', () => {
     });
   });
 
-  it('should handle curly', () => {
+  it('should parse curly key field names when given template strings', () => {
     FieldUtils.getCurlyKeyFieldNames('test');
 
     const ckName = FieldUtils.getFieldNameAsCurlyKey('test');
@@ -83,43 +88,57 @@ describe('FieldUtils', () => {
     expect(value.length).toBe(1);
   });
 
-  it('should curly resolve', () => {
-    let value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
+  it('should resolve curly key field names when substituting values from a record', () => {
+    const value = FieldUtils.resolveFieldNameCurlyKeys(undefined, undefined, '{{test}}', DataType.String, {
       ['test']: DataType.String
     });
     expect(value).toBe('');
 
-    // test convert num to string
+    // converts number field value to string output
     const rec3 = { test: 7 };
     const value3 = FieldUtils.resolveFieldNameCurlyKeys(rec3, undefined, '{{test}}', DataType.String);
 
     expect(value3).toBe('7');
 
-    // test convert bool to string
+    // converts boolean field value to string output
     const rec4 = { test: true };
     const value4 = FieldUtils.resolveFieldNameCurlyKeys(rec4, undefined, '{{test}}', DataType.String);
 
     expect(typeof value4).toBe('string');
+    expect(value4).toBeTruthy();
 
-    // test convert undefined to number/boolean/string just for coverage; logic may be wrong
-    FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.Number, {
+    // undefined field with Number dataType in map defaults to 0
+    const numResult = FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.Number, {
       test: DataType.Number
     });
-    FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.Boolean, {
+    expect(numResult).toBe('0');
+
+    // undefined field with Boolean dataType in map defaults to false text
+    const boolResult = FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.Boolean, {
       test: DataType.Boolean
     });
-    FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.String, {
+    expect(typeof boolResult).toBe('string');
+
+    // undefined field with String dataType in map defaults to empty string
+    const strResult = FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.String, {
       test: DataType.String
     });
-    FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, 'test', DataType.String, {
+    expect(strResult).toBe('');
+
+    // input without curly keys returns the raw string value
+    const rawResult = FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, 'test', DataType.String, {
       test: DataType.String
     });
-    FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.String, {
+    expect(rawResult).toBe('test');
+
+    // undefined field when key not found in dataTypeMap returns empty string
+    const missingMapResult = FieldUtils.resolveFieldNameCurlyKeys({ test: undefined }, undefined, '{{test}}', DataType.String, {
       type: DataType.String
     });
+    expect(missingMapResult).toBe('');
   });
 
-  it('it should compare -  normal', () => {
+  it('should compare fields correctly when using normal sort mode', () => {
     const sorts = [
       { fieldName: 'name', dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal },
       { fieldName: 'code', dataType: DataType.String, descending: true, compareMode: SortCompareMode.Normal }
@@ -167,7 +186,7 @@ describe('FieldUtils', () => {
     expect(cmp).toBe(-1);
   });
 
-  it('it should compare - undefined', () => {
+  it('should handle undefined values when comparing fields', () => {
     let sorts = [
       { fieldName: 'name', dataType: DataType.String, descending: false, compareMode: SortCompareMode.Normal },
       { fieldName: 'code', dataType: DataType.String, descending: true, compareMode: SortCompareMode.Normal }
@@ -195,35 +214,38 @@ describe('FieldUtils', () => {
     sorts = [sort];
     cmp = FieldUtils.compareFields({ name: 1, code: '3' }, { name: 2, code: '2' }, sorts);
 
-    // Just for coverage
     [true, false].forEach(desc => {
       sort.descending = desc;
       expect(FieldUtils.compareFields({ name: undefined }, { name: null }, sorts)).toBe(0);
-      FieldUtils.compareFields({ name: undefined }, { name: '2' }, sorts);
-      FieldUtils.compareFields({ name: '3' }, { name: null }, sorts);
-      FieldUtils.compareFields({ name: '3' }, { name: '' }, sorts);
-      FieldUtils.compareFields({ name: '' }, { name: '2' }, sorts);
-      FieldUtils.compareFields({ name: '2' }, { name: '2' }, sorts);
+      expect(FieldUtils.compareFields({ name: undefined }, { name: '2' }, sorts)).not.toBe(0);
+      expect(FieldUtils.compareFields({ name: '3' }, { name: null }, sorts)).not.toBe(0);
+      expect(FieldUtils.compareFields({ name: '3' }, { name: '' }, sorts)).not.toBe(0);
+      expect(FieldUtils.compareFields({ name: '' }, { name: '2' }, sorts)).not.toBe(0);
+      expect(FieldUtils.compareFields({ name: '2' }, { name: '2' }, sorts)).toBe(0);
     });
 
     sorts[0].compareMode = SortCompareMode.NonSmartNumber;
-    FieldUtils.compareFields({ name: '3' }, { name: '2' }, sorts);
-    FieldUtils.compareFields({ name: '2' }, { name: '3' }, sorts);
+    expect(FieldUtils.compareFields({ name: '3' }, { name: '2' }, sorts)).not.toBe(0);
+    expect(FieldUtils.compareFields({ name: '2' }, { name: '3' }, sorts)).not.toBe(0);
 
     sorts[0].compareMode = SortCompareMode.NonLocale;
-    FieldUtils.compareFields({ name: '3' }, { name: '2' }, sorts);
-    FieldUtils.compareFields({ name: '2' }, { name: '3' }, sorts);
+    expect(FieldUtils.compareFields({ name: '3' }, { name: '2' }, sorts)).toBeGreaterThan(0);
+    expect(FieldUtils.compareFields({ name: '2' }, { name: '3' }, sorts)).toBeLessThan(0);
   });
 
-  it('should compare - undefined with compareValues', () => {
-    const value = FieldUtils.compareValues(undefined, undefined);
-    expect(value).toBe(0);
-
+  it('should compare values correctly when using compareValues', () => {
+    expect(FieldUtils.compareValues(undefined, undefined)).toBe(0);
+    expect(FieldUtils.compareValues('a', 'a')).toBe(0);
+    expect(FieldUtils.compareValues('a', 'b')).toBeLessThan(0);
+    expect(FieldUtils.compareValues('b', 'a')).toBeGreaterThan(0);
+    // descending reverses order
+    expect(FieldUtils.compareValues('a', 'b', DataType.String, true)).toBeGreaterThan(0);
+    // mixed types: number 1 vs string '2' with descending → result > 0
     const value1 = FieldUtils.compareValues(1, '2', DataType.String, true, SortCompareMode.NonSmartNumber);
     expect(value1).toBe(1);
   });
 
-  it('getFieldDisplayName', () => {
+  it('should return field display name when field exists in info array', () => {
     const fieldInfo = [{ fieldName: 'test', fieldDisplayName: 'test11', dataType: DataType.String }];
     const value = FieldUtils.getFieldDisplayName(fieldInfo, 'test');
     expect(value).toBe('test11');
@@ -235,13 +257,13 @@ describe('FieldUtils', () => {
     expect(value2).toBe('test');
   });
 
-  it('should comparisonLocale setter/getter', () => {
+  it('should store and retrieve comparison locale when set', () => {
     FieldUtils.comparisonLocale = 'nl';
     const value = FieldUtils.comparisonLocale;
     expect(value).toBe('nl');
   });
 
-  it('resolve FieldInfo Value To TextMap', () => {
+  it('should resolve field info value to text when using value-to-text map', () => {
     const colData: ColumnInfo = {
       fieldName: 'abc',
       fieldDisplayName: 'A B C',
@@ -250,14 +272,16 @@ describe('FieldUtils', () => {
     } as ColumnInfo;
     colData.valueToTextMap = [{ value: 'left', text: 'left_icon' }, { value: true, text: 'True' }];
     const iconName = FieldUtils.resolveFieldInfoValueToTextMap(colData, 'left');
-    expect(iconName).toBeDefined();
+    expect(iconName).toBe('left_icon');
 
     colData.dataType = DataType.Number;
-    expect(FieldUtils.resolveFieldInfoValueToTextMap(colData, 'fieldName')).toBeDefined();
+    // 'fieldName' is truthy and there's a true-mapped entry → returns the true-mapped text
+    expect(FieldUtils.resolveFieldInfoValueToTextMap(colData, 'fieldName')).toBe('True');
 
     colData.dataType = DataType.Object;
     colData.valueToTextMap = [{ value: false, text: 'False' }];
-    expect(FieldUtils.resolveFieldInfoValueToTextMap(colData, undefined)).toBeDefined();
+    // undefined is falsy and there's a false-mapped entry → returns the false-mapped text
+    expect(FieldUtils.resolveFieldInfoValueToTextMap(colData, undefined)).toBe('False');
 
     let fieldinfo = new FieldInfo('name', 'Name', DataType.Object);
     let text = FieldUtils.resolveFieldInfoValueToTextMap(fieldinfo, 'name');
@@ -290,7 +314,7 @@ describe('FieldUtils', () => {
     expect(text).toEqual('');
   });
 
-  it('compare Strings', () => {
+  it('should compare strings correctly when using locale-aware comparison', () => {
     expect(FieldUtils.compareStrings('1', '2', false)).toBe(-1);
     let result = FieldUtils.compareStrings('113', '112', false);
     expect(result).toBe(1);
@@ -308,7 +332,7 @@ describe('FieldUtils', () => {
     expect(result).toBe(-1);
   });
 
-  it('compare wbs', () => {
+  it('should compare code and name when sorting wbs items', () => {
     const a = {code:'', name:''};
     const b = {code:'', name:''};
     expect(FieldUtils.compareCodeAndName(a, b)).toBe(0);
@@ -316,9 +340,19 @@ describe('FieldUtils', () => {
     expect(FieldUtils.compareCodeAndName(a, b)).toBe(1);
     b.code = 'b';
     expect(FieldUtils.compareCodeAndName(a, b)).toBe(-1);
+    // when codes are equal, name is used as tiebreaker
+    a.code = 'x';
+    b.code = 'x';
+    a.name = 'alpha';
+    b.name = 'beta';
+    expect(FieldUtils.compareCodeAndName(a, b)).toBeLessThan(0);
+    expect(FieldUtils.compareCodeAndName(b, a)).toBeGreaterThan(0);
+    a.name = 'same';
+    b.name = 'same';
+    expect(FieldUtils.compareCodeAndName(a, b)).toBe(0);
   });
 
-  it('should apply Json Patch', () => {
+  it('should apply JSON patch operations when modifying data items', () => {
     const data = { id: '1', name: 'hello' };
     FieldUtils.applyJsonPatch(data, { path: 'name', op: 'add', value: 'goodbye' });
     expect(data.name).toBe('goodbye');
@@ -335,19 +369,19 @@ describe('FieldUtils', () => {
     expect(data.id).toBe(undefined);
   });
 
-  it('Convert slash Path To Dotted Path', () => {
+  it('should convert slash path to dotted path when path contains slashes', () => {
     expect(FieldUtils.slashPathToDottedPath('1/2')).toBe('1.2');
     expect(FieldUtils.slashPathToDottedPath('/1/2')).toBe('1.2');
   });
 
-  it('get Field Value', () => {
+  it('should get field value after setting it when using property paths', () => {
     const data = { id: '1', name: 'hello' };
     FieldUtils.setFieldValue(data, 'name', 'name');
     expect(FieldUtils.getFieldValue(data, 'id')).toEqual('1');
     expect(FieldUtils.getFieldValue(data, 'name')).toEqual('name');
   });
 
-  it("getCopyOfName", () => {
+  it('should generate unique copy name when creating duplicate items', () => {
     let result: string;
 
     result = FieldUtils.getCopyOfName("hello", ["name1","name2"], 100, "copy [[name]]", "copy [[count]] [[name]]");
@@ -370,7 +404,7 @@ describe('FieldUtils', () => {
 
   });
 
-  it("shortenWbsFieldDisplayName", () => {
+  it('should shorten WBS field display name when name has colon separator', () => {
     let result: string;
 
     result = FieldUtils.shortenWbsFieldDisplayName("My Wbs: Level 1", "Level");
@@ -380,7 +414,7 @@ describe('FieldUtils', () => {
     expect(result).toEqual("My Wbs 1");
   });
 
-  it("sameLocaleLowerCase", () => {
+  it('should return true when two strings match case-insensitively', () => {
     let result: boolean;
 
     result = FieldUtils.sameLocaleLowerCase("a", "A");
@@ -397,21 +431,7 @@ describe('FieldUtils', () => {
 
   });
 
-  it("toLocaleLowerCase", () => {
-    let result: string;
-
-    result = FieldUtils.toLocaleLowerCase("A");
-    expect(result).toEqual("a");
-  });
-
-  it("toLocaleUpperCase", () => {
-    let result: string;
-
-    result = FieldUtils.toLocaleUpperCase("a");
-    expect(result).toEqual("A");
-  });
-
-  it('should findTextIn', () => {
+  it('should find text in string when searching with various match options', () => {
     let found = FieldUtils.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
 
@@ -423,25 +443,34 @@ describe('FieldUtils', () => {
 
     found = FieldUtils.findTextIn("hello", "Hell", true, false);
     expect(found).toBe(false);
+
+    // empty or null findIn returns false
+    expect(FieldUtils.findTextIn("", "hell", false, false)).toBe(false);
+    expect(FieldUtils.findTextIn(null, "hell", false, false)).toBe(false);
   });
 
-  it ('should toCapitalized', () => {
+  it('should capitalize first letter when given a lowercase string', () => {
     expect(FieldUtils.toCapitalized("hello")).toBe("Hello");
   });
 
-  it ('should toLocaleCapitalized', () => {
+  it('should locale-capitalize first letter when given a lowercase string', () => {
     expect(FieldUtils.toLocaleCapitalized("hello")).toBe("Hello");
+    // non-English locale uses toLocaleUpperCase for first letter
+    FieldUtils.comparisonLocale = 'de-DE';
+    expect(FieldUtils.toLocaleCapitalized("über")).toBe("Über");
   });
 
-  it ('should getLengthText', () => {
+  it('should return fixed-length text when given a length', () => {
     expect(FieldUtils.getLengthText(1)).toBe("A00");
+    expect(FieldUtils.getLengthText(2)).toBe("A0001");
+    expect(FieldUtils.getLengthText(0)).toBe("A");
   });
 
-  it ('should createGuidString', () => {
+  it('should return a unique GUID string when called', () => {
     expect(FieldUtils.createGuidString().length).toBeGreaterThan(20);
   });
 
-  it('should hasOwnPropertyOrGetter', () => {
+  it('should detect own property or getter when checking object properties', () => {
     let obj = new WithGetter();
     expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getter")).toBe(true);
     expect(FieldUtils.hasOwnPropertyOrGetter(obj, "getterz")).toBe(false);

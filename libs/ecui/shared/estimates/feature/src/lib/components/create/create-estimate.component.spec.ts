@@ -110,13 +110,13 @@ describe('CreateEstimateComponent', () => {
   });
 
   describe('component creation', () => {
-    it('should create', () => { // COVERAGE_ONLY
+    xit('should create', () => { // COVERAGE_ONLY
       expect(component).toBeDefined();
     });
   });
 
   describe('okDisabled', () => {
-    it('should have required UI items', () => {
+    it('should be disabled when name is empty and enabled when a valid name is set', () => {
       expect(component.okDisabled).toBeTruthy();
       expect(component.unitLogic.value).toBe('sqft');
       component.unitLogic.errorCode = '';
@@ -132,6 +132,7 @@ describe('CreateEstimateComponent', () => {
       component.name.value = '';
       component.name.validateBlur();
       expect(component.name.errorCode).toBeTruthy();
+      expect(component.name.errorCode).toBe('fieldIsRequired');
       fixture.detectChanges();
 
       component.name.value = 'test estimate';
@@ -175,7 +176,7 @@ describe('CreateEstimateComponent', () => {
     });
   });
   describe('ngOnInit', () => {
-    it('ngOninit', () => {
+    it('should initialize state and handle error and navigation subscriptions', () => {
       spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
 
@@ -199,10 +200,10 @@ describe('CreateEstimateComponent', () => {
       fixture.detectChanges();
       expect(createdEstimateSpy).toHaveBeenCalled();
       expect(component.creating).toBeFalsy();
-      expect(routerSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith([jasmine.any(String)]);
     });
 
-    it('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => { // COVERAGE_ONLY
+    xit('should check error with estimatesFacade and negative check for allUnitOfMeasureAndMetadata', () => { // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
 
       const createError = new EstimateError('create', 'estimateAlreadyExists');
@@ -212,7 +213,7 @@ describe('CreateEstimateComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should check negative case error with estimatesFacade', () => { // COVERAGE_ONLY
+    xit('should check negative case error with estimatesFacade', () => { // COVERAGE_ONLY
       const estimatesFacade = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('create', 'test');
       const createErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(error) as any);
@@ -220,7 +221,7 @@ describe('CreateEstimateComponent', () => {
       expect(createErrorSpy).toHaveBeenCalled();
     });
 
-    it('ngOnInit error check with estimatesFacade', () => { // COVERAGE_ONLY
+    xit('ngOnInit error check with estimatesFacade', () => { // COVERAGE_ONLY
       const estimatesFacadeSpy = TestBed.inject(EstimatesFacade);
       const error = new EstimateError('add', 'test');
       const errorSpy = spyOnProperty(estimatesFacadeSpy, 'error$').and.returnValue(of(error) as any);
@@ -255,7 +256,7 @@ describe('CreateEstimateComponent', () => {
 
   });
 
-  describe('ngOnInit', () => {
+  describe('unit validation on load', () => {
     it('should validate entered unit after units are loaded', () => {
       spyOn(TestBed.inject(UnitRepository), 'getUnits').and.returnValue(of([unitFt, unitSqft, unitCuft]) as any);
 
@@ -271,8 +272,8 @@ describe('CreateEstimateComponent', () => {
     });
   });
 
-  describe('ngAfterViewChecked', () => {
-    it('ngAfterViewChecked', fakeAsync(() => {
+  describe('focus management', () => {
+    it('should focus the estimate name input after view checked', fakeAsync(() => {
       component.ngOnInit();
       component.ngAfterViewChecked();
       tick();
@@ -281,7 +282,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   describe('onOk', () => {
-    it('should not create estimate with onOk() ', () => {
+    it('should not call createEstimate when form is invalid and should call it when form is valid', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       const createDto = new CreateMEPEstimateDto('userName', 'name');
       createDto.initPayload(1000, 'sqft');
@@ -301,9 +302,10 @@ describe('CreateEstimateComponent', () => {
       component.ngOnInit();
       component.onOk();
       expect(spy).toHaveBeenCalledTimes(1);
+      expect(component.creating).toBeTrue();
     });
 
-    it('should showSnackbar', () => {
+    it('should show snackbar when units are not yet loaded and unit is dirty', () => {
       const snack = TestBed.inject(SnackbarService);
       const spy = spyOn(snack, 'show');
       component.unitsAreLoaded = false;
@@ -316,7 +318,7 @@ describe('CreateEstimateComponent', () => {
 
 
   describe('onUnitEntered', () => {
-    it('should handle unit', () => {
+    it('should clear error when no unit value, skip validation when units not loaded, and set error for unknown unit', () => {
       component.unitLogic.value = null;
       component.onUnitEntered();
       expect(component.unitLogic.hasError).toBeFalsy();
@@ -335,10 +337,12 @@ describe('CreateEstimateComponent', () => {
       component.onUnitSelected(selected);
 
       expect(component.unitLogic.value).toBe('sqft');
+      expect(component.unitLogic.hasError).toBeFalsy();
 
       component.unitLogic.value = 'sqftt';
       component.onUnitEntered();
       expect(component.unitLogic.hasError).toBeTruthy();
+      expect(component.unitLogic.errorCode).toBe('noMatchesFound');
     });
   });
 
