@@ -113,6 +113,14 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set gridOptions.noDataText to empty string after init', () => {
+    // Arrange & Act
+    initComponent();
+
+    // Assert
+    expect(component.gridOptions.noDataText).toBe('');
+  });
+
   it('should display the WBS categories', () => {
     initComponent();
     const region = 'UK';

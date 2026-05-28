@@ -102,7 +102,13 @@
       color: $col_trimble_brand_neutral_gray;
 
       .create-tag-link {
-        color: $col_trimble_brand_blue_dark;
+        appearance: none;
+        background: none;
+        border: none;
+        padding: 0;
+        font-size: inherit;
+        font-family: inherit;
+        color: $col_blue_light;
         font-weight: 700;
         cursor: pointer;
         text-decoration: none;

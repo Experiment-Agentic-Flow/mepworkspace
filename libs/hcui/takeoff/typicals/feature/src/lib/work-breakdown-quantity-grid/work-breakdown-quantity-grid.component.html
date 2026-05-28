@@ -28,7 +28,7 @@
           <div class="wbs-no-data-placeholder">
             <p class="wbs-no-data-title">{{ t('workBreakdown.noBreakdowns') }}</p>
             <p class="wbs-no-data-message">{{ t('workBreakdown.noBreakdownsMessage') }}</p>
-            <button type="button" class="theme-button-primary-outline-small" (click)="onCreateNewTagClick()">
+            <button type="button" class="theme-button-primary-outline-small" (click)="openCreateTagPopup()">
               {{ t('workBreakdown.newBreakdownTag') }}
             </button>
           </div>
@@ -37,7 +37,7 @@
       @if (tagsList.length > 0) {
         <div class="create-tag-prompt">
           <span>{{ t('workBreakdown.createTagPromptPrefix') }}</span
-          ><a class="create-tag-link" (click)="onCreateNewTagClick()">{{ t('workBreakdown.createTagLink') }}</a
+          ><button type="button" class="create-tag-link" (click)="openCreateTagPopup()">{{ t('workBreakdown.createTagLink') }}</button
           ><span>{{ t('workBreakdown.createTagPromptSuffix') }}</span>
         </div>
       }
@@ -47,7 +47,7 @@
   @if (isCreateWbsPopupVisible()) {
     <mep-create-wbs-tag
       [visible]="isCreateWbsPopupVisible()"
-      (canDestroyPopup)="closeCreateNewTagPopUp()"
+      (canDestroyPopup)="closeCreateTagPopup()"
       [isSimpleMode]="true"
     ></mep-create-wbs-tag>
   }
