@@ -1,4 +1,4 @@
-export interface OcrTextElement {
+export interface TextSearchElement {
   text: string;
   type: string;
   pageNumber: number;
@@ -6,15 +6,15 @@ export interface OcrTextElement {
   boundingBox: [number, number, number, number];
 }
 
-export interface DrawingOcrResult {
+export interface DrawingTextSearchResult {
   drawingId: string;
   ocrFullText?: string;
-  ocrElements?: OcrTextElement[];
+  ocrElements?: TextSearchElement[];
   createdAt: Date;
   updatedAt: Date;
 }
 
 export interface SearchResultMatch {
   drawingId: string;
-  element: OcrTextElement;
+  element: TextSearchElement;
 }

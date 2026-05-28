@@ -21,7 +21,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
-import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
@@ -32,7 +32,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
   let selectionRectangleService: SelectionRectangleService;
-  let ocrSearchHighlightService: OcrSearchHighlightService;
+  let textSearchHighlightService: TextSearchHighlightService;
   let drawingCompareManager: DrawingCompareManager;
 
   beforeEach(() => {
@@ -89,7 +89,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       cancelAllSelectionRectangles: jest.fn().mockName('cancelAllSelectionRectangles'),
     });
 
-    ocrSearchHighlightService = MockService(OcrSearchHighlightService);
+    textSearchHighlightService = MockService(TextSearchHighlightService);
 
     drawingCompareManager = MockService(DrawingCompareManager, {
       removeOverlayImage: jest.fn().mockName('removeOverlayImage'),
@@ -114,7 +114,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
         { provide: SelectionRectangleService, useValue: selectionRectangleService },
-        { provide: OcrSearchHighlightService, useValue: ocrSearchHighlightService },
+        { provide: TextSearchHighlightService, useValue: textSearchHighlightService },
         { provide: DrawingCompareManager, useValue: drawingCompareManager },
       ],
     });

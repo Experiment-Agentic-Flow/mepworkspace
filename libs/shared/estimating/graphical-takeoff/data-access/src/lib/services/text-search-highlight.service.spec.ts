@@ -7,7 +7,7 @@ import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff
 import ActiveCanvas from '../framework/+state/active-canvas';
 import Calculate from '../framework/core/calculate';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock';
-import { OcrSearchHighlightService } from './ocr-search-highlight.service';
+import { TextSearchHighlightService } from './text-search-highlight.service';
 
 const MOCK_IMAGE = {
   angle: 0,
@@ -24,8 +24,8 @@ const MOCK_IMAGE = {
 const MOCK_HIGHLIGHT: OcrSearchHighlight = { boundingBox: [100, 200, 160, 220], pageNumber: 1 };
 const MOCK_HIGHLIGHT_2: OcrSearchHighlight = { boundingBox: [300, 400, 380, 420], pageNumber: 1 };
 
-describe('OcrSearchHighlightService', () => {
-  let service: OcrSearchHighlightService;
+describe('TextSearchHighlightService', () => {
+  let service: TextSearchHighlightService;
   let ocrSearchHighlightsSignal: WritableSignal<OcrSearchHighlight[]>;
   let activeOcrHighlightIndexSignal: WritableSignal<number>;
   let mockFacade: Partial<SharedGraphicalTakeoffFacade>;
@@ -59,13 +59,13 @@ describe('OcrSearchHighlightService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        OcrSearchHighlightService,
+        TextSearchHighlightService,
         { provide: SharedGraphicalTakeoffFacade, useValue: mockFacade },
         { provide: Calculate, useValue: mockCalculate },
       ],
     });
 
-    service = TestBed.inject(OcrSearchHighlightService);
+    service = TestBed.inject(TextSearchHighlightService);
   });
 
   it('should be created', () => {
