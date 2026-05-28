@@ -209,11 +209,11 @@ describe('FilesGridComponent', () => {
     });
   });
 
-  describe('calculateChangesSort', () => {
+  describe('sortByChanges', () => {
     it('should return 0 when changes is false', () => {
       const file: Export = { ...mockFiles[0], changes: false };
 
-      const result = (component as any).calculateChangesSort(file);
+      const result = (component as any).sortByChanges(file);
 
       expect(result).toBe(0);
     });
@@ -225,9 +225,35 @@ describe('FilesGridComponent', () => {
         changesDetails: { increase: 2, decrease: 1, new: 3, changed: 4 },
       };
 
-      const result = (component as any).calculateChangesSort(file);
+      const result = (component as any).sortByChanges(file);
 
       expect(result).toBe(10);
+    });
+  });
+
+  describe('sortByPage', () => {
+    it('should return parsed integer when page is a valid number string', () => {
+      const file: Export = { ...mockFiles[0], page: '5' };
+
+      const result = (component as any).sortByPage(file);
+
+      expect(result).toBe(5);
+    });
+
+    it('should return Infinity when page is not a valid number string', () => {
+      const file: Export = { ...mockFiles[0], page: 'N/A' };
+
+      const result = (component as any).sortByPage(file);
+
+      expect(result).toBe(Infinity);
+    });
+
+    it('should return 0 when page is "0"', () => {
+      const file: Export = { ...mockFiles[0], page: '0' };
+
+      const result = (component as any).sortByPage(file);
+
+      expect(result).toBe(0);
     });
   });
 });
