@@ -478,101 +478,6 @@ export class AuditTrailGridPage extends BasePage {
   }
 
   /**
-   * Assert that exactly one row in the EXPANDED assembly detail grid
-   * matches `description` after whitespace normalisation.
-   *
-   * @remarks
-   * Sibling of {@link expectExactlyOneRow}, scoped to the detail grid.
-   * Closes the silent-pass hole identified in HON-38420's review:
-   * {@link getDetailRowCellValuesForRow} returns the FIRST normalised
-   * description match — without this cardinality guard, an assembly
-   * whose API response contains repeated child descriptions (legitimate
-   * for assemblies with multiple identical components) would cause the
-   * per-child verifier loop to read the SAME first row repeatedly
-   * while later duplicate rows remained unverified.
-   *
-   * Virtual-scroll handling
-   *   The assembly detail grid runs DevExtreme's virtual scrolling
-   *   (`scrolling.mode = 'virtual'` +
-   *   `scrolling.rowRenderingMode = 'virtual'`; verified against
-   *   `takeoff-audit-trail-assembly-detail-grid.component.ts:72-73`),
-   *   so rows below the viewport are not in the DOM. We delegate to
-   *   {@link scrollAssemblyDetailRowIntoView} first to materialise
-   *   the target row before counting matches via `allInnerTexts()`.
-   *   Without that step a row below the fold would yield a
-   *   misleading "found 0" failure even when it is in the dataset.
-   *
-   * Today we treat duplicates as a hard error rather than supporting
-   * per-occurrence verification. Supporting legitimate duplicates is
-   * tracked as a follow-up (it requires either an `nthOccurrence`
-   * parameter or a per-row index map that the verifier loop consumes
-   * exactly once per child). The hard-fail diagnostic includes a
-   * follow-up pointer so a maintainer who hits it knows what to
-   * upgrade.
-   *
-   * Whitespace normalisation matches {@link getDetailRowCellValuesForRow}
-   * — see that method's JSDoc for the rationale on NBSP / double-space
-   * collapse.
-   *
-   * @param description - Description text the child detail row's
-   *   `itemDescription` cell should match exactly (after normalisation).
-   * @throws When zero rows match (the caller did not gate first) or
-   *   when more than one row matches (the assembly has legitimate
-   *   duplicate component descriptions — see the follow-up note).
-   */
-  async expectExactlyOneDetailRow(description: string): Promise<void> {
-    await this.scrollAssemblyDetailRowIntoView(description);
-
-    const normalize = AuditTrailGridPage.normalizeCellText;
-    const normalizedExpected = normalize(description);
-    const texts = await this.assemblyDetailItemDescriptionCells.allInnerTexts();
-    const matches = texts.filter(
-      (t) => normalize(t) === normalizedExpected
-    ).length;
-    if (matches !== 1) {
-      // Dump the currently-rendered descriptions so a maintainer can
-      // see what was actually in the DOM at the failure moment. If
-      // the expected value is "close but not equal" to a rendered
-      // entry (typographic quote, encoded entity, case difference,
-      // truncation), this diff makes that visible immediately
-      // instead of forcing a screenshot-vs-source comparison.
-      //
-      // We log both `expected` and `rendered` in their RAW form
-      // (pre-normalisation) so character-level differences survive
-      // the comparison — `normalizeCellText` only collapses
-      // whitespace, so two strings that look identical in the
-      // normalised diff might still differ on a non-whitespace
-      // character. The JSON.stringify pass ensures non-printables
-      // are visible as escape sequences in the log.
-      const renderedList = texts.map((t) => JSON.stringify(t));
-      throw new Error(
-        `Expected exactly 1 assembly-detail row with description ` +
-          `"${description}", but found ${matches}. ` +
-          (matches === 0
-            ? `The row never appeared after a full virtual-scroll ` +
-              `sweep — either the expansion GET ` +
-              `(/v2/assemblylineitem/records/get-assembly-contents) ` +
-              `did not return this child, or the description renders ` +
-              `differently in the detail grid than the API value ` +
-              `(typographic quotes, NBSP, etc.). Off-viewport ` +
-              `rendering is ruled out by ` +
-              `scrollAssemblyDetailRowIntoView running first.`
-            : `The assembly has multiple components with the same ` +
-              `description (both copies are in the currently-rendered ` +
-              `virtual-scroll window), and the current detail-grid ` +
-              `helper is a first-match reader — silently reading the ` +
-              `same row twice would inflate coverage. Follow-up: ` +
-              `extend \`getDetailRowCellValuesForRow\` with an ` +
-              `\`nthOccurrence\` parameter and have the verifier loop ` +
-              `track per-description occurrence counts.`) +
-          `\nExpected (raw):   ${JSON.stringify(description)}` +
-          `\nExpected (norm.): ${JSON.stringify(normalizedExpected)}` +
-          `\nRendered cells (${texts.length}): ${renderedList.join(", ")}`
-      );
-    }
-  }
-
-  /**
    * Materialise the assembly-detail row whose `itemDescription`
    * matches `description` by scrolling the grid until it enters the
    * rendered DOM. No-op if the row is already rendered.
@@ -1104,13 +1009,13 @@ export class AuditTrailGridPage extends BasePage {
    * with the same description would read the same first row N times
    * and never validate the later rows.
    *
-   * **Callers must pair this method with
-   * {@link expectExactlyOneDetailRow} BEFORE the snapshot read** so
-   * a duplicate-row situation surfaces as a hard error instead of a
-   * silent first-match pass. The duplicate case is documented as a
-   * known limitation: supporting per-occurrence verification would
-   * require an `nthOccurrence` parameter and is tracked as a
-   * follow-up on HON-38420's spec doc.
+   * **For assemblies whose component list may contain duplicate
+   * descriptions, callers must use {@link snapshotAllAssemblyDetailRows}
+   * instead.** That helper returns every row in stable `aria-rowindex`
+   * order, lets the caller pair rows against the API expansion's
+   * children by position (not by description), and so handles
+   * duplicate-description rows correctly without needing an
+   * `nthOccurrence` parameter on this method.
    *
    * Why a sibling method instead of refactoring `getCellValuesForRow`
    * to accept a grid scope: the develop-branch
@@ -1162,6 +1067,212 @@ export class AuditTrailGridPage extends BasePage {
       snapshot[field] = normalize(cellTexts[rowIndex]);
     }
     return snapshot;
+  }
+
+  /**
+   * Stream every row in the expanded assembly detail grid into an
+   * ordered list of `{ itemDescription, cells }` tuples, keyed by
+   * `aria-rowindex` so the result is stable across virtual-scroll
+   * windows and free of double-counting.
+   *
+   * @remarks
+   * ## Why this exists — disambiguation by position, not by description
+   *
+   * The description-based helpers ({@link getDetailRowCellValuesForRow},
+   * the now-removed `expectExactlyOneDetailRow`) silently collapsed
+   * legitimate duplicate-description rows onto a single first-match
+   * index. An assembly can validly contain two or more components
+   * with identical `itemDescription` (e.g. two of the same connector
+   * in one assembly), and the API expansion returns them as
+   * independent children with distinct ids. The right way to pair
+   * API children with detail rows is by POSITION — the API and the
+   * grid both order children by the same `priceOrigin` sort, so
+   * children at API index `i` correspond to the row at
+   * `aria-rowindex = i + 1` (DevExtreme's `aria-rowindex` is 1-indexed
+   * and includes the header rows; the data rows start at the first
+   * data position).
+   *
+   * Returning the full ordered list lets the caller assert positional
+   * cardinality (`snapshot.length === expansionChildren.length`)
+   * once and then iterate the two lists in lockstep — duplicates
+   * verify correctly without any `nthOccurrence` plumbing.
+   *
+   * ## Virtual-scroll handling
+   *
+   * The grid is virtualised (`scrolling.mode = 'virtual'` +
+   * `rowRenderingMode = 'virtual'`; see
+   * `takeoff-audit-trail-assembly-detail-grid.component.ts:72-73`),
+   * so a single DOM read sees only the rows currently in the
+   * viewport. This helper:
+   *
+   *   1. Polls until the grid has rendered AT LEAST ONE description
+   *      cell (closes the lazy-fetch race —
+   *      `expandRowByDescription` waits for the container to MOUNT,
+   *      not for the `/get-assembly-contents` round-trip to
+   *      populate it).
+   *   2. Resets `scrollTop = 0` for a deterministic starting state.
+   *   3. Sweeps the `.dx-scrollable-container` down by ~200 px per
+   *      iteration, collecting every rendered row's `aria-rowindex`
+   *      + per-field cell texts into a Map. The Map dedupes rows
+   *      that appear in more than one rendered window during the
+   *      sweep.
+   *   4. Stops when `scrollTop` stops advancing (the bottom of the
+   *      scrollable content). The 50-iteration / ~10 000 px upper
+   *      bound is a defensive cap; assemblies have ≤100 components
+   *      and a single render pass covers ~15-20 rows.
+   *   5. Returns the Map sorted by `aria-rowindex` so position 0
+   *      is the topmost data row in DOM (which corresponds to API
+   *      child index 0 after the API/grid sort is reconciled).
+   *
+   * ## Whitespace normalisation
+   *
+   * Both `itemDescription` and every `cells[field]` value are passed
+   * through {@link normalizeCellText} before return, matching the
+   * normalisation rule the description-based helpers use. This lets
+   * callers compare against the API record directly without having
+   * to re-normalise.
+   *
+   * ## Selector contract — `aria-rowindex`
+   *
+   * Every `dx-data-row` in DevExtreme 25.x renders with an
+   * `aria-rowindex` attribute that reflects the row's position in
+   * the dataset (not in the rendered window). This attribute is
+   * stable across scroll repaints — that's why we use it as the
+   * Map key instead of, say, a per-iteration counter. If a future
+   * DevExtreme version stops emitting `aria-rowindex`, this helper
+   * fails closed (the Map ends up empty and the cardinality assert
+   * in the caller will report a mismatch with a clear diagnostic).
+   *
+   * ## Field discovery is self-contained
+   *
+   * The helper auto-discovers every `[data-test-field]` attribute
+   * value rendered on each row and includes it in the row's `cells`
+   * map. Callers do not pre-supply a field list — the previous
+   * iteration did, and that bypassed the verifier's readiness gate:
+   * a discovery call made BEFORE the data-arrival gate fires
+   * returns an incomplete set of column ids, the snapshot was
+   * built against that incomplete set, and the verifier later read
+   * `undefined` (rendered as `""`) for every "missing" column on
+   * every row — a silent mis-pairing diagnosed only via a `cellText:
+   * ""` diff. Doing discovery inside the helper, AFTER the data-
+   * arrival poll has fired, removes that foot-gun.
+   *
+   * Callers can still narrow the verified set by passing a `skipFields`
+   * set to `verifyRowAgainstApi` (the existing per-call filter):
+   * the snapshot retains every field, and the verifier skips the
+   * ones it has been told to ignore. This keeps the snapshot
+   * helper a stable artefact independent of the caller's
+   * column-skip taste.
+   *
+   * @returns Ordered list of detail rows. Each row's `cells` map
+   *   contains every `data-test-field` rendered on that row. Empty
+   *   array when the grid has no data rows (the cardinality check
+   *   in the caller will then fail with "API returned N, DOM
+   *   rendered 0").
+   */
+  async snapshotAllAssemblyDetailRows(): Promise<
+    ReadonlyArray<{
+      readonly itemDescription: string;
+      readonly cells: Readonly<Record<string, string>>;
+    }>
+  > {
+    await expect
+      .poll(
+        async () => this.assemblyDetailItemDescriptionCells.count(),
+        {
+          message:
+            `[snapshotAllAssemblyDetailRows] The assembly detail ` +
+            `grid has no rendered description cells after waiting 20s. ` +
+            `Either the expansion GET ` +
+            `(/v2/assemblylineitem/records/get-assembly-contents) is ` +
+            `still in flight beyond the budget, or the expanded line ` +
+            `item is not an assembly (the master-detail factory ` +
+            `dispatches to a TYPICAL detail grid for non-assembly rows, ` +
+            `which has a different container id and would not match ` +
+            `our scoped locator).`,
+          timeout: 20_000,
+        }
+      )
+      .toBeGreaterThan(0);
+
+    const scrollable = this.assemblyDetailGrid
+      .locator(".dx-scrollable-container")
+      .first();
+
+    await scrollable.evaluate((el: HTMLElement) => {
+      el.scrollTop = 0;
+    });
+    await this.page.waitForTimeout(100);
+
+    type RawRow = {
+      ariaIdx: number;
+      itemDescription: string;
+      cells: Record<string, string>;
+    };
+    const collected = new Map<number, RawRow>();
+
+    let lastScrollTop = -1;
+    for (let i = 0; i < 50; i++) {
+      const visible: RawRow[] = await this.assemblyDetailRows.evaluateAll(
+        (rows) => {
+          return rows.map((row) => {
+            const ariaAttr = (row as HTMLElement).getAttribute("aria-rowindex");
+            const ariaIdx = ariaAttr ? parseInt(ariaAttr, 10) : -1;
+            const descEl = (row as HTMLElement).querySelector(
+              '[data-test-field="itemDescription"]'
+            );
+            const itemDescription = descEl?.textContent ?? "";
+
+            // Auto-discover every data-test-field rendered on this
+            // row. Each unique attribute value is one column; the
+            // cell's text is the column's value for this row.
+            const cells: Record<string, string> = {};
+            const fieldEls = (row as HTMLElement).querySelectorAll(
+              "[data-test-field]"
+            );
+            fieldEls.forEach((el) => {
+              const f = (el as HTMLElement).getAttribute("data-test-field");
+              if (f !== null && !(f in cells)) {
+                cells[f] = el.textContent ?? "";
+              }
+            });
+            return { ariaIdx, itemDescription, cells };
+          });
+        }
+      );
+
+      for (const v of visible) {
+        if (v.ariaIdx > 0 && !collected.has(v.ariaIdx)) {
+          collected.set(v.ariaIdx, v);
+        }
+      }
+
+      const currentScrollTop = await scrollable.evaluate(
+        (el: HTMLElement) => {
+          el.scrollTop += 200;
+          return el.scrollTop;
+        }
+      );
+
+      if (currentScrollTop === lastScrollTop) break;
+      lastScrollTop = currentScrollTop;
+
+      await this.page.waitForTimeout(100);
+    }
+
+    const normalize = AuditTrailGridPage.normalizeCellText;
+    return Array.from(collected.entries())
+      .sort(([a], [b]) => a - b)
+      .map(([, raw]) => {
+        const normCells: Record<string, string> = {};
+        for (const [f, v] of Object.entries(raw.cells)) {
+          normCells[f] = normalize(v);
+        }
+        return {
+          itemDescription: normalize(raw.itemDescription),
+          cells: normCells,
+        };
+      });
   }
 
   /**

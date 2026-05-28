@@ -334,25 +334,52 @@ present.
       should describe the same set of line items (modulo ordering —
       the detail grid sorts by `priceOrigin` while the create saga
       returns children in creation order).
-    - For each item in the GET response, FIRST call
-      `auditTrail.expectExactlyOneDetailRow(childDescription)`.
-      This is a hard-fail cardinality guard: the detail-grid
-      snapshot helper (`getDetailRowCellValuesForRow`) is a
-      first-match reader, so without this guard an assembly with
-      repeated component descriptions (legitimate for assemblies
-      whose component list has multiple identical entries) would
-      cause the verifier loop to read the SAME first row N times
-      while later duplicates went unverified. Today the spec
-      treats duplicates as an error; supporting per-occurrence
-      verification is tracked as a follow-up.
+    - **Snapshot the entire detail grid once via
+      `auditTrail.snapshotAllAssemblyDetailRows(fields)`** rather
+      than looking children up by description. The snapshot helper
+      streams every row in the virtualised grid into an ordered
+      list (keyed internally by `aria-rowindex` so rows from
+      different render windows dedupe correctly), and returns
+      `{ itemDescription, cells }` tuples in DOM order.
 
-    - Then run the same dynamic verifier with `scope: "detail"`
-      and the per-child API record. The detail grid renders ~11
-      columns including `catalogNumber`, `itemDescription`,
-      `sizeString`, `componentProperties.*`, `manufacturer`, and
-      the derived `length` / `count` cells (computed in the column
-      definition from `measureType` + `quantity`). All but the
-      same documented skip set are verified for every child row.
+    - **Pair rows by POSITION.** The expansion GET returns
+      components in the same order the detail grid renders them
+      (both sorted by `priceOrigin`), so DOM row at position `i`
+      ↔ API child at position `i`. Looking children up by
+      description silently collapses legitimate duplicate-description
+      rows onto a single first-match index — assemblies can validly
+      contain duplicates (e.g. two of the same connector in one
+      assembly), and the test must verify each independently.
+      Positional pairing handles this without an `nthOccurrence`
+      detour.
+
+    - **Positional cardinality assert.** Before the per-row loop
+      runs, assert
+      `detailSnapshot.length === expansionChildren.length`. A
+      mismatch means either a render bug (a row missing from the
+      grid for a specific item type) or a harness bug (the scroll
+      sweep missed rows below the virtualised viewport). Both
+      surface as a single clear diagnostic instead of N confusing
+      per-field diffs.
+
+    - **Per-position description sanity check.** Inside the loop,
+      assert `domRow.itemDescription === normalise(child.itemDescription)`
+      for the current index. This catches API/grid sort-order
+      drift (e.g. a future change that sorts the detail grid by
+      `itemDescription` instead of `priceOrigin`) with a one-line
+      message before the verifier compares every cell against the
+      wrong DOM row.
+
+    - **Verifier call.** Run the same dynamic verifier with
+      `scope: "detail"` and `preSnapshotCells: domRow.cells`. The
+      `preSnapshotCells` field bypasses the description-based
+      lookup helper and uses the positionally-resolved cells
+      directly. The detail grid renders ~11 columns including
+      `catalogNumber`, `itemDescription`, `sizeString`,
+      `componentProperties.*`, `manufacturer`, and the derived
+      `length` / `count` cells (computed in the column definition
+      from `measureType` + `quantity`). All but the documented
+      skip set are verified for every child row.
 
 ### Dynamic verification engine
 
