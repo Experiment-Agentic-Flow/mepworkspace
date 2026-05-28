@@ -861,6 +861,25 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
       "[TrimbleAssembliesDrilldownTakeoff] could not resolve the parent assembly's exact description text — the row-existence poll above passed but no description cell matches `assemblyDescription` on re-read. This indicates a grid re-render race between the poll and this read, OR that the audit-trail cell renders the assembly name with characters that differ from the create POST's `itemDescription` (typographic quote vs straight, em-dash vs hyphen, NBSP normalisation, etc.)."
     ).toBeTruthy();
 
+    // Cardinality guard — hard-fail if more than one parent audit-
+    // trail row carries this description.
+    //
+    // Why
+    //   `verifyRowAgainstApi` below resolves the row via
+    //   `getCellValuesForRow`, which ultimately uses `findRowIndex`
+    //   (first exact match only). Without this guard, a stale row
+    //   left over from a failed previous run — OR a duplicate
+    //   created by a saga that posted twice — would let the
+    //   verifier silently validate the FIRST row's cells while the
+    //   actual new row went unchecked. Calling `expectExactlyOneRow`
+    //   surfaces that situation with an explicit
+    //   "expected 1, found N" diagnostic instead of an inscrutable
+    //   downstream cell mismatch (or, worse, a silent green run).
+    //   Mirrors the Stage-3 cardinality check inside
+    //   `verifyRowFromBackend` so the dynamic-verifier path has
+    //   parity with the legacy validator.
+    await auditTrail.expectExactlyOneRow(parentDescription);
+
     // Numeric cells (compared via `Number(...)` so we are resilient
     // to grid formatting: locale decimal separators, padded decimals
     // like "12.50" vs "12.5", and three-vs-two-decimal labor
@@ -1118,6 +1137,26 @@ test.describe("Trimble Assemblies Drilldown Takeoff (UI)", () => {
           child.id
         )} body=${JSON.stringify(child).slice(0, 800)}`
       ).toBeTruthy();
+
+      // Cardinality guard — hard-fail if the detail grid has 0 or
+      // >1 rows for this description.
+      //
+      // Why
+      //   `getDetailRowCellValuesForRow` (called by
+      //   `verifyRowAgainstApi` below for `scope: "detail"`) is a
+      //   first-match reader. For an assembly whose API response
+      //   contains repeated component descriptions (legitimate for
+      //   assemblies with multiple identical components), the
+      //   verifier loop would otherwise read the SAME first row
+      //   `N` times — inflating apparent coverage while leaving
+      //   later duplicate rows unverified. This guard surfaces the
+      //   condition as a clear "expected 1, found N" diagnostic
+      //   along with a follow-up note. Supporting legitimate
+      //   per-occurrence verification is tracked as a future
+      //   enhancement (would require an `nthOccurrence` parameter
+      //   on the detail-grid helper and a per-description count
+      //   map in this loop).
+      await auditTrail.expectExactlyOneDetailRow(childDescription);
 
       await verifyRowAgainstApi({
         auditTrail,

@@ -205,9 +205,17 @@ the spec **adapts its fill to the panel's actual input state**:
 4. Fill ONLY the enabled inputs:
    - `lengthEnabled === true` → `panel.fillLength("12.5")`
    - `countEnabled === true` → `panel.fillCount("8")`
-5. Build the audit-trail's expected numeric-cells map dynamically:
-   include `length: 12.5` only if length was filled; include
-   `count: 8` only if count was filled.
+5. Hand off to the dynamic verifier (`verifyRowAgainstApi`,
+   described below). The `length` / `count` columns are supplied as
+   derived fields that fall back to `null` when the API record
+   exposes no length or no count for this row (e.g. a `Count`-only
+   assembly has no `assemblyLength` value). The verifier's
+   `apiValue === null` branch then asserts the cell renders empty
+   or as numeric zero — the same coverage the previous "build a
+   numeric-cells map dynamically" wording aimed at, but routed
+   through a single uniform verifier instead of a parallel manual
+   map. See `TrimbleAssembliesDrilldownTakeoff.spec.ts` →
+   `parentLengthCountDerivations` for the canonical shape.
 
 If both inputs come back disabled, the spec fails fast with a clear
 message — that state means the walker landed on a measure-linked
@@ -216,7 +224,7 @@ takeoff.
 
 ## Test scenarios
 
-### 1. Take off a length+count Trimble assembly via the drilldown navigation
+### 1. Take off a Trimble assembly (adaptive Count / Length / Count & Length) via the drilldown navigation
 
 **Spec:** `src/Tests/EstMep/TrimbleAssembliesDrilldownTakeoff.spec.ts`
 
@@ -288,17 +296,30 @@ present.
     `afterEach` can bulk-delete every line item the commit created.
 13. Confirm the panel auto-closes (`#assemblyTakeoffPanel` becomes
     hidden) so subsequent navigation does not race against stale DOM.
-14. Switch to the **Audit Trail** tab and verify the PARENT row
-    DYNAMICALLY via `verifyRowAgainstApi` (see *Dynamic verification
-    engine* below). The verifier discovers every visible column in
-    `#auditTrailGrid` from its `[data-test-field]` attributes and
-    asserts each cell against the create POST's response — covering
-    `itemDescription`, `catalogNumber`, `sizeString`,
-    `componentProperties.*`, `manufacturer`, `length`, `count`,
-    `unitPrice`, `discountMultiplier`, `netPrice`, `labor`,
-    `priceQuantity`, `laborQuantity`, `priceTotal`, `laborTotal`,
-    `origin`, and any WBS columns currently rendered, in one call.
-    Three columns are documented skips (see *Skip set* below).
+14. Switch to the **Audit Trail** tab. **Before** invoking the
+    dynamic verifier, call
+    `auditTrail.expectExactlyOneRow(parentDescription)` so a stale
+    duplicate (e.g. a previous-run row that survived cleanup, or a
+    saga that posted twice) surfaces as an explicit
+    "expected 1, found N" diagnostic instead of being silently
+    absorbed by `verifyRowAgainstApi`'s first-match cell reader.
+    Then verify the PARENT row DYNAMICALLY via `verifyRowAgainstApi`
+    (see *Dynamic verification engine* below). The verifier
+    discovers every visible column in `#auditTrailGrid` from its
+    `[data-test-field]` attributes and asserts each cell against
+    the create POST's response — covering `itemDescription`,
+    `catalogNumber`, `sizeString`, `componentProperties.*`,
+    `manufacturer`, `length`, `count`, `unitPrice`,
+    `discountMultiplier`, `netPrice`, `labor`, `priceQuantity`,
+    `laborQuantity`, `priceTotal`, `laborTotal`, and `origin` in
+    one call. Three columns are documented skips (see *Skip set*
+    below). **WBS columns are NOT asserted by `verifyRowAgainstApi`**
+    — the API record has no `workBreakdown*` values, so the
+    verifier's `undefined → silently skip` branch fires for every
+    WBS column. WBS is asserted as a separate negative-space check
+    via `auditTrail.expectWbsCellsEmpty(created, ...)` immediately
+    after the dynamic verifier — see *Silently NOT asserted* and
+    the call site in `TrimbleAssembliesDrilldownTakeoff.spec.ts`.
 15. **Child-row verification (master-detail expansion).** Register a
     `page.waitForResponse(...)` listener for the
     `GET .../v2/assemblylineitem/records/get-assembly-contents`
@@ -313,14 +334,25 @@ present.
       should describe the same set of line items (modulo ordering —
       the detail grid sorts by `priceOrigin` while the create saga
       returns children in creation order).
-    - For each item in the GET response, run the same dynamic
-      verifier with `scope: "detail"` and the per-child API record.
-      The detail grid renders ~11 columns including
-      `catalogNumber`, `itemDescription`, `sizeString`,
-      `componentProperties.*`, `manufacturer`, and the derived
-      `length` / `count` cells (computed in the column definition
-      from `measureType` + `quantity`). All but the same documented
-      skip set are verified for every child row.
+    - For each item in the GET response, FIRST call
+      `auditTrail.expectExactlyOneDetailRow(childDescription)`.
+      This is a hard-fail cardinality guard: the detail-grid
+      snapshot helper (`getDetailRowCellValuesForRow`) is a
+      first-match reader, so without this guard an assembly with
+      repeated component descriptions (legitimate for assemblies
+      whose component list has multiple identical entries) would
+      cause the verifier loop to read the SAME first row N times
+      while later duplicates went unverified. Today the spec
+      treats duplicates as an error; supporting per-occurrence
+      verification is tracked as a follow-up.
+
+    - Then run the same dynamic verifier with `scope: "detail"`
+      and the per-child API record. The detail grid renders ~11
+      columns including `catalogNumber`, `itemDescription`,
+      `sizeString`, `componentProperties.*`, `manufacturer`, and
+      the derived `length` / `count` cells (computed in the column
+      definition from `measureType` + `quantity`). All but the
+      same documented skip set are verified for every child row.
 
 ### Dynamic verification engine
 
