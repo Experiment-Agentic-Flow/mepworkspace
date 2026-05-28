@@ -1,40 +1,42 @@
 <div *transloco="let t; read: 'mepDialog'" id="modalContainer" class="{{ dialogOptions.wrapperClass }}">
-  <div id="modalHeader">
-    <div id="title-div">
-      <h2 id="modalTitle">{{ dialogOptions.title }}</h2>
-    </div>
-    @if (!dialogOptions.isCloseButtonDisabled) {
-      <div id="closePanelContainer">
-        <button #closePanelBtn [dialogClose]="cancelResult" class="btn close-icon-holder" id="closePanelBtn">
-          <i class="ticons ticons-content_close"></i>
-        </button>
-        <dx-tooltip
-          [hideOnOutsideClick]="false"
-          [target]="closePanelBtn"
-          hideEvent="dxhoverend"
-          position="top"
-          showEvent="dxhoverstart"
-        >
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ t('closeButtonTooltipText') }}</p>
-          </div>
-        </dx-tooltip>
+  <div id="ModalHeaderAndBodyContainer">
+    <div id="modalHeader">
+      <div id="title-div">
+        <h2 id="modalTitle">{{ dialogOptions.title }}</h2>
       </div>
-    }
-  </div>
-
-  <div id="modalBody">
-    @if (dialogOptions.icon) {
-      <div id="modalIcon" class="modal-icon">
-        <img [src]="dialogOptions.icon" id="modalIconImg" />
-      </div>
-    }
-    <div id="modalMessage" class="modal-message">
-      @if (dialogOptions.useInnerHTML) {
-        <div [innerHTML]="dialogOptions.message"></div>
-      } @else {
-        {{ dialogOptions.message }}
+      @if (!dialogOptions.isCloseButtonDisabled) {
+        <div id="closePanelContainer">
+          <button #closePanelBtn [dialogClose]="cancelResult" class="btn close-icon-holder" id="closePanelBtn">
+            <i class="ticons ticons-content_close"></i>
+          </button>
+          <dx-tooltip
+            [hideOnOutsideClick]="false"
+            [target]="closePanelBtn"
+            hideEvent="dxhoverend"
+            position="top"
+            showEvent="dxhoverstart"
+          >
+            <div *dxTemplate="let data of 'content'">
+              <p>{{ t('closeButtonTooltipText') }}</p>
+            </div>
+          </dx-tooltip>
+        </div>
       }
+    </div>
+
+    <div id="modalBody">
+      @if (dialogOptions.icon) {
+        <div id="modalIcon" class="modal-icon">
+          <img [src]="dialogOptions.icon" id="modalIconImg" />
+        </div>
+      }
+      <div id="modalMessage" class="modal-message">
+        @if (dialogOptions.useInnerHTML) {
+          <div [innerHTML]="dialogOptions.message"></div>
+        } @else {
+          {{ dialogOptions.message }}
+        }
+      </div>
     </div>
   </div>
 
