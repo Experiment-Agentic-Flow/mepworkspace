@@ -980,34 +980,26 @@ export class WbsLoadSaveServiceStub {
   getWbsHierarchies() {
     return of([]);
   }
-  getWbsTypes() {
-    return of([]);
-  }
-  getWbsItems() {
-    return of([]);
-  }
   getBareWbsHierarchies() {
     return of([]);
   }
-  getWbsHierarchy() {
-    return of(WbsHierarchy.createSimpleHierarchy("1"));
+  getWbsHierarchy(id: string) {
+    return of(WbsHierarchy.createSimpleHierarchy(id ?? "1"));
   }
-  createWbsItem() {}
-  createWbsHierarchy() {}
+  createWbsItem(item: any) {}
+  createWbsHierarchy(item: any) {}
   batchAddWbsItems(items: WbsItemDto[]) {
     return of(items)
   }
   batchAddWbsHierarchies(items:WbsHierarchyDto[]) {
     return of(items)
   }
-  updateWbsItem() {}
-  updateWbsType() {}
-  updateWbsHierarchy() {}
-  resetWbsHierarchy() {}
-  importItems() {}
-  deleteWbsItem() {}
-  deleteWbsType() {}
-  deleteWbsHierarchy() {}
+  updateWbsItem(item: any, patch: any) {}
+  updateWbsType(item: any, patch: any) {}
+  updateWbsHierarchy(item: any, patch: any) {}
+  importItems(id: string, formData: any) {}
+  deleteWbsItem(item: any) {}
+  deleteWbsHierarchy(item: any) {}
 
   clearCreatedWbsHierarchies() {}
   clearCreatedWbsHierarchy() {}
@@ -1040,8 +1032,8 @@ export class WbsLoadSaveServiceStub {
   clearUpdateWbsItemIntersectsFailed() {}
   clearDeletedWbsItemIntersects() {}
   clearDeletedWbsItemIntersectsFailed() {}
-
-  clearLoadHierarchyFailed() {}
+  
+  clearLoadHierarchiesFailed() {}
 
   getAllWbsEstimateIntersects(estimateId: string) {
     return of([]);
@@ -1054,7 +1046,7 @@ export class WbsLoadSaveServiceStub {
   //updateWbsEstimateIntersects(records: WbsEstimateIntersectDto[]) { return of([]); }
 
   deleteWbsEstimateIntersects(records: WbsEstimateIntersectDto[]) {
-    return of([]);
+    return of(false);
   }
 
   deleteIntersectsByEstimate(estimateId: string) {
