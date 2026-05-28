@@ -82,7 +82,7 @@ export const batchApplyCablesFailure = createAction(
 );
 
 // Bulk loads actions
-export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ projectId: string; loadIds?: string[] }>());
+export const getBulkLoads = createAction('[BulkEdit] Get Bulk Loads', props<{ projectId: string; loadIds?: string[] | null }>());
 export const getBulkLoadsSuccess = createAction('[BulkEdit] Get Bulk Loads Success', props<{ loads: DisplayableViewLoad[] }>());
 export const getBulkLoadsFailure = createAction('[BulkEdit] Get Bulk Loads Failure', props<{ error: any }>());
 
