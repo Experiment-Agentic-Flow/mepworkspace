@@ -14,7 +14,7 @@ const HIGHLIGHT_STROKE_ACTIVE = 'rgb(220, 100, 0)';  // dark orange
 @Injectable({
   providedIn: 'root',
 })
-export class OcrSearchHighlightService {
+export class TextSearchHighlightService {
   private readonly injector = inject(Injector);
 
   /** Active highlight from the previous effect run — used for the proximity-pan check. */

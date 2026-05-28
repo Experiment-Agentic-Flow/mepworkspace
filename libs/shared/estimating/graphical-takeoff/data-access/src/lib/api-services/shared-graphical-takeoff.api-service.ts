@@ -21,7 +21,7 @@ import {
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
-import { OcrSearchHighlightService } from '../services/ocr-search-highlight.service';
+import { TextSearchHighlightService } from '../services/text-search-highlight.service';
 import { SelectionRectangleService } from '../services/selection-rectangle.service';
 import { DrawingCompareManager } from '../framework/drawing-compare/drawing-compare.manager';
 
@@ -135,7 +135,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private exportService: ExportService,
     private selectionRectangleService: SelectionRectangleService,
-    private ocrSearchHighlightService: OcrSearchHighlightService,
+    private textSearchHighlightService: TextSearchHighlightService,
     private drawingCompareManager: DrawingCompareManager
   ) {}
 
