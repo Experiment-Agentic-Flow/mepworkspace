@@ -23,6 +23,7 @@ import {
   WORKFLOW_STEPS_METADATA,
   FILE_JOB_STEP_STATUS_ICON,
   ComparisonProductStatus,
+  MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { filter, switchMap } from 'rxjs';
@@ -78,6 +79,7 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   readonly processingStepLabels = PROCESSING_STEP_LABELS;
   readonly fileJobStepStatusIcon = FILE_JOB_STEP_STATUS_ICON;
   readonly ComparisonProductStatus = ComparisonProductStatus;
+  readonly MappingStepStatus = MappingStepStatus;
   readonly currentStepStatus = computed(() => {
     const file = this.file();
     const currentStep = this.currentStep();
@@ -110,13 +112,17 @@ export class FileProcessingStepHeaderComponent implements OnInit {
     return step !== ProcessingStep.RawDataTransformation;
   });
 
-  readonly isNewFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.New));
-  readonly isUpdatedFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.Updated));
-  readonly isUnchangedFilterActive = computed(() => this.registry.comparisonStatusFilter().has(ComparisonProductStatus.Unchanged));
+  readonly isNewFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.New) ?? false);
+  readonly isUpdatedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Updated) ?? false);
+  readonly isUnchangedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(ComparisonProductStatus.Unchanged) ?? false);
   readonly isTotalFilterActive = computed(() => {
-    const filters = this.registry.comparisonStatusFilter();
-    return filters.has(ComparisonProductStatus.New) && filters.has(ComparisonProductStatus.Updated) && filters.has(ComparisonProductStatus.Unchanged);
+    const f = this.registry.currentStrategy()?.statusFilter?.();
+    return !!f && f.has(ComparisonProductStatus.New) && f.has(ComparisonProductStatus.Updated) && f.has(ComparisonProductStatus.Unchanged);
   });
+
+  readonly isMappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Mapped) ?? false);
+  readonly isUnmappedFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Unmapped) ?? false);
+  readonly isIgnoredFilterActive = computed(() => this.registry.currentStrategy()?.statusFilter?.().has(MappingStepStatus.Ignored) ?? false);
 
   private readonly workflowSteps = WORKFLOW_STEPS_SEQUENCE;
   readonly steps = WORKFLOW_STEPS_METADATA;
@@ -233,11 +239,15 @@ export class FileProcessingStepHeaderComponent implements OnInit {
   }
 
   onStatusFilterClick(status: ComparisonProductStatus): void {
-    this.registry.toggleComparisonStatus(status);
+    this.registry.currentStrategy()?.onFilterToggle?.(status);
   }
 
   onTotalFilterClick(): void {
-    this.registry.selectAllComparisonStatuses();
+    this.registry.currentStrategy()?.onSelectAllFilters?.();
+  }
+
+  onMappingFilterClick(status: MappingStepStatus): void {
+    this.registry.currentStrategy()?.onFilterToggle?.(status);
   }
 
   private refreshFile(): void {
