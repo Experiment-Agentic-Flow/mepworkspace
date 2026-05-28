@@ -438,7 +438,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       component.selectedCategoryId = 'treeId1';
 
       // Act
-      component.onCreateNewTagClick();
+      component.openCreateTagPopup();
 
       // Assert
       expect(hcuiWbsApi.categoryWbsTagId()).toBe('treeId1');
@@ -454,7 +454,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
       component.isCreateWbsPopupVisible.set(true);
 
       // Act
-      component.closeCreateNewTagPopUp();
+      component.closeCreateTagPopup();
 
       // Assert
       expect(component.isCreateWbsPopupVisible()).toBe(false);
