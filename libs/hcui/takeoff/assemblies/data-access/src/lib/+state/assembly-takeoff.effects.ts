@@ -166,10 +166,7 @@ export class AssemblyTakeoffEffects {
           switchMap((provider) => provider.getContentDetails(action.itemId)),
           map((itemContent) => {
             const items = [this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent)];
-            if (
-              assemblyCategory === AssemblyCategory.SpecializedAccessories ||
-              assemblyCategory === AssemblyCategory.SpecializedWiring
-            ) {
+            if (this.isSpecializedAssemblyCategory(assemblyCategory)) {
               return AssemblyItemAction.addedStageItemDetailsLoaded({ items });
             }
             return AssemblyItemAction.addedAssemblyItemDetailsLoaded({ item: items });
@@ -196,10 +193,7 @@ export class AssemblyTakeoffEffects {
             const items = itemContent.children!.map((child) =>
               this.assemblyMapperService.mapContentItemToAssemblyItem(child)
             );
-            if (
-              assemblyCategory === AssemblyCategory.SpecializedAccessories ||
-              assemblyCategory === AssemblyCategory.SpecializedWiring
-            ) {
+            if (this.isSpecializedAssemblyCategory(assemblyCategory)) {
               return AssemblyItemAction.addedStageItemDetailsLoaded({ items });
             }
             return AssemblyItemAction.addedAssemblyItemDetailsLoaded({ item: items });
@@ -365,8 +359,7 @@ export class AssemblyTakeoffEffects {
       filter(([action, state]) => {
         //Skip assembly count/length changes when in stage context (prevents stale core measure values overwriting stage inputs)
         if (
-          (state.assemblyCategory === AssemblyCategory.SpecializedAccessories ||
-            state.assemblyCategory === AssemblyCategory.SpecializedWiring) &&
+          this.isSpecializedAssemblyCategory(state.assemblyCategory) &&
           (action.type === AssemblyAction.assemblyCountChanged.type ||
             action.type === AssemblyAction.assemblyLengthChanged.type)
         ) {
@@ -433,6 +426,13 @@ export class AssemblyTakeoffEffects {
   private findProvider(providers: ContentProvider[], catalog: string): Observable<ContentProvider> {
     const provider = providers.find((p) => p.providerKey === catalog);
     return provider ? of(provider) : throwError(() => new Error(`No provider found for catalog: ${catalog}`));
+  }
+
+  private isSpecializedAssemblyCategory(assemblyCategory: AssemblyCategory): boolean {
+    return (
+      assemblyCategory === AssemblyCategory.SpecializedAccessories ||
+      assemblyCategory === AssemblyCategory.SpecializedWiring
+    );
   }
 
   private buildUpdateTakeoffRequest(
