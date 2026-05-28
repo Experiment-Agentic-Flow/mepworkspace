@@ -196,12 +196,12 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
     this.alive = false;
   }
 
-  onCreateNewTagClick(): void {
+  openCreateTagPopup(): void {
     this.hcuiWbsApi.categoryWbsTagId.set(this.selectedCategoryId);
     this.isCreateWbsPopupVisible.set(true);
   }
 
-  closeCreateNewTagPopUp(): void {
+  closeCreateTagPopup(): void {
     this.isCreateWbsPopupVisible.set(false);
   }
 
