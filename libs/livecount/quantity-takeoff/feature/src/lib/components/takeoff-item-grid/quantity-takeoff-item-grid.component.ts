@@ -180,7 +180,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridViewsApi.setGridEdited(false);
-    this.gridViewsApi.updateGridViewSuccessEvent$
+    this.gridViewsApi.updateGridViewSuccessEvent$()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.gridViewsApi.setGridEdited(false);
