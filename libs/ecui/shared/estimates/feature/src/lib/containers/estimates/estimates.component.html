@@ -165,9 +165,9 @@
   [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
 
-<bs-confirm-modal #confirmFailedDuplicateModal [id]="'bs-confirm-duplicate-failed'" (okClicked)="confirmDuplicateFailed($event)"
+<bs-simple-modal #confirmFailedDuplicateModal [id]="'bs-confirm-duplicate-failed'" (okClicked)="confirmDuplicateFailed($event)"
   [isBubbleErrorToolTip]="true">
-</bs-confirm-modal>
+</bs-simple-modal>
 
 <bs-simple-modal
   #nowhereToMoveToModal
