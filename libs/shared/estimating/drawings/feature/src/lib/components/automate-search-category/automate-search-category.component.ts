@@ -219,7 +219,7 @@ export class AutomateSearchCategoryComponent {
   }
 
   onProcessSchedulesClicked(schedules: AISchedule[]) {
-    let listCategories = 'Estimating:Schedules'; 
+   
     
     if (this.sharedGraphicalTakeoffFeatures.aiTakeoffDesignations()) {
       const dialogOptions = createDialogOptions({
@@ -228,22 +228,24 @@ export class AutomateSearchCategoryComponent {
         primaryButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageCreateButtonText`),
         outlineButtonText: this.translocoService.translate(`${featureScopeName}.schedules.createDesignationsMessageDontCreateButtonText`),
         dialogWidth: '448px',
+       // useInnerHTML: true,
       });
 
       const result = this.dialogService.customDialogWithMultipleResults(dialogOptions);
       result.afterClosed$.subscribe((result) => {
         if (result === MEPDialogResult.Primary) {
-          listCategories = 'Estimating:Designations';
+          const listCategories = 'Estimating:Designations';
           this.createSchedulesAndContentList(schedules, listCategories);
         }
 
         if (result === MEPDialogResult.Outline) {
-          let listCategories = 'Estimating:Schedules'; 
+          const listCategories = 'Estimating:Schedules'; 
           this.createSchedulesAndContentList(schedules, listCategories);
         }
       });
     }
     else{
+      const listCategories = 'Estimating:Schedules'; 
       this.createSchedulesAndContentList(schedules, listCategories);
     }
   }
