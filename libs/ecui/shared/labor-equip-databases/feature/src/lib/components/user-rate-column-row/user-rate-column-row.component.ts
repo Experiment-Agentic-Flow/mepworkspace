@@ -18,7 +18,7 @@ import { cloneDeep } from "lodash";
 export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {
     if (value) {
-      value = cloneDeep(value);
+      //value = cloneDeep(value);
       this.allUserRateColumnRows = value;
       this.allUserRateColumns = value.map(i=> i.userRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
@@ -27,7 +27,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
 
   @Input("allBaseRateRows") set setAllBateRateColumnRows(value: BaseRateColumnRow[]) {
     if (value) {
-      value = cloneDeep(value);
+      //value = cloneDeep(value);
       this.allBaseRateColumns = value.map(i=> i.baseRateColumn);
       this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
     }
@@ -35,12 +35,12 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
 
   @Input("row") set setUserRateColumnRow(value: UserRateColumnRow) {
     if (value) {
-      value = cloneDeep(value);
+      //value = cloneDeep(value);
       this.userRateColumnRow = value;
       this.selectedType = value.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i=> i.id === value.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
-      allBaseRateAndCustomRateColumns.remove(value.userRateColumn);
+      allBaseRateAndCustomRateColumns.remove(value.userRateColumn); // why???
       this.allBaseRateAndCustomRateColumns = allBaseRateAndCustomRateColumns;
       this.updateSumToColumnName(value.userRateColumn.sumTo);
     }
@@ -69,7 +69,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   readonly bodyDivIdPrefix = "user-rate-column-row-body-";
   readonly percentRateInputPrefix = "user-rate-column-percent-rate-";
 
-  constructor(public transloco: TranslocoService, public labEqDbsFacade: LabEqDbsFacade,) {
+  constructor(public transloco: TranslocoService, public labEqDbsFacade: LabEqDbsFacade) {
     if (transloco) {
       this.translationLanguageChanged = new TranslationLanguageChanged(transloco, () => this.languageChanged());
     }
@@ -87,9 +87,26 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
       .subscribe((updatedRateTable) => {
         if (updatedRateTable) {
           updatedRateTable = cloneDeep(updatedRateTable);
-          updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
-            this.updateFieldValues(updatedRateTable);
-          })
+          this.allBaseRateColumns = updatedRateTable.baseRateColumns;
+          this.allUserRateColumns = updatedRateTable.userRateColumns;
+          this.allBaseRateAndCustomRateColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
+          this.allColumns = [...this.allBaseRateColumns, ...this.allUserRateColumns];
+
+          this.allBaseRateColumnRows = this.allBaseRateColumns.map(brc => new BaseRateColumnRow(brc));
+          this.allUserRateColumnRows = this.allUserRateColumns.map(urc => new UserRateColumnRow(urc));
+          
+          if (this.userRateColumnRow?.userRateColumn) {
+            const ucr = this.userRateColumnRow.userRateColumn;
+            const col = this.allUserRateColumnRows.find(i => i.userRateColumn.id === ucr.id);
+            if (col) {
+              this.setUserRateColumnRow = col;
+            }
+          }
+
+          this.updateSumToColumnName(this.userRateColumnRow.userRateColumn.sumTo);
+          // updatedRateTable.userRateColumns.forEach( ur=> {  // TODO: ur is not used
+          //   this.updateFieldValues(updatedRateTable);
+          // })
         }
       });
 
@@ -113,7 +130,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   }
 
   updateFieldValues(updatedRateTable: LabEqRateTableDto) {
-    updatedRateTable = cloneDeep(updatedRateTable);
+    //updatedRateTable = cloneDeep(updatedRateTable);
     this.allUserRateColumnRows = [];
     this.allColumns = [];
     for (let i = 0; i < updatedRateTable.userRateColumns.length; i++) {
@@ -169,6 +186,7 @@ export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
     this.userRateColumnRow.isExpanded = !this.userRateColumnRow.isExpanded;
     let selectedUR = this.allUserRateColumnRows.find(i => i.id === this.userRateColumnRow.id);
     if (selectedUR) {
+      //this.allColumns = cloneDeep(this.allColumns);
       this.selectedType = selectedUR.userRateColumn.valueType === this.customRateColumnValueType[1].id ? this.customRateColumnValueType[1] : this.customRateColumnValueType[0];
       this.selectedRateColumn = this.allColumns.find(i => i.id === selectedUR.userRateColumn.applyTo);
       let allBaseRateAndCustomRateColumns = this.allColumns;
