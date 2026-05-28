@@ -108,14 +108,15 @@ describe('ModifyCellsCommand', () => {
       expect(state.isDisabled).toBeFalse();
     });
 
-    it ("should disallow totals page", () => {
+    it ("should disallow totals page when TotalsPage view is active", () => {
       let state: CommandState = new CommandState();
       let selection = new ViewSelection();
       let viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
       spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
       spyOn(viewState, "getSelection").and.returnValue(selection);
-      subject.queryCommand(state);
+      const result = subject.queryCommand(state);
+      expect(result).toBeFalse();
       expect(state.isDisabled).toBeTrue();
       expect(state.isHidden).toBeTrue();
     });
@@ -205,23 +206,26 @@ describe('ModifyCellsCommand', () => {
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.DisallowedCell);
       });
 
-      it ("should load string operations and maxLengthInputText", () => {
+      it ("should load string operations and maxLengthInputText when string columns selected", () => {
         columns.clear();
         columns.push(columnDescr);
         columns.push(columnPartNumber);
 
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
-        expect(modifyCellsState.maxLengthInputText).toBe(Math.min(columnDescr.maxLengthOrValue, columnDescr.maxLengthOrValue));
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PostfixText)).toBeTrue();
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.Replace)).toBeTrue();
+        expect(modifyCellsState.maxLengthInputText).toBe(Math.max(columnDescr.maxLengthOrValue, columnPartNumber.maxLengthOrValue));
       });
 
-      it ("should load unit operations", () => {
+      it ("should load unit operations when unit columns selected", () => {
         columns.clear();
         columns.push(columnTU);
         columns.push(columnMatUnit);
 
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.operations.length).toBe(1);
+        expect(modifyCellsState.operations[0]).toBe(ModifyCellsOperation.Replace);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.None);
       });
 
@@ -243,7 +247,7 @@ describe('ModifyCellsCommand', () => {
         expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
       });
 
-      it ("should load number operations", () => {
+      it ("should populate selectedCells with modifiable cells when number columns selected", () => {
         columns.clear();
         columns.push(columnTQ);
         columns.push(columnTQA);
@@ -283,10 +287,11 @@ describe('ModifyCellsCommand', () => {
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
       });
 
-      it ("should skip non-data rows", () => {
+      it ("should skip non-data rows when row has no data item", () => {
         rows = [ViewRow.createEmptyBottomRow(), row2];
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
         expect(modifyCellsState.selectedCells.length).toBe(0);
+        expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.NoModifiableCells);
       });
     });
   });
@@ -306,13 +311,13 @@ describe('ModifyCellsCommand', () => {
         selectedCells = [];
       });
 
-      it ("should applyUserChange the change", () => {
+      it ("should applyUserChange the change when AddPercentage is applied to a number cell", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 100;
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, false);
-        expect(spy).toHaveBeenCalled();
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, jasmine.anything(), ChangeMethod.CellModify);
       });
 
       it ("should applyUserChange the change and fix bad operation value", () => {
@@ -375,22 +380,22 @@ describe('ModifyCellsCommand', () => {
         expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "", ChangeMethod.CellModify);
       });
 
-      it ("should skip same old and new value and not applyUserChange the change", () => {
+      it ("should skip same old and new value and not applyUserChange when skipEmptyCells is true and value matches replacement", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "";
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, "new", true);
-        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+        expect(spy).not.toHaveBeenCalled();
       });
 
-      it ("should skip empty cell and not applyUserChange the change", () => {
+      it ("should skip empty cell and not applyUserChange when skipEmptyCells is true and value is empty string", () => {
         const spy = spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "";
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", true);
-        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+        expect(spy).not.toHaveBeenCalled();
       });
     });
   });

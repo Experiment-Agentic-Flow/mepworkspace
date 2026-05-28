@@ -17,26 +17,28 @@ import { EMPTY, of } from 'rxjs';
 
 describe('EcuiGraphicalTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
+  let estimateItemFacadeStub: EstimateItemsFacade;
+  let estimatesFacadeStub: EstimatesFacade;
 
   beforeEach(() => {
     annotationsFacadeStub = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacadeStub);
 
-    const estimateItemFacade = {
+    estimateItemFacadeStub = {
       get selectedEstimateItem$() {
         return EMPTY;
       },
-      selectEstimateItem(estimateItem: EstimateItemModel) {},
-    };
+      selectEstimateItem(_estimateItem: EstimateItemModel) {},
+    } as unknown as EstimateItemsFacade;
 
-    const estimatesFacade = {
+    estimatesFacadeStub = {
       get selectedEstimate$() {
         return EMPTY;
       },
       get selectedEstimateMeasurementSystem$() {
         return of(MeasurementSystem.UsScale);
       },
-    };
+    } as unknown as EstimatesFacade;
 
     const annotationQuantityProcessor = {
       getMeasurementQuantities(annotationGroup: AnnotationGroup) {
@@ -44,7 +46,6 @@ describe('EcuiGraphicalTakeoffStateService', () => {
         qtys.countedCount = 0;
         qtys.totalLength = annotationGroup.annotations[0]['length'];
         qtys.totalArea = annotationGroup.annotations[0]['area'];
-
         return qtys;
       },
     };
@@ -63,8 +64,8 @@ describe('EcuiGraphicalTakeoffStateService', () => {
         EcuiGraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
-        { provide: EstimateItemsFacade, useFactory: () => estimateItemFacade },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: EstimateItemsFacade, useValue: estimateItemFacadeStub },
+        { provide: EstimatesFacade, useValue: estimatesFacadeStub },
       ],
     });
   });
@@ -77,104 +78,130 @@ describe('EcuiGraphicalTakeoffStateService', () => {
   });
 
   describe('selectedEstimateItem$', () => {
-    it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
+    it('should return the selected estimate item when selectedEstimateItem$ is subscribed', () => {
       const estimateItem = { id: '1' } as EstimateItemModel;
-      const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
-      spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
-      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      spyOnProperty(estimateItemFacadeStub, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      const result = [];
-      service.selectedEstimateItem$.subscribe((res) => result.push(res));
+      const result: EstimateItemModel[] = [];
+      subject.selectedEstimateItem$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual({ id: '1' });
+      expect(result.length).toBe(1);
+      expect(result[0]).toEqual({ id: '1' } as EstimateItemModel);
     });
   });
 
   describe('selectEstimateItem', () => {
-    it('should select estimate item', () => {
+    it('should delegate to estimateItemsFacade when selectEstimateItem is called', () => {
       const estimateItem = { id: '1' } as EstimateItemModel;
-      const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
-      spyOn(estimateItemsFacade, 'selectEstimateItem');
-      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      spyOn(estimateItemFacadeStub, 'selectEstimateItem');
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      service.selectEstimateItem(estimateItem);
+      subject.selectEstimateItem(estimateItem);
 
-      expect(estimateItemsFacade.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+      expect(estimateItemFacadeStub.selectEstimateItem).toHaveBeenCalledWith(estimateItem);
+      expect(estimateItemFacadeStub.selectEstimateItem).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('saveAnnotationGroupsByAction', () => {
-    it('should call the saveAnnotationGroupsByAction on the AnnotationsFacade when saveAnnotationGroupsByAction is called', () => {
+    it('should call saveAnnotationGroupsByAction on AnnotationsFacade when called with annotation groups', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-      subject.saveAnnotationGroupsByAction(<AnnotationGroupSaveObject[]>[
+      const annotationGroups = <AnnotationGroupSaveObject[]>[
         { annotationGroup: { id: '1' } as AnnotationGroup },
-      ]);
+      ];
 
-      expect(annotationsFacadeStub.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
-        Object({ annotationGroup: Object({ id: '1' }) }),
-      ]);
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(annotationsFacadeStub.saveAnnotationGroupsByAction).toHaveBeenCalledWith(annotationGroups);
+      expect(annotationsFacadeStub.saveAnnotationGroupsByAction).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('clearSelectedAnnotationGroup', () => {
-    it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
+    it('should call clearSelectedAnnotations on AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.clearSelectedAnnotationGroup();
 
       expect(annotationsFacadeStub.clearSelectedAnnotations).toHaveBeenCalled();
+      expect(annotationsFacadeStub.clearSelectedAnnotations).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('deleteAnnotationGroupById', () => {
-    it('should call the deleteAnnotationGroupById on the AnnotationsFacade when deleteAnnotationGroupById is called', () => {
+    it('should call deleteAnnotationGroupById on AnnotationsFacade when called with an id', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
       subject.deleteAnnotationGroupById('1');
 
       expect(annotationsFacadeStub.deleteAnnotationGroupById).toHaveBeenCalledWith('1');
+      expect(annotationsFacadeStub.deleteAnnotationGroupById).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('unlinkTakeoffs', () => {
+    it('should call unlinkTakeoffs on AnnotationsFacade when called with unlink takeoff ids', () => {
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+      subject.unlinkTakeoffs([]);
+
+      expect(annotationsFacadeStub.unlinkTakeoffs).toHaveBeenCalledWith([]);
+      expect(annotationsFacadeStub.unlinkTakeoffs).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('linkAnnotationGroup', () => {
+    it('should call linkAnnotationGroup on AnnotationsFacade when called with group and takeoff ids', () => {
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
+
+      subject.linkAnnotationGroup('group-1', 'takeoff-1');
+
+      expect(annotationsFacadeStub.linkAnnotationGroup).toHaveBeenCalledWith('group-1', 'takeoff-1');
+      expect(annotationsFacadeStub.linkAnnotationGroup).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('selectedEstimate$', () => {
-    it('selectedEstimate$ should return selected estimate id and name from store', () => {
+    it('should return the estimate id and name when selectedEstimate$ is subscribed', () => {
       const estimate = { id: '1', name: 'Estimate 1' };
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>estimate));
-      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      spyOnProperty(estimatesFacadeStub, 'selectedEstimate$').and.returnValue(of(<any>estimate));
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      const result = [];
-      service.selectedEstimate$.subscribe((res) => result.push(res));
+      const result: { id: string; name: string }[] = [];
+      subject.selectedEstimate$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual(estimate);
+      expect(result.length).toBe(1);
+      expect(result[0]).toEqual({ id: '1', name: 'Estimate 1' });
     });
   });
 
   describe('getAnnotationGroupQuantities', () => {
-    it('should getAnnotationGroupQuantities', () => {
-      const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
-      const a = { id: '1', area: 3, length: 2 } as Annotation;
-      const ag = { id: '1', annotations: [a] } as AnnotationGroup;
+    it('should return empty object when annotationGroup is undefined', () => {
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
-      service.unlinkTakeoffs([]);
-      service.linkAnnotationGroup('1', '2');
-      let qtys = service.getAnnotationGroupQuantities(undefined);
+      const qtys = subject.getAnnotationGroupQuantities(undefined);
+
       expect(qtys.count).toBeUndefined();
       expect(qtys.length).toBeUndefined();
       expect(qtys.area).toBeUndefined();
+    });
 
-      qtys = service.getAnnotationGroupQuantities(ag);
+    it('should return count, length, and area with US units when annotationGroup has annotations', () => {
+      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
+      const annotation = { id: '1', area: 3, length: 2 } as Annotation;
+      const annotationGroup = { id: '1', annotations: [annotation] } as AnnotationGroup;
+
+      const qtys = subject.getAnnotationGroupQuantities(annotationGroup);
+
       expect(qtys.count).toBeDefined();
       expect(qtys.length).toBeDefined();
       expect(qtys.area).toBeDefined();
-
       expect(qtys.count.value).toBe(0);
-      expect(qtys.length.value).toBe(2);
-      expect(qtys.area.value).toBe(3);
-
       expect(qtys.count.unit).toBe('each');
+      expect(qtys.length.value).toBe(2);
       expect(qtys.length.unit).toBe('ft');
+      expect(qtys.area.value).toBe(3);
       expect(qtys.area.unit).toBe('sqft');
     });
   });
