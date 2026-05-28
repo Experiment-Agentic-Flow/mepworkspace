@@ -1,6 +1,6 @@
 # EstMep - Estimate Trade Service Item Drilldown Takeoff (UI) Test Plan
 
-Jira: (to be assigned)
+Jira: HON-38419
 
 ## Application overview
 
@@ -29,10 +29,13 @@ UI surfaces exercised by this test:
   - **Drilldown navigation** — alongside the free-text search input, the
     Trade Service provider renders a hierarchical category browser
     implemented as a DevExtreme Tree List (`role="treegrid"`). The tree
-    is at least three levels deep (e.g. "Item Categories" → "Boxes &
-    Cabinets" → "Box Accessories"). This scenario follows the **first
-    available path** at each level — clicking the first node at each
-    `aria-level` until the results grid populates with catalog items.
+    is hierarchical and commonly reaches leaf categories after a few
+    levels (for example "Item Categories" → "Boxes & Cabinets" → "Box
+    Accessories"). This scenario follows the **first available path**,
+    clicking the first node at the current `aria-level`, waiting for the
+    spinner to retract, and then checking whether the results grid has
+    populated. If results appear, the drilldown stops immediately;
+    otherwise it continues to the next `aria-level`.
     Implemented by `LibraryTabPage.selectFirstDrilldownItem()`.
   - **Results grid** (`#results-panel-view`) — DevExtreme grid listing
     catalog items in the selected drilldown category. Rows are
@@ -142,12 +145,13 @@ test starts from a deterministic blank Estimate.
    — the same locale-stable pattern used by `AssembliesTabPage` to
    avoid coupling to the runtime-generated GUID `id` attribute.
 
-5. Click down the Trade Service category tree (`role="treegrid"`),
-   selecting the first node at each `aria-level` until the results panel
-   (`#results-panel-view`) populates with catalog items. After each click
-   the `mepSpinner` overlay (`#searchSpinner
-   [data-test="mep-spinner-background"]`) is awaited before checking for
-   results. Implemented by `LibraryTabPage.selectFirstDrilldownItem()`.
+5. Click the first node at the current `aria-level` in the Trade Service
+  category tree (`role="treegrid"`), wait for the `mepSpinner` overlay
+  (`#searchSpinner [data-test="mep-spinner-background"]`) to retract,
+  then check whether the results panel (`#results-panel-view`) has
+  populated with catalog items. If results appear, stop; otherwise click
+  the first node at the next `aria-level` and repeat. Implemented by
+  `LibraryTabPage.selectFirstDrilldownItem()`.
 
 6. Click the **first result row** in the results grid
    (`#results-panel-view`) to select it. Wait for the **Takeoff**
