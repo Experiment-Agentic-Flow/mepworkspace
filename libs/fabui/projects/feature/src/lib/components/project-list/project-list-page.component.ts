@@ -105,6 +105,7 @@ export class ProjectListPageComponent {
     if (state.selectedDueDate !== 'all') count++;
     if (state.selectedAssignedShop !== 'all') count++;
     if (state.selectedGeneralContractor !== 'all') count++;
+    if (state.selectedTags.length > 0) count++;
     return count;
   });
 
