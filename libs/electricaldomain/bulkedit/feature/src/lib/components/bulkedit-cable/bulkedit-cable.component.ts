@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { BulkEditApplyService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
+import { BulkEditApplyService, BulkEditColumnOptions, BulkEditExtraInfoProviderService, BulkEditFacade, BulkEditFilterProviderService, BulkEditGridOptions, DesignAllowance, DisplayableComplianceRules, DisplayableViewCable, NumberValidation, ViewCablePatch } from '@hcworkspace/electricaldomain/bulkedit/data-access';
 import { CableEuroClassification, CableSizeOptions, ComplianceRule, NeutralSizeConductorOptions, ReducedNeutral, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { EarthFaultDisconnectionTimeOptions, getNumberOfCircuitsPerSupport, MaxDisconnectionTimeMode } from '@hcworkspace/electricaldomain/common/data-access';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -28,10 +28,14 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
   private readonly applyService = inject(BulkEditApplyService);
   private readonly filterProvider = inject(BulkEditFilterProviderService);
   private readonly translocoService = inject(TranslocoService);
+  private readonly extraInfoProvider = inject(BulkEditExtraInfoProviderService);
 
   bulkCablesSignal = this.bulkEditFacade.bulkCablesSignal;
   bulkCablesLoadedSignal = this.bulkEditFacade.bulkCablesLoadedSignal;
   isWaitingForFilterSignal = this.bulkEditFacade.isWaitingForFilterSignal;
+
+  private extraColumnsSignal = this.bulkEditFacade.extraColumnsSignal;
+  private extraColumnsValuesSignal = this.bulkEditFacade.extraColumnsValuesSignal;
 
   bulkEditGrid = viewChild(BulkEditGridComponent);
 
@@ -87,6 +91,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         this.bulkEditFacade.getBulkCables(this.projectId, this.bulkEditFilter);
       }
      })
+
+    this.extraInfoProvider.requestExtraInfo("cable");
   }
 
   /**
@@ -325,6 +331,8 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
         ? (cable.groupedCablesSettings?.spacing ?? null)
         : null,
       spacingModeSelectionAvailable: cable.displayableGroupedCablesSettings?.spacingModeSelectionAvailable ?? false,
+      // Spread extra column values for this cable row (keyed by column name)
+      ...(this.extraColumnsValuesSignal()?.[cable.id ?? ''] ?? {}),
     }))
   );
 
@@ -367,7 +375,25 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     complianceRulesNonCompliant: this.translocoService.translate('bulkedit.cable.complianceRules.nonCompliant'),
     complianceRulesCompliantWithWarning: this.translocoService.translate('bulkedit.cable.complianceRules.compliantWithWarning')
   } as const;
-  gridOptions: BulkEditGridOptions = {
+  /**
+   * Converts extra columns from the store into grid column definitions.
+   */
+  private extraGridColumns = computed<BulkEditColumnOptions[]>(() => {
+    const extraCols = this.extraColumnsSignal();
+    if (!extraCols?.length) return [];
+    return extraCols.map(col => ({
+      dataField: col.dataField ?? col.colId ?? '',
+      caption: col.caption ?? col.dataField ?? '',
+      cssClass: 'column-header',
+      allowEditing: col.allowEditing ?? false,
+      allowFiltering: col.allowFiltering ?? true,
+      allowSorting: col.allowSorting ?? true,
+      width: col.width ?? 120,
+      minWidth: 80,
+    }));
+  });
+
+  private baseGridOptions: BulkEditGridOptions = {
     keyExpr: 'id',
     columns: [
       // TODO
@@ -922,13 +948,23 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
     onEditorPreparing: (event) => this.onEditorPreparing(event),
     onSelectionChanged: (event) => this.onSelectionChanged(event),
   };
-  
 
+  /**
+   * Final grid options that merge the static base columns with dynamic extra columns.
+   * Recomputed whenever extra columns change in the store.
+   */
+  gridOptions = computed<BulkEditGridOptions>(() => {
+    const extraCols = this.extraGridColumns();
+    const allColumns = [...this.baseGridOptions.columns, ...extraCols];
+    const totalWidth = allColumns.reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70;
+    return {
+      ...this.baseGridOptions,
+      columns: allColumns,
+      width: totalWidth,
+    };
+  });
 
   ngOnInit(): void {
-
-    this.gridOptions.width = this.gridOptions.columns
-      .reduce((sum, col) => sum + ((col.width as number) ?? 100), 0) + 70; // 70 is for checkbox column which is 50 and 20 for last column in order not to clip it 
 
     const projectId = this.projectId;
     // If shouldWaitForFilter is false, it means we are not waiting for a filter and can call the API immediately on init. 
@@ -939,6 +975,7 @@ export class BulkEditCableComponent implements OnInit, OnDestroy {
 
     // Register cable-specific apply handler
     this.applyService.register(() => this.applyCableChanges());
+
   }
 
   ngOnDestroy(): void {

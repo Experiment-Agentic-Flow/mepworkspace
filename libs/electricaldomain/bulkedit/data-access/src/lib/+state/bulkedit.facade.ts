@@ -140,6 +140,10 @@ export class BulkEditFacade {
   bulkLoadsLoadedSignal = this.store.selectSignal(BulkEditSelectors.selectBulkLoadsLoaded);
   loadRowOptionsSignal = this.store.selectSignal(BulkEditSelectors.selectLoadRowOptions);
 
+  // Extra columns
+  extraColumnsSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumns);
+  extraColumnsValuesSignal = this.store.selectSignal(BulkEditSelectors.selectExtraColumnsValues);
+
   getBulkLoads(projectId: string, loadIds?: string[]) {
     this.store.dispatch(BulkEditActions.getBulkLoads({ projectId, loadIds }));
   }
