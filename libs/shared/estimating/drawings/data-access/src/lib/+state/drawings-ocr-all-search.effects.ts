@@ -4,7 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { DrawingOcrSearchApiService } from '../api-services/drawing-ocr-search-api.service';
+import { DrawingOcrSearchService } from '../services/drawing-ocr-search.service';
 import { OcrAllDrawingsSearchActions } from './ocr-search.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -18,7 +18,7 @@ export class DrawingsOcrAllSearchEffects {
         const mockDrawingIds = allDrawings
           .filter((d: Drawing) => d.estimateId === estimateId && !d.isNoDrawing)
           .map((d: Drawing) => d.id);
-        return this.drawingOcrSearchApiService.countAllDrawings(estimateId, query, mockDrawingIds).pipe(
+        return this.drawingOcrSearchService.countAllDrawings(estimateId, query, mockDrawingIds).pipe(
           map((counts: FileCountResult[]) =>
             OcrAllDrawingsSearchActions.countAllDrawingsOcrSuccess({ counts })
           ),
@@ -38,7 +38,7 @@ export class DrawingsOcrAllSearchEffects {
         const mockDrawingIds = allDrawings
           .filter((d: Drawing) => d.estimateId === estimateId && !d.isNoDrawing)
           .map((d: Drawing) => d.id);
-        return this.drawingOcrSearchApiService.searchAllDrawings(estimateId, query, mockDrawingIds).pipe(
+        return this.drawingOcrSearchService.searchAllDrawings(estimateId, query, mockDrawingIds).pipe(
           map((results: FileBoundingBoxResult[]) =>
             OcrAllDrawingsSearchActions.searchAllDrawingsOcrSuccess({ results })
           ),
@@ -53,6 +53,6 @@ export class DrawingsOcrAllSearchEffects {
   constructor(
     private readonly actions$: Actions,
     private readonly store: Store,
-    private readonly drawingOcrSearchApiService: DrawingOcrSearchApiService
+    private readonly drawingOcrSearchService: DrawingOcrSearchService
   ) {}
 }

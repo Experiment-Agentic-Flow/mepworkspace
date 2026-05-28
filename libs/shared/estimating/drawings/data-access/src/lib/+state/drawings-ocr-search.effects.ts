@@ -3,7 +3,7 @@ import { FileSearchMatch } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { DrawingOcrSearchApiService } from '../api-services/drawing-ocr-search-api.service';
+import { DrawingOcrSearchService } from '../services/drawing-ocr-search.service';
 import { OcrSearchActions } from './ocr-search.actions';
 
 @Injectable()
@@ -12,7 +12,7 @@ export class DrawingsOcrSearchEffects {
     this.actions$.pipe(
       ofType(OcrSearchActions.searchDrawingOcr),
       switchMap(({ drawingId, fileKey, query }) =>
-        this.drawingOcrSearchApiService.searchDrawing(fileKey, query).pipe(
+        this.drawingOcrSearchService.searchDrawing(fileKey, query).pipe(
           map((results) => {
             const matches: FileSearchMatch[] = results.map((r) => ({
               drawingId,
@@ -31,6 +31,6 @@ export class DrawingsOcrSearchEffects {
 
   constructor(
     private readonly actions$: Actions,
-    private readonly drawingOcrSearchApiService: DrawingOcrSearchApiService
+    private readonly drawingOcrSearchService: DrawingOcrSearchService
   ) {}
 }
