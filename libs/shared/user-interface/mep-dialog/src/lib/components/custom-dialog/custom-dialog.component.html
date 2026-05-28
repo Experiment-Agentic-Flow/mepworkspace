@@ -5,7 +5,7 @@
     </div>
     @if (!dialogOptions.isCloseButtonDisabled) {
       <div id="closePanelContainer">
-        <button #closePanelBtn [dialogClose]="false" class="btn close-icon-holder" id="closePanelBtn">
+        <button #closePanelBtn [dialogClose]="cancelResult" class="btn close-icon-holder" id="closePanelBtn">
           <i class="ticons ticons-content_close"></i>
         </button>
         <dx-tooltip
@@ -51,13 +51,18 @@
       </div>
     }
     <div class="button-container">
+       @if (dialogOptions.outlineButtonText) {
+        <button [dialogClose]="outlineResult" class="theme-button-outline" id="modalCancel" type="button">
+          {{ dialogOptions.outlineButtonText }}
+        </button>
+      }
       @if (dialogOptions.secondaryButtonText) {
-        <button [dialogClose]="false" class="btn btn-secondary modal-button" id="modalCancel" type="button">
+        <button [dialogClose]="secondaryResult" class="btn btn-secondary modal-button" id="modalCancel" type="button">
           {{ dialogOptions.secondaryButtonText }}
         </button>
       }
       @if (dialogOptions.primaryButtonText) {
-        <button #submitButton [dialogClose]="true" class="btn btn-primary modal-button" id="modalSubmit" type="button">
+        <button #submitButton [dialogClose]="primaryResult" class="btn btn-primary modal-button" id="modalSubmit" type="button">
           {{ dialogOptions.primaryButtonText }}
         </button>
       }
