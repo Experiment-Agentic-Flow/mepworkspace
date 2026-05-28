@@ -31,12 +31,10 @@ import { EstimateRow } from './estimate-row';
 import { EstDataCloner } from './estimate-data-cloner';
 import {
   ImportEstimateComponent,
-  ImportEstimateData,
 } from '../../components/import-estimate/import-estimate.component';
-import {
-  DuplicateEstimateComponent,
-  DuplicateEstimateData,
-} from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { ImportEstimateData } from '../../components/import-estimate/import-estimate-data';
+import { DuplicateEstimateComponent } from '../../components/duplicate-estimate/duplicate-estimate.component';
+import { DuplicateEstimateData } from '../../components/duplicate-estimate/duplicate-estimate-data';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import {
   SnackbarService,
@@ -59,6 +57,7 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { UserAppSettingsEstimates, UserAppSettingsEstimatesList, UserAppSettingsSearch, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { HttpErrorResponse } from '@angular/common/http';
+import { EstimateChangeNotifier } from '../../services/estimate-change-notifier.service';
 import { TypeId } from '../../data/TypeId';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';

@@ -115,6 +115,10 @@
           td {
             background-color: var(--fab-color-selection-subtle) !important;
           }
+
+          td.col-actions {
+            background-color: var(--fab-color-surface-secondary) !important;
+          }
         }
 
         td {
@@ -135,9 +139,12 @@
             background-color: transparent !important;
           }
 
-          > .dx-template-wrapper > div,
-          > .dx-template-wrapper > span,
-          > .dx-template-wrapper > a {
+          > .dx-template-wrapper > div:not(.status-chip):not(.actions-cell),
+          > .dx-template-wrapper > span:not(.status-chip),
+          > .dx-template-wrapper > a:not(.status-chip),
+          > .dx-template-wrapper > div > div:not(.status-chip):not(.actions-cell),
+          > .dx-template-wrapper > div > span:not(.status-chip),
+          > .dx-template-wrapper > div > a:not(.actions-cell) {
             background-color: transparent !important;
           }
         }
@@ -179,11 +186,6 @@
       min-width: 4px !important;
       position: relative !important;
       overflow: visible !important;
-    }
-
-    // Actions column
-    .col-actions {
-      padding: 0.5rem 0.25rem !important;
     }
 
     // Selection column sizing
@@ -304,26 +306,6 @@
     // Hide the default column chooser button in DX toolbar
     .dx-datagrid-column-chooser-button {
       display: none !important;
-    }
-
-    // Fixed columns should not have extra shadow/border
-    .dx-datagrid-rowsview .dx-row .dx-command-select {
-      border-right: none !important;
-    }
-
-    // Action icons: only visible on row hover.
-    // Uses dx-state-hover (not :hover) because the actions column is
-    // [fixed], so DX renders it in a separate overlay table. DX syncs
-    // the dx-state-hover class across both the main and fixed tables.
-    .dx-data-row {
-      .actions-cell .action-icon-btn {
-        opacity: 0;
-        transition: opacity 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
-      }
-
-      &.dx-state-hover .actions-cell .action-icon-btn {
-        opacity: 1;
-      }
     }
 
     // Pager (if ever re-enabled)
@@ -518,13 +500,23 @@
 }
 
 // ============================================
-// ACTIONS CELL
+// FLOATING ACTION BUTTONS OVERLAY
 // ============================================
 
-.actions-cell {
-  display: inline-flex;
+// Rendered outside the DX scroll container so it is always visible
+// on the right edge regardless of horizontal scroll position.
+.floating-actions {
+  position: absolute;
+  right: 0;
+  display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.125rem;
+  padding: 0 0.5rem;
+  background-color: var(--fab-color-surface-secondary);
+  border-left: 1px solid var(--fab-color-border-default, #e0e1e9);
+  z-index: 10;
+  pointer-events: all;
+  animation: fade-in-actions 100ms ease-out;
 }
 
 .action-icon-btn {
@@ -570,7 +562,8 @@
   padding: 2rem;
 
   .empty-icon {
-    color: var(--fab-color-text-secondary, #6a6e79);
+    color: var(--modus-wc-color-base-content-secondary, #6a6e79);
+    --modus-wc-icon-color: var(--modus-wc-color-base-content-secondary, #6a6e79);
     opacity: 0.5;
   }
 
@@ -740,6 +733,11 @@
 // ANIMATIONS
 // ============================================
 
+@keyframes fade-in-actions {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 @keyframes row-highlight {
   0% {
     background-color: var(--modus-wc-color-primary-pale, #dbeafe);
@@ -749,5 +747,32 @@
   }
   100% {
     background-color: var(--fab-color-surface-primary, transparent);
+  }
+}
+
+// ============================================
+// STATUS CHIPS — placed last to beat all DX overrides
+// ============================================
+
+::ng-deep #workPackagesGrid .col-status {
+  .dx-template-wrapper,
+  .dx-template-wrapper > div {
+    background-color: transparent !important;
+    overflow: visible;
+  }
+
+  .status-chip,
+  span.status-chip {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1875rem 0.625rem;
+    border-radius: 1rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.4;
+    background-color: var(--chip-bg, #6a6e79) !important;
+    color: var(--chip-color, #ffffff) !important;
   }
 }

@@ -48,12 +48,6 @@ describe('RepriceComponent', () => {
     fixture = TestBed.createComponent(RepriceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.ngOnChanges();
-    expect(component.costLibraries).toBeDefined();
-
-    component.costLibraries[0].id = '1';
-    component.originalCLId = '1';
-    component.ngOnChanges();
   });
 
   describe('component creation', () => {
@@ -63,82 +57,124 @@ describe('RepriceComponent', () => {
   });
 
   describe('onSelectAll', () => {
-    it('should select all', () => {
+    it('should set selectAll to true and clearAll to false when called', () => {
+      component.clearAll = true;
       component.onSelectAll();
-      expect(component.selectAll).toBeTruthy();
-      expect(component.clearAll).toBeFalsy();
+      expect(component.selectAll).toBeTrue();
+      expect(component.clearAll).toBeFalse();
     });
   });
 
   describe('onClearAll', () => {
-    it('should clear all', () => {
+    it('should set clearAll to true and selectAll to false when called', () => {
+      component.selectAll = true;
       component.onClearAll();
-      expect(component.selectAll).toBeFalsy();
-      expect(component.clearAll).toBeTruthy();
+      expect(component.selectAll).toBeFalse();
+      expect(component.clearAll).toBeTrue();
     });
   });
 
   describe('onSelectedFieldIds', () => {
-    it('should reset selection flags when fields are selected', () => {
-      component.onSelectedFieldIds(['a']);
-      expect(component.selectAll).toBeFalsy();
-      expect(component.clearAll).toBeFalsy();
+    it('should reset selection flags and update fieldNames when fields are selected', () => {
+      component.selectAll = true;
+      component.clearAll = true;
+      component.onSelectedFieldIds(['a', 'b']);
+      expect(component.selectAll).toBeFalse();
+      expect(component.clearAll).toBeFalse();
+      expect(component.fieldNames).toEqual(['a', 'b']);
     });
   });
 
   describe('onApply', () => {
-    it('should apply repricing', () => {
-      let estimateItem = new EstimateItem(new Estimate('', ''), '1');
-      estimateItem.costLibraryItemId = 'CLItemId';
-      estimateItem.costLibraryId = 'LibraryID';
-      component.fieldNames = [];
-      component.fieldNames.push('costItemsByCode.Labor.rate');
+    it('should emit close with reprice details when applied', () => {
+      component.fieldNames = ['costItemsByCode.Labor.rate'];
       component.costCenterId = 'CostcenterID';
       component.libraryId = 'LibraryID';
       const spyEmit = spyOn(component.close, 'emit');
       component.onApply();
-      expect(spyEmit).toHaveBeenCalled();
+      expect(spyEmit).toHaveBeenCalledWith({
+        repriceDetails: jasmine.objectContaining({
+          fieldNames: ['costItemsByCode.Labor.rate'],
+          costCenterId: 'CostcenterID',
+          libraryId: 'LibraryID',
+          originalCLId: 'Original_CL_ID',
+          toShowSnackBar: true,
+        }),
+      });
     });
   });
 
   describe('focusout', () => {
     it('should focusout', () => { // COVERAGE_ONLY
-      component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+      component.init({repriceMode:RepriceMode[0], costLibraries: [], selectedFields:['a']})
       component.focusout()
       expect(component.searchTextLogic.errorCode).toBe('');
     });
   });
 
-  describe('general', () => {
-    it('should work reprice', () => {
-      component.setReprice = undefined;
-      expect(component.displayCategories).toEqual([]);
-
-      component.setReprice = new DisplayCategory('categoryName', 'iconName');
-      expect(component.displayCategories).toBeDefined();
-      expect(component.rightIcon).toBe('');
-
+  describe('onClose', () => {
+    it('should emit close without reprice details when cancelled', () => {
       const spyEmit = spyOn(component.close, 'emit');
       component.onClose();
-      expect(spyEmit).toHaveBeenCalled();
+      expect(spyEmit).toHaveBeenCalledTimes(1);
+      expect(spyEmit.calls.first().args.length).toBe(0);
+    });
+  });
 
-      component.searchTextLogic.value = 'a';
+  describe('displayCategories', () => {
+    it('should return empty array when repriceItemDisplayCategories is not set', () => {
+      component.setReprice = undefined;
+      expect(component.displayCategories).toEqual([]);
+    });
+
+    it('should return the display categories when repriceItemDisplayCategories is set', () => {
+      const category = new DisplayCategory('categoryName', 'iconName');
+      component.setReprice = category;
+      expect(component.displayCategories).toBeTruthy();
+      expect(component.displayCategories as any).toBe(category);
+    });
+  });
+
+  describe('rightIcon', () => {
+    it('should return empty string when search text is empty', () => {
+      expect(component.rightIcon).toBe('');
+    });
+
+    it('should return cancel when search text has a value', () => {
+      component.searchTextLogic.value = 'abc';
+      expect(component.rightIcon).toBe('cancel');
+    });
+  });
+
+  describe('clearAndFocus', () => {
+    it('should clear search text and reset rightIcon to empty when called', () => {
+      component.searchTextLogic.value = 'abc';
       expect(component.rightIcon).toBe('cancel');
       component.clearAndFocus();
+      expect(component.searchTextLogic.value).toBe('');
       expect(component.rightIcon).toBe('');
+    });
+  });
 
+  describe('onSearchedCount', () => {
+    it('should clear errorCode when count is greater than zero and search has a value', () => {
       component.searchTextLogic.value = 'a';
       component.onSearchedCount(1);
       expect(component.searchTextLogic.errorCode).toBe('');
+    });
 
+    it('should set errorCode to noMatchesFound when search has a value but count is zero', () => {
       component.searchTextLogic.value = 'a';
       component.onSearchedCount(0);
       expect(component.searchTextLogic.errorCode).toBe('noMatchesFound');
+    });
+  });
 
-      const event = 'libraryId@CostCenterId';
-      component.estimateCostLibraryChanged(event);
-      expect(component.libraryId).toBe(event.split('@')[0]);
-      expect(component.costCenterId).toBe(event.split('@')[1]);
+  describe('estimateCostLibraryChanged', () => {
+    it('should parse and set libraryId and costCenterId from the event string', () => {
+      component.estimateCostLibraryChanged('myLibraryId@MyCostCenterId');
+      expect(component.libraryId).toBe('myLibraryId');
+      expect(component.costCenterId).toBe('MyCostCenterId');
     });
   });
 

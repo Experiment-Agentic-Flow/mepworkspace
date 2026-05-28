@@ -11,12 +11,15 @@ import {
   WORKFLOW_STEPS_METADATA,
   FileJobStepStatus,
   FileProcessingStepStrategy,
+  ComparisonProductStatus,
+  MappingStepStatus,
 } from '@hcworkspace/building-materials/file-processing/model';
 import { FileProcessingFacade } from '@hcworkspace/building-materials/file-processing/data-access';
 import { FileProcessingStepHeaderComponent } from './file-processing-step-header.component';
 import { FileProcessingToastService } from '../../services/file-processing-toast.service';
 import { FileProcessingNavigationService } from '../../services/file-processing-navigation.service';
 import { StepStrategyRegistryService } from '../../services/step-strategy-registry.service';
+import { FileProcessingStepLoadingService } from '../../services/file-processing-step-loading.service';
 
 function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): FileProcessingStepStrategy {
   return {
@@ -26,6 +29,38 @@ function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): Fi
     onContinue: jest.fn(),
     onSaveDraft: jest.fn(),
     ...overrides,
+  };
+}
+
+function createMockStrategyWithComparisonFilter(): FileProcessingStepStrategy {
+  const _filter = signal<Set<string>>(new Set());
+  const ALL = new Set([ComparisonProductStatus.New, ComparisonProductStatus.Updated, ComparisonProductStatus.Unchanged]);
+  return {
+    ...createMockStrategy(),
+    statusFilter: _filter.asReadonly(),
+    onFilterToggle: (s: string) => {
+      const next = new Set(_filter());
+      next.has(s) ? next.delete(s) : next.add(s);
+      _filter.set(next);
+    },
+    onSelectAllFilters: () => {
+      const cur = _filter();
+      const allActive = cur.size === ALL.size && [...ALL].every(s => cur.has(s));
+      _filter.set(allActive ? new Set() : new Set(ALL));
+    },
+  };
+}
+
+function createMockStrategyWithMappingFilter(): FileProcessingStepStrategy {
+  const _filter = signal<Set<string>>(new Set());
+  return {
+    ...createMockStrategy(),
+    statusFilter: _filter.asReadonly(),
+    onFilterToggle: (s: string) => {
+      const next = new Set(_filter());
+      next.has(s) ? next.delete(s) : next.add(s);
+      _filter.set(next);
+    },
   };
 }
 
@@ -65,6 +100,7 @@ describe('FileProcessingStepHeaderComponent', () => {
         { provide: FileProcessingFacade, useValue: facadeStub },
         StepStrategyRegistryService,
         FileProcessingToastService,
+        FileProcessingStepLoadingService,
         {
           provide: FileProcessingNavigationService,
           useValue: { skipGuard: jest.fn().mockReturnValue(false), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() },
@@ -399,12 +435,14 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('isSaveDisabled', () => {
     it('should return false when file is null', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(false);
     });
 
     it('should return false when step status is InProgress', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       const subject = new BehaviorSubject<FileJob | null>({
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
@@ -424,6 +462,52 @@ describe('FileProcessingStepHeaderComponent', () => {
       initComponent();
 
       expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when current step is MatchingComparison regardless of status', () => {
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.MatchingAndComparison,
+        steps: [{ name: FileJobStepName.MatchingAndComparison, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when current step is BusinessRules regardless of status', () => {
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.BusinessRulesConfiguration,
+        steps: [{ name: FileJobStepName.BusinessRulesConfiguration, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return true when on Mapping step and hasMappingChanged is false', () => {
+      mockFacade.hasMappingChanged$ = of(false);
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(true);
+    });
+
+    it('should return false when on Mapping step and hasMappingChanged is true', () => {
+      mockFacade.hasMappingChanged$ = of(true);
+      const subject = new BehaviorSubject<FileJob | null>({
+        activeStep: FileJobStepName.Mapping,
+        steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
+      } as FileJob);
+      mockFacade.fileProcessingJob$ = subject.asObservable();
+      initComponent();
+
+      expect(component.isSaveDisabled()).toBe(false);
     });
   });
 
@@ -497,6 +581,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
   describe('onSaveDraft()', () => {
     it('should call strategy onSaveDraft when strategy is registered and hasDraftSave is true', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
       const mockStrategy = createMockStrategy();
       registry.register(mockStrategy);
@@ -507,6 +592,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
 
     it('should not call strategy onSaveDraft when hasDraftSave is false', () => {
+      mockFacade.hasMappingChanged$ = of(true);
       initComponent();
       const mockStrategy = createMockStrategy({ hasDraftSave: signal(false) });
       registry.register(mockStrategy);
@@ -664,33 +750,325 @@ describe('FileProcessingStepHeaderComponent', () => {
     });
   });
 
-  describe('currentStepStatusClass', () => {
-    it('should return empty string when file is null', () => {
+  describe('stepLoadingService', () => {
+    it('should expose stepLoadingService on the component', () => {
       initComponent();
 
-      expect(component.currentStepStatusClass()).toBe('');
+      expect(component.stepLoadingService).toBeTruthy();
     });
 
-    it('should return lowercase status string when current step has a matching status', () => {
+    it('stepLoadingService.isLoading() should be false by default', () => {
+      initComponent();
+
+      expect(component.stepLoadingService.isLoading()).toBe(false);
+    });
+
+    it('stepLoadingService.isLoading() should be true after markLoading is called', () => {
+      initComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+
+      stepLoadingService.markLoading();
+
+      expect(component.stepLoadingService.isLoading()).toBe(true);
+    });
+
+    it('stepLoadingService.isLoading() should return to false after markLoaded is called', () => {
+      initComponent();
+      const stepLoadingService = TestBed.inject(FileProcessingStepLoadingService);
+      stepLoadingService.markLoading();
+
+      stepLoadingService.markLoaded();
+
+      expect(component.stepLoadingService.isLoading()).toBe(false);
+    });
+  });
+
+  describe('refreshFile() null guard', () => {    it('should not call getFile when fileId is absent from route params', async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [FileProcessingStepHeaderComponent],
+        providers: [
+          provideRouter([]),
+          { provide: ActivatedRoute, useValue: { params: of({}) } },
+          { provide: Router, useValue: { navigate: jest.fn() } },
+          { provide: FileProcessingFacade, useValue: {
+            mappingStatusCounts$: of({ mapped: 0, unmapped: 0, ignored: 0 }),
+            unmappedRequiredFields$: of([]),
+            fileProcessingJob$: EMPTY,
+            hasMappingChanged$: EMPTY,
+            comparisonResults$: EMPTY,
+            getFile: jest.fn(),
+          }},
+          StepStrategyRegistryService,
+          FileProcessingToastService,
+          FileProcessingStepLoadingService,
+          { provide: FileProcessingNavigationService, useValue: { skipGuard: jest.fn(), setSkipGuard: jest.fn(), resetSkipGuard: jest.fn() } },
+        ],
+      }).compileComponents();
+
+      const f = TestBed.createComponent(FileProcessingStepHeaderComponent);
+      f.detectChanges();
+      const localFacade = TestBed.inject(FileProcessingFacade) as jest.Mocked<FileProcessingFacade>;
+      const localRegistry = TestBed.inject(StepStrategyRegistryService);
+      (localFacade.getFile as jest.Mock).mockClear();
+
+      localRegistry.notifySuccess();
+
+      expect(localFacade.getFile).not.toHaveBeenCalled();
+    });
+
+    it('should call getFile when fileId is present and actionSuccess$ emits', () => {
       const subject = new BehaviorSubject<FileJob | null>({
         activeStep: FileJobStepName.Mapping,
         steps: [{ name: FileJobStepName.Mapping, status: FileJobStepStatus.InProgress }],
       } as FileJob);
       mockFacade.fileProcessingJob$ = subject.asObservable();
       initComponent();
+      mockFacade.getFile.mockClear();
 
-      expect(component.currentStepStatusClass()).toBe(FileJobStepStatus.InProgress.toLowerCase());
-    });
+      registry.notifySuccess();
 
-    it('should return empty string when no matching step found in file', () => {
-      const subject = new BehaviorSubject<FileJob | null>({
-        activeStep: FileJobStepName.Mapping,
-        steps: [],
-      } as unknown as FileJob);
-      mockFacade.fileProcessingJob$ = subject.asObservable();
-      initComponent();
-
-      expect(component.currentStepStatusClass()).toBe('');
+      expect(mockFacade.getFile).toHaveBeenCalledWith('file-123');
     });
   });
+
+  describe('comparison status filter', () => {
+    describe('initial state', () => {
+      it('isNewFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('isUpdatedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUpdatedFilterActive()).toBe(false);
+      });
+
+      it('isUnchangedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUnchangedFilterActive()).toBe(false);
+      });
+
+      it('isTotalFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+    });
+
+    describe('onStatusFilterClick()', () => {
+      it('should activate New filter when clicked once', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+      });
+
+      it('should deactivate New filter when clicked twice (toggle off)', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should activate Updated filter independently', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should activate Unchanged filter independently', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onStatusFilterClick(ComparisonProductStatus.Unchanged);
+
+        expect(component.isUnchangedFilterActive()).toBe(true);
+        expect(component.isNewFilterActive()).toBe(false);
+      });
+
+      it('should allow multiple filters active at the same time', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+
+      it('should set isTotalFilterActive when all 3 filters are individually activated', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+        component.onStatusFilterClick(ComparisonProductStatus.Updated);
+        component.onStatusFilterClick(ComparisonProductStatus.Unchanged);
+
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
+    });
+
+    describe('onTotalFilterClick()', () => {
+      it('should activate all 3 filters when none are selected', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+
+        component.onTotalFilterClick();
+
+        expect(component.isNewFilterActive()).toBe(true);
+        expect(component.isUpdatedFilterActive()).toBe(true);
+        expect(component.isUnchangedFilterActive()).toBe(true);
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
+
+      it('should activate all 3 filters when only some are selected', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+        component.onStatusFilterClick(ComparisonProductStatus.New);
+
+        component.onTotalFilterClick();
+
+        expect(component.isTotalFilterActive()).toBe(true);
+      });
+
+      it('should deselect all when all 3 are already active (toggle off)', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+        component.onTotalFilterClick();
+
+        component.onTotalFilterClick();
+
+        expect(component.isNewFilterActive()).toBe(false);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+    });
+
+    describe('registry.clear() resets filters', () => {
+      it('should reset all filter states to false after registry.clear()', () => {
+        initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
+        component.onTotalFilterClick();
+
+        registry.clear();
+
+        expect(component.isNewFilterActive()).toBe(false);
+        expect(component.isUpdatedFilterActive()).toBe(false);
+        expect(component.isUnchangedFilterActive()).toBe(false);
+        expect(component.isTotalFilterActive()).toBe(false);
+      });
+    });
+  });
+
+  describe('mapping status filter', () => {
+    describe('initial state', () => {
+      it('isMappedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('isUnmappedFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isUnmappedFilterActive()).toBe(false);
+      });
+
+      it('isIgnoredFilterActive should be false with no explicit selection', () => {
+        initComponent();
+
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+    });
+
+    describe('onMappingFilterClick()', () => {
+      it('should activate Mapped filter when clicked once', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        expect(component.isMappedFilterActive()).toBe(true);
+        expect(component.isUnmappedFilterActive()).toBe(false);
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+
+      it('should deactivate Mapped filter when clicked twice (toggle off)', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should activate Unmapped filter independently', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        expect(component.isUnmappedFilterActive()).toBe(true);
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should activate Ignored filter independently', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+
+        component.onMappingFilterClick(MappingStepStatus.Ignored);
+
+        expect(component.isIgnoredFilterActive()).toBe(true);
+        expect(component.isMappedFilterActive()).toBe(false);
+      });
+
+      it('should allow multiple filters active at the same time', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        expect(component.isMappedFilterActive()).toBe(true);
+        expect(component.isUnmappedFilterActive()).toBe(true);
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+    });
+
+    describe('registry.clear() resets mapping filters', () => {
+      it('should reset all mapping filter signals to false after registry.clear()', () => {
+        initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
+        component.onMappingFilterClick(MappingStepStatus.Mapped);
+        component.onMappingFilterClick(MappingStepStatus.Unmapped);
+
+        registry.clear();
+
+        expect(component.isMappedFilterActive()).toBe(false);
+        expect(component.isUnmappedFilterActive()).toBe(false);
+        expect(component.isIgnoredFilterActive()).toBe(false);
+      });
+    });
+  });
+
 });

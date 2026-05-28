@@ -29,7 +29,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { FormulaEngineManager, VariableUtilities } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsHierarchy } from '../../../item-row';
+import { WbsHierarchy } from '../../../wbs-type.interface';
 import { ButtonTypes } from '@hcworkspace/ecui/ui-common';
 
 @Component({

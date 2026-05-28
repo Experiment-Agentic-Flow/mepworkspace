@@ -13,20 +13,9 @@ import { canActivateDetachedLoginRedirect } from './guards/detached-login-redire
 import { canCaptureReturnUrl } from './guards/return-url.guard';
 import { menuType } from './menu/menu-type';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
-
-import {
-  ProjectDetailsPageComponent,
-  ProjectEditorPageComponent,
-  ProjectListPageComponent,
-  ProjectWizardPageComponent,
-} from '@hcworkspace/fabui/projects/feature';
 import { provideWorkPackagesState } from '@hcworkspace/fabui/work-packages/data-access';
-import {
-  DetachedBOMPanelComponent,
-  //Viewer3DPageComponent,
-  Viewer3DComponent,
-} from '@hcworkspace/fabui/viewer3D/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { modusPreloadResolver } from './module-services/modus-preload.resolver';
 //---
 
 export const appRoutes: Route[] = [
@@ -140,8 +129,9 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects',
-    loadComponent: () => ProjectListPageComponent,
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectListPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -151,6 +141,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {
@@ -158,7 +149,6 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    title: 'Work Packages',
     providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
@@ -176,7 +166,6 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@hcworkspace/fabui/work-packages/feature').then((m) => m.WorkPackagesByProjectComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
-    title: 'Work Packages',
     providers: [provideWorkPackagesState()],
     data: {
       topBarElements: {
@@ -191,8 +180,9 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'projects/:projectId',
-    loadComponent: () => ProjectDetailsPageComponent,
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectDetailsPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -202,12 +192,14 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {
     path: 'projects/new/wizard',
-    loadComponent: () => ProjectWizardPageComponent,
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectWizardPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -217,12 +209,14 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {
     path: 'projects/:projectId/editor',
-    loadComponent: () => ProjectEditorPageComponent,
+    loadComponent: () => import('@hcworkspace/fabui/projects/feature').then((m) => m.ProjectEditorPageComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
+    resolve: { modusReady: modusPreloadResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -232,11 +226,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {
     path: '3Dviewer',
-    loadComponent: () => Viewer3DComponent,
+    loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.Viewer3DComponent),
     canActivate: [canCaptureReturnUrl, canActivateWithValidAuthentication],
     data: {
       topBarElements: {
@@ -247,11 +242,12 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {
     path: 'detached-bom',
-    loadComponent: () => DetachedBOMPanelComponent,
+    loadComponent: () => import('@hcworkspace/fabui/viewer3D/feature').then((m) => m.DetachedBOMPanelComponent),
     // Detached route uses opener-aware auth to avoid login redirect race in popup windows.
     canActivate: [canCaptureReturnUrl, canActivateDetachedBom],
     canDeactivate: [canDeactivateDetachedBomStay],
@@ -269,6 +265,7 @@ export const appRoutes: Route[] = [
       isNavigationHidden: true,
       isMenuHidden: true,
       layout: 'minimal',
+
     },
   },
   {
@@ -284,6 +281,7 @@ export const appRoutes: Route[] = [
       },
       isSidebarShown: true,
       menuType: menuType.home,
+
     },
   },
   {

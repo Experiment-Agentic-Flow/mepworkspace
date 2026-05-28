@@ -19,14 +19,14 @@
   (onRowClick)="onRowClicked($event)"
   (onRowPrepared)="onRowPrepared($event)"
 >
+  <!-- Scrolling -->
+  <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual"></dxo-data-grid-scrolling>
+
   <!-- Selection -->
   <dxo-data-grid-selection mode="multiple" showCheckBoxesMode="always" [allowSelectAll]="true" />
 
   <!-- Sorting -->
   <dxo-data-grid-sorting mode="multiple" />
-
-  <!-- Virtual Scrolling -->
-  <dxo-data-grid-scrolling mode="virtual" rowRenderingMode="virtual" />
 
   <!-- Paging (works with virtual scrolling for page size) -->
   <dxo-data-grid-paging [pageSize]="50" />
@@ -39,7 +39,7 @@
     [height]="400"
     title="Column Chooser"
   >
-    <dxo-data-grid-search [enabled]="true" />
+    <dxo-data-grid-column-chooser-search [enabled]="true" />
   </dxo-data-grid-column-chooser>
 
   <!-- State Persistence -->
@@ -64,8 +64,6 @@
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    [fixed]="true"
-    fixedPosition="left"
     cellTemplate="colorStripeTemplate"
     cssClass="col-color-stripe"
   />
@@ -94,6 +92,7 @@
     [width]="120"
     [minWidth]="100"
     cellTemplate="statusTemplate"
+    cssClass="col-status"
   />
 
   <!-- Workshop -->
@@ -201,19 +200,19 @@
     cellTemplate="descriptionTemplate"
   />
 
-  <!-- Actions -->
+  <!-- Actions — rendered as a floating overlay outside the scroll area, not a fixed column -->
   <dxi-data-grid-column
     caption=""
-    [width]="108"
-    [minWidth]="108"
+    [width]="0"
+    [minWidth]="0"
+    [visible]="false"
     [allowSorting]="false"
     [allowFiltering]="false"
     [allowGrouping]="false"
     [allowResizing]="false"
     [allowReordering]="false"
     [allowHiding]="false"
-    cellTemplate="actionsTemplate"
-    cssClass="col-actions"
+    cssClass="col-actions-hidden"
   />
 
   <!-- ==================== CELL TEMPLATES ==================== -->
@@ -225,7 +224,7 @@
 
   <!-- Package ID -->
   <div *dxTemplate="let data of 'nameTemplate'">
-    <a class="package-id-link">{{ data.data.packageId }}</a>
+    <span class="package-id-link">{{ data.data.packageId }}</span>
   </div>
 
   <!-- Description -->
@@ -235,9 +234,11 @@
 
   <!-- Status -->
   <div *dxTemplate="let data of 'statusTemplate'">
-    <modus-wc-badge [color]="getStatusBadgeColor(data.data.status)" size="sm">
-      {{ data.data.status }}
-    </modus-wc-badge>
+    <span
+      class="status-chip"
+      [style.--chip-bg]="statusConfig[data.data.status]?.bgColor || '#6a6e79'"
+      [style.--chip-color]="statusConfig[data.data.status]?.textColor || '#ffffff'"
+    >{{ statusConfig[data.data.status]?.label || data.data.status }}</span>
   </div>
 
   <!-- Project -->
@@ -307,13 +308,6 @@
   <!-- Actions -->
   <div *dxTemplate="let cell of 'actionsTemplate'" class="actions-cell">
     <button
-      class="action-icon-btn add-group"
-      (click)="onAddGroupClick(cell.data); $event.stopPropagation()"
-      title="Add group"
-    >
-      <modus-wc-icon name="folder_special" decorative size="sm"></modus-wc-icon>
-    </button>
-    <button
       class="action-icon-btn edit"
       (click)="onEditClick(cell.data); $event.stopPropagation()"
       title="Edit work package"
@@ -329,6 +323,34 @@
     </button>
   </div>
 </dx-data-grid>
+
+<!-- Floating row action buttons — positioned over the right edge of the grid,
+     outside the DX scroll area so they are always visible regardless of
+     how many columns are shown. -->
+@if (hoveredRow()) {
+  <div
+    class="floating-actions"
+    [style.top.px]="hoveredRowTop()"
+    [style.height.px]="hoveredRowHeight()"
+    (mouseleave)="onFloatingActionsLeave()"
+    (mouseenter)="onFloatingActionsEnter()"
+  >
+    <button
+      class="action-icon-btn edit"
+      (click)="onEditClick(hoveredRow()!); $event.stopPropagation()"
+      title="Edit work package"
+    >
+      <modus-wc-icon name="pencil" decorative size="sm"></modus-wc-icon>
+    </button>
+    <button
+      class="action-icon-btn delete"
+      (click)="onDeleteClick(hoveredRow()!); $event.stopPropagation()"
+      title="Delete work package"
+    >
+      <modus-wc-icon name="delete" decorative size="sm"></modus-wc-icon>
+    </button>
+  </div>
+}
 
 <!-- Skeleton loading overlay -->
 @if (loading() && workPackages().length === 0) {
@@ -375,7 +397,7 @@
 <!-- Empty state overlay (shown when no data and not loading) -->
 @if (!loading() && workPackages().length === 0) {
   <div class="empty-state-overlay">
-    <modus-wc-icon name="inbox" decorative size="md" class="notranslate empty-icon"></modus-wc-icon>
+    <modus-wc-icon name="clipboard_empty" decorative size="lg" class="notranslate empty-icon"></modus-wc-icon>
     <h3>No work packages found</h3>
     <p>Create a new work package to get started.</p>
     <modus-wc-button color="primary" (buttonClick)="onCreateClick()">

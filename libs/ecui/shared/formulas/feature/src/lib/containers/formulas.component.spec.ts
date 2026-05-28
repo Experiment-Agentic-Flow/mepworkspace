@@ -6,13 +6,12 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
-//import { FormulaService } from '../services/formula.service';
-//import { formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { formulaRepositoryStub, formulaServiceStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRowComponent } from '../components/formula-row/formula-row.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Formula, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { of } from 'rxjs';
 
 describe('FormulasComponent', () => {
   let component: FormulasComponent;
@@ -74,31 +73,35 @@ describe('FormulasComponent', () => {
       formula.name = 'test';
       formula.unit = 'acre';
 
-      const formulas: Formula[] = [];
-      formulas.push(formula);
-
-      component.columnHeadersLogic.rows = formulas;
+      component.columnHeadersLogic.rows = [formula];
       component.resortedRows('');
-      expect(component.allFormulas.length).toBeGreaterThanOrEqual(1);
+
+      expect(component.allFormulas.length).toBe(1);
+      expect(component.allFormulas[0]).toBe(formula);
     });
   });
 
   describe('deleteFormula', () => {
-    it('should call showSnackbar when deleting a formula', () => {
+    it('should call repository delete with formula id and remove formula from allFormulas when deleting a formula', () => {
       const formula = new Formula();
       formula.id = '1';
       formula.name = 'test';
       formula.unit = 'acre';
 
-      const spy = spyOn(component, 'showSnackbar');
+      component.allFormulas.push(formula);
+      spyOn(formulaRepositoryStub, 'delete').and.returnValue(of(true));
+
       component.deleteFormula(formula);
-      expect(spy).toHaveBeenCalled();
+
+      expect(formulaRepositoryStub.delete).toHaveBeenCalledWith('1');
+      expect(formulaRepositoryStub.delete).toHaveBeenCalledTimes(1);
+      expect(component.allFormulas).not.toContain(formula);
     });
   });
 
   describe('duplicatedFormula', () => {
-    it('should add a duplicated formula when duplicatedFormula is called', () => {
-      let variable = new Variable();
+    it('should add a duplicated formula to allFormulas and call repository add twice when duplicatedFormula is called', () => {
+      const variable = new Variable();
       variable.id = '1';
 
       const formula = new Formula();
@@ -108,7 +111,7 @@ describe('FormulasComponent', () => {
       formula.variables = [variable];
 
       const formula1 = new Formula();
-      formula1.id = '1';
+      formula1.id = '2';
       formula1.name = 'Copy of test';
       formula1.unit = 'acre';
       formula1.variables = [variable];
@@ -116,8 +119,14 @@ describe('FormulasComponent', () => {
       component.allFormulas.push(formula);
       component.allFormulas.push(formula1);
 
+      spyOn(formulaRepositoryStub, 'add').and.callThrough();
+
       component.duplicatedFormula(formula);
+
+      expect(formulaRepositoryStub.add).toHaveBeenCalledTimes(2);
       expect(component.allFormulas.length).toBe(3);
+      const addedFormula = component.allFormulas.find(f => f.id !== formula.id && f.id !== formula1.id);
+      expect(addedFormula).toBeTruthy();
     });
   });
 

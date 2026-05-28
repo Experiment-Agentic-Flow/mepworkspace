@@ -1,13 +1,11 @@
 import { ViewState } from './view-state';
-import { ViewRec } from './view-rec';
+import { ViewRec } from './view-rec.interface';
 import { GridCellType, ViewGroupRow, ViewRow } from "./view-row"
-import {
-  ViewInfo,
-  ViewSortInfo,
-  ViewConditionInfo,
-  GroupMode,
-  ViewColumnInfo
-} from './view-info';
+import { ViewInfo } from './view-info';
+import { ViewSortInfo } from './view-sort-info';
+import { ViewConditionInfo } from './view-condition-info';
+import { GroupMode } from './group-mode';
+import { ViewColumnInfo } from './view-column-info';
 import { TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
@@ -54,6 +52,8 @@ describe('ViewState', () => {
   let condQty10: ViewConditionInfo;
 
   beforeEach(() => {
+    jest.resetAllMocks();
+
     viewState = new ViewState();
 
     recs = [];
@@ -124,7 +124,7 @@ describe('ViewState', () => {
   });
 
   describe('setViewInfo', () => {
-    it('setViewInfo', () => {
+    it('should return true and populate columns when setting a new view info', () => {
       const vrm = new DefaultViewRecManager('dummy');
       vrm.getViewRecs = () => recs;
 
@@ -134,20 +134,26 @@ describe('ViewState', () => {
       const refresh = viewState.setViewInfo(viewInfo);
 
       expect(refresh).toBeTruthy();
-      expect(viewState.getColumns()).toBeDefined();
+      const columns = viewState.getColumns();
+      expect(columns).toBeDefined();
+      expect(columns.length).toBe(1);
+      expect(columns[0].fieldName).toBe('code');
 
       condQty10.booleanOr = true;
       sortName.grouping = GroupMode.Headings;
       viewState.sorts = [sortName, sortQuantity];
+      expect(viewState.sorts.length).toBe(2);
+
       viewState.conditions = [condQty10];
+      expect(viewState.conditions.length).toBe(1);
 
       viewState.invokeColumnInsert(1, true);
-      viewState.getDetailItemLevel();
+      expect(viewState.getDetailItemLevel()).toBeDefined();
     });
   });
 
   describe('viewHasGrouping', () => {
-    it('viewHasGrouping', () => {
+    it('should return false when no sort has grouping mode set', () => {
       const vrm = new DefaultViewRecManager('dummy');
       vrm.getViewRecs = () => recs;
       viewState.viewRecManager = vrm;
@@ -183,7 +189,7 @@ describe('ViewState', () => {
   });
 
   describe('getFormattedText', () => {
-    it('getFormattedText', () => {
+    it('should return the formatted value when fieldValueFormatter is set', () => {
       const vrm = new DefaultViewRecManager('dummy');
       vrm.getViewRecs = () => recs;
 
@@ -200,7 +206,7 @@ describe('ViewState', () => {
   });
 
   describe('getFormattedGridFooterText', () => {
-    it('getFormattedGridFooterText', () => {
+    it('should return totals, description, and empty string for footer cells based on field type', () => {
       const vrm = new DefaultViewRecManager('dummy');
       vrm.getViewRecs = () => recs;
       vrm.totalingFieldNames = [FieldPath.nameof<SimpleRec>('quantity')];
@@ -240,7 +246,7 @@ describe('ViewState', () => {
   });
 
   describe('filterChanged', () => {
-    it('can handle filter', () => {
+    it('should set changedByUser to true when filter changes are made by user', () => {
       viewState.conditionUpdated();
 
       const vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
@@ -249,11 +255,16 @@ describe('ViewState', () => {
       view.changedByUser = false;
       const data = { fieldName: vci.fieldName, changeType: FilterChangeTypes.ItemChecked, changedByUser: false};
       viewState.filterChanged(data);
+      expect(view.changedByUser).toBeFalsy();
+
       data.changeType = FilterChangeTypes.ItemUnchecked;
       viewState.filterChanged(data);
+      expect(view.changedByUser).toBeFalsy();
 
       data.changeType = FilterChangeTypes.ConditionChanged;
       viewState.filterChanged(data);
+      expect(view.changedByUser).toBeFalsy();
+
       data.changeType = FilterChangeTypes.ConditionInputChanged;
       data.changedByUser = true;
       viewState.filterChanged(data);
@@ -271,7 +282,7 @@ describe('ViewState', () => {
 
   describe('DefaultViewRecManager', () => {
     describe('fieldWasChanged', () => {
-      it('createBlankItem', () => {
+      it('should return false when called with Initialize change method', () => {
         const vrm = new DefaultViewRecManager('dummy');
         const isFieldChanged = vrm.fieldWasChanged(undefined, 'name', undefined, ChangeMethod.Initialize);
         expect(isFieldChanged).toBeFalsy();
@@ -279,15 +290,15 @@ describe('ViewState', () => {
     });
 
     describe('resolveToRecsAndField', () => {
-      it('resolveToRecsAndField', () => {
+      it('should return an object with viewRecs array and fieldName when called with a field name', () => {
         const vrm = new DefaultViewRecManager('dummy');
-        const isFieldChanged = vrm.resolveToRecsAndField(undefined, 'name', undefined);
-        expect(isFieldChanged).toEqual(Object({ viewRecs: [undefined], fieldName: 'name' }));
+        const result = vrm.resolveToRecsAndField(undefined, 'name', undefined);
+        expect(result).toEqual({ viewRecs: [undefined], fieldName: 'name' });
       });
     });
 
     describe('rowWasDeleted', () => {
-      it('rowWasDeleted', () => {
+      it('should return true when row is deleted with RowDelete change method', () => {
         const vrm = new DefaultViewRecManager('dummy');
         const rowWasDeleted = vrm.rowWasDeleted(undefined, ChangeMethod.RowDelete);
         expect(rowWasDeleted).toBeTruthy();
@@ -342,12 +353,12 @@ describe('ViewState', () => {
   });
 
   describe('updateCssStyleForCell', () => {
-    it('should updateCssStyleForCell and userChangedField',()=>{
-      let viewRow = new ViewRow({});
-      let column = new ViewColumnInfo("name", "Name", DataType.String);
-      let style = {} as CSSStyleDeclaration;
+    it('should update css style for a cell and return false for userChangedField when value is unchanged', () => {
+      const viewRow = new ViewRow({});
+      const column = new ViewColumnInfo("name", "Name", DataType.String);
+      const style = {} as CSSStyleDeclaration;
       viewState.updateCssStyleForCell(style, GridCellType.Cell, viewRow, column);
-      expect(viewState.userChangedField(recs[0],'formulaId',false, false)).toBeFalsy();
+      expect(viewState.userChangedField(recs[0], 'formulaId', false, false)).toBeFalsy();
     });
   });
 
@@ -413,7 +424,7 @@ describe('ViewState', () => {
   });
 
   describe('general', () => {
-    it('Formula should be nullable',()=>{
+    it('should treat null/empty formula as unchanged when formula fields transition between null and empty string', () => {
 
       const vrm = new DefaultViewRecManager('dummy');
       //vrm.setViewRecs(recs);

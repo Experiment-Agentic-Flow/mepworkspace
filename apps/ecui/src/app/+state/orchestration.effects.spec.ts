@@ -101,6 +101,7 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
+      expect(router.navigate).toHaveBeenCalledTimes(1);
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
 
@@ -149,18 +150,19 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
+      expect(router.navigate).toHaveBeenCalledTimes(1);
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
     });
   });
 
   describe('selectOrCreateEstimate$', () => {
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.SelectEstimate}`, () => {
+    it('should dispatch initializeEstimateTree when SelectEstimate action is dispatched', () => {
       actions$ = hot('a', { a: new SelectEstimate('123') });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
     });
 
-    it(`should dispatch ${LayersActions.initializeEstimateTree} action on ${EstimatesActionTypes.EstimateCreated}`, () => {
+    it('should dispatch initializeEstimateTree when EstimateCreated action is dispatched', () => {
       actions$ = hot('a', { a: new EstimateCreated(undefined) });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));

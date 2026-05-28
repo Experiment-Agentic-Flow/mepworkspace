@@ -30,17 +30,19 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
 import { of, throwError } from 'rxjs';
-import { CostItem } from '../../../data/CostItem';
-import { CostType } from '../../../data/CostType';
-import { Estimate } from '../../../data/Estimate';
-import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/EstimateItem';
+import { CostItem } from '../../../data/cost-item';
+import { CostType } from '../../../data/cost-type';
+import { Estimate } from '../../../data/estimate';
+import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../../data/estimate-item';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { TypeId } from '../../../data/TypeId';
-import { EstimateDataSource, EstimateDataSourceParts } from '../../../data/EstimateDataSource';
+import { EstimateDataSource } from '../../../data/estimate-data-source';
+import { EstimateDataSourceParts } from '../../../data/estimate-data-source-parts';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
-import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../../services/estimate-change-notifier.service';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { UnitServiceStub } from '@hcworkspace/ecui/shared/units/data-access-testing';
@@ -323,58 +325,63 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeFilldown', () => {
-    it('should query and execute Filldown', () => {
-      expect(subject.executeFilldown()).toBeFalsy();
+    it('should return false when filldown cannot be queried on a non-writable estimate', () => {
+      expect(subject.executeFilldown()).toBeFalse();
 
       let state = new CommandState(true);
-      expect(subject.queryFilldown(state, 2)).toBeFalsy();
+      expect(subject.queryFilldown(state, 2)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
     });
   });
 
   describe('executeExpandAllRows', () => {
-    it('should query and execute executeExpandAllRows', () => {
+    it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryExpandAllRows(state)).toBeFalsy();
-      expect(subject.executeExpandAllRows()).toBeTruthy();
+      expect(subject.queryExpandAllRows(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeExpandAllRows()).toBeTrue();
     });
   });
 
   describe('executeCollapseAllRows', () => {
-    it('should query and execute executeCollapseAllRows', () => {
+    it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryCollapseAllRows(state)).toBeFalsy();
-      expect(subject.executeCollapseAllRows()).toBeTruthy();
+      expect(subject.queryCollapseAllRows(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeCollapseAllRows()).toBeTrue();
     });
   });
 
   describe('executeExpandRow', () => {
-    it('should query and execute executeExpandRow', () => {
+    it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryExpandRow(state)).toBeFalsy();
-      expect(subject.executeExpandRow()).toBeTruthy();
+      expect(subject.queryExpandRow(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeExpandRow()).toBeTrue();
     });
   });
 
   describe('executeCollapseRow', () => {
-    it('should query and execute executeCollapseRow', () => {
+    it('should return true when executed and disable state when queried with empty selection', () => {
       let state = new CommandState(true);
-      expect(subject.queryCollapseRow(state)).toBeFalsy();
-      expect(subject.executeCollapseRow()).toBeTruthy();
+      expect(subject.queryCollapseRow(state)).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
+      expect(subject.executeCollapseRow()).toBeTrue();
     });
   });
 
   describe('queryPrintView', () => {
-    it('should query and execute queryPrintView and executeExportView', () => {
+    it('should return true when print and export views are queried and false when actually executed', () => {
       let state = new CommandState(true);
-      expect(subject.queryPrintView(state)).toBeTruthy();
+      expect(subject.queryPrintView(state)).toBeTrue();
       expect(subject.executePrintView()).toBeFalsy();
-      expect(subject.queryExportView(state)).toBeTruthy();
+      expect(subject.queryExportView(state)).toBeTrue();
       expect(subject.executeExportView()).toBeFalsy();
     });
   });
 
   describe('deleteRows', () => {
-    it('should delete Rows', () => {
+    it('should collect deleteable ViewRecs for parent header rows with children and skip group and footer rows', () => {
       let rows = [];
 
       let parentEst = new EstimateItemParentHeader('1', '1');
@@ -399,7 +406,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeDelete', () => {
-    it('should query and execute Delete', () => {
+    it('should always return true when executed and mark state disabled when no deleteable rows are selected', () => {
       let state = new CommandState(true);
 
       spyOn(subject.viewState, 'getSelection').and.returnValue({
@@ -407,14 +414,14 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         isRowSelection: true,
       } as any);
       subject.queryDelete(state, 1);
+      expect(state.isDisabled).toBeTrue();
 
-      spyOn(subject, 'queryDelete').and.returnValue(false);
-      expect(subject.executeDelete(2)).toBeTruthy();
+      expect(subject.executeDelete(2)).toBeTrue();
     });
   });
 
   describe('cellCanBeDeleted', () => {
-    it('should cellCanBeDeleted', () => {
+    it('should return false when row or column is missing and true when field change is allowed', () => {
       let row: ViewRow;
       let col: ColumnInfo;
 
@@ -445,7 +452,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('transformForDelete', () => {
-    it('transformForDelete', () => {
+    it('should return unassigned WBS item and adjusted field name when deleting a WBS item field', () => {
       let viewRec = new EstimateItemParentHeader(new Estimate('1', 'est'), '1');
       const wbsType = new WbsType('1', 'id', 'UniFormat', 'UniFormat');
       const wbsHierarchy = new WbsHierarchy('1', wbsType.id, wbsType.name, wbsType.code);
@@ -477,7 +484,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCut', () => {
-    it('should query and execute ClipboardCut', () => {
+    it('should return false when doClipboardCopyRows fails or selection is not row or cell selection', () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -501,7 +508,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('cellCanBeCut', () => {
-    it('should cellCanBeCut', () => {
+    it('should return false when row or column is missing and true when field change is allowed for cut', () => {
       let row: ViewRow;
       let col: ColumnInfo;
 
@@ -532,7 +539,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardCopy', () => {
-    it('should query and execute ClipboardCopy', () => {
+    it('should return false when selection is neither row nor cell selection', () => {
       let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
         isSingleCell: false,
         isRowSelection: false,
@@ -549,7 +556,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('doClipboardCopyRows', () => {
-    it('Clipboard Copy Rows and Clipboard Copy cells', () => {
+    it('should return true when rows with valid data items are copied and cells are copied from valid rows', () => {
       let viewState = new ViewState();
 
       expect(subject.doClipboardCopyRows(new SpreadsheetClipboard(), [], true)).toBeFalsy();
@@ -579,7 +586,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardPaste', () => {
-    it('should execute Clipboard Paste', () => {
+    it('should paste rows and cells correctly and return appropriate success status', () => {
       subject.clipboard = new SpreadsheetClipboard();
       subject.clipboard.clipboardRawTextEntry = 'test';
       let viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({
@@ -890,7 +897,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('checkAndPasteValueToCell', () => {
-    it('should check And Paste Value To Cell', () => {
+    it('should return false when data types mismatch or paste conditions are not met', () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItemParentHeader(new Estimate('1', 'est'), '2');
       let spy = spyOn(viewState, 'getRowAtIndex').and.returnValue(row);
@@ -941,7 +948,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('fieldNameIsUnit', () => {
-    it('should check field Name Is Unit', () => {
+    it('should return true for takeoffUnit field on estimate items and false for non-unit or non-estimate-item fields', () => {
       let estimate = new EstimateItem('1', '1');
       estimate.costItemsByCode = { labor: new CostItem('1', '1') };
       expect(subject.fieldNameIsUnit(estimate, 'costItemsByCode.labor.conversion')).toBeFalsy();
@@ -954,7 +961,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('canPasteRawTextClipboardValue', () => {
-    it('should check for Pasting RawText Clipboard Value', () => {
+    it('should return false for WBS and conversion unit fields and validate format for numeric and string types', () => {
       subject.clipboard = new SpreadsheetClipboard();
       subject.clipboard.clipboardRawTextEntry = 'test';
       let cInfo = new ViewColumnInfo('', '', DataType.String);
@@ -1008,7 +1015,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('allowPasteToCell', () => {
-    it('should check and allow paste to cell', () => {
+    it('should validate WBS field matching, unit existence, formula existence, and data type compatibility before allowing paste', () => {
       let copied = new SpreadsheetClipboardCell(1, 1);
       copied.fieldName = 'wbsItemsByCode.UniFormat.code';
       copied.dataType = DataType.String;
@@ -1112,7 +1119,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('queryClipboardPasteInsert', () => {
-    it('should query Clipboard Paste Insert', () => {
+    it('should return true when clipboard has estimate items and a valid row is selected in takeoff view', () => {
       expect(subject.queryClipboardPasteInsert(new CommandState())).toBeFalsy();
 
       let viewInfo = new ViewInfo();
@@ -1130,7 +1137,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
       expect(subject.queryClipboardPasteInsert(new CommandState())).toBeTruthy();
     });
 
-    it('should fail query Clipboard Paste Insert when cross-estimate paste', () => {
+    it('should return false when pasting rows from a different source estimate', () => {
       const estimateSource = new Estimate('id-source');
       const estimateDest = new Estimate('id-dest');
 
@@ -1151,7 +1158,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('doQueryClipboardPasteInsert', () => {
-    it('should Query Clipboard Paste Insert 2', () => {
+    it('should return true when first clipboard row is an estimate item or contains valid rows to insert', () => {
       let clipRow = new SpreadsheetClipboardRow();
       clipRow.entity = new EstimateItem('1', '1');
       let clipRows = [];
@@ -1187,7 +1194,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('executeClipboardPasteInsert', () => {
-    it('should execute Clipboard Paste Insert', () => {
+    it('should return true and maintain clipboard entries when row is not found at the insertion index', () => {
       subject.clipboard = new SpreadsheetClipboard();
       let estimate = new Estimate('1', '1');
       const ei = new EstimateItem('eid', '1');
@@ -1230,7 +1237,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('allowableLabEqValue', () => {
-    it('should allowableLabEqValue', () => {
+    it('should return false when no matching value is found in estimate lab and equipment repositories', () => {
       let estimate = new Estimate('1', '1');
       let ci = new CostItem(estimate, '123');
       let match = false;
@@ -1267,15 +1274,16 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('queryCombineLikeItems', () => {
-    it('should query CombineLikeItems', () => {
+    it('should return true and enable state when viewRecTypeId matches estimate item type', () => {
       const state = new CommandState(false);
       viewState.viewRecTypeId = EstimateItem.typeId;
       expect(subject.queryCombineLikeItems(state)).toBe(true);
+      expect(state.isDisabled).toBeFalse();
     });
   });
 
   describe('executeCombineLikeItems', () => {
-    it('should execute CombineLikeItems', () => {
+    it('should enable combineLikeItemsIsEnabled on viewState when executed', () => {
       viewState.viewRecTypeId = EstimateItem.typeId;
       expect(subject.viewState.combineLikeItemsIsEnabled).toBeFalse();
       subject.executeCombineLikeItems();
@@ -1284,7 +1292,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('queryAddNew', () => {
-    it('should query AddNew', () => {
+    it('should return true when estimate is not read-only and false when it is read-only', () => {
       const state = new CommandState(false);
       const estimate = new Estimate('1', 'est');
       const estimateViewRecManager = new EstimateViewRecManager(
@@ -1300,13 +1308,16 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
       estimate.readOnly = false;
       expect(subject.queryAddNew(state, 1)).toBe(true);
+      expect(state.isDisabled).toBeFalse();
+
       estimate.readOnly = true;
       expect(subject.queryAddNew(state, 1)).toBe(false);
+      expect(state.isDisabled).toBeTrue();
     });
   });
 
   describe('executeAddNew', () => {
-    it('should execute AddNew', () => {
+    it('should call addItem on estimateDataAccess and return true when executed', () => {
       const estimate = new Estimate('1', 'est');
       const estimateViewRecManager = new EstimateViewRecManager(
         subject.viewState,
@@ -1333,7 +1344,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('addNewSuccess', () => {
-    it('should addNewSuccess', () => {
+    it('should notify grid of data change when add new item succeeds', () => {
       const estimate = new Estimate('1', 'est');
       const estimateItem = new EstimateItem(estimate, 'estimateItemId2');
       const estimateViewRecManager = new EstimateViewRecManager(
@@ -1364,7 +1375,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('addNewFailed', () => {
-    it('should addNewFailed', () => {
+    it('should show snackbar error notification when add new item fails', () => {
       const estimate = new Estimate('1', 'est');
       const estimateItem = new EstimateItem(estimate, 'estimateItemId2');
       const estimateViewRecManager = new EstimateViewRecManager(
@@ -1395,14 +1406,15 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
   });
 
   describe('queryModifyCells', () => {
-    it('should query ModifyCells', () => {
+    it('should return true and enable state when queryModifyCells is called', () => {
       let state = new CommandState(true);
       expect(subject.queryModifyCells(state)).toBe(true);
+      expect(state.isDisabled).toBeFalse();
     });
   });
 
   describe('executeModifyCells', () => {
-    it('should execute ModifyCells', () => {
+    it('should open modify cells modal and return true when executed with valid estimate view rec manager', () => {
       let estimate = new Estimate('1', '1');
       const ei = new EstimateItem('eid', '1');
       let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };

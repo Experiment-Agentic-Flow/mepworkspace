@@ -1,24 +1,19 @@
+import { ProjectsFilterState, ProjectsFilterValue } from '@hcworkspace/fabui/projects/model';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FilterSelectionState } from '@hcworkspace/fabui/shared/filter-panel';
-import { ProjectsFilterState, ProjectsFilterValue } from '../project-list-filter/project-list-filter.component';
 
 export interface ProjectsFilterDateRange {
   dateFrom: string | null;
   dateTo: string | null;
 }
 
-type ProjectsFilterSectionId =
-  | 'status'
-  | 'priority'
-  | 'projectType'
-  | 'assignedShop'
-  | 'company';
+type ProjectsFilterSectionId = 'status' | 'projectType' | 'assignedShop' | 'generalContractor' | 'tags';
 
 type ProjectsFilterMappedStateKey =
   | 'selectedStatus'
-  | 'selectedPriority'
   | 'selectedProjectType'
   | 'selectedAssignedShop'
-  | 'selectedCompany';
+  | 'selectedGeneralContractor';
 
 interface ProjectsStateSectionMapping {
   sectionId: ProjectsFilterSectionId;
@@ -29,11 +24,18 @@ type ProjectsFilterMappedState = Record<ProjectsFilterMappedStateKey, ProjectsFi
 
 const SECTION_MAPPINGS: ProjectsStateSectionMapping[] = [
   { sectionId: 'status', stateKey: 'selectedStatus' },
-  { sectionId: 'priority', stateKey: 'selectedPriority' },
   { sectionId: 'projectType', stateKey: 'selectedProjectType' },
   { sectionId: 'assignedShop', stateKey: 'selectedAssignedShop' },
-  { sectionId: 'company', stateKey: 'selectedCompany' },
+  { sectionId: 'generalContractor', stateKey: 'selectedGeneralContractor' },
 ];
+
+function normalizeTags(values: string[] | undefined): string[] {
+  if (!values) {
+    return [];
+  }
+
+  return values.filter((value) => !!value && value !== 'all');
+}
 
 function toSelectionArray(value: string | string[] | undefined): string[] {
   if (!value || value === 'all') {
@@ -66,6 +68,7 @@ export function buildSelectionStateFromProjectsFilterState(state: ProjectsFilter
   SECTION_MAPPINGS.forEach(({ sectionId, stateKey }) => {
     selectionState[sectionId] = toSelectionArray(state[stateKey]);
   });
+  selectionState['tags'] = normalizeTags(state.selectedTags);
 
   return selectionState;
 }
@@ -96,11 +99,10 @@ export function buildProjectsFilterStateFromSelection(
   const nextState: ProjectsFilterState = {
     searchTerm: currentState?.searchTerm || '',
     selectedStatus: 'all',
-    selectedPriority: 'all',
     selectedProjectType: 'all',
     selectedDueDate: 'all',
     selectedAssignedShop: 'all',
-    selectedCompany: 'all',
+    selectedGeneralContractor: 'all',
     selectedTags: currentState?.selectedTags || [],
     sortBy: currentState?.sortBy || 'number',
   };
@@ -109,6 +111,7 @@ export function buildProjectsFilterStateFromSelection(
   SECTION_MAPPINGS.forEach(({ sectionId, stateKey }) => {
     mappedState[stateKey] = toFilterValue(selectionState[sectionId]);
   });
+  nextState.selectedTags = normalizeTags(selectionState['tags']);
 
   const fromValue = dateRange.dateFrom ?? '';
   const toValue = dateRange.dateTo ?? '';

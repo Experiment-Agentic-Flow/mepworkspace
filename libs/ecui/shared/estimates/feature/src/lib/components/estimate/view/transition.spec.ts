@@ -307,8 +307,9 @@ describe('Transition', () => {
   });
 
   describe('getCostTypes', () => {
-    it('should get-set-CostTypes', () => {
+    it('should return empty array when cost types DTOs are empty or undefined', () => {
       EstimateDataSource.buildMockEstimate(estimate);
+
       transition.setCostTypes([]);
       let got = transition.getCostTypes(estimate);
       expect(got.length).toBe(0);
@@ -316,25 +317,30 @@ describe('Transition', () => {
       transition.setCostTypes(undefined);
       got = transition.getCostTypes(estimate);
       expect(got.length).toBe(0);
+    });
 
+    it('should return mapped CostType array with correct properties when DTOs are provided', () => {
       const ct = new CostTypeDto();
       ct.id = '1';
       ct.name = 'name';
       ct.code = 'code';
       const est = new Estimate('2', 'estName');
-      const costTypes = [ct];
-      transition.setCostTypes(costTypes);
-      got = transition.getCostTypes(est);
+
+      transition.setCostTypes([ct]);
+      const got = transition.getCostTypes(est);
+
       expect(got.length).toBe(1);
+      expect(got[0].name).toBe('name');
+      expect(got[0].code).toBe('code');
     });
   });
 
   describe('estimate', () => {
-    it('should get-set-estimate', () => {
+    it('should return the set estimate when estimate getter is called', () => {
       EstimateDataSource.buildMockEstimate(estimate);
       transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
       const got = transition.estimate;
-      expect(got === estimate).toBeTruthy();
+      expect(got).toBe(estimate);
     });
   });
 
@@ -440,23 +446,25 @@ describe('Transition', () => {
     });
 
     it('should include isActive field when alternates are enabled', () => {
-      const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
-      estimate.enableAlternates = true;
+      const { estimate: localEstimate } = createEstimateWithLaborCostType(false);
+      localEstimate.enableAlternates = true;
 
-      transition.setupFieldInfos(estimate);
+      transition.setupFieldInfos(localEstimate);
 
-      const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
+      const allEstimateItemFields = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId);
+      const isActiveField = allEstimateItemFields.find((field) => field.fieldName === 'isActive');
 
       expect(isActiveField).not.toBe(undefined);
     });
 
     it('should not include isActive field when alternates are disabled', () => {
-      const { estimate: estimate, laborCostType } = createEstimateWithLaborCostType(false);
-      estimate.enableAlternates = false;
+      const { estimate: localEstimate } = createEstimateWithLaborCostType(false);
+      localEstimate.enableAlternates = false;
 
-      transition.setupFieldInfos(estimate);
+      transition.setupFieldInfos(localEstimate);
 
-      const isActiveField = (transition as any).allEstimateItemFields.find((field) => field.fieldName == 'isActive');
+      const allEstimateItemFields = localEstimate.getFieldInfosByTypeId(EstimateItem.typeId);
+      const isActiveField = allEstimateItemFields.find((field) => field.fieldName === 'isActive');
 
       expect(isActiveField).toBe(undefined);
     });
@@ -478,7 +486,7 @@ describe('Transition', () => {
   });
 
   describe('loadNewWbsHierarchy', () => {
-    it('should load New Wbs Types', () => {
+    it('should update viewRecFieldInfos when loadNewWbsHierarchy is called with a wbs hierarchy', () => {
       EstimateDataSource.buildMockEstimate(estimate);
       transition.setEstimate(estimate, new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier));
 
@@ -487,6 +495,7 @@ describe('Transition', () => {
       transition.loadNewWbsHierarchy(wbsHierarchy, TypeId.EstimateItem);
 
       expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
+      expect(Array.isArray(transition.viewState.viewRecFieldInfos)).toBeTrue();
     });
   });
 

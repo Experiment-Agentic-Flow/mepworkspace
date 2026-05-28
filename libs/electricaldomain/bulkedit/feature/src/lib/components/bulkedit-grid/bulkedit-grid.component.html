@@ -1,4 +1,4 @@
-<div class="bulkedit-grid">
+<div class="bulkedit-grid" *transloco="let t">
   <dx-data-grid
   bulkeditFilterHeaderBtn
   [dataSource]="dataSource()"
@@ -84,8 +84,8 @@
   ></dxo-data-grid-column-chooser>
 
   <dxo-data-grid-load-panel
-    [enabled]="true"
-    [text]="'Loading…'"
+    [enabled]="false"
+    [text]="t('bulkedit.window.loadingState')"
   ></dxo-data-grid-load-panel>
 
   <div #customCellTemplate *dxTemplate="let cellInfo of 'euroClassCellTemplate'">
@@ -104,6 +104,24 @@
     </custom-cpc-editor>
   </div>
 
+  <div #customDesignAllowanceCellTemplate *dxTemplate="let cellInfo of 'designAllowanceCellTemplate'">
+    <custom-design-allowance-editor
+      [cellInfoIp]="cellInfo"
+      [lengthIp]="cellInfo.data.length"
+      [designAllowanceIp]="cellInfo.data.designAllowance"
+      [selectedCableId]="cellInfo.data.id">
+    </custom-design-allowance-editor>
+  </div>
+
   <ng-content></ng-content>
   </dx-data-grid>
+
+  <dx-load-panel
+    [visible]="isLoading()"
+    [message]="loadingText()"
+    [position]="loadPanelPosition"
+    [showIndicator]="true"
+    [showPane]="true"
+    [shading]="false"
+  ></dx-load-panel>
 </div>

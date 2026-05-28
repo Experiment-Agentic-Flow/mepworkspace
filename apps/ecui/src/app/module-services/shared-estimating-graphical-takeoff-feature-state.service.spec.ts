@@ -217,7 +217,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('getDrawingOverlays', () => {
-    it('should call getDrawingOverlays from DrawingsFacade', () => {
+    it('should call getDrawingOverlays on DrawingsFacade with the provided estimateId', () => {
       const estimateId = 'estimateId';
       const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
 
@@ -227,31 +227,30 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       subject.getDrawingOverlays(estimateId);
 
-      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalled();
+      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalledWith(estimateId);
     });
   });
 
   describe('deleteDrawingOverlay', () => {
-    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
-      const estimateId = 'estimateId';
+    it('should call deleteDrawingOverlay on DrawingsFacade with the provided drawingOverlayId', () => {
+      const drawingOverlayId = 'overlayId';
       const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.drawingOverlays$ = of([overlayMock]);
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.deleteDrawingOverlay(estimateId);
+      subject.deleteDrawingOverlay(drawingOverlayId);
 
-      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalled();
+      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalledWith(drawingOverlayId);
     });
   });
 
   describe('linkAnnotationGroup', () => {
-    it('should throw a not implemented error', () => {
+    it('should throw a not implemented error when called', () => {
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-      spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
-      expect(subject.linkAnnotationGroup).toThrowError('linkAnnotationGroup is not implemented');
+      expect(() => subject.linkAnnotationGroup()).toThrowError('linkAnnotationGroup is not implemented');
     });
   });
 });

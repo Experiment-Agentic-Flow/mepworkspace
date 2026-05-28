@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FileGenerationFacade } from '@hcworkspace/building-materials-publications/file-generation/data-access';
 import { WIZARD_STEPS_TITLE, Manufacturer } from '@hcworkspace/building-materials-publications/file-generation/model';
 import { Subject } from 'rxjs';
+import { DevextremeDatagridUtils } from '../../../utils';
 import { SelectManufacturerComponent } from './select-manufacturer.component';
 
 describe('SelectManufacturerComponent', () => {
@@ -31,6 +32,8 @@ describe('SelectManufacturerComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
+
     manufacturersSubject = new Subject<Manufacturer[]>();
     fileGenerationFacadeMock = {
       getManufacturers: jest.fn(),
@@ -94,38 +97,47 @@ describe('SelectManufacturerComponent', () => {
   });
 
   it('should do nothing in resetFilters when dataGrid is not available', () => {
-    (component as any).dataGrid = undefined;
+    const clearAllFiltersSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllFilters');
+    const clearAllSortingSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllSorting');
 
     expect(() => component.resetFilters()).not.toThrow();
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect(clearAllFiltersSpy).toHaveBeenCalledWith(undefined);
+    expect(clearAllSortingSpy).toHaveBeenCalledWith(undefined);
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
   it('should clear filters and update state in resetFilters when dataGrid is available', () => {
-    const clearFilter = jest.fn();
-    const getCombinedFilter = jest.fn().mockReturnValue(null);
-    (component as any).dataGrid = { instance: { clearFilter, getCombinedFilter } };
+    const clearAllFiltersSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllFilters');
+    const clearAllSortingSpy = jest.spyOn(DevextremeDatagridUtils, 'clearAllSorting');
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
 
     component.resetFilters();
 
-    expect(clearFilter).toHaveBeenCalled();
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect(clearAllFiltersSpy).toHaveBeenCalledWith(dataGridMock);
+    expect(clearAllSortingSpy).toHaveBeenCalledWith(dataGridMock);
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 
-  it('should set isFilterApplied to true when a filter is active', () => {
-    const getCombinedFilter = jest.fn().mockReturnValue([['field', '=', 'value']]);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+  it('should set isFilterSortingApplied to true when a filter is active', () => {
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
+    jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(true);
+    jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
-    (component as any).updateFilterAppliedState();
+    (component as any).updateFilterSortingAppliedState();
 
-    expect((component as any).isFilterApplied()).toBe(true);
+    expect((component as any).isFilterSortingApplied()).toBe(true);
   });
 
-  it('should set isFilterApplied to false when no filter is active', () => {
-    const getCombinedFilter = jest.fn().mockReturnValue(null);
-    (component as any).dataGrid = { instance: { getCombinedFilter } };
+  it('should set isFilterSortingApplied to false when no filter is active', () => {
+    const dataGridMock = { instance: {} };
+    (component as any).dataGrid = dataGridMock;
+    jest.spyOn(DevextremeDatagridUtils, 'hasFilterApplied').mockReturnValue(false);
+    jest.spyOn(DevextremeDatagridUtils, 'hasSortingApplied').mockReturnValue(false);
 
-    (component as any).updateFilterAppliedState();
+    (component as any).updateFilterSortingAppliedState();
 
-    expect((component as any).isFilterApplied()).toBe(false);
+    expect((component as any).isFilterSortingApplied()).toBe(false);
   });
 });

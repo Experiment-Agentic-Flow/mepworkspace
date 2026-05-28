@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import {
@@ -317,7 +317,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     this.wbsItemsBrowser.languageChanged();
   }
 
-  private translate(key: string, params?: HashMap<any>, lang?: string) {
+  private translate(key: string, params?: Record<string, unknown>, lang?: string) {
     if (this.translation) {
       return this.translation.translate(key, params, lang);
     }
@@ -325,7 +325,7 @@ export class ChooseWbsItemComponent implements OnInit, OnChanges, OnDestroy, Mod
     return key;
   }
 
-  private translateBrowserKey(key: string, params?: HashMap<any>, lang?: string) {
+  private translateBrowserKey(key: string, params?: Record<string, unknown>, lang?: string) {
     return this.translate("itemsOrAssembliesBrowser." + key, params, lang);
   }
 

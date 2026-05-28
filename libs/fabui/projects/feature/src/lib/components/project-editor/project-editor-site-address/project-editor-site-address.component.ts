@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { ProjectWizardLocationComponent } from '../../project-wizard/project-wizard-location/project-wizard-location.component';
-import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-wizard.models';
+import { Project } from '@hcworkspace/fabui/projects/model';
 
 @Component({
   selector: 'fabui-project-editor-site-address',
@@ -10,7 +10,7 @@ import { ProjectWizardDraft } from '../../project-wizard/project-wizard/project-
   templateUrl: './project-editor-site-address.component.html',
 })
 export class ProjectEditorSiteAddressComponent {
-  readonly project = input.required<Partial<ProjectWizardDraft>>();
-  readonly valueChange = output<Partial<ProjectWizardDraft>>();
+  readonly project = input.required<Partial<Project>>();
+  readonly valueChange = output<Partial<Project>>();
   readonly validityChange = output<boolean>();
 }

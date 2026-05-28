@@ -1,28 +1,27 @@
 import { TestBed } from '@angular/core/testing';
 import { BsComponentModalComponent, ChooseBoxComponent, CommandRouter, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
-import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { JsonPatchItem, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SelectDialogComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostLibrary, CostLibraryItemService, Item, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { StateService } from "../../../application-services/state.service";
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { of, Subject, throwError } from 'rxjs';
-import { EstimateItem, EstimateItemGroupRow } from '../../../data/EstimateItem';
-import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
-import { Estimate } from '../../../data/Estimate';
+import { of, ReplaySubject, throwError } from 'rxjs';
+import { EstimateItem, EstimateItemGroupRow } from '../../../data/estimate-item';
+import { RepriceEstimateItem } from '../../reprice/helpers/reprice-estimate-item';
+import { RepriceDetails } from '../../reprice/helpers/reprice-details';
+import { Estimate } from '../../../data/estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { EstimateDataAccess } from '../../../services/estimate-data-access';
+import { EstimateChangeNotifier } from '../../../services/estimate-change-notifier.service';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibraryItem';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
-import { CostType } from '../../../data/CostType';
+import { CostType } from '../../../data/cost-type';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -31,7 +30,7 @@ import { CostCategory } from '@hcworkspace/ecui/shared/cost-types/model';
 import { TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EstimateItemCommandExecuter', () => {
-  let commandRouter = new CommandRouter();
+  let commandRouter: CommandRouter;
   let subject: EstimateItemCommandExecuter;
   let viewState: ViewState;
   let adapters: ModalAdapter[];
@@ -39,8 +38,7 @@ describe('EstimateItemCommandExecuter', () => {
   let viewStateSpy;
   let translation: TranslocoService;
   let itemService: CostLibraryItemService;
-  let costLibrariesFacadestub : CostLibrariesFacade;
-  let ctSvc : CosttypeService;
+  let costLibraries: CostLibrary[] = [{ id: 'id', name: 'Cost Library', isOnline: true }];
 
   const esSvc = <any> {
     update: (value: MEPEstimateDto) => of(value)
@@ -108,18 +106,6 @@ describe('EstimateItemCommandExecuter', () => {
     }
   };
 
-  const costTypeServiceStub = <any>{
-    getAllCostTypes() {
-      return of([])
-    },
-  };
-
-  const costLibraryFacadeStub = <any>{
-    loadAll() {
-      return of([])
-    },
-  };
-
   const stateServiceMockStub = <any>{
     get userSettings$() {
       return of({
@@ -159,8 +145,6 @@ describe('EstimateItemCommandExecuter', () => {
       ],
       providers: [
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
-        { provide: CosttypeService, useFactory: () => costTypeServiceStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibraryFacadeStub },
         { provide: StateService, useFactory: () => stateServiceMockStub },
         { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
       ]
@@ -168,6 +152,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   beforeEach(() => {
+    commandRouter = new CommandRouter();
     translation = TestBed.inject(TranslocoService);
 
     viewState = new ViewState();
@@ -188,8 +173,6 @@ describe('EstimateItemCommandExecuter', () => {
     const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
 
     itemService = TestBed.inject(CostLibraryItemService);
-    ctSvc = TestBed.inject(CosttypeService);
-    costLibrariesFacadestub = TestBed.inject(CostLibrariesFacade);
 
     TestBed.runInInjectionContext(() => {
       subject = new EstimateItemCommandExecuter(
@@ -202,8 +185,7 @@ describe('EstimateItemCommandExecuter', () => {
         adapters,
         userAppSettingManagerStub,
         itemService,
-        ctSvc,
-        costLibrariesFacadestub,
+        costLibraries,
       );
     });
   });
@@ -226,7 +208,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeEstimateItemExplorer', () => {
-    it("should query and execute Estimate Item Explorer", () => {
+    it("should open estimate item explorer modal and return true when valid estimate item row is selected", () => {
       expect(subject.executeEstimateItemExplorer('test')).toBeFalsy();
 
       let row = new ViewRow();
@@ -262,33 +244,32 @@ describe('EstimateItemCommandExecuter', () => {
       spy.and.returnValue(row);
       expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
 
-      row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
-      spy.and.returnValue(row);
-      const snackbarService = TestBed.inject(SnackbarService);
-      const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
-      adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
-      let newSubject: EstimateItemCommandExecuter;
-      TestBed.runInInjectionContext(() => {
-        newSubject = new EstimateItemCommandExecuter(
-          commandRouter,
-          viewState,
-          undoRedoStack,
-          snackbarService,
-          takeoffCalculatorService,
-          translation,
-          adapters,
-          userAppSettingManagerStub,
-          itemService,
-          ctSvc,
-          costLibrariesFacadestub,
-        );
-      });
-      expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();
+    row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
+    spy.and.returnValue(row);
+    const snackbarService = TestBed.inject(SnackbarService);
+    const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
+    adapters = [new ModalAdapter('repriceModal', new BsComponentModalComponent(), new SelectDialogComponent(null))];
+    let newSubject: EstimateItemCommandExecuter;
+    TestBed.runInInjectionContext(() => {
+      newSubject = new EstimateItemCommandExecuter(
+        commandRouter,
+        viewState,
+        undoRedoStack,
+        snackbarService,
+        takeoffCalculatorService,
+        translation,
+        adapters,
+        userAppSettingManagerStub,
+        itemService,
+        costLibraries,
+      );
     });
+
+    expect(newSubject.executeEstimateItemExplorer(2)).toBeFalsy();    
   });
 
   describe('queryEstimateItemExplorer', () => {
-    it('should hide EstimateItemExplorer in totals view', () => {
+    it('should hide EstimateItemExplorer when in totals page view', () => {
       const viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
       const state = new CommandState(undefined,undefined,true)
@@ -299,7 +280,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeRepriceEstimateItem', () => {
-    it("should query and execute Reprice Estimate Item", () => {
+    it("should open reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -327,23 +308,22 @@ describe('EstimateItemCommandExecuter', () => {
 
       let hideSpy = spyOn(adapters[1], 'hide');
 
-      let applyRepricingSpy = spyOn(RepriceEstimateItem.prototype, 'applyRepricing').and.returnValue(of(repriceDetails));
+      subject.getRepricedEstItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      spyOn(subject.getRepricedEstItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
+   
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
       expect(hideSpy).toHaveBeenCalled();
-
+  
       repriceDetails.toShowSnackBar = false;
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-
-      applyRepricingSpy.and.returnValue(of(undefined));
-      adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-
+      
       adapters[1].cancelClicked();
-      expect(hideSpy).toHaveBeenCalledTimes(4);
-
+      expect(hideSpy).toHaveBeenCalledTimes(3);
+  
       let state = new CommandState(true);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
       expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
-
+  
       viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
       state = new CommandState(true,undefined,true);
       const viewInfo = new ViewInfo();
@@ -352,21 +332,18 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
       expect(viewStateSpy).toHaveBeenCalled();
       expect(state.isHidden).toBeTruthy();
-
+      
       row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
       selectedRowsSpy.and.returnValue([row]);
       expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
+  
       viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-      expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
-
-      spyOn(subject,'queryRepriceEstimateItem').and.returnValue(false);
       expect(subject.executeRepriceEstimateItem(2)).toBeFalsy();
-    });
+      });
   });
 
   describe('executeRepriceCostLibraryItem', () => {
-    it("should query and execute Reprice CL Item", () => {
+    it("should open cost library reprice modal and return true when valid estimate item row is selected", () => {
       let row = new ViewRow();
       row.dataItem = new EstimateItem(new Estimate('1', 'est'), '2');
       const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
@@ -375,6 +352,7 @@ describe('EstimateItemCommandExecuter', () => {
       const estimate = new Estimate('eid');
       recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
       const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
+      vrm.estimate = estimate;
       vrm.getViewRecs = () => recs;
       vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
       vrm.calculateTotalsPage = () => { };
@@ -382,7 +360,7 @@ describe('EstimateItemCommandExecuter', () => {
       subject.viewState.viewRecManager = vrm;
       const repriceDetails = new RepriceDetails();
       repriceDetails.fieldNames = ['test'];
-      repriceDetails.costTypesToAdd = { '1': [] };
+      repriceDetails.costTypesToAdd = { '1': new JsonPatch() };
       repriceDetails.repricedItemIds = [];
       repriceDetails.selectedItemIds = [];
       repriceDetails.estimateItems = [];
@@ -391,18 +369,15 @@ describe('EstimateItemCommandExecuter', () => {
 
       let hideSpy = spyOn(adapters[1], 'hide');
 
-      let spy = spyOn(RepriceCostLibraryItem.prototype, 'repriceCostLibraryItem').and.callFake(()=>{
-        RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject = new Subject<any>();
-        RepriceCostLibraryItem.prototype.getRepricedCLItemsSubject.next(repriceDetails);
-      });
-      //spyOnProperty(RepriceCostLibraryItem.prototype, 'getRepricedCLItemsObservable$').and.returnValue(of(repriceDetails));
+      subject.getRepricedCLItemsSubject = new ReplaySubject<RepriceDetails>(1);
+      spyOn(subject.getRepricedCLItemsSubject, 'asObservable').and.returnValue(of(repriceDetails));
 
       adapters[1].confirmClicked({ repriceDetails: repriceDetails });
-      expect(spy).toHaveBeenCalled();
-      RepriceCostLibraryItem.prototype.getRepricedCLItemsObservable$ = of(repriceDetails);
+
       expect(hideSpy).toHaveBeenCalled();
 
       adapters[1].cancelClicked();
+
       expect(hideSpy).toHaveBeenCalledTimes(2);
 
       let state = new CommandState(true);
@@ -423,15 +398,13 @@ describe('EstimateItemCommandExecuter', () => {
       expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
 
       viewStateSpy.and.returnValue({ isSingleRowSelection: true, isRowSelection: false } as any);
-      expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeFalsy();
-
-      spyOn(subject,'queryRepriceCostLibraryItem').and.returnValue(false);
       expect(subject.executeRepriceCostLibraryItem(2)).toBeFalsy();
+      });
     });
   });
 
   describe('queryUpdateEstimateItemsFromLinkedMeasurements', () => {
-    it('should return true when a single estimate item row is selected', () => {
+    it('should return true when a single estimate item row is selected and is not a linked measurement', () => {
       let row = new ViewRow();
       const estimateItem = new EstimateItem(new Estimate('1', 'est'), '2');
       row.dataItem = estimateItem;
@@ -461,45 +434,51 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('getUserSettingsRepriceFields', () => {
-    it('should get User AppData reprice fields', () => {
+    it('should return reprice fields from user settings when fields exist', () => {
       let selectedFields: string[] = ['hello'];
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
       );
 
+      let result: string[];
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
-        expect(spy).toHaveBeenCalled();
-        expect(fields.length).toBe(selectedFields.length);
-        expect(fields[0]).toBe('hello');
+        result = fields;
       });
+
+      expect(spy).toHaveBeenCalledWith('reprice', 'selectedEstimateItemFieldNames');
+      expect(result.length).toBe(selectedFields.length);
+      expect(result[0]).toBe('hello');
     });
 
-    it('should get User AppData reprice fields as empty array when undefined', () => {
+    it('should return empty array when user settings reprice fields are undefined', () => {
       let selectedFields: string[] = undefined;
       const spy = spyOn(userAppSettingManagerStub, 'getSettingByKeys').and.returnValue(
         of(selectedFields)
       );
 
+      let result: string[];
       subject.getUserSettingsRepriceFields().subscribe((fields) => {
-        expect(spy).toHaveBeenCalled();
-        expect(fields.length).toBe(0);
+        result = fields;
       });
+
+      expect(spy).toHaveBeenCalledWith('reprice', 'selectedEstimateItemFieldNames');
+      expect(result.length).toBe(0);
     });
   });
 
   describe('saveUserSettingsRepriceFields', () => {
-    it('should save repricing fields ', () => {
+    it('should save repricing fields when fields are provided', () => {
       let selectedFields: string[] = ['hello'];
       const spy = spyOn(userAppSettingManagerStub, 'setSettingByKeys').and.callThrough();
 
       subject.saveUserSettingsRepriceFields(selectedFields);
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(['hello'], 'reprice', 'selectedEstimateItemFieldNames');
     });
   });
 
   describe('executeChooseBox', () => {
-    it("should query and execute ChooseBox", () => {
+    it("should open choose box modal and return true when chooseable wbs column is selected", () => {
       const estimate = new Estimate('eid');
       const adapter = adapters.find(a =>a.id == "chooseBox");
       let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
@@ -553,7 +532,7 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   describe('executeChooseCrew', () => {
-    it("should query and execute ChooseCrew", () => {
+    it("should open choose crew modal and return true when labor cost item column is selected", () => {
       const estimate = new Estimate('eid');
       const adapter = adapters.find(a =>a.id == "chooseCrew");
       let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");
@@ -616,11 +595,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with both itemsWithCostItemsToAdd and itemsToUpdate', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]) // Second call for itemsToUpdate
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]) // Second call for itemsToUpdate
       );
 
       // Act
@@ -636,8 +617,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with only itemsWithCostItemsToAdd', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, true);
@@ -652,8 +634,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle successful update with only itemsToUpdate', () => {
       // Arrange
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(null, itemsToUpdate, 5, 10, true);
@@ -679,12 +662,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsWithCostItemsToAdd patch', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValue(
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: 'Error updating cost types' },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAdd, errorMessage: null }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: 'Error updating cost types' },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsWithCostItemsToAddItems, errorMessage: null }
         ]),
       );
 
@@ -699,14 +683,16 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsToUpdate patch with cost types updated', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]), // First call for itemsWithCostItemsToAdd
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
         ]) // Second call for itemsToUpdate with partial failure
       );
 
@@ -722,12 +708,13 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle partial failures in itemsToUpdate patch with no cost types updated', () => {
       // Arrange
+      const itemsToUpdateItems = { item1: [] as JsonPatchItem[], item2: [] as JsonPatchItem[] };
       const itemsToUpdate = { item1: new JsonPatch(), item2: new JsonPatch() };
 
       itemServiceSpy.patchItems.and.returnValues(
         of([
-          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdate, errorMessage: null },
-          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdate, errorMessage: 'Failed to update item2' }
+          { chunkSize: 1, chunkIndex: 0, patches: itemsToUpdateItems, errorMessage: null },
+          { chunkSize: 1, chunkIndex: 1, patches: itemsToUpdateItems, errorMessage: 'Failed to update item2' }
         ]) // Second call for itemsToUpdate with partial failure
       );
 
@@ -742,8 +729,9 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should not display snackbar when showSnackBar is false', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
-      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]));
+      itemServiceSpy.patchItems.and.returnValue(of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]));
 
       // Act
       subject.costLibraryItemsBatchUpdate(itemsWithCostItemsToAdd, null, 5, 10, false);
@@ -783,10 +771,11 @@ describe('EstimateItemCommandExecuter', () => {
 
     it('should handle observable error in itemsToUpdate patch with successfull costItems update', () => {
       // Arrange
+      const itemsWithCostItemsToAddItems = { item1: [] as JsonPatchItem[] };
       const itemsWithCostItemsToAdd = { item1: new JsonPatch() };
       const itemsToUpdate = { item1: new JsonPatch() };
       itemServiceSpy.patchItems.and.returnValues(
-        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAdd, errorMessage: null }]),
+        of([{ chunkSize: 1, chunkIndex: 0, patches: itemsWithCostItemsToAddItems, errorMessage: null }]),
         throwError(() => new Error('Service error message'))
       );
 

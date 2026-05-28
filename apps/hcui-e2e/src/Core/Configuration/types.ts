@@ -42,6 +42,21 @@ export interface ILogin {
    * After resolution: the actual email address.
    */
   userName: string;
+  /**
+   * Optional display name as shown by the application (e.g. "Ajit CA Electrical").
+   *
+   * This field is intentionally **not read** by test assertions. The canonical
+   * source for the authenticated user's display name is the auth token file —
+   * use `extractDisplayName(AUTH_FILE)` from `src/Auth/token-helper.ts` instead.
+   * That function reads `mepauthenticate.token.name` from the Playwright
+   * storageState, which always reflects the actual account regardless of who
+   * runs the automation.
+   *
+   * The field is retained in the interface for documentation purposes and for
+   * any tooling that may need to render a human-readable label alongside the
+   * environment config (e.g. CLI scripts, reports).
+   */
+  displayName?: string;
   additionalUrlQueryParams?: IUrlQueryParam[];
 }
 
@@ -103,6 +118,266 @@ export interface IProject {
 }
 
 /**
+ * Request body sent to POST /estimatedata/estimateorchestrator/estimate.
+ *
+ * This is the same orchestrator payload the HCUI app uses when the user
+ * clicks "Create Estimate" in the UI; we replicate the minimal shape needed
+ * to seed a test estimate inside an existing Project.
+ */
+export interface ICreateEstimateRequest {
+  readonly transactionId?: string;
+  readonly isNewProject: boolean;
+  readonly correlationId: string;
+  readonly templateEstimateId?: string;
+  readonly newEstimate: {
+    readonly name: string;
+    readonly region?: unknown;
+    readonly industry?: unknown;
+    readonly estimatorName?: string;
+    readonly [key: string]: unknown;
+  };
+  /**
+   * Owning project's id. Optional because when `isNewProject` is true the
+   * orchestrator generates the project itself; sending an empty string
+   * here makes the saga treat it as a literal id and skip the create
+   * step. Mirrors the production `projectInfo.projectId` shape from
+   * `manage-estimate.component.ts` which leaves the field `undefined` in
+   * that path.
+   */
+  readonly projectId?: string;
+  readonly projectName: string;
+  readonly trimbleConnectLicenseId: string;
+  readonly customerForestId?: string;
+  readonly options?: Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Fields surfaced in the Create / Edit Estimate modal in the UI.
+ *
+ * All dropdown values are stored as the option label text exactly as it
+ * appears in the UI (e.g. "Electrical", "Hours"). Confirm each value via
+ * an ARIA snapshot of the Create Estimate modal before running the test.
+ *
+ * submitByDate is stored as "MM/DD/YYYY" matching the date picker format.
+ * projectName is the display label of the project in the project dropdown.
+ */
+export interface IEstimateFormFields {
+  readonly name: string;
+  /** User-visible estimate identifier, e.g. "EST-abc123". */
+  readonly estimateId: string;
+  /** Dropdown option label, e.g. "Electrical". When omitted, the modal default is kept. */
+  readonly industry?: string;
+  /** Dropdown option label, e.g. "Hours". When omitted, the modal default is kept. */
+  readonly laborUnits?: string;
+  /** Dropdown option label, e.g. "Imperial". TODO: confirm valid option. */
+  readonly measurementUnits: string;
+  /** Dropdown option label, e.g. "Draft". When omitted, the modal default is kept. */
+  readonly status?: string;
+  /** Format the date picker renders: "MM/DD/YYYY". */
+  readonly submitByDate: string;
+  /**
+   * Display label of the project as shown in the project dropdown.
+   * When omitted, `fillForm()` clicks the "Create New Project" footer button
+   * so the HCUI orchestrator creates the Connect project together with the
+   * estimate (the only path that works for freshly-created Connect projects).
+   */
+  readonly projectName?: string;
+}
+
+/**
+ * Shape of an Estimate resource returned by the Estimates API.
+ *
+ * Only the fields that test code actively reads are typed. The wire
+ * response carries many additional properties (status, currency, etc.); they
+ * are accessible via the open-ended index signature but not part of the
+ * typed contract.
+ *
+ * `id` and `name` are always populated on successful create/get; everything
+ * else is optional because the saga back-fills some fields asynchronously
+ * (e.g. `projectId` lags when `isNewProject: true`).
+ */
+export interface IEstimate {
+  readonly id: string;
+  readonly name: string;
+  readonly projectId?: string;
+  readonly projectName?: string;
+  readonly estimatorName?: string;
+  readonly estimateId?: string;
+  readonly industry?: string;
+  readonly laborUnits?: string;
+  readonly measurementUnits?: string;
+  readonly status?: string;
+  /** ISO timestamp or date string for the submit-by date, e.g. "2026-06-12T00:00:00Z". */
+  readonly submitByDate?: string;
+  /** ISO timestamp or date string for when the estimate was created, e.g. "2026-05-15T00:00:00Z". */
+  readonly createdDate?: string;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Shape of an Estimate Line Item returned by POST .../components/create.
+ *
+ * Same trimming-down rationale as `IEstimate`: only the fields the test
+ * uses (id, estimateId, itemDescription, quantity, count) are typed.
+ */
+export interface IEstimateLineItem {
+  readonly id: string;
+  readonly estimateId: string;
+  readonly itemDescription?: string;
+  readonly quantity?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body sent to POST /takeofforchestrators/takeofforchestrator/delete
+ * to remove one or more estimate line items (and any linked annotation
+ * groups) from an estimate.
+ *
+ * Used by the line-item cleanup helper that backs the audit-trail-driven
+ * Step 7 of HON-38253. Always include matching annotationGroupIdList
+ * entries (or empty arrays) so the saga can clean up annotations.
+ */
+export interface IDeleteLineItemsRequest {
+  readonly estimateLineItemIdList: readonly string[];
+  readonly annotationGroupIdList: readonly string[];
+  readonly estimateId: string;
+  readonly correlationId: string;
+  readonly transactionId?: string;
+}
+
+/**
+ * Shape of a Custom Library content list returned by
+ * `POST /contentlistmanager/contentlist/lists`.
+ *
+ * Mirrors the product-side `ContentList` interface
+ * (`libs/shared/content/list-management/model/src/lib/content-list.model.ts`)
+ * — we type only the fields tests actively read so the schema stays narrow
+ * and the open-ended index signature absorbs the rest of the response.
+ *
+ * Why this lives next to `IEstimate` / `IProject`
+ *   The List Management service is hosted on the same MEP Platform Services
+ *   origin (`https://<env>-services.trimbleplatform.ninja`) that powers
+ *   Estimates and Projects — the front-end factory at
+ *   `libs/shared/content/list-management/tokens.ts` composes the base URL as
+ *   `${PLATFORM_SERVICES_URI}/contentlistmanager`. We reuse the existing
+ *   `estimatesApiBaseUrl` for the host, so the Custom Library resource is
+ *   architecturally a sibling of Estimate / Project rather than a third
+ *   service tier.
+ */
+export interface ICustomLibraryList {
+  readonly id: string;
+  readonly description: string;
+  readonly parentId: string | null;
+  readonly hasChildren?: boolean;
+  readonly isSeeded?: boolean;
+  readonly orderKey?: number;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists`.
+ *
+ * The Custom Library category constant is `"Estimating:ItemLibrary"` —
+ * verified against
+ * `libs/shared/estimating/content-provider/item-library/feature/src/lib/`
+ * `search-config/item-library-search-config.factory.ts` line 25
+ * (`private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary'`).
+ * The search adapter filters list lookups by this category, so any list
+ * created under a different category will not surface in the Items-tab
+ * "Custom Library" provider search.
+ *
+ * `parentId: null` makes the list a top-level entry in the user's Custom
+ * Library section — mirrors the `parentId: null` used by the Trimble
+ * Library bootstrap in `TrimbleContentExplorerService.createList()`.
+ */
+export interface ICreateCustomLibraryListRequest {
+  readonly categories: readonly string[];
+  readonly description: string;
+  readonly parentId: string | null;
+}
+
+/**
+ * Shape of a Custom Library item returned by
+ * `POST /contentlistmanager/contentlist/lists/{listId}/items`.
+ *
+ * Mirrors the product-side `ContentListItem` interface
+ * (`libs/shared/content/list-management/model/src/lib/content-list-item.model.ts`).
+ * `itemProps` is the polymorphic property bag whose shape depends on the
+ * owning list's category — for `Estimating:ItemLibrary` items the bag
+ * carries unit price, labor hours, measure type, etc. (see
+ * `ICreateCustomLibraryItemRequest` for the writable subset we send).
+ */
+export interface ICustomLibraryItem {
+  readonly id: string;
+  readonly listId: string;
+  readonly description: string;
+  readonly source?: string;
+  readonly sourceIdentifier?: string;
+  readonly orderKey?: number;
+  readonly itemProps: Readonly<Record<string, unknown>>;
+  readonly [key: string]: unknown;
+}
+
+/**
+ * Request body for `POST /contentlistmanager/contentlist/lists/{listId}/items`.
+ *
+ * The `itemProps` shape mirrors `ItemLibraryListItemResolver.resolveNewItem()`
+ * (`libs/shared/estimating/content/item-library/feature/src/lib/services/`
+ * `item-library-list-item.resolver.ts`) — that resolver is the canonical
+ * source of truth for what the front-end sends when a user creates a new
+ * Custom Library item via the UI. `measureType` is the per-item count /
+ * length discriminator (`"count"` or `"length"`); the rest are pricing /
+ * labor defaults the audit-trail row inherits when the item is taken off.
+ *
+ * `source` is `"ItemLibrary"` (matches `Catalog.ItemLibrary` in
+ * `libs/data-models/estimate-models/src/lib/models/catalog.ts`). This is the
+ * discriminator the audit-trail Source column reads to render
+ * "Custom Library" via the
+ * `apps/hcui/src/assets/i18n/en-US.json` → `"CustomLibrary": "Custom Library"`
+ * mapping.
+ */
+export interface ICreateCustomLibraryItemRequest {
+  readonly description: string;
+  readonly source: string;
+  /**
+   * Non-empty identifier the List Management backend uses as the row key
+   * in its source-relocation logic (an item with the same `source` +
+   * `sourceIdentifier` pair is treated as a duplicate / relocation
+   * candidate). Required by server-side validation even though the
+   * TypeScript `ContentListItem` model marks it optional — the backend
+   * rejects the POST with `'Source Identifier' must not be empty.`
+   * when the field is missing or blank.
+   *
+   * For test-only Custom Library items we set this to a fresh UUID per
+   * item. The Items-tab takeoff flow uses `item.id` (not
+   * `sourceIdentifier`) to load catalog details for non-favorites
+   * results, so the UUID value is purely a backend constraint and has
+   * no observable effect on the takeoff path under test.
+   */
+  readonly sourceIdentifier: string;
+  readonly itemProps: {
+    readonly catalogNumber: string;
+    readonly material: string;
+    readonly manufacturer: string;
+    readonly itemType: string;
+    readonly size: string;
+    readonly unitPrice: number;
+    readonly discountMultiplier: number;
+    readonly netPrice: number;
+    readonly priceQuantity: number;
+    readonly laborHours: number;
+    readonly laborQuantity: number;
+    /** `"count"` or `"length"` — the count/length discriminator. */
+    readonly measureType: "count" | "length";
+    readonly labor2Hours: number;
+    readonly labor3Hours: number;
+    readonly necaNormal: number;
+    readonly necaDifficult: number;
+    readonly necaVeryDifficult: number;
+  };
+}
+
+/**
  * Mirrors the environment JSON (DevEnv.json, StgEnv.json, etc.)
  */
 export interface IEnvironmentConfiguration {
@@ -137,6 +412,41 @@ export interface IEnvironmentConfiguration {
    * data mutation against production.
    */
   projectsApiBaseUrl?: string;
+  /**
+   * Base URL for the Estimates / MEP Platform Services API
+   * (e.g. "https://dev-services.trimbleplatform.ninja"). This host serves
+   * `/estimatedata`, `/estimatelineitem`, and `/takeofforchestrators` in
+   * one origin — the test framework composes the per-service paths on
+   * top of this base URL.
+   *
+   * Falls back to `projectsApiBaseUrl` then `baseUrl` when omitted.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `estimatesApi` fixture
+   * applies the same allowlist guard as `projectsApi` to prevent accidental
+   * data mutation against production.
+   */
+  estimatesApiBaseUrl?: string;
+  /**
+   * Base URL for the Trimble Connect Organisation API that hosts the
+   * customer's per-estimate LayersTree forest, e.g.
+   * "https://org-api.us-east-1.stage.connect.trimble.com".
+   *
+   * Used by the `layersApi` fixture to recreate the LayersTree document
+   * that the HCUI "Create Estimate" wizard provisions after the
+   * orchestrator returns — without this, the takeoff route resolver
+   * cannot read `LayersTree_<estimateId>` and silently cancels
+   * navigation for orchestrator-API-seeded estimates.
+   *
+   * The Connect Org API is region-aware; pick the host whose region
+   * matches the test user's customer (`us-east-1` for the dev US
+   * tenant we currently run against). Falls back to the US-East stage
+   * host when omitted because that is the only region we have verified
+   * end-to-end against the e2e suite to date.
+   *
+   * ⚠ Do NOT set this to a production hostname. The `layersApi` fixture
+   * applies the same allowlist guard as `projectsApi` / `estimatesApi`.
+   */
+  layersApiBaseUrl?: string;
   users: {
     userList: ILogin[];
   };
