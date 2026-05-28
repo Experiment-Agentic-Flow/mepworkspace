@@ -3,11 +3,10 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
-  DestroyRef,
   effect,
   inject,
   OnInit,
-  ViewChild,
+  ViewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -33,7 +32,6 @@ export class FilesDashboardComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly exportFiles = toSignal<Export[]>(
     this.fileGenerationFacade.getExports$.pipe(map((exports) => (exports ? this.mapExportFiles(exports) : null))),
