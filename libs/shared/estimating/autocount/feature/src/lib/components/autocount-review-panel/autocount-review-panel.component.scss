@@ -17,8 +17,7 @@ i[role='button'] {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  box-shadow: 0 0 8px 0 rgba(54, 53, 69, 0.30);
-
+ 
   &::-webkit-scrollbar {
     width: 5px;
   }
@@ -193,8 +192,7 @@ hr {
 // --- Footer buttons (pinned to bottom) ---
 #autoCountSearchResultButtons {
   display: flex;
-  flex-direction: column;
-  border-top: 1px solid $col_neutral_gray_1;
+  flex-direction: column;  
   flex-shrink: 0;
 
   .ai-library-toggle-row {
@@ -202,9 +200,7 @@ hr {
     align-items: center;
     justify-content: flex-end;
     gap: $spacing-02;
-    padding: 12px 16px;
-    border-bottom: 1px solid $col_neutral_gray_1;
-
+    padding: 12px 16px;   
     i {
       font-size: $font-size-16;
       margin: 0;
@@ -216,6 +212,7 @@ hr {
     justify-content: flex-end;
     gap: 16px;
     padding: 8px 16px;
+    border-top: 1px solid $col_neutral_gray_1;
 
     button {
       display: flex;
