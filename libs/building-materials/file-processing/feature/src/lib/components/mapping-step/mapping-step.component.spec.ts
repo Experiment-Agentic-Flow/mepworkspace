@@ -1059,15 +1059,6 @@ describe('MappingStepComponent', () => {
 
       expect(registry.currentStrategy()).toBeNull();
     });
-
-    it('should reset mappingStatusFilter on destroy', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
-
-      fixture.destroy();
-
-      expect(registry.mappingStatusFilter().size).toBe(0);
-    });
   });
 
   describe('filteredMappingRows()', () => {
@@ -1085,8 +1076,7 @@ describe('MappingStepComponent', () => {
     });
 
     it('should return only Mapped rows when Mapped filter is active', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
 
       const result = component.filteredMappingRows();
 
@@ -1095,8 +1085,7 @@ describe('MappingStepComponent', () => {
     });
 
     it('should return only Unmapped rows when Unmapped filter is active', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Unmapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
 
       const result = component.filteredMappingRows();
 
@@ -1105,8 +1094,7 @@ describe('MappingStepComponent', () => {
     });
 
     it('should return only Ignored rows when Ignored filter is active', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Ignored);
+      component.onFilterToggle(MappingStepStatus.Ignored);
 
       const result = component.filteredMappingRows();
 
@@ -1115,9 +1103,8 @@ describe('MappingStepComponent', () => {
     });
 
     it('should support multiple active filters simultaneously', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
-      registry.toggleMappingStatus(MappingStepStatus.Unmapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
 
       const result = component.filteredMappingRows();
 
@@ -1126,18 +1113,16 @@ describe('MappingStepComponent', () => {
     });
 
     it('should return all rows when all 3 filters are active', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
-      registry.toggleMappingStatus(MappingStepStatus.Unmapped);
-      registry.toggleMappingStatus(MappingStepStatus.Ignored);
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
+      component.onFilterToggle(MappingStepStatus.Ignored);
 
       expect(component.filteredMappingRows()).toHaveLength(3);
     });
 
     it('should return all rows after deselecting the only active filter', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
 
       expect(component.filteredMappingRows()).toHaveLength(3);
     });
@@ -1145,15 +1130,13 @@ describe('MappingStepComponent', () => {
     it('should return zero rows when filter matches no rows', () => {
       fileMapping$.next({ fileId: 'f1', mappings: [mappedRow] });
       fixture.detectChanges();
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Unmapped);
+      component.onFilterToggle(MappingStepStatus.Unmapped);
 
       expect(component.filteredMappingRows()).toHaveLength(0);
     });
 
     it('should update filtered rows when a row status changes', () => {
-      const registry = TestBed.inject(StepStrategyRegistryService);
-      registry.toggleMappingStatus(MappingStepStatus.Mapped);
+      component.onFilterToggle(MappingStepStatus.Mapped);
       expect(component.filteredMappingRows()).toHaveLength(1);
 
       fileMapping$.next({ fileId: 'f1', mappings: [mappedRow, { ...unmappedRow, targetFields: ['T2'] }, ignoredRow] });

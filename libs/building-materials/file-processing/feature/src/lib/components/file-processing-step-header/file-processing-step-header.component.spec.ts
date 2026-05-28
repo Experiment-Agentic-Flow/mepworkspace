@@ -32,6 +32,38 @@ function createMockStrategy(overrides?: Partial<FileProcessingStepStrategy>): Fi
   };
 }
 
+function createMockStrategyWithComparisonFilter(): FileProcessingStepStrategy {
+  const _filter = signal<Set<string>>(new Set());
+  const ALL = new Set([ComparisonProductStatus.New, ComparisonProductStatus.Updated, ComparisonProductStatus.Unchanged]);
+  return {
+    ...createMockStrategy(),
+    statusFilter: _filter.asReadonly(),
+    onFilterToggle: (s: string) => {
+      const next = new Set(_filter());
+      next.has(s) ? next.delete(s) : next.add(s);
+      _filter.set(next);
+    },
+    onSelectAllFilters: () => {
+      const cur = _filter();
+      const allActive = cur.size === ALL.size && [...ALL].every(s => cur.has(s));
+      _filter.set(allActive ? new Set() : new Set(ALL));
+    },
+  };
+}
+
+function createMockStrategyWithMappingFilter(): FileProcessingStepStrategy {
+  const _filter = signal<Set<string>>(new Set());
+  return {
+    ...createMockStrategy(),
+    statusFilter: _filter.asReadonly(),
+    onFilterToggle: (s: string) => {
+      const next = new Set(_filter());
+      next.has(s) ? next.delete(s) : next.add(s);
+      _filter.set(next);
+    },
+  };
+}
+
 describe('FileProcessingStepHeaderComponent', () => {
   let component: FileProcessingStepHeaderComponent;
   let fixture: ComponentFixture<FileProcessingStepHeaderComponent>;
@@ -830,6 +862,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     describe('onStatusFilterClick()', () => {
       it('should activate New filter when clicked once', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onStatusFilterClick(ComparisonProductStatus.New);
 
@@ -840,6 +873,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should deactivate New filter when clicked twice (toggle off)', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
         component.onStatusFilterClick(ComparisonProductStatus.New);
 
         component.onStatusFilterClick(ComparisonProductStatus.New);
@@ -849,6 +883,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should activate Updated filter independently', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onStatusFilterClick(ComparisonProductStatus.Updated);
 
@@ -858,6 +893,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should activate Unchanged filter independently', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onStatusFilterClick(ComparisonProductStatus.Unchanged);
 
@@ -867,6 +903,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should allow multiple filters active at the same time', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onStatusFilterClick(ComparisonProductStatus.New);
         component.onStatusFilterClick(ComparisonProductStatus.Updated);
@@ -879,6 +916,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should set isTotalFilterActive when all 3 filters are individually activated', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onStatusFilterClick(ComparisonProductStatus.New);
         component.onStatusFilterClick(ComparisonProductStatus.Updated);
@@ -891,6 +929,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     describe('onTotalFilterClick()', () => {
       it('should activate all 3 filters when none are selected', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
 
         component.onTotalFilterClick();
 
@@ -902,6 +941,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should activate all 3 filters when only some are selected', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
         component.onStatusFilterClick(ComparisonProductStatus.New);
 
         component.onTotalFilterClick();
@@ -911,6 +951,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should deselect all when all 3 are already active (toggle off)', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
         component.onTotalFilterClick();
 
         component.onTotalFilterClick();
@@ -925,6 +966,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     describe('registry.clear() resets filters', () => {
       it('should reset all filter states to false after registry.clear()', () => {
         initComponent();
+        registry.register(createMockStrategyWithComparisonFilter());
         component.onTotalFilterClick();
 
         registry.clear();
@@ -961,6 +1003,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     describe('onMappingFilterClick()', () => {
       it('should activate Mapped filter when clicked once', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
 
         component.onMappingFilterClick(MappingStepStatus.Mapped);
 
@@ -971,6 +1014,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should deactivate Mapped filter when clicked twice (toggle off)', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
         component.onMappingFilterClick(MappingStepStatus.Mapped);
 
         component.onMappingFilterClick(MappingStepStatus.Mapped);
@@ -980,6 +1024,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should activate Unmapped filter independently', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
 
         component.onMappingFilterClick(MappingStepStatus.Unmapped);
 
@@ -989,6 +1034,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should activate Ignored filter independently', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
 
         component.onMappingFilterClick(MappingStepStatus.Ignored);
 
@@ -998,6 +1044,7 @@ describe('FileProcessingStepHeaderComponent', () => {
 
       it('should allow multiple filters active at the same time', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
 
         component.onMappingFilterClick(MappingStepStatus.Mapped);
         component.onMappingFilterClick(MappingStepStatus.Unmapped);
@@ -1011,6 +1058,7 @@ describe('FileProcessingStepHeaderComponent', () => {
     describe('registry.clear() resets mapping filters', () => {
       it('should reset all mapping filter signals to false after registry.clear()', () => {
         initComponent();
+        registry.register(createMockStrategyWithMappingFilter());
         component.onMappingFilterClick(MappingStepStatus.Mapped);
         component.onMappingFilterClick(MappingStepStatus.Unmapped);
 
