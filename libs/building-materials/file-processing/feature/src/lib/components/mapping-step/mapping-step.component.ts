@@ -58,6 +58,15 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   });
   private readonly unmappedRequiredCount = computed(() => this.unmappedRequiredFields().length);
   private readonly fileProcessingJob = toSignal(this.fileProcessingFacade.fileProcessingJob$, { initialValue: null });
+  private readonly _statusFilter = signal<Set<string>>(new Set());
+  readonly statusFilter = this._statusFilter.asReadonly();
+
+  onFilterToggle(status: string): void {
+    const next = new Set(this._statusFilter());
+    next.has(status) ? next.delete(status) : next.add(status);
+    this._statusFilter.set(next);
+  }
+
   readonly isSaving = signal(false);
 
   readonly isContinueDisabled = computed(
@@ -86,10 +95,10 @@ export class MappingStepComponent implements FileProcessingStepStrategy, OnInit,
   );
   readonly filteredMappingRows = computed(() => {
     const rows = this.mappingRows();
-    const filter = this.registry.mappingStatusFilter();
+    const filter = this._statusFilter();
     if (filter.size === 0) {
       return rows;
-    } 
+    }
     return rows.filter((row) => filter.has(this.getStatus(row) as MappingStepStatus));
   });
   readonly defaultTargetFields = toSignal(this.fileProcessingFacade.targetFields$, { initialValue: [] });
