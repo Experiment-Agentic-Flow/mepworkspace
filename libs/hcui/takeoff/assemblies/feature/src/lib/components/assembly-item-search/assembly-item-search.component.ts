@@ -13,7 +13,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
@@ -27,7 +27,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
-  providers: [AssemblyItemsFacade],
+  providers: [AssemblyItemsFacade, AssemblyFacade],
   imports: [
     CommonModule,
     TranslocoModule,
@@ -55,9 +55,9 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   private assembliesProviderConfig$: Observable<ContentSearchProviderConfig[]>;
   isSpecializedTakeoff = computed(
     () =>
-      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedBase ||
-      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedAccessories ||
-      this.assemblyItemsFacade.assemblyCategory() === AssemblyCategory.SpecializedWiring
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedBase ||
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedAccessories ||
+      this.assemblyFacade.assemblyCategory() === AssemblyCategory.SpecializedWiring
   );
 
   get toolbarOptions() {
@@ -65,6 +65,7 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private assemblyFacade: AssemblyFacade,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
     private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
