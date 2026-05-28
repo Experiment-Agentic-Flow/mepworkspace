@@ -366,8 +366,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_ai_rename: feature_ai('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'),
         feature_autoBranching: feature_ai('TruEst_LC_2DCanvas_AutoBranching'),
         feature_ai_takeoff_schedules: feature_ai('TruEst_LC_2DCanvas_AutomateTakeoffSchedules'),
-        //Livecount doesnt use designations so this will always be false.
-        feature_ai_takeoff_designations: signal(false),
       };
     }),
     provideUserCompanySettingsConfig(() => {
