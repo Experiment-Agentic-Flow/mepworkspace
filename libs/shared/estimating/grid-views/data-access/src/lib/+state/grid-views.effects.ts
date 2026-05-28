@@ -225,8 +225,7 @@ export class GridViewsEffects {
   private buildSelectedViewStorageKey(gridId?: string): Observable<string> {
     if (this.config.saveScope === GRID_VIEWS_SAVE_SCOPE.USER) {
       if (!gridId) {
-        console.error('GridViewsEffects: gridId is required when saveScope is "user". Effect suppressed.');
-        return EMPTY;
+        throw new Error('GridViewsEffects: gridId is required when saveScope is "user". Effect suppressed.');
       }
       return this.authenticateApi.userId$.pipe(
         filter(Boolean),
@@ -245,8 +244,7 @@ export class GridViewsEffects {
   private buildViewSettingsGroupKey(gridId?: string): Observable<string> {
     if (this.config.saveScope === GRID_VIEWS_SAVE_SCOPE.USER) {
       if (!gridId) {
-        console.error('GridViewsEffects: gridId is required when saveScope is "user". Effect suppressed.');
-        return EMPTY;
+        throw new Error('GridViewsEffects: gridId is required when saveScope is "user". Effect suppressed.');
       }
       return combineLatest([this.authenticateApi.userId$, this.licenseApi.licenseAccountId$]).pipe(
         map(([userId, customerId]) => {

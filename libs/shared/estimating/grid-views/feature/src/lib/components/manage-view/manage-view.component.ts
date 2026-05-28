@@ -30,7 +30,6 @@ export class ManageViewComponent implements OnInit {
 
   private readonly mepGridViewsFacade = inject(GridViewsFacade);
 
-
   ngOnInit(): void {
     this.isPopupVisible$ = this.mepGridViewsFacade.isPopupVisible$;
   }
