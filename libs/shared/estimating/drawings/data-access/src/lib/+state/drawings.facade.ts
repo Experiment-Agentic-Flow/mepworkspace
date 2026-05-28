@@ -10,9 +10,9 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
-  OcrDrawingCountResult,
-  OcrDrawingBboxResult,
-  OcrSearchMatch,
+  FileCountResult,
+  FileBoundingBoxResult,
+  FileSearchMatch,
   RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
@@ -448,7 +448,7 @@ export class DrawingsFacade {
    * @param fileKey    Drawing.pngPath — the key used to query the OCR search endpoint.
    * @param query      Text to search for.
    */
-  searchDrawingOcr(drawingId: string, fileKey: string, query: string): Observable<OcrSearchMatch[]> {
+  searchDrawing(drawingId: string, fileKey: string, query: string): Observable<FileSearchMatch[]> {
     this.store.dispatch(OcrSearchActions.searchDrawingOcr({ drawingId, fileKey, query }));
     return this.store.select(drawingsQuery.getOcrSearchStatus).pipe(
       filter((status) => status === 'success' || status === 'failure'),
@@ -473,7 +473,7 @@ export class DrawingsFacade {
    *
    * @param query  Text to search for.
    */
-  countAllDrawingsOcr(query: string): Observable<OcrDrawingCountResult[]> {
+  countAllDrawings(query: string): Observable<FileCountResult[]> {
     return this.estimatesApi.selectedEstimateId$.pipe(
       take(1),
       switchMap((estimateId) => {
@@ -494,12 +494,12 @@ export class DrawingsFacade {
   }
 
   /**
-   * Dispatches a bbox search across all drawings in the currently selected estimate,
+   * Dispatches a boundingBox search across all drawings in the currently selected estimate,
    * waits for the result, and returns an observable that emits all matching bounding boxes.
    *
    * @param query  Text to search for.
    */
-  searchAllDrawingsOcr(query: string): Observable<OcrDrawingBboxResult[]> {
+  searchAllDrawingsOcr(query: string): Observable<FileBoundingBoxResult[]> {
     return this.estimatesApi.selectedEstimateId$.pipe(
       take(1),
       switchMap((estimateId) => {
@@ -510,7 +510,7 @@ export class DrawingsFacade {
           withLatestFrom(this.store.select(drawingsQuery.getOcrAllDrawingsResults)),
           map(([status, results]) => {
             if (status === 'failure') {
-              throw new Error('OCR all-drawings bbox search failed');
+              throw new Error('OCR all-drawings bounding box search failed');
             }
             return results;
           })

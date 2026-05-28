@@ -6,9 +6,9 @@ import {
   DrawingPatch,
   DrawingsSelection,
   DrawingsSelectionOptions,
-  OcrDrawingBboxResult,
-  OcrDrawingCountResult,
-  OcrSearchMatch,
+  FileBoundingBoxResult,
+  FileCountResult,
+  FileSearchMatch,
   RenameDrawingContext,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
@@ -128,7 +128,7 @@ export interface OcrSearchState {
   status: 'idle' | 'loading' | 'success' | 'failure';
   drawingId: string | null;
   query: string | null;
-  matches: OcrSearchMatch[];
+  matches: FileSearchMatch[];
   error: unknown;
 }
 
@@ -137,8 +137,8 @@ export interface OcrAllDrawingsSearchState {
   searchStatus: 'idle' | 'loading' | 'success' | 'failure';
   query: string | null;
   estimateId: string | null;
-  counts: OcrDrawingCountResult[];
-  results: OcrDrawingBboxResult[];
+  counts: FileCountResult[];
+  results: FileBoundingBoxResult[];
   error: unknown;
 }
 
