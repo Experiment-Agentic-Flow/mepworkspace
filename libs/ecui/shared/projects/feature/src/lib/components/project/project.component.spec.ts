@@ -111,13 +111,13 @@ describe('ProjectComponent', () => {
     it('should set projectSettingsDataSaved to false when called with false', () => {
       component.projectSettingsSaved(false);
 
-      expect(component.projectSettingsDataSaved).toBeFalse();
+      expect(component.projectSettingsDataSaved).toBe(false);
     });
 
     it('should set projectSettingsDataSaved to true when called with true', () => {
       component.projectSettingsSaved(true);
 
-      expect(component.projectSettingsDataSaved).toBeTrue();
+      expect(component.projectSettingsDataSaved).toBe(true);
     });
   });
 
@@ -126,16 +126,16 @@ describe('ProjectComponent', () => {
       component.projectSettingsSaved(false);
       component.onCloseSettings();
 
-      expect(component.showSettings).toBeFalse();
-      expect(component.projectSettingsDataSaved).toBeFalse();
+      expect(component.showSettings).toBe(false);
+      expect(component.projectSettingsDataSaved).toBe(false);
     });
 
     it('should set showSettings to false and preserve projectSettingsDataSaved as true when data was saved', () => {
       component.projectSettingsSaved(true);
       component.onCloseSettings();
 
-      expect(component.showSettings).toBeFalse();
-      expect(component.projectSettingsDataSaved).toBeTrue();
+      expect(component.showSettings).toBe(false);
+      expect(component.projectSettingsDataSaved).toBe(true);
     });
   });
 
@@ -154,7 +154,7 @@ describe('ProjectComponent', () => {
       component.ngOnInit();
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'projectUpdated$').and.returnValue(of(projectDetails.project) as any);
+      jest.spyOn(projectsFacadeStub, 'projectUpdated$', 'get').mockReturnValue(of(projectDetails.project) as any);
 
       localStorage.setItem('environment_env', 'prod');
       component.ngOnInit();
@@ -165,7 +165,7 @@ describe('ProjectComponent', () => {
     it('should call showSettingsPanel when showSettings is true and project details are loaded', () => {
       setup();
       component.showSettings = true;
-      const showSettingsPanelSpy = spyOn(component, 'showSettingsPanel');
+      const showSettingsPanelSpy = jest.spyOn(component, 'showSettingsPanel');
 
       component.ngOnInit();
 
@@ -174,11 +174,11 @@ describe('ProjectComponent', () => {
 
     it('should show snackbar and navigate to projects when getProjectDetails$ errors', fakeAsync(() => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'getProjectDetailsError$', 'get').and.returnValue(of({ message: 'error' }) as any);
-      spyOnProperty(projectsFacadeStub, 'getProjectDetails$', 'get').and.returnValue(of(undefined));
+      jest.spyOn(projectsFacadeStub, 'getProjectDetailsError$', 'get').mockReturnValue(of({ message: 'error' }) as any);
+      jest.spyOn(projectsFacadeStub, 'getProjectDetails$', 'get').mockReturnValue(of(undefined));
 
       const routerStub = TestBed.inject(Router);
-      const navigateSpy = spyOn(routerStub, 'navigate');
+      const navigateSpy = jest.spyOn(routerStub, 'navigate').mockImplementation(() => Promise.resolve(true));
 
       fixture = TestBed.createComponent(ProjectComponent);
       component = fixture.componentInstance;
@@ -196,8 +196,8 @@ describe('ProjectComponent', () => {
       component.ngOnInit();
 
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
-      const navigateSpy = spyOn(router, 'navigate');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       const event = { action: 'folder.selected', data: [projectDetails.items[1].id] };
       component.messageController(<any>event);
@@ -211,8 +211,8 @@ describe('ProjectComponent', () => {
       component.ngOnInit();
 
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1' as any);
-      const navigateSpy = spyOn(router, 'navigate');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/1');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       const event = { action: 'folder.selected', data: [{ id: projectDetails.items[1].id }] };
       component.messageController(<any>event);
@@ -226,7 +226,7 @@ describe('ProjectComponent', () => {
       component.ngOnInit();
 
       const router = TestBed.inject(Router);
-      const navigateSpy = spyOn(router, 'navigate');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       const event = { action: 'folder.selected', data: [projectDetails.items[0].id] };
       component.messageController(<any>event);
@@ -239,7 +239,7 @@ describe('ProjectComponent', () => {
       component.ngOnInit();
 
       const router = TestBed.inject(Router);
-      const navigateSpy = spyOn(router, 'navigate');
+      const navigateSpy = jest.spyOn(router, 'navigate');
 
       const event = { action: 'other.action', data: [projectDetails.items[1].id] };
       component.messageController(<any>event);

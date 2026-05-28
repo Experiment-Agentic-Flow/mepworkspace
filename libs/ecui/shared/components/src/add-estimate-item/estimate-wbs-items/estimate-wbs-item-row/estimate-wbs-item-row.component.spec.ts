@@ -39,8 +39,8 @@ describe('EstimateWbsItemRowComponent', () => {
   describe('onKeyPressWbsRowControl', () => {
     it('should prevent default and stop propagation when Space is pressed', () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyPressWbsRowControl(event);
       expect(event.preventDefault).toHaveBeenCalledTimes(1);
       expect(event.stopPropagation).toHaveBeenCalledTimes(1);
@@ -48,8 +48,8 @@ describe('EstimateWbsItemRowComponent', () => {
 
     it('should not prevent default or stop propagation when Enter is pressed', () => {
       const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-      spyOn(event, 'preventDefault');
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'stopPropagation');
       component.onKeyPressWbsRowControl(event);
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(event.stopPropagation).not.toHaveBeenCalled();
@@ -76,7 +76,7 @@ describe('EstimateWbsItemRowComponent', () => {
 
   describe('rowClicked', () => {
     it('should emit wbsItemClicked with the wbs item when wbsTypeId matches leafWbsHierarchyId', () => {
-      const spy = spyOn(component.wbsItemClicked, 'emit');
+      const spy = jest.spyOn(component.wbsItemClicked, 'emit');
       component.wbs = new BrowserListWbsItem();
       component.wbs.wbsItemDto.workBreakDownTypeId = '1234';
       component.wbs.wbsItemDto.code = 'C1';
@@ -88,7 +88,7 @@ describe('EstimateWbsItemRowComponent', () => {
     });
 
     it('should not emit wbsItemClicked when wbsTypeId does not match leafWbsHierarchyId and item is not unassigned', () => {
-      const spy = spyOn(component.wbsItemClicked, 'emit');
+      const spy = jest.spyOn(component.wbsItemClicked, 'emit');
       component.wbs = new BrowserListWbsItem();
       component.wbs.wbsItemDto.workBreakDownTypeId = '12345';
       component.wbs.wbsItemDto.code = 'C1';
@@ -101,19 +101,19 @@ describe('EstimateWbsItemRowComponent', () => {
 
   describe('onKeyupRowClicked', () => {
     it('should not call rowClicked when ArrowUp is pressed', () => {
-      const spy = spyOn(component, 'rowClicked');
+      const spy = jest.spyOn(component, 'rowClicked');
       component.onKeyupRowClicked({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
     });
 
     it('should call rowClicked when Enter is pressed', () => {
-      const spy = spyOn(component, 'rowClicked');
+      const spy = jest.spyOn(component, 'rowClicked');
       component.onKeyupRowClicked({ key: KeyboardEventKey.Enter } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('should call rowClicked when Space is pressed', () => {
-      const spy = spyOn(component, 'rowClicked');
+      const spy = jest.spyOn(component, 'rowClicked');
       component.onKeyupRowClicked({ key: KeyboardEventKey.Space } as KeyboardEvent);
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -121,7 +121,7 @@ describe('EstimateWbsItemRowComponent', () => {
 
   describe('rowDoubleClicked', () => {
     it('should emit wbsItemDoubleClicked with the wbs item when wbsTypeId matches leafWbsHierarchyId', () => {
-      const spy = spyOn(component.wbsItemDoubleClicked, 'emit');
+      const spy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
       component.wbs = new BrowserListWbsItem();
       component.wbs.wbsItemDto.workBreakDownTypeId = '1234';
       component.wbs.wbsItemDto.code = 'C1';
@@ -133,7 +133,7 @@ describe('EstimateWbsItemRowComponent', () => {
     });
 
     it('should not emit wbsItemDoubleClicked when wbsTypeId does not match leafWbsHierarchyId and item is not unassigned', () => {
-      const spy = spyOn(component.wbsItemDoubleClicked, 'emit');
+      const spy = jest.spyOn(component.wbsItemDoubleClicked, 'emit');
       component.wbs = new BrowserListWbsItem();
       component.wbs.wbsItemDto.workBreakDownTypeId = '12345';
       component.wbs.wbsItemDto.code = 'C1';

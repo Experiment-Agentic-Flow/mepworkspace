@@ -1088,24 +1088,24 @@ describe('CostItem', () => {
       let estimateItem = new EstimateItem('est-id', 'estitem-id');
       subject.estimateItem = estimateItem;
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(true);
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "costAdjustment", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "quantityAdjustment", ChangeMethod.CellEdit)).toBeTrue();
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "costAdjustment", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(true);
 
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionUnit", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversion", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionAdjusted", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionByUnit", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionUnit", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversion", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionAdjusted", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionByUnit", ChangeMethod.CellEdit)).toBeTrue();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossTotal", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossUnitCost", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossTotal", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossUnitCost", ChangeMethod.CellEdit)).toBeFalse();
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionUnit", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversion", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionAdjusted", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "conversionByUnit", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionUnit", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversion", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionAdjusted", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "conversionByUnit", ChangeMethod.CellEdit)).toBe(true);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossTotal", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeLabor, "grossUnitCost", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossTotal", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(undefined, costTypeMaterial, "grossUnitCost", ChangeMethod.CellEdit)).toBe(false);
     });
 
     it('should directly test static method with a costItem',() => {
@@ -1118,8 +1118,8 @@ describe('CostItem', () => {
       subject.costAdjustment = 101;
       subject.quantityAdjustmentMethod = AdjustmentMethod.MarginPercent;
       subject.quantityAdjustment = 101;
-      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBeFalse();
-      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBeFalse();
+      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "costAdjustment", ChangeMethod.CellEdit)).toBe(false);
+      expect(CostItem.fieldChangeAllowed(subject, costTypeLabor, "quantityAdjustment", ChangeMethod.CellEdit)).toBe(false);
     });
   });
 

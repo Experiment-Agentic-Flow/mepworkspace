@@ -185,31 +185,28 @@ describe('CreateProjectComponent', () => {
       const projectTypesArray = [];
       projectTypesArray.push(projectTypes);
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'allProjectTypes$').and.returnValue(
+      jest.spyOn(projectsFacadeStub, 'allProjectTypes$', 'get').mockReturnValue(
         of([projectTypes]) as Observable<ProjectTypeDto[]>
       );
-      spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([]) as any);
+      jest.spyOn(projectsFacadeStub, 'connectLicenses$', 'get').mockReturnValue(of([]) as any);
 
       const project = new ProjectDto();
       project.id = '1';
-      const createProj = spyOnProperty(projectsFacadeStub, 'createdProject$');
-      createProj.and.returnValue(of(project) as Observable<ProjectDto>);
+      jest.spyOn(projectsFacadeStub, 'createdProject$', 'get').mockReturnValue(of(project) as Observable<ProjectDto>);
 
       const architect = new ProjectArchitectDto();
       architect.id = '1';
       architect.name = 'new';
       const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-      const architecture = spyOn(projectArchitectStub, 'get');
-      architecture.and.returnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
+      const architecture = jest.spyOn(projectArchitectStub, 'get').mockReturnValue(of([architect]) as Observable<ProjectArchitectDto[]>);
       const client = new ProjectClientDto();
       client.id = '1';
       client.name = 'client';
       const projectClientStub = TestBed.inject(ProjectClientService);
-      const clientSpy = spyOn(projectClientStub, 'get');
-      clientSpy.and.returnValue(of([client]) as Observable<ProjectClientDto[]>);
+      const clientSpy = jest.spyOn(projectClientStub, 'get').mockReturnValue(of([client]) as Observable<ProjectClientDto[]>);
 
       const routerStub = TestBed.inject(Router);
-      const navigateSpy = spyOn(routerStub, 'navigate');
+      const navigateSpy = jest.spyOn(routerStub, 'navigate');
 
       component.ngOnInit();
 
@@ -220,8 +217,8 @@ describe('CreateProjectComponent', () => {
       expect(component.clientSearchProvider.hasItems).toBeTruthy();
       expect(navigateSpy).toHaveBeenCalledWith([`/projects/${project.id}`]);
 
-      architecture.and.returnValue(throwError('error') as any);
-      clientSpy.and.returnValue(throwError('error') as any);
+      architecture.mockReturnValue(throwError('error') as any);
+      clientSpy.mockReturnValue(throwError('error') as any);
 
       component.ngOnInit();
       expect(component.architectSearchProvider.hasItems).toBeTruthy();
@@ -230,13 +227,13 @@ describe('CreateProjectComponent', () => {
 
     it('should show error snackbar and navigate to projects list when project creation fails', fakeAsync(() => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({ message: 'error' }) as any);
+      jest.spyOn(projectsFacadeStub, 'getCreateProjectError$', 'get').mockReturnValue(of({ message: 'error' }) as any);
 
       const routerStub = TestBed.inject(Router);
-      const navigateSpy = spyOn(routerStub, 'navigate');
+      const navigateSpy = jest.spyOn(routerStub, 'navigate');
 
       const snackbarService = TestBed.inject(SnackbarService);
-      const showSpy = spyOn(snackbarService, 'show');
+      const showSpy = jest.spyOn(snackbarService, 'show');
 
       component.ngOnInit();
       tick(1200);
@@ -267,7 +264,7 @@ describe('CreateProjectComponent', () => {
       dto1.name = component.architectLogic.value;
 
       const stub1 = TestBed.inject(ProjectArchitectService);
-      spyOn(stub1, 'add').and.returnValue(of(dto1) as Observable<ProjectArchitectDto>);
+      jest.spyOn(stub1, 'add').mockReturnValue(of(dto1) as Observable<ProjectArchitectDto>);
 
       component.onSuggestionEntered(component.autoCompleteIds.architect);
       expect(component.architect).toBeDefined();
@@ -279,7 +276,7 @@ describe('CreateProjectComponent', () => {
       dto2.id = '1';
 
       const stub2 = TestBed.inject(ProjectClientService);
-      spyOn(stub2, 'add').and.returnValue(of(dto2) as Observable<ProjectClientDto>);
+      jest.spyOn(stub2, 'add').mockReturnValue(of(dto2) as Observable<ProjectClientDto>);
 
       component.onSuggestionEntered(component.autoCompleteIds.clientName);
       expect(component.client).toBeDefined();
@@ -297,19 +294,19 @@ describe('CreateProjectComponent', () => {
     it('should handle service errors gracefully when adding architect or client fails', () => {
       component.architectLogic.value = 'arch1';
       const stub1 = TestBed.inject(ProjectArchitectService);
-      spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      jest.spyOn(stub1, 'add').mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
       component.onSuggestionEntered(component.autoCompleteIds.architect);
       expect(component.architect).toBeDefined();
 
       component.clientNameLogic.value = 'client1';
       const stub2 = TestBed.inject(ProjectClientService);
-      spyOn(stub2, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      jest.spyOn(stub2, 'add').mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
       component.onSuggestionEntered(component.autoCompleteIds.clientName);
       expect(component.client).toBeDefined();
 
-      spyOn(stub2, 'update').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      jest.spyOn(stub2, 'update').mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
       component.clientAddressLogic.value = 'address1';
       component.client = new ProjectClientDto();
       component.client.id = '1';
@@ -326,18 +323,14 @@ describe('CreateProjectComponent', () => {
       const architect = new ProjectArchitectDto();
       architect.id = '1';
       const projectArchitectStub = TestBed.inject(ProjectArchitectService);
-      const architectspy = spyOn(projectArchitectStub, 'add');
-      architectspy.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
-      const architectUpdate = spyOn(projectArchitectStub, 'update');
-      architectUpdate.and.returnValue(of(architect) as Observable<ProjectArchitectDto>);
+      const architectspy = jest.spyOn(projectArchitectStub, 'add').mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
+      const architectUpdate = jest.spyOn(projectArchitectStub, 'update').mockReturnValue(of(architect) as Observable<ProjectArchitectDto>);
 
       const client = new ProjectClientDto();
       client.id = '1';
       const projectClientStub = TestBed.inject(ProjectClientService);
-      const clientadd = spyOn(projectClientStub, 'add');
-      clientadd.and.returnValue(of(client) as Observable<ProjectClientDto>);
-      const clientUpdate = spyOn(projectClientStub, 'update');
-      clientUpdate.and.returnValue(of(client) as Observable<ProjectClientDto>);
+      const clientadd = jest.spyOn(projectClientStub, 'add').mockReturnValue(of(client) as Observable<ProjectClientDto>);
+      const clientUpdate = jest.spyOn(projectClientStub, 'update').mockReturnValue(of(client) as Observable<ProjectClientDto>);
 
       const clientData = new ProjectClientDto();
       clientData.id = '1';
@@ -351,23 +344,23 @@ describe('CreateProjectComponent', () => {
       component.architect.id = '1';
       component.architect.name = 'name';
       component.architectSearchProvider.addItem(architectData);
-      architectspy.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      architectspy.mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
 
       component.architectLogic.value = 'architect1';
       component.architectSearchProvider.addItem(architectData);
-      architectUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      architectUpdate.mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
       component.onSuggestionEntered(component.autoCompleteIds.architect);
 
       component.client = new ProjectClientDto();
       component.client.id = '1';
       component.client.name = 'clientname1';
-      clientadd.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      clientadd.mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
       component.clientNameLogic.value = 'client1';
       component.clientSearchProvider.addItem(clientData);
       component.onSuggestionEntered(component.autoCompleteIds.clientName);
 
       component.clientNameLogic.value = 'client';
-      clientUpdate.and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
+      clientUpdate.mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
       component.clientSearchProvider.addItem(clientData);
       component.onSuggestionEntered(component.autoCompleteIds.clientName);
 
@@ -420,7 +413,7 @@ describe('CreateProjectComponent', () => {
       component.unitLogic.value = 'sqft';
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      const spy = spyOn(projectsFacadeStub, 'createProject');
+      const spy = jest.spyOn(projectsFacadeStub, 'createProject');
       component.next();
       expect(spy).toHaveBeenCalledTimes(1);
       expect(component.creating).toBeTruthy();
@@ -601,7 +594,7 @@ describe('CreateProjectComponent', () => {
       const l2 = new ConnectLicense('1', 'Trimble', 9999);
 
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacadeStub, 'connectLicenses$').and.returnValue(of([l1, l2]) as any);
+      jest.spyOn(projectsFacadeStub, 'connectLicenses$', 'get').mockReturnValue(of([l1, l2]) as any);
       component.ngOnInit();
 
       expect(component.selectedLicense.id).toBe(l2.id);
@@ -750,10 +743,12 @@ describe('CreateProjectComponent', () => {
 
   describe('getInnerTextById', () => {
     it('should return question marks when element not found and empty string when element has no inner text', () => {
-      const dummyElement = document.createElement('id');
+      const dummyElement = document.createElement('div');
+      // JSDOM returns undefined for innerText on detached elements; mock it to return ''
+      Object.defineProperty(dummyElement, 'innerText', { get: () => '', configurable: true });
       expect(component.getInnerTextById('id')).toBe('???');
 
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
+      jest.spyOn(document, 'getElementById').mockReturnValue(dummyElement as any);
       expect(component.getInnerTextById('id')).toBe('');
     });
   });
