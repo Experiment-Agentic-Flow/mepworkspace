@@ -18,16 +18,17 @@ import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreads
 
 describe('EstimateCommands', () => {
   let subject: EstimateCommands;
-  let translation = { translate: (key) => {
-    return key;
-  } } as TranslocoService;
+  let translation: TranslocoService;
   let viewState: ViewState;
   let clipboard: SpreadsheetClipboard;
-  let toolbarHelper: ToolbarHelper = new ToolbarHelper(translation);
-  let commandRouter: CommandRouter = new CommandRouter();
+  let toolbarHelper: ToolbarHelper;
+  let commandRouter: CommandRouter;
   let undoRedoStack: UndoRedoStack;
 
   beforeEach(() => {
+    translation = { translate: (key) => key } as TranslocoService;
+    toolbarHelper = new ToolbarHelper(translation);
+    commandRouter = new CommandRouter();
     clipboard = new SpreadsheetClipboard();
     undoRedoStack = new UndoRedoStack();
 
@@ -47,29 +48,33 @@ describe('EstimateCommands', () => {
 
   describe('gridCommandKeyPressed', () => {
     it('should execute mapped commands when keyboard shortcuts are pressed', () => {
-      let all: {keyboardkey: string, shiftKey: boolean, command: string}[] = [
-        { keyboardkey: 'C', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCopy },
-        { keyboardkey: 'V', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardPaste },
-        { keyboardkey: 'X', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCut },
-        { keyboardkey: 'D', shiftKey: false, command: SpreadsheetRowCellCommandNames.Filldown },
-        { keyboardkey: 'Z', shiftKey: false, command: SpreadsheetRowCellCommandNames.Undo },
-        { keyboardkey: 'Y', shiftKey: false, command: SpreadsheetRowCellCommandNames.Redo },
-        { keyboardkey: 'F', shiftKey: false, command: FindCommandNames.ToggleFind },
-        { keyboardkey: KeyboardEventKey.F3, shiftKey: false, command: FindCommandNames.FindNext },
-        { keyboardkey: KeyboardEventKey.F3, shiftKey: true, command: FindCommandNames.FindPrevious },
-        { keyboardkey: KeyboardEventKey.Delete, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete },
+      let all: {keyboardkey: string, shiftKey: boolean, command: string, expectsPreventDefault: boolean}[] = [
+        { keyboardkey: 'C', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCopy, expectsPreventDefault: true },
+        { keyboardkey: 'V', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardPaste, expectsPreventDefault: true },
+        { keyboardkey: 'X', shiftKey: false, command: SpreadsheetRowCellCommandNames.ClipboardCut, expectsPreventDefault: true },
+        { keyboardkey: 'D', shiftKey: false, command: SpreadsheetRowCellCommandNames.Filldown, expectsPreventDefault: true },
+        { keyboardkey: 'Z', shiftKey: false, command: SpreadsheetRowCellCommandNames.Undo, expectsPreventDefault: true },
+        { keyboardkey: 'Y', shiftKey: false, command: SpreadsheetRowCellCommandNames.Redo, expectsPreventDefault: true },
+        { keyboardkey: 'F', shiftKey: false, command: FindCommandNames.ToggleFind, expectsPreventDefault: true },
+        { keyboardkey: KeyboardEventKey.F3, shiftKey: false, command: FindCommandNames.FindNext, expectsPreventDefault: true },
+        { keyboardkey: KeyboardEventKey.F3, shiftKey: true, command: FindCommandNames.FindPrevious, expectsPreventDefault: true },
+        { keyboardkey: KeyboardEventKey.Delete, shiftKey: false, command: SpreadsheetRowCellCommandNames.Delete, expectsPreventDefault: false },
       ];
 
       let spy = spyOn(subject.commandRouter, 'execute');
 
-      spyOn(subject.commandRouter, 'query').and.returnValue(true);
-      all.forEach((spydataEntry) => {
-        let event = { key: spydataEntry.keyboardkey, shiftKey: spydataEntry.shiftKey, preventDefault: () => {} } as KeyboardEvent;
+      all.forEach((entry) => {
+        const preventDefaultSpy = jasmine.createSpy('preventDefault');
+        let event = { key: entry.keyboardkey, shiftKey: entry.shiftKey, preventDefault: preventDefaultSpy } as unknown as KeyboardEvent;
         subject.gridCommandKeyPressed(event);
-        expect(spy).toHaveBeenCalledWith(spydataEntry.command, undefined);
+        expect(spy).toHaveBeenCalledWith(entry.command, undefined);
+        if (entry.expectsPreventDefault) {
+          expect(preventDefaultSpy).toHaveBeenCalled();
+        } else {
+          expect(preventDefaultSpy).not.toHaveBeenCalled();
+        }
         spy.calls.reset();
-      })
-
+      });
     });
   });
 

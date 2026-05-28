@@ -49,8 +49,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
     private toastService: MepToastService
   ) {}
 
-  ngOnInit(): void {  
-
+  ngOnInit(): void {
     this.gridViewsFacade.selectedView$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -85,21 +84,29 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         });
         this.toastService.success(message);
       });
+
+    this.gridViewsFacade.gridViewSaveFailureEvent$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.toastService.error(
+          this.translocoService.translate('gridViewsFeature.views.saveChangesFailureToast')
+        );
+      });
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();   
+    this.unsubscribe$.next();
   }
 
   onItemClick(event: any) {
-    if (event.itemData.id === this.optionsIds.saveAs) {
+    const itemId = event.itemData.linkAttr?.['data-id'];
+    if (itemId === this.optionsIds.saveAs) {
       this.gridViewsFacade.showCreateViewDialog(true);
-    } else if (event.itemData.id === this.optionsIds.discardChanges) {
+    } else if (itemId === this.optionsIds.discardChanges) {
       this.showDiscardConfirmationPopup();
-    } else if (event.itemData.id === this.optionsIds.saveChanges) {
-     
+    } else if (itemId === this.optionsIds.saveChanges) {
       this.saveViewChanges.emit();
-    } else if (event.itemData.id === this.optionsIds.deleteView) {
+    } else if (itemId === this.optionsIds.deleteView) {
       this.showDeleteViewConfirmationPopup();
     }
   }

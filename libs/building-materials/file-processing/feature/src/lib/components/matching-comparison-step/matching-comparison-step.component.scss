@@ -84,6 +84,10 @@
     &.row-selected > td:not(.cell-changed) {
       background-color: #e8f4fd;
 
+      .changed-cell-template {
+        background-color: #e8f4fd;
+      }
+
       .status-cell {
         background-color: #e8f4fd;
       }
@@ -118,6 +122,10 @@
     display: flex;
     align-items: center;
     color: inherit;
+
+    ::ng-deep modus-wc-icon .close-icon {
+      font-size: $font-size-18;
+    }
   }
 }
 
@@ -125,6 +133,10 @@
   display: flex;
   gap: 16px;
   margin-bottom: 16px;
+
+  ::ng-deep modus-wc-button .modus-wc-btn {
+    font-size: $font-size-16;
+  }
 }
 
 modus-wc-utility-panel {
@@ -161,6 +173,10 @@ modus-wc-utility-panel {
   align-items: center;
   justify-content: space-between;
   height: 100%;
+
+  ::ng-deep modus-wc-icon .arrow-icon {
+    font-size: $font-size-18;
+  }
 }
 
 .value-tag {
@@ -170,8 +186,8 @@ modus-wc-utility-panel {
 
   padding: 0 8px;
   border-radius: 4px;
-  font-size: $font-size-small;
-  font-weight: $font-weight-semi-bold;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
   overflow: hidden;
 
   .value-tag-text {

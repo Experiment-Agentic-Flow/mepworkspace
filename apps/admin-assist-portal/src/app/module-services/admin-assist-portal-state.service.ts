@@ -41,6 +41,7 @@ export class AdminAssistPortalStateService {
     companySearchRequest$: Observable<SearchDistributorBranches>;
     companySearchResults$: Observable<CompanySearchResults<CompanySummary>>;
     integratedDistributorsResults$: Observable<IntegratedDistributor[]>;
+    integratedDistributorsFilters$: Observable<IntegratedDistributorsFilters>;
     isExtractReportFailure$: Observable<void>;
 
     constructor(
@@ -59,6 +60,7 @@ export class AdminAssistPortalStateService {
         this.companySearchRequest$ = this.adminAssistFacade.companySearchRequest$;
         this.companySearchResults$ = this.adminAssistFacade.companySearchResults$;
         this.integratedDistributorsResults$ = this.adminAssistFacade.filteredIntegratedDistributors$;
+        this.integratedDistributorsFilters$ = this.adminAssistFacade.integratedDistributorsFilters$;
         this.distributorErpRegistration$ = this.erpRegistrationFacade.distributorErpRegistration$;
         this.isLoadCompanyDetailFailure$ = this.adminAssistFacade.isLoadCompanyDetailFailure$;
         this.isLoadDistributorSummaryFailure$ = this.adminAssistFacade.isLoadDistributorSummaryFailure$;

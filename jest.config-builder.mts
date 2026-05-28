@@ -65,7 +65,7 @@ export default (projectPath: string, override = {}) => {
         },
       ],
     ],
-    transformIgnorePatterns: ['node_modules/(?!(.*\\.mjs$|@preact/signals-core|devextreme|devextreme-angular))'],
+    transformIgnorePatterns: ['node_modules/(?!(.*\\.mjs$|.*\\.esm\\.js$|@preact/signals-core|devextreme|devextreme-angular|@jsverse))'],
     ...override,
   };
 

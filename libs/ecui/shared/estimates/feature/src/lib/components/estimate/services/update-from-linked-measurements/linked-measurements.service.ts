@@ -1,6 +1,6 @@
 import { first, Observable, of, map, withLatestFrom, switchMap, catchError, from, mergeMap, toArray } from 'rxjs';
 import { inject, Injectable } from '@angular/core';
-import { EstimateItem } from '../../../../data/EstimateItem';
+import { EstimateItem } from '../../../../data/estimate-item';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -10,7 +10,10 @@ import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecu
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { PassValue } from '../../../../data/pass';
-import { EstimateItemWithOutOfSyncMeasurements, PassValueWithOutOfSyncMeasurement, PassWithOutOfSyncMeasurements, UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { UpdateFromOutOfSyncMeasurementsResult } from './update-from-out-of-sync-measurements-result.model';
+import { EstimateItemWithOutOfSyncMeasurements } from './estimate-item-with-out-of-sync-measurements.interface';
+import { PassValueWithOutOfSyncMeasurement } from './pass-value-with-out-of-sync-measurement.interface';
+import { PassWithOutOfSyncMeasurements } from './pass-with-out-of-sync-measurements.interface';
 import { TranslocoService } from '@jsverse/transloco';
 import { StateService as ApplicationServicesStateService } from '../../../../application-services/state.service';
 

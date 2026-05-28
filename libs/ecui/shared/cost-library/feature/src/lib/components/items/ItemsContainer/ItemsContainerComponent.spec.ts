@@ -6,7 +6,10 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
+import { ItemsContainerComponent } from './items-container.component';
+import { Expanded } from './expanded';
+import { TestCollectionField } from './test-collection-field';
+import { CostTypeIconUtils } from './cost-type-icon-utils';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM
@@ -166,7 +169,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('buildItemRows', () => {
-    it('Build Items Rows', () => {
+    it('should build item rows and filter them when search state is applied', () => {
       const item: Item[] = new Array<Item>();
       for (let i = 1; i < 4; i++) {
         const itm = new Item();
@@ -202,7 +205,7 @@ describe('ItemsContainerComponent', () => {
       expect(comp.itemRows.length).toBe(1);
     });
 
-    it('Should item row collection be empty if we pass undefined to build item rows', () => {
+    it('should return empty item rows when undefined is passed to buildItemRows', () => {
       comp.buildItemRows(undefined);
       comp.testItemUniqueItemCode.allThatMatch('');
       expect(comp.itemRows.length).toBe(0);
@@ -210,7 +213,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('addItemRow', () => {
-    it('Should Add Row', () => {
+    it('should not add item row when an existing row has no code or has errors', () => {
       const item: Item = new Item();
       item.id = '1';
       item.code = '001';
@@ -286,12 +289,13 @@ describe('ItemsContainerComponent', () => {
 
       fixture.detectChanges();
 
-      expect(result).toBeFalsy();
+      expect(result).toBe(false);
+      expect(comp.itemRows.length).toBe(3);
     });
   });
 
   describe('onItemDeleted', () => {
-    it('Should Delete Item', () => {
+    it('should delete item and update item rows when item is removed from row', () => {
       const item: Item = new Item();
       item.id = '1';
       item.code = '001';
@@ -382,20 +386,25 @@ describe('ItemsContainerComponent', () => {
       comp.onItemEditingDone(expandItem);
     });
 
-    it('should onItemEditingDone', () => {
+    it('should collapse expanded row, emit itemEditingDone, and reset imageLoaded when editing is done', () => {
       const item = new Item();
       item.id = '1';
       const itemRow = {} as ItemRow;
       itemRow.item = item;
       comp.expanded = new Expanded();
       comp.expanded.itemRow = itemRow;
-      comp.onItemEditingDone({ itemRow: itemRow, lastTabIndex: 0 });
+      comp.imageLoaded = true;
+      const emitSpy = spyOn(comp.itemEditingDone, 'emit');
+      const done = { itemRow: itemRow, lastTabIndex: 0 };
+      comp.onItemEditingDone(done);
       expect(comp.expanded.itemRow).toBeUndefined();
+      expect(emitSpy).toHaveBeenCalledWith(done);
+      expect(comp.imageLoaded).toBeFalse();
     });
   });
 
   describe('duplicateItemRow', () => {
-    it('On Duplicating Item', () => {
+    it('should add new duplicated item row when item is duplicated', () => {
       const item: Item = new Item();
       item.id = '1';
       item.code = '001';
@@ -474,7 +483,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('onItemFieldChanged', () => {
-    it('on Item Field Changed', () => {
+    it('should emit fieldChanged and clear cloneItem when item field is changed', () => {
       const item: Item = new Item();
       item.id = '1';
       item.code = '001';
@@ -521,12 +530,13 @@ describe('ItemsContainerComponent', () => {
       const fieldItem1 = { itemRow: itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
       comp.onItemFieldChanged(fieldItem1);
 
-      expect(comp.fieldChanged.emit).toHaveBeenCalled();
+      expect(comp.fieldChanged.emit).toHaveBeenCalledTimes(3);
+      expect(comp.fieldChanged.emit).toHaveBeenCalledWith(fieldItem);
     });
   });
 
   describe('filterCostCenters', () => {
-    it('Should filter Cost Centers and WBS Type', () => {
+    it('should update currentCostCentersSelected when cost centers are filtered', () => {
       const costCenters: CostCenter[] = new Array<CostCenter>();
       for (let i = 1; i < 4; i++) {
         const cc = new CostCenter();
@@ -548,13 +558,15 @@ describe('ItemsContainerComponent', () => {
       }
       comp.currentCostCentersSelected = [];
       comp.filterCostCenters(costCenters);
+      expect(comp.currentCostCentersSelected).toBe(costCenters);
+      const itemRowsLengthAfterFilter = comp.itemRows.length;
       comp.filterWbsTypes(wbsTypes);
-      expect(comp.currentCostCentersSelected === costCenters).toBeTruthy();
+      expect(comp.itemRows.length).toBe(itemRowsLengthAfterFilter);
     });
   });
 
   describe('costCenterAdded', () => {
-    it('on Adding Cost Center', () => {
+    it('should add cost center to selected list when cost center is added', () => {
       const costCenter: CostCenter = new CostCenter();
       costCenter.id = '2';
       costCenter.name = 'CostCenter2';
@@ -703,7 +715,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('costCenterDeleted', () => {
-    it('On Deleting Cost Center', () => {
+    it('should remove cost center from selection when cost center is deleted', () => {
       comp.currentCostCentersSelected = [];
       const costCenters: CostCenter[] = [];
       for (let i = 1; i < 4; i++) {
@@ -826,7 +838,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('libraryLoaded', () => {
-    it('should load library', () => {
+    it('should set currentCostCentersSelected and mark as loaded when library is loaded', () => {
       const library = new LibraryDataVM();
       library.costCenters = [];
       for (let i = 1; i < 4; i++) {
@@ -838,13 +850,15 @@ describe('ItemsContainerComponent', () => {
         library.costCenters.push(cc);
       }
 
+      comp.isLoading = true;
       comp.libraryLoaded(library);
       expect(comp.currentCostCentersSelected).toEqual(library.costCenters);
+      expect(comp.isLoading).toBeFalse();
     });
   });
 
   describe('showSnackbar', () => {
-    it('Should show snack bar', () => {
+    it('should display snackbar and restore item when undo is triggered for deleted item', () => {
       const snackBar = TestBed.inject(SnackbarService);
       const spy = spyOn(snackBar, 'show');
       const item = new Item();
@@ -885,7 +899,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('isUnique', () => {
-    it('Should check Test Collection Field  is unique', () => {
+    it('should return true when item code is unique in collection', () => {
       const items: Item[] = new Array<Item>();
       for (let i = 1; i < 4; i++) {
         const itm = new Item();
@@ -915,7 +929,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('allThatMatch', () => {
-    it('Should check all that match', () => {
+    it('should return matching items when searching collection by value', () => {
       const items: Item[] = new Array<Item>();
       for (let i = 1; i < 4; i++) {
         const itm = new Item();
@@ -934,7 +948,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('library', () => {
-    it('Should jobCostCategoryWbsItems and library formulas be empty', () => {
+    it('should set library and have empty jobCostCategoryWbsItems when library has no job cost category wbs types', () => {
       const library = new LibraryDataVM();
       library.items = new Array<Item>();
       library.id = 'L1';
@@ -954,7 +968,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('onImageTabClick', () => {
-    it('should download Image on Expanding Item', () => {
+    it('should download image when image tab is clicked and update imgSrc when successful', () => {
       const item: Item = new Item();
       item.id = '1';
       item.code = '001';
@@ -991,7 +1005,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('setLoaderValue', () => {
-    it('should set Loader Value', () => {
+    it('should show snackbar when image is uploaded via loader', () => {
       const snackBar = TestBed.inject(SnackbarService);
       const spy = spyOn(snackBar, 'show');
       comp.setLoaderValue({ showLoader: true, isImageUploaded: true });
@@ -1001,7 +1015,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('collapseRow', () => {
-    it('should collapse Row', () => {
+    it('should clear expanded item row when collapseRow is called', () => {
       const elem = document.createElement('div');
       elem.appendChild(document.createElement('a'));
       document.getElementsByClassName = jasmine.createSpy('spy').and.returnValue([elem.childNodes]);
@@ -1016,46 +1030,52 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('moreClicked', () => {
-    it('should click duplicate from more button', () => {
-      let itemRow = {} as ItemRow;
-      spyOn(comp, 'duplicateItemRow');
-      spyOn(comp, 'deleteItemRow');
+    it('should duplicate item row when duplicate is clicked from more menu when item row has no errors', () => {
+      const itemRow = comp.itemRows[0];
+      const initialItemRowsLength = comp.itemRows.length;
       comp.moreClicked(itemRow, MoreKeys.Duplicate);
-
-      itemRow = undefined;
-      comp.moreClicked(itemRow, MoreKeys.Duplicate);
-      comp.moreClicked(itemRow, 'invalidkey');
-      expect(comp.duplicateItemRow).toHaveBeenCalled();
+      expect(comp.itemRows.length).toBe(initialItemRowsLength + 1);
     });
 
-    it('should click delete from more button', () => {
-      const itemRow = {} as ItemRow;
-      spyOn(comp, 'deleteItemRow');
+    it('should not duplicate item row when itemRow is undefined when clicking duplicate', () => {
+      const initialItemRowsLength = comp.itemRows.length;
+      comp.moreClicked(undefined, MoreKeys.Duplicate);
+      expect(comp.itemRows.length).toBe(initialItemRowsLength);
+    });
+
+    it('should delete item row when delete is clicked from more menu', () => {
+      const service = TestBed.inject(CostLibraryItemService);
+      spyOn(service, 'delete').and.returnValue(of(true) as any);
+      const itemRow = comp.itemRows[0];
       comp.moreClicked(itemRow, MoreKeys.Delete);
-      expect(comp.deleteItemRow).toHaveBeenCalled();
+      expect(service.delete).toHaveBeenCalledWith(itemRow.id);
     });
   });
 
 
   describe('onBrowseByWbsChanged', () => {
-    it('should onBrowseByWbsChanged', () => {
-      const spy = spyOn(comp, 'browseByWbsChanged');
-      comp.onBrowseByWbsChanged('1');
-      expect(spy).toHaveBeenCalled();
+    it('should emit browseByWbsHierarchyChanged and update browseByWbsHierarchyId when browse by wbs hierarchy changes', () => {
+      const emitSpy = spyOn(comp.browseByWbsHierarchyChanged, 'emit');
+      comp.onBrowseByWbsChanged('wbs-1');
+      expect(emitSpy).toHaveBeenCalledWith('wbs-1');
+      expect(comp.browseByWbsHierarchyId).toBe('wbs-1');
     });
   });
 
   describe('onBrowserWbsItemClicked', () => {
-    it('should onBrowserWbsItemClicked', () => {
+    it('should update selectedWbsItemId, selectedWbsItem, and emit event when wbs item is clicked', () => {
       const selectedWbsItem = new BrowserListWbsItem();
-      const spy = spyOn(comp, 'setSelectedWbsItem');
+      selectedWbsItem.id = 'wbs-id-1';
+      const emitSpy = spyOn(comp.browserWbsItemClicked, 'emit');
       comp.onBrowserWbsItemClicked(selectedWbsItem);
-      expect(spy).toHaveBeenCalled();
+      expect(comp.selectedWbsItemId).toBe('wbs-id-1');
+      expect(comp.selectedWbsItem).toBe(selectedWbsItem);
+      expect(emitSpy).toHaveBeenCalledWith('wbs-id-1');
     });
   });
 
   describe('setSelectedWbsItem', () => {
-    it('should selectWbsItem', () => {
+    it('should set selectedWbsItem and filter item rows when wbs item is selected', () => {
       const item = new Item();
 
       comp.library.items = [ item ];
@@ -1079,7 +1099,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('initializeFromWbsHierarchies', () => {
-    it('should initializeFromWbsHierarchies', () => {
+    it('should filter wbsHierarchies and append none hierarchy when initialized from wbs hierarchies', () => {
       const wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
 
       comp.initializeFromWbsHierarchies(wbsHierarchies);
@@ -1090,7 +1110,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('onItemRowClicked', () => {
-    it('should onItemRowClicked', () => {
+    it('should expand item row, update focus state, and emit itemClicked when row is clicked', () => {
       const items: Item[] = [];
       const itemRows: ItemRow[] = [];
       for (let i = 1; i < 4; i++) {
@@ -1145,7 +1165,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('formatListLabels', () => {
-    it('should formatListLabels', () => {
+    it('should set list labels correctly based on current filter and search state', () => {
       const item = new Item();
       const itemRow = new ItemRow(item, {} as ItemRowCollections, []);
       comp.library.items = [];
@@ -1180,7 +1200,7 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('initializeEmptyState', () => {
-    it('should initializeEmptyState', () => {
+    it('should set empty state data based on loading and item state', () => {
       const item = new Item();
       const itemRow = new ItemRow(item, {} as ItemRowCollections, []);
       comp.isLoading = true;
@@ -1215,28 +1235,24 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('set_wbsHierarchies', () => {
-    it('should set_wbsHierarchies', () => {
-      const item = new Item();
-      const spy = spyOn(comp, 'browseByWbsChanged');
+    it('should not trigger browse when browseByWbsHierarchyId is undefined and should reset id to first hierarchy when id does not match', () => {
+      const wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
 
-      comp.library.items = [ item ];
-      item.id = '1';
+      comp.library.items = [];
 
-      comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
-
-      comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsHierarchy()];
       comp.browseByWbsHierarchyId = undefined;
-      comp.set_wbsHierarchies = comp.wbsHierarchies;
-      expect(spy).not.toHaveBeenCalled();
+      comp.set_wbsHierarchies = wbsHierarchies;
+      expect(comp.browseByWbsHierarchyId).toBeUndefined();
 
       comp.browseByWbsHierarchyId = 'aaa';
-      comp.set_wbsHierarchies = comp.wbsHierarchies;
-      expect(spy).toHaveBeenCalled();
+      comp.set_wbsHierarchies = wbsHierarchies;
+      expect(comp.browseByWbsHierarchyId).toBe(wbsHierarchies[0].id);
+      expect(comp.wbsHierarchies.length).toBe(wbsHierarchies.length);
     });
   });
 
   describe('set_browseByWbsHierarchyId', () => {
-    it('should set_browseByWbsHierarchyId', () => {
+    it('should update browseByWbsHierarchyId when browse by wbs hierarchy id is set', () => {
       comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy('simple', 2)];
       comp.browseByWbsHierarchyId = undefined;
       comp.set_browseByWbsHierarchyId = '1';
@@ -1245,13 +1261,13 @@ describe('ItemsContainerComponent', () => {
   });
 
   describe('generateElementId', () => {
-    it('should generateElementId', () => {
+    it('should return formatted element id when item row is provided', () => {
       const itemRow = { id: '12345' };
       expect(ItemsContainerComponent.generateElementId(itemRow)).toBe('item-row:12345');
     });
   });
   describe('CostTypeIconUtils', () => {
-    it('should CostTypeIconUtils', () => {
+    it('should correctly map cost type icons from cost items when cost types are configured', () => {
       const ct = [new CostType(), new CostType(), new CostType(), new CostType(), new CostType()];
       ct[0].code = 'Labor';
       ct[1].code = 'Mat';

@@ -1,6 +1,6 @@
 import { Injectable, signal, inject, WritableSignal, isDevMode } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
-import { catchError, filter, take, timeout } from 'rxjs/operators';
+import { catchError, timeout } from 'rxjs/operators';
 import {
   FabUi3DViewerService,
   AssemblyFacade,
@@ -245,7 +245,7 @@ export class ViewerModelLoadingService {
   /**
    * Request entity data from the iframe, build spool index, then load assemblies.
    */
-  async requestSpoolIndexAndLoadAssemblies(modelId: string): Promise<void> {
+  async requestSpoolIndexAndLoadAssemblies(modelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
@@ -270,11 +270,8 @@ export class ViewerModelLoadingService {
             }
             this.perModelEntityIds.set(modelId, newIds);
 
-            if (this.connectedElementSelection.hasDetectedSpools()) {
-              const assemblies = this.buildAssembliesFromSpoolCache(modelId);
-              this.assemblyFacade.setAssemblyData(modelId, assemblies);
-              builtFromSpools = true;
-            }
+            // Auto-detection of assemblies from model spool tags is disabled.
+            // Assemblies are sourced from the seed registry or created manually.
           }
         }
       }
@@ -282,32 +279,21 @@ export class ViewerModelLoadingService {
       // silently ignored
     }
 
-    if (!builtFromSpools) {
-      this.assemblyFacade.loadAssemblyData(modelId);
-      this.assemblyFacade.loadWorkPackageData(modelId);
-      await this.waitForAssembliesForModel(modelId);
-    } else {
-      this.assemblyFacade.loadWorkPackageData(modelId);
-    }
+    this.assemblyFacade.loadAssemblyData(modelId);
+    this.assemblyFacade.loadWorkPackageData(modelId);
 
-    this.onAssembliesReadyCallback?.();
-    await this.onFinishFocusFlow?.();
-  }
-
-  async waitForAssembliesForModel(modelId: string): Promise<void> {
-    const hasModelAssemblies = (assemblies: IFabItem[]): boolean =>
-      assemblies.some((a) =>
-        (a.itemIds ?? []).some((id) => id.startsWith(`${modelId}-`) || id.startsWith(`${modelId}.trb-`))
-      );
-
+    // Wait for the WP load effect to finish before merging the seed —
+    // loadWorkPackageDataSuccess replaces WPs for this modelId, so seed
+    // data must be applied after to avoid being overwritten.
     await firstValueFrom(
-      this.assemblyFacade.allAssemblies$.pipe(
-        filter((assemblies) => hasModelAssemblies(assemblies)),
-        take(1),
+      this.assemblyFacade.workPackageLoadComplete$().pipe(
         timeout(4000),
-        catchError(() => of(null))
+        catchError(() => of(undefined)),
       )
     );
+    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
+    this.onAssembliesReadyCallback?.();
+    await this.onFinishFocusFlow?.();
   }
 
   buildAssembliesFromSpoolCache(modelId: string): IFabItem[] {
@@ -342,7 +328,7 @@ export class ViewerModelLoadingService {
     return assemblies;
   }
 
-  async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string): Promise<void> {
+  async buildSpoolIndexAndLoadAssembliesForModel(modelId: string, viewerModelId: string, fileName?: string): Promise<void> {
     if (this.hasPendingFocusContextFn()) {
       await this.onFinishFocusFlow?.();
       return;
@@ -353,7 +339,8 @@ export class ViewerModelLoadingService {
       if (!viewer) {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
-        await this.waitForAssembliesForModel(modelId);
+        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -370,7 +357,8 @@ export class ViewerModelLoadingService {
       if (!model) {
         this.assemblyFacade.loadAssemblyData(modelId);
         this.assemblyFacade.loadWorkPackageData(modelId);
-        await this.waitForAssembliesForModel(modelId);
+        await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+        this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
         this.onAssembliesReadyCallback?.();
         return;
       }
@@ -387,12 +375,9 @@ export class ViewerModelLoadingService {
         this.perModelEntityIds.set(modelId, ids);
       }
 
-      if (this.connectedElementSelection.hasDetectedSpools()) {
-        const assemblies = this.buildAssembliesFromSpoolCache(modelId);
-        this.assemblyFacade.setAssemblyData(modelId, assemblies);
-      } else {
-        this.assemblyFacade.loadAssemblyData(modelId);
-      }
+      // Auto-detection of assemblies from model spool tags is disabled.
+      // Assemblies are sourced from the seed registry or created manually.
+      this.assemblyFacade.loadAssemblyData(modelId);
 
       this.assemblyFacade.loadWorkPackageData(modelId);
     } catch {
@@ -400,7 +385,8 @@ export class ViewerModelLoadingService {
       this.assemblyFacade.loadWorkPackageData(modelId);
     }
 
-    await this.waitForAssembliesForModel(modelId);
+    await firstValueFrom(this.assemblyFacade.workPackageLoadComplete$().pipe(timeout(4000), catchError(() => of(undefined))));
+    this.assemblyFacade.mergeRegistrySeedForModel(modelId, fileName);
     this.onAssembliesReadyCallback?.();
   }
 

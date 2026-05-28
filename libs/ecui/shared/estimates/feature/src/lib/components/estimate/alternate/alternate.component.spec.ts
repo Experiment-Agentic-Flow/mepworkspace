@@ -66,45 +66,137 @@ describe('AlternateComponent', () => {
   });
 
   describe('selectedWbsHierarchyIdChanged', () => {
-    it("should select alternate", () => {
+    it("should update selectedWbsHierarchyId and emit alternateTypeIdsChanged when called with a new id", () => {
       const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
-
       component.wbsHierarchies = estimate.wbsHierarchies.getAll();
       component.alternateWbsTypeIds = [wbsHierarchy.id];
       fixture.detectChanges();
 
+      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+
       component.selectedWbsHierarchyIdChanged("hierId2");
+
       expect(component.selectedWbsHierarchyId).toBe("hierId2");
-      component.selectedWbsHierarchyIdChanged("hierId2");
+      expect(spy).toHaveBeenCalledWith(["hierId2"]);
+    });
+
+    it("should not emit alternateTypeIdsChanged when called with the same id as the current selection", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      fixture.detectChanges();
+
+      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
+
+      component.selectedWbsHierarchyIdChanged("hierId1");
+
+      expect(component.selectedWbsHierarchyId).toBe("hierId1");
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it("should clear selectedWbsHierarchyId and emit empty array when called with empty string", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      fixture.detectChanges();
+
+      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
 
       component.selectedWbsHierarchyIdChanged("");
+
       expect(component.selectedWbsHierarchyId).toBe("");
+      expect(spy).toHaveBeenCalledWith([]);
     });
   });
-  describe('general', () => {
-    it("should load WBSes and alternate", () => {
-      expect(component.selectedWbsHierarchyId).toBeFalsy();
 
-      let wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+  describe('wbsHierarchies input', () => {
+    it("should start with no selected hierarchy when component is initialized", () => {
+      expect(component.selectedWbsHierarchyId).toBeFalsy();
+    });
+
+    it("should populate wbsHierarchiesPlusEmpty with a blank entry plus the given hierarchies when wbsHierarchies is set", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
       wbsHierarchy.wbsTypes[0].wbsItems.getById('wbsItemId1').wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
 
       component.wbsHierarchies = [wbsHierarchy];
-      component.alternateWbsTypeIds = [wbsHierarchy.id];
-      expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
-      expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
 
-      component.onItemsChecked([{id: 'hierId1', checked: true}]);
+      expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
+    });
+
+    it("should set selectedWbsHierarchyId to the first alternateWbsTypeId when alternateWbsTypeIds is set", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+
+      expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
+    });
+
+    it("should rebuild the tree with system wbs hierarchy when a second hierarchy is loaded", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId2");
+
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+
+      expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
+      expect(component.wbsHierarchiesPlusEmpty.length).toBe(2);
+    });
+  });
+
+  describe('anAlternateIsSelected', () => {
+    it("should return false when no hierarchy is selected", () => {
+      expect(component.anAlternateIsSelected).toBeFalse();
+    });
+
+    it("should return true when a hierarchy is selected", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+
+      expect(component.anAlternateIsSelected).toBeTrue();
+    });
+  });
+
+  describe('onItemsChecked', () => {
+    it("should emit activationChanged with the checked items when onItemsChecked is called", () => {
+      const spy = spyOn(component.activationChanged, 'emit');
+      const checkedItems = [{id: 'hierId1', checked: true}];
+
+      component.onItemsChecked(checkedItems);
+
+      expect(spy).toHaveBeenCalledWith(checkedItems);
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('editTable', () => {
+    it("should emit openWbsItems with selectedWbsHierarchyId and caller 'alternate' when editTable is called", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      component.wbsHierarchies = [wbsHierarchy];
+      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      fixture.detectChanges();
 
       const spy = spyOn(component.openWbsItems, 'emit');
       component.editTable();
-      expect(spy).toHaveBeenCalled();
 
+      expect(spy).toHaveBeenCalledWith({wbsTypeId: wbsHierarchy.id, caller: 'alternate'});
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('closeChangeTableModal', () => {
+    it("should update selectedWbsHierarchyId and emit alternateTypeIdsChanged when closeChangeTableModal is called with a valid id", () => {
+      const wbsHierarchy = estimate.wbsHierarchies.getById("hierId1");
+      component.wbsHierarchies = estimate.wbsHierarchies.getAll();
+      fixture.detectChanges();
+
+      const spy = spyOn(component.alternateTypeIdsChanged, 'emit');
       component.changeTable();
-      component.closeChangeTableModal('hierId1');
 
-      wbsHierarchy = estimate.wbsHierarchies.getById("hierId2");
-      component.wbsHierarchies = [wbsHierarchy];
-      component.alternateWbsTypeIds = [wbsHierarchy.id];
+      component.closeChangeTableModal(wbsHierarchy.id);
+
+      expect(component.selectedWbsHierarchyId).toBe(wbsHierarchy.id);
+      expect(spy).toHaveBeenCalledWith([wbsHierarchy.id]);
     });
   });
 

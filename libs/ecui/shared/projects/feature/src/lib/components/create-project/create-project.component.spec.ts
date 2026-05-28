@@ -1,7 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { provideZoneChangeDetection } from '@angular/core';
-import { CreateProjectComponent, ConnectLicense } from './create-project.component';
+import { CreateProjectComponent } from './create-project.component';
+import { ConnectLicense } from './connect-license';
 import { InvitePersonsComponent } from './InvitePersonsComponent';
 import { SearchPersonComponent } from './SearchPersonComponent';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -177,7 +178,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('ngOninit', () => {
+    it('should load project types, connect licenses and architect and client providers when initialized', () => {
       const projectTypes = new ProjectTypeDto();
       projectTypes.name = 'new';
       projectTypes.id = '1';
@@ -208,16 +209,16 @@ describe('CreateProjectComponent', () => {
       clientSpy.and.returnValue(of([client]) as Observable<ProjectClientDto[]>);
 
       const routerStub = TestBed.inject(Router);
-      spyOn(routerStub, 'navigate');
-
-      // const unitsFacadeStub = TestBed.inject(UnitsFacade);
-      // const unitsSpy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$');
-      // unitsSpy.and.returnValue(of(units));
+      const navigateSpy = spyOn(routerStub, 'navigate');
 
       component.ngOnInit();
+
       expect(component.projectTypes).toBeDefined();
+      expect(component.projectTypes.length).toBeGreaterThan(0);
       expect(component.connectLicenses).toBeDefined();
-      //expect(component.unitSearchProvider.hasItems).toBeTruthy();
+      expect(component.architectSearchProvider.hasItems).toBeTruthy();
+      expect(component.clientSearchProvider.hasItems).toBeTruthy();
+      expect(navigateSpy).toHaveBeenCalledWith([`/projects/${project.id}`]);
 
       architecture.and.returnValue(throwError('error') as any);
       clientSpy.and.returnValue(throwError('error') as any);
@@ -227,23 +228,26 @@ describe('CreateProjectComponent', () => {
       expect(component.clientSearchProvider.hasItems).toBeTruthy();
     });
 
-    it('should show the error snackbar when project creation failed', fakeAsync(() => {
+    it('should show error snackbar and navigate to projects list when project creation fails', fakeAsync(() => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
       spyOnProperty(projectsFacadeStub, 'getCreateProjectError$').and.returnValue(of({ message: 'error' }) as any);
 
       const routerStub = TestBed.inject(Router);
       const navigateSpy = spyOn(routerStub, 'navigate');
 
+      const snackbarService = TestBed.inject(SnackbarService);
+      const showSpy = spyOn(snackbarService, 'show');
+
       component.ngOnInit();
       tick(1200);
-      expect(component.showSnackbar).toBeTruthy();
+      expect(showSpy).toHaveBeenCalledTimes(1);
       expect(component.creating).toBeFalsy();
       expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
     }));
   });
 
   describe('onSuggestionSelected', () => {
-    it('on Suggestion Selected', () => {
+    it('should clear unit error when valid unit suggestion is selected', () => {
       const selection = new SuggestionSelection();
       const v = new UnitDto();
       v.name = 'sqft';
@@ -257,7 +261,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onSuggestionEntered', () => {
-    it('on Suggestion Entered - Simple coverage', () => {
+    it('should update architect, client and address fields when valid suggestions are entered', () => {
       component.architectLogic.value = 'arch1';
       const dto1 = new ProjectArchitectDto();
       dto1.name = component.architectLogic.value;
@@ -267,6 +271,7 @@ describe('CreateProjectComponent', () => {
 
       component.onSuggestionEntered(component.autoCompleteIds.architect);
       expect(component.architect).toBeDefined();
+      expect(component.architect.name).toBe('arch1');
 
       component.clientNameLogic.value = 'client1';
       const dto2 = new ProjectClientDto();
@@ -278,6 +283,7 @@ describe('CreateProjectComponent', () => {
 
       component.onSuggestionEntered(component.autoCompleteIds.clientName);
       expect(component.client).toBeDefined();
+      expect(component.client.name).toBe('client1');
 
       expect(component.tooltipAddress).toBe('');
       component.clientAddressLogic.value = 'address1';
@@ -288,7 +294,7 @@ describe('CreateProjectComponent', () => {
       component.onSuggestionEntered(component.autoCompleteIds.units);
     });
 
-    it('on Suggestion Entered - Errors', () => {
+    it('should handle service errors gracefully when adding architect or client fails', () => {
       component.architectLogic.value = 'arch1';
       const stub1 = TestBed.inject(ProjectArchitectService);
       spyOn(stub1, 'add').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })) as any);
@@ -386,17 +392,14 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('next', () => {
-    it('on next', () => {
-      component.step = 0;
-      const isdisabled = component.disabled;
-      component.invitePersonsLogic.addPerson('user2@example.com', true);
-      component.invitePersonsLogic.addPerson('user3@example.com', true);
+    it('should advance step to 2 when on step 1 and create project when all fields are set on last step', () => {
       component.step = 1;
       component.next();
       expect(component.step).toBe(2);
 
       component.name.value = 'new';
       const name = component.toolTipProjectName;
+      expect(name).toBe('new');
       component.next();
 
       component.name.value = 'project';
@@ -419,6 +422,8 @@ describe('CreateProjectComponent', () => {
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
       const spy = spyOn(projectsFacadeStub, 'createProject');
       component.next();
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(component.creating).toBeTruthy();
 
       component.name.value = 'project new';
       component.code.value = '1011';
@@ -429,12 +434,12 @@ describe('CreateProjectComponent', () => {
 
       component.next();
 
-      expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('onLocationSelected', () => {
-    it('on Location Selected', () => {
+    it('should update location logic value when location is selected from suggestion', () => {
       component.unitSearchProvider.setItems([u1, u2]);
       const selection = new SuggestionSelection();
       const v = new UnitDto();
@@ -447,7 +452,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onArchitectSelected', () => {
-    it('on Architect Selected', () => {
+    it('should update architect logic value when architect is selected from suggestion', () => {
       //component.onArchitectSelected(undefined);
 
       const selection = new SuggestionSelection();
@@ -461,7 +466,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onClientNameSelected', () => {
-    it('on Client Name Selected', () => {
+    it('should update client name and address logic when client is selected from suggestion', () => {
       const selection = new SuggestionSelection();
       let client = new ProjectClientDto();
       client.name = 'client1';
@@ -480,7 +485,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onClientAddress', () => {
-    it('on Client Address', () => {
+    it('should update client address logic when address is selected from suggestion', () => {
       const selection = new SuggestionSelection();
       const name = 'addr1';
       selection.suggestion = new PlaceSearchType(name);
@@ -495,7 +500,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('validateArchitectKey', () => {
-    it('validateArchitectKey', () => {
+    it('should return false and set fieldMustBeFewerChars error when architect name exceeds max length', () => {
       component.architectLogic = new TextInputLogic();
       component.architectLogic.value = 'architect 1';
       expect(component.validateArchitectKey()).toBeTruthy();
@@ -512,7 +517,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('previous', () => {
-    it('on previous', () => {
+    it('should decrement step when previous is called', () => {
       component.step = 1;
       component.previous();
       expect(component.step).toBe(0);
@@ -520,7 +525,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('setFile', () => {
-    it('on set File', () => {
+    it('should set file when a valid image file is provided via file input', () => {
       component.setFile({ target: {} });
 
       component.file = 'file';
@@ -531,7 +536,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onDragOver', () => {
-    it('on drag over', () => {
+    it('should set drop effect to copy and prevent default when drag over occurs', () => {
       const event = { dataTransfer: { dropEffect: '' }, preventDefault: () => {} } as unknown as DragEvent;
       component.onDragOver(event);
       expect(event.dataTransfer.dropEffect).toBe('copy');
@@ -539,7 +544,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('onDrop', () => {
-    it('on Drop', () => {
+    it('should set file when image is dropped and set unSupportedFile flag when non-image is dropped', () => {
       const file: FileList = { [0]: new File(new Array('hi'), 'NewFile.png'), length: 1, item: null };
       const event = { dataTransfer: { dropEffect: '', files: file }, preventDefault: () => {} } as unknown as DragEvent;
       component.file = undefined;
@@ -556,7 +561,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('setImageFile', () => {
-    it('set Image file', () => {
+    it('should set file to null when no files provided, set file for valid image and flag unsupported for non-image', () => {
       component.setImageFile({ target: {} });
       expect(component.file).toBeNull();
 
@@ -572,7 +577,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('projectTypeChanged', () => {
-    it('on project type change', () => {
+    it('should set selected project type when valid type id is provided', () => {
       component.projectTypeChanged(undefined);
 
       const projectType = new ProjectTypeDto();
@@ -589,7 +594,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('licenseChanged', () => {
-    it('on license change', () => {
+    it('should set selected license to highest maxProjects by default and update when license id is provided', () => {
       component.licenseChanged(undefined);
 
       const l1 = new ConnectLicense('2', 'MX Cloud', 5);
@@ -606,7 +611,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('name', () => {
-    it('validateNameKey', () => {
+    it('should validate project name key constraints including length and special characters', () => {
       component.name.value = 'name';
       expect(WizardHelper.validateProjectNameKey(component.name)).toBeTruthy();
       expect(component.name.errorCode).toBe('');
@@ -625,7 +630,7 @@ describe('CreateProjectComponent', () => {
       expect(component.name.errorCode).toBe('fieldEndsWithDot');
     });
 
-    it('validateNameBlur', () => {
+    it('should validate project name blur constraints including required, length, duplicates and special characters', () => {
       component.name.validateBlur();
       const projectTypes = new ProjectTypeDto();
       projectTypes.name = 'new';
@@ -696,7 +701,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('code', () => {
-    it('validateCodeKey', () => {
+    it('should validate project code key constraints including length and special characters', () => {
       component.code.value = 'name';
       expect(WizardHelper.validateProjectCodeKey(component.code)).toBeTruthy();
       expect(component.code.errorCode).toBe('');
@@ -713,7 +718,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('locationLogic', () => {
-    it('validateLocationKey', () => {
+    it('should validate location key constraints including max length', () => {
       component.locationLogic.value = 'location';
       expect(WizardHelper.validateLocationKey(component.locationLogic)).toBeTruthy();
       expect(component.locationLogic.errorCode).toBe('');
@@ -726,7 +731,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('validateArchitectBlur', () => {
-    it('validateArchitectBlur', () => {
+    it('should validate architect name blur constraints including min and max length', () => {
       component.architectLogic.value = 'architect';
       expect(component.architectLogic.validatorBlur()).toBeTruthy();
 
@@ -744,7 +749,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('getInnerTextById', () => {
-    it('on getInnerTextById', () => {
+    it('should return question marks when element not found and empty string when element has no inner text', () => {
       const dummyElement = document.createElement('id');
       expect(component.getInnerTextById('id')).toBe('???');
 
@@ -754,7 +759,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('tooltipArchitectCombo', () => {
-    it('tooltipArchitectCombo', () => {
+    it('should return noItems message when no architects exist, empty string when no value and value when set', () => {
       expect(component.tooltipArchitectCombo('noItems')).toBe('noItems');
 
       component.architectSearchProvider.addItem(new ProjectArchitectDto());
@@ -767,7 +772,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('validateClientNameBlur', () => {
-    it('validateClientNameBlur', () => {
+    it('should validate client name blur constraints including min and max length', () => {
       component.clientNameLogic.value = 'name';
       expect(component.clientNameLogic.validateBlur()).toBeTruthy();
 
@@ -782,7 +787,7 @@ describe('CreateProjectComponent', () => {
   });
 
   describe('tooltipClientCombo', () => {
-    it('tooltipClientCombo', () => {
+    it('should return noItems message when no clients exist, empty string when no value and value when set', () => {
       expect(component.tooltipClientCombo('noItems')).toBe('noItems');
 
       component.clientSearchProvider.addItem(new ProjectClientDto());
@@ -803,8 +808,8 @@ describe('CreateProjectComponent', () => {
     });
   });
 
-  describe('general', () => {
-    it('File browse and remove', () => {
+  describe('fileBrowse and fileRemove', () => {
+    it('should not change file when browsing without a file and should clear file when fileRemove is called', () => {
       component.fileBrowse();
       expect(component.file).toBeUndefined();
 

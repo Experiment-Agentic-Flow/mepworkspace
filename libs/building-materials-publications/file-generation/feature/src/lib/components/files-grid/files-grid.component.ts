@@ -11,11 +11,20 @@ import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular/ui/dat
 import { DxTooltipModule } from 'devextreme-angular/ui/tooltip';
 import { FileChangesTotalPipe } from '../../pipes/file-changes-total/file-changes-total.pipe';
 import { NotificationsManagerService } from '../../services';
+import { DevextremeDatagridUtils } from '../../utils';
+import { GridPagerComponent } from '../grid-pager/grid-pager.component';
 import { FileActionsMenuComponent } from './file-actions-menu/file-actions-menu.component';
 
 @Component({
   selector: 'mep-files-grid',
-  imports: [CommonModule, DxDataGridModule, DxTooltipModule, FileActionsMenuComponent, FileChangesTotalPipe],
+  imports: [
+    CommonModule,
+    DxDataGridModule,
+    DxTooltipModule,
+    FileActionsMenuComponent,
+    FileChangesTotalPipe,
+    GridPagerComponent,
+  ],
   templateUrl: './files-grid.component.html',
   styleUrls: ['./files-grid.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -26,20 +35,23 @@ export class FilesGridComponent {
   private readonly fileGenerationFacade = inject(FileGenerationFacade);
   private readonly notificationsManager = inject(NotificationsManagerService);
 
-  protected readonly gridPageSize = 10;
   protected readonly ExportFileStatusLabel = ExportFileStatusLabel;
   protected readonly gridFiltersConfig = {
     changes: [
       { text: 'Changed', value: ['changes', '=', true] },
       { text: 'Unchanged', value: ['changes', '=', false] },
     ],
+    status: (options) => {
+      options.dataSource.postProcess = (results) =>
+        results.map((item) => ({ ...item, text: ExportFileStatusLabel[item.key] }));
+    },
   };
 
   readonly files = input<Export[]>();
 
   readonly deletedFileName = toSignal(this.fileGenerationFacade.deletedExportFileName$, { initialValue: null });
 
-  isFilterApplied = signal<boolean>(false);
+  isFilterSortingApplied = signal<boolean>(false);
 
   constructor() {
     effect(() => {
@@ -69,17 +81,28 @@ export class FilesGridComponent {
   }
 
   resetFilters(): void {
-    const grid = this.dataGrid?.instance;
-    if (!grid) {
-      return;
-    }
-
-    grid.clearFilter();
-    this.updateFilterAppliedState();
+    DevextremeDatagridUtils.clearAllFilters(this.dataGrid);
+    DevextremeDatagridUtils.clearAllSorting(this.dataGrid);
+    this.isFilterSortingApplied.set(false);
   }
 
-  protected updateFilterAppliedState(): void {
-    const hasFilter = Boolean(this.dataGrid?.instance?.getCombinedFilter());
-    this.isFilterApplied.set(hasFilter);
+  protected updateFilterSortingAppliedState(): void {
+    const hasFilter = DevextremeDatagridUtils.hasFilterApplied(this.dataGrid);
+    const hasSorting = DevextremeDatagridUtils.hasSortingApplied(this.dataGrid);
+    this.isFilterSortingApplied.set(hasFilter || hasSorting);
+  }
+
+  protected sortByChanges(rowData: Export): number {
+    if (!rowData.changes) {
+      return 0;
+    }
+
+    return Object.values(rowData.changesDetails).reduce((acc, curr) => acc + curr, 0);
+  }
+
+  protected sortByPage(rowData: Export): number {
+    const pageValue = parseInt(rowData.page);
+
+    return isNaN(pageValue) ? Infinity : pageValue;
   }
 }

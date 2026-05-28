@@ -47,7 +47,6 @@ describe('SharedLayerStateService', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       selectedAnnotationLayerId$: EMPTY,
     });
-    spyOnAllFunctions(annotationsFacade);
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimate$: EMPTY,
@@ -81,31 +80,35 @@ describe('SharedLayerStateService', () => {
   });
 
   describe('selectedAnnotationLayerId$', () => {
-    it('should provide selected annotation layer id', () => {
+    it('should emit the selected annotation layer id from AnnotationsFacade when subscribed', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.selectedAnnotationLayerId$ = of('layer-id');
 
-      let result;
       const subject = TestBed.inject(SharedLayerStateService);
-      subject.selectedAnnotationLayerId$.subscribe((layerId) => (result = layerId));
-      expect(result).toEqual('layer-id');
+      const emits: string[] = [];
+      subject.selectedAnnotationLayerId$.subscribe((layerId) => emits.push(layerId));
+
+      expect(emits.length).toBe(1);
+      expect(emits[0]).toEqual('layer-id');
     });
   });
 
   describe('userId$', () => {
-    it('should return user id', () => {
+    it('should emit the user id from MepAuthenticateFacade when subscribed', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.userId$ = of('user-id');
 
-      const emits = [];
+      const emits: string[] = [];
       const subject = TestBed.inject(SharedLayerStateService);
       subject.userId$.subscribe((e) => emits.push(e));
+
+      expect(emits.length).toBe(1);
       expect(emits[0]).toEqual('user-id');
     });
   });
 
   describe('selectedEstimate$', () => {
-    it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
+    it('should emit the selected estimate from EstimatesFacade when subscribed', () => {
       const estimate: MEPEstimateDto = {
         id: 'id',
         name: 'name',
@@ -113,35 +116,49 @@ describe('SharedLayerStateService', () => {
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
       estimatesFacadeStub.selectedEstimate$ = of(estimate);
 
-      const service = TestBed.inject(SharedLayerStateService);
+      const subject = TestBed.inject(SharedLayerStateService);
+      const emits: MEPEstimateDto[] = [];
+      subject.selectedEstimate$.subscribe((result) => emits.push(result));
 
-      const emit = [];
-      service.selectedEstimate$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(estimate);
+      expect(emits.length).toBe(1);
+      expect(emits[0].id).toEqual('id');
+      expect(emits[0].name).toEqual('name');
+      expect(emits[0]).toEqual(estimate);
     });
   });
 
   describe('companyStyles$', () => {
-    it('should return company styles', () => {
+    it('should emit company styles from StylesFacade when subscribed', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
 
-      const companyStylesEmits = [];
+      const companyStylesEmits: any[][] = [];
       const subject = TestBed.inject(SharedLayerStateService);
       subject.companyStyles$.subscribe((e) => companyStylesEmits.push(e));
+
+      expect(companyStylesEmits.length).toBe(1);
+      expect(companyStylesEmits[0].length).toBe(1);
+      expect(companyStylesEmits[0][0].id).toEqual('company-style-id');
+      expect(companyStylesEmits[0][0].jobId).toBeNull();
+      expect(companyStylesEmits[0][0].name).toEqual('Company Style');
       expect(companyStylesEmits[0]).toEqual(COMPANY_STYLES_MOCK);
     });
   });
 
   describe('jobStyles$', () => {
-    it('should return job styles', () => {
+    it('should emit job styles from StylesFacade when subscribed', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
-      const jobStylesEmits = [];
+      const jobStylesEmits: any[][] = [];
       const subject = TestBed.inject(SharedLayerStateService);
       subject.jobStyles$.subscribe((e) => jobStylesEmits.push(e));
+
+      expect(jobStylesEmits.length).toBe(1);
+      expect(jobStylesEmits[0].length).toBe(1);
+      expect(jobStylesEmits[0][0].id).toEqual('job-style-id');
+      expect(jobStylesEmits[0][0].jobId).toEqual('job-id');
+      expect(jobStylesEmits[0][0].name).toEqual('Job Style');
       expect(jobStylesEmits[0]).toEqual(JOB_STYLES_MOCK);
     });
   });

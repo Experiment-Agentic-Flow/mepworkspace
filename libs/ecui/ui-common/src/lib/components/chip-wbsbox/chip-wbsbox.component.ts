@@ -19,11 +19,10 @@ import { KeyboardEventKey } from '../common/keyboard';
 import {
   ChipItem,
   BaseChipConfig,
-  ChipSelectionLogic,
-  InputChipItem,
-  ChipComponent,
-  CostCenterErrorCodes
-} from '../chip/chip.component';
+  InputChipItem
+} from '../chip/chip-config';
+import { ChipSelectionLogic } from '../chip/chip-selection';
+import { ChipComponent, CostCenterErrorCodes } from '../chip/chip.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
 

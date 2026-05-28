@@ -39,7 +39,7 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '24%',
+          width: '25%',
           validationRules: [{ type: 'required', message: 'caption' }],
         },
       },
@@ -50,8 +50,20 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           allowEditing: true,
-          width: '7%',
+          width: '70px',
           cssClass: 'editable-cell',
+        },
+      },
+      {
+        propertyName: 'versionIcon',
+        expected: {
+          dataField: 'newestAvailableVersion',
+          caption: '',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          width: '50px',
+          allowEditing: false,
+          allowSorting: false,
         },
       }
         ,{
@@ -62,6 +74,7 @@ describe('ModelGridColumnDefinition', () => {
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
           width: '14%',
+          allowSorting: true,
         },
       },
       {
@@ -71,7 +84,19 @@ describe('ModelGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '20%',
+          width: 'calc(44% - 370px)', // 44% is the combined width of the other percentage-based columns; 370px is the combined width of the fixed-width columns
+          allowSorting: true,
+        },
+      },
+      {
+        propertyName: 'showHidePreviousVersions',
+        expected: {
+          dataField: 'previousVersions',
+          caption: '',
+          cssClass: 'read-only-cell',
+          width: '250px',
+          allowResizing: false,
+          allowSorting: false,
         },
       },
     ];
@@ -138,6 +163,73 @@ describe('ModelGridColumnDefinition', () => {
 
       const result = definitions.sortingMethod('test 2', 'test 1');
       expect(result).toBe(1);
+    });
+  });
+
+  describe('uploaded column date formatting', () => {
+    const testDate = new Date(2026, 4, 15); // 15 May 2026
+
+    it('should format date as MM/DD/YYYY when active lang is en-US', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.getActiveLang = () => 'en-US';
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      // Act
+      const formatted = definitions.uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(formatted).toBe('05/15/2026');
+    });
+
+    it('should format date as DD/MM/YYYY when active lang is en-GB', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.getActiveLang = () => 'en-GB';
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+
+      // Act
+      const formatted = definitions.uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(formatted).toBe('15/05/2026');
+    });
+
+    it('should produce different date formats for en-US and en-GB', () => {
+      // Arrange
+      const transloco = TestBed.inject(TranslocoService);
+
+      transloco.getActiveLang = () => 'en-US';
+      const usDefinitions = TestBed.inject(ModelGridColumnDefinition);
+      const usFormatted = usDefinitions.uploaded.format.formatter(testDate);
+
+      transloco.getActiveLang = () => 'en-GB';
+      const gbFormatted = TestBed.inject(ModelGridColumnDefinition).uploaded.format.formatter(testDate);
+
+      // Assert
+      expect(usFormatted).not.toBe(gbFormatted);
+    });
+  });
+
+  describe('version column sort configuration', () => {
+    it('version column should have sortOrder asc', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortOrder).toBe('asc');
+    });
+
+    it('version column should have sortIndex 0', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortIndex).toBe(0);
+    });
+
+    it('version column should have a sortingMethod defined', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.version.sortingMethod).toBeDefined();
+    });
+
+    it('name column should not have a default sortOrder', () => {
+      const definitions = TestBed.inject(ModelGridColumnDefinition);
+      expect(definitions.name.sortOrder).toBeUndefined();
     });
   });
 

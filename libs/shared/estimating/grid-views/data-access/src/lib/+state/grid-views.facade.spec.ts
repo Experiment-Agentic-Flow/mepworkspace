@@ -128,6 +128,49 @@ describe('GridViewsFacade', () => {
     });
   });
 
+  describe('updateGridViewSuccessEvent$', () => {
+    it('should emit when updateGridViewSuccess is dispatched', () => {
+      // Arrange
+      const facade = TestBed.inject(GridViewsFacade);
+      const emissions: unknown[] = [];
+      facade.updateGridViewSuccessEvent$.subscribe(e => emissions.push(e));
+
+      // Act
+      actionsSubject.next(GridViewsActions.updateGridViewSuccess({ view: { id: 'testId', name: 'testName', gridConfig: [] } }));
+
+      // Assert
+      expect(emissions.length).toBe(1);
+    });
+  });
+
+  describe('gridViewSaveFailureEvent$', () => {
+    it('should emit when updateGridViewFailure is dispatched', () => {
+      // Arrange
+      const facade = TestBed.inject(GridViewsFacade);
+      const emissions: unknown[] = [];
+      facade.gridViewSaveFailureEvent$.subscribe(e => emissions.push(e));
+
+      // Act
+      actionsSubject.next(GridViewsActions.updateGridViewFailure({ error: 'err' }));
+
+      // Assert
+      expect(emissions.length).toBe(1);
+    });
+
+    it('should emit when saveGridViewFailure is dispatched', () => {
+      // Arrange
+      const facade = TestBed.inject(GridViewsFacade);
+      const emissions: unknown[] = [];
+      facade.gridViewSaveFailureEvent$.subscribe(e => emissions.push(e));
+
+      // Act
+      actionsSubject.next(GridViewsActions.saveGridViewFailure({ error: 'err' }));
+
+      // Assert
+      expect(emissions.length).toBe(1);
+    });
+  });
+
   describe('setDefaultView', () => {
     it('should dispatch setDefaultView action', () => {
       const facade = TestBed.inject(GridViewsFacade);

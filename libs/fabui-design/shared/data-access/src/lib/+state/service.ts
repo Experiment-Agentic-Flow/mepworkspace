@@ -3,7 +3,9 @@ import { Inject, Injectable } from '@angular/core';
 import type { Project as FabuiProject, SearchProjectsResponse } from '@hcworkspace/fabui/projects/model';
 import type { ProjectViewModel } from '@hcworkspace/fabui-design/projects/models';
 import { FABUI_DESIGN_CORSA_API_URI, mockSearchResponse, SearchResponse } from '@hcworkspace/fabui-design/shared/util';
-import { delay, map, Observable, of, throwError } from 'rxjs';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { combineLatest, Observable, of, throwError } from 'rxjs';
+import { catchError, concatMap, delay, filter, map, take, timeout } from 'rxjs/operators';
 import {
   buildProjectListSearchRequest,
   clampPageSize,
@@ -11,8 +13,14 @@ import {
   toProjectViewModel,
   toUpdateRequest,
 } from '../mappers/project.mapper';
-import { MOCK_PROJECTS, MOCK_TASKS, MOCK_WORKERS } from '../mock-database.data';
-import { Project, ProjectPriority, ProjectStatus } from '../models/project.model';
+import {
+  MOCK_PROJECTS,
+  MOCK_TASKS,
+  MOCK_WORKERS,
+  computeVisiblePrototypeCorsaProjectMocks,
+  MOCK_TRIMBLE_GATE_MS,
+} from '../mock-database.data';
+import { Project, ProjectStatus } from '../models/project.model';
 import { Task } from '../models/task.model';
 import { User } from '../models/user.model';
 import { DataAccessFacade } from './facade';
@@ -54,7 +62,8 @@ export class DataAccessService {
   constructor(
     @Inject(FABUI_DESIGN_CORSA_API_URI) private corsaApiUri: string,
     private dataAccessFacade: DataAccessFacade,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private projectsFacade: ProjectsFacade
   ) {}
 
   getPicklists(listNames: string[]): Observable<
@@ -96,15 +105,27 @@ export class DataAccessService {
     if (this.dataAccessFacade.mockDataMode()) {
       const pageIndex = Math.max(0, page - 1);
 
-      const totalActiveProjects = MOCK_PROJECTS.filter((p) => p.status === ProjectStatus.Active).length;
-      const totalCompletion = MOCK_PROJECTS.reduce((sum, p) => sum + (p.completion ?? 0), 0);
-      const totalAvgCompletion = MOCK_PROJECTS.length > 0 ? Math.round(totalCompletion / MOCK_PROJECTS.length) : 0;
+      this.projectsFacade.loadCustomerProjects();
 
-      const response = mockSearchResponse<Project, ProjectAggregateStats>(MOCK_PROJECTS, pageIndex, pageSize, {
-        meta: { totalActiveProjects, totalAvgCompletion },
-      });
+      return combineLatest([this.projectsFacade.allUserProjects$, this.projectsFacade.isLoaded$]).pipe(
+        filter(([, loaded]) => loaded),
+        take(1),
+        timeout({ first: MOCK_TRIMBLE_GATE_MS }),
+        map(([accessibleTcProjects]) => computeVisiblePrototypeCorsaProjectMocks(accessibleTcProjects)),
+        catchError(() => of(computeVisiblePrototypeCorsaProjectMocks(undefined))),
+        concatMap((gatedMocks) => {
+          const totalActiveProjects = gatedMocks.filter((p) => p.status === ProjectStatus.Active).length;
+          const totalCompletion = gatedMocks.reduce((sum, p) => sum + (p.completion ?? 0), 0);
+          const totalAvgCompletion =
+            gatedMocks.length > 0 ? Math.round(totalCompletion / gatedMocks.length) : 0;
 
-      return of(response).pipe(delay(3000));
+          const response = mockSearchResponse<Project, ProjectAggregateStats>(gatedMocks, pageIndex, pageSize, {
+            meta: { totalActiveProjects, totalAvgCompletion },
+          });
+
+          return of(response).pipe(delay(3000));
+        })
+      );
     }
 
     const safeSize = clampPageSize(pageSize);
@@ -168,9 +189,7 @@ export class DataAccessService {
         id: `PROJ-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
         name: projectData.name || '',
         description: projectData.description || 'No description',
-        materialType: projectData.materialType || 'mixed',
         status: (projectData.status as string) || ProjectStatus.Planning,
-        priority: (projectData.priority as string) || ProjectPriority.Medium,
         startDate,
         location: projectData.location ?? '',
         locationRegion: projectData.locationRegion,

@@ -35,6 +35,12 @@ export interface FocusNavigationContext {
   workPackageName?: string;
   workPackageAssemblies?: FocusAssemblyInfo[];
   workPackageLoosePartIds?: string[];
+
+  /**
+   * When true, main viewer uses soft-focus (ghost) after load; Focus page uses hard isolate.
+   * Used when entering focus from WP list/home (`/viewer-3d?wpFocus=true`).
+   */
+  softFocusStyle?: boolean;
 }
 
 /**

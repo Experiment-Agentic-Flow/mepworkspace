@@ -72,7 +72,7 @@ export interface BOMItem {
   cost?: number; // Unit cost
 
   // Status & Metadata
-  status: BOMItemStatus;
+  status?: BOMItemStatus;
   lastModified?: Date;
   modifiedBy?: string;
   importSource?: 'revit' | 'csv' | 'excel' | 'manual';
@@ -101,7 +101,9 @@ export type BOMCategory =
   | 'Electrical'
   | 'Other';
 
-export type BOMItemStatus = 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed';
+export type BOMItemStatus =
+  | 'pending' | 'validated' | 'approved' | 'fabricated' | 'shipped' | 'installed'
+  | 'Draft' | 'Ready' | 'In Progress' | 'At Risk' | 'Complete' | 'Hold';
 
 export interface XYZPosition {
   x: number;

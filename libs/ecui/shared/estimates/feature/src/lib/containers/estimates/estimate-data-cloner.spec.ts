@@ -2,7 +2,7 @@ import { of, throwError } from 'rxjs';
 import { MEPEstimateDto, MEPEstimateCustomPayload, EstimateService, EstimateItemService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { WbsHierarchy, WbsItem, WbsEstimateIntersectDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
-import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/EstimateItem';
+import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/estimate-item';
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemDto } from '@hcworkspace/ecui/shared/estimates/model';
@@ -115,14 +115,15 @@ describe('EstDataCloner', () => {
   });
 
   describe('duplicate', () => {
-    it('should import w/o Quant, EI and est WBS', () => {
+    it('should not mark dirty when no items, totals, or WBS are included', () => {
       let dirty = false;
       subject = new EstDataCloner(mepEst, newEst, allWbsHierarchies, wbsEstimateIntersectDtos, [], [], esSvc, eiSvc, etSvc, wbsLoadSave, () => {}, (success, updateMepEst) => {
         dirty = updateMepEst
       });
       subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
       subject.duplicate();
-      expect(dirty).toBeFalsy();
+      expect(dirty).toBe(false);
+      expect(subject.estWts.length).toBe(0);
     });
 
     it('should import w/ sys WBS only', () => { // COVERAGE_ONLY
@@ -356,6 +357,14 @@ describe('EstDataCloner', () => {
       subject.duplicate();
       expect(dirty).toBeTruthy();
 
+      // After full cloning, customPayload should replace est-type WBS IDs with cloned IDs
+      const updatedPayload1 = JSON.parse(newEst.customPayload);
+      expect(updatedPayload1.wbs.attributeWbsTypeIds).not.toContain(estWt1.id);
+      expect(updatedPayload1.wbs.attributeWbsTypeIds).toContain(sysWt1.id);
+      expect(updatedPayload1.wbs.attributeWbsTypeIds.length).toBe(2);
+      expect(updatedPayload1.wbs.alternateWbsTypeIds.length).toBe(1);
+      expect(updatedPayload1.wbs.alternateWbsTypeIds[0]).not.toBe(estWt1.id);
+
       // Reset
       newEst.customPayload = payload.toString();
       subject = new EstDataCloner(mepEst, newEst, allWbsHierarchies, weis, eiDtos, tpiDtos, esSvc, eiSvc, totalsSvc, wbsLoadSave, 
@@ -368,6 +377,7 @@ describe('EstDataCloner', () => {
       // 1 sys attr and no alter
       payload = JSON.parse(newEst.customPayload);
       expect(payload.wbs.attributeWbsTypeIds.length).toBe(1);
+      expect(payload.wbs.attributeWbsTypeIds[0]).toBe(sysWt1.id);
       expect(payload.wbs.alternateWbsTypeIds.length).toBe(0);
     });
   });

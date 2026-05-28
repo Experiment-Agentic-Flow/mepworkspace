@@ -3,7 +3,8 @@ import {
   WbsTypeClients,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { EditingWbsRow, WbsHierarchySettings } from '../../wbs-model';
+import { EditingWbsRow } from '../../editing-wbs-row';
+import { WbsHierarchySettings } from '../../wbs-hierarchy-settings';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService, TranslocoDirective, TranslocoPipe } from '@jsverse/transloco';

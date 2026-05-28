@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -14,7 +15,7 @@ import { fromEvent, merge } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { extractModusValue } from '@hcworkspace/fabui-design/shared/util';
-import { ModelClassificationService } from '@hcworkspace/fabui-design/shared/data-access';
+import { ModelClassificationService, NewModelScanService, NEW_MODEL_SCAN_DURATION_MS } from '@hcworkspace/fabui-design/shared/data-access';
 import {
   ModusWcButtonComponent,
   ModusWcTextInputComponent,
@@ -41,6 +42,7 @@ export type ModelClassificationMenuAction = 'corsa' | 'reference' | 'other' | 'r
 })
 export class ModelsTabComponent {
   private readonly modelClassification = inject(ModelClassificationService);
+  private readonly newModelScan = inject(NewModelScanService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -54,6 +56,9 @@ export class ModelsTabComponent {
   private menuOpenedAt = 0;
   /** Grace period (ms) after opening during which outside-click dismissals are ignored. */
   private static readonly MENU_OPEN_GRACE_MS = 150;
+
+  /** When true, expand the New model accordion once the scan reaches `scanned` (user ran Fetch). */
+  private pendingExpandNewSectionAfterFetch = false;
 
   constructor() {
     // Single consolidated outside-click listener. We listen in the capture
@@ -71,7 +76,21 @@ export class ModelsTabComponent {
         }
         this.dismissMenuIfPointerOutside(ev);
       });
+
+    /** After Fetch New Models finishes, reveal the rows; initial page load stays collapsed unless `expandSectionFor` is used. */
+    effect(
+      () => {
+        if (this.newModelScanState() !== 'scanned') return;
+        if (!this.pendingExpandNewSectionAfterFetch) return;
+        this.pendingExpandNewSectionAfterFetch = false;
+        this.newSectionCollapsed.set(false);
+      },
+      { allowSignalWrites: true },
+    );
   }
+
+  /** Match {@link NewModelScanService} bar duration. */
+  readonly newModelScanDurationMs = NEW_MODEL_SCAN_DURATION_MS;
 
   readonly projectId = input<string | null>(null);
   readonly newSectionFiles = input<FSObject[]>([]);
@@ -103,7 +122,7 @@ export class ModelsTabComponent {
   readonly openMenuForFileId = signal<string | null>(null);
   readonly newSectionCollapsed = signal(true);
   readonly corsaSectionCollapsed = signal(false);
-  readonly otherSectionCollapsed = signal(false);
+  readonly otherSectionCollapsed = signal(true);
 
   readonly filteredNewFiles = computed(() => {
     void this.modelClassification.stateVersion();
@@ -128,6 +147,8 @@ export class ModelsTabComponent {
     if (!search) return files;
     return files.filter((file) => (file.nm || '').toLowerCase().includes(search));
   });
+
+  readonly newModelScanState = computed(() => this.newModelScan.getState(this.projectId())());
 
   /** Filename-based suggestion shown in the triage UI. */
   getSuggestedClassification(file: FSObject): 'corsa' | 'reference' | 'other' {
@@ -314,5 +335,13 @@ export class ModelsTabComponent {
 
   getFileSource(file: FSObject): string {
     return 'From Trimble Connect';
+  }
+
+  onFetchNewModels(event?: Event): void {
+    event?.stopPropagation();
+    const id = this.projectId();
+    if (!id) return;
+    this.pendingExpandNewSectionAfterFetch = true;
+    this.newModelScan.startScan(id);
   }
 }

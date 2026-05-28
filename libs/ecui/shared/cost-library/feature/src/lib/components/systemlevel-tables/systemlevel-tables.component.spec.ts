@@ -112,31 +112,50 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('ngAfterViewInit', () => {
-      const spy = spyOn(component, "scrollToSystemTables");
+    it('should subscribe to facade loaded$ when URL ends with system-tables', () => {
+      const facade = TestBed.inject(CostLibrariesFacade);
+      const loadedSpy = spyOnProperty(facade, 'loaded$').and.returnValue(of(true));
       component.ngAfterViewInit();
-      expect(spy).toHaveBeenCalled();
+      expect(loadedSpy).toHaveBeenCalled();
     });
   });
 
   describe('clickSystemTable', () => {
-    it('clickSystemTable', () => {
-      const spy = spyOn(component.router, "navigate");
-      component.clickSystemTable( { route: "home"});
-      expect(spy).toHaveBeenCalled();
+    it('should navigate to the given route when a system table is clicked', () => {
+      const spy = spyOn(component.router, 'navigate');
+      component.clickSystemTable({ route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
     });
   });
 
   describe('onKeyUpSystemTable', () => {
-    it('onKeyUpSystemTable', () => {
-      let event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
+    it('should not navigate when a non-activating key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Delete });
       const spy = spyOn(component.router, 'navigate');
-      component.onKeyUpSystemTable(event, { route: "home"});
+      component.onKeyUpSystemTable(event, { route: 'home' });
       expect(spy).not.toHaveBeenCalled();
+    });
 
-      event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-      component.onKeyUpSystemTable(event, { route: "home"});
-      expect(spy).toHaveBeenCalled();
+    it('should navigate and suppress the event when Space key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Space });
+      spyOn(event, 'preventDefault');
+      spyOn(event, 'stopPropagation');
+      const spy = spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should navigate and suppress the event when Enter key is pressed', () => {
+      const event = new KeyboardEvent('keydown', { key: KeyboardEventKey.Enter });
+      spyOn(event, 'preventDefault');
+      spyOn(event, 'stopPropagation');
+      const spy = spyOn(component.router, 'navigate');
+      component.onKeyUpSystemTable(event, { route: 'home' });
+      expect(spy).toHaveBeenCalledWith(['home']);
+      expect(event.preventDefault).toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
     });
   });
 

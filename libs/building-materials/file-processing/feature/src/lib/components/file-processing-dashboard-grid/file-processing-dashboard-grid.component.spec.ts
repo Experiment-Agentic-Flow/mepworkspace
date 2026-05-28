@@ -610,4 +610,104 @@ describe('FileProcessingDashboardGridComponent', () => {
       expect(component.activeTooltipId()).toBeNull();
     });
   });
+
+  describe('onPriorityChange()', () => {
+    it('should emit metadataChange with priority when e.event is truthy', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-abc' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onPriorityChange(file, { event: new Event('change'), value: FileJobPriority.High } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-abc', changes: { priority: FileJobPriority.High } });
+    });
+
+    it('should not emit metadataChange when e.event is falsy', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onPriorityChange(file, { event: null, value: FileJobPriority.High } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCountriesChange()', () => {
+    it('should emit metadataChange with countries when e.event is truthy and value is non-empty', () => {
+      const file = makeJob(FileJobStatus.InProgress, { fileId: 'file-xyz' });
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const countries = [{ country: 'United States', shortCountry: 'US' }];
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: countries,
+        previousValue: [],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).toHaveBeenCalledWith({ fileId: 'file-xyz', changes: { countries } });
+    });
+
+    it('should not emit metadataChange when e.event is falsy', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+
+      component.onCountriesChange(file, {
+        event: null,
+        value: [{ country: 'United States', shortCountry: 'US' }],
+        previousValue: [],
+        component: { option: jest.fn() },
+      } as any);
+
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore previous value and not emit when e.value is empty', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const previousValue = [{ country: 'United States', shortCountry: 'US' }];
+      const optionSpy = jest.fn();
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: [],
+        previousValue,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should restore previous value and not emit when e.value is null', () => {
+      const file = makeJob(FileJobStatus.InProgress);
+      const emitSpy = jest.spyOn(component.metadataChange, 'emit');
+      const previousValue = [{ country: 'Canada', shortCountry: 'CA' }];
+      const optionSpy = jest.fn();
+
+      component.onCountriesChange(file, {
+        event: new Event('change'),
+        value: null,
+        previousValue,
+        component: { option: optionSpy },
+      } as any);
+
+      expect(optionSpy).toHaveBeenCalledWith('value', previousValue);
+      expect(emitSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getCountryLabels()', () => {
+    it('should return comma-separated country names', () => {
+      const vals = [
+        { country: 'United States', shortCountry: 'US' },
+        { country: 'Canada', shortCountry: 'CA' },
+      ];
+
+      expect(component.getCountryLabels(vals)).toBe('United States, Canada');
+    });
+
+    it('should return an empty string for an empty array', () => {
+      expect(component.getCountryLabels([])).toBe('');
+    });
+  });
 });

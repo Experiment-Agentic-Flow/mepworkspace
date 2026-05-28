@@ -1,5 +1,5 @@
 import { EventEmitter } from "@angular/core";
-import { TwineException } from '../common/twineexception';
+import { TwineException } from '../common/twine-exception';
 import { ChangeMethod, UndoableChange , UndoRedoStartBlockStackEntry} from '@hcworkspace/ecui/utils-common-model';
 import { ChangeType, UndoRedoStackEntry, UndoRedoEvent, UndoRedoEndBlockStackEntry } from '@hcworkspace/ecui/utils-common-model';
 
