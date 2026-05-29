@@ -156,7 +156,7 @@ describe('estimatesQuery', () => {
       expect(results[0].estimatorName).toBe('ABC');
       expect(results[0].projectId).toBe('1');
       expect(results[0].measurementSystem).toBe(MeasurementSystem.MetricScale);
-      expect(results[0].isDeleted).toBeFalse();
+      expect(results[0].isDeleted).toBe(false);
       expect(results[1].id).toBe('2');
       expect(results[1].name).toBe('test 1');
       expect(results[1].estimatorName).toBe('XYZ');
@@ -181,7 +181,7 @@ describe('estimatesQuery', () => {
     it("should return true when estimates are loaded", () => {
       const result = estimatesQuery.getLoaded(storeState);
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it("should return false when estimates are not loaded", () => {
@@ -189,7 +189,7 @@ describe('estimatesQuery', () => {
 
       const result = estimatesQuery.getLoaded(storeState);
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
     });
   });
 
@@ -343,7 +343,7 @@ describe('estimatesQuery', () => {
 
       const result = estimatesQuery.getUpdated(storeState);
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
   });
 
@@ -400,7 +400,7 @@ describe('estimatesQuery', () => {
 
       const result = estimatesQuery.getCanvasTabOpening(storeState);
 
-      expect(result).toBeTrue();
+      expect(result).toBe(true);
     });
 
     it('should return false when canvas tab is not opening', () => {
@@ -413,7 +413,7 @@ describe('estimatesQuery', () => {
 
       const result = estimatesQuery.getCanvasTabOpening(storeState);
 
-      expect(result).toBeFalse();
+      expect(result).toBe(false);
     });
 
     it('should return undefined when canvas tab opening state is not set', () => {

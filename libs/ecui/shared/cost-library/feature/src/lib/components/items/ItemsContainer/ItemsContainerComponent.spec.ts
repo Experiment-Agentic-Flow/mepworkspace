@@ -314,7 +314,7 @@ describe('ItemsContainerComponent', () => {
 
       const deleteItem = { itemRow: itemRows, item: item };
       const service = TestBed.inject(CostLibraryItemService);
-      spyOn(service, 'delete').and.returnValue(of(true) as any);
+      jest.spyOn(service, 'delete').mockReturnValue(of(true) as any);
       comp.onItemDeleted(deleteItem);
       expect(comp.itemRows.length).toBe(3);
 
@@ -348,7 +348,7 @@ describe('ItemsContainerComponent', () => {
       i.code = 'code';
       const item = new ItemRow(i, undefined, undefined);
       const service = TestBed.inject(CostLibraryItemService);
-      spyOn(service, 'delete').and.returnValue(throwError('error') as any);
+      jest.spyOn(service, 'delete').mockReturnValue(throwError('error') as any);
       comp.deleteItemRow(item);
       fixture.detectChanges();
       expect(comp.showSnackbar).toBeTruthy();
@@ -394,12 +394,12 @@ describe('ItemsContainerComponent', () => {
       comp.expanded = new Expanded();
       comp.expanded.itemRow = itemRow;
       comp.imageLoaded = true;
-      const emitSpy = spyOn(comp.itemEditingDone, 'emit');
+      const emitSpy = jest.spyOn(comp.itemEditingDone, 'emit');
       const done = { itemRow: itemRow, lastTabIndex: 0 };
       comp.onItemEditingDone(done);
       expect(comp.expanded.itemRow).toBeUndefined();
       expect(emitSpy).toHaveBeenCalledWith(done);
-      expect(comp.imageLoaded).toBeFalse();
+      expect(comp.imageLoaded).toBe(false);
     });
   });
 
@@ -509,7 +509,7 @@ describe('ItemsContainerComponent', () => {
         const itemr = new ItemRow(item, null, jobCostCategoryWbsItems);
         comp.itemRows.push(itemr);
       }
-      spyOn(comp.fieldChanged, 'emit');
+      jest.spyOn(comp.fieldChanged, 'emit');
       const trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'id', '0', '1');
       const fieldItem = { itemRow: itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
       comp.onItemFieldChanged(fieldItem);
@@ -698,7 +698,7 @@ describe('ItemsContainerComponent', () => {
 
       const oldName = 'cc2';
       const service = TestBed.inject(CostLibraryItemService);
-      spyOn(service, 'update').and.returnValue(of(true) as any);
+      jest.spyOn(service, 'update').mockReturnValue(of(true) as any);
 
       comp.costCenterRenamed(costCenter, oldName);
       expect(item.costs).toBeDefined();
@@ -853,24 +853,24 @@ describe('ItemsContainerComponent', () => {
       comp.isLoading = true;
       comp.libraryLoaded(library);
       expect(comp.currentCostCentersSelected).toEqual(library.costCenters);
-      expect(comp.isLoading).toBeFalse();
+      expect(comp.isLoading).toBe(false);
     });
   });
 
   describe('showSnackbar', () => {
     it('should display snackbar and restore item when undo is triggered for deleted item', () => {
       const snackBar = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackBar, 'show');
+      const spy = jest.spyOn(snackBar, 'show');
       const item = new Item();
       item.id = '1';
       item.code = '001';
       item.libraryId = 'L1';
       const service = TestBed.inject(CostLibraryItemService);
-      const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(of(true) as any);
+      const itemServiceRestoreSpy = jest.spyOn(service, 'restore').mockReturnValue(of(true) as any);
       comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: item });
       expect(spy).toHaveBeenCalled();
 
-      spyOn(comp.fieldChanged, 'emit');
+      jest.spyOn(comp.fieldChanged, 'emit');
       comp.itemIndex = 1;
       comp.onSnackbarUndo({ action: MoreKeys.Delete, item: item });
       expect(comp.fieldChanged.emit).toHaveBeenCalled();
@@ -884,13 +884,13 @@ describe('ItemsContainerComponent', () => {
   describe('onSnackbarUndo', () => {
     it('should validate error on duplicating item', () => { // COVERAGE_ONLY
       const snackBar = TestBed.inject(SnackbarService);
-      spyOn(snackBar, 'show');
+      jest.spyOn(snackBar, 'show');
       const item = new Item();
       item.id = '1';
       item.code = '001';
       item.libraryId = 'L1';
       const service = TestBed.inject(CostLibraryItemService);
-      const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(throwError('error') as any);
+      const itemServiceRestoreSpy = jest.spyOn(service, 'restore').mockReturnValue(throwError('error') as any);
 
       comp.onSnackbarUndo({ action: MoreKeys.Delete, item: item });
       expect(itemServiceRestoreSpy).toHaveBeenCalled();
@@ -998,7 +998,7 @@ describe('ItemsContainerComponent', () => {
       comp.imageLoaded = false;
       item.imageId = '1';
       const service = TestBed.inject(CostLibraryItemService);
-      spyOn(service, 'downloadImage').and.returnValue(throwError('error'));
+      jest.spyOn(service, 'downloadImage').mockReturnValue(throwError('error'));
       comp.onImageTabClick({ itemRow: itemRow, isExpanded: true });
       expect(comp.showSnackbar).toBeTruthy();
     });
@@ -1007,7 +1007,7 @@ describe('ItemsContainerComponent', () => {
   describe('setLoaderValue', () => {
     it('should show snackbar when image is uploaded via loader', () => {
       const snackBar = TestBed.inject(SnackbarService);
-      const spy = spyOn(snackBar, 'show');
+      const spy = jest.spyOn(snackBar, 'show');
       comp.setLoaderValue({ showLoader: true, isImageUploaded: true });
 
       expect(spy).toHaveBeenCalled();
@@ -1018,7 +1018,7 @@ describe('ItemsContainerComponent', () => {
     it('should clear expanded item row when collapseRow is called', () => {
       const elem = document.createElement('div');
       elem.appendChild(document.createElement('a'));
-      document.getElementsByClassName = jasmine.createSpy('spy').and.returnValue([elem.childNodes]);
+      document.getElementsByClassName = jest.fn().mockReturnValue([elem.childNodes]);
       comp.ngOnInit();
       comp.collapseRow();
 
@@ -1045,7 +1045,7 @@ describe('ItemsContainerComponent', () => {
 
     it('should delete item row when delete is clicked from more menu', () => {
       const service = TestBed.inject(CostLibraryItemService);
-      spyOn(service, 'delete').and.returnValue(of(true) as any);
+      jest.spyOn(service, 'delete').mockReturnValue(of(true) as any);
       const itemRow = comp.itemRows[0];
       comp.moreClicked(itemRow, MoreKeys.Delete);
       expect(service.delete).toHaveBeenCalledWith(itemRow.id);
@@ -1055,7 +1055,7 @@ describe('ItemsContainerComponent', () => {
 
   describe('onBrowseByWbsChanged', () => {
     it('should emit browseByWbsHierarchyChanged and update browseByWbsHierarchyId when browse by wbs hierarchy changes', () => {
-      const emitSpy = spyOn(comp.browseByWbsHierarchyChanged, 'emit');
+      const emitSpy = jest.spyOn(comp.browseByWbsHierarchyChanged, 'emit');
       comp.onBrowseByWbsChanged('wbs-1');
       expect(emitSpy).toHaveBeenCalledWith('wbs-1');
       expect(comp.browseByWbsHierarchyId).toBe('wbs-1');
@@ -1066,7 +1066,7 @@ describe('ItemsContainerComponent', () => {
     it('should update selectedWbsItemId, selectedWbsItem, and emit event when wbs item is clicked', () => {
       const selectedWbsItem = new BrowserListWbsItem();
       selectedWbsItem.id = 'wbs-id-1';
-      const emitSpy = spyOn(comp.browserWbsItemClicked, 'emit');
+      const emitSpy = jest.spyOn(comp.browserWbsItemClicked, 'emit');
       comp.onBrowserWbsItemClicked(selectedWbsItem);
       expect(comp.selectedWbsItemId).toBe('wbs-id-1');
       expect(comp.selectedWbsItem).toBe(selectedWbsItem);
@@ -1124,7 +1124,7 @@ describe('ItemsContainerComponent', () => {
         itemRows.push(itemRow);
       }
 
-      const spy = spyOn(comp.itemClicked, 'emit');
+      const spy = jest.spyOn(comp.itemClicked, 'emit');
 
       itemRows[0].focused = true;
       comp.itemRows = itemRows;

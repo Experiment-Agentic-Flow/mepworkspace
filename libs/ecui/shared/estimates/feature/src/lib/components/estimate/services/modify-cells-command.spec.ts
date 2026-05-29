@@ -82,6 +82,7 @@ describe('ModifyCellsCommand', () => {
   });
 
   beforeEach(() => {
+    jest.clearAllMocks();
     translation = TestBed.inject(TranslocoService);
 
     unitRepository = { getRepositoryByKey: () => {
@@ -102,10 +103,10 @@ describe('ModifyCellsCommand', () => {
       let selection = new ViewSelection();
       let viewInfo = new ViewInfo();
       selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
-      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-      spyOn(viewState, "getSelection").and.returnValue(selection);
-      expect(subject.queryCommand(state)).toBeTrue();
-      expect(state.isDisabled).toBeFalse();
+      jest.spyOn(viewState, "getViewInfo").mockReturnValue(viewInfo);
+      jest.spyOn(viewState, "getSelection").mockReturnValue(selection);
+      expect(subject.queryCommand(state)).toBe(true);
+      expect(state.isDisabled).toBe(false);
     });
 
     it ("should disallow totals page when TotalsPage view is active", () => {
@@ -113,12 +114,12 @@ describe('ModifyCellsCommand', () => {
       let selection = new ViewSelection();
       let viewInfo = new ViewInfo();
       viewInfo.key = ViewInfoKeys.TotalsPage;
-      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-      spyOn(viewState, "getSelection").and.returnValue(selection);
+      jest.spyOn(viewState, "getViewInfo").mockReturnValue(viewInfo);
+      jest.spyOn(viewState, "getSelection").mockReturnValue(selection);
       const result = subject.queryCommand(state);
-      expect(result).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(state.isHidden).toBeTrue();
+      expect(result).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(state.isHidden).toBe(true);
     });
   });
 
@@ -128,11 +129,11 @@ describe('ModifyCellsCommand', () => {
       let selection = new ViewSelection();
       let viewInfo = new ViewInfo();
       selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
-      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-      spyOn(viewState, "getSelection").and.returnValue(selection);
-      expect(subject.queryCommand(state)).toBeFalse();
-      expect(state.isDisabled).toBeTrue();
-      expect(subject.executeCommand()).toBeFalse();
+      jest.spyOn(viewState, "getViewInfo").mockReturnValue(viewInfo);
+      jest.spyOn(viewState, "getSelection").mockReturnValue(selection);
+      expect(subject.queryCommand(state)).toBe(false);
+      expect(state.isDisabled).toBe(true);
+      expect(subject.executeCommand()).toBe(false);
     });
   });
 
@@ -141,11 +142,11 @@ describe('ModifyCellsCommand', () => {
       let modifyCellsState: ModifyCellsState;
 
       beforeEach(() => {
-        spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+        jest.spyOn(viewState, "getSelectedCellIndexes").mockReturnValue(cells);
+        jest.spyOn(viewState, "getRowAtIndex").mockImplementation((index) => {
           return rows[index]
         })
-        spyOnProperty(viewState, "columns").and.returnValue(columns);
+        jest.spyOn(viewState, "columns", 'get').mockReturnValue(columns);
         modifyCellsState = new ModifyCellsState();
         row1.dataItem = ei1;
         row2.dataItem = ei2;
@@ -212,9 +213,9 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnPartNumber);
 
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBeTrue();
-        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PostfixText)).toBeTrue();
-        expect(modifyCellsState.operations.includes(ModifyCellsOperation.Replace)).toBeTrue();
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PrefixText)).toBe(true);
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.PostfixText)).toBe(true);
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.Replace)).toBe(true);
         expect(modifyCellsState.maxLengthInputText).toBe(Math.max(columnDescr.maxLengthOrValue, columnPartNumber.maxLengthOrValue));
       });
 
@@ -244,7 +245,7 @@ describe('ModifyCellsCommand', () => {
         columns.push(columnTQA);
 
         subject.loadModifyCellsState(modifyCellsState, fieldInfos, units);
-        expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBeTrue();
+        expect(modifyCellsState.operations.includes(ModifyCellsOperation.MultiplyBy)).toBe(true);
       });
 
       it ("should populate selectedCells with modifiable cells when number columns selected", () => {
@@ -272,11 +273,11 @@ describe('ModifyCellsCommand', () => {
         row2.dataItem = ei2;
         rows = [row1, row2];
 
-        spyOn(viewState, "getSelectedCellIndexes").and.returnValue(cells);
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+        jest.spyOn(viewState, "getSelectedCellIndexes").mockReturnValue(cells);
+        jest.spyOn(viewState, "getRowAtIndex").mockImplementation((index) => {
           return rows[index]
         })
-        spyOnProperty(viewState, "columns").and.returnValue(columns);
+        jest.spyOn(viewState, "columns", 'get').mockReturnValue(columns);
         modifyCellsState = new ModifyCellsState();
       });
 
@@ -305,23 +306,23 @@ describe('ModifyCellsCommand', () => {
         row2.dataItem = ei2;
         rows = [row1, row2];
 
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+        jest.spyOn(viewState, "getRowAtIndex").mockImplementation((index) => {
           return rows[index]
         })
         selectedCells = [];
       });
 
       it ("should applyUserChange the change when AddPercentage is applied to a number cell", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 100;
         selectedCells = [cellData];
         subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage, 10, false);
-        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, jasmine.anything(), ChangeMethod.CellModify);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, expect.anything(), ChangeMethod.CellModify);
       });
 
       it ("should applyUserChange the change and fix bad operation value", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 5;
         selectedCells = [cellData];
@@ -330,7 +331,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should skip same old and new value and not applyUserChange the change", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 10;
         selectedCells = [cellData];
@@ -339,7 +340,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should skip empty cell and not applyUserChange the change", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
         cellData.value = 0;
         selectedCells = [cellData];
@@ -356,14 +357,14 @@ describe('ModifyCellsCommand', () => {
         row2.dataItem = ei2;
         rows = [row1, row2];
 
-        spyOn(viewState, "getRowAtIndex").and.callFake((index) => {
+        jest.spyOn(viewState, "getRowAtIndex").mockImplementation((index) => {
           return rows[index]
         })
         selectedCells = [];
       });
 
       it ("should applyUserChange the change", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "test";
         selectedCells = [cellData];
@@ -372,7 +373,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should applyUserChange the change and fix bad operation value", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "test";
         selectedCells = [cellData];
@@ -381,7 +382,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should skip same old and new value and not applyUserChange when skipEmptyCells is true and value matches replacement", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "";
         selectedCells = [cellData];
@@ -390,7 +391,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should skip empty cell and not applyUserChange when skipEmptyCells is true and value is empty string", () => {
-        const spy = spyOn(viewState, "applyUserChange");
+        const spy = jest.spyOn(viewState, "applyUserChange");
         const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
         cellData.value = "";
         selectedCells = [cellData];
@@ -405,8 +406,8 @@ describe('ModifyCellsCommand', () => {
     let spyHide;
 
     beforeEach(() => {
-      spyShow = spyOn(modifyCellsModalAdapter, "show");
-      spyHide = spyOn(modifyCellsModalAdapter, "hide");
+      spyShow = jest.spyOn(modifyCellsModalAdapter, "show");
+      spyHide = jest.spyOn(modifyCellsModalAdapter, "hide");
       subject.modifyCellsState = new ModifyCellsState();
     });
 
@@ -459,7 +460,7 @@ describe('ModifyCellsCommand', () => {
     let spyShow;
 
     beforeEach(() => {
-      spyShow = spyOn(errorMessageModalAdapter, "show");
+      spyShow = jest.spyOn(errorMessageModalAdapter, "show");
     });
 
     it ("should showCantModifyModal", () => {

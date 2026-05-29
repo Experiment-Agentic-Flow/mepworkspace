@@ -89,7 +89,7 @@ describe('FormulasComponent', () => {
       formula.unit = 'acre';
 
       component.allFormulas.push(formula);
-      spyOn(formulaRepositoryStub, 'delete').and.returnValue(of(true));
+      jest.spyOn(formulaRepositoryStub, 'delete').mockReturnValue(of(true));
 
       component.deleteFormula(formula);
 
@@ -119,7 +119,7 @@ describe('FormulasComponent', () => {
       component.allFormulas.push(formula);
       component.allFormulas.push(formula1);
 
-      spyOn(formulaRepositoryStub, 'add').and.callThrough();
+      jest.spyOn(formulaRepositoryStub, 'add');
 
       component.duplicatedFormula(formula);
 

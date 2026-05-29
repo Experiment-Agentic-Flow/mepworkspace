@@ -50,7 +50,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
     it("should configure search providers, placeholders, and text logics for all labor and equipment cost type fields when cost types are set", () => {
       let costTypes = [{ code: "labor", name: "Labor", costCategory: CostCategory.Labor }, { code: "equip", name: "Equipment", costCategory: CostCategory.Equipment }];
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue("test");
+      jest.spyOn(translocoService, 'translate').mockReturnValue("test");
       subject = new EstimateAutoCompleteCustomEditor(() => {
         return true;
       }, translocoService);
@@ -101,10 +101,10 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       const crewsOrFleets = [{ id: '1', databaseId: "001", code: "101", name: "crew 1", crewMembers: [] }];
       const rateTables = [{ id: '1', databaseId: "001", name: "rate table 1", baseRateColumns: [] }];
 
-      let fleetsSetItemsSpy = spyOn(subject['fleetsSearchProvider'],'setItems');
-      let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
-      let laborSetItemsSpy = spyOn(subject['laborRateTablesSearchProvider'], "setItems");
-      let crewSetItemsSpy = spyOn(subject['crewsSearchProvider'], "setItems");
+      let fleetsSetItemsSpy = jest.spyOn(subject['fleetsSearchProvider'],'setItems');
+      let equipmentSetItemsSpy = jest.spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
+      let laborSetItemsSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], "setItems");
+      let crewSetItemsSpy = jest.spyOn(subject['crewsSearchProvider'], "setItems");
 
       subject.setCrews(crewsOrFleets);
       subject.setLaborRateTables(rateTables);
@@ -120,10 +120,10 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       expect(crewSetItemsSpy).toHaveBeenCalledTimes(5);
 
       // Verify filtered items contain only the crew/fleet matching databaseId "001"
-      expect(crewSetItemsSpy.calls.mostRecent().args[0]).toEqual(crewsOrFleets);
-      expect(laborSetItemsSpy.calls.mostRecent().args[0]).toEqual(rateTables);
-      expect(fleetsSetItemsSpy.calls.mostRecent().args[0]).toEqual(crewsOrFleets);
-      expect(equipmentSetItemsSpy.calls.mostRecent().args[0]).toEqual(rateTables);
+      expect(crewSetItemsSpy.mock.calls[crewSetItemsSpy.mock.calls.length - 1][0]).toEqual(crewsOrFleets);
+      expect(laborSetItemsSpy.mock.calls[laborSetItemsSpy.mock.calls.length - 1][0]).toEqual(rateTables);
+      expect(fleetsSetItemsSpy.mock.calls[fleetsSetItemsSpy.mock.calls.length - 1][0]).toEqual(crewsOrFleets);
+      expect(equipmentSetItemsSpy.mock.calls[equipmentSetItemsSpy.mock.calls.length - 1][0]).toEqual(rateTables);
     });
   });
 
@@ -131,8 +131,8 @@ describe('EstimateAutoCompleteCustomEditor', () => {
     it("should return deduplicated base rate columns for labor when filtered by database id and rate table name", () => {
       let brc = { id: '1', name: "brt1" };
       const rateTables = [{ id: '1', databaseId: "001", name: "rate table 1", baseRateColumns: [brc, brc] }];
-      let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
-      let laborSetItemsSpy = spyOn(subject['laborRateTablesSearchProvider'], "setItems");
+      let equipmentSetItemsSpy = jest.spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
+      let laborSetItemsSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], "setItems");
 
       subject.setLaborRateTables(rateTables);
       expect(subject.getLabEqRateTableColumns("001", "rate table 1", LabEqType.Labor)).toEqual([brc]);
@@ -150,12 +150,12 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       formula.id = "1";
       let formulas = [formula];
 
-      let formulaSetItemsSpy = spyOn(subject['formulaSearchProvider'], "setItems");
+      let formulaSetItemsSpy = jest.spyOn(subject['formulaSearchProvider'], "setItems");
       subject.setFormulas(formulas);
       expect(formulaSetItemsSpy).toHaveBeenCalledTimes(1);
       subject.setInitialValue({ id: '1' }, "formulaId");
 
-      let keyQuantityTypeSetItemsSpy = spyOn(subject['keyQuantityTypeSearchProvider'], "setItems");
+      let keyQuantityTypeSetItemsSpy = jest.spyOn(subject['keyQuantityTypeSearchProvider'], "setItems");
       const keyQuantityTypes = [{ id: "1", name: "KQT 1" }];
       subject.setKeyQuantityTypes(keyQuantityTypes);
       expect(keyQuantityTypeSetItemsSpy).toHaveBeenCalledTimes(1);
@@ -180,7 +180,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       formula.name = "test";
       let formulas = [formula];
 
-      let formulaSetItemsSpy = spyOn(subject['formulaSearchProvider'], "setItems");
+      let formulaSetItemsSpy = jest.spyOn(subject['formulaSearchProvider'], "setItems");
       subject.setFormulas(formulas);
       expect(formulaSetItemsSpy).toHaveBeenCalledTimes(1);
       let item = { id: '1', formulaId: '1', keyQuantityType: 'kqt', code: '111' } as any;
@@ -200,19 +200,19 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       subject.setInitialValue(item, "costItemsByCode.labor.code");
 
       let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
-      let laborDbSetItemsSpy = spyOn(subject['laborDatabasesSearchProvider'], "setItems");
+      let laborDbSetItemsSpy = jest.spyOn(subject['laborDatabasesSearchProvider'], "setItems");
       subject.setLaborDatabases(databases);
       expect(laborDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
-      let laborRtcSetItemsSpy = spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
+      let laborRtcSetItemsSpy = jest.spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Labor);
       expect(laborRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let laborSetItemsSpy = spyOn(subject['laborRateTablesSearchProvider'], "setItems");
+      let laborSetItemsSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
       expect(laborSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let spy = spyOn(subject, 'applyUserChange');
+      let spy = jest.spyOn(subject, 'applyUserChange');
 
       subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.code");
       subject.onAutoCompleteSelected(suggest, item, "costItemsByCode.labor.rateTableColumnName");
@@ -227,7 +227,7 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       formula.name = "test";
       let formulas = [formula];
 
-      let formulaSetItemsSpy = spyOn(subject['formulaSearchProvider'], "setItems");
+      let formulaSetItemsSpy = jest.spyOn(subject['formulaSearchProvider'], "setItems");
       subject.setFormulas(formulas);
       expect(formulaSetItemsSpy).toHaveBeenCalledTimes(1);
       let item = { id: '1', formulaId: '1', keyQuantityType: 'kqt', code: '111' } as any;
@@ -247,19 +247,19 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       subject.setInitialValue(item, "costItemsByCode.labor.code");
 
       let databases = [{ id: "1", name: "db1", type: LabEqType.Equipment }];
-      let equipmentDbSetItemsSpy = spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
+      let equipmentDbSetItemsSpy = jest.spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
       subject.setEquipmentDatabases(databases);
       expect(equipmentDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
-      let equipmentRtcSetItemsSpy = spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
+      let equipmentRtcSetItemsSpy = jest.spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Equipment);
       expect(equipmentRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
+      let equipmentSetItemsSpy = jest.spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
       expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let spy = spyOn(subject, 'applyUserChange');
+      let spy = jest.spyOn(subject, 'applyUserChange');
 
       subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.code");
       subject.onAutoCompleteSelected(suggest, { id: '1' }, "costItemsByCode.equip.rateTableColumnName");
@@ -291,31 +291,31 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
       subject.setInitialValue(item, "costItemsByCode.labor.code");
       let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
-      let laborDbSetItemsSpy = spyOn(subject['laborDatabasesSearchProvider'], "setItems");
+      let laborDbSetItemsSpy = jest.spyOn(subject['laborDatabasesSearchProvider'], "setItems");
       subject.setLaborDatabases(databases);
       expect(laborDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
       databases = [{ id: "1", name: "db1", type: LabEqType.Equipment }];
-      let equipmentDbSetItemsSpy = spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
+      let equipmentDbSetItemsSpy = jest.spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
       subject.setEquipmentDatabases(databases);
       expect(equipmentDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
-      let laborRtcSetItemsSpy = spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
+      let laborRtcSetItemsSpy = jest.spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Labor);
       expect(laborRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let equipmentRtcSetItemsSpy = spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
+      let equipmentRtcSetItemsSpy = jest.spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Equipment);
       expect(equipmentRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let laborSetItemsSpy = spyOn(subject['laborRateTablesSearchProvider'], "setItems");
+      let laborSetItemsSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
       expect(laborSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
+      let equipmentSetItemsSpy = jest.spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
       expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(1);
-      let spy = spyOn(subject, 'applyUserChange');
+      let spy = jest.spyOn(subject, 'applyUserChange');
 
       subject.setInitialValue(item, "costItemsByCode.labor.rateTableColumnName");
       subject.setInitialValue(item, "costItemsByCode.labor.rateTableName");
@@ -355,31 +355,31 @@ describe('EstimateAutoCompleteCustomEditor', () => {
 
       subject.setInitialValue(item, "costItemsByCode.equip.code");
       let databases = [{ id: "1", name: "db1", type: LabEqType.Labor }];
-      let laborDbSetItemsSpy = spyOn(subject['laborDatabasesSearchProvider'], "setItems");
+      let laborDbSetItemsSpy = jest.spyOn(subject['laborDatabasesSearchProvider'], "setItems");
       subject.setLaborDatabases(databases);
       expect(laborDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
       databases = [{ id: "1", name: "db1", type: LabEqType.Equipment }];
-      let equipmentDbSetItemsSpy = spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
+      let equipmentDbSetItemsSpy = jest.spyOn(subject['equipmentDatabasesSearchProvider'], "setItems");
       subject.setEquipmentDatabases(databases);
       expect(equipmentDbSetItemsSpy).toHaveBeenCalledTimes(4);
 
-      let laborRtcSetItemsSpy = spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
+      let laborRtcSetItemsSpy = jest.spyOn(subject['laborRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Labor);
       expect(laborRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let equipmentRtcSetItemsSpy = spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
+      let equipmentRtcSetItemsSpy = jest.spyOn(subject['equipmentRateTableColumnsSearchProvider'], "setItems");
       subject.filterByLabEqRateTableName("1", "rate table 1", LabEqType.Equipment);
       expect(equipmentRtcSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let laborSetItemsSpy = spyOn(subject['laborRateTablesSearchProvider'], "setItems");
+      let laborSetItemsSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Labor);
       expect(laborSetItemsSpy).toHaveBeenCalledTimes(1);
 
-      let equipmentSetItemsSpy = spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
+      let equipmentSetItemsSpy = jest.spyOn(subject['equipmentRateTablesSearchProvider'], "setItems");
       subject.filterByLabEqDatabaseId("001", LabEqType.Equipment);
       expect(equipmentSetItemsSpy).toHaveBeenCalledTimes(1);
-      let spy = spyOn(subject, 'applyUserChange');
+      let spy = jest.spyOn(subject, 'applyUserChange');
 
       subject.setInitialValue(item, "costItemsByCode.equip.rateTableColumnName");
       subject.setInitialValue(item, "costItemsByCode.equip.rateTableName");
@@ -406,20 +406,20 @@ describe('EstimateAutoCompleteCustomEditor', () => {
       estimateItem.estimate.costTypes.add(costType);
       estimateItem.costItemsByCode = { "labor": new CostItem('1', '1') };
 
-      let crewsSpy = spyOn(subject['crewsSearchProvider'], 'setItems');
-      let laborRtSpy = spyOn(subject['laborRateTablesSearchProvider'], 'setItems');
+      let crewsSpy = jest.spyOn(subject['crewsSearchProvider'], 'setItems');
+      let laborRtSpy = jest.spyOn(subject['laborRateTablesSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.code");
       expect(crewsSpy).toHaveBeenCalledWith([]);
       expect(laborRtSpy).toHaveBeenCalledWith([]);
 
-      let laborRtcSpy = spyOn(subject['laborRateTableColumnsSearchProvider'], 'setItems');
+      let laborRtcSpy = jest.spyOn(subject['laborRateTableColumnsSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "costItemsByCode.labor.rateTableColumnName");
       expect(laborRtcSpy).toHaveBeenCalledWith([]);
 
-      let formulaSpy = spyOn(subject['formulaSearchProvider'], 'setItems');
+      let formulaSpy = jest.spyOn(subject['formulaSearchProvider'], 'setItems');
       subject.reloadSuggestions(estimateItem, "formulaName");
       expect(formulaSpy).toHaveBeenCalledTimes(1);
-      const callArgs = formulaSpy.calls.mostRecent().args[0] as Formula[];
+      const callArgs = formulaSpy.mock.calls[formulaSpy.mock.calls.length - 1][0] as Formula[];
       expect(callArgs.length).toBe(1);
       expect(callArgs[0].name).toBe('(none)');
     });

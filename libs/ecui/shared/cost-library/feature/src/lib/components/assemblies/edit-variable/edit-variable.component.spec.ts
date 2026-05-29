@@ -153,8 +153,8 @@ describe('EditVariableComponent', () => {
 
   describe('ngOnInit', () => {
     it('else part with ngOnInit', () => { // COVERAGE_ONLY
-      //const spy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(undefined));
-      //const spy = spyOnProperty(unitRepositoryStub, 'getUnits').and.returnValue(of(undefined));
+      //const spy = jest.spyOn(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$', 'get').mockReturnValue(of(undefined));
+      //const spy = jest.spyOn(unitRepositoryStub, 'getUnits', 'get').mockReturnValue(of(undefined));
       //component.ngOnInit()
       //expect(spy).toHaveBeenCalled();
     });
@@ -311,12 +311,12 @@ describe('EditVariableComponent', () => {
       vcRow2.code = 3;
 
       vcRow1.code = 1;
-      const choiceChangedSpy = spyOn(component.choiceChanged, 'emit');
+      const choiceChangedSpy = jest.spyOn(component.choiceChanged, 'emit');
 
       vcRow1.codeLogic.setValueDirect(2);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
       expect(vcRow1.code).toBe(2);
-      expect(choiceChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'code', oldValue: 1, newValue: 2 }));
+      expect(choiceChangedSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'code', oldValue: 1, newValue: 2 }));
 
       vcRow1.codeLogic.setValueDirect(3);
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
@@ -327,7 +327,7 @@ describe('EditVariableComponent', () => {
       vcRow1.nameLogic.setValueDirect("name 4 ");
       component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
       expect(vcRow1.name).toBe("name 4");
-      expect(choiceChangedSpy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' }));
+      expect(choiceChangedSpy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', newValue: 'name 4', oldValue: 'name 1' }));
     });
   });
 
@@ -340,7 +340,7 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
-      const choiceAddedSpy = spyOn(component.choiceAdded, 'emit');
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
       component.createVariableChoice(new VariableChoice());
       expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
       expect(component.variableChoiceRows.length).toBe(3);
@@ -360,7 +360,7 @@ describe('EditVariableComponent', () => {
       component.variableToEdit = variable;
       component.allVariables = [variable];
 
-      const choiceDeletedSpy = spyOn(component.choiceDeleted, 'emit');
+      const choiceDeletedSpy = jest.spyOn(component.choiceDeleted, 'emit');
 
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
@@ -392,7 +392,7 @@ describe('EditVariableComponent', () => {
 
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
-      const choiceAddedSpy = spyOn(component.choiceAdded, 'emit');
+      const choiceAddedSpy = jest.spyOn(component.choiceAdded, 'emit');
       component.duplicateChoice(vcRow1);
       expect(component.selectedVariableChoiceRow.order).toBe(3);
       expect(component.variableChoiceRows.length).toBe(3);
@@ -454,7 +454,7 @@ describe('EditVariableComponent', () => {
       component.variableChoiceRows = [vcRow1, vcRow2];
       component.selectedVariableChoiceRow = vcRow1;
 
-      const choicesReorderedSpy = spyOn(component.choicesReordered, 'emit');
+      const choicesReorderedSpy = jest.spyOn(component.choicesReordered, 'emit');
       component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
 
       expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
@@ -472,9 +472,9 @@ describe('EditVariableComponent', () => {
       component.variable = new Variable();
       component.variable.name = 'old name';
       component.variable.note = 'old note';
-      const spy = spyOn(component.fieldChanged, 'emit');
+      const spy = jest.spyOn(component.fieldChanged, 'emit');
       component.onNameChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'name', oldValue: 'old name', newValue: 'name' }));
 
       component.note = 'note';
       component.variableToEdit.note = 'note';
@@ -484,7 +484,7 @@ describe('EditVariableComponent', () => {
 
       component.note = 'note1';
       component.onNoteFocusOut();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'note', newValue: 'note1' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'note', newValue: 'note1' }));
 
       component.note = undefined;
       component.variableToEdit.note = undefined;
@@ -499,11 +499,11 @@ describe('EditVariableComponent', () => {
 
       component.maximumLogic.value = '5';
       component.onMaximumChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'maximum' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'maximum' }));
 
       component.initialValueLogic.value = '1';
       component.onInitialValueChange();
-      expect(spy).toHaveBeenCalledWith(jasmine.objectContaining({ fieldName: 'initialValue' }));
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining({ fieldName: 'initialValue' }));
 
       component.minimumLogic.value = '10';
       component.onMinimumChange();
@@ -514,7 +514,7 @@ describe('EditVariableComponent', () => {
     });
 
     it('should emit fieldChanged with old and new values when name changes and not emit when numeric values are unchanged', () => {
-      const fieldChangedSpy = spyOn(component.fieldChanged, 'emit');
+      const fieldChangedSpy = jest.spyOn(component.fieldChanged, 'emit');
 
       component.variable = new Variable();
       component.variable.name = 'old name';
@@ -532,7 +532,7 @@ describe('EditVariableComponent', () => {
       fixture.detectChanges();
       component.onInitialValueChange();
       // Should not emit when value hasn't changed
-      fieldChangedSpy.calls.reset();
+      fieldChangedSpy.mockClear();
       expect(fieldChangedSpy).not.toHaveBeenCalled();
 
       component.maximumLogic = new TextInputLogic();
