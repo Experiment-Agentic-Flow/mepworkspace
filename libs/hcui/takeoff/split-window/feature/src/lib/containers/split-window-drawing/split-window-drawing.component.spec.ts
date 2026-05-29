@@ -22,11 +22,10 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   CancelRunData,
   SharedGraphicalTakeoffApi,
@@ -49,12 +48,6 @@ class DrawingCompareAlignV2ContainerStubComponent {
   @Output() toggleSpinner = new EventEmitter();
 }
 
-@Component({ selector: 'mep-drawing-compare-align-container', template: '', standalone: false })
-class DrawingCompareAlignContainerStubComponent {
-  @Output() deactivateDrawingCompare = new EventEmitter();
-  @Output() toggleSpinner = new EventEmitter();
-}
-
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -63,7 +56,6 @@ describe('SplitWindowDrawingComponent', () => {
   let annotationsApi: AnnotationsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let mepDialogService: MepDialogService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
@@ -118,11 +110,6 @@ describe('SplitWindowDrawingComponent', () => {
       isAlignmentInProgress: signal(false),
     });
     spyOnAllFunctions(drawingCompareApi);
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-    spyOnAllFunctions(featureFlagsApi);
 
     primaryDrawingStateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(primaryDrawingStateService);
@@ -188,13 +175,11 @@ describe('SplitWindowDrawingComponent', () => {
         MockDirective(SpinnerDirective),
         MockComponent(MainGraphicalTakeoffComponent),
         DrawingCompareAlignV2ContainerStubComponent,
-        DrawingCompareAlignContainerStubComponent,
       ],
       providers: [
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -1516,33 +1501,20 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     describe('drawing compare container rendering', () => {
-      it('should not render either drawing compare container when alignment is not in progress', () => {
+      it('should not render the drawing compare container when alignment is not in progress', () => {
         (drawingCompareApi as any).isAlignmentInProgress = signal(false);
 
         initComponent();
 
         expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-        expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
       });
 
-      it('should render mep-drawing-compare-align-v2-container when alignment is in progress and the feature flag is enabled', () => {
+      it('should render mep-drawing-compare-align-v2-container when alignment is in progress', () => {
         (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
         initComponent();
 
         expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).not.toBeNull();
-        expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).toBeNull();
-      });
-
-      it('should render mep-drawing-compare-align-container when alignment is in progress and the feature flag is disabled', () => {
-        (drawingCompareApi as any).isAlignmentInProgress = signal(true);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-        initComponent();
-
-        expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-v2-container'))).toBeNull();
-        expect(fixture.debugElement.query(By.css('mep-drawing-compare-align-container'))).not.toBeNull();
       });
     });
 

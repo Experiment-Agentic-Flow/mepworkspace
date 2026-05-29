@@ -27,8 +27,6 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, filter, take, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { FeatureFlags } from '../../../../../split-window-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -56,14 +54,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit, OnDestroy, On
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly stateService = inject(PrimaryDrawingStateService);
   private readonly takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
-  private featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
-  readonly newManualDrawingAlignmentEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_ManualDrawingAlignment
-  );
+  
   isPrimaryDrawingDisabled = false;
 
   private selectedEstimateId: string;

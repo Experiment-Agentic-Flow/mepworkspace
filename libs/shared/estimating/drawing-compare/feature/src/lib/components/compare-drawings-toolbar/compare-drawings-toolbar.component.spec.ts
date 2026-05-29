@@ -11,13 +11,11 @@ import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
   let fixture: ComponentFixture<CompareDrawingsToolbarComponent>;
   let drawingCompareFacade: DrawingCompareFacade;
-  let featureFlagsApi: FeatureFlagsApi;
 
   drawingCompareFacade = MockService(DrawingCompareFacade, {
     activeContext: signal({ type: DrawingCompareContextType.None }),
@@ -33,7 +31,6 @@ describe('CompareDrawingsToolbarComponent', () => {
     isAutoAlignComplete$: of(false),
   });
 
-  featureFlagsApi = MockService(FeatureFlagsApi, { getFlagStatus: () => signal(false) });
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -58,7 +55,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideZoneChangeDetection()
       ],
     }).compileComponents();
@@ -135,25 +131,10 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('beginManualAlignment()', () => {
-    it('should call manualAlignStep1 when the feature flag is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const localComponent = localFixture.componentInstance;
-      jest.spyOn(drawingCompareFacade, 'manualAlignStep1');
-      localComponent.beginManualAlignment();
-      expect(drawingCompareFacade.manualAlignStep1).toHaveBeenCalled();
-      expect(drawingCompareFacade.startManualAlignment).not.toHaveBeenCalled();
-    });
-
-    it('should call startManualAlignment when the feature flag is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const localComponent = localFixture.componentInstance;
+    it('should call startManualAlignment', () => {
       jest.spyOn(drawingCompareFacade, 'startManualAlignment');
-      (drawingCompareFacade.manualAlignStep1 as jest.Mock).mockReset();
-      localComponent.beginManualAlignment();
+      component.beginManualAlignment();
       expect(drawingCompareFacade.startManualAlignment).toHaveBeenCalled();
-      expect(drawingCompareFacade.manualAlignStep1).not.toHaveBeenCalled();
     });
   });
 
@@ -532,90 +513,15 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  describe('realignDrawingsButton', () => {
-    const testCases: { isInManualAlignMode: boolean; realignMode: boolean; result: boolean }[] = [
-      { isInManualAlignMode: false, realignMode: true, result: true },
-      { isInManualAlignMode: false, realignMode: false, result: false },
-      { isInManualAlignMode: true, realignMode: false, result: false },
-      { isInManualAlignMode: true, realignMode: true, result: false },
-    ];
-
-    testCases.forEach((testCase) => {
-      it('should show the realignDrawingsButton button', () => {
-        const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-        const drawingCompareConfig = <any>{
-          originalDrawing: {
-            id: '123456',
-            name: 'Test Text',
-          },
-          revisedDrawing: {
-            id: '5779877',
-            name: 'Test Text',
-          },
-          realignMode: testCase.realignMode
-        };
-        drawingCompareFacade.drawingCompareConfig = signal(drawingCompareConfig);
-        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-        const component = fixture.componentInstance;
-        component.isInManualAlignMode = testCase.isInManualAlignMode;
-
-        fixture.detectChanges();
-
-        const element = fixture.debugElement.query(By.css('#realignDrawingsButton'));
-        expect(!!element).toBe(testCase.result);
-      });
-    });
-
-    it('should not show realignDrawingsButton when newManualDrawingAlignmentEnabled is true, even when conditions otherwise met', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingCompareFacade.drawingCompareConfig = signal(<any>{
-        originalDrawing: { id: '123456', name: 'Test Text' },
-        revisedDrawing: { id: '5779877', name: 'Test Text' },
-        realignMode: true,
-      });
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = false;
-      localFixture.detectChanges();
-
-      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).toBeNull();
-    });
-
-    it('should show realignDrawingsButton when newManualDrawingAlignmentEnabled is false and conditions are met', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingCompareFacade.drawingCompareConfig = signal(<any>{
-        originalDrawing: { id: '123456', name: 'Test Text' },
-        revisedDrawing: { id: '5779877', name: 'Test Text' },
-        realignMode: true,
-      });
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = false;
-      localFixture.detectChanges();
-
-      expect(localFixture.debugElement.query(By.css('#realignDrawingsButton'))).not.toBeNull();
-    });
-  });
-
   describe('manual align label', () => {
     it('should not render the manual align label when not in manual align mode', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       localFixture.componentInstance.isInManualAlignMode = false;
       localFixture.detectChanges();
       expect(localFixture.debugElement.query(By.css('#manualAlignLabel'))).toBeNull();
     });
 
-    it('should not render the manual align label when in manual align mode but feature flag is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = true;
-      localFixture.detectChanges();
-      expect(localFixture.debugElement.query(By.css('#manualAlignLabel'))).toBeNull();
-    });
-
-    it('should render the manual align label when in manual align mode and feature flag is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+    it('should render the manual align label when in manual align mode', () => {
       const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       localFixture.componentInstance.isInManualAlignMode = true;
       localFixture.detectChanges();
@@ -623,51 +529,15 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  describe('nextButton', () => {
-    it('should not render when not in manual align mode', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = false;
-      localFixture.detectChanges();
-      expect(localFixture.debugElement.query(By.css('#nextButton'))).toBeNull();
-    });
-
-    it('should not render when in manual align mode and feature flag is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = true;
-      localFixture.detectChanges();
-      expect(localFixture.debugElement.query(By.css('#nextButton'))).toBeNull();
-    });
-
-    it('should render when in manual align mode and feature flag is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = true;
-      localFixture.detectChanges();
-      expect(localFixture.debugElement.query(By.css('#nextButton'))).not.toBeNull();
-    });
-  });
-
   describe('doneButton', () => {
     it('should not render when not in manual align mode', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       localFixture.componentInstance.isInManualAlignMode = false;
       localFixture.detectChanges();
       expect(localFixture.debugElement.query(By.css('#doneButton'))).toBeNull();
     });
 
-    it('should not render when in manual align mode and feature flag is disabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-      const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      localFixture.componentInstance.isInManualAlignMode = true;
-      localFixture.detectChanges();
-      expect(localFixture.debugElement.query(By.css('#doneButton'))).toBeNull();
-    });
-
-    it('should render when in manual align mode and feature flag is enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+    it('should render when in manual align mode', () => {
       const localFixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       localFixture.componentInstance.isInManualAlignMode = true;
       localFixture.detectChanges();
