@@ -105,7 +105,7 @@ export class BulkEditProtectiveDeviceComponent implements OnInit, OnDestroy {
     compositeKey: `${device.ownerId.toString()}|${device.locationId}`,
     ...(extraValues?.[`${device.ownerId.toString()}|${device.locationId}`] ?? {}),
   } 
-  ))});;
+  ))});
 
   /**
    * Converts extra columns from the store into grid column definitions.
