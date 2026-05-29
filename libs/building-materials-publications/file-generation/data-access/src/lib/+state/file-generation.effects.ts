@@ -101,10 +101,10 @@ export class FileGenerationEffects {
       mergeMap(({ exportId, fileName }) =>
         this.fileGenerationService.getFileStream(exportId).pipe(
           tap((fileBlob: Blob) => {
-            if (fileBlob.type === 'application/pdf') {
+            if (fileBlob) {
               saveAs(fileBlob, fileName);
             } else {
-              throw new Error(`Unexpected file type: ${fileBlob.type}`);
+              throw new Error(`File blob is empty for export ID: ${exportId}`);
             }
           }),
           map(() => FileGenerationActions.downloadFileSuccess()),
