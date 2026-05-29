@@ -11,6 +11,7 @@ export type ToolbarButtonSize = 'sm' | 'md' | 'lg';
 export type ToolbarButtonColor = 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
 
 export type ToolbarToolId =
+  | 'info'
   | 'filter'
   | 'settings'
   | 'zoom-in'
@@ -32,12 +33,13 @@ interface ToolbarToolConfig {
 }
 
 const TOOL_REGISTRY: Record<ToolbarToolId, ToolbarToolConfig> = {
+  info: { id: 'info', icon: 'info', label: 'Info' },
   filter: { id: 'filter', icon: 'filter', label: 'Filter' },
   settings: { id: 'settings', icon: 'tune', label: 'Settings' },
   'zoom-in': { id: 'zoom-in', icon: 'zoom_in', label: 'Zoom In' },
   'zoom-out': { id: 'zoom-out', icon: 'zoom_out', label: 'Zoom Out' },
   pan: { id: 'pan', icon: 'open_with', label: 'Pan' },
-  select: { id: 'select', icon: 'near_me', label: 'Select' },
+  select: { id: 'select', icon: 'box_select', label: 'Select' },
   delete: { id: 'delete', icon: 'delete', label: 'Delete' },
   refresh: { id: 'refresh', icon: 'refresh', label: 'Refresh' },
   close: { id: 'close', icon: 'close', label: 'Close' },
